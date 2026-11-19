@@ -1,5 +1,5 @@
 {
-  "_doc": "Estilos de jugador para la IA (proceso/35-torneo-de-expertos). Cada estilo es una estrategia: parte de una dificultad (`dificultad`) y de un estilo de reglas.estilos_ia (`personalidad`), y cambia claves de los dos (`nivel` cambia claves de la dificultad; `estilo`, del estilo). `plan` son decisiones propias del estilo que la IA lee en SimAI: hito_desde_min (minuto desde el que ahorra para el hito de la edad I→II, II→III, III→IV), aldeanos_hito (aldeanos que necesita para ahorrar, por edad), prefiere (funciones o rasgos de unidad que entrena primero: choque, linea, distancia, montado), ataca_desde_edad (no ataca la base antes), muralla_siempre (amuralla en la II sin esperar a que lo ataquen), economia_cada (reparte aldeanos una de cada N pensadas: aldeanos ociosos un rato), asedio_para_atacar (no sale sin N piezas de asedio cuando ya puede hacerlas). `verifica`: lo que tiene que pasar en la partida para decir que el estilo hizo lo que dice (lo mide tools/torneo_estilos.gd). `grupo`: experto o dia (el torneo no los cruza). Sin estilo de este archivo, la IA juega como antes.",
+  "_doc": "Estilos de jugador para la IA (proceso/35-torneo-de-expertos). Cada estilo es una estrategia: parte de una dificultad (`dificultad`) y de un estilo de reglas.estilos_ia (`personalidad`), y cambia claves de los dos (`nivel` cambia claves de la dificultad; `estilo`, del estilo). `plan` son decisiones propias del estilo que la IA lee en SimAI: hito_desde_min (minuto desde el que ahorra para el hito de la edad I→II, II→III, III→IV), aldeanos_hito (aldeanos que necesita para ahorrar, por edad), prefiere (funciones o rasgos de unidad que entrena primero: choque, linea, distancia, montado), ataca_desde_edad (no ataca la base antes), muralla_siempre (amuralla en la II sin esperar a que lo ataquen), economia_cada (reparte aldeanos una de cada N pensadas: aldeanos ociosos un rato), asedio_para_atacar (no sale sin N piezas de asedio cuando ya puede hacerlas), solo_aldeanos (las incursiones van a aldeanos y comerciantes, no a edificios), presa_lejos (milésimas: no va a la presa que está a menos de eso de un centro rival). En `nivel`, `guarnicion` cambia claves de reglas.ia_guarnicion y `primer_cuartel_aldeanos` dice con cuántos aldeanos va el primer cuartel (11 si no dice). `verifica`: lo que tiene que pasar en la partida para decir que el estilo hizo lo que dice (lo mide tools/torneo_estilos.gd). `grupo`: experto o dia (el torneo no los cruza). Sin estilo de este archivo, la IA juega como antes.",
   "rush": {
     "grupo": "experto", "nombre": "Rush", "dificultad": "experta", "personalidad": "agresiva",
     "descripcion": "Ataque temprano en la edad I con el lancero y el choque de su pueblo; sube a la II después del golpe.",
@@ -27,7 +27,7 @@
   "tortuga": {
     "grupo": "experto", "nombre": "Tortuga", "dificultad": "experta", "personalidad": "normal",
     "descripcion": "Muralla y torres desde la II, defiende y no ataca la base hasta la IV; busca ganar con la IV o la maravilla.",
-    "nivel": { "torres_max": 4, "ejercito_minimo_ahorrando": [0, 10, 16, 24] },
+    "nivel": { "torres_max": 3, "ejercito_minimo_ahorrando": [0, 10, 16, 24], "proporcion_tardia": { "alimento": 40, "madera": 30, "riqueza": 14, "piedra": 16 } },
     "estilo": { "incursiones": "no", "controla_mapa": false },
     "plan": { "ataca_desde_edad": 4, "muralla_siempre": true },
     "verifica": { "muralla_min": 6, "torres_min": 2, "radio": 25000 }
@@ -37,14 +37,14 @@
     "descripcion": "Incursiones seguidas a aldeanos y comercio con montados y distancia; evita la batalla grande.",
     "nivel": { "primer_ataque_ticks": 99999 },
     "estilo": { "incursion_cada_ticks": 300, "incursion_tam": 7 },
-    "plan": { "prefiere": ["montado", "distancia"] },
+    "plan": { "prefiere": ["montado", "distancia"], "solo_aldeanos": true, "presa_lejos": 9000 },
     "verifica": { "aldeanos_muertos_min": 8 }
   },
   "control": {
     "grupo": "experto", "nombre": "Control del mapa", "dificultad": "experta", "personalidad": "normal",
     "descripcion": "Sitios con guarnición, comercio y superioridad local: va al sitio rival con menos guardia y con el doble de lo que ve.",
-    "nivel": { "sitio_grupo": 10, "disputa_sitios": { "sitios_rival_min": 1, "fuerza_pct": 200, "fuerza_pct_cuenta": 250, "hp_por_casilla": 25 }, "comercio": { "max": 16 } },
-    "estilo": { "controla_mapa": true, "ataque_base": 22, "ataque_paso": 6 },
+    "nivel": { "sitio_grupo": 10, "disputa_sitios": { "fuerza_pct": 200, "fuerza_pct_cuenta": 250, "hp_por_casilla": 25 }, "guarnicion": { "pob": 5, "max_pct": 70 }, "comercio": { "max": 16 } },
+    "estilo": { "controla_mapa": true, "ataque_base": 40, "ataque_paso": 8 },
     "plan": {},
     "verifica": { "sitios_min": 10 }
   },

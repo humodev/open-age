@@ -113,6 +113,8 @@ func set_style(key: String) -> void:
 	level = level.duplicate(true)
 	_merge_into(level, def.get("nivel", {}))
 	max_villagers = int(level["max_aldeanos"])
+	ratio_early = level.get("proporcion_temprana", sim.data.reglas["ia_economia"]["proporcion_temprana"])
+	ratio_late = level.get("proporcion_tardia", sim.data.reglas["ia_economia"]["proporcion_tardia"])
 	personality = str(def.get("personalidad", "normal"))
 	_st_over = (sim.data.reglas.get("estilos_ia", {}).get(personality, {}) as Dictionary).duplicate(true)
 	_merge_into(_st_over, def.get("estilo", {}))
@@ -1305,7 +1307,7 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 		_fortress(p, vill, centro, by_type, unbuilt) # --- paso 4 --- (ahorrando para el hito, no)
 	_wall(p, vill, centro, by_type, saving) # --- muralla ---
 	# Torre (la fácil, ninguna: `torres_max`; proceso/24, 4q).
-	if p["age"] >= 2 and sim.dp(player).edificios.has("torre") and by_type.get("torre", []).size() < int(level.get("torres_max", 1)) and p["res"]["piedra"] >= 250 and not (saving and _goal_is_wonder()): # --- paso 7 --- la piedra de la maravilla
+	if p["age"] >= 2 and sim.dp(player).edificios.has("torre") and by_type.get("torre", []).size() < int(level.get("torres_max", 1)) and (not plan.get("muralla_siempre", false) or _wall_up(by_type)) and p["res"]["piedra"] >= 250 and not (saving and _goal_is_wonder()): # --- paso 7 --- la piedra de la maravilla
 		_try_build("torre", p, vill, centro, 1)
 
 
@@ -1957,10 +1959,17 @@ func _wall(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Di
 		_wall_alert = t != null and t.is_military()
 	var dd := sim.dp(player)
 	var wall := _wall_type(dd)
+	# --- proceso/35 --- la tortuga sin muralla de piedra (mapuches, Palmares) levanta la empalizada.
+	if wall == "" and plan.get("muralla_siempre", false):
+		wall = _palisade_type(dd)
 	if wall == "" or age < int(dd.edificios[wall].get("edad_min", 1)):
 		return
 	if age < (int(cfg["edad_temprana"]) if _wall_alert else int(cfg["edad"])):
 		return
+	# --- proceso/35 --- la tortuga vuelve a trazar si el lienzo no se pudo pagar al aplicarse
+	# (otro gasto del mismo turno se llevó la piedra y no quedó ningún tramo).
+	if plan.get("muralla_siempre", false) and not _wall_tiles.is_empty() and not by_type.has(wall) and sim.tick - _wall_check > 600:
+		_wall_tiles = []
 	# Ahorrando para el hito de la II a la III no, salvo con la alerta; desde la III la muralla
 	# va aunque ahorre (la experta ahorra siempre), salvo para la maravilla.
 	if vill.size() < int(cfg["aldeanos_min"]) or saving and (age < int(cfg["edad"]) and not _wall_alert or _goal_is_wonder()):
@@ -1985,6 +1994,7 @@ func _wall(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Di
 		if ids.is_empty():
 			return
 		_wall_tiles = tiles
+		_wall_check = sim.tick # --- proceso/35 --- desde cuándo (lo mira la tortuga para volver a trazar)
 		var mid: Array = tiles[tiles.size() / 2]
 		var gate: String = dd.edificios[wall].get("su_puerta", "")
 		var rest := tiles.filter(func(t: Array) -> bool: return t != mid)
@@ -2012,6 +2022,24 @@ func _wall(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Di
 
 
 ## La muralla del pueblo: lo que levanta el aldeano en línea, de piedra y que no se camina.
+## --- proceso/35 --- ¿Ya hay tramos de la muralla (o de la empalizada de la tortuga)?
+func _wall_up(by_type: Dictionary) -> bool:
+	var dd := sim.dp(player)
+	var w := _wall_type(dd)
+	if w == "":
+		w = _palisade_type(dd)
+	return w != "" and by_type.has(w)
+
+
+## --- proceso/35 --- La empalizada del pueblo: en línea, de madera y que no se camina.
+func _palisade_type(dd: SimData) -> String:
+	for k: String in dd.unidades["aldeano"].get("construye", []):
+		var d: Dictionary = dd.edificios.get(k, {})
+		if d.get("linea", false) and not d.get("transitable", false) and Sim.material_of(d) == "madera":
+			return k
+	return ""
+
+
 func _wall_type(dd: SimData) -> String:
 	for k: String in dd.unidades["aldeano"].get("construye", []):
 		var d: Dictionary = dd.edificios.get(k, {})
@@ -2313,9 +2341,13 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 		last_raid = sim.tick
 		var prey: SimEntity = null
 		var best_d := 1 << 60
+		var cores: Array[SimEntity] = _enemy_cores() if plan.has("presa_lejos") else []
 		for pid in _enemy_pids():
 			for e in sim.owned(pid):
-				if e.alive and e.inside < 0 and (e.fn == "civil" or e.def.has("fuente") or e.def.has("deposito")):
+				# --- proceso/35 --- el hostigador no va a la presa pegada a un centro rival
+				if not cores.is_empty() and cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < int(plan["presa_lejos"])):
+					continue
+				if e.alive and e.inside < 0 and (e.fn == "civil" or (e.fn == "comercio" if plan.get("solo_aldeanos", false) else (e.def.has("fuente") or e.def.has("deposito")))):
 					var d := Sim.dist(e.x, e.y, rally.x, rally.y)
 					if d < best_d or d == best_d and e.id < prey.id:
 						best_d = d
@@ -2390,6 +2422,9 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 func _garrison_step(army: Array[SimEntity]) -> Array[SimEntity]:
 	var need_rule := int(sim.data.reglas["sitios"].get("guarnicion_pob", 0))
 	var cfg: Dictionary = sim.data.reglas.get("ia_guarnicion", {})
+	if level.has("guarnicion") and not cfg.is_empty(): # --- proceso/35 --- el estilo cambia claves
+		cfg = cfg.duplicate()
+		cfg.merge(level["guarnicion"], true)
 	if need_rule <= 0 or cfg.is_empty() or not level.get("toma_sitios", true):
 		return army
 	var keep := {}

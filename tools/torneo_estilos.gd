@@ -180,7 +180,7 @@ func _sample(s: Sim, m: Array, ver: Array) -> void:
 				continue
 			if (e.def.get("produce", []) as Array).has("aldeano"):
 				c["centros"] += 1
-			if e.def.get("linea", false):
+			if e.def.get("linea", false) and not e.def.get("transitable", false) and not e.def.get("camino", false):
 				c["muralla"] += 1
 			elif e.type.begins_with("torre"):
 				c["torres"] += 1
@@ -201,7 +201,10 @@ func _sample(s: Sim, m: Array, ver: Array) -> void:
 		mm["centros_max"] = maxi(int(mm["centros_max"]), int(c["centros"]))
 		if int(mm["centros_min_al"]) < 0 and int(c["centros"]) >= int(ver[pid].get("centros_min", 3)):
 			mm["centros_min_al"] = minute
-		mm["muralla_max"] = maxi(int(mm["muralla_max"]), int(c["muralla"]))
+		# Lo que ya trae el mapa (los recintos de Palmares y los fortines) no cuenta.
+		if not mm["_st"].has("muralla0"):
+			mm["_st"]["muralla0"] = c["muralla"]
+		mm["muralla_max"] = maxi(int(mm["muralla_max"]), int(c["muralla"]) - int(mm["_st"]["muralla0"]))
 		mm["torres_max"] = maxi(int(mm["torres_max"]), int(c["torres"]))
 		mm["ejercito_max"] = maxi(int(mm["ejercito_max"]), int(c["ejercito"]))
 		if s.tick == 9000:
