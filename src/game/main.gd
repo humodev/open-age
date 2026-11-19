@@ -291,7 +291,7 @@ func _new_game() -> void:
 		for pid in r["ias"]:
 			var cfg: Dictionary = r.get("ia_cfg", {}).get(str(int(pid)), {})
 			var rai := SimAI.new(sim, int(pid), cfg.get("dificultad", r.get("dificultad", "normal")))
-			rai.personality = cfg.get("estilo", r.get("estilo", "normal"))
+			rai.set_style(str(cfg.get("estilo", r.get("estilo", "normal"))))
 			sim.ais.append(rai)
 		sim.schedule(Sim.intify(r["comandos"]))
 		Palette.colores = Array(r.get("colores", [])).map(func(c: Variant) -> int: return int(c)) # --- partida a medida ---
@@ -331,10 +331,10 @@ func _new_game() -> void:
 		if pid != local or aivai:
 			var sl: Dictionary = slots[pid]
 			var ai := SimAI.new(sim, pid, sl.get("dificultad", "normal"))
-			ai.personality = sl.get("estilo", "normal")
+			ai.set_style(str(sl.get("estilo", "normal")))
 			sim.ais.append(ai)
 			ai_ids.append(pid)
-			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.personality}
+			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
 	opts["terreno"] = sim.terrain
 	Palette.colores = Array(_args.get("colores", [])) # --- partida a medida ---
 	_replay_meta = {"semilla": _seed, "opciones": opts, "ias": ai_ids, "ia_cfg": ai_cfg, "dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores}

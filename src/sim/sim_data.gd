@@ -14,6 +14,7 @@ var civ: Dictionary = {} # el JSON crudo de la civilización
 var hitos: Array = [] # por edad de destino (II, III, IV): lista de claves de hito
 var modulos: Dictionary = {}
 var civs := {} # clave -> SimData fusionada (solo en la tabla base)
+var estilos := {} # --- proceso/35 --- estilos de jugador de la IA (data/estilos_ia.json)
 var reemplazos := {} # --- paso 4 --- unidad -> la que la reemplaza desde su edad_min
 
 
@@ -25,6 +26,8 @@ static func load_default() -> SimData:
 	d.recursos = _load("res://data/recursos.json")
 	d.edades = _load("res://data/edades.json")["edades"]
 	d.tecnologias = _load("res://data/tecnologias.json")
+	if FileAccess.file_exists("res://data/estilos_ia.json"):
+		d.estilos = _load("res://data/estilos_ia.json")
 	d.hitos = [["hito_economia", "hito_guerra"], ["hito_economia", "hito_guerra"], ["hito_economia", "hito_guerra"]]
 	d._junto_a() # --- ronda 8, 05 ---
 	for f in DirAccess.get_files_at("res://data/civs"):

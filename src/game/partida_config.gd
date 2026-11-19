@@ -76,7 +76,7 @@ static func parse_jugadores(s: String, data: SimData) -> Array:
 				j["civ"] = t
 			elif data.reglas["dificultades"].has(t):
 				j["dificultad"] = t
-			elif data.reglas["estilos_ia"].has(t):
+			elif data.reglas["estilos_ia"].has(t) or data.estilos.has(t): # proceso/35: también los de data/estilos_ia.json
 				j["estilo"] = t
 			elif t in ["-", "sin", "0"]:
 				j["equipo"] = 0
