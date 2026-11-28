@@ -134,4 +134,45 @@ if nivel == "dia":
         vn = [(g, i) for g, i in js if "ia_normal" in g["estilos"]]
         wn = sum(1 for g, i in vn if g["ganador"] == i)
         out.append("| %s | %d | %d (%s) | %s | %d de %d |" % (x, len(js), iv, P(iv, len(js)).strip(), " · ".join(tr), wn, len(vn)))
+
+# Experto: dominancia, cruces, duración y edad al final
+if nivel == "experto":
+    out.append("\n## ¿Hay un estilo dominante? (meta: ninguno pasa el 65 % en total)\n")
+    for x in sorted(styles, key=lambda x: -tot_w[x] / max(1, tot_n[x])):
+        r = 100 * tot_w[x] // max(1, tot_n[x])
+        out.append("- %s: %d %% (%d/%d)%s" % (x, r, tot_w[x], tot_n[x], " **DOMINANTE**" if r > 65 else ""))
+    out.append("\n## Diversidad de cruces\n")
+    out.append("| cruce | partidas | victorias | más parejo que 70/30 | cómo se decide | minuto mediano |")
+    out.append("|---|---|---|---|---|---|")
+    by = collections.defaultdict(list)
+    for g in games:
+        by[tuple(sorted(g["estilos"]))].append(g)
+    even = 0
+    for k in sorted(by):
+        gs = by[k]
+        wa = sum(1 for g in gs if g["ganador"] >= 0 and g["estilo_ganador"] == k[0])
+        wb = sum(1 for g in gs if g["ganador"] >= 0 and g["estilo_ganador"] == k[1])
+        ok = min(wa, wb) * 10 >= 3 * len(gs)
+        even += ok
+        how = collections.Counter(g["decidio"].split(":")[0] for g in gs)
+        out.append("| %s – %s | %d | %d – %d | %s | %s | %d |" % (k[0], k[1], len(gs), wa, wb, "sí" if ok else "no",
+            ", ".join("%s %d" % kv for kv in how.most_common(3)), med([g["min"] for g in gs])))
+    out.append("\nCruces entre 30/70 y 70/30: %d de %d.\n" % (even, len(by)))
+    how = collections.Counter(g["decidio"].split(":")[0] for g in games)
+    out.append("Formas de terminar: " + ", ".join("%s %d" % kv for kv in how.most_common()))
+    out.append("\n## Duración\n")
+    buckets = [(0, 15), (15, 20), (20, 25), (25, 30), (30, 35), (35, 40), (40, 45), (45, 99)]
+    out.append("| minuto | " + " | ".join(("%d–%d" % b) if b[1] < 99 else "al reloj (45)" for b in buckets) + " |")
+    out.append("|---" * (len(buckets) + 1) + "|")
+    out.append("| partidas | " + " | ".join(str(sum(1 for g in games if b[0] <= g["min"] < b[1])) for b in buckets) + " |")
+    out.append("\n## Edad al terminar (la más alta de los dos)\n")
+    ag = collections.Counter(max(g["edades"]) for g in games)
+    agw = collections.Counter(g["edades"][g["ganador"]] for g in games if g["ganador"] >= 0)
+    out.append("| edad | partidas que terminan ahí (máx. de los dos) | edad del ganador |")
+    out.append("|---|---|---|")
+    for a in range(1, 5):
+        out.append("| %s | %d | %d |" % (["I", "II", "III", "IV"][a - 1], ag[a], agw[a]))
+    more = sum(1 for g in games if g["ganador"] >= 0 and g["edades"][0] != g["edades"][1])
+    more_w = sum(1 for g in games if g["ganador"] >= 0 and g["edades"][0] != g["edades"][1] and g["edades"][g["ganador"]] == max(g["edades"]))
+    out.append("\nCon edades distintas al final, gana el de más edad: %d de %d." % (more_w, more))
 print("\n".join(out))

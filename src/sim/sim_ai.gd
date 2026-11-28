@@ -740,6 +740,11 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	# Experta (`campana_en_centros`): también en los centros nuevos; antes un ataque al segundo
 	# centro mataba a sus aldeanos sin campana (veterano, ronda 6: de 36 a 20 aldeanos).
 	var watch: Array[SimEntity] = [centro]
+	# --- proceso/35 --- radios de la campana en datos (reglas.ia_campana; la dificultad los cambia
+	# con campana_radio y campana_defensa_radio).
+	var bell: Dictionary = sim.data.reglas.get("ia_campana", {})
+	var watch_r := int(level.get("campana_radio", bell.get("radio", 16000)))
+	var def_r := int(level.get("campana_defensa_radio", bell.get("defensa_radio", 20000)))
 	if level.get("campana_en_centros", false):
 		for c in centers:
 			if c != centro:
@@ -747,11 +752,11 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	for c in watch:
 		var en := 0
 		for e in sim.military():
-			if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and sim.dist_to(e, c) < 16000:
+			if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and sim.dist_to(e, c) < watch_r:
 				en += 1
 		var de := 0
 		for u in army:
-			if sim.dist_to(u, c) < 20000:
+			if sim.dist_to(u, c) < def_r:
 				de += 1
 		if c == centro or en - de > enemies - defenders:
 			enemies = en
@@ -2374,7 +2379,9 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 		last_raid = sim.tick
 		var prey: SimEntity = null
 		var best_d := 1 << 60
-		var cores: Array[SimEntity] = _enemy_cores() if plan.has("presa_lejos") else []
+		var cores: Array[SimEntity] = []
+		if plan.has("presa_lejos"):
+			cores = _enemy_cores()
 		for pid in _enemy_pids():
 			for e in sim.owned(pid):
 				# --- proceso/35 --- el hostigador no va a la presa pegada a un centro rival
