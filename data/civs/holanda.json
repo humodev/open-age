@@ -20,5 +20,18 @@
   "hondero": {
    "nombre": "Mosquetero"
   }
- }
+ },
+ "_estilo": "Copia del estilo de invasores con modelos propios (proceso/66): el estilo entero pisa al heredado.",
+ "estilo": {"forma": "fuerte", "arcilla": "#cfc8bb", "techo": "#8e4a38", "acento": "#8f8a80", "modelos": {
+  "casa": "local/colonial_casa_ladrillo",
+  "cuartel": "local/colonial_cuartel",
+  "torre": "local/colonial_garita",
+  "deposito": "local/colonial_almacen",
+  "centro": "recinto/holanda_centro",
+  "mercado": "recinto/holanda_mercado",
+  "fortaleza": "recinto/holanda_fortaleza",
+  "hito_economia": "recinto/holanda_hito_economia",
+  "hito_guerra": "recinto/holanda_hito_guerra",
+  "maravilla": "recinto/holanda_maravilla"
+ }}
 }

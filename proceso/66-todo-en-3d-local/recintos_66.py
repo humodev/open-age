@@ -86,7 +86,7 @@ def neutrales():
                 "canoas, un almacén colonial, puestos y fardos. Sin color del equipo.",
         "suelos": [pis("rect", 1.12, 1.12, color="#8a7a58", esquina=0.1)],
         "anillos": [],
-        "piezas": [pz("local/colonial_almacen", -0.26, -0.12, 0.34, 90, equipo=False)],
+        "piezas": [pz("local/colonial_almacen", -0.26, -0.12, 0.34, 90)],
         "utileria": [
             ut("agua", [[0.0, -0.46]], ancho=1.1, fondo=0.22), ut("muelle", [[0.18, -0.36, 0]], escala=1.0),
             ut("canoa", [[0.36, -0.44, 80], [0.02, -0.5, 100]], escala=1.0),
@@ -116,12 +116,14 @@ def neutrales():
         "suelos": [pis("rect", 1.12, 1.12, color="#857055", esquina=0.1), patio("rect", 0.86, 0.86, color="#93805e")],
         "anillos": [{"forma": "rect", "ancho": 1.04, "fondo": 1.04, "esquina": 0.08, "material": "palos",
                      "puerta": {"ancho": 0.2}}],
-        "piezas": [pz("local/colonial_ingenio", -0.06, -0.16, 0.58, 0, equipo=False),
-                   pz("local/colonial_casa", 0.3, 0.2, 0.28, -90, equipo=False)],
+        "piezas": [pz("local/colonial_ingenio", -0.06, -0.16, 0.58, 0),
+                   pz(PROC_CASA, 0.3, 0.2, 0.28, -90)],
         "utileria": [ut("cana", [[-0.32, 0.22, 10], [-0.2, 0.3, -20], [-0.36, 0.06, 80]], escala=1.2),
                      ut("barriles", [[0.04, 0.22], [0.36, -0.3]]),
                      ut("caballo", [[-0.06, 0.12, 90]], escala=1.1, color="#6a5440")],
     }
+    r["neutral_ingenio"] = a_utileria(r["neutral_ingenio"], "ingenio")
+    r["neutral_ingenio"]["utileria"][-1]["equipo"] = False
     r["neutral_sitio"] = {
         "nota": "Sitio sagrado del mapa: círculo de piedras paradas alrededor de una huanca (piedra sagrada del "
                 "pipeline local) con ofrendas. Es de nadie y sagrado: sin color del equipo.",
@@ -423,17 +425,50 @@ def tupies():
 
 # ------------------------------------------------------------------ Potencias coloniales
 
+# Casa y capilla encaladas: el pipeline no las dio (tres intentos; Paint agrisa el blanco y el alfa por
+# fondo se come las paredes). Van como utilería procedural (Recintos._prop "casa_colonial" y "capilla").
+PROC_CASA = "proc/casa_colonial"
+PROC_CAPILLA = "proc/capilla"
+CUERPO = {"centro": 3.4, "mercado": 3.4, "fortaleza": 3.4, "hito_economia": 3.4, "hito_guerra": 3.4,
+          "maravilla": 5.4, "casa": 1.4, "ingenio": 2.4}
+
+
+def a_utileria(rec, tipo, p=None):
+    """Pasa las piezas proc/… de un recinto a su utilería, con la escala de la huella del tipo."""
+    p = p or {}
+    cuerpo = CUERPO[tipo]
+    quedan = []
+    for q in rec["piezas"]:
+        if not q["modelo"].startswith("proc/"):
+            quedan.append({k: v for k, v in q.items()} )
+            continue
+        cap = q["modelo"] == PROC_CAPILLA
+        giro = q["giro"] if not isinstance(q["giro"], str) else 0
+        u = ut("capilla" if cap else "casa_colonial", [[q["x"], q["z"], giro]],
+               escala=round(q["lado"] * cuerpo / (0.62 if cap else 0.52), 2))
+        if p.get("color_casa"):
+            u["color"] = p["color_casa"]
+        if p.get("techo_casa"):
+            u["color_techo"] = p["techo_casa"]
+        if cap:
+            u["equipo"] = False
+        rec["utileria"].append(u)
+    rec["piezas"] = quedan
+    return rec
+
+
 POTENCIAS = {
     # muro, casa, tinte de las piezas, bandera (colores fijos, no del equipo) [verificar]
-    "invasores": {"muro": "revoque_colonial", "casa": "local/colonial_casa", "tinte": None,
+    "invasores": {"muro": "revoque_colonial", "casa": PROC_CASA, "tinte": None,
                   "bandera": {"colores": ["#efeadc"]}},
-    "castilla": {"muro": "revoque_colonial", "casa": "local/colonial_casa", "tinte": None,
+    "castilla": {"muro": "revoque_colonial", "casa": PROC_CASA, "tinte": None,
                  "bandera": {"colores": ["#efeadc"], "aspa": "#9a3a2e"}},
-    "portugal": {"muro": "revoque_colonial", "casa": "local/colonial_casa", "tinte": "#f4f2ee",
+    "portugal": {"muro": "revoque_colonial", "casa": PROC_CASA, "tinte": "#f4f2ee", "color_casa": "#f2efe8",
                  "bandera": {"colores": ["#efeadc", "#3a5a9a", "#efeadc"], "franjas": "v"}},
     "holanda": {"muro": "ladrillo_holandes", "casa": "local/colonial_casa_ladrillo", "tinte": None,
                 "bandera": {"colores": ["#d9822b", "#efeadc", "#2c4c8c"]}},
-    "francia": {"muro": "sillar_gris", "casa": "local/colonial_casa", "tinte": "#d8dade",
+    "francia": {"muro": "sillar_gris", "casa": PROC_CASA, "tinte": "#d8dade", "color_casa": "#c4c0b6",
+                "techo_casa": "#5a5e66",
                 "bandera": {"colores": ["#f2efe6"]}},
     "paulistas": {"muro": "taipa", "casa": "local/colonial_casa_taipa", "tinte": None, "bandera": None},
 }
@@ -445,7 +480,7 @@ def coloniales():
         muro, casa, tinte = p["muro"], p["casa"], p["tinte"]
         T = {"tinte": tinte} if tinte else {}
         band = [ut("bandera", [[0.0, -0.06]], alto=1.6, escala=1.2, **p["bandera"])] if p["bandera"] else []
-        cuartel, igl, alm, gar, ing = ("local/colonial_cuartel", "local/colonial_iglesia", "local/colonial_almacen",
+        cuartel, igl, alm, gar, ing = ("local/colonial_cuartel", PROC_CAPILLA, "local/colonial_almacen",
                                        "local/colonial_garita", "local/colonial_ingenio")
         if pot == "paulistas":
             r[f"{pot}_centro"] = {
@@ -534,6 +569,20 @@ def coloniales():
             "utileria": [ut("fuente", [[0.0, 0.06]], escala=0.8)] + (
                 [ut("bandera", [[0.1, -0.12]], alto=1.6, escala=1.2, **p["bandera"])] if p["bandera"] else []),
         }
+    for k in list(r):
+        pot, tipo = k.split("_", 1)
+        r[k] = a_utileria(r[k], tipo, POTENCIAS[pot])
+        for q in r[k]["piezas"]:
+            if q.get("equipo") is False and "tinte" in q and q["modelo"] == PROC_CAPILLA:
+                q.pop("tinte")
+    for pot, p in POTENCIAS.items():
+        if p["casa"] != PROC_CASA:
+            continue
+        r[f"colonial_casa_{pot}"] = a_utileria({
+            "nota": f"Casa colonial encalada ({pot}): paredes de adobe encalado, techo de teja parda a dos aguas y un "
+                    "toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.",
+            "suelos": [pis("rect", 1.1, 1.0, color="#8c7c5e", esquina=0.1)], "anillos": [],
+            "piezas": [pz(PROC_CASA, 0.0, 0.0, 0.92, 0)], "utileria": []}, "casa", p)
     return r
 
 

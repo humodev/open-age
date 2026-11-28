@@ -1,6 +1,22 @@
 {
  "_doc": "Color del equipo en los modelos generados de edificios (proceso/58-edificios-locales). Clave: el nombre del modelo como en estilo.modelos («local/<pueblo>_<tipo>»). La máscara es assets/generados/modelos/<clave>_mascara.png (tools/mascara_equipo_3d.py --metodo=rojo --edificio: las telas y fajas pintadas en rojo plano en la referencia); luz_ref, la luminancia media de lo enmascarado, la usa src/game/shaders/equipo_3d.gdshader; cobertura, la parte de la superficie teñida. Lo escribe tools/gen3d_pipeline.py (paso mascara). Sin entrada, el modelo queda con su textura y el color va solo en el estandarte. Solo imagen.",
  "mascaras": {
+  "local/adal_casa": {
+   "luz_ref": 0.1318,
+   "cobertura": 0.167
+  },
+  "local/adal_cuartel": {
+   "luz_ref": 0.0789,
+   "cobertura": 0.0871
+  },
+  "local/adal_tienda": {
+   "luz_ref": 0.0289,
+   "cobertura": 0.2663
+  },
+  "local/adal_torre": {
+   "luz_ref": 0.1424,
+   "cobertura": 0.2111
+  },
   "local/andes_casa_bahareque": {
    "luz_ref": 0.1059,
    "cobertura": 0.2202
@@ -85,13 +101,41 @@
    "luz_ref": 0.1681,
    "cobertura": 0.1698
   },
+  "local/birmanos_casa": {
+   "luz_ref": 0.0442,
+   "cobertura": 0.2741
+  },
+  "local/birmanos_cuartel": {
+   "luz_ref": 0.0285,
+   "cobertura": 0.2572
+  },
+  "local/birmanos_pyatthat": {
+   "luz_ref": 0.0446,
+   "cobertura": 0.2719
+  },
   "local/colonial_almacen": {
    "luz_ref": 0.2984,
    "cobertura": 0.1305
   },
   "local/colonial_casa": {
-   "luz_ref": 0.2035,
-   "cobertura": 0.0776
+   "luz_ref": 0.1539,
+   "cobertura": 0.1953
+  },
+  "local/colonial_casa_ladrillo": {
+   "luz_ref": 0.0944,
+   "cobertura": 0.1617
+  },
+  "local/colonial_casa_taipa": {
+   "luz_ref": 0.0912,
+   "cobertura": 0.1372
+  },
+  "local/colonial_cuartel": {
+   "luz_ref": 0.2324,
+   "cobertura": 0.1718
+  },
+  "local/colonial_garita": {
+   "luz_ref": 0.0513,
+   "cobertura": 0.0158
   },
   "local/colonial_ingenio": {
    "luz_ref": 0.0468,

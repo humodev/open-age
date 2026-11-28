@@ -46,7 +46,7 @@ def grupos():
                              "hito_guerra": "recinto/tupies_hito_guerra", "maravilla": "recinto/tupies_maravilla"}
     casas = {"holanda": "colonial_casa_ladrillo", "paulistas": "colonial_casa_taipa"}
     for pot in ["invasores", "castilla", "portugal", "holanda", "francia", "paulistas"]:
-        g["colonial"][pot] = {"casa": "local/" + casas.get(pot, "colonial_casa"), "cuartel": "local/colonial_cuartel",
+        g["colonial"][pot] = {"casa": ("local/" + casas[pot]) if pot in casas else f"recinto/colonial_casa_{pot}", "cuartel": "local/colonial_cuartel",
                               "torre": "local/colonial_garita", "deposito": "local/colonial_almacen",
                               **{t: f"recinto/{pot}_{t}" for t in ["centro", "mercado", "fortaleza", "hito_economia",
                                                                     "hito_guerra", "maravilla"]}}

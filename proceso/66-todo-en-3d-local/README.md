@@ -44,6 +44,48 @@ Oca, cuartel, depósito y mercado guaraníes (pueblos parientes); propios: la ta
 
 Corral mapuche (palos, caballos, ovejas, bebedero), gult etíope (campo de tef en surcos con el gojjo bet), hoyo con estacas y fojo con estrepes (recintos de 1×1).
 
+Capturas de las sobras (el hoyo y el fojo casi no se ven, como corresponde a una trampa):
+
+![Corral y hoyo mapuches, azul](img/mapuches_azul.jpg)
+![Corral y hoyo mapuches, violeta](img/mapuches_violeta.jpg)
+![Gult etíope, azul](img/etiopia_azul.jpg)
+![Gult etíope, violeta](img/etiopia_violeta.jpg)
+![Fojo de Palmares, azul](img/palmares_azul.jpg)
+![Fojo de Palmares, violeta](img/palmares_violeta.jpg)
+
+### Neutrales del mapa
+
+Dueño -1, sin color del equipo (los toldos toman el gris neutral). `data/arte_base.json → modelos_neutrales`:
+- **Feria** en tres estilos, según el terreno: feria (puestos en ronda y banderín ocre), puerto de río (muelle, canoas, el almacén colonial) y feria de altura (pirca baja, llamas, casa redonda).
+- **Ingenio:** la casa de moenda del pipeline, la casa de purgar, caña, barriles y bueyes en un cerco de palos.
+- **Sitio sagrado:** círculo de piedras paradas alrededor de una huanca del pipeline.
+- **Lalibela:** la iglesia en cruz griega (Bete Giyorgis) en su foso de toba roja, procedural: el pipeline la dio como losa y como torre.
+
+Con el centro inca de referencia; en el llano (feria), el río (puerto) y la montaña (altura):
+
+![Neutrales en el llano, azul](img/tawantinsuyu_llano_azul.jpg)
+![Neutrales en el llano, violeta](img/tawantinsuyu_llano_violeta.jpg)
+![Neutrales en el río](img/tawantinsuyu_rio_azul.jpg)
+![Neutrales en la montaña](img/tawantinsuyu_montana_azul.jpg)
+
+### Potencias coloniales (invasores, Castilla, Portugal, Países Bajos, Francia, paulistas)
+
+Un juego común: cuerpo de guardia, garita, almacén e ingenio del pipeline; casa encalada y capilla procedurales (el pipeline no dio las paredes blancas en tres intentos). Por potencia cambian el muro (revoque encalado; ladrillo en los Países Bajos; sillar gris en Francia; taipa con empalizada en el arraial paulista), la casa (la de ladrillo con hastial escalonado holandesa, la bandeirista de taipa) y la **bandera de colores fijos** (Castilla: aspa de Borgoña; Países Bajos: la del príncipe, naranja, blanco y azul; Francia: blanca; Portugal: blanca y azul, a verificar; los paulistas, sin bandera). La capilla es chica y sin color del equipo (sin realce religioso). El color del equipo va en la faja del muro, los paños de la puerta, los toldos y las máscaras.
+
+![Invasores, azul](img/invasores_azul.jpg)
+![Invasores, violeta](img/invasores_violeta.jpg)
+![Castilla, azul](img/castilla_azul.jpg)
+![Castilla, violeta](img/castilla_violeta.jpg)
+![Portugal, azul](img/portugal_azul.jpg)
+![Portugal, violeta](img/portugal_violeta.jpg)
+![Países Bajos, azul](img/holanda_azul.jpg)
+![Países Bajos, violeta](img/holanda_violeta.jpg)
+![Francia, azul](img/francia_azul.jpg)
+![Francia, violeta](img/francia_violeta.jpg)
+![Paulistas, azul](img/paulistas_azul.jpg)
+![Paulistas, violeta](img/paulistas_violeta.jpg)
+
 ## Commits
 
-- (este) inventario, herramientas, andinos, tupíes y sobras
+- `54c43a4` inventario, herramientas, andinos, tupíes y sobras
+- (este) neutrales y potencias coloniales

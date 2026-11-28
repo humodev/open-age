@@ -357,7 +357,7 @@
    ],
    "anillos": [],
    "piezas": [
-    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.12, "lado": 0.34, "giro": 90, "equipo": false}
+    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.12, "lado": 0.34, "giro": 90}
    ],
    "utileria": [
     {"tipo": "agua", "en": [[0.0, -0.46]], "ancho": 1.1, "fondo": 0.22},
@@ -401,13 +401,13 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "esquina": 0.08, "material": "palos", "puerta": {"ancho": 0.2}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_ingenio", "x": -0.06, "z": -0.16, "lado": 0.58, "giro": 0, "equipo": false},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": 0.2, "lado": 0.28, "giro": -90, "equipo": false}
+    {"modelo": "local/colonial_ingenio", "x": -0.06, "z": -0.16, "lado": 0.58, "giro": 0}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.2, 0.3, -20], [-0.36, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.04, 0.22], [0.36, -0.3]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.12, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.12, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "casa_colonial", "en": [[0.3, 0.2, -90]], "escala": 1.29, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1201,14 +1201,14 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_cuartel", "x": -0.12, "z": -0.26, "lado": 0.42, "giro": 0},
-    {"modelo": "local/colonial_iglesia", "x": 0.28, "z": -0.24, "lado": 0.24, "giro": 0, "equipo": false},
-    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90},
-    {"modelo": "local/colonial_casa", "x": 0.28, "z": 0.12, "lado": 0.24, "giro": -90}
+    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90}
    ],
    "utileria": [
     {"tipo": "bandera", "en": [[0.0, -0.06]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc"]},
     {"tipo": "canon", "en": [[-0.14, 0.3, 180], [0.14, 0.3, 180]], "escala": 1.2},
-    {"tipo": "barriles", "en": [[0.04, 0.18]]}
+    {"tipo": "barriles", "en": [[0.04, 0.18]]},
+    {"tipo": "capilla", "en": [[0.28, -0.24, 0]], "escala": 1.32, "equipo": false},
+    {"tipo": "casa_colonial", "en": [[0.28, 0.12, -90]], "escala": 1.57}
    ],
    "proceso": "66"
   },
@@ -1220,15 +1220,15 @@
    ],
    "anillos": [],
    "piezas": [
-    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": -0.34, "lado": 0.24, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.38, "z": -0.12, "lado": 0.22, "giro": -90}
+    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0}
    ],
    "utileria": [
     {"tipo": "puesto", "en": [[-0.32, 0.1, 90], [-0.32, 0.34, 90], [0.32, 0.14, -90], [0.32, 0.38, -90], [0.0, -0.08, 0]], "escala": 1.25, "equipo": true, "color_techo": "#8a7a62", "bienes": ["#d2b04a", "#7c4a32", "#b8c070", "#a8563a", "#5a6a8a"]},
     {"tipo": "barriles", "en": [[-0.06, 0.2]]},
     {"tipo": "fardos", "en": [[0.1, 0.3, 30]]},
-    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#efeadc"]}
+    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#efeadc"]},
+    {"tipo": "casa_colonial", "en": [[0.14, -0.34, 0]], "escala": 1.57},
+    {"tipo": "casa_colonial", "en": [[0.38, -0.12, -90]], "escala": 1.44}
    ],
    "proceso": "66"
   },
@@ -1262,14 +1262,14 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "esquina": 0.08, "material": "palos", "banderas": true, "puerta": {"ancho": 0.2}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90},
-    {"modelo": "local/colonial_iglesia", "x": 0.3, "z": 0.2, "lado": 0.2, "giro": -90, "equipo": false}
+    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.18, 0.3, -20], [-0.34, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.02, 0.2], [0.04, 0.34]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "casa_colonial", "en": [[0.3, -0.24, -90]], "escala": 1.96},
+    {"tipo": "capilla", "en": [[0.3, 0.2, -90]], "escala": 1.1, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1305,19 +1305,19 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "material": "revoque_colonial", "faja": true, "faja_pct": 60, "banderas": true, "puerta": {"ancho": 0.1}, "torres": {"n": 4, "desde_deg": 45, "radio_cm": 30, "mas_alto_cm": 20, "redonda": false}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_iglesia", "x": 0.0, "z": -0.3, "lado": 0.26, "giro": 0, "equipo": false},
     {"modelo": "local/colonial_cuartel", "x": -0.3, "z": -0.06, "lado": 0.26, "giro": 90},
-    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90},
-    {"modelo": "local/colonial_casa", "x": -0.32, "z": -0.36, "lado": 0.16, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.32, "z": -0.36, "lado": 0.16, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": -0.3, "z": 0.3, "lado": 0.16, "giro": 180},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": 0.3, "lado": 0.16, "giro": 180},
-    {"modelo": "local/colonial_casa", "x": -0.14, "z": 0.36, "lado": 0.16, "giro": 180},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": 0.36, "lado": 0.16, "giro": 180}
+    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90}
    ],
    "utileria": [
     {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8},
-    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc"]}
+    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc"]},
+    {"tipo": "capilla", "en": [[0.0, -0.3, 0]], "escala": 2.26, "equipo": false},
+    {"tipo": "casa_colonial", "en": [[-0.32, -0.36, 0]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[0.32, -0.36, 0]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[-0.3, 0.3, 180]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[0.3, 0.3, 180]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[-0.14, 0.36, 180]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[0.14, 0.36, 180]], "escala": 1.66}
    ],
    "proceso": "66"
   },
@@ -1332,14 +1332,14 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_cuartel", "x": -0.12, "z": -0.26, "lado": 0.42, "giro": 0},
-    {"modelo": "local/colonial_iglesia", "x": 0.28, "z": -0.24, "lado": 0.24, "giro": 0, "equipo": false},
-    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90},
-    {"modelo": "local/colonial_casa", "x": 0.28, "z": 0.12, "lado": 0.24, "giro": -90}
+    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90}
    ],
    "utileria": [
     {"tipo": "bandera", "en": [[0.0, -0.06]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc"], "aspa": "#9a3a2e"},
     {"tipo": "canon", "en": [[-0.14, 0.3, 180], [0.14, 0.3, 180]], "escala": 1.2},
-    {"tipo": "barriles", "en": [[0.04, 0.18]]}
+    {"tipo": "barriles", "en": [[0.04, 0.18]]},
+    {"tipo": "capilla", "en": [[0.28, -0.24, 0]], "escala": 1.32, "equipo": false},
+    {"tipo": "casa_colonial", "en": [[0.28, 0.12, -90]], "escala": 1.57}
    ],
    "proceso": "66"
   },
@@ -1351,15 +1351,15 @@
    ],
    "anillos": [],
    "piezas": [
-    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": -0.34, "lado": 0.24, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.38, "z": -0.12, "lado": 0.22, "giro": -90}
+    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0}
    ],
    "utileria": [
     {"tipo": "puesto", "en": [[-0.32, 0.1, 90], [-0.32, 0.34, 90], [0.32, 0.14, -90], [0.32, 0.38, -90], [0.0, -0.08, 0]], "escala": 1.25, "equipo": true, "color_techo": "#8a7a62", "bienes": ["#d2b04a", "#7c4a32", "#b8c070", "#a8563a", "#5a6a8a"]},
     {"tipo": "barriles", "en": [[-0.06, 0.2]]},
     {"tipo": "fardos", "en": [[0.1, 0.3, 30]]},
-    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#efeadc"], "aspa": "#9a3a2e"}
+    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#efeadc"], "aspa": "#9a3a2e"},
+    {"tipo": "casa_colonial", "en": [[0.14, -0.34, 0]], "escala": 1.57},
+    {"tipo": "casa_colonial", "en": [[0.38, -0.12, -90]], "escala": 1.44}
    ],
    "proceso": "66"
   },
@@ -1393,14 +1393,14 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "esquina": 0.08, "material": "palos", "banderas": true, "puerta": {"ancho": 0.2}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90},
-    {"modelo": "local/colonial_iglesia", "x": 0.3, "z": 0.2, "lado": 0.2, "giro": -90, "equipo": false}
+    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.18, 0.3, -20], [-0.34, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.02, 0.2], [0.04, 0.34]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "casa_colonial", "en": [[0.3, -0.24, -90]], "escala": 1.96},
+    {"tipo": "capilla", "en": [[0.3, 0.2, -90]], "escala": 1.1, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1436,19 +1436,19 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "material": "revoque_colonial", "faja": true, "faja_pct": 60, "banderas": true, "puerta": {"ancho": 0.1}, "torres": {"n": 4, "desde_deg": 45, "radio_cm": 30, "mas_alto_cm": 20, "redonda": false}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_iglesia", "x": 0.0, "z": -0.3, "lado": 0.26, "giro": 0, "equipo": false},
     {"modelo": "local/colonial_cuartel", "x": -0.3, "z": -0.06, "lado": 0.26, "giro": 90},
-    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90},
-    {"modelo": "local/colonial_casa", "x": -0.32, "z": -0.36, "lado": 0.16, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": 0.32, "z": -0.36, "lado": 0.16, "giro": 0},
-    {"modelo": "local/colonial_casa", "x": -0.3, "z": 0.3, "lado": 0.16, "giro": 180},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": 0.3, "lado": 0.16, "giro": 180},
-    {"modelo": "local/colonial_casa", "x": -0.14, "z": 0.36, "lado": 0.16, "giro": 180},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": 0.36, "lado": 0.16, "giro": 180}
+    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90}
    ],
    "utileria": [
     {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8},
-    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc"], "aspa": "#9a3a2e"}
+    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc"], "aspa": "#9a3a2e"},
+    {"tipo": "capilla", "en": [[0.0, -0.3, 0]], "escala": 2.26, "equipo": false},
+    {"tipo": "casa_colonial", "en": [[-0.32, -0.36, 0]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[0.32, -0.36, 0]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[-0.3, 0.3, 180]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[0.3, 0.3, 180]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[-0.14, 0.36, 180]], "escala": 1.66},
+    {"tipo": "casa_colonial", "en": [[0.14, 0.36, 180]], "escala": 1.66}
    ],
    "proceso": "66"
   },
@@ -1463,14 +1463,14 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_cuartel", "x": -0.12, "z": -0.26, "lado": 0.42, "giro": 0, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_iglesia", "x": 0.28, "z": -0.24, "lado": 0.24, "giro": 0, "equipo": false, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.28, "z": 0.12, "lado": 0.24, "giro": -90, "tinte": "#f4f2ee"}
+    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90, "tinte": "#f4f2ee"}
    ],
    "utileria": [
     {"tipo": "bandera", "en": [[0.0, -0.06]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc", "#3a5a9a", "#efeadc"], "franjas": "v"},
     {"tipo": "canon", "en": [[-0.14, 0.3, 180], [0.14, 0.3, 180]], "escala": 1.2},
-    {"tipo": "barriles", "en": [[0.04, 0.18]]}
+    {"tipo": "barriles", "en": [[0.04, 0.18]]},
+    {"tipo": "capilla", "en": [[0.28, -0.24, 0]], "escala": 1.32, "color": "#f2efe8", "equipo": false},
+    {"tipo": "casa_colonial", "en": [[0.28, 0.12, -90]], "escala": 1.57, "color": "#f2efe8"}
    ],
    "proceso": "66"
   },
@@ -1482,15 +1482,15 @@
    ],
    "anillos": [],
    "piezas": [
-    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": -0.34, "lado": 0.24, "giro": 0, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.38, "z": -0.12, "lado": 0.22, "giro": -90, "tinte": "#f4f2ee"}
+    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0, "tinte": "#f4f2ee"}
    ],
    "utileria": [
     {"tipo": "puesto", "en": [[-0.32, 0.1, 90], [-0.32, 0.34, 90], [0.32, 0.14, -90], [0.32, 0.38, -90], [0.0, -0.08, 0]], "escala": 1.25, "equipo": true, "color_techo": "#8a7a62", "bienes": ["#d2b04a", "#7c4a32", "#b8c070", "#a8563a", "#5a6a8a"]},
     {"tipo": "barriles", "en": [[-0.06, 0.2]]},
     {"tipo": "fardos", "en": [[0.1, 0.3, 30]]},
-    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#efeadc", "#3a5a9a", "#efeadc"], "franjas": "v"}
+    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#efeadc", "#3a5a9a", "#efeadc"], "franjas": "v"},
+    {"tipo": "casa_colonial", "en": [[0.14, -0.34, 0]], "escala": 1.57, "color": "#f2efe8"},
+    {"tipo": "casa_colonial", "en": [[0.38, -0.12, -90]], "escala": 1.44, "color": "#f2efe8"}
    ],
    "proceso": "66"
   },
@@ -1524,14 +1524,14 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "esquina": 0.08, "material": "palos", "banderas": true, "puerta": {"ancho": 0.2}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_iglesia", "x": 0.3, "z": 0.2, "lado": 0.2, "giro": -90, "equipo": false, "tinte": "#f4f2ee"}
+    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0, "tinte": "#f4f2ee"}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.18, 0.3, -20], [-0.34, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.02, 0.2], [0.04, 0.34]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "casa_colonial", "en": [[0.3, -0.24, -90]], "escala": 1.96, "color": "#f2efe8"},
+    {"tipo": "capilla", "en": [[0.3, 0.2, -90]], "escala": 1.1, "color": "#f2efe8", "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1567,19 +1567,19 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "material": "revoque_colonial", "faja": true, "faja_pct": 60, "banderas": true, "puerta": {"ancho": 0.1}, "torres": {"n": 4, "desde_deg": 45, "radio_cm": 30, "mas_alto_cm": 20, "redonda": false}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_iglesia", "x": 0.0, "z": -0.3, "lado": 0.26, "giro": 0, "equipo": false, "tinte": "#f4f2ee"},
     {"modelo": "local/colonial_cuartel", "x": -0.3, "z": -0.06, "lado": 0.26, "giro": 90, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": -0.32, "z": -0.36, "lado": 0.16, "giro": 0, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.32, "z": -0.36, "lado": 0.16, "giro": 0, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": -0.3, "z": 0.3, "lado": 0.16, "giro": 180, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": 0.3, "lado": 0.16, "giro": 180, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": -0.14, "z": 0.36, "lado": 0.16, "giro": 180, "tinte": "#f4f2ee"},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": 0.36, "lado": 0.16, "giro": 180, "tinte": "#f4f2ee"}
+    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90, "tinte": "#f4f2ee"}
    ],
    "utileria": [
     {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8},
-    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc", "#3a5a9a", "#efeadc"], "franjas": "v"}
+    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#efeadc", "#3a5a9a", "#efeadc"], "franjas": "v"},
+    {"tipo": "capilla", "en": [[0.0, -0.3, 0]], "escala": 2.26, "color": "#f2efe8", "equipo": false},
+    {"tipo": "casa_colonial", "en": [[-0.32, -0.36, 0]], "escala": 1.66, "color": "#f2efe8"},
+    {"tipo": "casa_colonial", "en": [[0.32, -0.36, 0]], "escala": 1.66, "color": "#f2efe8"},
+    {"tipo": "casa_colonial", "en": [[-0.3, 0.3, 180]], "escala": 1.66, "color": "#f2efe8"},
+    {"tipo": "casa_colonial", "en": [[0.3, 0.3, 180]], "escala": 1.66, "color": "#f2efe8"},
+    {"tipo": "casa_colonial", "en": [[-0.14, 0.36, 180]], "escala": 1.66, "color": "#f2efe8"},
+    {"tipo": "casa_colonial", "en": [[0.14, 0.36, 180]], "escala": 1.66, "color": "#f2efe8"}
    ],
    "proceso": "66"
   },
@@ -1594,14 +1594,14 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_cuartel", "x": -0.12, "z": -0.26, "lado": 0.42, "giro": 0},
-    {"modelo": "local/colonial_iglesia", "x": 0.28, "z": -0.24, "lado": 0.24, "giro": 0, "equipo": false},
     {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90},
     {"modelo": "local/colonial_casa_ladrillo", "x": 0.28, "z": 0.12, "lado": 0.24, "giro": -90}
    ],
    "utileria": [
     {"tipo": "bandera", "en": [[0.0, -0.06]], "alto": 1.6, "escala": 1.2, "colores": ["#d9822b", "#efeadc", "#2c4c8c"]},
     {"tipo": "canon", "en": [[-0.14, 0.3, 180], [0.14, 0.3, 180]], "escala": 1.2},
-    {"tipo": "barriles", "en": [[0.04, 0.18]]}
+    {"tipo": "barriles", "en": [[0.04, 0.18]]},
+    {"tipo": "capilla", "en": [[0.28, -0.24, 0]], "escala": 1.32, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1656,13 +1656,13 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0},
-    {"modelo": "local/colonial_casa_ladrillo", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90},
-    {"modelo": "local/colonial_iglesia", "x": 0.3, "z": 0.2, "lado": 0.2, "giro": -90, "equipo": false}
+    {"modelo": "local/colonial_casa_ladrillo", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.18, 0.3, -20], [-0.34, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.02, 0.2], [0.04, 0.34]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "capilla", "en": [[0.3, 0.2, -90]], "escala": 1.1, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1698,7 +1698,6 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "material": "ladrillo_holandes", "faja": true, "faja_pct": 60, "banderas": true, "puerta": {"ancho": 0.1}, "torres": {"n": 4, "desde_deg": 45, "radio_cm": 30, "mas_alto_cm": 20, "redonda": false}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_iglesia", "x": 0.0, "z": -0.3, "lado": 0.26, "giro": 0, "equipo": false},
     {"modelo": "local/colonial_cuartel", "x": -0.3, "z": -0.06, "lado": 0.26, "giro": 90},
     {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90},
     {"modelo": "local/colonial_casa_ladrillo", "x": -0.32, "z": -0.36, "lado": 0.16, "giro": 0},
@@ -1710,7 +1709,8 @@
    ],
    "utileria": [
     {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8},
-    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#d9822b", "#efeadc", "#2c4c8c"]}
+    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#d9822b", "#efeadc", "#2c4c8c"]},
+    {"tipo": "capilla", "en": [[0.0, -0.3, 0]], "escala": 2.26, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1725,14 +1725,14 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_cuartel", "x": -0.12, "z": -0.26, "lado": 0.42, "giro": 0, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_iglesia", "x": 0.28, "z": -0.24, "lado": 0.24, "giro": 0, "equipo": false, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.28, "z": 0.12, "lado": 0.24, "giro": -90, "tinte": "#d8dade"}
+    {"modelo": "local/colonial_almacen", "x": -0.28, "z": 0.12, "lado": 0.26, "giro": 90, "tinte": "#d8dade"}
    ],
    "utileria": [
     {"tipo": "bandera", "en": [[0.0, -0.06]], "alto": 1.6, "escala": 1.2, "colores": ["#f2efe6"]},
     {"tipo": "canon", "en": [[-0.14, 0.3, 180], [0.14, 0.3, 180]], "escala": 1.2},
-    {"tipo": "barriles", "en": [[0.04, 0.18]]}
+    {"tipo": "barriles", "en": [[0.04, 0.18]]},
+    {"tipo": "capilla", "en": [[0.28, -0.24, 0]], "escala": 1.32, "color": "#c4c0b6", "color_techo": "#5a5e66", "equipo": false},
+    {"tipo": "casa_colonial", "en": [[0.28, 0.12, -90]], "escala": 1.57, "color": "#c4c0b6", "color_techo": "#5a5e66"}
    ],
    "proceso": "66"
   },
@@ -1744,15 +1744,15 @@
    ],
    "anillos": [],
    "piezas": [
-    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": -0.34, "lado": 0.24, "giro": 0, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.38, "z": -0.12, "lado": 0.22, "giro": -90, "tinte": "#d8dade"}
+    {"modelo": "local/colonial_almacen", "x": -0.26, "z": -0.3, "lado": 0.34, "giro": 0, "tinte": "#d8dade"}
    ],
    "utileria": [
     {"tipo": "puesto", "en": [[-0.32, 0.1, 90], [-0.32, 0.34, 90], [0.32, 0.14, -90], [0.32, 0.38, -90], [0.0, -0.08, 0]], "escala": 1.25, "equipo": true, "color_techo": "#8a7a62", "bienes": ["#d2b04a", "#7c4a32", "#b8c070", "#a8563a", "#5a6a8a"]},
     {"tipo": "barriles", "en": [[-0.06, 0.2]]},
     {"tipo": "fardos", "en": [[0.1, 0.3, 30]]},
-    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#f2efe6"]}
+    {"tipo": "bandera", "en": [[0.46, 0.46]], "alto": 1.3, "colores": ["#f2efe6"]},
+    {"tipo": "casa_colonial", "en": [[0.14, -0.34, 0]], "escala": 1.57, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "casa_colonial", "en": [[0.38, -0.12, -90]], "escala": 1.44, "color": "#c4c0b6", "color_techo": "#5a5e66"}
    ],
    "proceso": "66"
   },
@@ -1786,14 +1786,14 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "esquina": 0.08, "material": "palos", "banderas": true, "puerta": {"ancho": 0.2}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_iglesia", "x": 0.3, "z": 0.2, "lado": 0.2, "giro": -90, "equipo": false, "tinte": "#d8dade"}
+    {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0, "tinte": "#d8dade"}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.18, 0.3, -20], [-0.34, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.02, 0.2], [0.04, 0.34]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "casa_colonial", "en": [[0.3, -0.24, -90]], "escala": 1.96, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "capilla", "en": [[0.3, 0.2, -90]], "escala": 1.1, "color": "#c4c0b6", "color_techo": "#5a5e66", "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1829,19 +1829,19 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "material": "sillar_gris", "faja": true, "faja_pct": 60, "banderas": true, "puerta": {"ancho": 0.1}, "torres": {"n": 4, "desde_deg": 45, "radio_cm": 30, "mas_alto_cm": 20, "redonda": false}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_iglesia", "x": 0.0, "z": -0.3, "lado": 0.26, "giro": 0, "equipo": false, "tinte": "#d8dade"},
     {"modelo": "local/colonial_cuartel", "x": -0.3, "z": -0.06, "lado": 0.26, "giro": 90, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": -0.32, "z": -0.36, "lado": 0.16, "giro": 0, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.32, "z": -0.36, "lado": 0.16, "giro": 0, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": -0.3, "z": 0.3, "lado": 0.16, "giro": 180, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.3, "z": 0.3, "lado": 0.16, "giro": 180, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": -0.14, "z": 0.36, "lado": 0.16, "giro": 180, "tinte": "#d8dade"},
-    {"modelo": "local/colonial_casa", "x": 0.14, "z": 0.36, "lado": 0.16, "giro": 180, "tinte": "#d8dade"}
+    {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90, "tinte": "#d8dade"}
    ],
    "utileria": [
     {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8},
-    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#f2efe6"]}
+    {"tipo": "bandera", "en": [[0.1, -0.12]], "alto": 1.6, "escala": 1.2, "colores": ["#f2efe6"]},
+    {"tipo": "capilla", "en": [[0.0, -0.3, 0]], "escala": 2.26, "color": "#c4c0b6", "color_techo": "#5a5e66", "equipo": false},
+    {"tipo": "casa_colonial", "en": [[-0.32, -0.36, 0]], "escala": 1.66, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "casa_colonial", "en": [[0.32, -0.36, 0]], "escala": 1.66, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "casa_colonial", "en": [[-0.3, 0.3, 180]], "escala": 1.66, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "casa_colonial", "en": [[0.3, 0.3, 180]], "escala": 1.66, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "casa_colonial", "en": [[-0.14, 0.36, 180]], "escala": 1.66, "color": "#c4c0b6", "color_techo": "#5a5e66"},
+    {"tipo": "casa_colonial", "en": [[0.14, 0.36, 180]], "escala": 1.66, "color": "#c4c0b6", "color_techo": "#5a5e66"}
    ],
    "proceso": "66"
   },
@@ -1856,14 +1856,14 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_casa_taipa", "x": -0.22, "z": -0.24, "lado": 0.34, "giro": 0},
-    {"modelo": "local/colonial_iglesia", "x": 0.26, "z": -0.24, "lado": 0.26, "giro": 0, "equipo": false},
     {"modelo": "local/colonial_casa_taipa", "x": -0.3, "z": 0.16, "lado": 0.26, "giro": 90},
     {"modelo": "local/colonial_cuartel", "x": 0.26, "z": 0.14, "lado": 0.3, "giro": -90}
    ],
    "utileria": [
     {"tipo": "fogon", "en": [[0.0, 0.06]]},
     {"tipo": "estandarte", "en": [[0.02, 0.24]]},
-    {"tipo": "barriles", "en": [[-0.06, -0.04]]}
+    {"tipo": "barriles", "en": [[-0.06, -0.04]]},
+    {"tipo": "capilla", "en": [[0.26, -0.24, 0]], "escala": 1.43, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1916,13 +1916,13 @@
    ],
    "piezas": [
     {"modelo": "local/colonial_ingenio", "x": -0.12, "z": -0.18, "lado": 0.5, "giro": 0},
-    {"modelo": "local/colonial_casa_taipa", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90},
-    {"modelo": "local/colonial_iglesia", "x": 0.3, "z": 0.2, "lado": 0.2, "giro": -90, "equipo": false}
+    {"modelo": "local/colonial_casa_taipa", "x": 0.3, "z": -0.24, "lado": 0.3, "giro": -90}
    ],
    "utileria": [
     {"tipo": "cana", "en": [[-0.32, 0.22, 10], [-0.18, 0.3, -20], [-0.34, 0.06, 80]], "escala": 1.2},
     {"tipo": "barriles", "en": [[0.02, 0.2], [0.04, 0.34]]},
-    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"}
+    {"tipo": "caballo", "en": [[-0.06, 0.1, 90]], "escala": 1.1, "color": "#6a5440"},
+    {"tipo": "capilla", "en": [[0.3, 0.2, -90]], "escala": 1.1, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -1957,7 +1957,6 @@
     {"forma": "rect", "ancho": 1.04, "fondo": 1.04, "material": "taipa", "faja": true, "faja_pct": 60, "banderas": true, "puerta": {"ancho": 0.1}, "torres": {"n": 4, "desde_deg": 45, "radio_cm": 30, "mas_alto_cm": 20, "redonda": false}}
    ],
    "piezas": [
-    {"modelo": "local/colonial_iglesia", "x": 0.0, "z": -0.3, "lado": 0.26, "giro": 0, "equipo": false},
     {"modelo": "local/colonial_cuartel", "x": -0.3, "z": -0.06, "lado": 0.26, "giro": 90},
     {"modelo": "local/colonial_almacen", "x": 0.3, "z": -0.06, "lado": 0.24, "giro": -90},
     {"modelo": "local/colonial_casa_taipa", "x": -0.32, "z": -0.36, "lado": 0.16, "giro": 0},
@@ -1968,7 +1967,8 @@
     {"modelo": "local/colonial_casa_taipa", "x": 0.14, "z": 0.36, "lado": 0.16, "giro": 180}
    ],
    "utileria": [
-    {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8}
+    {"tipo": "fuente", "en": [[0.0, 0.06]], "escala": 0.8},
+    {"tipo": "capilla", "en": [[0.0, -0.3, 0]], "escala": 2.26, "equipo": false}
    ],
    "proceso": "66"
   },
@@ -2262,6 +2262,54 @@
    ],
    "utileria": [
     {"tipo": "estandarte", "en": [[0.12, 0.08]]}
+   ],
+   "proceso": "66"
+  },
+  "colonial_casa_invasores": {
+   "nota": "Casa colonial encalada (invasores): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.",
+   "suelos": [
+    {"tipo": "pisado", "forma": "rect", "ancho": 1.1, "color": "#8c7c5e", "borde": 0.06, "esquina": 0.1, "fondo": 1.0}
+   ],
+   "anillos": [],
+   "piezas": [],
+   "utileria": [
+    {"tipo": "casa_colonial", "en": [[0.0, 0.0, 0]], "escala": 2.48}
+   ],
+   "proceso": "66"
+  },
+  "colonial_casa_castilla": {
+   "nota": "Casa colonial encalada (castilla): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.",
+   "suelos": [
+    {"tipo": "pisado", "forma": "rect", "ancho": 1.1, "color": "#8c7c5e", "borde": 0.06, "esquina": 0.1, "fondo": 1.0}
+   ],
+   "anillos": [],
+   "piezas": [],
+   "utileria": [
+    {"tipo": "casa_colonial", "en": [[0.0, 0.0, 0]], "escala": 2.48}
+   ],
+   "proceso": "66"
+  },
+  "colonial_casa_portugal": {
+   "nota": "Casa colonial encalada (portugal): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.",
+   "suelos": [
+    {"tipo": "pisado", "forma": "rect", "ancho": 1.1, "color": "#8c7c5e", "borde": 0.06, "esquina": 0.1, "fondo": 1.0}
+   ],
+   "anillos": [],
+   "piezas": [],
+   "utileria": [
+    {"tipo": "casa_colonial", "en": [[0.0, 0.0, 0]], "escala": 2.48, "color": "#f2efe8"}
+   ],
+   "proceso": "66"
+  },
+  "colonial_casa_francia": {
+   "nota": "Casa colonial encalada (francia): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.",
+   "suelos": [
+    {"tipo": "pisado", "forma": "rect", "ancho": 1.1, "color": "#8c7c5e", "borde": 0.06, "esquina": 0.1, "fondo": 1.0}
+   ],
+   "anillos": [],
+   "piezas": [],
+   "utileria": [
+    {"tipo": "casa_colonial", "en": [[0.0, 0.0, 0]], "escala": 2.48, "color": "#c4c0b6", "color_techo": "#5a5e66"}
    ],
    "proceso": "66"
   }

@@ -712,6 +712,45 @@ static func _prop(b: _Obra, tipo: String, at: Vector3, yaw: float, e: float, pr:
 		"agua":
 			# Lámina de agua (orilla del puerto): una losa baja azul verdosa.
 			b.caja(P.call(Vector3(0, 0.005, 0)), Vector3(float(pr.get("ancho", 1.0)), 0.01, float(pr.get("fondo", 0.4))) * e, yaw, Color(str(pr.get("color", "#4f6e72"))))
+		"casa_colonial", "capilla":
+			# Casa encalada y capilla coloniales (proceso/66): el pipeline no da paredes blancas (Paint
+			# las agrisa y el alfa por fondo se las come); van por partes con color por vértice.
+			var muro := Color(str(pr.get("color", "#ece6d8")))
+			var teja := Color(str(pr.get("color_techo", "#7a4a34")))
+			var cap := tipo == "capilla"
+			var ancho := 0.38 if cap else 0.52
+			var fondo := 0.62 if cap else 0.4
+			var alto_m := 0.4 if cap else 0.3
+			b.caja(P.call(Vector3(0, 0.03, 0)), Vector3(ancho + 0.04, 0.06, fondo + 0.04) * e, yaw, muro.darkened(0.25))
+			b.caja(P.call(Vector3(0, alto_m / 2.0, 0)), Vector3(ancho, alto_m, fondo) * e, yaw, muro)
+			# Techo a dos aguas de teja parda (caída hacia los costados), con la cumbrera.
+			var inc := deg_to_rad(30.0)
+			var faldon := (ancho / 2.0 + 0.05) / cos(inc)
+			for sg: float in [1.0, -1.0]:
+				var c := Vector3(sg * (ancho / 4.0 + 0.012), alto_m + tan(inc) * ancho / 4.0, 0)
+				b.caja(P.call(c), Vector3(faldon, 0.035, fondo + 0.08) * e, yaw, teja.darkened(0.06 if sg > 0 else 0.0), Vector3(0, 0, -sg * inc))
+			var cumbre := alto_m + tan(inc) * ancho / 2.0
+			b.caja(P.call(Vector3(0, cumbre + 0.01, 0)), Vector3(0.04, 0.03, fondo + 0.08) * e, yaw, teja.darkened(0.2))
+			for sg: float in [1.0, -1.0]: # hastiales
+				for j in 4:
+					var hj := (cumbre - alto_m) * (1.0 - j / 4.0)
+					var wj := ancho * (1.0 - j / 4.0)
+					b.caja(P.call(Vector3(0, alto_m + (cumbre - alto_m) * j / 4.0 + hj / 8.0, sg * fondo / 2.0)), Vector3(wj, hj / 4.0, 0.02) * e, yaw, muro.darkened(0.03))
+			var oscuro := Color("3a2c24")
+			b.caja(P.call(Vector3(0, 0.1, fondo / 2.0 + 0.006)), Vector3(0.1, 0.2, 0.012) * e, yaw, Palette.WOOD_BEAM.darkened(0.2))
+			if cap:
+				# Espadaña chica al frente con una campana y una cruz chica (sin realce: lo sagrado sin color).
+				b.caja(P.call(Vector3(0, cumbre + 0.1, fondo / 2.0)), Vector3(0.18, 0.26, 0.04) * e, yaw, muro)
+				b.caja(P.call(Vector3(0, cumbre + 0.12, fondo / 2.0 + 0.022)), Vector3(0.06, 0.08, 0.008) * e, yaw, oscuro)
+				b.caja(P.call(Vector3(0, cumbre + 0.27, fondo / 2.0)), Vector3(0.015, 0.08, 0.015) * e, yaw, Color("6a6058"))
+				b.caja(P.call(Vector3(0, cumbre + 0.285, fondo / 2.0)), Vector3(0.05, 0.015, 0.015) * e, yaw, Color("6a6058"))
+				for sg: float in [1.0, -1.0]:
+					b.caja(P.call(Vector3(sg * (ancho / 2.0 + 0.006), 0.24, 0.05)), Vector3(0.012, 0.09, 0.05) * e, yaw, oscuro)
+			else:
+				for sx: float in [-0.16, 0.16]:
+					b.caja(P.call(Vector3(sx, 0.17, fondo / 2.0 + 0.006)), Vector3(0.07, 0.07, 0.012) * e, yaw, oscuro)
+				if pr.get("equipo", true):
+					b.equipo_caja(P.call(Vector3(0, 0.23, fondo / 2.0 + 0.05)), Vector3(0.16, 0.012, 0.1) * e, yaw, Vector3(deg_to_rad(-15), 0, 0))
 		"iglesia_cruz":
 			# Iglesia monolítica en cruz griega (Bete Giyorgis, Lalibela): zócalo de tres escalones, el
 			# bloque en cruz, ventanas en dos hileras y la cruz escalonada en relieve en el techo.

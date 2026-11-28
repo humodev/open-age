@@ -28,5 +28,18 @@
   "centro": {
    "nombre": "Arraial"
   }
- }
+ },
+ "_estilo": "Copia del estilo de invasores con modelos propios (proceso/66): el estilo entero pisa al heredado.",
+ "estilo": {"forma": "fuerte", "arcilla": "#cfc8bb", "techo": "#8e4a38", "acento": "#8f8a80", "modelos": {
+  "casa": "local/colonial_casa_taipa",
+  "cuartel": "local/colonial_cuartel",
+  "torre": "local/colonial_garita",
+  "deposito": "local/colonial_almacen",
+  "centro": "recinto/paulistas_centro",
+  "mercado": "recinto/paulistas_mercado",
+  "fortaleza": "recinto/paulistas_fortaleza",
+  "hito_economia": "recinto/paulistas_hito_economia",
+  "hito_guerra": "recinto/paulistas_hito_guerra",
+  "maravilla": "recinto/paulistas_maravilla"
+ }}
 }

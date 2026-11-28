@@ -10,8 +10,20 @@
   "forma": "fuerte",
   "arcilla": "#cfc8bb",
   "techo": "#8e4a38",
-  "acento": "#8f8a80"
- },
+  "acento": "#8f8a80",
+  "modelos": {
+   "casa": "recinto/colonial_casa_invasores",
+   "cuartel": "local/colonial_cuartel",
+   "torre": "local/colonial_garita",
+   "deposito": "local/colonial_almacen",
+   "centro": "recinto/invasores_centro",
+   "mercado": "recinto/invasores_mercado",
+   "fortaleza": "recinto/invasores_fortaleza",
+   "hito_economia": "recinto/invasores_hito_economia",
+   "hito_guerra": "recinto/invasores_hito_guerra",
+   "maravilla": "recinto/invasores_maravilla"
+  }
+},
  "edades": [
   "Hueste",
   "Fuerte",

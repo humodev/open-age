@@ -174,6 +174,9 @@ NUEVAS = {
 DESCARTADAS = {
     "adal_mezquita": "FLUX pintó una cruz las dos veces (41 y 42, con «no cross» en el prompt): no se genera el 3D",
     "neutral_lalibela": "41: losa vista desde arriba; 42: torre en T. Va procedural (utilería iglesia_cruz)",
+    "colonial_casa": "41: prisma de tejas (el alfa se comió las paredes blancas); 42 (fondo oscuro, de frente): lámina; "
+                     "43 (40°): techo roto sin paredes. Va procedural (utilería casa_colonial)",
+    "colonial_iglesia": "42 y 43 de frente: cáscara abierta. Va procedural (utilería capilla)",
 }
 
 

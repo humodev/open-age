@@ -11,5 +11,18 @@
   "Fuerte",
   "Gobernación",
   "Virreinato"
- ]
+ ],
+ "_estilo": "Copia del estilo de invasores con modelos propios (proceso/66): el estilo entero pisa al heredado.",
+ "estilo": {"forma": "fuerte", "arcilla": "#cfc8bb", "techo": "#8e4a38", "acento": "#8f8a80", "modelos": {
+  "casa": "recinto/colonial_casa_castilla",
+  "cuartel": "local/colonial_cuartel",
+  "torre": "local/colonial_garita",
+  "deposito": "local/colonial_almacen",
+  "centro": "recinto/castilla_centro",
+  "mercado": "recinto/castilla_mercado",
+  "fortaleza": "recinto/castilla_fortaleza",
+  "hito_economia": "recinto/castilla_hito_economia",
+  "hito_guerra": "recinto/castilla_hito_guerra",
+  "maravilla": "recinto/castilla_maravilla"
+ }}
 }

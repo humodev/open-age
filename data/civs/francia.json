@@ -12,5 +12,18 @@
   "Compañía",
   "Embajada"
  ],
- "_edades": "Comptoir: la factoría de comercio; Compañía: la Compagnie des Indes orientales (1664); Embajada: las embajadas de Luis XIV a Narai (1685 y 1687) [verificar]."
+ "_edades": "Comptoir: la factoría de comercio; Compañía: la Compagnie des Indes orientales (1664); Embajada: las embajadas de Luis XIV a Narai (1685 y 1687) [verificar].",
+ "_estilo": "Copia del estilo de invasores con modelos propios (proceso/66): el estilo entero pisa al heredado.",
+ "estilo": {"forma": "fuerte", "arcilla": "#cfc8bb", "techo": "#8e4a38", "acento": "#8f8a80", "modelos": {
+  "casa": "recinto/colonial_casa_francia",
+  "cuartel": "local/colonial_cuartel",
+  "torre": "local/colonial_garita",
+  "deposito": "local/colonial_almacen",
+  "centro": "recinto/francia_centro",
+  "mercado": "recinto/francia_mercado",
+  "fortaleza": "recinto/francia_fortaleza",
+  "hito_economia": "recinto/francia_hito_economia",
+  "hito_guerra": "recinto/francia_hito_guerra",
+  "maravilla": "recinto/francia_maravilla"
+ }}
 }
