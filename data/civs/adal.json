@@ -16,8 +16,20 @@
   "forma": "azotea",
   "arcilla": "#d8c39a",
   "techo": "#a88c5f",
-  "acento": "#2f6b5a"
- },
+  "acento": "#2f6b5a",
+  "modelos": {
+   "casa": "local/adal_casa",
+   "torre": "local/adal_torre",
+   "cuartel": "local/adal_cuartel",
+   "centro": "recinto/adal_centro",
+   "deposito": "recinto/adal_deposito",
+   "mercado": "recinto/adal_mercado",
+   "fortaleza": "recinto/adal_fortaleza",
+   "hito_economia": "recinto/adal_hito_economia",
+   "hito_guerra": "recinto/adal_hito_guerra",
+   "maravilla": "recinto/adal_maravilla"
+  }
+},
  "edades": [
   "Garad",
   "Sultanato",

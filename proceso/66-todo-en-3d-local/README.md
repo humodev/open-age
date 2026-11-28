@@ -85,7 +85,15 @@ Un juego común: cuerpo de guardia, garita, almacén e ingenio del pipeline; cas
 ![Paulistas, azul](img/paulistas_azul.jpg)
 ![Paulistas, violeta](img/paulistas_violeta.jpg)
 
+### Adal
+
+Casa de Harar de piedra revocada y techo plano, torre del Jugol, cuartel y la tienda del imán, del pipeline. El campamento móvil del imán como centro (tiendas, caballos, estandartes); el Jugol en anillo irregular con torres en la fortaleza y la maravilla (Harar); cañones otomanos en el hito de guerra (desde 1541). **Sin mezquita:** FLUX la pintó dos veces con una cruz arriba, aun pidiendo «no cross»; queda pendiente (ver «Pendientes»).
+
+![Adal, azul](img/adal_azul.jpg)
+![Adal, violeta](img/adal_violeta.jpg)
+
 ## Commits
 
 - `54c43a4` inventario, herramientas, andinos, tupíes y sobras
-- (este) neutrales y potencias coloniales
+- `7a6e104` neutrales y potencias coloniales
+- (este) Adal
