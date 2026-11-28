@@ -342,10 +342,10 @@ func _new_game() -> void:
 		if (pid != local or aivai) and not (_args.has("red") and not slots[pid].get("ia", true)): # --- red --- el rival humano no es IA
 			var sl: Dictionary = slots[pid]
 			var ai := SimAI.new(sim, pid, sl.get("dificultad", "normal"))
-			ai.personality = sl.get("estilo", "normal")
+			ai.set_style(str(sl.get("estilo", "normal")))
 			sim.ais.append(ai)
 			ai_ids.append(pid)
-			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.personality}
+			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
 	opts["terreno"] = sim.terrain
 	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
 	if colores_arg is String:

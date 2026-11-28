@@ -45,6 +45,10 @@ var rally := Vector2i(-1, -1)
 var calm_since := 0
 var personality := "normal" # estilo: pacifica, normal, acosadora, agresiva (reglas.json → estilos_ia); pasiva en campañas
 var level: Dictionary = {} # dificultad (reglas.json → dificultades)
+# --- proceso/35 --- estilo de jugador (data/estilos_ia.json; `set_style`). Vacíos: juega como siempre.
+var plan: Dictionary = {} # decisiones propias del estilo (hito_desde_min, prefiere, ataca_desde_edad…)
+var _st_over: Dictionary = {} # reglas.estilos_ia[personalidad] con los cambios del estilo
+var style_key := "" # clave del estilo de data/estilos_ia.json ("" si no hay)
 var centers: Array[SimEntity] = [] # edificios propios terminados que entrenan aldeanos (capital incluida)
 var last_expand := 0
 var last_hunt := 0
@@ -94,6 +98,45 @@ func set_difficulty(key: String) -> void:
 	max_villagers = level["max_aldeanos"]
 	ratio_early = level.get("proporcion_temprana", sim.data.reglas["ia_economia"]["proporcion_temprana"])
 	ratio_late = level.get("proporcion_tardia", sim.data.reglas["ia_economia"]["proporcion_tardia"])
+
+
+## --- proceso/35 --- Estilo de juego: una clave de reglas.estilos_ia (como siempre) o un estilo
+## de jugador de data/estilos_ia.json, que pone su dificultad base, le cambia claves y trae su
+## plan. Llamar después de crear la IA (pisa la dificultad si el estilo trae la suya).
+func set_style(key: String) -> void:
+	var def: Dictionary = sim.data.estilos.get(key, {}) if not key.begins_with("_") else {}
+	if def.is_empty():
+		personality = key
+		return
+	style_key = key
+	set_difficulty(str(def.get("dificultad", "normal")))
+	level = level.duplicate(true)
+	_merge_into(level, def.get("nivel", {}))
+	max_villagers = int(level["max_aldeanos"])
+	ratio_early = level.get("proporcion_temprana", sim.data.reglas["ia_economia"]["proporcion_temprana"])
+	ratio_late = level.get("proporcion_tardia", sim.data.reglas["ia_economia"]["proporcion_tardia"])
+	personality = str(def.get("personalidad", "normal"))
+	_st_over = (sim.data.reglas.get("estilos_ia", {}).get(personality, {}) as Dictionary).duplicate(true)
+	_merge_into(_st_over, def.get("estilo", {}))
+	plan = def.get("plan", {})
+	if plan.get("muralla_siempre", false):
+		_wall_alert = true
+
+
+## Cambia en `into` las claves de `over`; los diccionarios se cambian clave por clave.
+func _merge_into(into: Dictionary, over: Dictionary) -> void:
+	for k in over:
+		if over[k] is Dictionary and into.get(k) is Dictionary and not (over[k] as Dictionary).is_empty():
+			_merge_into(into[k], over[k])
+		else:
+			into[k] = over[k]
+
+
+## El estilo de reglas.estilos_ia que usa la IA, con los cambios del estilo de jugador.
+func _style_cfg() -> Dictionary:
+	if style_key != "":
+		return _st_over
+	return sim.data.reglas.get("estilos_ia", {}).get(personality, {})
 
 
 func thinks_now() -> bool:
@@ -174,7 +217,9 @@ func think() -> void:
 		_goal = _wonder_type()
 	else:
 		_wonder_on = false
-	_economy(p, vill, centro, saving)
+	# --- proceso/35 --- `economia_cada`: el jugador que no es pro reparte aldeanos de vez en cuando.
+	if int(plan.get("economia_cada", 1)) <= 1 or (sim.tick / int(level["piensa_cada_ticks"])) % int(plan["economia_cada"]) == 0:
+		_economy(p, vill, centro, saving)
 	_buildings(p, vill, centro, by_type, saving)
 	var held_levels := _levels(p, army, by_type, saving, _threat(centro) != null)
 	var held_late := _late_buys(p, army, by_type, saving, _threat(centro) != null) # --- paso 3 ---
@@ -695,6 +740,11 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	# Experta (`campana_en_centros`): también en los centros nuevos; antes un ataque al segundo
 	# centro mataba a sus aldeanos sin campana (veterano, ronda 6: de 36 a 20 aldeanos).
 	var watch: Array[SimEntity] = [centro]
+	# --- proceso/35 --- radios de la campana en datos (reglas.ia_campana; la dificultad los cambia
+	# con campana_radio y campana_defensa_radio).
+	var bell: Dictionary = sim.data.reglas.get("ia_campana", {})
+	var watch_r := int(level.get("campana_radio", bell.get("radio", 16000)))
+	var def_r := int(level.get("campana_defensa_radio", bell.get("defensa_radio", 20000)))
 	if level.get("campana_en_centros", false):
 		for c in centers:
 			if c != centro:
@@ -702,11 +752,11 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	for c in watch:
 		var en := 0
 		for e in sim.military():
-			if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and sim.dist_to(e, c) < 16000:
+			if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and sim.dist_to(e, c) < watch_r:
 				en += 1
 		var de := 0
 		for u in army:
-			if sim.dist_to(u, c) < 20000:
+			if sim.dist_to(u, c) < def_r:
 				de += 1
 		if c == centro or en - de > enemies - defenders:
 			enemies = en
@@ -884,6 +934,13 @@ func _wants_hito(p: Dictionary, n_vill: int, by_type: Dictionary, extra: Diction
 	if p["age"] >= sim.dp(player).edades.size() or sim.hito_in_progress(player) or p["age"] >= int(level.get("edad_max", 99)):
 		return false
 	var need: int = 13 + 8 * (int(p["age"]) - 1)
+	# --- proceso/35 --- el estilo elige con cuántos aldeanos y desde qué minuto ahorra.
+	var ah: Array = plan.get("aldeanos_hito", [])
+	if int(p["age"]) - 1 < ah.size():
+		need = int(ah[int(p["age"]) - 1])
+	var hd: Array = plan.get("hito_desde_min", [])
+	if int(p["age"]) - 1 < hd.size() and sim.tick < int(hd[int(p["age"]) - 1]) * 600:
+		return false
 	if p["age"] >= 2 and not by_type.has("cuartel"):
 		return false
 	if n_vill < need:
@@ -1153,7 +1210,7 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 		for t in _producer_types() + (["cuartel"] if main != "cuartel" else []):
 			if t != main and by_type.get(t, []).is_empty() and p["age"] >= int(sim.dp(player).edificios[t].get("edad_min", 1)):
 				others_missing = true
-	if (n_cuartel == 0 and vill.size() >= 11) or (not others_missing and ((n_cuartel == 1 and p["age"] >= 2 and vill.size() >= 24) or rich)):
+	if (n_cuartel == 0 and vill.size() >= int(level.get("primer_cuartel_aldeanos", 11))) or (not others_missing and ((n_cuartel == 1 and p["age"] >= 2 and vill.size() >= 24) or rich)):
 		if not unbuilt.has(main) and p["age"] >= int(sim.dp(player).edificios[main].get("edad_min", 1)):
 			_try_build(main, p, vill, centro, 2)
 	# El edificio de la unidad preferida de la civ (`ia_unidades`: el jinete noble etíope sale
@@ -1267,7 +1324,7 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 		_fortress(p, vill, centro, by_type, unbuilt) # --- paso 4 --- (ahorrando para el hito, no)
 	_wall(p, vill, centro, by_type, saving) # --- muralla ---
 	# Torre (la fácil, ninguna: `torres_max`; proceso/24, 4q).
-	if p["age"] >= 2 and sim.dp(player).edificios.has("torre") and by_type.get("torre", []).size() < int(level.get("torres_max", 1)) and p["res"]["piedra"] >= 250 and not (saving and _goal_is_wonder()): # --- paso 7 --- la piedra de la maravilla
+	if p["age"] >= 2 and sim.dp(player).edificios.has("torre") and by_type.get("torre", []).size() < int(level.get("torres_max", 1)) and (not plan.get("muralla_siempre", false) or _wall_up(by_type)) and p["res"]["piedra"] >= 250 and not (saving and _goal_is_wonder()): # --- paso 7 --- la piedra de la maravilla
 		_try_build("torre", p, vill, centro, 1)
 
 
@@ -1790,7 +1847,7 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 		var siege := _siege_units(makes, int(p["age"]))
 		var ram: String = siege[0]
 		var area: String = siege[1]
-		var want_ram: bool = p["age"] >= 2 and ram != "" and _count(army, ram) < 1 + wave / 2 and army.size() >= 6
+		var want_ram: bool = p["age"] >= 2 and ram != "" and _count(army, ram) < maxi(1 + wave / 2, int(plan.get("asedio_para_atacar", 0))) and army.size() >= 6
 		var want_area: bool = area != "" and area != ram and _wants_area_siege(army, area)
 		# Con las dos, la que falta más (el ariete solo, sin el de área, llenaba el taller).
 		var pick := ""
@@ -1933,10 +1990,17 @@ func _wall(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Di
 		_wall_alert = t != null and t.is_military()
 	var dd := sim.dp(player)
 	var wall := _wall_type(dd)
+	# --- proceso/35 --- la tortuga sin muralla de piedra (mapuches, Palmares) levanta la empalizada.
+	if wall == "" and plan.get("muralla_siempre", false):
+		wall = _palisade_type(dd)
 	if wall == "" or age < int(dd.edificios[wall].get("edad_min", 1)):
 		return
 	if age < (int(cfg["edad_temprana"]) if _wall_alert else int(cfg["edad"])):
 		return
+	# --- proceso/35 --- la tortuga vuelve a trazar si el lienzo no se pudo pagar al aplicarse
+	# (otro gasto del mismo turno se llevó la piedra y no quedó ningún tramo).
+	if plan.get("muralla_siempre", false) and not _wall_tiles.is_empty() and not by_type.has(wall) and sim.tick - _wall_check > 600:
+		_wall_tiles = []
 	# Ahorrando para el hito de la II a la III no, salvo con la alerta; desde la III la muralla
 	# va aunque ahorre (la experta ahorra siempre), salvo para la maravilla.
 	if vill.size() < int(cfg["aldeanos_min"]) or saving and (age < int(cfg["edad"]) and not _wall_alert or _goal_is_wonder()):
@@ -1961,6 +2025,7 @@ func _wall(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Di
 		if ids.is_empty():
 			return
 		_wall_tiles = tiles
+		_wall_check = sim.tick # --- proceso/35 --- desde cuándo (lo mira la tortuga para volver a trazar)
 		var mid: Array = tiles[tiles.size() / 2]
 		var gate: String = dd.edificios[wall].get("su_puerta", "")
 		var rest := tiles.filter(func(t: Array) -> bool: return t != mid)
@@ -1988,6 +2053,24 @@ func _wall(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Di
 
 
 ## La muralla del pueblo: lo que levanta el aldeano en línea, de piedra y que no se camina.
+## --- proceso/35 --- ¿Ya hay tramos de la muralla (o de la empalizada de la tortuga)?
+func _wall_up(by_type: Dictionary) -> bool:
+	var dd := sim.dp(player)
+	var w := _wall_type(dd)
+	if w == "":
+		w = _palisade_type(dd)
+	return w != "" and by_type.has(w)
+
+
+## --- proceso/35 --- La empalizada del pueblo: en línea, de madera y que no se camina.
+func _palisade_type(dd: SimData) -> String:
+	for k: String in dd.unidades["aldeano"].get("construye", []):
+		var d: Dictionary = dd.edificios.get(k, {})
+		if d.get("linea", false) and not d.get("transitable", false) and Sim.material_of(d) == "madera":
+			return k
+	return ""
+
+
 func _wall_type(dd: SimData) -> String:
 	for k: String in dd.unidades["aldeano"].get("construye", []):
 		var d: Dictionary = dd.edificios.get(k, {})
@@ -2107,6 +2190,24 @@ func _counter_order(p: Dictionary) -> Array[String]:
 		if not out.has(t):
 			out.append(t)
 	var dd := sim.dp(player)
+	# --- proceso/35 --- `prefiere`: el estilo pone primero lo suyo (también lo propio del pueblo).
+	var pref: Array = plan.get("prefiere", [])
+	if not pref.is_empty():
+		var first: Array[String] = []
+		var keys: Array = dd.unidades.keys()
+		keys.sort()
+		for t: String in keys:
+			var ud: Dictionary = dd.unidades[t]
+			if ud.get("funcion", "") in ["civil", "asedio", "explorador", "comercio", "ganado", ""] or int(ud.get("edad_min", 1)) > int(p["age"]):
+				continue
+			if not out.has(t) and (own.get("unidades", []) as Array).any(func(it: Dictionary) -> bool: return it["tipo"] == t):
+				continue # lo propio con tope (`max_pct`, `contra_montados`) ya lo filtró ia_propias
+			if pref.has(ud.get("funcion", "")) or pref.has("montado") and ud.get("montado", false):
+				first.append(t)
+		for t in out:
+			if not first.has(t):
+				first.append(t)
+		out = first
 	return out.filter(func(t: String) -> bool: return dd.unidades.has(t) and dd.unidades[t]["edad_min"] <= p["age"])
 
 
@@ -2219,7 +2320,7 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 			sim.push_command({"t": "move", "player": player, "ids": help, "x": ally.x, "y": ally.y, "amove": true})
 			_say("voy_defender", {"a": _ally_under(ally), "n": help.size()})
 		return
-	var st: Dictionary = sim.data.reglas.get("estilos_ia", {}).get(personality, {})
+	var st: Dictionary = _style_cfg()
 	if personality == "paz": # solo para las pruebas de economía: no pelea fuera de su base
 		st = {"ataca_base": false, "incursiones": "no", "controla_mapa": false}
 	var need: int = int(st.get("ataque_base", level["ataque_base"])) + int(st.get("ataque_paso", level["ataque_paso"])) * wave
@@ -2228,6 +2329,16 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 		need = mini(need, int(level["ejercito_max"]))
 	var gap: int = int(st.get("ataque_espera_ticks", level["ataque_espera_ticks"]))
 	var attacks: bool = st.get("ataca_base", personality != "pasiva") and sim.tick >= int(level.get("primer_ataque_ticks", 0))
+	# --- proceso/35 --- la tortuga no sale antes de su edad; el principiante, sin asedio no sale.
+	if int(sim.players[player]["age"]) < int(plan.get("ataca_desde_edad", 0)):
+		attacks = false
+	var siege_need := int(plan.get("asedio_para_atacar", 0))
+	if siege_need > 0 and int(sim.players[player]["age"]) >= 2:
+		var sg := 0
+		for u in army:
+			sg += 1 if u.fn == "asedio" else 0
+		if sg < siege_need:
+			attacks = false
 	var home := army
 	# --- ronda 8, 05 --- La maravilla rival va antes que los sitios: si se la deja, gana.
 	if attacks and _hit_wonder(army):
@@ -2268,9 +2379,15 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 		last_raid = sim.tick
 		var prey: SimEntity = null
 		var best_d := 1 << 60
+		var cores: Array[SimEntity] = []
+		if plan.has("presa_lejos"):
+			cores = _enemy_cores()
 		for pid in _enemy_pids():
 			for e in sim.owned(pid):
-				if e.alive and e.inside < 0 and (e.fn == "civil" or e.def.has("fuente") or e.def.has("deposito")):
+				# --- proceso/35 --- el hostigador no va a la presa pegada a un centro rival
+				if not cores.is_empty() and cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < int(plan["presa_lejos"])):
+					continue
+				if e.alive and e.inside < 0 and (e.fn == "civil" or (e.fn == "comercio" if plan.get("solo_aldeanos", false) else (e.def.has("fuente") or e.def.has("deposito")))):
 					var d := Sim.dist(e.x, e.y, rally.x, rally.y)
 					if d < best_d or d == best_d and e.id < prey.id:
 						best_d = d
@@ -2345,6 +2462,9 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 func _garrison_step(army: Array[SimEntity]) -> Array[SimEntity]:
 	var need_rule := int(sim.data.reglas["sitios"].get("guarnicion_pob", 0))
 	var cfg: Dictionary = sim.data.reglas.get("ia_guarnicion", {})
+	if level.has("guarnicion") and not cfg.is_empty(): # --- proceso/35 --- el estilo cambia claves
+		cfg = cfg.duplicate()
+		cfg.merge(level["guarnicion"], true)
 	if need_rule <= 0 or cfg.is_empty() or not level.get("toma_sitios", true):
 		return army
 	var keep := {}
@@ -3114,7 +3234,7 @@ func _pick_rival(ref: SimEntity) -> int:
 		if ai != self and ai.focus >= 0 and not sim.enemies(player, ai.player) and ai.player != player:
 			if sim.enemies(player, ai.focus) and not sim.players[ai.focus]["defeated"]:
 				return ai.focus
-	var st: Dictionary = sim.data.reglas.get("estilos_ia", {}).get(personality, {})
+	var st: Dictionary = _style_cfg()
 	var how: String = st.get("objetivo", "cercano")
 	var best := -1
 	var best_v := 1 << 60

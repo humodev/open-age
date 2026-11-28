@@ -1,0 +1,9 @@
+semilla 7: GANA a las 17:29 (rendicion) · ataques 1 (13:00:24+2 contra 3) · tropa perdida 14
+semilla 21: sin terminar a las 30:00 () · ataques 1 (13:00:24+2 contra 3) · tropa perdida 33
+semilla 3: GANA a las 24:44 (rendicion) · ataques 1 (14:20:26+2 contra 5) · tropa perdida 14
+semilla 11: GANA a las 29:50 (rendicion) · ataques 1 (13:40:26+2 contra 2) · tropa perdida 30
+semilla 42: GANA a las 27:38 (rendicion) · ataques 1 (13:00:26+2 contra 1) · tropa perdida 25
+semilla 5: GANA a las 22:17 (rendicion) · ataques 1 (13:00:24+2 contra 2) · tropa perdida 18
+semilla 13: GANA a las 25:35 (rendicion) · ataques 1 (14:20:26+2 contra 0) · tropa perdida 21
+semilla 99: GANA a las 18:47 (rendicion) · ataques 1 (13:00:24+2 contra 3) · tropa perdida 13
+RESUMEN dif=facil semillas=7,21,3,11,42,5,13,99: ganó 7 de 8

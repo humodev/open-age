@@ -1,0 +1,67 @@
+{
+  "_doc": "Estilos de jugador para la IA (proceso/35-torneo-de-expertos). Cada estilo es una estrategia: parte de una dificultad (`dificultad`) y de un estilo de reglas.estilos_ia (`personalidad`), y cambia claves de los dos (`nivel` cambia claves de la dificultad; `estilo`, del estilo). `plan` son decisiones propias del estilo que la IA lee en SimAI: hito_desde_min (minuto desde el que ahorra para el hito de la edad I→II, II→III, III→IV), aldeanos_hito (aldeanos que necesita para ahorrar, por edad), prefiere (funciones o rasgos de unidad que entrena primero: choque, linea, distancia, montado), ataca_desde_edad (no ataca la base antes), muralla_siempre (amuralla en la II sin esperar a que lo ataquen), economia_cada (reparte aldeanos una de cada N pensadas: aldeanos ociosos un rato), asedio_para_atacar (no sale sin N piezas de asedio cuando ya puede hacerlas), solo_aldeanos (las incursiones van a aldeanos y comerciantes, no a edificios), presa_lejos (milésimas: no va a la presa que está a menos de eso de un centro rival). En `nivel`, `guarnicion` cambia claves de reglas.ia_guarnicion y `primer_cuartel_aldeanos` dice con cuántos aldeanos va el primer cuartel (11 si no dice). `verifica`: lo que tiene que pasar en la partida para decir que el estilo hizo lo que dice (lo mide tools/torneo_estilos.gd). `grupo`: experto o dia (el torneo no los cruza). Sin estilo de este archivo, la IA juega como antes.",
+  "rush": {
+    "grupo": "experto", "nombre": "Rush", "dificultad": "experta", "personalidad": "agresiva",
+    "descripcion": "Ataque temprano en la edad I con el lancero y el choque de su pueblo; sube a la II después del golpe.",
+    "nivel": { "primer_ataque_ticks": 2400, "primer_cuartel_aldeanos": 8, "max_aldeanos": 70, "ejercito_minimo_ahorrando": [0, 14, 24, 36], "productores_max": 4, "expansion": { "centros_max": 2 } },
+    "estilo": { "ataque_base": 7, "ataque_paso": 3, "ataque_espera_ticks": 300, "objetivo": "debil" },
+    "plan": { "hito_desde_min": [7, 0, 0], "prefiere": ["choque", "linea"] },
+    "verifica": { "llega_tropa": 5, "llega_min_max": 9, "radio": 25000 }
+  },
+  "boom": {
+    "grupo": "experto", "nombre": "Boom", "dificultad": "experta", "personalidad": "normal",
+    "descripcion": "Economía máxima: aldeanos sin parar, varios centros temprano, poco ejército; ataca tarde.",
+    "nivel": { "max_aldeanos": 130, "primer_ataque_ticks": 13200, "ejercito_minimo_ahorrando": [0, 6, 12, 30], "expansion": { "centros_max": 4, "aldeanos": [18, 32, 48], "edad_min": 1, "junta_desde_pct": 0 } },
+    "estilo": { "ataque_base": 30, "ataque_paso": 6, "incursiones": "no" },
+    "plan": {},
+    "verifica": { "centros_min": 3, "centros_hasta_min": 22, "primer_ataque_min": 18, "radio": 25000, "llega_tropa": 5 }
+  },
+  "fast_castle": {
+    "grupo": "experto", "nombre": "Castillo rápido", "dificultad": "experta", "personalidad": "normal",
+    "descripcion": "A la edad III cuanto antes, con la defensa mínima; después pelea con lo de la III.",
+    "nivel": { "ahorro_continuo": true, "ejercito_minimo_ahorrando": [0, 3, 10, 30], "hito_constructores": 12, "primer_ataque_ticks": 9600, "expansion": { "centros_max": 1 } },
+    "estilo": { "incursiones": "no" },
+    "plan": { "aldeanos_hito": [12, 17, 26] },
+    "verifica": { "edad_iii_min_max": 15 }
+  },
+  "tortuga": {
+    "grupo": "experto", "nombre": "Tortuga", "dificultad": "experta", "personalidad": "normal",
+    "descripcion": "Muralla y torres desde la II, defiende y no ataca la base hasta la IV; busca ganar con la IV o la maravilla.",
+    "nivel": { "torres_max": 3, "ejercito_minimo_ahorrando": [0, 10, 16, 24], "proporcion_tardia": { "alimento": 40, "madera": 30, "riqueza": 14, "piedra": 16 } },
+    "estilo": { "incursiones": "no", "controla_mapa": false },
+    "plan": { "ataca_desde_edad": 4, "muralla_siempre": true },
+    "verifica": { "muralla_min": 6, "torres_min": 2, "radio": 25000 }
+  },
+  "hostigador": {
+    "grupo": "experto", "nombre": "Hostigador", "dificultad": "experta", "personalidad": "acosadora",
+    "descripcion": "Incursiones seguidas a aldeanos y comercio con montados y distancia; evita la batalla grande.",
+    "nivel": { "primer_ataque_ticks": 99999 },
+    "estilo": { "incursion_cada_ticks": 300, "incursion_tam": 7 },
+    "plan": { "prefiere": ["montado", "distancia"], "solo_aldeanos": true, "presa_lejos": 9000 },
+    "verifica": { "aldeanos_muertos_min": 8 }
+  },
+  "control": {
+    "grupo": "experto", "nombre": "Control del mapa", "dificultad": "experta", "personalidad": "normal",
+    "descripcion": "Sitios con guarnición, comercio y superioridad local: va al sitio rival con menos guardia y con el doble de lo que ve.",
+    "nivel": { "sitio_grupo": 10, "disputa_sitios": { "fuerza_pct": 200, "fuerza_pct_cuenta": 250, "hp_por_casilla": 25 }, "guarnicion": { "pob": 5, "max_pct": 70 }, "comercio": { "max": 16 } },
+    "estilo": { "controla_mapa": true, "ataque_base": 40, "ataque_paso": 8 },
+    "plan": {},
+    "verifica": { "sitios_min": 10 }
+  },
+  "regular": {
+    "grupo": "dia", "nombre": "Jugador regular", "dificultad": "normal", "personalidad": "normal",
+    "descripcion": "Jugador del día a día, no pro: sin build perfecto, reacciona lento, poca micro, a veces aldeanos ociosos, sube de edad tarde, defiende cuando lo atacan y ataca de vez en cuando.",
+    "nivel": { "piensa_cada_ticks": 40, "max_aldeanos": 36, "ataca_hito_en_obra": false, "maravilla": false, "primer_ataque_ticks": 9600, "incursiones": false },
+    "estilo": { "incursiones": "no", "ataque_base": 14, "ataque_paso": 4, "ataque_espera_ticks": 1500, "controla_mapa": false },
+    "plan": { "hito_desde_min": [9, 20, 32], "economia_cada": 3 },
+    "verifica": {}
+  },
+  "principiante": {
+    "grupo": "dia", "nombre": "Principiante", "dificultad": "facil", "personalidad": "normal",
+    "descripcion": "El plan de tools/primera_victoria.gd: hasta 20 aldeanos, hito a los 8 minutos, taller y arietes en la II, ataca con 15 soldados y 2 arietes; no pasa de la II.",
+    "nivel": { "piensa_cada_ticks": 100, "max_aldeanos": 20, "primer_ataque_ticks": 0, "ejercito_max": 25, "ejercito_max_amenazada": 30, "rendicion": {} },
+    "estilo": { "incursiones": "no", "ataque_base": 15, "ataque_paso": 0, "ataque_espera_ticks": 200, "controla_mapa": false },
+    "plan": { "hito_desde_min": [8], "asedio_para_atacar": 2 },
+    "verifica": {}
+  }
+}

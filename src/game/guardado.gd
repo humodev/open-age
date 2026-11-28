@@ -183,7 +183,7 @@ static func _armar0(d: Dictionary) -> Sim:
 		for pid in d.get("ias", []):
 			var c: Dictionary = (d.get("ia_cfg", {}) as Dictionary).get(str(int(pid)), {})
 			var ai := SimAI.new(s, int(pid), c.get("dificultad", d.get("dificultad", "normal")))
-			ai.personality = c.get("estilo", d.get("estilo", "normal"))
+			ai.set_style(str(c.get("estilo", d.get("estilo", "normal"))))
 			s.ais.append(ai)
 	var cmds: Array = Sim.intify(d["comandos"])
 	s.recording = cmds.duplicate(true)
