@@ -17,8 +17,20 @@
   "forma": "ayutthaya",
   "arcilla": "#c8a678",
   "techo": "#4e3322",
-  "acento": "#d9a92b"
- },
+  "acento": "#d9a92b",
+  "modelos": {
+   "casa": "local/birmanos_casa",
+   "cuartel": "local/birmanos_cuartel",
+   "centro": "recinto/birmanos_centro",
+   "torre": "recinto/birmanos_torre",
+   "deposito": "recinto/birmanos_deposito",
+   "mercado": "recinto/birmanos_mercado",
+   "fortaleza": "recinto/birmanos_fortaleza",
+   "hito_economia": "recinto/birmanos_hito_economia",
+   "hito_guerra": "recinto/birmanos_hito_guerra",
+   "maravilla": "recinto/birmanos_maravilla"
+  }
+},
  "edades": [
   "Ywa",
   "Myo",

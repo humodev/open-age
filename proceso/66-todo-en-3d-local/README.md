@@ -92,8 +92,16 @@ Casa de Harar de piedra revocada y techo plano, torre del Jugol, cuartel y la ti
 ![Adal, azul](img/adal_azul.jpg)
 ![Adal, violeta](img/adal_violeta.jpg)
 
+### Birmania
+
+Lo que la maqueta de C-71 adelantaba, en 3D: la casa de teca sobre pilotes (*ein*), el cuartel de teca, la sala real bajo el *pyatthat*, el monasterio de teca (*kyaung*) y la estupa en campana (*zedi*), del pipeline. El *myo* (plaza amurallada de ladrillo con la sala del pyatthat), el fuerte de troncos de 1765–1767 como torre, el kyaung como hito de la abundancia y la zedi de la victoria como hito de la guerra. **Lo sagrado sin color:** kyaung y zedi van sin máscara, y sus recintos sin faja ni paños (queda el estandarte del juego).
+
+![Birmania, azul](img/birmanos_azul.jpg)
+![Birmania, violeta](img/birmanos_violeta.jpg)
+
 ## Commits
 
 - `54c43a4` inventario, herramientas, andinos, tupíes y sobras
 - `7a6e104` neutrales y potencias coloniales
-- (este) Adal
+- `6a6da02` Adal
+- (este) Birmania
