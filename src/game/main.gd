@@ -10,7 +10,7 @@ extends Node3D
 ##   --estilo=pacifica|normal|acosadora|agresiva  estilo de juego de la IA
 ##   --cam=x,z,zoom[,inclinación]  posición de cámara para la captura (bX,bZ: relativa a la base propia)
 ##   --select=tipo      selecciona entidades de ese tipo del jugador local antes de la captura
-##   --demo=base|obras|hitos|animales|batalla|multitud|formacion|bloque|bosque  escena armada para revisar modelos, hitos, animales, combate, el costo de 200 unidades, un grupo en marcha o la gente entre los árboles
+##   --demo=base|base_completa|obras|hitos|animales|batalla|multitud|formacion|bloque|bosque|reunion|llegada  escena armada para revisar modelos, hitos, animales, combate, el costo de 200 unidades, un grupo en marcha o la gente entre los árboles
 ##   --menu             fuerza el menú de inicio (sin argumentos se abre solo)
 ##   --terreno=<clave de reglas.json "terrenos"> tipo de mapa (llano, valle, delta…)
 ##   --civ=clave        civilización propia (tawantinsuyu, mapuches, guaranies, etiopia, palmares, ayutthaya, azar)
@@ -24,6 +24,8 @@ extends Node3D
 ##   --tiempo=0|30|45|60  tiempo límite en minutos (0 = sin límite); al cumplirse gana el equipo con más puntos
 ##   --recursos=normal|medios|altos  recursos iniciales (reglas.json → opciones_partida.recursos)
 ##   --ubicacion=juntos|mezclados  en partidas de 3 o más, aliados vecinos o alternados en el círculo
+##   --pob=100|150|200|250|300  población máxima (C-50 a; reglas.json → opciones_partida.pob_max)
+##   --explorado=si|no  mapa explorado desde el principio, como «revelar mapa» de AoE4 (C-50 a)
 ##   --campana=clave --mision=N  juega una misión de campaña (N desde 0)
 ##   --dificultad=facil|normal|dificil|experta  (en el menú, la preelige)
 ##   --nofog            sin niebla de guerra (automático en --aivai)
@@ -39,12 +41,13 @@ extends Node3D
 ##   --ventana=ANCHOxALTO  ventana de ese tamaño (capturas a otras resoluciones)
 ##   --escala=auto|0.8|1|1.25|1.5  escala de la interfaz (si no, la de user://opciones.cfg)
 ##   --paleta=normal|deuteranopia|protanopia|tritanopia|relativa  modo de colores
+##   --texto=grande|normal  letra de la interfaz (si no, la de user://opciones.cfg)
 ##   --barras=1         barras de vida siempre visibles
 ##   --nombres=1        nombres en la grilla de órdenes
-##   --abrir=opciones   abre el diálogo de opciones (también campanas e intro en el menú)
+##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red y creditos en el menú)
 ##   --bengala=1        tira una bengala propia cerca de la base antes de la captura (con aliados)
 ##   --formacion=linea  elige la formación de la grilla y la aplica a lo seleccionado antes de la captura
-##   --panel=a,b        abre paneles de información antes de la captura (economia, edad, pueblo, sucesos, puntaje, fin, fin-derrota, fin-tiempo)
+##   --panel=a,b        abre paneles de información antes de la captura (economia, edad, pueblo, sucesos, puntaje, fin, fin-derrota, fin-tiempo, atajos)
 
 const MAX_STEPS_PER_FRAME := 8
 
@@ -68,6 +71,11 @@ var audio: GameAudio
 var _replay_meta := {}
 var _perf_t := 0.0
 const REPLAY := "user://ultima_partida.json"
+# --- fluidez 6 --- guardar, cargar y repeticiones (src/game/guardado.gd, proceso/30-fluidez/07)
+var _cargando := false # re-simulando una carga: no se dibuja ni se atienden teclas
+var _prox_autoguardado := 0 # tick del próximo autoguardado
+var _nombre_repe := "" # archivo de la repetición de esta partida en user://repeticiones/
+var _guardado_hash := -1 # hash esperado al terminar una carga (-1: no se comprueba)
 
 
 func _ready() -> void:
@@ -77,6 +85,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if _args.has("imprimir-version"): # --- versiones --- (proceso/44: tools/publicar.sh)
+		print("VERSION: %s" % RedRelevo.version())
+		get_tree().quit()
+		return
 	_seed = int(_args.get("seed", str(randi() % 100000)))
 	speed = float(_args.get("speed", "1"))
 	_menu_mode = _args.is_empty() or _args.has("menu")
@@ -118,6 +130,8 @@ func _opciones_al_arrancar() -> void:
 		Opciones.escala = 0.0 if _args["escala"] == "auto" else float(_args["escala"])
 	if _args.has("paleta"):
 		Opciones.paleta = str(_args["paleta"])
+	if _args.has("texto"): # --- texto grande --- (proceso/46)
+		Opciones.texto_grande = _args["texto"] == "grande"
 	if _args.has("barras"):
 		Opciones.barras_siempre = _args["barras"] == "1"
 	if _args.has("nombres"): # --- aprender ---
@@ -269,6 +283,14 @@ func _apply_ambiente(terrain: String) -> void:
 
 func _new_game() -> void:
 	Palette.colores = [] # --- partida a medida ---
+	local = int(_args.get("red_jugador", "0")) # --- red --- en red el invitado es el jugador 1
+	# --- fluidez 6 ---
+	_replay_meta = {}
+	_nombre_repe = ""
+	if _args.has("cargar") or _args.has("replay"):
+		_cargar()
+		return
+	# --- fin fluidez 6 ---
 	if _args.has("campana"):
 		_new_mission()
 		return
@@ -282,23 +304,6 @@ func _new_game() -> void:
 		mine = civ_keys[rng.randi() % civ_keys.size()]
 	if rival == "" or rival == "azar":
 		rival = civ_keys[rng.randi() % civ_keys.size()]
-	if _args.has("replay") and FileAccess.file_exists(REPLAY):
-		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REPLAY))
-		_seed = int(r["semilla"])
-		var ropts: Dictionary = Sim.intify(r["opciones"])
-		sim = Sim.new(_seed, (ropts.get("civs", [0, 0]) as Array).size(), null, ropts)
-		sim.ais = []
-		for pid in r["ias"]:
-			var cfg: Dictionary = r.get("ia_cfg", {}).get(str(int(pid)), {})
-			var rai := SimAI.new(sim, int(pid), cfg.get("dificultad", r.get("dificultad", "normal")))
-			rai.set_style(str(cfg.get("estilo", r.get("estilo", "normal"))))
-			sim.ais.append(rai)
-		sim.schedule(Sim.intify(r["comandos"]))
-		Palette.colores = Array(r.get("colores", [])).map(func(c: Variant) -> int: return int(c)) # --- partida a medida ---
-		_build_scene(true)
-		ctrl.enabled = false
-		hud.notify("Repetición de la última partida", 4.0)
-		return
 	_partida_a_medida() # --- partida a medida --- --jugadores, --partida=archivo.json, --preset
 	# Lugares (docs/11, paso 5): del menú, de --civs/--equipos o los dos de siempre.
 	var slots: Array = _args.get("lugares", [])
@@ -322,13 +327,13 @@ func _new_game() -> void:
 	# --- fin veterano ronda 4 ---
 	var opts := {"terreno": terreno, "civs": slots.map(func(sl: Dictionary) -> String: return sl["civ"]), "equipos": slots.map(func(sl: Dictionary) -> int: return int(sl["equipo"]))}
 	opts.merge(match_opts(_args))
-	sim = Sim.new(_seed, slots.size(), null, opts)
+	sim = SimRed.new(_seed, slots.size(), null, opts) if _args.has("red") else Sim.new(_seed, slots.size(), null, opts) # --- red ---
 	var aivai := _args.has("aivai") or _menu_mode
 	sim.ais = []
 	var ai_ids := []
 	var ai_cfg := {}
 	for pid in sim.players.size():
-		if pid != local or aivai:
+		if (pid != local or aivai) and not (_args.has("red") and not slots[pid].get("ia", true)): # --- red --- el rival humano no es IA
 			var sl: Dictionary = slots[pid]
 			var ai := SimAI.new(sim, pid, sl.get("dificultad", "normal"))
 			ai.set_style(str(sl.get("estilo", "normal")))
@@ -336,8 +341,14 @@ func _new_game() -> void:
 			ai_ids.append(pid)
 			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
 	opts["terreno"] = sim.terrain
-	Palette.colores = Array(_args.get("colores", [])) # --- partida a medida ---
+	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
+	if colores_arg is String:
+		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
+	Palette.colores = Array(colores_arg)
 	_replay_meta = {"semilla": _seed, "opciones": opts, "ias": ai_ids, "ia_cfg": ai_cfg, "dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores}
+	_replay_meta["args"] = Guardado.args_limpios(_args) # --- fluidez 6 --- (para «Nueva partida» después de cargar)
+	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto
+		SesionRed.activa.volcar_foto()
 	_build_scene(aivai)
 
 
@@ -357,6 +368,10 @@ static func match_opts(args: Dictionary) -> Dictionary:
 		out["recursos"] = str(args["recursos"])
 	if args.has("ubicacion"):
 		out["ubicacion_equipos"] = str(args["ubicacion"])
+	if int(args.get("pob", "0")) > 0: # C-50 a
+		out["pob_max"] = int(args["pob"])
+	if str(args.get("explorado", "no")) == "si":
+		out["mapa_explorado"] = true
 	if str(args.get("tamano", "normal")) != "normal": # --- partida a medida ---
 		out["tamano"] = str(args["tamano"])
 	return out
@@ -495,14 +510,22 @@ func _build_scene(aivai: bool) -> void:
 		_menu = MainMenu.new()
 		layer.add_child(_menu)
 		_menu.play.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.match_args().merged({"seed": str(sd), "civ": civ, "rival": rival, "dificultad": _menu.difficulty(), "estilo": _menu.style(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
-		_menu.watch.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.match_args().merged({"aivai": "1", "seed": str(sd), "civ": civ, "rival": rival, "estilo": _menu.style(), "dificultad": _menu.difficulty(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
+		_menu.watch.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.watch_args().merged({"aivai": "1", "seed": str(sd), "civ": civ, "rival": rival, "estilo": _menu.style(), "dificultad": _menu.difficulty(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
 		_menu.campaigns.connect(_open_campaigns.bind(layer))
+		_menu.arte_guerra.connect(_open_arte_guerra.bind(layer)) # --- C-38 ---
 		_menu.replay.connect(func() -> void: _start({"replay": "1"}))
+		_menu.cargar.connect(func(a: Dictionary) -> void: _start(a)) # --- fluidez 6 ---
 		_menu.play_custom.connect(func(a: Dictionary) -> void: _start(a)) # --- partida a medida ---
 		if _args.get("abrir", "") == "partida":
 			_menu.open_custom.call_deferred()
+		if _args.get("abrir", "") == "red": # --- red ---
+			_menu.open_red.call_deferred()
+		if _args.get("abrir", "") == "creditos": # proceso 51
+			_menu.open_credits.call_deferred()
 		if _args.get("abrir", "") == "campanas":
 			_open_campaigns.call_deferred(layer)
+		elif _args.get("abrir", "") == "arte_guerra": # --- C-38 --- (capturas: -- --abrir=arte_guerra)
+			_open_arte_guerra.call_deferred(layer)
 		elif _args.get("abrir", "") == "intro":
 			layer.add_child(CampaignUI.story(_mission_data("palmares", 0), false, [["Comenzar", func() -> void: pass], ["Volver", func() -> void: pass]], "palmares"))
 	if _args.get("abrir", "") in ["opciones", "teclas"]: # --- opciones --- (teclas: veterano ronda 4)
@@ -643,6 +666,40 @@ func _demo(kind: String) -> void:
 			if t.x >= 0:
 				sim.spawn_resource("venado", t.x, t.y)
 		sim.set_meta("demo_cam", Vector2(b.x + 6, b.y + 10))
+	elif kind == "base_completa":
+		# Todos los edificios del pueblo terminados (proceso/58-edificios-locales): lo que construye
+		# el aldeano (sin muros, caminos ni campos), los seis hitos y la maravilla, en la edad IV salvo
+		# --edad. Cámara: la pone sola; --colores=i,j cambia el color del jugador 0.
+		if not _args.has("edad"):
+			sim.players[0]["age"] = 4
+		var dd0 := sim.dp(0)
+		var tipos: Array = []
+		for t: String in dd0.unidades["aldeano"].get("construye", []):
+			var td: Dictionary = dd0.edificios.get(t, {})
+			if td.is_empty() or td.get("linea", false) or td.get("puerta", false) or td.get("transitable", false) or t == "torre_muralla":
+				continue
+			if not tipos.has(t) and t != dd0.civ.get("inicio_edificio", "centro"):
+				tipos.append(t)
+		for row in dd0.hitos:
+			for t: String in row:
+				if not tipos.has(t):
+					tipos.append(t)
+		var cx := b.x - 10
+		var cy := b.y + 6
+		for i in tipos.size():
+			var t: String = tipos[i]
+			var tx0: int = cx + (i % 6) * 5
+			var ty0: int = cy + (i / 6) * 5
+			var done := false
+			for r in 10:
+				for dy in range(-r, r + 1):
+					for dx in range(-r, r + 1):
+						if not done and sim.can_place(t, tx0 + dx, ty0 + dy, 0):
+							var bb := sim.spawn_building(t, 0, tx0 + dx, ty0 + dy, true)
+							# Un aldeano al lado de cada edificio: la escala relativa a la vista (proceso/59).
+							sim.spawn_near(bb, "aldeano", 0)
+							done = true
+		sim.set_meta("demo_cam", Vector2(b.x + 3, b.y + 11))
 	elif kind == "base":
 		var place := func(type: String, tx0: int, ty0: int, built: bool) -> void:
 			if not sim.dp(0).edificios.has(type):
@@ -719,6 +776,33 @@ func _demo(kind: String) -> void:
 		sim.push_command({"t": "move", "player": 1, "ids": foes, "x": (b.x + 6) * 1000, "y": (b.y + 14) * 1000, "amove": true})
 		sim.set_meta("demo_cam", Vector2(b.x + 7, b.y + 13))
 	# --- fin paso 4 ---
+	elif kind == "reunion" or kind == "llegada":
+		# --- movimiento 60 --- (proceso/60) En el medio del mapa, despejado. La cámara mira hacia
+		# +x+y: la izquierda de la pantalla es +x −y.
+		# reunion: un cuartel con el punto de reunión a la izquierda de la pantalla entrena
+		# guerreros seguidos (tiempo de entrenamiento acortado solo en esta escena): se ve de qué
+		# lado salen. llegada: 30 de tropa mandados a un punto: cuánto tardan en quedarse quietos.
+		var c := sim.map.n / 2
+		for e in sim.entities.duplicate():
+			if e.alive and (e.is_resource() or (e.is_building() and e.owner < 0)) and absi(e.tx - c) < 16 and absi(e.ty - c) < 16:
+				sim.remove_quietly(e)
+				sim.map.clear(e.tx, e.ty, e.w, e.h, true)
+		if kind == "reunion":
+			var q := sim.spawn_building("cuartel", local, c - 1, c - 1, true)
+			sim.push_command({"t": "rally", "player": local, "building": q.id, "x": (c + 6) * 1000 + 500, "y": (c - 6) * 1000 + 500, "target": -1})
+			sim.dp(local).unidades["guerrero"]["tiempo_ms"] = 1500
+			for i in 8:
+				q.queue.append("guerrero")
+				q.queue_paid.append({})
+			sim.set_meta("demo_cam", Vector2(c + 2, c - 2))
+		else:
+			var types: Array = ["lancero", "guerrero", "hondero", "jinete", "guerrero", "hondero"]
+			var ids := []
+			for i in 30:
+				var t := sim.map.nearest_free(c - 10 + i % 6, c - 10 + i / 6, 6, local)
+				ids.append(sim.spawn_unit(types[i % types.size()], local, t.x * 1000 + 500, t.y * 1000 + 500).id)
+			sim.push_command({"t": "move", "player": local, "ids": ids, "x": (c + 3) * 1000 + 500, "y": (c + 3) * 1000 + 500, "suelto": true})
+			sim.set_meta("demo_cam", Vector2(c + 2, c + 2))
 	elif kind == "multitud":
 		# 200 aldeanos que se cruzan en el centro: mide el costo de los modelos generados
 		# (proceso/19-arte-y-sonido). Con --perf imprime los cuadros por segundo.
@@ -873,6 +957,131 @@ func _start(args: Dictionary) -> void:
 	restart(int(args.get("seed", str(randi() % 100000))))
 
 
+# --- fluidez 6 ---
+## Carga una partida guardada (--cargar=ruta) o abre una repetición (--replay=ruta, o =1 para
+## la última; --desde=tick para empezar más adelante). Arma la simulación igual que la original
+## y la re-simula sin dibujo, unos milisegundos por cuadro, con una barra de avance.
+func _cargar() -> void:
+	var repe := _args.has("replay")
+	var path := str(_args.get("replay", "")) if repe else str(_args["cargar"])
+	if path == "1" or path == "":
+		path = REPLAY
+	var d := Guardado.leer(path)
+	if d.is_empty():
+		push_error("No se pudo leer %s" % path)
+		_args = {}
+		_menu_mode = true
+		_new_game()
+		return
+	_seed = int(d.get("semilla", 0))
+	_replay_meta = Guardado.meta_de(d)
+	# Los argumentos de la partida original: «Nueva partida», revancha y fin de misión.
+	var keep := {}
+	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a"]:
+		if _args.has(k):
+			keep[k] = _args[k]
+	_args = (d.get("args", {}) as Dictionary).duplicate(true)
+	_args.merge(keep, true)
+	local = int(_args.get("red_jugador", "0")) # --- red --- el guardado del invitado lo trae en sus args (proceso/30-fluidez/09)
+	if repe:
+		_args["replay"] = path
+	elif d.has("campana"):
+		_args["campana"] = str(d["campana"])
+		_args["mision"] = str(int(d.get("mision", 0)))
+	Palette.colores = Array(d.get("colores", [])).map(func(c: Variant) -> int: return int(c))
+	var hasta: int = clampi(int(_args.get("desde", "0")), 0, int(d["tick"])) if repe else int(d["tick"])
+	var t_foto := Time.get_ticks_msec() # --- instantaneas ---
+	sim = Guardado.armar(d, hasta) # --- instantaneas --- vuelca la foto más cercana a `hasta`
+	if sim.tick > 0:
+		print("CARGA: foto del tick %d en %d ms" % [sim.tick, Time.get_ticks_msec() - t_foto])
+	_guardado_hash = -1 if repe else int(d.get("hash", -1))
+	if hasta > sim.tick: # --- instantaneas --- (antes: hasta > 0)
+		_cargando = true
+		var capa := CanvasLayer.new()
+		add_child(capa)
+		var fondo := ColorRect.new()
+		fondo.color = Palette.UI_BG
+		fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		capa.add_child(fondo)
+		var lbl := Label.new()
+		lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", Hud.ts(26))
+		capa.add_child(lbl)
+		var ms_cuadro := int(Guardado.cfg().get("carga_ms_por_cuadro", 40))
+		var t0 := Time.get_ticks_msec()
+		while not Guardado.avanzar(sim, hasta, ms_cuadro):
+			lbl.text = "%s… %d %%" % ["Preparando la repetición" if repe else "Cargando la partida", sim.tick * 100 / hasta]
+			await get_tree().process_frame
+		print("CARGA: %d ticks en %d ms (%s)" % [hasta, Time.get_ticks_msec() - t0, path.get_file()])
+		capa.queue_free()
+		_cargando = false
+	_build_scene(repe)
+	var tms := sim.tick * sim.tick_ms
+	if repe:
+		ctrl.enabled = false
+		speed = float(_args.get("velocidad", "1"))
+		var barra := BarraRepeticion.new()
+		hud.get_parent().add_child(barra)
+		barra.setup(self, int(d["tick"]))
+		hud.notify("Repetición · %d:%02d" % [tms / 60000, (tms / 1000) % 60], 3.0)
+	else:
+		_prox_autoguardado = sim.tick + _autoguardado_ticks()
+		var igual := _guardado_hash < 0 or sim.state_hash() == _guardado_hash
+		print("CARGA: hash %d · esperado %d · %s" % [sim.state_hash(), _guardado_hash, "igual" if igual else "DISTINTO"])
+		hud.notify("Partida cargada · %d:%02d" % [tms / 60000, (tms / 1000) % 60] if igual else "La partida cargada no llegó al mismo estado (¿otra versión del juego?)", 4.0)
+
+
+## Se puede guardar: una partida en juego (escaramuza, a medida o campaña), no el menú, una
+## repetición, una demo ni una captura.
+func puede_guardar() -> bool:
+	return sim != null and not _menu_mode and not _cargando and not _replay_meta.is_empty() \
+		and not (_args.has("replay") or _args.has("demo") or _args.has("shot"))
+
+
+## Guarda la partida en user://partidas/. `tipo`: "partida" (a mano, un archivo por vez),
+## "auto" (autoguardado, se conservan los últimos) o "salida" (al salir, uno solo).
+func guardar_partida(tipo := "partida") -> String:
+	if not puede_guardar() or sim.tick == 0 or (tipo != "partida" and _args.has("autotest")):
+		return ""
+	var nombre := "salida.json"
+	if tipo == "auto":
+		nombre = "auto-%s.json" % Time.get_datetime_string_from_system().replace(":", "-")
+	elif tipo == "partida":
+		nombre = "partida-%s.json" % Time.get_datetime_string_from_system().replace(":", "-")
+	var path := Guardado.DIR_PARTIDAS + nombre
+	if not Guardado.escribir(path, Guardado.datos(_replay_meta, sim)):
+		return ""
+	if tipo == "auto":
+		Guardado.podar(Guardado.DIR_PARTIDAS, "auto-", int(Guardado.cfg().get("autoguardados", 3)))
+	return path
+
+
+func _autoguardado_ticks() -> int:
+	return int(Guardado.cfg().get("autoguardado_min", 5)) * 60000 / maxi(1, sim.tick_ms)
+
+
+func _autoguardar() -> void:
+	if _autoguardado_ticks() <= 0 or _args.has("autotest") or not puede_guardar():
+		return
+	if _prox_autoguardado <= 0:
+		_prox_autoguardado = _autoguardado_ticks()
+	if sim.tick >= _prox_autoguardado:
+		_prox_autoguardado = sim.tick + _autoguardado_ticks()
+		if guardar_partida("auto") != "":
+			hud.marca_guardado() # --- ronda 9 --- un ícono, no un mensaje
+
+
+## Saltar a otro momento de la repetición: se arma de nuevo y se re-simula hasta `tick`.
+func saltar_repeticion(tick: int) -> void:
+	var a := _args.duplicate(true)
+	a["desde"] = str(tick)
+	a["velocidad"] = str(speed)
+	_start(a)
+# --- fin fluidez 6 ---
+
+
 # ---------------------------------------------------------------- Campañas
 
 func _open_campaigns(layer: CanvasLayer) -> void:
@@ -885,6 +1094,22 @@ func _open_campaigns(layer: CanvasLayer) -> void:
 	ui.start_mission.connect(func(civ: String, idx: int) -> void:
 		var m: Dictionary = _mission_data(civ, idx)
 		var intro := CampaignUI.story(m, false, [["Comenzar", func() -> void: _start({"campana": civ, "mision": str(idx)})], ["Volver", func() -> void: layer.get_child(layer.get_child_count() - 1).queue_free()]], civ)
+		layer.add_child(intro))
+
+
+## --- C-38 --- Arte de la guerra: cinco misiones cortas con medallas (src/game/ui/arte_guerra.gd).
+func _open_arte_guerra(layer: CanvasLayer) -> void:
+	var ui := ArteGuerraUI.new()
+	layer.add_child(ui)
+	_menu.visible = false
+	ui.back.connect(func() -> void:
+		ui.queue_free()
+		_menu.visible = true)
+	ui.start_mission.connect(func(idx: int) -> void:
+		var m: Dictionary = _mission_data(ArteGuerraUI.CLAVE, idx)
+		m = m.duplicate()
+		m["intro"] = (m.get("intro", []) as Array) + ["Medallas: " + ArteGuerraUI.umbrales(m) + "."]
+		var intro := CampaignUI.story(m, false, [["Comenzar", func() -> void: _start({"campana": ArteGuerraUI.CLAVE, "mision": str(idx)})], ["Volver", func() -> void: layer.get_child(layer.get_child_count() - 1).queue_free()]], "tawantinsuyu")
 		layer.add_child(intro))
 
 
@@ -905,6 +1130,7 @@ func _new_mission() -> void:
 	var idx := int(_args.get("mision", "0"))
 	var camp: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/campanas/%s.json" % key))
 	sim = SimScenario.create(camp["misiones"][idx], camp["civ"])
+	_replay_meta = {"campana": key, "mision": idx, "args": Guardado.args_limpios(_args)} # --- fluidez 6 ---
 	_build_scene(false)
 
 
@@ -914,6 +1140,12 @@ func mission_over(result: String) -> void:
 	var idx := int(_args.get("mision", "0"))
 	var m := _mission_data(civ, idx)
 	var buttons: Array = []
+	if result == "victoria" and civ == ArteGuerraUI.CLAVE: # --- C-38 --- medalla por tiempo
+		var seg: int = sim.tick * sim.tick_ms / 1000
+		var reg := ArteGuerraUI.registrar(m, seg)
+		m = m.duplicate()
+		m["epilogo"] = [ArteGuerraUI.texto_fin(m, seg, reg)] + (m.get("epilogo", []) as Array)
+		buttons.append(["Otra vez", func() -> void: _start({"campana": civ, "mision": str(idx)})])
 	if result == "victoria":
 		CampaignUI.mark_won(civ, idx)
 		if idx + 1 < _campaign_size(civ):
@@ -944,13 +1176,17 @@ func save_telemetry() -> void:
 
 func save_replay() -> void:
 	save_telemetry()
-	if _replay_meta.is_empty() or _menu_mode or _args.has("aivai") or _args.has("replay") or sim == null or sim.recording.is_empty():
+	if _replay_meta.is_empty() or _menu_mode or _args.has("aivai") or _args.has("replay") or sim == null or sim.tick == 0: # --- fluidez 6 --- (también sin órdenes)
 		return
-	var r := _replay_meta.duplicate()
-	r["comandos"] = sim.recording
-	var f := FileAccess.open(REPLAY, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(r))
+	# --- fluidez 6 --- la última (como antes) y una por partida en user://repeticiones/
+	var r := Guardado.datos(_replay_meta, sim)
+	Guardado.escribir(REPLAY, r)
+	if _args.has("autotest") or _args.has("shot"):
+		return # las pruebas no llenan la lista de repeticiones
+	if _nombre_repe == "":
+		_nombre_repe = "%s-%d.json" % [Time.get_datetime_string_from_system().replace(":", "-"), _seed]
+	Guardado.escribir(Guardado.DIR_REPES + _nombre_repe, r)
+	Guardado.podar(Guardado.DIR_REPES, "", int(Guardado.cfg().get("repeticiones_max", 20)))
 
 
 ## Para Palette.es_aliado (modo de colores relativo y nombres "Aliado"/"Rival").
@@ -972,7 +1208,6 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		save_replay()
 		salir()
 
 
@@ -985,6 +1220,8 @@ func salir(codigo := 0) -> void:
 	if _saliendo:
 		return
 	_saliendo = true
+	guardar_partida("salida") # --- fluidez 6 --- (la ventana, «Salir» y --salir-a pasan por acá)
+	save_replay()
 	paused = true
 	if audio != null:
 		audio.callar()
@@ -997,12 +1234,16 @@ func salir(codigo := 0) -> void:
 
 
 func to_menu() -> void:
+	guardar_partida("salida") # --- fluidez 6 ---
+	if SesionRed.activa != null: # --- red --- salir de la partida corta la sesión
+		SesionRed.activa.cerrar()
 	_args = {}
 	_menu_mode = true
 	restart()
 
 
 func restart(seed_value: int = -1) -> void:
+	guardar_partida("salida") # --- fluidez 6 ---
 	save_replay()
 	for n in [view, cam, ctrl, hud.get_parent()]:
 		n.queue_free()
@@ -1057,31 +1298,47 @@ func jugar_revancha(dif: String) -> void:
 
 
 func set_paused(p: bool) -> void:
+	if SesionRed.activa != null and SesionRed.activa.lock != null: # --- red --- pausas limitadas y compartidas
+		SesionRed.activa.pausa_local(p)
+		return
 	paused = p
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if not k.pressed or k.echo or _menu_mode:
+	if not k.pressed or k.echo or _menu_mode or _cargando: # --- fluidez 6 ---
 		return
 	# --- veterano ronda 4 --- teclas de Opciones → Teclas (Pausa del teclado, siempre)
 	if Teclas.es(k.physical_keycode, "ayuda"):
 		hud._toggle_help()
-	elif Teclas.es(k.physical_keycode, "velocidad"):
+	elif Teclas.es(k.physical_keycode, "velocidad") and SesionRed.activa == null: # --- red --- sin velocidad en red
 		speed = 2.0 if speed == 1.0 else (4.0 if speed == 2.0 else 1.0)
 	elif k.physical_keycode == KEY_PAUSE or Teclas.es(k.physical_keycode, "pausa"):
 		hud.toggle_menu()
 
 
 func _process(delta: float) -> void:
+	if _cargando: # --- fluidez 6 ---
+		return
 	_errores.flush(sim)
 	if not paused:
 		_acc += delta * speed
 		var tick_s := sim.tick_ms / 1000.0
 		var steps := 0
-		while _acc >= tick_s and steps < MAX_STEPS_PER_FRAME:
+		var tope := MAX_STEPS_PER_FRAME
+		var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null # --- red ---
+		if red != null:
+			tope = red.pasos_por_cuadro(MAX_STEPS_PER_FRAME)
+			if tope > MAX_STEPS_PER_FRAME:
+				_acc = tick_s * tope
+		while _acc >= tick_s and steps < tope:
+			if red != null and not red.antes_del_paso(): # --- red --- falta el turno del rival, pausa o desincronización
+				_acc = minf(_acc, tick_s * MAX_STEPS_PER_FRAME)
+				break
 			var t0 := Time.get_ticks_usec()
 			sim.step()
+			if red != null:
+				red.despues_del_paso() # --- red ---
 			# Telemetría: un tick que no entra en su parte del cuadro a la velocidad actual.
 			var us := Time.get_ticks_usec() - t0
 			if us > int(sim.tick_ms * 1000 / maxf(1.0, speed)):
@@ -1091,7 +1348,7 @@ func _process(delta: float) -> void:
 			audio.on_events(sim.events)
 			_acc -= tick_s
 			steps += 1
-		if steps == MAX_STEPS_PER_FRAME:
+		if steps >= tope: # --- red --- (tope: MAX_STEPS_PER_FRAME fuera de la red)
 			_acc = 0.0
 		view.velocidad = speed
 		view.render(_acc / tick_s, delta)
@@ -1103,6 +1360,9 @@ func _process(delta: float) -> void:
 	else:
 		view.render(1.0, 0.0)
 	_maybe_shot()
+	if sim != null and not _menu_mode and not _cargando and not _args.has("replay"): # --- instantaneas --- (antes del autoguardado: la usa)
+		Guardado.foto_periodica(sim)
+	_autoguardar() # --- fluidez 6 ---
 	_contar_avisos() # --- ronda 8 ---
 	_salir_a() # --- partida a medida ---
 	if _args.has("perf"):
@@ -1134,7 +1394,24 @@ func _contar_avisos() -> void:
 	get_tree().quit(0)
 
 
+## --- movimiento 60 --- --serie=S1,S2,…: capturas intermedias (sin pausar) a esos segundos de
+## juego, en <shot>_1.png, <shot>_2.png…; la de --shot-at cierra la serie.
+var _serie_i := 0
+func _maybe_serie() -> void:
+	if not _args.has("serie") or not _args.has("shot"):
+		return
+	var ts: PackedStringArray = (_args["serie"] as String).split(",")
+	if _serie_i >= ts.size() or sim.tick * sim.tick_ms / 1000.0 < float(ts[_serie_i]):
+		return
+	_serie_i += 1
+	var img := get_viewport().get_texture().get_image()
+	var path: String = (_args["shot"] as String).get_basename() + "_%d.png" % _serie_i
+	img.save_png(path)
+	print("captura: ", path)
+
+
 func _maybe_shot() -> void:
+	_maybe_serie()
 	if not _args.has("shot") or _shot_done:
 		return
 	var at := float(_args.get("shot-at", "2"))
@@ -1152,10 +1429,14 @@ func _maybe_shot() -> void:
 			cam.set("_zoom_target", float(c[2]))
 		if c.size() > 3:
 			cam.pitch_deg = float(c[3])
+	if _args.has("edad") and not _args.has("demo"): # --- aldeanos por retrato --- captura en esa edad
+		sim.players[local]["age"] = clampi(int(_args["edad"]), 1, 4)
 	if _args.has("select"):
+		# --select=tipo (todos) o tipo:N (los primeros N; con 1, el panel de una sola unidad)
+		var sp := (_args["select"] as String).split(":")
 		var ids: Array[int] = []
 		for e in sim.actives:
-			if e.owner == local and e.type == _args["select"]:
+			if e.owner == local and e.type == sp[0] and (sp.size() < 2 or ids.size() < int(sp[1])):
 				ids.append(e.id)
 		ctrl.select_ids(ids)
 	# --- órdenes ---
@@ -1219,6 +1500,8 @@ func _maybe_shot() -> void:
 				sim.end_by_time()
 				var tw := sim.winner
 				hud.paneles.show_end(local if tw >= 0 and not sim.enemies(local, tw) else tw)
+			elif w == "atajos": # --- C-35 b --- la hoja de atajos, para la captura
+				hud.atajos_hoja.toggle()
 			else:
 				hud.paneles.toggle(w)
 	# --- fin paneles ---
@@ -1280,7 +1563,9 @@ func _suelo_libre(cx: float, cy: float) -> Vector2:
 				var tx := int(cx) + dx
 				var ty := int(cy) + dy
 				var sp := _screen(tx + 0.5, ty + 0.5)
-				if sim.map.is_free_rect(tx - 1, ty - 1, 3, 3) and ctrl.pick(sp) < 0:
+				# --- fluidez 9 --- ni bajo la interfaz ni fuera de la ventana: el clic no llegaría al mundo
+				if sim.map.is_free_rect(tx - 1, ty - 1, 3, 3) and ctrl.pick(sp) < 0 and not ctrl._over_hud(sp) \
+						and Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).grow(-40).has_point(sp):
 					return sp
 	return _screen(cx, cy)
 
@@ -1387,6 +1672,10 @@ func _autotest_ordenes(check: Callable) -> void:
 	check.call("clic: patrullan (%d de 6)" % pat, pat == 6 and ctrl.mode == "")
 	# Rumbo arrastrando el clic derecho: la orden lleva el rumbo de la tabla de enteros.
 	# Un lugar libre (sin recurso ni unidad debajo): si no, el clic derecho sería recolectar o atacar.
+	# La cámara se centra en el trazo: con la lente abierta (proceso/59) el zoom inicial muestra
+	# menos casillas hacia abajo y el punto de llegada quedaba fuera de la pantalla.
+	cam.look_at_point(Vector3(base.x + 8.0, 0, base.y + 14.0))
+	await _frames(2)
 	var a := _screen(base.x + 8.0, base.y + 12.0)
 	var b := _screen(base.x + 8.0, base.y + 16.0)
 	for dx in range(-10, 11, 2):
@@ -1413,16 +1702,24 @@ func _autotest_ordenes(check: Callable) -> void:
 		if sim.by_id[id].patrol:
 			patrol_left += 1
 	check.call("la orden nueva corta la patrulla", patrol_left == 0)
-	# Marcadores de cámara: Ctrl + F7 guarda, F7 vuelve (atajo del marcador 1).
+	# Marcadores de cámara como AoE4 (C-35 b): Ctrl + F1 guarda, F1 vuelve; Ctrl + F4 y F4 el cuarto.
+	check.call("de fábrica, los marcadores 1 y 4 están en F1 y F4 (%s, %s)" % [Teclas.texto("marcador_1"), Teclas.texto("marcador_4")], Teclas.tecla("marcador_1") == KEY_F1 and Teclas.tecla("marcador_4") == KEY_F4)
 	cam.look_at_point(Vector3(base.x + 3, 0, base.y + 3))
 	await _frames(2)
-	_key_mod(KEY_F7, true)
+	_key_mod(Teclas.tecla("marcador_1"), true)
+	await _frames(2)
+	cam.look_at_point(Vector3(base.x + 12, 0, base.y + 4))
+	await _frames(2)
+	_key_mod(Teclas.tecla("marcador_4"), true)
 	await _frames(2)
 	cam.look_at_point(Vector3(base.x + 30, 0, base.y + 30))
 	await _frames(2)
-	_key_tap(KEY_F7)
+	_key_tap(Teclas.tecla("marcador_1"))
 	await _frames(2)
-	check.call("Ctrl + F7 guarda la cámara y F7 vuelve (%.0f, %.0f)" % [cam.focus.x, cam.focus.z], Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(base.x + 3, base.y + 3)) < 1.5)
+	check.call("Ctrl + %s guarda la cámara y %s vuelve (%.0f, %.0f)" % [Teclas.texto("marcador_1"), Teclas.texto("marcador_1"), cam.focus.x, cam.focus.z], Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(base.x + 3, base.y + 3)) < 1.5)
+	_key_tap(Teclas.tecla("marcador_4"))
+	await _frames(2)
+	check.call("Ctrl + %s y %s: el cuarto marcador (%.0f, %.0f)" % [Teclas.texto("marcador_4"), Teclas.texto("marcador_4"), cam.focus.x, cam.focus.z], Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(base.x + 12, base.y + 4)) < 1.5)
 	# Tab recorre los edificios de producción; T todos los del tipo.
 	_key_tap(KEY_TAB)
 	await _frames(3)
@@ -1691,9 +1988,9 @@ func _autotest_veterano(check: Callable) -> void:
 	await _frames(2)
 	check.call("Ctrl + Alt + 8 guarda y Alt + 8 vuelve (%.0f, %.0f)" % [cam.focus.x, cam.focus.z], Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(base.x + 8, base.y + 2)) < 1.5)
 	check.call("Ctrl + Alt + número no pisa los grupos de control", ctrl.groups.keys() == groups_before.keys())
-	_key_tap(KEY_F7)
+	_key_tap(Teclas.tecla("marcador_1"))
 	await _frames(2)
-	check.call("F7 es atajo del marcador 1 (%.0f, %.0f)" % [cam.focus.x, cam.focus.z], Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(base.x + 1, base.y + 2)) < 1.5)
+	check.call("%s es atajo del marcador 1 (%.0f, %.0f)" % [Teclas.texto("marcador_1"), cam.focus.x, cam.focus.z], Vector2(cam.focus.x, cam.focus.z).distance_to(Vector2(base.x + 1, base.y + 2)) < 1.5)
 	# 6. Barras al pelear sin la opción: una unidad que acaba de recibir un golpe.
 	var u: SimEntity = null
 	for e in sim.actives:
@@ -2248,6 +2545,8 @@ func _autotest() -> void:
 				if libre:
 					beast_at = Vector2i(tx, ty)
 					hallado = true
+	# --- fluidez 6 --- guardado antes de que el autotest toque la partida a mano (autotest_fluidez6)
+	set_meta("guardado_autotest", guardar_partida("partida"))
 	var beast := sim.spawn_unit("rebano", local, beast_at.x * 1000 + 500, beast_at.y * 1000 + 500)
 	var butcher: SimEntity = null
 	for e in sim.actives:
@@ -2442,34 +2741,35 @@ func _autotest() -> void:
 	check.call("el toque de calma los saca (%d)" % inside, inside == 0)
 	# --- paneles --- (teclas, botón de cierre y clic en el registro)
 	var pn = hud.paneles
-	_key_tap(KEY_F2)
+	_key_tap(Teclas.tecla("economia"))
 	await _frames(3)
-	check.call("F2 abre el panel de economía", pn.economia.visible)
+	check.call("%s abre el panel de economía" % Teclas.texto("economia"), pn.economia.visible)
 	var close_at: Vector2 = pn.economia.global_position + Vector2(pn.economia.size.x - 30, 20)
 	_mouse(close_at, MOUSE_BUTTON_LEFT, true)
 	_mouse(close_at, MOUSE_BUTTON_LEFT, false)
 	await _frames(3)
 	check.call("el ✕ cierra el panel de economía", not pn.economia.visible)
-	_key_tap(KEY_F4)
+	_key_tap(Teclas.tecla("edad"))
 	await _frames(3)
-	check.call("F4 abre el avance de edad", pn.edad.visible)
-	_key_tap(KEY_F4)
-	_key_tap(KEY_F1)
+	check.call("%s abre el avance de edad" % Teclas.texto("edad"), pn.edad.visible)
+	_key_tap(Teclas.tecla("edad"))
+	_key_tap(Teclas.tecla("ayuda"))
 	await _frames(3)
-	check.call("F1 abre la ficha del pueblo", pn.pueblo.visible)
-	_key_tap(KEY_F1)
+	check.call("%s abre la ficha del pueblo" % Teclas.texto("ayuda"), pn.pueblo.visible)
+	_key_tap(Teclas.tecla("ayuda"))
 	await _frames(3)
-	check.call("F1 la cierra", not pn.pueblo.visible)
+	check.call("%s la cierra" % Teclas.texto("ayuda"), not pn.pueblo.visible)
+	check.call("los paneles dejaron F1–F4 a la cámara (economía %s, edad %s, ayuda %s)" % [Teclas.texto("economia"), Teclas.texto("edad"), Teclas.texto("ayuda")], not [Teclas.tecla("economia"), Teclas.tecla("edad"), Teclas.tecla("ayuda"), Teclas.tecla("sucesos"), Teclas.tecla("puntaje"), Teclas.tecla("velocidad")].any(func(k: int) -> bool: return k in [KEY_F1, KEY_F2, KEY_F3, KEY_F4]))
 	pn.datos.add_log("prueba", Palette.UI_TEXT, base.x * 1000 + 20000, base.y * 1000 + 20000)
-	_key_tap(KEY_F5)
+	_key_tap(Teclas.tecla("sucesos"))
 	await _frames(3)
 	var row_at: Vector2 = pn.sucesos.global_position + Vector2(100, 40)
 	_mouse(row_at, MOUSE_BUTTON_LEFT, true)
 	_mouse(row_at, MOUSE_BUTTON_LEFT, false)
 	await _frames(3)
 	var want := Vector2(base.x + 20, base.y + 20)
-	check.call("F5 despliega el registro y el clic lleva la cámara (%.0f, %.0f)" % [cam.focus.x, cam.focus.z], pn.sucesos.expanded and Vector2(cam.focus.x, cam.focus.z).distance_to(want) < 2.0)
-	_key_tap(KEY_F5)
+	check.call("%s despliega el registro y el clic lleva la cámara (%.0f, %.0f)" % [Teclas.texto("sucesos"), cam.focus.x, cam.focus.z], pn.sucesos.expanded and Vector2(cam.focus.x, cam.focus.z).distance_to(want) < 2.0)
+	_key_tap(Teclas.tecla("sucesos"))
 	await _frames(2)
 	# --- fin paneles ---
 	# --- avisos --- (Espacio va al último ataque; sin selección el panel y la grilla no tapan)
@@ -2502,6 +2802,8 @@ func _autotest() -> void:
 	await preload("res://src/game/autotest_fluidez2.gd").correr(self, check) # --- fluidez 2 ---
 	await preload("res://src/game/autotest_muralla.gd").correr(self, check) # --- muralla --- (proceso/32-ronda-8/06)
 	await preload("res://src/game/autotest_avisos.gd").correr(self, check) # --- fluidez 4 --- (proceso/30)
+	await preload("res://src/game/autotest_fluidez6.gd").correr(self, check) # --- fluidez 6 --- (proceso/30)
+	await preload("res://src/game/autotest_fluidez5.gd").correr(self, check) # --- fluidez 5 --- (proceso/30)
 	# --- aprender --- (avisos que enseñan, cuenta de sitios, nombres en la grilla, registro de la Guía y fin)
 	var cs = hud.consejos
 	Opciones.consejos = true
@@ -2543,6 +2845,16 @@ func _autotest() -> void:
 	var cuenta_ok: bool = await _esperar(func() -> bool: return CuentaGrande.sites_holder(sim) == rival and hud.cuenta.visible)
 	check.call("cuenta grande de sitios del rival (jugador %d)" % CuentaGrande.sites_holder(sim), cuenta_ok)
 	check.call("aviso «perdés en M:SS»", said.call("perdés en"))
+	# --- ronda 9 --- avisos de la cuenta de sitios a los 2 y al 1 minuto, con sonido
+	var vic_ms := int(sim.data.reglas["sitios"]["victoria_ms"])
+	var dados0 := hud.sitios_avisos_dados.size()
+	sim.players[rival]["sitios_ms"] = vic_ms - 120000
+	await _frames(3)
+	sim.players[rival]["sitios_ms"] = vic_ms - 60000
+	await _frames(3)
+	var dados: Array = hud.sitios_avisos_dados.slice(dados0)
+	check.call("avisos de sitios a los 2 y al 1 minuto (%s)" % " / ".join(dados.map(func(t: String) -> String: return t.get_slice("\n", 0))), dados.size() == 2 and String(dados[0]).contains("2 minutos") and String(dados[1]).contains("1 minuto"))
+	sim.players[rival]["sitios_ms"] = 60000
 	await _frames(2)
 	get_viewport().get_texture().get_image().save_png("screenshots/autotest_sitios.png")
 	sim.players[rival]["sitios_ms"] = 0

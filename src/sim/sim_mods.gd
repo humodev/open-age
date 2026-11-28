@@ -54,6 +54,7 @@ func tick_second() -> void:
 		if p.has("ruta_req"): # --- paso 6, par 2 --- pólvora de Massawa: ¿la ruta sigue abierta?
 			p["ruta"] = sim.comercio.route_open(pid) if p.get("ruta_comercio", false) else _has_built(pid, p["ruta_req"]) # --- comercio ---
 		_conversions(pid, p)
+		sim.treaty_second(pid) # --- C-91 a ---
 		_crafts_yield(pid)
 		_herds(pid)
 		if has(pid, "acogida"):
@@ -259,6 +260,8 @@ func _welcome(pid: int, p: Dictionary) -> void:
 	var wa := wonder_fx(pid, "acogida_pct") # --- paso 7 --- la Cerca de la Barriga: la acogida cuesta menos
 	if not wa.is_empty():
 		cost = cost * int(wa["pct"]) / 100
+	if _pact(pid, cfg): # --- C-68 a --- el Pacto de Cucaú cierra la puerta: la acogida, a la mitad del ritmo
+		cost = cost * int(cfg.get("pacto_costo_pct", 100)) / 100
 	if int(p["res"].get(key, 0)) < cost or p["pop"] >= p["pop_cap"] or p.get("acogida_pausa", false):
 		return
 	# "Guardar fama para el hito" (prendido por defecto): no gasta la fama que pide el próximo hito.
@@ -283,6 +286,11 @@ func _welcome(pid: int, p: Dictionary) -> void:
 	sim.events.append({"t": "trained", "id": u.id, "player": pid, "type": kind})
 	if kind == "aldeano" and has(pid, "oficios"):
 		craft_assign(u)
+
+
+## --- C-68 a --- ¿Hizo el hito del pacto que pide este módulo (`pacto_hito`)?
+func _pact(pid: int, cfg: Dictionary) -> bool:
+	return cfg.has("pacto_hito") and sim.has_done_hito(pid, String(cfg["pacto_hito"]))
 
 
 # ---------------------------------------------------------------- Ganado (mapuches)
@@ -372,7 +380,7 @@ func _nearest_corral(pid: int, x: int, y: int, with_room: bool) -> SimEntity:
 ## Kawiñ: alimento por cada cabeza menos una; 120 s sin cría; una vez por corral y por
 ## edad; no en combate.
 func feast(e: SimEntity) -> void:
-	if not e.def.has("ganado") or not e.built:
+	if not e.def.has("ganado") or not e.built or not e.def["ganado"].has("fiesta_alimento"): # C-67: la misión no tiene kawiñ
 		return
 	var age := int(sim.players[e.owner]["age"])
 	if e.feast_age == age or e.heads <= 1 or sim.tick - e.last_combat < 100:
@@ -559,24 +567,51 @@ func near_water(e: SimEntity, r: int) -> bool:
 
 
 ## Sitios sagrados: captura por presencia exclusiva, renta de riqueza y victoria por control total.
+const _SC := 8000 # --- proceso 45 --- lado de los cubos de _sacred (milésimas)
+
+
+## Las unidades de los cubos que tocan la caja de lado 2·`rr` alrededor de `site`.
+func _cubes_near(cubes: Dictionary, site: SimEntity, rr: int) -> Array:
+	var out := []
+	for cx in range(maxi(0, site.x - rr) / _SC, (site.x + rr) / _SC + 1):
+		for cy in range(maxi(0, site.y - rr) / _SC, (site.y + rr) / _SC + 1):
+			var ck := cx * 4096 + cy
+			if cubes.has(ck):
+				out.append_array(cubes[ck])
+	return out
+
+
 func _sacred() -> void:
 	var cfg: Dictionary = sim.data.reglas["sitios"]
 	var sites: Array[SimEntity] = []
-	for b in sim.actives:
-		if b.alive and b.def.get("sagrado", false):
+	for b in sim.sacred_sites(): # --- proceso 45 --- los mismos que recorrer actives, en orden de id
+		if b.alive:
 			sites.append(b)
 	if sites.is_empty():
 		return
 	var r: int = cfg["radio"]
+	# --- proceso 45 --- Las unidades por cubos de `_SC` milésimas: cada sitio mira solo los cubos
+	# que tocan su caja, no todas las unidades (dos pasadas por sitio, picos de 19 ms en el 4v4).
+	# Lo que se calcula no depende del orden (el menor dueño por equipo, una suma).
+	var cubes := {}
+	for u in sim.all_units():
+		var ck := (u.x / _SC) * 4096 + u.y / _SC
+		if not cubes.has(ck):
+			cubes[ck] = []
+		cubes[ck].append(u)
 	for site in sites:
 		# Presencia por equipo: los aliados no se disputan un sitio. Lo toma el jugador
 		# de menor id del equipo presente.
 		var present := {}
-		for u in sim.all_units(): # mismas unidades que actives, en el mismo orden; la caja primero
+		for u in _cubes_near(cubes, site, r):
 			if absi(u.x - site.x) <= r and absi(u.y - site.y) <= r and u.alive and u.owner >= 0 and u.inside < 0:
 				var tm := sim.team_of(u.owner)
 				present[tm] = mini(int(present.get(tm, u.owner)), u.owner)
 		if present.size() != 1:
+			# --- C-62 a --- Sin nadie, lo que llevaba de captura se vacía de a poco, como AoE4
+			# (reglas.sitios.vaciado_ms por segundo). Disputado, queda como está.
+			if present.is_empty() and site.capture > 0:
+				site.capture = maxi(0, site.capture - int(cfg.get("vaciado_ms", 0)))
 			continue
 		var who: int = present.values()[0]
 		if _site_protected(site, who): # --- paso 7 --- el koyagtun: los rivales no toman los sitios cercanos
@@ -607,7 +642,7 @@ func _sacred() -> void:
 			continue
 		var tm_h := sim.team_of(site.holder)
 		var pob := 0
-		for u in sim.all_units():
+		for u in _cubes_near(cubes, site, gr):
 			if u.alive and u.owner >= 0 and u.inside < 0 and u.is_military() and absi(u.x - site.x) <= gr and absi(u.y - site.y) <= gr and sim.team_of(u.owner) == tm_h:
 				pob += int(u.def.get("pob", 1))
 		site_guard[site.id] = pob
@@ -751,22 +786,37 @@ func production_pct(b: SimEntity) -> int:
 
 # ---------------------------------------------------------------- Movimiento y combate
 
+# --- rendimiento 4 --- `speed` corre una vez por paso de cada unidad que camina. Los dos
+# porcentajes de reglas.movimiento se leen una vez (los datos no cambian en la partida), la
+# casilla se calcula una vez, y el agua y el camino se miran antes que los modificadores del
+# dueño: el mismo resultado, con las búsquedas de diccionario solo donde hacen falta.
+var _mv_frenado := -1
+var _mv_camino := 0
+
+
 func speed(e: SimEntity) -> int:
+	if _mv_frenado < 0:
+		var mv: Dictionary = sim.data.reglas["movimiento"]
+		_mv_frenado = int(mv["frenado_pct"])
+		_mv_camino = int(mv["camino_pct"])
 	var s := e.speed
-	var mv: Dictionary = sim.data.reglas["movimiento"]
 	if e.slow_until > sim.tick:
-		s = s * int(mv["frenado_pct"]) / 100
+		s = s * _mv_frenado / 100
+	var n := sim.map.n
+	var tx := e.x / P
+	var ty := e.y / P
+	var idx := clampi(ty, 0, n - 1) * n + clampi(tx, 0, n - 1)
 	if not _slow.is_empty() and e.owner >= 0: # --- paso 7 --- inundación de Ollantaytambo, crecida de Ayutthaya
-		var sl: Array = _slow.get(clampi(e.y / P, 0, sim.map.n - 1) * sim.map.n + clampi(e.x / P, 0, sim.map.n - 1), [])
+		var sl: Array = _slow.get(idx, [])
 		if not sl.is_empty() and sim.enemies(int(sl[0]), e.owner):
 			s = s * (100 - int(sl[1])) / 100
 	# --- paso 6 --- Ygá: las tropas propias cruzan los vados más rápido (guaraníes).
-	if e.owner >= 0:
+	if e.owner >= 0 and tx >= 0 and ty >= 0 and tx < n and ty < n and sim.map.water[idx] == 2:
 		var vv := sim.mod(e.owner, "vel_vado")
-		if vv > 0 and sim.map.in_bounds(e.x / P, e.y / P) and sim.map.water[(e.y / P) * sim.map.n + e.x / P] == 2:
+		if vv > 0:
 			s = s * (100 + vv) / 100
-	if _roads[clampi(e.y / P, 0, sim.map.n - 1) * sim.map.n + clampi(e.x / P, 0, sim.map.n - 1)] != 0:
-		var pct := int(mv["camino_pct"])
+	if _roads[idx] != 0:
+		var pct := _mv_camino
 		for p in sim.players:
 			if has(p["id"], "caminos"):
 				pct = int(m(p["id"], "caminos")["velocidad_pct"])
@@ -833,6 +883,9 @@ func _neutral_loot(e: SimEntity, pid: int) -> void:
 	if has(pid, "liberacion"):
 		var people: Array = e.def.get("liberados_por_edad", [])
 		var n := int(people[clampi(age - 1, 0, people.size() - 1)]) if not people.is_empty() else 0
+		var lcfg := m(pid, "liberacion")
+		if _pact(pid, lcfg): # --- C-68 a ---
+			n = n * int(lcfg.get("pacto_pct", 100)) / 100
 		var kp: Dictionary = sim.players[pid]
 		for i in n:
 			if int(kp["pop"]) + i < int(kp["pop_cap"]):
@@ -966,7 +1019,14 @@ func on_kill(e: SimEntity, killer: SimEntity) -> void:
 	var inhabited: bool = e.capital or int(e.def.get("pob", 0)) > 0 or bool(e.def.get("acoge", false))
 	if has(killer.owner, "liberacion") and e.is_building() and e.built and inhabited:
 		var lib := m(killer.owner, "liberacion")
+		# --- C-68 a --- Solo contra quienes esclavizan (lib.solo_invasores: las civs con `invasor`,
+		# las potencias que heredan de invasores); contra los demás pueblos, nada. Los ingenios
+		# liberan aparte.
+		if lib.get("solo_invasores", false) and not sim.dp(e.owner).civ.get("invasor", false):
+			return
 		var n: int = lib.get("por_edificio", {}).get(e.type, int(lib.get("aldeanos", 1)))
+		if _pact(killer.owner, lib):
+			n = n * int(lib.get("pacto_pct", 100)) / 100
 		var kp: Dictionary = sim.players[killer.owner]
 		var home: SimEntity = null
 		for b in sim.all_buildings():
@@ -1053,7 +1113,12 @@ func tick_traps() -> void:
 		var victim: SimEntity = null
 		for ox in range(b.tx - 1, b.tx + 2):
 			for oy in range(b.ty - 1, b.ty + 2):
-				for o: SimEntity in sim._grid.get(ox * 4096 + oy, []):
+				if ox < 0 or oy < 0 or ox >= sim.map.n or oy >= sim.map.n:
+					continue
+				var slot := sim._cell_head[ox * sim.map.n + oy] # --- rendimiento 4 --- grilla plana
+				while slot >= 0:
+					var o: SimEntity = sim._cell_ent[slot]
+					slot = sim._cell_next[slot]
 					if victim == null and o.alive and o.owner >= 0 and sim.enemies(b.owner, o.owner) and (o.is_military() or o.fn == "civil") \
 							and absi(o.x - b.x) <= 600 and absi(o.y - b.y) <= 600:
 						victim = o

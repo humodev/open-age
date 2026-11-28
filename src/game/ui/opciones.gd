@@ -19,7 +19,10 @@ const AUTO_MIN := 0.85
 const MIN_LOGICO := Vector2(1280, 720)
 
 static var escala := 0.0
+## --- texto grande --- (proceso/46) Agranda la letra de la interfaz (Hud.ts; data/interfaz.json).
+static var texto_grande := false
 static var paleta := "normal"
+static var fondo_retrato := "" # --- aldeanos por retrato --- equipo, pueblo u original; vacío: el de data/retratos.json
 static var general := 100.0
 static var musica := 100.0
 static var efectos := 100.0
@@ -30,6 +33,9 @@ static var pantalla_completa := false
 static var barras_siempre := false
 ## --- veterano ronda 5 --- barras de las unidades sanas que pelean (antes, siempre; ahora se elige).
 static var barras_pelea := false
+## --- fluidez 7 --- Estandartes: "" (el de data/arte_base.json), importantes, todas o ninguna.
+static var banderas := ""
+const BANDERAS := ["importantes", "todas", "ninguna"]
 # --- aprender --- (proceso/23-como-aoe4/03-aprender-a-jugar.md)
 ## --- ronda 8 --- Consejos de aprendizaje (src/game/ui/consejos.gd y los de gestión: población,
 ## parados, recursos que se agotan, granjas vacías). Como en AoE4, la partida común no reta al
@@ -74,9 +80,12 @@ static func cargar(ruta: String = RUTA) -> void:
 	if cf.load(ruta) != OK:
 		return
 	escala = float(cf.get_value("interfaz", "escala", escala))
+	texto_grande = bool(cf.get_value("interfaz", "texto_grande", texto_grande)) # --- texto grande ---
 	paleta = str(cf.get_value("interfaz", "paleta", paleta))
+	fondo_retrato = str(cf.get_value("interfaz", "fondo_retrato", fondo_retrato))
 	barras_siempre = bool(cf.get_value("interfaz", "barras_siempre", barras_siempre))
 	barras_pelea = bool(cf.get_value("interfaz", "barras_pelea", barras_pelea)) # --- veterano ronda 5 ---
+	banderas = str(cf.get_value("interfaz", "banderas", banderas)) # --- fluidez 7 ---
 	general = float(cf.get_value("sonido", "general", general))
 	musica = float(cf.get_value("sonido", "musica", musica))
 	efectos = float(cf.get_value("sonido", "efectos", efectos))
@@ -106,9 +115,12 @@ static func guardar(ruta: String = RUTA) -> void:
 		return
 	var cf := ConfigFile.new()
 	cf.set_value("interfaz", "escala", escala)
+	cf.set_value("interfaz", "texto_grande", texto_grande) # --- texto grande ---
 	cf.set_value("interfaz", "paleta", paleta)
+	cf.set_value("interfaz", "fondo_retrato", fondo_retrato)
 	cf.set_value("interfaz", "barras_siempre", barras_siempre)
 	cf.set_value("interfaz", "barras_pelea", barras_pelea) # --- veterano ronda 5 ---
+	cf.set_value("interfaz", "banderas", banderas) # --- fluidez 7 ---
 	cf.set_value("sonido", "general", general)
 	cf.set_value("sonido", "musica", musica)
 	cf.set_value("sonido", "efectos", efectos)
@@ -128,7 +140,9 @@ static func guardar(ruta: String = RUTA) -> void:
 
 static func restablecer() -> void:
 	escala = 0.0
+	texto_grande = false # --- texto grande ---
 	paleta = "normal"
+	fondo_retrato = ""
 	general = 100.0
 	musica = 100.0
 	efectos = 100.0
@@ -138,6 +152,7 @@ static func restablecer() -> void:
 	pantalla_completa = false
 	barras_siempre = false
 	barras_pelea = false # --- veterano ronda 5 ---
+	banderas = "" # --- fluidez 7 ---
 	aviso_parados = true # --- frente 1 ---
 	aprendizaje = "auto" # --- ronda 8 --- (la dificultad elegida no se restablece: no es una opción de este diálogo)
 	aplicar_aprendizaje()
@@ -175,6 +190,15 @@ static func aplicar_escala(win: Window) -> void:
 		return
 	var motor := minf(s.x / BASE.x, s.y / BASE.y)
 	win.content_scale_factor = factor(s) / motor
+
+
+## --- texto grande --- Rehace el tema del HUD (Label y botones) con el tamaño nuevo; lo que se
+## dibuja a mano (barra de arriba, panel de selección, grilla, fichas) toma Hud.ts en el cuadro siguiente.
+static func aplicar_texto(main: Node) -> void:
+	var hud: Variant = main.get("hud") if main != null else null
+	if hud is Hud and is_instance_valid(hud):
+		(hud as Hud).theme = (hud as Hud)._make_theme()
+		(hud as Hud).propagate_call("queue_redraw")
 
 
 static func aplicar_sonido(main: Node) -> void:
@@ -247,7 +271,7 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	tl.text = "Opciones"
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tl.add_theme_font_override("font", Hud.font_b)
-	tl.add_theme_font_size_override("font_size", 30)
+	tl.add_theme_font_size_override("font_size", Hud.ts(30))
 	vb.add_child(tl)
 
 	var cols := HBoxContainer.new()
@@ -272,6 +296,15 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		escala = ESCALAS[i]
 		aplicar_escala(host.get_window()))
 	_fila(izq, "Escala de la interfaz", esc)
+	# --- texto grande --- (proceso/46) la letra crece al momento en lo que se dibuja; los
+	# paneles armados con controles (este diálogo, el menú) la toman al volver a abrirse.
+	var tg := _interruptor()
+	tg.name = "TextoGrande"
+	tg.button_pressed = texto_grande
+	tg.toggled.connect(func(on: bool) -> void:
+		texto_grande = on
+		aplicar_texto(main))
+	_fila(izq, "Texto grande", tg)
 	var pal := OptionButton.new()
 	for m in Palette.MODOS_ORDEN:
 		pal.add_item(Palette.MODOS[m]["nombre"])
@@ -284,6 +317,14 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		paleta = Palette.MODOS_ORDEN[i]
 		Palette.aplicar(paleta)
 		muestra.queue_redraw())
+	# --- aldeanos por retrato --- el fondo de los retratos pintados (data/retratos.json → fondo)
+	var fondo_ret := OptionButton.new()
+	var modos: Array = Retratos.cfg().get("fondo", {}).get("modos", ["equipo", "pueblo", "original"])
+	for m: String in modos:
+		fondo_ret.add_item(str({"equipo": "Color del jugador", "pueblo": "Tierra del pueblo", "original": "El de la imagen"}.get(m, m)))
+	fondo_ret.selected = maxi(0, modos.find(Retratos.modo()))
+	fondo_ret.item_selected.connect(func(i: int) -> void: fondo_retrato = modos[i])
+	_fila(izq, "Fondo de los retratos", fondo_ret)
 	var barras := _interruptor()
 	barras.button_pressed = barras_siempre
 	barras.toggled.connect(func(on: bool) -> void: barras_siempre = on)
@@ -294,6 +335,14 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	pelea.button_pressed = barras_pelea
 	pelea.toggled.connect(func(on: bool) -> void: barras_pelea = on)
 	_fila(izq, "Barras de las tropas sanas al pelear", pelea)
+	# --- fluidez 7 --- estandartes con menos ruido (la vista rehace los edificios al cambiar)
+	var ban := OptionButton.new()
+	ban.name = "Estandartes"
+	for t in ["Centros, hitos y cuarteles", "En todos los edificios", "Ocultos"]:
+		ban.add_item(t)
+	ban.selected = maxi(0, BANDERAS.find(CivMeshes.banderas_modo()))
+	ban.item_selected.connect(func(i: int) -> void: banderas = BANDERAS[i])
+	_fila(izq, "Estandartes de los edificios", ban)
 
 	# --- aprender --- Ayuda para aprender a jugar
 	_seccion(izq, "Ayuda")
@@ -345,7 +394,7 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 
 	var nota := Label.new()
 	nota.text = "Los colores de las unidades y los edificios cambian desde la próxima partida."
-	nota.add_theme_font_size_override("font_size", 15)
+	nota.add_theme_font_size_override("font_size", Hud.ts(15))
 	nota.add_theme_color_override("font_color", Palette.UI_DIM)
 	vb.add_child(nota)
 
@@ -383,7 +432,9 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	rb.pressed.connect(func() -> void:
 		restablecer()
 		esc.selected = 0
+		tg.button_pressed = false # --- texto grande ---
 		pal.selected = 0
+		fondo_ret.selected = maxi(0, modos.find(Retratos.modo()))
 		barras.button_pressed = false
 		pelea.button_pressed = false # --- veterano ronda 5 ---
 		cons.button_pressed = true # --- aprender ---
@@ -406,7 +457,7 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 			if teclas.visible: # --- veterano ronda 4 --- se vuelve a abrir en la vista general
 				tb.pressed.emit()
 		else:
-			# Encima de todo lo que se haya agregado después (paneles F1–F6, fichas).
+			# Encima de todo lo que se haya agregado después (paneles F5–F9, fichas).
 			dim.move_to_front()
 			esc.set_item_text(0, "Automática (%d %%)" % auto_pct(Vector2(host.get_window().size)))
 			cb.grab_focus())
@@ -446,6 +497,18 @@ static func _panel_teclas() -> VBoxContainer:
 	gx.button_pressed = Teclas.grupos_exclusivos
 	gx.toggled.connect(func(on: bool) -> void: Teclas.grupos_exclusivos = on)
 	arriba.add_child(gx)
+	# --- fluidez 5 --- números de daño (el perfil «aoe4» los apaga, como en AoE4)
+	var dl := Label.new()
+	dl.text = "Números de daño"
+	dl.tooltip_text = "El número que sale sobre un golpe fuerte. AoE4 no los muestra: el perfil AoE4 los apaga."
+	dl.mouse_filter = Control.MOUSE_FILTER_PASS
+	arriba.add_child(dl)
+	var dx := _interruptor()
+	dx.name = "NumerosDanio"
+	dx.button_pressed = Teclas.numeros_danio
+	dx.toggled.connect(func(on: bool) -> void: Teclas.numeros_danio = on)
+	arriba.add_child(dx)
+	# --- fin fluidez 5 ---
 	var fab := Button.new()
 	fab.name = "Fabrica"
 	fab.text = "Volver a las de fábrica"
@@ -453,7 +516,7 @@ static func _panel_teclas() -> VBoxContainer:
 	var msg := Label.new()
 	msg.name = "Mensaje"
 	msg.text = "Clic en una tecla y apretá la nueva (Esc cancela). Mayús, Ctrl y Alt no cambian: Ctrl + grupo asigna, Alt + grupo es el marcador."
-	msg.add_theme_font_size_override("font_size", 15)
+	msg.add_theme_font_size_override("font_size", Hud.ts(15))
 	msg.add_theme_color_override("font_color", Palette.UI_DIM)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.custom_minimum_size = Vector2(1080, 0)
@@ -482,6 +545,8 @@ static func _panel_teclas() -> VBoxContainer:
 			b.add_theme_color_override("font_color", Palette.UI_BAD if mal else (Palette.UI_DIM if c == 0 else Palette.UI_TEXT))
 		gx.set_pressed_no_signal(Teclas.grupos_exclusivos)
 		gx.text = "Sí" if Teclas.grupos_exclusivos else "No"
+		dx.set_pressed_no_signal(Teclas.numeros_danio) # --- fluidez 5 ---
+		dx.text = "Sí" if Teclas.numeros_danio else "No"
 	var seccion := ""
 	for a: Array in Teclas.acciones():
 		var v: VBoxContainer = colv[int(reparto.get(a[2], 2))]
@@ -492,14 +557,14 @@ static func _panel_teclas() -> VBoxContainer:
 		row.add_theme_constant_override("separation", 10)
 		var l := Label.new()
 		l.text = a[1]
-		l.add_theme_font_size_override("font_size", 15)
+		l.add_theme_font_size_override("font_size", Hud.ts(15))
 		l.custom_minimum_size = Vector2(250, 0)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
 		var b := Button.new()
 		b.name = a[0]
 		b.custom_minimum_size = Vector2(96, 0)
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", Hud.ts(15))
 		var compacto := StyleBoxFlat.new()
 		compacto.bg_color = Color(1, 1, 1, 0.08)
 		compacto.set_corner_radius_all(5)
@@ -540,7 +605,7 @@ static func _panel_teclas() -> VBoxContainer:
 		botones[acc] = b
 	perf.item_selected.connect(func(i: int) -> void:
 		Teclas.perfil(claves[i])
-		msg.text = "Perfil %s." % Teclas.perfiles()[claves[i]] + (" Marcadores de cámara en F1–F4; los paneles pasan a F5–F9." if claves[i] == "aoe4" else "")
+		msg.text = "Perfil %s." % Teclas.perfiles()[claves[i]] + (" Grupos exclusivos y sin números de daño, como AoE4." if claves[i] == "aoe4" else "")
 		refrescar.call())
 	fab.pressed.connect(func() -> void:
 		Teclas.de_fabrica()
@@ -578,7 +643,7 @@ static func _seccion(vb: VBoxContainer, titulo: String) -> void:
 	var l := Label.new()
 	l.text = titulo
 	l.add_theme_font_override("font", Hud.font_b)
-	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_font_size_override("font_size", Hud.ts(18))
 	l.add_theme_color_override("font_color", Palette.UI_ACCENT)
 	if vb.get_child_count() > 0:
 		var gap := Control.new()
@@ -681,7 +746,7 @@ static func tema() -> Theme:
 	t.set_icon("unchecked", "CheckButton", interruptor(false))
 	t.set_icon("checked_disabled", "CheckButton", interruptor(true, true))
 	t.set_icon("unchecked_disabled", "CheckButton", interruptor(false, true))
-	t.default_font_size = 17
+	t.default_font_size = Hud.ts(17)
 	var btn := StyleBoxFlat.new()
 	btn.bg_color = Color(1, 1, 1, 0.08)
 	btn.set_corner_radius_all(6)
@@ -721,7 +786,7 @@ static func tema() -> Theme:
 	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
 	t.set_stylebox("panel", "PopupMenu", Hud.panel_box(6))
 	t.set_font("font", "PopupMenu", Hud.font)
-	t.set_font_size("font_size", "PopupMenu", 17)
+	t.set_font_size("font_size", "PopupMenu", Hud.ts(17))
 	t.set_color("font_color", "PopupMenu", Palette.UI_TEXT)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	return t
@@ -741,12 +806,12 @@ class Muestra:
 			var col: Color = Palette.team(i) if Palette.modo != "relativa" else [Palette.RELATIVA["yo"], Palette.RELATIVA["aliado"], Palette.RELATIVA["rival"], Palette.RELATIVA["rival"]][i]
 			var nombre: String = Palette.TEAM_NAMES[i] if Palette.modo != "relativa" else ["Vos", "Aliado", "Rival", "Rival"][i]
 			draw_rect(Rect2(x, 12, 26, 26), col)
-			draw_string(Hud.font, Vector2(x + 32, 31), nombre, HORIZONTAL_ALIGNMENT_LEFT, 74, 15, Palette.UI_TEXT)
+			draw_string(Hud.font, Vector2(x + 32, 31), nombre, HORIZONTAL_ALIGNMENT_LEFT, 74, EstadoCasilla._fit(Hud.font, nombre, Hud.ts(15), 74), Palette.UI_TEXT)
 			x += 106
 		x = 12.0
 		for k in Sim.RES_KINDS:
 			Glyphs.draw(self, k, Rect2(x, 50, 28, 28), Palette.RES[k])
-			draw_string(Hud.font, Vector2(x + 32, 70), Palette.RES_NAMES[k], HORIZONTAL_ALIGNMENT_LEFT, 74, 15, Palette.UI_TEXT)
+			draw_string(Hud.font, Vector2(x + 32, 70), Palette.RES_NAMES[k], HORIZONTAL_ALIGNMENT_LEFT, 74, EstadoCasilla._fit(Hud.font, Palette.RES_NAMES[k], Hud.ts(15), 74), Palette.UI_TEXT)
 			x += 106
 		var bw := 70.0
 		var bx := size.x - bw - 14
@@ -754,7 +819,7 @@ class Muestra:
 		draw_rect(Rect2(bx, 16, bw * 0.9, 8), Palette.UI_GOOD)
 		draw_rect(Rect2(bx, 34, bw, 8), Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(bx, 34, bw * 0.2, 8), Palette.UI_BAD)
-		draw_string(Hud.font, Vector2(bx, 66), "Vida", HORIZONTAL_ALIGNMENT_LEFT, bw, 15, Palette.UI_DIM)
+		draw_string(Hud.font, Vector2(bx, 66), "Vida", HORIZONTAL_ALIGNMENT_LEFT, bw, Hud.ts(15), Palette.UI_DIM)
 
 
 # --- ronda 6 ---

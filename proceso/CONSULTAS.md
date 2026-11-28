@@ -4,6 +4,8 @@ Preguntas concretas para el autor. Contestá debajo de cada una, en la línea **
 
 Mientras no haya respuesta, sigo con la opción marcada como *(por defecto)*.
 
+Para contestar con opciones y texto libre: [página de consultas](https://claude.ai/artifact/9XkC658pZ5XkWG6v8VWfVW) (privada; la arma `tools/consultas_html.py` → `proceso/consultas.html`). Lo que elijas ahí se guarda y se pasa a este archivo.
+
 ---
 
 ### C-01 · Nombre del juego (A-005)
@@ -44,19 +46,19 @@ a) Arrancar ya con el plan de terreno y mapas (`docs/10`) · b) Cerrar antes bal
 Hay buenas grabaciones de siku y sikuri para Tawantinsuyu en Wikimedia, pero son CC BY-SA. Esa licencia obliga a dar crédito y a compartir con la misma licencia cualquier cambio que se haga a la pista, no al juego. Hoy solo se usa CC0 y dominio público.
 a) Sí, con crédito *(por defecto)* · b) No, solo CC0
 
-**Respuesta:**
+**Respuesta:** a) Sí, con crédito (2026-11-21, página de consultas). **Aplicado:** dos sikuris de Azángaro (CC BY-SA 4.0, Abel Christian Apaza Amanqui) en la música de paz del Tawantinsuyu, con crédito en `assets/CREDITOS.md` y en la pantalla «Créditos» del menú (proceso/51).
 
 ### C-08 · La pifilka mapuche tiene uso ceremonial (ngillatun)
 Las grabaciones las publicó el propio intérprete en dominio público, pero suenan en el combate.
 a) Dejarla solo en el menú o en la paz, no en el combate *(por defecto)* · b) Dejarla como está · c) Sacarla
 
-**Respuesta:**
+**Respuesta:** a) Dejarla solo en el menú o en la paz, no en el combate (2026-11-21, página de consultas). **Aplicado:** la pifilka pasó del combate a la paz (`data/audio.json → civs.mapuches.musica.paz`; proceso/51).
 
 ### C-09 · ¿Quedaron bien la escala y la velocidad?
 Ahora una casa mide unas tres veces un aldeano y todos andan un 10 % más lento. Para probarlo, jugá a velocidad ×1, no con el autotest, que corre a ×4.
 a) Están bien · b) Aldeanos todavía grandes · c) Todavía rápidos · d) Ahora demasiado lentos
 
-**Respuesta:**
+**Respuesta:** a) Están bien (2026-11-21, página de consultas).
 
 ### C-10 · Modelo de la riqueza (resumen en `docs/diseno/revision-economia/00-sintesis.md`)
 a) "Una riqueza, seis motores": un solo recurso, con nombre e ícono por civ, y que cada civ produce con su propio motor pacífico desde la edad I *(recomendado)* · b) Solo cambiar la imagen y los nombres, sin tocar las reglas · c) Un cuarto recurso distinto para cada civ
@@ -77,100 +79,103 @@ a) El kulliñ pasa a ser la riqueza mapuche: el ganado crece en el corral y el b
 Son la IA mapuche, la campana, la vida de los edificios mapuches, el costo del gult, los colores y el tooltip de riqueza. Valen para cualquier modelo.
 a) Sí, mientras decidís el resto *(recomendado)* · b) No, esperá
 
-**Respuesta:**
-
+**Respuesta:** a) Sí, mientras decidís el resto (2026-11-21, página de consultas). **Aplicado:** ya estaba (proceso/14; los números siguieron cambiando con los torneos).
 > **C-10 a C-12 quedan reemplazadas** por las preguntas del diseño final de la ronda 3 (C-14 a C-20). Resumen en palabras llanas al principio de [`docs/diseno/revision-economia/v3/04-diseno-final.md`](../docs/diseno/revision-economia/v3/04-diseno-final.md).
 
 ### C-14 · ¿Cómo medimos que el esfuerzo sea parejo?
 a) Umbrales absolutos: como máximo 0,6 órdenes por minuto y 2 pendientes cada 10 minutos por civ, y ninguna por encima de 1,5 veces la mediana *(recomendado)* · b) ×1,5 entre la que más y la que menos pide (falla porque guaraníes y Palmares piden muy poco)
 
-**Respuesta:**
+**Respuesta:** a) Umbrales absolutos: como máximo 0,6 órdenes por minuto y 2 pendientes cada 10 minutos por civ, y ninguna por encima de 1,5 veces la mediana (2026-11-21, página de consultas). **Aplicado:** criterio adoptado. `tests/economia.gd` imprime las órdenes por minuto pero todavía no separa las del motor, así que la verificación con estos umbrales queda para el torneo del hito (proceso/51).
 
 ### C-15 · Costo del avance a la edad II
 a) 500 de alimento + 300 de riqueza, y se mide con la IA real; si pasa de los 9:00, vuelve a 400 + 250 *(recomendado)* · b) Dejarlo en 400 + 200 (algunas civs llegan antes de los 6:30)
 
-**Respuesta:**
+**Respuesta:** a) 500 de alimento + 300 de riqueza, y se mide con la IA real; si pasa de los 9:00, vuelve a 400 + 250 (2026-11-21, página de consultas). **Aplicado:** ya estaba (`data/edades.json`: 500 + 300; la II llega antes de las 9:00).
 
 ### C-16 · Cuando se acaba la arcilla de casa (minutos 13 a 24), el ingreso de riqueza cae a la mitad
 a) Aceptarlo: el final se pelea en el centro, con tope *(recomendado)* · b) Agregar una veta lenta en el flanco
 
-**Respuesta:**
+**Respuesta:** a) Aceptarlo: el final se pelea en el centro, con tope (2026-11-21, página de consultas). **Aplicado:** ya estaba (sin veta en el flanco).
 
 ### C-17 · Etiopía en escaramuza: ¿la corte "se funda" en otro lugar en vez de viajar como carpa?
 a) Sí: sin carpa vulnerable ni derrota por empacar; la carpa queda para la campaña *(recomendado)* · b) Volver a la carpa que viaja
 
-**Respuesta:**
+**Respuesta:** a) Sí: sin carpa vulnerable ni derrota por empacar; la carpa queda para la campaña (2026-11-21, página de consultas). **Aplicado:** ya estaba (proceso/14, paso 22: la corte se funda; la carpa queda para la campaña).
 
 ### C-18 · ¿Ayutthaya sin depósitos comunes, con el elefante del rey como depósito?
 a) Sí *(recomendado)* · b) Que pueda construir depósitos comunes
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-21, página de consultas). **Aplicado:** ya estaba (sin depósitos comunes; con el khlang din de C-25).
 
 ### C-19 · Mapuches: si pierden la arcilla de casa en el minuto 10, conservan el 29 % del ingreso de riqueza (no atrasan la edad)
 a) Aceptarlo como el precio de "no hay capital" y mirarlo en el torneo *(recomendado)* · b) Abaratar el lof de flanco de 110 a 80 de madera
 
-**Respuesta:**
+**Respuesta:** a) Aceptarlo como el precio de "no hay capital" y mirarlo en el torneo (2026-11-21, página de consultas). **Aplicado:** ya estaba (el lof sigue en 110 de madera).
 
 ### C-20 · Cambiar las frases de Palmares ("se esconde") y Ayutthaya ("comercia con el mundo"), que contradicen el diseño
 a) Sí, con las propuestas de la sección 11 del diseño final *(recomendado)* · b) Dejarlas
 
-**Respuesta:**
+**Respuesta:** a) Sí, con las propuestas de la sección 11 del diseño final (2026-11-21, página de consultas). **Aplicado:** la frase de Ayutthaya pasó a «La ciudad isla del rey, sus elefantes y sus huéspedes»; la de Palmares ya no decía «se esconde» desde la revisión histórica (proceso/51).
 
 ### C-21 · ¿La IA "Pacífica" puede ganar por sitios sagrados?
 Hoy controla el mapa y toma sitios, así que puede ganar por ellos sin atacarte.
 a) Sí, es parte de su juego: los sitios hay que disputarlos *(recomendado)* · b) No: toma sitios pero no cuenta para su victoria · c) No toma sitios
 
-**Respuesta:**
+**Respuesta:** a) Sí, es parte de su juego: los sitios hay que disputarlos (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-22 · (interfaz, parte B) Misión mapuche 2: se arranca con población 33/8
 El malón trae 10 aldeanos y 22 guerreros con un lof que da 8 de tope. Hoy se explica con un aviso al empezar ("hay más gente que lugar: construí casas"). El motor de escenarios no puede dar casas al jugador.
 a) Dejarlo explicado: es un malón, no hace falta entrenar *(recomendado)* · b) Que el motor de escenarios pueda dar rukas al jugador desde los datos de la misión · c) Bajar las tropas iniciales hasta entrar en el tope
 
+**Respuesta:** a) Dejarlo explicado: es un malón, no hace falta entrenar (2026-11-21, página de consultas). **Aplicado:** Lautaro lo dice al empezar la misión 2 («esto es un malón… no hace falta entrenar a nadie»); antes solo lo explicaba el consejo de aprendizaje (proceso/51).
+
 ### C-23 · (interfaz, parte A) Paleta apta para daltonismo: ¿rojo de equipo puro y alimento frambuesa?
 Para que equipos y recursos se distingan también con daltonismo (`proceso/17-interfaz-segunda-tanda/01-escala-paleta-opciones.md`, paso 2), el jugador 2 pasó de rojo terracota a rojo puro, el alimento de rojo a frambuesa y la riqueza de dorado a amarillo dorado. Los equipos 3 y 4 son violeta y ciruela (antes verde y ocre).
 a) Dejarlo así *(recomendado)* · b) Volver al terracota para el jugador 2 aunque se confunda con el alimento (ΔE 11) · c) Otra combinación (decir cuál)
+
+**Respuesta:** a) Dejarlo así (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-24 · (arte) Música para Etiopía: no hay grabaciones CC0 ni de dominio público (etapa 19)
 Se revisaron Wikimedia Commons, Internet Archive (también la colección de discos de 78 rpm) y OpenGameArt; Freesound no permite descargar sin cuenta. Lo único etíope que apareció es CC-BY-SA (escala de begena, entrevistas de qene), está mal licenciado (discos comerciales subidos como CC0) o es un registro etnográfico o litúrgico (zema de estudiantes de Debre Libanos; Courlander, 1951; Leslau). Detalle en `proceso/19-arte-y-sonido/01-modelos-y-musica.md`.
 a) Seguir con las pistas genéricas hasta conseguir algo propio *(recomendado)* · b) Encargar o grabar krar y masenqo con licencia propia · c) Aceptar CC-BY-SA para la música (obliga a compartir esas pistas con la misma licencia)
 
-**Respuesta:**
+**Respuesta:** c) Aceptar CC-BY-SA para la música (obliga a compartir esas pistas con la misma licencia) (2026-11-21, página de consultas). **Aplicado:** un azmari con masenqo grabado en Etiopía (CC BY 3.0, Miez Production) suma a la música de paz, con crédito. De krar no hay grabaciones con licencia libre (búsqueda en proceso/51).
 
 ### C-25 · (jugabilidad) Ayutthaya y el almacén de arcilla
 La economía v3 dice que Ayutthaya no construye depósito: todo lo cobra el elefante. Tu ejemplo del almacén de arcilla junto a la arcilla le cabe justo. Propuesta: darle el *khlang din* (almacén solo de arcilla), sin tocar el cobro del elefante (`docs/diseno/jugabilidad/03-propuesta.md` §2.2).
 a) Darle el khlang din *(por defecto)* · b) Dejarla sin almacenes
 
-**Respuesta:**
+**Respuesta:** a) Darle el khlang din (2026-11-21, página de consultas). **Aplicado:** ya estaba (khlang din, solo arcilla).
 
 ### C-26 · (jugabilidad) Mapuches: el lof como único almacén
 Los mapuches no levantarían almacenes baratos por recurso: llevan todo al lof (la comunidad familiar). Es parte de su identidad móvil, y además les baja el 68 % del torneo.
 a) El lof como único almacén *(por defecto)* · b) Darles almacenes como al resto
 
-**Respuesta:**
+**Respuesta:** a) El lof como único almacén (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-27 · (jugabilidad) Orden de la formación
 AoE4 pone la caballería adelante. La propuesta pone adelante la línea (lanceros), después el choque, la distancia y el asedio, y a los montados en las alas, siguiendo nuestro triángulo de contadores (D-007).
 a) Nuestro orden *(por defecto)* · b) Como AoE4
 
-**Respuesta:**
+**Respuesta:** a) Nuestro orden (2026-11-21, página de consultas). **Aplicado:** ya estaba (`reglas.json → orden_funciones`: línea, choque, distancia, asedio; montados en las alas).
 
 ### C-28 · (jugabilidad) ¿Desde qué distancia los aldeanos van en bloque?
 Hasta 16 casillas cada aldeano va por su cuenta, corriendo al trabajo. Más lejos van en bloque y se esperan, y se sueltan a 6 casillas del destino. El 16 sale de que los recursos de casa están entre 7 y 15 casillas del centro. Se cambia en el dato.
 a) 16 casillas *(por defecto)* · b) Menos, para ver el bloque también en viajes medianos (decir cuánto)
 
-**Respuesta:**
+**Respuesta:** a) 16 casillas (2026-11-21, página de consultas). **Aplicado:** ya estaba (`grupo.aldeanos_bloque_dist` = 16 000).
 
 ### C-29 · (jugabilidad) El ariete frena al ejército
 Con velocidad común, un ejército con ariete marcha a la velocidad del ariete (un 47 % más lento que los lanceros), como en AoE4.
 a) Aceptarlo y medir *(por defecto)* · b) Que el asedio marche aparte
 
-**Respuesta:**
+**Respuesta:** a) Aceptarlo y medir (2026-11-21, página de consultas). **Aplicado:** ya estaba (el grupo marcha a la velocidad del más lento).
 
 ### C-30 · (jugabilidad) Nombres en lenguas originarias sin fuente
 La propuesta nombra almacenes y edificios militares de cada pueblo, y algunos nombres están marcados `[verificar]` porque no se encontró fuente.
 a) Ponerlos y corregir cuando aparezca la fuente *(por defecto)* · b) Usar nombres en castellano hasta tener fuente
 
-**Respuesta:**
+**Respuesta:** a) Ponerlos y corregir cuando aparezca la fuente — «Deberían estar los nombres en castellano y los originales» (2026-11-21, página de consultas). **Aplicado:** nombre en castellano (`nombre_comun`) para 30 edificios y unidades propios con nombre en su lengua; la grilla, la ficha, el tooltip del mundo y los hitos muestran los dos (proceso/51).
 
 ### C-31 · (jugadores de prueba) Contadores más blandos para que la micro pague
 Hoy un contador multiplica el daño por 2 o por 2,25. El jugador veterano midió que 10 guerreros le ganan a 10 honderos perdiendo una sola unidad, y que kitear o concentrar el fuego no cambia nada (`proceso/22-testers/01-veterano-aoe4.md`). En AoE4 los bonos son más chicos y la micro decide más.
@@ -200,106 +205,109 @@ a) Ese orden *(por defecto)* · b) Otro (decir cuál)
 AoE4 guarda la cámara con Ctrl + F1…F8. Acá F1–F6 abren los paneles y F10 es la pausa, así que los marcadores quedaron en Ctrl + F7…F9 (tres). Detalle en `proceso/23-como-aoe4/02-ordenes-y-comodidades.md`.
 a) Dejar F7–F9 *(por defecto)* · b) Pasar los paneles a otras teclas y usar F1–F4 para la cámara, como AoE4
 
+**Respuesta:** b) Pasar los paneles a otras teclas y usar F1–F4 para la cámara, como AoE4 (2026-11-21, página de consultas). Aplicado: `Ctrl + F1…F4` guarda y `F1…F4` vuelve (AoE4 guarda con Ctrl + F1…F8 y vuelve con Mayús + F; acá Mayús + F también vale); paneles en F5 economía, F6 edad, F7 sucesos, F8 puntaje, F9 ayuda, velocidad en K; los `opciones.cfg` viejos se migran (`proceso/52`).
+
 ### C-36 · (órdenes) ¿Cuánto da la IA aliada cuando le piden?
 Hoy da 200 si después le quedan 300 (`reglas.json → equipos.pedido`), y a una bengala manda la mitad de su ejército libre, con un mínimo de 3 (`equipos.bengala`). Un aliado muy generoso se queda sin ejército; uno muy tacaño parece que no escucha.
 a) Así *(por defecto)* · b) Más generosa (todo lo que le sobre, el ejército entero) · c) Más prudente (solo si no la están atacando)
+
+**Respuesta:** a) Así (2026-11-21, página de consultas). **Aplicado:** ya estaba (con los ajustes de 4l).
 
 ### C-37 · (aprender a jugar) ¿Con qué pueblo se aprende?
 El tutorial usa a los guaraníes, que no tienen torre, granero ni depósito, y cuyos edificios tienen nombre propio (Oga, Aty, Kokue). El jugador nuevo pidió aprender con un pueblo "más normal" (`proceso/22-testers/02-nuevo-en-rts.md`).
 a) Dejar a los guaraníes: los nombres propios con el común debajo ya se entienden *(por defecto)* · b) Pasar el tutorial a Tawantinsuyu, que tiene todos los edificios comunes
 
-**Respuesta:**
+**Respuesta:** b) Pasar el tutorial a Tawantinsuyu, que tiene todos los edificios comunes (2026-11-21, página de consultas). Aplicado: el tutorial se juega con el Tawantinsuyu, con un paso nuevo (almacén de madera) y nombres propios con el común al lado; `tests/tutorial_letra.gd` gana al pie de la letra y pierde con motivo sin defenderse (`proceso/52`).
 
 ### C-38 · (aprender a jugar) "Arte de la guerra"
 AoE4 tiene misiones cortas de una sola idea (economía temprana, defensa, contadores, sitios, asedio) con medalla de bronce, plata y oro. El motor de escenarios ya alcanza para hacerlas (objetivos `juntar`, `sitio`, cuentas y ataques con aviso).
 a) Sí, cinco misiones cortas con medallas por tiempo, después de la etapa 23 *(por defecto)* · b) No por ahora
 
-**Respuesta:**
-
+**Respuesta:** a) Sí, cinco misiones cortas con medallas por tiempo, después de la etapa 23 (2026-11-21, página de consultas). Aplicado: «Arte de la guerra» en el menú, con economía temprana, defensa, contadores, sitios sagrados y asedio; medallas por tiempo guardadas en `user://arte_guerra.json`; prueba `tests/arte_guerra.gd` (`proceso/52`).
 
 ### C-39 · (historia) Nombre de la edad IV del Tawantinsuyu: "Inkarri"
 El mito de Inkarrí se documenta sobre todo en el siglo XX (Arguedas lo recogió en Puquio en 1956), aunque se lo vincula con el Taki Onqoy y con la muerte de Túpac Amaru I (1572). La edad IV cubre Vilcabamba (1537–1572) y Tinta (1780). Ya la investigación lo había dejado como "a consultar" (`docs/investigacion/tawantinsuyu.md`, punto 9). Sus dos hitos son Qorikancha y Vilcabamba.
 a) Dejar Inkarri y explicarlo en el panel del pueblo como un guiño al arco de la campaña, no como un nombre de época *(por defecto)* · b) *Vilcabamba* (choca con el nombre del hito militar) · c) *Neo Inka* · d) Otro (escribilo)
 
-**Respuesta:**
+**Respuesta:** «Contestaré en la C-70» (2026-11-21, página de consultas). **Aplicado:** con la C-70 a: *Willkapampa* para la edad y *Espíritu Pampa* para el hito (proceso/54).
 
 ### C-40 · (historia) El Qorikancha como hito de la edad IV inca
 El Qorikancha lo reconstruyó Pachakutiq hacia 1438: como obra de la última edad es anacrónico. Moverlo a la edad II o III cambia los hitos y, por lo tanto, el balance del Tawantinsuyu, que está en revisión (parte A).
 a) Cambiarle el nombre a la opción económica de la edad IV (por ejemplo, *Wak'a rehenes* o *Huacas del Cusco*), sin tocar sus números *(por defecto)* · b) Pasarlo a la edad III y llevar el aqllawasi o la kallanka real a la IV (rebalancea) · c) Dejarlo así
 
-**Respuesta:**
+**Respuesta:** b) Pasarlo a la edad III y llevar el aqllawasi o la kallanka real a la IV (rebalancea) — «Veo más en la C-70» (2026-11-21, página de consultas). **Aplicado:** Qorikancha en la III (+10 % de recolección, 120 de mit'a) y aqllawasi en la IV (+1 taller de tejido y +20 % de riqueza, 200 de mit'a). Torneo dirigido antes y después: mismos resultados (proceso/51).
 
 ### C-41 · (historia) Orden de las edades guaraníes y "Amundá"
 Los datos dicen *Tekoha → Amundá → Mbororé → Tava*. La investigación propone *Tekoha → cuñadazgo y conquista → Tava o monte → Mbororé y Guerra Guaranítica* (`docs/investigacion/guaranies.md`, "Periodización"). En los datos, la bifurcación misión o monte está en el avance a la III y los hitos de la IV (*Tava fortificada* y *Ñande retã*) son de la Guerra Guaranítica, así que el orden de los datos tiene lógica, pero termina en "Tava" y se lee como si la meta fuera reducirse. Además, **"Amundá" no tiene fuente ni explicación** en ningún documento.
 a) *Tekoha → Tovaja (cuñadazgo) → Mbororé → Ñande retã* (la III es la de Mbororé, 1641, y la IV, la de 1754–1756) *(por defecto)* · b) Seguir la investigación: III *Tava ha ka'aguy* (pueblo y monte), IV *Mbororé* · c) Dejarlo así y explicarlo en el panel. En cualquier caso, ¿de dónde sale "Amundá"? [verificar *tovaja* con un hablante]
 
-**Respuesta:**
+**Respuesta:** a) *Tekoha → Tovaja (cuñadazgo) → Mbororé → Ñande retã* (la III es la de Mbororé, 1641, y la IV, la de 1754–1756) — «Veo más en la C-70» (2026-11-21, página de consultas). **Aplicado:** *Tekoha → Tovaja → Mbororé → Ñande retã*; *tovaja* queda [verificar] con un hablante (`docs/civs/guaranies.md`; proceso/51).
 
 ### C-42 · (historia) "Cucaú o Quilombo" como nombre de la edad IV de Palmares
 Se lee como una opción de menú, no como un nombre. La edad IV es la bifurcación entre el *Pacto de Cucaú* (Gana Zumba, 1678) y la *Guerra de Zumbi*, y esas ya son sus dos opciones de hito.
 a) Un solo nombre: *Macaco* (la cerca real de la Serra da Barriga, donde siguió Zumbi) *(por defecto)* · b) *1678* · c) *Angola Janga* para la IV y otro nombre para la III · d) Dejarlo y explicar la bifurcación en el panel
 
-**Respuesta:**
+**Respuesta:** b) *1678* — «Veo más en la C-70» (2026-11-21, página de consultas). **Aplicado:** la edad IV de Palmares se llama *1678* (proceso/51).
 
 ### C-43 · (textos) Palabras en portugués en los textos en castellano
 Cambié "roças" por "rozas", "milho" por "maíz" y "farinha" por "fariña" (castellano del litoral) en las campañas de Palmares y guaraníes, porque tienen palabra propia en castellano. Dejé las que nombran instituciones o lugares sin equivalente (*mocambo*, *quilombo*, *terço*, *morador*, *bandeira*). Queda "la mata" en Palmares (en castellano rioplatense, "mata" es un arbusto; sería "el monte").
 a) Ese criterio, y "la mata" pasa a "el monte" *(por defecto)* · b) Volver al portugués de época, siempre en cursiva y con un glosario en el juego · c) Ese criterio, pero "la mata" se queda (es la *mata atlántica*)
 
-**Respuesta:**
+**Respuesta:** a) Ese criterio, y "la mata" pasa a "el monte" (2026-11-21, página de consultas). **Aplicado:** «la mata» pasó a «el monte» en la campaña de Palmares (8 lugares) y en `docs/campanas` (proceso/51).
 
 ### C-44 · (historia) Rivales con civilización propia: ¿alcanza o separamos más?
 La parte D sumó seis civs solo de IA: Adal, Birmania (Toungoo y Konbaung juntos), chankas, caranquis y cayambes, cañaris y tupíes (`proceso/23-como-aoe4/04-rivales-propios.md`). Quedan con la civ del jugador las milicias de Pumakawa (incas), los señores de Lasta (etíopes) y los señores de Phitsanulok, Phimai y Fang (siameses), que sí son del mismo pueblo. Los holandeses, franceses, paulistas y la tropa de Jorge Velho siguen como `invasores`.
 a) Así *(por defecto)* · b) Separar también a los europeos por potencia (Castilla, Portugal, Países Bajos, Francia), con nombres de edad propios en vez de *Virreinato* para todos
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-45 · (opciones de partida) Recursos medios y altos
 Hoy son 500/500/300/300 y 1000/1000/700/700 (alimento, madera, piedra, riqueza), parecidos a los de AoE2 (`proceso/24-tras-la-segunda-ronda/4b-opciones-de-partida.md`).
 a) Esos *(por defecto)* · b) Otros (decí cuáles)
 
-**Respuesta:**
+**Respuesta:** a) Esos (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-46 · (opciones de partida) Ubicación de los equipos por defecto
 Ahora el 2v2 y el 3v3 del menú arrancan con los aliados juntos, como el lobby de AoE4. Antes quedaban mezclados por el orden de los lugares.
 a) Juntos *(por defecto)* · b) Mezclados
 
-**Respuesta:**
+**Respuesta:** a) Juntos (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-47 · (opciones de partida) Empate al tiempo límite
 Si al cumplirse el tiempo los puntos empatan, hoy no gana nadie y la pantalla dice "Empate".
 a) Empate *(por defecto)* · b) Desempate por edificios en pie o por sitios
 
-**Respuesta:**
+**Respuesta:** b) Desempate por edificios en pie o por sitios (2026-11-26, página de consultas). (Antes preguntó por qué hay tiempo límite: es opcional y viene apagado; el menú pone 60 min solo en todos contra todos de 3 o más.) **Aplicado:** desempate por datos (`reglas.opciones_partida.desempate`): a igual puntaje gana quien tenga más sitios sagrados en su poder y, si siguen iguales, más edificios terminados en pie (sin muros, puertas, caminos ni trampas); si todo empata, empate (proceso/53).
 
 ### C-48 · (opciones de partida) Conquista sin hitos: ¿cuentan las unidades?
 Con "Hitos: no", pierde quien se queda sin edificios terminados. No cuentan muros, puertas ni caminos; sí granjas, casas y almacenes.
 a) Solo edificios *(por defecto)* · b) También las unidades, como algunos modos de AoE4 (se alarga la caza del último aldeano)
 
-**Respuesta:**
+**Respuesta:** a) Solo edificios — «Que esto no nos perjudique a la hora de hacer un modo nómade donde los jugadores eligen el lugar de la base» (2026-11-21, página de consultas). **Aplicado:** la conquista no depende de bases fijas: con `opts.sin_base_inicial` nadie pierde hasta fundar su primer edificio; nota de diseño en `docs/diseno/28-modo-nomade.md` (proceso/51).
 
 ### C-49 · (opciones de partida) Hitos apagados sin tiempo límite
 En 4 partidas de IA contra IA de hasta 45 minutos, sin hitos ni sitios, la IA nunca termina la conquista (al mapuche le quedaban 41 edificios).
 a) El menú sugiere un tiempo límite al apagar "Hitos", y la IA aprende a cazar los últimos edificios en el paso de la IA experta *(por defecto)* · b) Solo mejorar la IA
 
-**Respuesta:**
+**Respuesta:** b) Solo mejorar la IA (2026-11-21, página de consultas). **Aplicado:** el menú no sugería tiempo límite (ya estaba). IA medida sin hitos ni sitios, 45 minutos y 2 semillas: Etiopía conquista a Palmares a los 39 minutos en las dos semillas; los mapuches dejan al inca con 2 y 12 edificios a los 45 (un almacén de mina en el borde y un tambo lejano). Poner la cacería antes que los sitios y las oleadas empeoró (60 edificios en pie) y se revirtió: falta un paso de IA (proceso/51). **Proceso 53:** la causa era la defensa: un hondero suelto junto a un almacén traía de vuelta a todo el ejército que cazaba al otro lado del mapa. Sin victoria por hitos, la IA defiende ahora con lo que hace falta (`ia_caza.defensa_proporcional`, como la experta). Etiopía conquista a Palmares a los 18 y 23 minutos (eran 39); incas contra mapuches queda pareja y sigue abierta a los 45.
 
 ### C-50 · (opciones de partida) Opciones del lobby de AoE4 que faltan
 Faltan maravilla (no existe todavía), edad inicial, población máxima y "revelar mapa".
 a) Población máxima y revelar mapa ahora; edad inicial y maravilla después *(por defecto)* · b) Ninguna por ahora · c) Todas
 
-**Respuesta:**
+**Respuesta:** a) Población máxima y revelar mapa ahora; edad inicial y maravilla después (2026-11-21, página de consultas). **Aplicado:** «Población» (100 a 300) y «Mapa explorado» en las opciones de partida del menú (`--pob`, `--explorado`; proceso/51).
 
 ### C-51 · (IA experta) ¿Tiene que ganarle a la difícil?
 La experta llega a 100 aldeanos a los 25 minutos en tres civs y levanta un segundo o tercer centro, pero contra la difícil pierde 2 de 6 partidas, gana 1 y 3 quedan abiertas a los 25 minutos. Su economía grande llega tarde: a los 10–15 minutos tiene igual o menos ejército (`proceso/24-tras-la-segunda-ronda/4a-ia-experta.md`).
 a) Otro paso de ajuste con torneo de la experta contra la difícil *(por defecto)* · b) Dejarla así por ahora
 
-**Respuesta:**
+**Respuesta:** a) Otro paso de ajuste con torneo de la experta contra la difícil (2026-11-21, página de consultas). **Aplicado:** anotado: va al torneo del hito (etapa 35, torneo de expertos), no a este paso. **Proceso 53:** medido (12 partidas, 30 min): la experta le gana a la difícil 9 de 12 (antes, 1 de 6): 2 de 2 en incas, mapuches, guaraníes y Etiopía, 1 de 2 en Ayutthaya y 0 de 2 en Palmares. No hizo falta otro ajuste.
 
 ### C-52 · (IA experta) ¿Cuenta para el balance?
 El torneo de balance se juega con la normal. Palmares no crece con centros sino con la fama, así que con la experta queda abajo por diseño.
 a) El balance se mide con la normal, y la experta solo se revisa para que ninguna civ quede inútil *(por defecto)* · b) Sumar un torneo con la experta y balancear también ahí
 
-**Respuesta:**
+**Respuesta:** a) El balance se mide con la normal, y la experta solo se revisa para que ninguna civ quede inútil — «Ahora hicimos torneos entre agentes expertos y esto mejoró» (2026-11-21, página de consultas). **Aplicado:** anotado: va al torneo del hito (etapa 35). **Proceso 53:** con la experta, Palmares pierde las dos contra la difícil (por puntos, 5497–5663 y 3508–5887): queda abajo por diseño (crece por la fama), sin quedar inútil.
 
 ### C-53 · (sonido) El kultrun en el juego
 El sonido mapuche (fanfarria, alarma y órdenes) usa kultrun y trutruka sintetizados (`proceso/24-tras-la-segunda-ronda/4g-sonido.md`). El kultrun es un instrumento ceremonial de la machi. Ya estaba pendiente consultar la pifilka.
@@ -307,7 +315,7 @@ a) Dejarlo, y consultarlo con una organización mapuche junto con la pifilka ant
 
 *Mientras tanto se aplicó la opción b), la prudente (paso 4h, a pedido del jugador de historia en la ronda 3). Si contestás a), se vuelve: los modelos están en `456a59b`.*
 
-**Respuesta:**
+**Respuesta:** a) Dejarlo, y consultarlo con una organización mapuche junto con la pifilka antes de publicar (2026-11-21, página de consultas). **Aplicado:** vuelve el kultrun en fanfarria, alarma, entrenado y orden (partituras de 4g, `456a59b`; los Ogg salen bit a bit iguales). Consultarlo con una organización mapuche antes de publicar (proceso/51).
 
 ### C-54 · (sonido) La begena en la música de paz etíope
 La música nueva de Etiopía (C-24) abre y cierra con begena, el arpa de la oración ortodoxa. Solo suena en la paz, nunca en combate ni en alarmas, y no hay voces ni nada que imite el zema.
@@ -315,7 +323,7 @@ a) Así, y consultarlo con alguien de la tradición ortodoxa etíope antes de pu
 
 *Mientras tanto se aplicó la opción b), la prudente (paso 4h, a pedido del jugador de historia en la ronda 3). Si contestás a), se vuelve: los modelos están en `456a59b`.*
 
-**Respuesta:**
+**Respuesta:** b) Reemplazar la begena por krar, que es profano (2026-11-21, página de consultas). **Aplicado:** ya estaba (4h: krar en lugar de begena).
 
 ### C-55 · (sonido) El berimbau en Palmares
 El sonido de Palmares usa berimbau y atabaque. El berimbau de arco con calabaza está documentado en Brasil sobre todo desde el siglo XIX [verificar]; en el Palmares del siglo XVII podría ser un anacronismo.
@@ -323,13 +331,13 @@ a) Dejarlo: es el instrumento afrobrasileño que más se reconoce *(por defecto)
 
 *Mientras tanto se aplicó la opción b), la prudente (paso 4h, a pedido del jugador de historia en la ronda 3). Si contestás a), se vuelve: los modelos están en `456a59b`.*
 
-**Respuesta:**
+**Respuesta:** b) Solo atabaque y agogô (2026-11-21, página de consultas). **Aplicado:** ya estaba (4h).
 
 ### C-56 · (sonido) Mbaraka y takuapu guaraníes
 Son instrumentos rituales del opy mbyá. Desde el paso 4h no suenan en la tropa: en su lugar, mimby (flauta de caña) y angu'apu (tambor de tronco), según Montoya, 1639 [verificar].
 a) Así, hasta consultar con una organización mbyá *(por defecto)* · b) Volver a la mbaraka
 
-**Respuesta:**
+**Respuesta:** a) Así, hasta consultar con una organización mbyá (2026-11-21, página de consultas). **Aplicado:** ya estaba (4h).
 
 ### C-57 · (sonido) La música de paz de Palmares
 Tiene dos grabaciones de berimbau con toques de capoeira y una de ijexá (un ritmo del candomblé). El sonido de tropa ya es de raíz angoleña (paso 4h).
@@ -337,43 +345,43 @@ a) Dejarlas hasta tener una música propia sintetizada de ngoma y marimba *(por 
 
 *Aplicada la b) por la revisión histórica (etapa 25): la música de paz de Palmares quedó sin pistas propias. Si contestás a), se revierten dos líneas de `audio.gd`.*
 
-**Respuesta:**
+**Respuesta:** b) Sacarlas ya (2026-11-21, página de consultas). **Aplicado:** ya estaba (revisión histórica, etapa 25).
 
 ### C-58 · (sonido) El kebero etíope en la fanfarria, la alarma y el entrenado
 El kebero también es tambor litúrgico [verificar]. La orden ya pasó al krar.
 a) Dejarlo y preguntarlo junto con C-54 *(por defecto)* · b) Sacarlo también de esos tres
 
-**Respuesta:**
+**Respuesta:** a) Dejarlo y preguntarlo junto con C-54 (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-59 · (sonido) *Phleng Maha Nimit* en la música de Ayutthaya
 Podría ser del repertorio ceremonial naphat [verificar].
 a) Dejarla hasta confirmar *(por defecto)* · b) Sacarla
 
-**Respuesta:**
+**Respuesta:** a) Dejarla hasta confirmar (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
 ### C-60 · (arte) La mbaraka del karai en el hito guaraní
 El hito "Casa del karai" muestra bastones con plumas y una mbaraka (`data/arte_hitos.json`).
 a) Dejarlo: es la casa del karai, donde corresponde *(por defecto)* · b) Sacar la mbaraka del modelo
 
-**Respuesta:**
+**Respuesta:** a) Dejarlo: es la casa del karai, donde corresponde (2026-11-21, página de consultas). **Aplicado:** ya estaba: la mbaraka sigue en el hito (`data/arte_hitos.json`). La C-74 a (2026-11-26) la dio vuelta: la mbaraka salió del modelo hasta la consulta mbyá (proceso/54).
 
 ### C-61 · (IA fácil) Un solo ataque
 La fácil tiene tope de 15 soldados, pero la segunda oleada pide 18 (12 + 6). Si la primera se traba, no vuelve a atacar y a veces la partida no termina (`proceso/24-tras-la-segunda-ronda/4j-jugador-nuevo-ronda-3.md`).
 a) Bajar el paso de la oleada de la fácil para que ataque varias veces, con oleadas chicas: el principiante tiene un segundo ataque que rechazar *(por defecto)* · b) Subir su tope de ejército
 
-**Respuesta:**
+**Respuesta:** a) Bajar el paso de la oleada de la fácil para que ataque varias veces, con oleadas chicas: el principiante tiene un segundo ataque que rechazar (2026-11-21, página de consultas). **Aplicado:** la fácil ataca con oleadas de 10, 12 y 14 y después siempre con su tope de 15 (`reglas.json → dificultades.facil`, y la oleada nunca pide más que `ejercito_max`; proceso/51).
 
 ### C-62 · (sitios) Captura que se vacía sola
 Hoy un sitio guarda lo que lleva de captura aunque el que lo toma se vaya, y varias pasadas cortas suman los 10 s. En AoE4, la captura se vacía de a poco sin nadie. Cambiaría la regla para todos y el balance.
 a) Que se vacíe de a poco, como AoE4, medido con torneo *(por defecto)* · b) Dejarlo como está
 
-**Respuesta:**
+**Respuesta:** a) Que se vacíe de a poco, como AoE4, medido con torneo (2026-11-26, página de consultas). **Aplicado:** sin nadie junto al sitio, la captura a medias baja 500 ms por segundo (la mitad de lo que sube; `reglas.sitios.vaciado_ms`); disputado, queda como está (proceso/53).
 
 ### C-63 · (menú) Sitios apagados para la IA contra IA
 La primera partida en Fácil arranca con los sitios apagados. En IA contra IA, desde el menú, la opción depende de la dificultad elegida para el jugador.
 a) Que IA contra IA siempre arranque con los sitios prendidos *(por defecto)* · b) Igual que la partida normal
 
-**Respuesta:**
+**Respuesta:** a) Que IA contra IA siempre arranque con los sitios prendidos (2026-11-26, página de consultas). **Aplicado:** «Mirar IA contra IA» arranca siempre con los sitios prendidos, salvo que los hayas apagado a mano en las opciones de partida (proceso/53).
 
 ### C-64 · (combate) La micro: que la mezcla de línea y distancia pague
 El veterano lo pide por tercera ronda. El estudio (`proceso/24-tras-la-segunda-ronda/5a-micro-estudio.md`) encontró dos causas. El guerrero común corre más que el hondero (1600 contra 1250), así que funciona como un jinete a pie y no se lo puede kitear. Y el hondero casi no le hace daño. Lo que ya paga: la línea mantiene y la distancia escalona detrás.
@@ -382,7 +390,7 @@ El veterano lo pide por tercera ronda. El estudio (`proceso/24-tras-la-segunda-r
 
 a) Guerrero común a 1350 y la línea +6 contra el choque (antes +5), como el hombre de armas de AoE4, medido con torneo *(por defecto)* · b) Solo la línea +10 contra el choque · c) Un hostigador montado por pueblo (pide modelo, edificio e IA) · d) Dejarlo así y enseñar en el juego la micro que ya paga
 
-**Respuesta:**
+**Respuesta:** a) Guerrero común a 1350 y la línea +6 contra el choque (antes +5), como el hombre de armas de AoE4, medido con torneo (2026-11-26, página de consultas). **Aplicado:** ya estaba: el guerrero común anda a 1350 y la línea tiene +6 contra el choque (esport 1a, proceso/34).
 
 ### C-65 · (escala) Velocidad de las unidades
 Del análisis de escala del veterano (`proceso/22-testers/ronda-4/03-escala-veterano.md`): el aldeano anda a 1,86 m/s, un trote, cerca de 35 % más rápido que en AoE4 en relación con su cuerpo. Con la persona más chica (paso 1, solo vista) va a parecer más rápido todavía. Bajar `velocidad_pct` de 90 a 72 cambia toda la simulación: viajes, economía, llegada de ataques y micro.
@@ -394,28 +402,26 @@ a) Bajarla a 72 con un torneo de 10 semillas solo para eso, y mirarlo vos a ×1 
 En AoE4 el centro y los hitos dominan la ciudad. Acá ocupan 4×4 casillas (el lof mapuche, 3×3). Pasarlos a 5×5 (el lof a 4×4) toca la colocación, la IA, el generador de mapas (quizás un mapa de 136 en vez de 128), los caminos, las 25 misiones y el balance. Las casas, granjas y almacenes no cambian.
 a) Esperar a ver el paso 1 (solo vista) y decidir después *(por defecto)* · b) Hacerlo ya, con su torneo · c) No
 
-**Respuesta:**
-
-
+**Respuesta:** a) Esperar a ver el paso 1 (solo vista) y decidir después (2026-11-26, página de consultas). **Aplicado:** anotado: se decide después de ver el paso 1 (solo vista); no se tocó nada.
 > **C-67 a C-74 vienen de la revisión histórica** (`proceso/25-revision-historica/`): tres historiadores, de América Latina, África y Asia. Lo que no cambiaba mecánicas ya se corrigió (`04-correcciones-aplicadas.md`). Esto son las decisiones que cambian el juego o los nombres. La opción por defecto es la que recomiendan ellos.
 
 ### C-67 · (historia, guaraníes) La yerba
 Hoy la roza agotada deja un yerbal. Pero la yerba (*ka'a*) era un árbol silvestre del monte. En la colonia se cosechó con trabajo forzado de encomienda, y solo las reducciones del siglo XVIII la plantaron (Garavaglia, 1983).
 a) La yerba como recurso silvestre del monte; el yerbal plantado recién en la vía misión; la roza agotada deja capuera; ganado vacuno en la vía misión. Medido con torneo *(por defecto)* · b) Dejarlo y aclararlo en la descripción
 
-**Respuesta:**
+**Respuesta:** a) La yerba como recurso silvestre del monte; el yerbal plantado recién en la vía misión; la roza agotada deja capuera; ganado vacuno en la vía misión. Medido con torneo (2026-11-26, página de consultas). **Aplicado:** la yerba es silvestre: 3 ka'a del monte junto a la base guaraní y más en cada edad (`yerbal_silvestre`); la roza que se deja crecer queda en capuera, y solo con la vía misión deja el yerbal plantado; la misión cría ganado vacuno (mismo motor que los corrales, sin kawiñ). La IA quema las rozas hasta la misión (proceso/53).
 
 ### C-68 · (historia, Palmares) Pacto de Cucaú y liberación
 El Pacto de Cucaú promete "cerrar la puerta a quienes llegan", pero en los datos es un +25 % sin costo. La liberación "libera" gente de cualquier casa enemiga, también guaraní o etíope.
 a) El pacto apaga o reduce a la mitad la acogida y la liberación; la liberación vale solo contra los ingenios y los invasores (contra los demás pueblos, nada). Medido con torneo *(por defecto)* · b) Dejarlo
 
-**Respuesta:**
+**Respuesta:** a) El pacto apaga o reduce a la mitad la acogida y la liberación; la liberación vale solo contra los ingenios y los invasores (contra los demás pueblos, nada). Medido con torneo (2026-11-26, página de consultas). **Aplicado:** el Pacto de Cucaú pone la acogida a la mitad (cada persona cuesta el doble de fama) y los ingenios liberan la mitad; la liberación de casas vale solo contra los invasores (las potencias con `invasor`), contra los demás pueblos, nada (proceso/53).
 
 ### C-69 · (historia, Etiopía) Lalibela y la iglesia
 Lalibela es un sitio zagwe del siglo XIII con culto vivo: en el juego se construye y da +25 % de vida a los edificios. La iglesia da +5 % de vida a las tropas.
 a) Lalibela pasa a sitio sagrado neutral del mapa (no se construye) y el hito se ve como Debre Damo; la iglesia cambia su bono de combate por uno económico o de población *(por defecto)* · b) Dejarlo
 
-**Respuesta:**
+**Respuesta:** a) Lalibela pasa a sitio sagrado neutral del mapa (no se construye) y el hito se ve como Debre Damo; la iglesia cambia su bono de combate por uno económico o de población (2026-11-26, página de consultas). **Aplicado:** Lalibela es un sitio sagrado neutral del mapa (el del centro cuando juega Etiopía; no se construye); el monasterio se ve como Debre Damo (amba con la cuerda de cuero y la iglesia aksumita); la iglesia cambió el +5 % de vida de la tropa por población: aloja 10 en lugar de 5 (proceso/53).
 
 ### C-70 · (historia) Nombres de edad
 Las propuestas de los historiadores:
@@ -428,7 +434,7 @@ Las propuestas de los historiadores:
 
 a) Todo eso *(por defecto)* · b) Elegir de a uno (decí cuáles)
 
-**Respuesta:**
+**Respuesta:** a) Todo eso (2026-11-26, página de consultas). **Aplicado:** incas con *Willkapampa* en la IV y el hito militar *Espíritu Pampa* (cierra C-39); la III birmana, *Toungoo*; la IV de Ayutthaya, *Krung Thonburi*, y *Ekkarat* explicado en el panel del pueblo (`edades_nota`). Ya estaban: *Tovaja* (C-41 a), *1678* (C-42 b) y el Qorikancha en la III (C-40 b) (proceso/54).
 
 ### C-71 · (historia, Asia) Birmania y los extranjeros de Ayutthaya
 - *Bayingyi* (tiradores) y *kathe* (caballería) son de 1613 en adelante y de la época Konbaung; en la edad II y en Nong Sarai (1593) son anacrónicos.
@@ -436,7 +442,7 @@ a) Todo eso *(por defecto)* · b) Elegir de a uno (decí cuáles)
 
 a) Bayingyi y kathe solo en la edad IV (antes, "tiradores portugueses a sueldo" y "jinete shan"); barrio chino como tercer barrio de Ayutthaya; Birmania con monasterio de teca, pyatthat y zedi propios *(por defecto)* · b) Solo los nombres
 
-**Respuesta:**
+**Respuesta:** a) Bayingyi y kathe solo en la edad IV (antes, "tiradores portugueses a sueldo" y "jinete shan"); barrio chino como tercer barrio de Ayutthaya; Birmania con monasterio de teca, pyatthat y zedi propios (2026-11-26, página de consultas). **Aplicado:** «Tiradores portugueses a sueldo» y «Jinete shan» hasta la III, *bayingyi* y *kathe* en la IV (nombres por edad, solo en la interfaz); barrio chino como tercer barrio (`barrio_chinos`, con los números del portugués, lo habilita «Barrio chino y puertos», entrena a los defensores de Suan Phlu; la IA todavía no lo construye); Birmania con kyaung de teca, zedi y pyatthat de maqueta, en la lista del pipeline de arte (proceso/54).
 
 ### C-72 · (historia) Otros nombres
 - **Hitos mapuches:** Malón del toqui, Nguillatuwe del rewe, Corral de la remonta (o *Kawellu*) y Pewenal. Hoy inventan cargos como "toqui de caballería".
@@ -447,7 +453,7 @@ a) Bayingyi y kathe solo en la edad IV (antes, "tiradores portugueses a sueldo" 
 
 a) Todo eso *(por defecto)* · b) De a uno
 
-**Respuesta:**
+**Respuesta:** a) Todo eso (2026-11-26, página de consultas). **Aplicado:** hitos mapuches *Malón del toqui*, *Nguillatuwe del rewe*, *Kawellu* (Corral de la remonta) y *Pewenal*; Junta de guerra, *Qhuya wasi*, *Gojjo bet*; «Suai (pago al rey)»; buey cebú en Etiopía (Palmares ya tenía cerdo); potencias europeas separadas (Castilla, Portugal, Países Bajos, Francia) y los paulistas como facción propia, que heredan de `invasores` (proceso/54).
 
 ### C-73 · (historia, sonido) Lo que quedaba abierto
 - C-58: nagarit (el timbal real de guerra) en la fanfarria y la alarma etíopes, en lugar del kebero litúrgico.
@@ -456,7 +462,7 @@ a) Todo eso *(por defecto)* · b) De a uno
 
 a) Todo eso, con música propia de paz para Palmares (ngoma y marimba) y para Ayutthaya, sintetizadas *(por defecto)* · b) De a uno
 
-**Respuesta:**
+**Respuesta:** a) Todo eso, con música propia de paz para Palmares (ngoma y marimba) y para Ayutthaya, sintetizadas (2026-11-26, página de consultas). **Aplicado:** nagarit en la fanfarria y la alarma etíopes; *Tra Nimit* fuera; alarma de Ayutthaya con sang, klong chana y pi chawa; música de paz sintetizada para Palmares (ngongi, ngoma y marimba) y Ayutthaya (khong wong, ranat y ching) (proceso/54).
 
 ### C-74 · (historia) Representación y consultas
 - **Wat:** que no muestre una imagen del Buda reconocible hasta consultar, y revisar si conviene que se pueda destruir.
@@ -471,34 +477,32 @@ a) Todo eso, con música propia de paz para Palmares (ngoma y marimba) y para Ay
 
 a) Así *(por defecto)* · b) Otra cosa
 
-**Respuesta:**
-
-
+**Respuesta:** a) Así (2026-11-26, página de consultas). **Aplicado:** el wat ya no mostraba imagen del Buda (ya estaba); sigue destructible como todo hito, con la pregunta en la consulta Q-14; la mbaraka sale del hito guaraní (**da vuelta la C-60 a**: confirmalo); oromo, Adal, Lan Na, Lan Xang y Camboya en `docs/diseno/26` §1.9; lista completa de consultas en `docs/diseno/29-consultas-a-comunidades.md` (proceso/54).
 > **C-75 a C-83 vienen del diseño del juego tardío y los saberes** (`docs/diseno/27-juego-tardio-y-saberes.md`, etapa 26). Las consultas a comunidades de ese diseño se suman a C-74.
 
 ### C-75 · (juego tardío) Regla del ×2
 ¿"Una unidad de la edad IV no vale más de dos comunes" (ley cuadrada, como mide el modelo) o "ni el ataque ni la vida pasan de ×2" (más permisiva)?
 a) Valor en comunes *(por defecto)* · b) Por estadística
 
-**Respuesta:**
+**Respuesta:** a) Valor en comunes (2026-11-26, página de consultas). **Aplicado:** ya estaba: la regla del ×2 se mide en valor en comunes (ley cuadrada, `tools/modelo_progreso.py`).
 
 ### C-76 · (juego tardío) Hitos militares con aura
 En la III y la IV, el bono del hito militar vale solo cerca del hito, en lugar de ser global. Es lo que más desinfla la edad IV.
 a) Sí, en el paso 4 *(por defecto)* · b) Solo el de la IV · c) No
 
-**Respuesta:**
+**Respuesta:** a) Sí, en el paso 4 (2026-11-26, página de consultas). **Aplicado:** ya estaba: los hitos militares de la III y la IV dan su bono de combate solo cerca (`reglas.aura_hito.militar.combate_desde_edad`, paso 4 de la etapa 26).
 
 ### C-77 · (juego tardío) Paso 1
 Sacar el bono automático de ataque por edad y reemplazarlo por cosas que se compran: el +10 % de la II va a la herrería I, y los niveles veterano y élite se compran. El modelo da el mismo poder (0 a −2 %).
 a) Sí, arrancar por ahí *(por defecto)* · b) Primero la herrería separada
 
-**Respuesta:**
+**Respuesta:** a) Sí, arrancar por ahí (2026-11-26, página de consultas). **Aplicado:** ya estaba: sin bono automático por edad; herrería y niveles veterano y élite comprados (paso 1 de la etapa 26).
 
 ### C-78 · (juego tardío) Maravilla
 Costo de 1500 de madera, piedra y riqueza; 600 s de obra; una cuenta de 15 minutos para ganar; opción del menú.
 a) Así *(por defecto)* · b) Otros números
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-11-26, página de consultas). **Aplicado:** ya estaba: 1500 de madera, piedra y riqueza, cuenta de 15 minutos y opción del menú; la obra quedó en 360 s con 10 constructores (ronda 8).
 
 ### C-79 · (juego tardío) Maravilla de Ayutthaya
 Krung, la ciudad isla con el fuerte Phom Phet (no es sagrada), o el Wat Phra Si Sanphet (con consulta).
@@ -506,7 +510,7 @@ a) Krung *(por defecto)* · b) El wat, si la consulta lo acepta
 
 *Revisión histórica (etapa 26): el historiador de Asia recomienda cerrarla en a). Hacer del Wat Phra Si Sanphet una maravilla repite el saqueo de 1767.*
 
-**Respuesta:**
+**Respuesta:** a) Krung (2026-11-26, página de consultas). **Aplicado:** ya estaba: la maravilla es «Krung Si Ayutthaya y Pom Phet», sin el wat del palacio (proceso/54).
 
 ### C-80 · (juego tardío) Unidades nuevas sin modelo
 ¿Esperan al arte o entran con una maqueta de silueta propia?
@@ -520,7 +524,7 @@ a) Así *(por defecto)* · b) Solo un sanador más fuerte
 
 *Revisión histórica (etapa 26): la cifra queda corregida (en la época inca sobrevivía el 75–83 %; en la Guerra Civil de Estados Unidos moría el 46–56 %), como un saber de dos mil años que el Inka heredó. La mecánica pasa a "el 20 % de los que caen por golpe no muere y vuelve herido", para que no se lea como resurrección.*
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-11-26, página de consultas). **Aplicado:** ya estaba: el 20 % de los que caen por golpe cerca de la kallanka no muere y vuelve con media vida («Cirugía de cráneo»).
 
 ### C-82 · (saberes) Etiopía y el *Bahrä Hasab*
 Un saber eclesiástico (el cómputo del calendario) usado en una mecánica económica.
@@ -528,101 +532,98 @@ a) Consultar a la Iglesia Tewahedo y, si no, "Cartógrafos de la corte" *(por de
 
 *Revisión histórica (etapa 26): el Bahrä Hasab es el cómputo de la Pascua, y ninguna fuente dice que ordenara las mudanzas de la corte. La opción nueva por defecto es el orden del kätäma (el campamento real armado siempre con el mismo plano), que está documentado.*
 
-**Respuesta:**
+**Respuesta:** a) Consultar a la Iglesia Tewahedo y, si no, "Cartógrafos de la corte" (2026-11-26, página de consultas). **Aplicado:** ya estaba: el saber es el «Orden del kätäma» y el *Bahrä Hasab* no figura en los datos; la confirmación con la Tewahedo queda en la consulta Q-01 (proceso/54).
 
 ### C-83 · (saberes) Saberes con evidencia "debatida"
 El kilombo, el shotel, los armeros de Gondar y el yachaywasi tienen evidencia debatida.
 a) Entran con la marca "debatido" en la ficha *(por defecto)* · b) Solo saberes documentados y arqueológicos
 
-**Respuesta:**
-
-
+**Respuesta:** a) Entran con la marca "debatido" en la ficha (2026-11-26, página de consultas). **Aplicado:** ya estaba: la ficha muestra el nivel «Debatido» (kilombo, hierro de Angola Janga y otros).
 > **C-84 a C-97 vienen de la revisión histórica del diseño de saberes** (`proceso/26-juego-tardio/02` a `04`; el diseño revisado está en `docs/diseno/27-juego-tardio-y-saberes.md`, §0).
 
 ### C-84 · (saberes, guaraníes) Élite de la vía monte
 Sepé y la Guerra Guaranítica eran de los pueblos de misión. La élite de la vía monte pasa a los *ka'aguygua* ("monteses") [verificar grafía].
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: la élite de la vía monte son los *ka'aguygua*.
 
 ### C-85 · (saberes, guaraníes) Maravilla
 *Tekoha guasu* es una categoría del siglo XX, hoy usada en litigios por tierras. Pasa a llamarse "Aldea grande del monte" hasta la consulta.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: «Aldea grande del monte».
 
 ### C-86 · (saberes, mapuches) Ampive y poncho
 *Lawentuchefe* es un término de fines del siglo XX y la platería, de fines del XVIII. Pasan a *ampive* [verificar] y al poncho (*makuñ*).
 a) Los dos *(por defecto)* · b) Solo uno
 
-**Respuesta:**
+**Respuesta:** a) Los dos (2026-11-26, página de consultas). **Aplicado:** ya estaba: *ampive* y el poncho (*makuñ*).
 
 ### C-87 · (saberes, incas) Pieza pesada de la IV
 Las armas capturadas en Vilcabamba, en lugar de repetir las galgas.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** queda en el diseño: la pieza pesada de la IV es una unidad compartida del paso 5, que espera la C-80 (unidades sin modelo).
 
 ### C-88 · (saberes, incas) Huayrachina
 El horno de viento que fundió la plata de Potosí: documentado y arqueológico. Entra en la IV, y los *mitmaqkuna* quedan para retomar.
 a) Sí *(por defecto)* · b) No
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: *wayrachina* en la IV (+20 % de riqueza).
 
 ### C-89 · (saberes, Palmares) Escuela de la IV
 *Oficinas do Macaco*: herreros, alfareros y tejedores de palma.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: la escuela de Palmares son las *Oficinas do Macaco*.
 
 ### C-90 · (saberes, Etiopía) Guerrero de gaša
 El "shotel que pasa por encima del escudo" es folclore moderno. Pasa a ser el guerrero de *gaša* (escudo) con jabalinas, sin ese bono.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: guerrero de *gaša* con jabalinas, sin el bono del shotel.
 
 ### C-91 · (saberes, Etiopía) Jinetes oromo aliados
 El *gadaa* es un sistema de grados de edad, no un cuerpo montado. La élite de la IV pasa a ser jinetes oromo aliados por un tratado que se puede romper.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** los jinetes oromo aliados ya no se entrenan: llegan de a 5 por el «Tratado con los oromo» (establo, IV, 250 de riqueza) y piden 2 de riqueza por minuto cada uno; si no alcanza, el tratado se rompe y se van; si caen todos, se puede firmar otro. La IA lo firma con 12 de tropa (proceso/53).
 
 ### C-92 · (saberes, Palmares) Hierro de Angola Janga
 El hierro iba a armas y herramientas: la mejora da +1 de ataque en lugar de armadura.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: el hierro de Angola Janga da +1 de ataque.
 
 ### C-93 · (saberes, Palmares) Erveira y sanguar
 El sanador es la *erveira* (Sweet, 2003, nivel "debatido"; nunca *nganga*). La mejora de curadores pasa al *sanguar*, la técnica de esquivar proyectiles, aclarando que no es capoeira.
 a) Las dos *(por defecto)* · b) Solo una
 
-**Respuesta:**
+**Respuesta:** a) Las dos (2026-11-26, página de consultas). **Aplicado:** el *sanguar* ya estaba; la *erveira* es el sanador, una unidad compartida del paso 5 que espera la C-80.
 
 ### C-94 · (saberes) Saberes nuevos de Etiopía y Palmares
 *Ṭef* y *gotära*, *kosso*, los mercaderes *jabarti*, los *ṣäḥafe tə'əzaz*; tejido de palma y cerámica de los mocambos.
 a) Como quedan en el diseño *(por defecto)* · b) Elegir
 
-**Respuesta:**
+**Respuesta:** a) Como quedan en el diseño (2026-11-26, página de consultas). **Aplicado:** ya estaba: *ṭef* con maresha, *fäws* y *kosso*, los *jabarti* (caravanas de amole), los *ṣäḥafe tə'əzaz* y el tejido de palma y la cerámica de los mocambos.
 
 ### C-95 · (saberes, Ayutthaya) Sin astrología de corte
 La astrología de corte (los *hon*) se usaba como bono. Pasa a astilleros de juncos y al Phra Khlang con sus intérpretes.
 a) Sí *(por defecto)* · b) Otra
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: astilleros de juncos y la escuela del Phra Khlang.
 
 ### C-96 · (saberes, Ayutthaya) Saberes nuevos
 La cerámica de Si Satchanalai, los *khlong lat* y el *nuat*.
 a) Sí *(por defecto)* · b) Elegir
 
-**Respuesta:**
+**Respuesta:** a) Sí (2026-11-26, página de consultas). **Aplicado:** ya estaba: cerámica de Si Satchanalai, *khlong lat* y el recetario de Narai con el *nuat*.
 
 ### C-97 · (saberes, Palmares) La maravilla
 La Cerca do Outeiro da Barriga queda "sitiada" hasta consultar si se puede mostrar su caída.
 a) Así *(por defecto)* · b) Otra
 
-**Respuesta:**
-
+**Respuesta:** a) Así (2026-11-26, página de consultas). **Aplicado:** ya estaba: la Cerca do Outeiro da Barriga no cae, queda sitiada.
 ## Respuestas del 2026-11-16
 
 - **Animaciones con KayKit:** "Lets start with kaykit yes." Las animaciones de los aldeanos arrancan con KayKit Character Animations (CC0). Etapa 27.
@@ -633,15 +634,17 @@ a) Así *(por defecto)* · b) Otra
   - c) animados, pero con colores más oscuros y terrosos ya.
 
   Por defecto: a + c. Preguntas del agente: ¿un tono de piel por pueblo? ¿Riggear los aldeanos de Meshy antes que los soldados?
+  - **Para comparar (2026-11-26):** [`55-comparar-aldeanos/index.html`](55-comparar-aldeanos/index.html): KayKit, Meshy quieto, pipeline local y Meshy riggeado (inca) lado a lado, por pueblo.
 - **C-99 · (animaciones) Tono y armas.**
   - ¿Alcanza el tono nuevo del aldeano (`27-animaciones/capturas/11`), o lo oscurecemos más? ¿Querés un tono de piel por pueblo?
   - ¿Están bien las armas de cada pueblo (`27-animaciones/02-soldados.md`)? Por ejemplo: macana a dos manos para guaraníes y mapuches, dos espadas para Ayutthaya, jabalina etíope y estólica caranqui.
   - Por defecto: así como está, hasta que lo veas.
+  - **Para comparar (2026-11-26):** [`55-comparar-aldeanos/index.html`](55-comparar-aldeanos/index.html#soldados): soldados de cada pueblo con sus armas; hoy los seis comparten un tono de piel.
 
 ## Decisión del 2026-11-17
 
 - **Arte de las unidades compartidas, por civ:** "Las unidades compartidas, a nivel de arte, también deben ser independientes, para poder hacer el aspecto específico de cada civ." Cada unidad (guerrero, lancero, hondero o arquero, asedio, las del paso 5) tiene su aspecto propio por pueblo: colores, tocado, arma y, cuando haya modelos de Meshy, uno por pueblo. Va en el paso 5 y en las animaciones (`tropas.por_civ` en `data/arte_animaciones.json`).
-- **C-100 · (fluidez) ¿Reparar cuesta?** En AoE4 cuesta una parte del edificio; acá hoy es gratis. Por defecto: el 50 % del costo, proporcional a lo reparado.
+- **C-100 · (fluidez) ¿Reparar cuesta?** En AoE4 cuesta una parte del edificio; acá hoy es gratis. Por defecto: el 50 % del costo, proporcional a lo reparado. **Respuesta:** a) el 50 % del costo, proporcional a lo reparado (2026-11-26, página de consultas). **Aplicado:** cuesta el 50 % del costo del edificio, en proporción a la vida reparada (`reglas.reparacion_costo_pct`; los hitos, el costo de su edad; el asedio en el campo sigue gratis). Si no alcanza, se frena. Nueva decisión D-032, que reemplaza a D-024 (proceso/53).
 - **C-101 · (fluidez) Muralla de piedra y planos.** ¿Una muralla de piedra en la II con torres encima, y la empalizada que se refuerza? ¿Planos para dibujar la base sin pagar? Por defecto: la muralla sí; los planos, después.
 - **C-101 respondida (2026-11-18):** muralla de piedra sí, en la edad II.
 
@@ -660,3 +663,76 @@ a) Así *(por defecto)* · b) Otra
 
   Los hitos más cortos y la empalizada se deciden en las iteraciones, con medidas.
 - **Pedido:** «Iterá al menos dos veces, hasta que estemos cerca de un esport en cuanto a diseño». Ciclo: implementar, que los expertos revisen la competitividad, ajustar, y otra vez.
+
+## Versiones para amigos (2026-11-20, `proceso/44`)
+
+### C-102 · ¿Dónde va el relevo?
+Para jugar por internet, los dos se conectan a un relevo (`server/relevo.py`). Opciones, con los pasos en `44-version-para-amigos/guia-relevo-y-versiones.md`:
+a) En tu PC, con el puerto 47900/TCP abierto en el router: gratis, pero solo anda con la PC prendida, y si tenés CGNAT no se puede · b) Oracle Cloud Always Free: gratis y siempre prendido, pero con más vueltas para crearlo · c) Un VPS de 4–6 USD por mes (Hetzner, DigitalOcean): lo más simple y estable *(por defecto, si querés que esté siempre)*
+
+Cuando lo tengas, poné `RELEVO=host:47900` en `~/.config/raices/publicar.env`. Así los amigos solo escriben el código de la sala.
+
+**Respuesta:** c) Un VPS de 4–6 USD por mes (Hetzner, DigitalOcean): lo más simple y estable (2026-11-26, página de consultas). **Aplicado:** lista corta para crear el VPS (Hetzner CX22), instalar el relevo con la unidad de systemd y abrir el 47900 en `proceso/44-version-para-amigos/guia-relevo-y-versiones.md` (proceso/54). Falta que lo crees vos.
+
+### C-103 · Página de itch.io
+Para que la app de itch les actualice el juego solo, hace falta una página. Va con estos pasos: crearla en modo **Restricted** o **Draft**, correr `butler login`, poner `ITCH_TARGET=usuario/raices` en `~/.config/raices/publicar.env` y correr `tools/publicar.sh --subir`. ¿Cómo entran los amigos?
+a) Con una clave de descarga por amigo *(por defecto)* · b) Con una contraseña de página para todos · c) Nada de itch por ahora: les mando los zip a mano
+
+**Respuesta:** a) Con una clave de descarga por amigo (2026-11-26, página de consultas). **Aplicado:** pasos de las claves de descarga en la misma guía (proceso/54). Falta que crees la página.
+
+### C-104 · Nombre de la versión
+Hoy la versión es `AAAA.MM.DD-commit` (por ejemplo `2026.11.20-1a2b3c4`). ¿Te sirve, o preferís un número (0.1, 0.2…) que subas vos?
+a) Fecha y commit *(por defecto)* · b) Número a mano, más el commit
+
+**Respuesta:** a) Fecha y commit (2026-11-26, página de consultas). **Aplicado:** ya estaba (proceso/54).
+
+### C-105 · 3D local: ¿seguimos? (proceso/43)
+Hunyuan3D-2mini turbo da formas buenas en la PC (ver `proceso/43-3d-local/index.html`). Para seguir hacen falta cosas que no hago solo: (1) instalar el toolkit de CUDA 12.8 con un gcc 13 o 14 (para la textura propia de Hunyuan); (2) aceptar la licencia de Stable Fast 3D con tu cuenta de Hugging Face, si querés compararlo; (3) Mixamo, con tu cuenta, si el autorrig de Blender no alcanza. ¿Qué hacemos?
+a) Pasar los aldeanos y edificios de los incas a esta cadena y probar el rig en Godot *(por defecto)* · b) Primero la textura de Hunyuan (instalás el toolkit) · c) Dejarlo acá y seguir con Meshy
+
+**Respuesta:**
+
+### C-106 · Modelos del pipeline 3D en el juego (proceso/47)
+Los cuatro modelos nuevos (aldeano, kancha, kallanka y caballo, con textura de Hunyuan3D-Paint) están en `assets/generados/modelos/local/` y no se usan todavía. Ver el antes y después en `proceso/47-pipeline-3d/README.md`.
+a) Usar ya la kancha y la kallanka (estáticas) en los incas y dejar el aldeano para cuando `AldeanoAnimado` acepte modelos riggeados *(por defecto)* · b) Usar los cuatro ya, con el aldeano quieto como el GLB de hoy · c) Esperar a pasar todas las civilizaciones por el pipeline
+
+**Respuesta:** a) Usar ya la kancha y la kallanka (estáticas) en los incas y dejar el aldeano para cuando `AldeanoAnimado` acepte modelos riggeados (2026-11-26, página de consultas). **Aplicado:** modelos del pipeline en el juego, un renglón de `estilo.modelos` por modelo: kancha y kallanka incas, y casa y capital de guaraníes, Etiopía, Palmares y Ayutthaya; la ruka mapuche también. El lof mapuche **volvió** al de Meshy porque se ve más chico que una casa. Los aldeanos siguen como estaban (proceso/54).
+### C-107 · Los otros 11 aldeanos de Meshy (proceso/56, «Aldeano de prueba»)
+El aldeano inca de prueba salió bien: pose A, manos vacías, túnica roja, rig propio con KayKit, herramientas y color del equipo (ver `proceso/56-rig-y-color/index.html#prueba`). Los 11 que faltan cuestan 330 créditos (30 cada uno). La hoja del inca no tenía tocado y el modelo salió sin vincha.
+a) Generar los 11 con la receta, agregando a cada hoja el tocado de su pueblo (sin rojo) *(por defecto)* · b) Generar los 11 tal cual, sin tocado · c) Primero conectar el inca al juego y verlo en partida
+
+**Respuesta:**
+
+### C-108 · Aldeanos de Meshy que no entraron (proceso/57, «En el juego»)
+En el juego ya están los hombres de cinco pueblos y las mujeres inca, guaraní, de Palmares y siamesa. Quedaron afuera tres: el hombre mapuche (la malla de 98 MB se rompe al diezmarla), la mujer etíope (la cara parece de una nena) y la mapuche (la cara sale blanca y de muñeca). Las dos mujeres ya están riggeadas.
+a) Regenerar los tres con Meshy, el mapuche con `--remesh --poli=15000` (90 créditos) *(por defecto)* · b) Regenerar solo el mapuche y aceptar las dos mujeres como están · c) Dejar los tres con la figura de KayKit por ahora
+
+**Respuesta:** a) regenerar los tres (2026-11-27).
+
+**Aplicado** (2026-11-27): los tres regenerados con el remesh de Meshy (la sesión principal) y pasados por la receta: `mapuches_m`, `mapuches_f` y `etiopia_f` en `data/arte_animaciones.json → modelos.por_civ`. Mallas enteras, caras adultas del pueblo, manos vacías; 0 vértices sin peso. Capturas en `proceso/57-aldeanos-meshy`, «Los tres que faltaban».
+
+## Tamaños como AoE4 (2026-11-28, `proceso/59`)
+
+### C-109 · El lof mapuche: ¿3×3 o 4×4?
+El centro pasa a 4×4 en todos lados, pero el lof es «un centro chico» a propósito: los mapuches levantan varios. Lo dejé en 3×3 (también el mocambo de Palmares, que es una aldea secundaria).
+a) Dejar el lof y el mocambo en 3×3, como centros chicos *(por defecto)* · b) Lof en 4×4 como cualquier centro · c) Los dos en 4×4
+
+**Respuesta:**
+
+### C-110 · La maravilla: ¿6×6 o 4×4?
+La regla dice «lo grande, 4×4», pero en las capturas no hay maravilla, y en AoE4 es claramente más grande que un hito. La dejé en 6×6.
+a) 6×6, más grande que los hitos *(por defecto)* · b) 5×5 · c) 4×4 como los hitos
+
+**Respuesta:**
+
+### C-111 · La casa del arco guaraní (2×2)
+El campo de tiro pasa a 3×3, pero el guaraní tiene su *guyrapa róga* en 2×2 a propósito («más chica, para levantarla entre los árboles»). La dejé así.
+a) Dejarla en 2×2 *(por defecto)* · b) 3×3 como los demás
+
+**Respuesta:**
+
+### C-112 · El mercado neutral del mapa (3×3)
+El mercado propio pasa a 4×4; el neutral (feria, puerto de río) es parte del generador de mapas y lo dejé en 3×3, como los puestos de comercio de AoE4, que son más chicos que un mercado.
+a) Dejarlo en 3×3 *(por defecto)* · b) 4×4 como el mercado propio (hay que tocar el generador)
+
+**Respuesta:**

@@ -1,0 +1,385 @@
+{
+ "_doc": "Color del equipo en los modelos generados de edificios (proceso/58-edificios-locales). Clave: el nombre del modelo como en estilo.modelos («local/<pueblo>_<tipo>»). La máscara es assets/generados/modelos/<clave>_mascara.png (tools/mascara_equipo_3d.py --metodo=rojo --edificio: las telas y fajas pintadas en rojo plano en la referencia); luz_ref, la luminancia media de lo enmascarado, la usa src/game/shaders/equipo_3d.gdshader; cobertura, la parte de la superficie teñida. Lo escribe tools/gen3d_pipeline.py (paso mascara). Sin entrada, el modelo queda con su textura y el color va solo en el estandarte. Solo imagen.",
+ "mascaras": {
+  "local/ayutthaya_almacen_mina": {
+   "luz_ref": 0.0545,
+   "cobertura": 0.1641
+  },
+  "local/ayutthaya_barrio_chinos": {
+   "luz_ref": 0.136,
+   "cobertura": 0.0915
+  },
+  "local/ayutthaya_barrio_japones": {
+   "luz_ref": 0.128,
+   "cobertura": 0.1471
+  },
+  "local/ayutthaya_barrio_portugues": {
+   "luz_ref": 0.1071,
+   "cobertura": 0.1339
+  },
+  "local/ayutthaya_campo_tiro": {
+   "luz_ref": 0.0495,
+   "cobertura": 0.2603
+  },
+  "local/ayutthaya_casa": {
+   "luz_ref": 0.0683,
+   "cobertura": 0.1952
+  },
+  "local/ayutthaya_centro": {
+   "luz_ref": 0.1281,
+   "cobertura": 0.1415
+  },
+  "local/ayutthaya_cuartel": {
+   "luz_ref": 0.1293,
+   "cobertura": 0.0917
+  },
+  "local/ayutthaya_fortaleza": {
+   "luz_ref": 0.2301,
+   "cobertura": 0.0565
+  },
+  "local/ayutthaya_fortaleza_rio": {
+   "luz_ref": 0.183,
+   "cobertura": 0.1112
+  },
+  "local/ayutthaya_guardia_extranjera": {
+   "luz_ref": 0.1586,
+   "cobertura": 0.1396
+  },
+  "local/ayutthaya_junco_tributo": {
+   "luz_ref": 0.0612,
+   "cobertura": 0.0979
+  },
+  "local/ayutthaya_kraal": {
+   "luz_ref": 0.0646,
+   "cobertura": 0.1299
+  },
+  "local/ayutthaya_kraal_real": {
+   "luz_ref": 0.0729,
+   "cobertura": 0.239
+  },
+  "local/ayutthaya_maravilla": {
+   "luz_ref": 0.3442,
+   "cobertura": 0.047
+  },
+  "local/ayutthaya_mercado": {
+   "luz_ref": 0.1048,
+   "cobertura": 0.1545
+  },
+  "local/ayutthaya_puerto_real": {
+   "luz_ref": 0.0467,
+   "cobertura": 0.2619
+  },
+  "local/ayutthaya_taller": {
+   "luz_ref": 0.0421,
+   "cobertura": 0.2667
+  },
+  "local/ayutthaya_torre": {
+   "luz_ref": 0.1681,
+   "cobertura": 0.1698
+  },
+  "local/etiopia_alianza": {
+   "luz_ref": 0.1574,
+   "cobertura": 0.4162
+  },
+  "local/etiopia_almacen_alimento": {
+   "luz_ref": 0.0754,
+   "cobertura": 0.2361
+  },
+  "local/etiopia_almacen_madera": {
+   "luz_ref": 0.0627,
+   "cobertura": 0.2252
+  },
+  "local/etiopia_almacen_mina": {
+   "luz_ref": 0.1136,
+   "cobertura": 0.1895
+  },
+  "local/etiopia_amba": {
+   "luz_ref": 0.1377,
+   "cobertura": 0.0649
+  },
+  "local/etiopia_casa": {
+   "luz_ref": 0.0951,
+   "cobertura": 0.2259
+  },
+  "local/etiopia_centro": {
+   "luz_ref": 0.086,
+   "cobertura": 0.1643
+  },
+  "local/etiopia_corte_nueva": {
+   "luz_ref": 0.1146,
+   "cobertura": 0.1065
+  },
+  "local/etiopia_cuartel": {
+   "luz_ref": 0.0628,
+   "cobertura": 0.3629
+  },
+  "local/etiopia_establo": {
+   "luz_ref": 0.1457,
+   "cobertura": 0.115
+  },
+  "local/etiopia_fortaleza": {
+   "luz_ref": 0.0904,
+   "cobertura": 0.0663
+  },
+  "local/etiopia_gondar": {
+   "luz_ref": 0.0912,
+   "cobertura": 0.1984
+  },
+  "local/etiopia_maravilla": {
+   "luz_ref": 0.052,
+   "cobertura": 0.2406
+  },
+  "local/etiopia_mercado": {
+   "luz_ref": 0.0996,
+   "cobertura": 0.2276
+  },
+  "local/etiopia_remonta": {
+   "luz_ref": 0.0538,
+   "cobertura": 0.113
+  },
+  "local/etiopia_taller": {
+   "luz_ref": 0.0823,
+   "cobertura": 0.2162
+  },
+  "local/etiopia_torre": {
+   "luz_ref": 0.1259,
+   "cobertura": 0.1589
+  },
+  "local/guaranies_almacen_madera": {
+   "luz_ref": 0.0474,
+   "cobertura": 0.2058
+  },
+  "local/guaranies_almacen_mina": {
+   "luz_ref": 0.0863,
+   "cobertura": 0.1695
+  },
+  "local/guaranies_aty_guasu": {
+   "luz_ref": 0.079,
+   "cobertura": 0.1802
+  },
+  "local/guaranies_campo_tiro": {
+   "luz_ref": 0.0989,
+   "cobertura": 0.2226
+  },
+  "local/guaranies_casa": {
+   "luz_ref": 0.0962,
+   "cobertura": 0.1958
+  },
+  "local/guaranies_centro": {
+   "luz_ref": 0.0148,
+   "cobertura": 0.1281
+  },
+  "local/guaranies_cuartel": {
+   "luz_ref": 0.175,
+   "cobertura": 0.1751
+  },
+  "local/guaranies_fortaleza": {
+   "luz_ref": 0.0571,
+   "cobertura": 0.078
+  },
+  "local/guaranies_maravilla": {
+   "luz_ref": 0.0902,
+   "cobertura": 0.2365
+  },
+  "local/guaranies_maravilla_monte": {
+   "luz_ref": 0.03,
+   "cobertura": 0.3224
+  },
+  "local/guaranies_mercado": {
+   "luz_ref": 0.0564,
+   "cobertura": 0.1494
+  },
+  "local/guaranies_mision": {
+   "luz_ref": 0.08,
+   "cobertura": 0.2
+  },
+  "local/guaranies_monte": {
+   "luz_ref": 0.0442,
+   "cobertura": 0.229
+  },
+  "local/guaranies_taller": {
+   "luz_ref": 0.0945,
+   "cobertura": 0.1758
+  },
+  "local/guaranies_tava": {
+   "luz_ref": 0.1389,
+   "cobertura": 0.1974
+  },
+  "local/guaranies_yvy_marane": {
+   "luz_ref": 0.0784,
+   "cobertura": 0.0842
+  },
+  "local/mapuches_casa": {
+   "luz_ref": 0.1235,
+   "cobertura": 0.2756
+  },
+  "local/mapuches_cuartel": {
+   "luz_ref": 0.0694,
+   "cobertura": 0.1717
+  },
+  "local/mapuches_fortaleza": {
+   "luz_ref": 0.0858,
+   "cobertura": 0.1455
+  },
+  "local/mapuches_lof": {
+   "luz_ref": 0.2637,
+   "cobertura": 0.1872
+  },
+  "local/mapuches_maravilla": {
+   "luz_ref": 0.0195,
+   "cobertura": 0.318
+  },
+  "local/mapuches_mercado": {
+   "luz_ref": 0.0819,
+   "cobertura": 0.1494
+  },
+  "local/mapuches_parlamento": {
+   "luz_ref": 0.0751,
+   "cobertura": 0.442
+  },
+  "local/mapuches_rewe_caballeria": {
+   "luz_ref": 0.1,
+   "cobertura": 0.2736
+  },
+  "local/mapuches_rewe_malon": {
+   "luz_ref": 0.0633,
+   "cobertura": 0.167
+  },
+  "local/mapuches_rewe_monte": {
+   "luz_ref": 0.0341,
+   "cobertura": 0.2773
+  },
+  "local/mapuches_weichan": {
+   "luz_ref": 0.0312,
+   "cobertura": 0.2968
+  },
+  "local/palmares_almacen_alimento": {
+   "luz_ref": 0.0938,
+   "cobertura": 0.2847
+  },
+  "local/palmares_almacen_mina": {
+   "luz_ref": 0.0643,
+   "cobertura": 0.2898
+  },
+  "local/palmares_casa": {
+   "luz_ref": 0.0573,
+   "cobertura": 0.1832
+  },
+  "local/palmares_centro": {
+   "luz_ref": 0.2852,
+   "cobertura": 0.2178
+  },
+  "local/palmares_cerca_real": {
+   "luz_ref": 0.0462,
+   "cobertura": 0.2862
+  },
+  "local/palmares_cuartel": {
+   "luz_ref": 0.0991,
+   "cobertura": 0.0874
+  },
+  "local/palmares_ferraria": {
+   "luz_ref": 0.0491,
+   "cobertura": 0.3121
+  },
+  "local/palmares_fortaleza": {
+   "luz_ref": 0.0495,
+   "cobertura": 0.0616
+  },
+  "local/palmares_guerra_zumbi": {
+   "luz_ref": 0.0887,
+   "cobertura": 0.1391
+  },
+  "local/palmares_maravilla": {
+   "luz_ref": 0.1429,
+   "cobertura": 0.089
+  },
+  "local/palmares_mercado": {
+   "luz_ref": 0.0535,
+   "cobertura": 0.0921
+  },
+  "local/palmares_mocambo": {
+   "luz_ref": 0.0794,
+   "cobertura": 0.1608
+  },
+  "local/palmares_mocambo_guerra": {
+   "luz_ref": 0.0603,
+   "cobertura": 0.3004
+  },
+  "local/palmares_pacto_cucau": {
+   "luz_ref": 0.083,
+   "cobertura": 0.1201
+  },
+  "local/palmares_quilombo_central": {
+   "luz_ref": 0.1989,
+   "cobertura": 0.1951
+  },
+  "local/tawantinsuyu_almacen_madera": {
+   "luz_ref": 0.1468,
+   "cobertura": 0.1128
+  },
+  "local/tawantinsuyu_almacen_mina": {
+   "luz_ref": 0.1406,
+   "cobertura": 0.2247
+  },
+  "local/tawantinsuyu_aqllawasi": {
+   "luz_ref": 0.0547,
+   "cobertura": 0.0086
+  },
+  "local/tawantinsuyu_campo_tiro": {
+   "luz_ref": 0.1161,
+   "cobertura": 0.2267
+  },
+  "local/tawantinsuyu_casa": {
+   "luz_ref": 0.1153,
+   "cobertura": 0.2008
+  },
+  "local/tawantinsuyu_centro": {
+   "luz_ref": 0.1551,
+   "cobertura": 0.1841
+  },
+  "local/tawantinsuyu_cuartel": {
+   "luz_ref": 0.1687,
+   "cobertura": 0.1746
+  },
+  "local/tawantinsuyu_fortaleza": {
+   "luz_ref": 0.0788,
+   "cobertura": 0.1012
+  },
+  "local/tawantinsuyu_kallanka_real": {
+   "luz_ref": 0.0622,
+   "cobertura": 0.0243
+  },
+  "local/tawantinsuyu_maravilla": {
+   "luz_ref": 0.153,
+   "cobertura": 0.0412
+  },
+  "local/tawantinsuyu_mercado": {
+   "luz_ref": 0.1511,
+   "cobertura": 0.0724
+  },
+  "local/tawantinsuyu_pukara_mayor": {
+   "luz_ref": 0.14,
+   "cobertura": 0.0187
+  },
+  "local/tawantinsuyu_qollqa": {
+   "luz_ref": 0.1308,
+   "cobertura": 0.1032
+  },
+  "local/tawantinsuyu_taller_tejido": {
+   "luz_ref": 0.1139,
+   "cobertura": 0.1954
+  },
+  "local/tawantinsuyu_torre": {
+   "luz_ref": 0.1749,
+   "cobertura": 0.1751
+  },
+  "local/tawantinsuyu_ushnu": {
+   "luz_ref": 0.1064,
+   "cobertura": 0.1813
+  },
+  "local/tawantinsuyu_vilcabamba": {
+   "luz_ref": 0.0709,
+   "cobertura": 0.019
+  }
+ }
+}

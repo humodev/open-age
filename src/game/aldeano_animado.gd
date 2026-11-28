@@ -84,6 +84,11 @@ static func soltar() -> void:
 	if sk is Skeleton3D and is_instance_valid(sk) and not (sk as Skeleton3D).is_inside_tree():
 		(sk as Skeleton3D).free()
 	_tpl = {}
+	for md: Dictionary in _modelos.values(): # --- aldeanos de Meshy ---
+		var msk: Variant = md.get("sk")
+		if msk is Skeleton3D and is_instance_valid(msk) and not (msk as Skeleton3D).is_inside_tree():
+			(msk as Skeleton3D).free()
+	_modelos = {}
 
 
 ## Si esta unidad se dibuja animada: los aldeanos y, con tropas.activo, los soldados a pie de
@@ -371,12 +376,67 @@ static func _trama() -> ImageTexture:
 
 # ---------------------------------------------------------------- Cuerpo
 
-## Colores de la gente de un pueblo (data/arte_animaciones.json → vestimenta y colores).
-static func colores(style: Dictionary) -> Dictionary:
+## --- aldeanos por retrato --- (proceso/27-animaciones/04) Sexo de la figura de una unidad:
+## «f», «m» o "" si no le toca (data/arte_animaciones.json → personas). Sale del id: la
+## simulación no lo lee. También lo usa la interfaz para elegir el retrato (Retratos).
+static func sexo(id: int, def: Dictionary) -> String:
+	var p: Dictionary = cfg().get("personas", {})
+	if not (p.get("funciones", []) as Array).has(str(def.get("funcion", ""))) or def.get("comerciante", false):
+		return ""
+	var x := (id * 2654435761) & 0xffffffff
+	x ^= x >> 15
+	return "f" if (x & 0x7fffffff) % 100 < int(p.get("mujeres_pct", 50)) else "m"
+
+
+static var _personas := {}
+
+## La ropa de un aldeano: base[sexo] → por_civ[civ][sexo] → su edad (la más alta que no pase
+## `edad`). Lleva «_key» para la caché de mallas.
+static func persona(civ: String, sx: String, edad: int) -> Dictionary:
+	if sx == "":
+		return {}
+	var key := "%s_%s_%d" % [civ, sx, edad]
+	if _personas.has(key):
+		return _personas[key]
+	var p: Dictionary = cfg().get("personas", {})
+	var out: Dictionary = (p.get("base", {}) as Dictionary).get(sx, {}).duplicate(true)
+	var pc: Dictionary = (p.get("por_civ", {}) as Dictionary).get(civ, {}).get(sx, {})
+	for k in pc:
+		if k != "edades":
+			out[k] = pc[k]
+	var eds: Dictionary = pc.get("edades", {})
+	var mejor := 0
+	for k: String in eds:
+		if int(k) <= edad and int(k) > mejor:
+			mejor = int(k)
+	if mejor > 0:
+		out.merge(eds[str(mejor)], true)
+	out["_key"] = key
+	_personas[key] = out
+	return out
+
+
+## Viste al aldeano según su sexo y la edad de su pueblo (y la vuelve a armar al cambiar de edad).
+static func vestir(st: Estado, civ: String, sx: String, edad: int) -> void:
+	st.per = persona(civ, sx, edad)
+	if st.modelo.is_empty() and not st.tropa: # --- aldeanos de Meshy ---
+		_poner_modelo(st, modelo_de(civ, sx))
+	if not st.modelo.is_empty():
+		st.extra.mesh = malla_modelo(st.modelo, st.style, "" if st.tool == "-" else st.tool, st.carga, st.per)
+		return
+	st.mi.mesh = malla(st.style, st.team, "" if st.tool == "-" else st.tool, st.carga, "", st.per)
+# --- fin aldeanos por retrato ---
+
+
+## Colores de la gente de un pueblo (data/arte_animaciones.json → vestimenta y colores); `per`,
+## la ropa del aldeano por sexo y edad, pisa a la de la forma.
+static func colores(style: Dictionary, per := {}) -> Dictionary:
 	var forma: String = style.get("forma", "")
 	var cols: Dictionary = cfg().get("colores", {})
 	var vest_all: Dictionary = cfg().get("vestimenta", {})
 	var vest: Dictionary = vest_all.get(forma, vest_all.get("_otro", {}))
+	if not per.is_empty():
+		vest = vest.merged(per, true)
 	var tela := Color(vest["tela"]) if vest.has("tela") else Color(style.get("arcilla", "#8a7a62")).darkened(0.3)
 	return {
 		"vest": vest, "tela": tela,
@@ -392,16 +452,16 @@ static func colores(style: Dictionary) -> Dictionary:
 ## si lleva carga, el atado a la espalda del color del recurso. `forma_carga` (comerciante):
 ## fardo, cantaro, barras, cesto o vara.
 const CARGAS := {"fardo": "8a6a44", "cantaro": "b0603a", "barras": "e8e2d0", "cesto": "a8843e", "vara": "7a5a32"} # --- comercio ---
-static func malla(style: Dictionary, team: Color, tool: String, carga: Color, forma_carga := "") -> ArrayMesh:
+static func malla(style: Dictionary, team: Color, tool: String, carga: Color, forma_carga := "", per := {}) -> ArrayMesh:
 	var forma: String = style.get("forma", "")
-	var key := "%s_%s_%s_%s_%s_%s" % [forma, style.get("arcilla", ""), team.to_html(), tool, carga.to_html(), forma_carga]
+	var key := "%s_%s_%s_%s_%s_%s_%s" % [forma, style.get("arcilla", ""), team.to_html(), tool, carga.to_html(), forma_carga, per.get("_key", "")]
 	if _meshes.has(key):
 		return _meshes[key]
 	var sk: Skeleton3D = _template()["sk"]
-	var c := colores(style)
+	var c := colores(style, per)
 	var parts: Array = [] # [malla, transform en el modelo, color, hueso, Pieza]
 	cuerpo(parts, sk, c, team, c["tela"], str(c["vest"].get("prenda", "ninguna")), Color(c["vest"].get("prenda_color", (c["tela"] as Color).to_html())), true)
-	_herramienta(parts, tool, sk, c["madera"], c["piedra"], c["fibra"])
+	_herramienta(parts, tool, sk, c["madera"], c["piedra"], c["fibra"], c["vest"])
 	if carga.a > 0.0 and forma_carga != "":
 		_carga_comercio(parts, sk, forma_carga, carga, c)
 	elif carga.a > 0.0:
@@ -471,19 +531,87 @@ static func cuerpo(parts: Array, sk: Skeleton3D, c: Dictionary, team: Color, tel
 		parts.append(_seg(P.call("upperarm." + s), P.call("lowerarm." + s), 0.036, 0.03, piel, B.call("upperarm." + s), Pieza.PIEL))
 		parts.append(_seg(P.call("lowerarm." + s), P.call("wrist." + s), 0.029, 0.024, piel, B.call("lowerarm." + s), Pieza.PIEL))
 		parts.append([_sphere(0.03), Transform3D(Basis.from_scale(Vector3(1.0, 0.8, 1.0)), P.call("hand." + s)), piel, B.call("hand." + s), Pieza.PIEL])
-	_prenda(parts, prenda, prenda_col, tela, P, B)
+	var vest: Dictionary = c["vest"]
+	_prenda(parts, prenda, prenda_col, tela, P, B, vest)
+	if vest.has("pelo_forma") or vest.has("manta"): # --- aldeanos por retrato ---
+		_persona(parts, vest, pelo, c["metal"], head, B.call("head"), P.call("chest"), B.call("chest"))
 	if tocado:
-		var vest: Dictionary = c["vest"]
-		_tocado(parts, str(vest.get("tocado", "ninguno")), Color(vest.get("tocado_color", "#8e3226")), head, B.call("head"))
+		_tocado(parts, str(vest.get("tocado", "ninguno")), Color(vest.get("tocado_color", "#8e3226")), head, B.call("head"), vest)
 
 
-static func _prenda(parts: Array, kind: String, col: Color, tela: Color, P: Callable, B: Callable) -> void:
+## --- aldeanos por retrato --- (proceso/27-animaciones/04) Damero de tocapu: `filas` × `cols`
+## cuadritos de los `colores` del retrato, en un plano frente a `centro` (mirando a +z).
+static func _tocapu(parts: Array, centro: Vector3, t: Dictionary, lado: float, bone: int) -> void:
+	var cols_c: Array = t.get("colores", [])
+	if cols_c.is_empty():
+		return
+	var filas := int(t.get("filas", 1))
+	var cols := int(t.get("cols", 4))
+	var paso := lado * 1.18
+	for j in filas:
+		for i in cols:
+			var col := Color(str(cols_c[(i + j * 2) % cols_c.size()]))
+			var pos := centro + Vector3((i - (cols - 1) * 0.5) * paso, ((filas - 1) * 0.5 - j) * paso, 0)
+			parts.append([_box(Vector3(lado, lado, 0.008)), Transform3D(Basis.IDENTITY, pos), col, bone])
+
+
+## Pelo largo o con flequillo, y la manta sobre los hombros con su orilla y su tupu.
+static func _persona(parts: Array, vest: Dictionary, pelo: Color, metal: Color, head: Vector3, hb: int, chest: Vector3, cb: int) -> void:
+	match str(vest.get("pelo_forma", "")):
+		"flequillo": # corte parejo a la altura de la oreja, con flequillo
+			parts.append([_sphere(0.074), Transform3D(Basis.from_scale(Vector3(1.0, 0.8, 1.0)), head + Vector3(0, 0.088, -0.014)), pelo, hb, Pieza.PELO])
+			parts.append([_box(Vector3(0.1, 0.026, 0.02)), Transform3D(Basis.IDENTITY, head + Vector3(0, 0.118, 0.056)), pelo, hb, Pieza.PELO])
+		"trenza": # raya al medio, recogido atrás y una trenza larga a la espalda
+			parts.append([_sphere(0.073), Transform3D(Basis.from_scale(Vector3(0.98, 0.78, 1.04)), head + Vector3(0, 0.098, -0.016)), pelo, hb, Pieza.PELO])
+			for i in 5:
+				var y := 0.07 - i * 0.045
+				parts.append([_sphere(0.021 - i * 0.0018, 6), Transform3D(Basis.from_scale(Vector3(1, 1.3, 1)), head + Vector3(0.025, y, -0.078 - i * 0.004)), pelo, hb, Pieza.PELO])
+		"largo": # suelto hasta los hombros
+			parts.append([_sphere(0.073), Transform3D(Basis.from_scale(Vector3(1.0, 0.8, 1.04)), head + Vector3(0, 0.096, -0.016)), pelo, hb, Pieza.PELO])
+			parts.append([_box(Vector3(0.12, 0.17, 0.03)), Transform3D(Basis.IDENTITY, head + Vector3(0, 0.02, -0.066)), pelo, hb, Pieza.PELO])
+	if vest.has("manta"): # lliklla (o yacolla) sobre los hombros
+		var manta := Color(str(vest["manta"]))
+		var borde := Color(str(vest.get("manta_borde", manta.darkened(0.25).to_html())))
+		parts.append([_cyl(0.085, 0.152, 0.15, 12), Transform3D(Basis.from_scale(Vector3(1, 1, 0.72)), chest + Vector3(0, 0.075, -0.004)), manta, cb])
+		parts.append([_cyl(0.154, 0.154, 0.026, 12), Transform3D(Basis.from_scale(Vector3(1, 1, 0.73)), chest + Vector3(0, 0.0, -0.004)), borde, cb])
+		if vest.has("tocapu"):
+			_tocapu(parts, chest + Vector3(0, 0.012, 0.118), vest["tocapu"], 0.016, cb)
+		if vest.has("tupu"): # el alfiler que cierra la manta al pecho
+			var tc := Color(str(vest["tupu"]))
+			parts.append([_sphere(0.017, 6), Transform3D(Basis.from_scale(Vector3(1, 1, 0.5)), chest + Vector3(0, 0.1, 0.098)), tc, cb, Pieza.METAL])
+			parts.append([_cyl(0.003, 0.004, 0.07, 4), Transform3D(Basis.IDENTITY, chest + Vector3(0, 0.07, 0.1)), tc, cb, Pieza.METAL])
+# --- fin aldeanos por retrato ---
+
+
+static func _prenda(parts: Array, kind: String, col: Color, tela: Color, P: Callable, B: Callable, vest := {}) -> void:
 	var hips: Vector3 = P.call("hips")
 	var chest: Vector3 = P.call("chest")
 	match kind:
 		"unku": # túnica hasta la rodilla con la franja de tocapus
+			if vest.has("pelo_forma"): # --- aldeanos por retrato --- el del retrato, hasta la rodilla
+				parts.append([_cyl(0.1, 0.14, 0.23), Transform3D(Basis.from_scale(Vector3(1, 1, 0.75)), hips + Vector3(0, -0.1, 0)), tela, B.call("hips")])
+				parts.append([_cyl(0.142, 0.142, 0.02), Transform3D(Basis.from_scale(Vector3(1, 1, 0.76)), hips + Vector3(0, -0.205, 0)), col, B.call("hips")])
+				if vest.has("tocapu"):
+					_tocapu(parts, chest + Vector3(0, 0.02, 0.07), vest["tocapu"], 0.019, B.call("chest"))
+					if vest.get("tocapu_falda", false): # el unku de tocapu, también abajo
+						_tocapu(parts, hips + Vector3(0, -0.12, 0.1), vest["tocapu"], 0.019, B.call("hips"))
+				elif vest.has("franjas"): # unku listado: dos franjas de arriba abajo
+					var fc := Color(str(vest["franjas"]))
+					for fx in [-0.035, 0.035]:
+						parts.append([_box(Vector3(0.028, 0.16, 0.01)), Transform3D(Basis.IDENTITY, chest + Vector3(fx, 0.0, 0.066)), fc, B.call("chest")])
+						parts.append([_box(Vector3(0.03, 0.2, 0.01)), Transform3D(Basis(Vector3.RIGHT, -0.16), hips + Vector3(fx * 1.2, -0.1, 0.092)), fc, B.call("hips")])
+				else:
+					parts.append([_box(Vector3(0.14, 0.035, 0.012)), Transform3D(Basis.IDENTITY, chest + Vector3(0, 0.02, 0.066)), col, B.call("chest")])
+				return
 			parts.append([_cyl(0.1, 0.135, 0.17), Transform3D(Basis.from_scale(Vector3(1, 1, 0.75)), hips + Vector3(0, -0.07, 0)), tela, B.call("hips")])
 			parts.append([_box(Vector3(0.14, 0.035, 0.012)), Transform3D(Basis.IDENTITY, chest + Vector3(0, 0.02, 0.066)), col, B.call("chest")])
+		"acsu", "vestido": # --- aldeanos por retrato --- vestido largo hasta el tobillo con faja
+			var cuerpo_c := tela if kind == "acsu" else col
+			var faja := col if kind == "acsu" else tela
+			parts.append([_cyl(0.1, 0.165, 0.4, 10), Transform3D(Basis.from_scale(Vector3(1, 1, 0.78)), hips + Vector3(0, -0.18, 0)), cuerpo_c, B.call("hips")])
+			parts.append([_cyl(0.1, 0.1, 0.045, 10), Transform3D(Basis.from_scale(Vector3(1, 1, 0.72)), hips + Vector3(0, 0.02, 0)), faja, B.call("hips")])
+			if kind == "acsu" and vest.has("tocapu"):
+				_tocapu(parts, hips + Vector3(0, 0.02, 0.074), vest["tocapu"], 0.014, B.call("hips"))
 		"poncho":
 			parts.append([_cyl(0.06, 0.17, 0.2, 10), Transform3D(Basis.from_scale(Vector3(1, 1, 0.68)), chest + Vector3(0, 0.05, 0)), col, B.call("chest")])
 			parts.append([_cyl(0.095, 0.12, 0.13), Transform3D(Basis.from_scale(Vector3(1, 1, 0.75)), hips + Vector3(0, -0.05, 0)), tela, B.call("hips")])
@@ -498,10 +626,17 @@ static func _prenda(parts: Array, kind: String, col: Color, tela: Color, P: Call
 			parts.append([_cyl(0.096, 0.112, 0.09), Transform3D(Basis.from_scale(Vector3(1, 1, 0.74)), hips + Vector3(0, -0.04, 0)), tela, B.call("hips")])
 
 
-static func _tocado(parts: Array, kind: String, col: Color, head: Vector3, bone: int) -> void:
+static func _tocado(parts: Array, kind: String, col: Color, head: Vector3, bone: int, vest := {}) -> void:
 	match kind:
 		"vincha":
-			parts.append([_cyl(0.07, 0.07, 0.022, 12), Transform3D(Basis.from_scale(Vector3(0.95, 1, 1.0)), head + Vector3(0, 0.1, 0.0)), col, bone])
+			var vy := 0.115 if vest.has("pelo_forma") else 0.1 # --- aldeanos por retrato --- en el nacimiento del pelo
+			parts.append([_cyl(0.07, 0.07, 0.022, 12), Transform3D(Basis.from_scale(Vector3(0.95, 1, 1.0)), head + Vector3(0, vy, 0.0)), col, bone])
+			if vest.has("vincha_tocapu"): # --- aldeanos por retrato --- el tejido al frente y la borla
+				_tocapu(parts, head + Vector3(0, vy, 0.068), {"colores": vest["vincha_tocapu"], "filas": 1, "cols": 5}, 0.009, bone)
+			if vest.has("borla"):
+				var bc := Color(str(vest["borla"]))
+				parts.append([_cyl(0.004, 0.004, 0.06, 4), Transform3D(Basis.IDENTITY, head + Vector3(0.066, 0.07, 0.01)), bc, bone])
+				parts.append([_cyl(0.008, 0.014, 0.035, 6), Transform3D(Basis.IDENTITY, head + Vector3(0.066, 0.03, 0.01)), bc, bone])
 		"plumas":
 			var amarillo := Color("c9a23e")
 			parts.append([_cyl(0.07, 0.07, 0.02, 12), Transform3D(Basis.IDENTITY, head + Vector3(0, 0.1, 0)), amarillo, bone])
@@ -515,7 +650,7 @@ static func _tocado(parts: Array, kind: String, col: Color, head: Vector3, bone:
 
 ## Herramienta en la mano derecha (hueso handslot.r): el mango sale del puño hacia adelante y
 ## arriba, como lo esperan las animaciones de KayKit.
-static func _herramienta(parts: Array, tool: String, sk: Skeleton3D, wood: Color, stone: Color, fibra: Color) -> void:
+static func _herramienta(parts: Array, tool: String, sk: Skeleton3D, wood: Color, stone: Color, fibra: Color, vest := {}) -> void:
 	if tool == "" or tool == "ninguna":
 		return
 	var slot := sk.find_bone("handslot.r")
@@ -539,6 +674,15 @@ static func _herramienta(parts: Array, tool: String, sk: Skeleton3D, wood: Color
 			parts.append([_box(Vector3(0.09, 0.014, 0.075)), X.call(Vector3(0.04, 0.45, 0)), stone, slot, M])
 		"cuchillo":
 			parts.append([_box(Vector3(0.022, 0.13, 0.01)), X.call(Vector3(0, 0.08, 0)), stone, slot, M])
+		"pushka": # --- aldeanos por retrato --- huso de hilar con su tortera y el ovillo de lana
+			var lana := Color(str(vest.get("manta_borde", "#d8ccb0")))
+			parts.append([_cyl(0.004, 0.005, 0.2, 5), X.call(Vector3(0, 0.03, 0)), wood, slot, M])
+			parts.append([_cyl(0.026, 0.026, 0.01, 8), X.call(Vector3(0, -0.06, 0)), wood, slot, M])
+			parts.append([_cyl(0.017, 0.017, 0.05, 8), X.call(Vector3(0, 0.07, 0)), lana, slot])
+		"chakitaqlla": # --- aldeanos por retrato --- arado de pie: palo largo con el estribo y la punta
+			parts.append([_cyl(0.012, 0.014, 0.72, 6), X.call(Vector3(0, 0.2, 0)), wood, slot, M])
+			parts.append([_box(Vector3(0.11, 0.022, 0.022)), X.call(Vector3(0.04, 0.42, 0)), wood, slot, M])
+			parts.append([_cyl(0.002, 0.014, 0.08, 5), X.call(Vector3(0, 0.6, 0)), stone, slot, M])
 		"ejes": # para revisar a mano la orientación de los huesos de las manos (x rojo, y verde, z azul)
 			for nm in ["handslot.r", "handslot.l"]:
 				var b2 := sk.find_bone(nm)
@@ -651,6 +795,264 @@ static func _skinned(parts: Array) -> ArrayMesh:
 	return mesh
 
 
+# ---------------------------------------------------------------- Aldeanos de Meshy (proceso/57)
+
+## Modelos de Meshy con nuestro rig (data/arte_animaciones.json → modelos): por id, el
+## esqueleto (con los nombres de KayKit), la biblioteca retargeteada (una sola por modelo, la
+## comparten todas las figuras y los coros), la malla con su piel y un material por color de
+## equipo. Se arma la primera vez que un aldeano lo pide.
+static var _modelos := {}
+static var us_retarget := 0 # medición: cuánto tardó armar los modelos (µs)
+
+
+## El modelo del aldeano de un pueblo y sexo, o {} (la figura de KayKit).
+static func modelo_de(civ: String, sx: String) -> Dictionary:
+	var mc: Dictionary = cfg().get("modelos", {})
+	if not mc.get("activo", false) or sx == "":
+		return {}
+	var id := str((mc.get("por_civ", {}) as Dictionary).get(civ, {}).get(sx, ""))
+	return _modelo_id(id)
+
+
+## --- soldados de Meshy (proceso/62) --- El modelo de un soldado: modelos.soldados[civ][tipo]
+## (una línea por unidad; sin la línea, la figura de KayKit con su equipo de siempre).
+static func modelo_tropa(civ: String, type: String) -> Dictionary:
+	var mc: Dictionary = cfg().get("modelos", {})
+	if not mc.get("activo", false) or not mc.get("soldados_activo", true):
+		return {}
+	return _modelo_id(str((mc.get("soldados", {}) as Dictionary).get(civ, {}).get(type, "")))
+
+
+static func _modelo_id(id: String) -> Dictionary:
+	var mc: Dictionary = cfg().get("modelos", {})
+	if id == "":
+		return {}
+	if _modelos.has(id):
+		return _modelos[id]
+	var t0 := Time.get_ticks_usec()
+	var md := _armar_modelo(id, (mc.get("lista", {}) as Dictionary).get(id, {}))
+	us_retarget += Time.get_ticks_usec() - t0
+	_modelos[id] = md
+	return md
+
+
+static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
+	var path := str(d.get("glb", ""))
+	if path == "" or not ResourceLoader.exists(path) or _template().is_empty():
+		push_warning("AldeanoAnimado: falta el modelo %s (%s); queda la figura de KayKit" % [id, path])
+		return {}
+	var src: Node = (load(path) as PackedScene).instantiate()
+	var sks := src.find_children("*", "Skeleton3D", true, false)
+	var mis := src.find_children("*", "MeshInstance3D", true, false)
+	if sks.is_empty() or mis.is_empty() or (mis[0] as MeshInstance3D).skin == null:
+		push_warning("AldeanoAnimado: el modelo %s no trae esqueleto ni piel" % id)
+		src.free()
+		return {}
+	var sk0: Skeleton3D = sks[0]
+	var mi0: MeshInstance3D = mis[0]
+	# Esqueleto propio (copia de huesos y reposos), con el nombre que esperan las pistas.
+	var sk := Skeleton3D.new()
+	sk.name = "Skeleton3D"
+	for i in sk0.get_bone_count():
+		sk.add_bone(sk0.get_bone_name(i))
+	for i in sk0.get_bone_count():
+		sk.set_bone_parent(i, sk0.get_bone_parent(i))
+		sk.set_bone_rest(i, sk0.get_bone_rest(i))
+	sk.reset_bone_poses()
+	var mesh: Mesh = mi0.mesh
+	var skin: Skin = mi0.skin # por nombre de hueso: sirve con cualquier copia del esqueleto
+	var base_mat := mesh.surface_get_material(0)
+	src.free()
+	var tp := _template()
+	var tsk: Skeleton3D = tp["sk"]
+	var corr := _correccion(tsk, sk)
+	var lib := AnimationLibrary.new()
+	var tlib: AnimationLibrary = tp["lib"]
+	for an in tlib.get_animation_list():
+		lib.add_animation(an, _retarget(tsk, tlib.get_animation(an), sk, corr))
+	var tex: Texture2D = (base_mat as StandardMaterial3D).albedo_texture if base_mat is StandardMaterial3D else null
+	var mask: Texture2D = load(str(d["mascara"])) if d.has("mascara") and ResourceLoader.exists(str(d["mascara"])) else null
+	return {
+		"id": id + ":", "sk": sk, "lib": lib, "skin": skin, "mesh": mesh, "corr": corr,
+		"skin_extra": sk.create_skin_from_rest_transforms(), "tex": tex, "mascara": mask,
+		"luz_ref": float(d.get("luz_ref", 0.08)), "mats": {}, "mallas": {},
+	}
+
+
+## Pone el modelo en una figura recién creada (la malla, la piel y el material del equipo) y
+## la pieza aparte para la herramienta y la carga.
+static func _poner_modelo(st: Estado, md: Dictionary) -> void:
+	if md.is_empty():
+		return
+	st.modelo = md
+	st.mi.mesh = md["mesh"]
+	st.mi.skin = md["skin"]
+	st.mi.set_surface_override_material(0, _material_modelo(md, st.team))
+	st.extra = MeshInstance3D.new()
+	st.extra.skin = md["skin_extra"]
+	st.node.add_child(st.extra)
+	st.extra.set_instance_shader_parameter("tono", 1.0)
+	st.tool = "-"
+
+
+## La malla y la pieza aparte miran al mismo esqueleto (propio o compartido).
+static func _apuntar(st: Estado, sk: Skeleton3D) -> void:
+	st.mi.skeleton = st.mi.get_path_to(sk)
+	if st.extra != null:
+		st.extra.skeleton = st.extra.get_path_to(sk)
+
+
+static func _material_modelo(md: Dictionary, team: Color) -> ShaderMaterial:
+	var key := team.to_html()
+	var mats: Dictionary = md["mats"]
+	if not mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://src/game/shaders/equipo_3d.gdshader")
+		m.set_shader_parameter("textura", md["tex"])
+		m.set_shader_parameter("mascara", md["mascara"])
+		m.set_shader_parameter("equipo", team)
+		m.set_shader_parameter("luz_ref", md["luz_ref"])
+		mats[key] = m
+	return mats[key]
+
+
+## Herramienta y carga del modelo: las piezas de siempre (malla(), en el esqueleto de plantilla)
+## llevadas al hueso del modelo «como en el reposo de la plantilla» (corrección × reposo), así
+## reciben la misma rotación de la animación que en el juego (tools/rig_y_color.gd, _colgar).
+static func malla_modelo(md: Dictionary, style: Dictionary, tool: String, carga: Color, per := {}) -> ArrayMesh:
+	var key := "%s_%s_%s" % [tool, carga.to_html(), per.get("_key", "")]
+	var cache: Dictionary = md["mallas"]
+	if cache.has(key):
+		return cache[key]
+	var tsk: Skeleton3D = _template()["sk"]
+	var c := colores(style, per)
+	var parts: Array = []
+	_herramienta(parts, tool, tsk, c["madera"], c["piedra"], c["fibra"], c["vest"])
+	if carga.a > 0.0:
+		var ch: Vector3 = _P(tsk, "chest")
+		var bc := tsk.find_bone("chest")
+		parts.append([_box(Vector3(0.15, 0.13, 0.1)), Transform3D(Basis.IDENTITY, ch + Vector3(0, 0.08, -0.11)), carga.darkened(0.15), bc])
+		parts.append([_box(Vector3(0.012, 0.15, 0.13)), Transform3D(Basis.IDENTITY, ch + Vector3(0.06, 0.07, -0.05)), c["cuero"], bc, Pieza.MADERA])
+	var mesh := llevar(md, parts)
+	cache[key] = mesh
+	return mesh
+
+
+## Lleva piezas armadas en el esqueleto de plantilla (herramienta, carga, arma, escudo) al
+## esqueleto del modelo: cada una a su hueso, en el marco «corrección × reposo».
+static func llevar(md: Dictionary, parts: Array) -> ArrayMesh:
+	var mesh: ArrayMesh = null
+	var tsk: Skeleton3D = _template()["sk"]
+	var sk: Skeleton3D = md["sk"]
+	if not parts.is_empty():
+		var corr: Dictionary = md["corr"]
+		var s := _P(sk, "head").y / maxf(0.001, _P(tsk, "head").y)
+		for p: Array in parts:
+			var nm := tsk.get_bone_name(int(p[3]))
+			var j := sk.find_bone(nm)
+			if j < 0:
+				j = sk.find_bone("chest")
+			var g := sk.get_bone_global_rest(j)
+			var ancla := _P(tsk, nm)
+			var inv := Basis((corr.get(sk.get_bone_name(j), Quaternion()) as Quaternion) * g.basis.orthonormalized().get_rotation_quaternion()).inverse()
+			var tf: Transform3D = p[1]
+			p[1] = g * Transform3D(inv * tf.basis.scaled(Vector3.ONE * s), inv * ((tf.origin - ancla) * s))
+			p[3] = j
+		mesh = _skinned(parts)
+	return mesh
+
+
+## Corrección de cada hueso del destino: la rotación que lleva su dirección en reposo (hacia el
+## primer hijo) a la del mismo hueso en la plantilla. La muñeca se orienta por el brazo, no por
+## el punto de la herramienta (handslot).
+static func _correccion(src: Skeleton3D, dst: Skeleton3D) -> Dictionary:
+	var out := {}
+	for j in dst.get_bone_count():
+		var c := Quaternion()
+		var i := src.find_bone(dst.get_bone_name(j))
+		if i >= 0:
+			for h in dst.get_bone_children(j):
+				var hi := src.find_bone(dst.get_bone_name(h))
+				if hi < 0 or dst.get_bone_name(h).begins_with("handslot"):
+					continue
+				var dt := dst.get_bone_global_rest(h).origin - dst.get_bone_global_rest(j).origin
+				var ds := src.get_bone_global_rest(hi).origin - src.get_bone_global_rest(i).origin
+				if dt.length() > 0.0001 and ds.length() > 0.0001:
+					c = Quaternion(dt.normalized(), ds.normalized())
+				break
+			if c == Quaternion() and dst.get_bone_parent(j) >= 0:
+				c = out[dst.get_bone_name(dst.get_bone_parent(j))]
+		out[dst.get_bone_name(j)] = c
+	return out
+
+
+static func _rq(b: Basis) -> Quaternion:
+	return b.orthonormalized().get_rotation_quaternion()
+
+
+## Una animación de la plantilla en el esqueleto del modelo (tools/visor_rig.gd): a 30 cuadros
+## por segundo, la rotación global de cada hueso de la plantilla respecto de su reposo, aplicada
+## al reposo corregido del hueso del modelo; la cadera, además, se mueve escalada a su altura.
+static func _retarget(src: Skeleton3D, a: Animation, dst: Skeleton3D, corr: Dictionary) -> Animation:
+	var out := Animation.new()
+	out.length = a.length
+	out.loop_mode = a.loop_mode
+	var n := dst.get_bone_count()
+	var ns := src.get_bone_count()
+	var map: Array[int] = []
+	var cq: Array[Quaternion] = []
+	var dg: Array[Quaternion] = []
+	for j in n:
+		map.append(src.find_bone(dst.get_bone_name(j)))
+		cq.append(corr[dst.get_bone_name(j)])
+		dg.append(_rq(dst.get_bone_global_rest(j).basis))
+	var sr: Array[int] = []
+	var sp: Array[int] = []
+	var sgi: Array[Quaternion] = []
+	for i in ns:
+		var np := NodePath("Skeleton3D:" + src.get_bone_name(i))
+		sr.append(a.find_track(np, Animation.TYPE_ROTATION_3D))
+		sp.append(a.find_track(np, Animation.TYPE_POSITION_3D))
+		sgi.append(_rq(src.get_bone_global_rest(i).basis).inverse())
+	var hips_s := src.find_bone("hips")
+	var hips_d := dst.find_bone("hips")
+	var k := dst.get_bone_global_rest(hips_d).origin.y / maxf(0.001, src.get_bone_global_rest(hips_s).origin.y) if hips_s >= 0 and hips_d >= 0 else 1.0
+	var tr: Array[int] = []
+	for j in n:
+		var t := out.add_track(Animation.TYPE_ROTATION_3D)
+		out.track_set_path(t, NodePath("Skeleton3D:" + dst.get_bone_name(j)))
+		tr.append(t)
+	var tp := out.add_track(Animation.TYPE_POSITION_3D)
+	out.track_set_path(tp, NodePath("Skeleton3D:hips"))
+	var frames := int(ceil(a.length * 30.0))
+	for f in frames + 1:
+		var t := minf(a.length, f / 30.0)
+		var sg: Array[Transform3D] = []
+		for i in ns:
+			var rest := src.get_bone_rest(i)
+			var q: Quaternion = a.rotation_track_interpolate(sr[i], t) if sr[i] >= 0 else rest.basis.get_rotation_quaternion()
+			var o: Vector3 = a.position_track_interpolate(sp[i], t) if sp[i] >= 0 else rest.origin
+			var loc := Transform3D(Basis(q), o)
+			var par := src.get_bone_parent(i)
+			sg.append(sg[par] * loc if par >= 0 else loc)
+		var g: Array[Quaternion] = []
+		for j in n:
+			var i := map[j]
+			var q: Quaternion
+			var par := dst.get_bone_parent(j)
+			if i >= 0:
+				q = _rq(sg[i].basis) * sgi[i] * cq[j] * dg[j]
+			else:
+				q = (g[par] if par >= 0 else Quaternion()) * _rq(dst.get_bone_rest(j).basis)
+			g.append(q)
+			out.rotation_track_insert_key(tr[j], t, ((g[par].inverse() * q) if par >= 0 else q).normalized())
+		if hips_s >= 0 and hips_d >= 0:
+			var gpos := dst.get_bone_global_rest(hips_d).origin + (sg[hips_s].origin - src.get_bone_global_rest(hips_s).origin) * k
+			var par := dst.get_bone_parent(hips_d)
+			out.position_track_insert_key(tp, t, dst.get_bone_global_rest(par).affine_inverse() * gpos if par >= 0 else gpos)
+	return out
+
+
 # ---------------------------------------------------------------- Esqueletos compartidos
 
 ## Un esqueleto que mueven todas las figuras que hacen lo mismo, en la misma fase y al mismo
@@ -713,11 +1115,11 @@ static func avanzar_coros(dt: float) -> void:
 
 ## El coro de una animación a un paso, en la fase k de n. Si estuvo parado, se pone en hora con
 ## el reloj de su grupo.
-static func _coro(anim: String, q: int, k: int, n: int, base := 0.0) -> Coro:
-	var key := "%s|%d|%d/%d" % [anim, q, k, n]
+static func _coro(anim: String, q: int, k: int, n: int, base := 0.0, md := {}) -> Coro:
+	var key := "%s%s|%d|%d/%d" % [md.get("id", ""), anim, q, k, n]
 	var c: Coro = _coros.get(key)
 	if c == null:
-		var tp := _template()
+		var tp := _template() if md.is_empty() else md
 		c = Coro.new()
 		# El AnimationPlayer busca "Skeleton3D:<hueso>" desde su root_node: cada coro cuelga de
 		# un nodo propio, con el esqueleto y el reproductor adentro.
@@ -766,7 +1168,7 @@ static func _coro_lazo(st: Estado, anim: String, rate: float, caminar: bool) -> 
 	var q := _q(rate, base)
 	if st.coro != null and st.coro.anim == anim and absi(st.coro.q - q) <= 1:
 		q = st.coro.q
-	return _coro(anim, q, st.fase, _fases, base)
+	return _coro(anim, q, st.fase, _fases, base, st.modelo)
 
 
 ## Coro para el golpe: el de la fase más cercana al ciclo de ataque de la figura.
@@ -775,7 +1177,7 @@ static func _coro_golpe(st: Estado, anim: String, rate: float) -> Coro:
 	var largo := float(_len.get(anim, 1.0))
 	var r := _reloj("%s|%d" % [anim, q], pow(_paso_q, q), largo)
 	var k := posmod(roundi((st.atk_t - float(r[0])) / largo * _fases_ataque), _fases_ataque)
-	return _coro(anim, q, k, _fases_ataque)
+	return _coro(anim, q, k, _fases_ataque, 0.0, st.modelo)
 
 
 # ---------------------------------------------------------------- Instancia
@@ -794,6 +1196,9 @@ class Estado:
 	var team: Color
 	var tropa := false
 	var eq := {} # equipo del soldado (TropaAnimada.equipo)
+	var per := {} # ropa del aldeano por sexo y edad (personas); vacío: la de la forma
+	var modelo := {} # --- aldeanos de Meshy --- el modelo (modelo_de); vacío: la figura de KayKit
+	var extra: MeshInstance3D # herramienta y carga del modelo de Meshy (piel aparte)
 	var golpe_act := "pegar"
 	var quieto_act := "quieto"
 	var accion := ""
@@ -894,7 +1299,12 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 		st.eq = TropaAnimada.equipo(civ, str(style.get("forma", "")), type, fn)
 		st.golpe_act = str(st.eq.get("golpe", "golpe_1m"))
 		st.quieto_act = str(st.eq.get("quieto", "quieto"))
-		st.mi.mesh = TropaAnimada.malla(style, team, st.eq, tropa)
+		var md := modelo_tropa(civ, type) # --- soldados de Meshy ---
+		if md.is_empty():
+			st.mi.mesh = TropaAnimada.malla(style, team, st.eq, tropa)
+		else:
+			_poner_modelo(st, md)
+			st.extra.mesh = TropaAnimada.malla_modelo(md, style, team, st.eq)
 	else:
 		st.mi.mesh = malla(style, team, "", Color(0, 0, 0, 0))
 	var var_pct := float(cfg().get("aspecto", {}).get("variacion_pct", 7)) / 100.0
@@ -906,7 +1316,7 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 
 ## Cambia el equipo de un soldado (la edad nueva trae otro casco, otro escudo).
 static func equipar(st: Estado, tropa: Dictionary) -> void:
-	if st.tropa:
+	if st.tropa and st.modelo.is_empty(): # el soldado de Meshy lleva su ropa; el arma no cambia
 		st.mi.mesh = TropaAnimada.malla(st.style, st.team, st.eq, tropa)
 
 
@@ -914,7 +1324,7 @@ static func equipar(st: Estado, tropa: Dictionary) -> void:
 ## desde la misma pose.
 static func _propio(st: Estado) -> void:
 	if st.sk == null:
-		var tp := _template()
+		var tp := _template() if st.modelo.is_empty() else st.modelo
 		st.sk = (tp["sk"] as Skeleton3D).duplicate()
 		st.node.add_child(st.sk)
 		st.ap = AnimationPlayer.new()
@@ -926,7 +1336,7 @@ static func _propio(st: Estado) -> void:
 	if not st.en_propio:
 		st.en_propio = true
 		var from := st.coro
-		st.mi.skeleton = st.mi.get_path_to(st.sk)
+		_apuntar(st, st.sk)
 		st.coro = null
 		if from != null and from.ap.current_animation != "":
 			st.ap.play(from.ap.current_animation, 0.0)
@@ -1046,7 +1456,7 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 		if st.coro != c:
 			st.coro = c
 			st.en_propio = false
-			st.mi.skeleton = st.mi.get_path_to(c.sk)
+			_apuntar(st, c.sk)
 		st.accion = act
 		st.anim = name
 		st.acc_t = 0.0
@@ -1111,6 +1521,17 @@ static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Sim, act: String
 				work = "construir"
 			st.work_tool = _tool_of.get(work, "")
 		tool = st.work_tool
+	if st.per.has("herramientas"): # --- aldeanos por retrato --- las herramientas de su retrato
+		var hs: Dictionary = st.per["herramientas"]
+		if hs.has(act):
+			tool = hs[act]
+		elif tool == "" and act == "quieto":
+			tool = hs.get("quieto", "")
+		else:
+			for w: String in hs:
+				if w != "quieto" and _tool_of.get(w, "") == tool and tool != "":
+					tool = hs[w] # caminando al trabajo, la herramienta propia de ese trabajo
+					break
 	var carga := Color(0, 0, 0, 0)
 	if e.carry > 0:
 		carga = Palette.RES.get(e.carry_res, Color.WHITE)
@@ -1122,7 +1543,10 @@ static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Sim, act: String
 	if tool != st.tool or carga != st.carga:
 		st.tool = tool
 		st.carga = carga
-		st.mi.mesh = malla(st.style, st.team, tool, carga, forma)
+		if not st.modelo.is_empty(): # --- aldeanos de Meshy ---
+			st.extra.mesh = malla_modelo(st.modelo, st.style, tool, carga, st.per)
+		else:
+			st.mi.mesh = malla(st.style, st.team, tool, carga, forma, st.per)
 		n_malla += 1
 
 

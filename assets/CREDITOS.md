@@ -1,6 +1,6 @@
 # Créditos de assets de terceros
 
-Los archivos de `audio/` y `texturas/` que vienen de terceros son **CC0 / dominio público**. No hay atribución obligatoria; se registra igual por trazabilidad. Los sonidos de los pueblos (`audio/civ/`) y la música de Etiopía (`audio/musica/etiopia/`) son **obra propia**, sintetizada con código; están al final de la sección de audio. Las fuentes de `assets/fonts/` no están en esta tabla.
+Los archivos de `audio/` y `texturas/` que vienen de terceros son **CC0 / dominio público**, salvo **tres pistas de música con licencia CC BY-SA 4.0 y CC BY 3.0** (C-07 a y C-24 c, `proceso/51-respuestas-del-autor/`), que piden atribución y van en la tabla «Música con atribución» de abajo y en la pantalla de créditos del juego (`data/creditos.json`). Para lo CC0 no hay atribución obligatoria; se registra igual por trazabilidad. Los sonidos de los pueblos (`audio/civ/`) y la música de paz sintetizada de Etiopía, Palmares y Ayutthaya son **obra propia**, sintetizada con código; están al final de la sección de audio. Las fuentes de `assets/fonts/` no están en esta tabla.
 
 Los archivos fueron recortados, mezclados, normalizados y convertidos a Ogg Vorbis (sonidos en mono a 44,1 kHz). Las texturas se reescalaron a 512×512.
 
@@ -66,7 +66,17 @@ Los archivos fueron recortados, mezclados, normalizados y convertidos a Ogg Vorb
 
 ## Audio: música por civilización (`audio/musica/<civ>/`)
 
-Todas CC0 o dominio público. Convertidas a Ogg Vorbis estéreo 44,1 kHz (calidad 4) y normalizadas a −16 LUFS. Qué pista va a qué momento: `audio/musica/README.md`.
+Todas CC0 o dominio público, salvo las de la tabla siguiente. Convertidas a Ogg Vorbis estéreo 44,1 kHz (calidad 4) y normalizadas a −16 LUFS. Qué pista va a qué momento: `audio/musica/README.md`.
+
+### Música con atribución (CC BY-SA 4.0 y CC BY 3.0)
+
+Aceptadas por el autor: CC BY-SA para la música (C-07 a, C-24 c). **Licencia de las versiones del juego:** las dos pistas de sikuri son obra derivada de grabaciones CC BY-SA 4.0 y se distribuyen bajo **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/); la licencia alcanza a esas pistas, no al resto del juego. La del masenqo deriva de una grabación CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) y se distribuye bajo la misma. Licencias verificadas en la página de cada archivo el 2026-11-24.
+
+| archivo | obra y fuente (URL exacta) | autor | licencia | cambios |
+|---|---|---|---|---|
+| tawantinsuyu/musica_tawantinsuyu_sikuri_29_de_setiembre.ogg | «29 de setiembre», maqueta con pareja de sikus malta y bombo (proyecto Sikuri Sumaq Taqi, Azángaro, Puno, con los sikuris de la Asociación Cultural Sangre Indomable): https://commons.wikimedia.org/wiki/File:Interpretaci%C3%B3n_del_tema_%2229_de_setiembre%22_-_Maqueta_ejecutada_con_pareja_de_sikus_Malta_y_bombo.wav | Abel Christian Apaza Amanqui | CC BY-SA 4.0 | Recorte del silencio inicial y final, de WAV a Ogg Vorbis 44,1 kHz, normalizada a −16 LUFS |
+| tawantinsuyu/musica_tawantinsuyu_sikuri_mula_lunthata.ogg | «Mula Lunthata», maqueta con pareja de sikus malta y bombo (mismo proyecto): https://commons.wikimedia.org/wiki/File:Interpretaci%C3%B3n_del_tema_%22Mula_Lunthata%22_-_Maqueta_ejecutada_con_pareja_de_sikus_Malta_y_bombo.wav | Abel Christian Apaza Amanqui | CC BY-SA 4.0 | Ídem |
+| etiopia/musica_etiopia_masenqo_azmari_1.ogg | «Man Playing A Masenqo in Ethiopia» (azmari con masenqo, video de 2016): https://commons.wikimedia.org/wiki/File:Man_Playing_A_Masenqo_in_Ethiopia.webm | Miez Production (YouTube) | CC BY 3.0 | Solo el audio, de 2:50 a 4:48; filtro de graves (140 Hz) para el viento, fundidos de 2,5 s, normalizada a −16 LUFS |
 
 | archivo | fuente (URL exacta) | autor | licencia |
 |---|---|---|---|
@@ -79,23 +89,24 @@ Todas CC0 o dominio público. Convertidas a Ogg Vorbis estéreo 44,1 kHz (calida
 | quilombo/musica_quilombo_berimbau_angola_1.ogg | https://commons.wikimedia.org/wiki/File:Toque-de-angola.ogg (mono pasado a estéreo) | Andrew (usuario Aarchiba) | Dominio público (PD-self) |
 | quilombo/musica_quilombo_ijexa_1.ogg | https://commons.wikimedia.org/wiki/File:Ixeja.ogg | LeRoc | Dominio público (PD-self) |
 | quilombo/musica_quilombo_tambores_combate_1.ogg | https://opengameart.org/content/tropical-loop (`Tropical.wav`) | wipics | CC0 |
-| ayutthaya/musica_ayutthaya_maha_nimit_1.ogg | https://commons.wikimedia.org/wiki/File:Phleng_Maha_Nimit_(Tra_Nimitr)_-_Royal_Thai_Navy_Band.ogg (sin los 8,8 s de silencio inicial) | Composición: Jangwang Tua Patayakosol; interpretación: Banda de la Armada Real Tailandesa (1934) | Dominio público (PD-Thailand) |
 | ayutthaya/musica_ayutthaya_xilofono_1.ogg | https://opengameart.org/content/kingdom-of-a-million-elephants-under-a-white-parasol | Spring Spring | CC0 |
 | ayutthaya/musica_ayutthaya_combate_xilofono_1.ogg | https://opengameart.org/content/bamboo-blitz (`bamboo_blitz.flac`) | Tsorthan Grove | CC0 |
 
-## Audio sintetizado: obra propia (`audio/civ/`, `audio/musica/etiopia/`)
+## Audio sintetizado: obra propia (`audio/civ/` y la música de paz de `audio/musica/etiopia/`, `palmares/` y `ayutthaya/`)
 
 Sin muestras grabadas ni material de terceros: osciladores, ruido y filtros escritos para el proyecto (`tools/audio/dsp.py`), un modelo por instrumento (`tools/audio/instrumentos.py`) y una partitura por sonido (`tools/audio/generar_sonidos.py`). Se regeneran con `python3 tools/audio/generar_sonidos.py [civ …]` (numpy y ffmpeg con libvorbis) y salen iguales, porque las semillas son fijas. Ogg Vorbis calidad 4, a 44,1 kHz: los efectos en mono a −16 LUFS (fanfarria y alarma), −18 (entrenado) o con pico a −4,5 dBFS (orden, demasiado corta para medir LUFS); la música en estéreo a −16 LUFS. La sonoridad de cada archivo queda en `tools/audio/medidas.json`. Son obra propia del proyecto y se distribuyen con la misma licencia que el resto del juego. Diseño y fuentes de cada instrumento: `proceso/24-tras-la-segunda-ronda/4g-sonido.md`; los instrumentos que se cambiaron para no usar objetos sagrados en sonidos de tropa, en `proceso/24-tras-la-segunda-ronda/4h-sonido-con-respeto.md`.
 
 | archivo | instrumentos que imita | uso |
 |---|---|---|
 | civ/tawantinsuyu/tawantinsuyu_{fanfarria,alarma,entrenado,orden}.ogg | quena, tropa de sikus, wankara | edad, ataque, unidad lista, orden |
-| civ/mapuches/mapuches_{…}.ogg | trutruka, kull-kull, kakelkultrun | ídem |
+| civ/mapuches/mapuches_{fanfarria,alarma,entrenado,orden}.ogg | kultrun y trutruka (C-53 a: vuelve el sonido de 4g; consultar con una organización mapuche antes de publicar) | ídem |
 | civ/guaranies/guaranies_{…}.ogg | mimby (flauta), angu'apu (tambor de tronco) | ídem |
-| civ/etiopia/etiopia_{…}.ogg | kebero, masenqo, krar | ídem |
+| civ/etiopia/etiopia_{…}.ogg | nagarit (fanfarria y alarma, C-73 a), kebero (entrenado), masenqo, krar | ídem |
 | civ/palmares/palmares_{…}.ogg | ngoma, ngongi (campana doble), marimba, kisanji | ídem |
-| civ/ayutthaya/ayutthaya_{…}.ogg | khong wong yai, ranat ek, ching | ídem |
+| civ/ayutthaya/ayutthaya_{…}.ogg | khong wong yai, ranat ek, ching; la alarma con sang, klong chana y pi chawa (C-73 a) | ídem |
 | musica/etiopia/musica_etiopia_krar_kebero_1.ogg | krar, masenqo, kebero (34,6 s, loop) | música de paz de Etiopía |
+| musica/palmares/musica_palmares_ngoma_marimba_1.ogg | ngongi, ngoma, marimba (27,4 s, loop; C-73 a) | música de paz de Palmares |
+| musica/ayutthaya/musica_ayutthaya_khong_ranat_1.ogg | khong wong, ranat ek, ching (32 s, loop; C-73 a) | música de paz de Ayutthaya |
 
 ## Texturas (`texturas/`)
 
@@ -145,3 +156,31 @@ Cada archivo guarda el centro del recorte, su lado en km y la fuente. En los lug
 | personas_kaykit.glb | https://kaylousberg.itch.io/kaykit-character-animations (KayKit Character Animations 1.1, descarga gratuita «Free 1.1», `KayKit_Character_Animations_1.1.zip`): esqueleto `Rig_Medium` con el maniquí, y 29 de sus 161 animaciones (las 13 de los aldeanos: Idle_A, Walking_A, Running_A, Chopping, Pickaxing, Digging, Working_A, Hammering, Interact, PickUp, Hit_A, Death_A, Melee_1H_Attack_Chop; y las de los soldados: Death_B, Hit_B, Throw, Melee_1H_Attack_Stab, Melee_2H_Attack_Chop, Melee_2H_Attack_Stab, Melee_2H_Idle, Melee_Dualwield_Attack_Slice, Melee_Block_Hit, Melee_Blocking, Ranged_Bow_Draw, Ranged_Bow_Release, Ranged_Bow_Idle, Ranged_2H_Shoot, Ranged_2H_Reload, Ranged_2H_Aiming), juntadas en un solo glTF con `tools/kaykit_extraer.py` (antes `aldeano_kaykit.glb`, proceso/27-animaciones) | Kay Lousberg (www.kaylousberg.com) | CC0 1.0 (texto en `animaciones/kaykit/License.txt`; el crédito no es obligatorio) |
 
 El cuerpo del aldeano (ropa, tocados, herramientas) es obra propia, armado con código en `src/game/aldeano_animado.gd`; del paquete se usa el esqueleto y el movimiento. La orientación de la herramienta en la mano sigue la de las armas de KayKit Character Pack: Adventurers (https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0, CC0), que solo se miró y no se incluye.
+
+## Íconos de la interfaz (`ui/iconos/`)
+
+Siluetas de [game-icons.net](https://game-icons.net), con licencia **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/). **Cambios:** se recolorearon con la paleta del juego (material neutro, o el color natural del recurso), se encuadraron en un marco fijo, se les agregó un contorno oscuro y una luz desde arriba a la izquierda, y se exportaron a PNG de 32 y 64 px con `tools/iconos_render.py`. Las siluetas originales están en `ui/iconos/fuentes/` y el pedido en `ui/iconos/catalogo.json`. La atribución que pide la licencia: «Ícono de <autor>, game-icons.net, CC BY 3.0».
+
+| archivo | fuente (URL exacta) | autor | licencia |
+|---|---|---|---|
+| alimento_32.png, alimento_64.png | https://game-icons.net/1x1/delapouite/corn.html | Delapouite | CC BY 3.0 |
+| madera_32.png, madera_64.png | https://game-icons.net/1x1/delapouite/wood-pile.html | Delapouite | CC BY 3.0 |
+| piedra_32.png, piedra_64.png | https://game-icons.net/1x1/delapouite/stone-pile.html | Delapouite | CC BY 3.0 |
+| riqueza_32.png, riqueza_64.png | https://game-icons.net/1x1/lorc/cut-diamond.html | Lorc | CC BY 3.0 |
+| atacar_32.png, atacar_64.png | https://game-icons.net/1x1/lorc/crossed-swords.html | Lorc | CC BY 3.0 |
+| patrullar_32.png, patrullar_64.png | https://game-icons.net/1x1/lorc/cycle.html | Lorc | CC BY 3.0 |
+| campana_32.png, campana_64.png | https://game-icons.net/1x1/lorc/ringing-bell.html | Lorc | CC BY 3.0 |
+| investigar_32.png, investigar_64.png | https://game-icons.net/1x1/lorc/magnifying-glass.html | Lorc | CC BY 3.0 |
+| vida_32.png, vida_64.png | https://game-icons.net/1x1/zeromancer/heart-plus.html | Zeromancer | CC BY 3.0 |
+| velocidad_32.png, velocidad_64.png | https://game-icons.net/1x1/lorc/run.html | Lorc | CC BY 3.0 |
+| escudo_32.png, escudo_64.png | https://game-icons.net/1x1/sbed/shield.html | Sbed | CC BY 3.0 |
+| carga_32.png, carga_64.png | https://game-icons.net/1x1/lorc/swap-bag.html | Lorc | CC BY 3.0 |
+| hacha_32.png, hacha_64.png | https://game-icons.net/1x1/lorc/wood-axe.html | Lorc | CC BY 3.0 |
+| pico_32.png, pico_64.png | https://game-icons.net/1x1/lorc/mining.html | Lorc | CC BY 3.0 |
+| canasta_32.png, canasta_64.png | https://game-icons.net/1x1/delapouite/basket.html | Delapouite | CC BY 3.0 |
+| martillo_32.png, martillo_64.png | https://game-icons.net/1x1/lorc/claw-hammer.html | Lorc | CC BY 3.0 |
+| yunque_32.png, yunque_64.png | https://game-icons.net/1x1/lorc/anvil.html | Lorc | CC BY 3.0 |
+| engranaje_32.png, engranaje_64.png | https://game-icons.net/1x1/lorc/cog.html | Lorc | CC BY 3.0 |
+| riego_32.png, riego_64.png | https://game-icons.net/1x1/delapouite/watering-can.html | Delapouite | CC BY 3.0 |
+| arco_32.png, arco_64.png | https://game-icons.net/1x1/lorc/pocket-bow.html | Lorc | CC BY 3.0 |
+| vigia_32.png, vigia_64.png | https://game-icons.net/1x1/lorc/semi-closed-eye.html | Lorc | CC BY 3.0 |

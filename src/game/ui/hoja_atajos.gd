@@ -29,7 +29,7 @@ func setup(h) -> void:
 	var tl := Label.new()
 	tl.text = "Atajos de teclado"
 	tl.add_theme_font_override("font", Hud.font_b)
-	tl.add_theme_font_size_override("font_size", 24)
+	tl.add_theme_font_size_override("font_size", Hud.ts(24))
 	tl.add_theme_color_override("font_color", Palette.UI_ACCENT)
 	vb.add_child(tl)
 	_cols = HBoxContainer.new()
@@ -38,7 +38,7 @@ func setup(h) -> void:
 	vb.add_child(_cols)
 	var pie := Label.new()
 	pie.name = "Pie"
-	pie.add_theme_font_size_override("font_size", 13)
+	pie.add_theme_font_size_override("font_size", Hud.ts(13))
 	pie.add_theme_color_override("font_color", Palette.UI_DIM)
 	vb.add_child(pie)
 	var cb := Button.new()
@@ -76,13 +76,17 @@ static func secciones() -> Array:
 	var grilla := "%s %s %s %s · %s %s %s %s · %s %s %s %s" % [_k("grilla_0"), _k("grilla_1"), _k("grilla_2"), _k("grilla_3"), _k("grilla_4"), _k("grilla_5"), _k("grilla_6"), _k("grilla_7"), _k("grilla_8"), _k("grilla_9"), _k("grilla_10"), _k("grilla_11")]
 	return [
 		["Lo básico", [
-			["Clic izquierdo", "elegir (arrastrá para un grupo; doble clic: todos los del tipo)"],
-			["Clic derecho", "mover, atacar, juntar, construir, reparar o alojar"],
+			["Clic izquierdo", "elegir (arrastrá para un grupo; doble clic o Ctrl + clic: todos los del tipo en pantalla)"], # --- fluidez 5 ---
+			["Clic derecho", "mover, atacar, juntar, construir, reparar o alojar; sobre una unidad propia, seguirla y escoltarla"], # --- fluidez 5 ---
 			[grilla, "la grilla de órdenes: construir, entrenar, investigar"],
 			# --- ronda 6 --- la elección de blancos (proceso/24, 5d): ya no «lo primero que ven»
 			["%s y clic" % _k("grilla_4"), "atacar en movimiento: primero a los soldados, después a los aldeanos y a lo que tira flechas. Para tirar edificios: asedio y clic derecho sobre el edificio"],
 			# --- fin ronda 6 ---
 			[_k("grilla_5"), "detener"],
+			# --- fluidez 5 ---
+			["Mayús + órdenes", "encolar: mover, atacar, construir y también mantener posición"],
+			["Patrullar + Mayús + clics", "patrulla de varios puntos: recorre la ronda y vuelve a empezar"],
+			# --- fin fluidez 5 ---
 			[_k("ir_aviso"), "ir al último ataque o aviso"],
 			[_k("avisos_atras"), "recorrer los avisos anteriores"],
 			["Esc", "pausa (y cerrar esta hoja)"],
@@ -103,20 +107,21 @@ static func secciones() -> Array:
 			["Ctrl + %s…%s" % [_k("grupo_1"), _k("grupo_0")], "guardar lo elegido como grupo"],
 			["%s…%s" % [_k("grupo_1"), _k("grupo_0")], "elegir el grupo (dos veces: la cámara va ahí)"],
 			["Mayús + %s…%s" % [_k("grupo_1"), _k("grupo_0")], "sumar al grupo"],
-			["Ctrl + Alt + 1…8", "guardar la cámara"],
-			["Alt + 1…8 · %s %s %s" % [_k("marcador_1"), _k("marcador_2"), _k("marcador_3")], "volver a una cámara guardada"],
-			["Flechas, bordes", "mover la cámara (botón del medio: girar)"],
+			["Ctrl + %s…%s" % [_k("marcador_1"), _k("marcador_4")], "guardar la cámara (como AoE4; Ctrl + Alt + 1…8 también)"], # --- C-35 b ---
+			["%s…%s · Alt + 1…8" % [_k("marcador_1"), _k("marcador_4")], "volver a una cámara guardada"],
+			["Flechas, bordes, botón del medio", "mover la cámara (el botón del medio la arrastra); rueda: acercar y alejar"], # --- fluidez 5 --- no gira: el ángulo es fijo
 			["Mantener Alt", "ver qué es cada edificio y cada tropa (choque, distancia, línea, asedio, aldeano), los alcances y las barras de vida"], # --- ronda 6 ---
 		]],
 		["Paneles", [
-			[_k("ayuda"), "cómo juega tu pueblo"],
-			[_k("economia"), "economía"],
-			[_k("velocidad"), "velocidad del juego"],
+			[_k("economia"), "economía"], # --- C-35 b --- en el orden de las teclas (F5…F12)
 			[_k("edad"), "qué falta para la próxima edad"],
 			[_k("sucesos"), "registro de sucesos"],
 			[_k("puntaje"), "puntaje y tributos"],
+			[_k("ayuda"), "cómo juega tu pueblo"],
 			[_k("pausa"), "pausa"],
+			[_k("mi_base"), "«Mi base»: tus edificios y aldeanos"],
 			[_k("atajos"), "esta hoja"],
+			[_k("velocidad"), "velocidad del juego"],
 		]],
 	]
 
@@ -131,19 +136,19 @@ func _rebuild() -> void:
 		var h := Label.new()
 		h.text = sec[0]
 		h.add_theme_font_override("font", Hud.font_b)
-		h.add_theme_font_size_override("font_size", 17)
+		h.add_theme_font_size_override("font_size", Hud.ts(17))
 		h.add_theme_color_override("font_color", Palette.UI_ACCENT)
 		col.add_child(h)
 		for row: Array in sec[1]:
 			var key := Label.new()
 			key.text = row[0]
 			key.add_theme_font_override("font", Hud.font_b)
-			key.add_theme_font_size_override("font_size", 15)
+			key.add_theme_font_size_override("font_size", Hud.ts(15))
 			key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			col.add_child(key)
 			var what := Label.new()
 			what.text = row[1]
-			what.add_theme_font_size_override("font_size", 13)
+			what.add_theme_font_size_override("font_size", Hud.ts(13))
 			what.add_theme_color_override("font_color", Palette.UI_DIM.lightened(0.25))
 			what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			what.custom_minimum_size = Vector2(230, 0)

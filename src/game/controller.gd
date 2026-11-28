@@ -60,6 +60,7 @@ var local: int
 var hud: Control # HUD (zona que bloquea clics en el mapa)
 var selection: Array[int] = []
 var mode := "" # "", "place", "amove"
+var _pat_n := 0 # --- fluidez 5 --- puntos ya mandados en este modo de patrulla (con Mayús se suman)
 var place_type := ""
 var groups := {}
 var enabled := true
@@ -293,6 +294,7 @@ func commands() -> Array[Dictionary]:
 			var type: String = slots[slot]
 			var def: Dictionary = sim.dp(local).edificios[type]
 			var cmd := {"slot": slot, "id": type, "icon": Glyphs.resolve(def, type), "kind": "build", "name": def["nombre"], "common": common_name(type), "cost": sim.build_cost(local, type), "desc": DESCS.get(type, def.get("desc", "")), "locked": ""}
+			_arte(cmd) # --- arte en la interfaz ---
 			if age < def.get("edad_min", 1):
 				cmd["locked"] = "Requiere edad %s" % Sim._roman(def["edad_min"])
 			# --- paso 7 --- la maravilla (una, la de la vía, sin el Pacto de Cucaú) y la corte fija
@@ -362,6 +364,7 @@ func commands() -> Array[Dictionary]:
 				slot = i
 				i += 1
 			var cmd := {"slot": slot, "id": type, "icon": Glyphs.resolve(udef, type), "kind": "train", "name": udef["nombre"], "common": common_name(type), "cost": sim.train_cost(local, first, type), "desc": DESCS.get(type, str(udef.get("desc", ""))), "locked": "", "building": first.id}
+			_arte(cmd) # --- arte en la interfaz ---
 			if udef.get("propia", false): # --- paso 6 --- el saber y su evidencia
 				cmd["desc"] = "%s\nEvidencia: %s" % [udef.get("desc", ""), udef.get("evidencia", "")]
 			if age < sim.comercio.unit_age_min(local, type): # --- esport 2b --- el comerciante del 1v1
@@ -393,6 +396,7 @@ func commands() -> Array[Dictionary]:
 			var why := sim.research_block(local, tech)
 			var pref := int(t["ranura"]) if produce.is_empty() else int((Grilla.cfg().get("investigaciones_con_tropa", {}) as Dictionary).get(tech if not t.has("requiere") else root, t["ranura"]))
 			var rc := {"slot": pref, "id": tech, "icon": Iconos.de_tecnologia(tech, t), "kind": "research", "name": tech_name(tech), "corto": str(t.get("nombre_corto", "")), "cost": sim.tech_cost(local, tech), "desc": effects_text(t["efectos"]), "locked": why, "tech": true, "building": first.id}
+			_arte(rc) # --- arte en la interfaz ---
 			if t.get("propia", false): # --- paso 6 --- el saber y su evidencia
 				rc["desc"] = "%s\n%s\nEvidencia: %s" % [rc["desc"], t.get("desc", ""), t.get("evidencia", "")]
 			elif t.has("camino_de"): # --- ronda 8, 05 ---
@@ -450,7 +454,7 @@ func commands() -> Array[Dictionary]:
 			elif int(sim.players[local]["age"]) < int(rg.get("edad", 2)):
 				why_r = "Desde la edad II"
 			out.append({"slot": 10, "id": "regimiento", "icon": "jinete", "kind": "regimiento", "name": "Dar el gult a un regimiento" if first.mode == "" else "Gult de regimiento", "cost": {}, "desc": "El gult deja de pagar tributo y, a cambio, los jinetes que se entrenan a %d casillas o menos cuestan %d %% menos (hasta %d %% con varios gult). No tiene vuelta atrás." % [int(rg["radio"]) / 1000, int(rg["descuento_pct"]), int(rg["tope_pct"])], "locked": why_r, "building": first.id})
-		if first.def.has("ganado") and first.built:
+		if first.def.has("ganado") and first.built and first.def["ganado"].has("fiesta_alimento"): # C-67: la misión cría sin kawiñ
 			var g: Dictionary = first.def["ganado"]
 			var cap := sim.mods.corral_cap(first)
 			var why := ""
@@ -833,10 +837,18 @@ func run_command(cmd: Dictionary) -> void:
 		# --- órdenes ---
 		"patrol":
 			mode = "patrol"
+			_pat_n = 0 # --- fluidez 5 ---
 		"ground": # --- esport 1a ---
 			mode = "ground"
 		"hold":
-			sim.push_command({"t": "mantener", "player": local, "ids": _own_unit_ids()})
+			# --- fluidez 5 --- Mayús + mantener: entra en la cola de órdenes (después del movimiento)
+			if cola != null and Input.is_key_pressed(KEY_SHIFT):
+				cola.encolar(_own_unit_ids(), {"t": "mantener"})
+			else:
+				if cola != null:
+					cola.limpiar(_own_unit_ids())
+				sim.push_command({"t": "mantener", "player": local, "ids": _own_unit_ids()})
+			# --- fin fluidez 5 ---
 		"form":
 			formacion = cmd["form"]
 			sim.push_command({"t": "formar", "player": local, "ids": _own_unit_ids(), "form": formacion})
@@ -1108,8 +1120,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	# --- fin órdenes ---
-	# --- fluidez 2 --- G mientras se arrastra el muro: la casilla bajo el cursor va de puerta
-	if _line_drag and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_G:
+	# --- fluidez 2 --- La tecla de la puerta (Teclas «puerta_muro»; ronda 9: antes G, que abre la
+	# Guía) mientras se arrastra el muro: la casilla bajo el cursor va de puerta.
+	if _line_drag and event is InputEventKey and event.pressed and not event.echo and Teclas.es((event as InputEventKey).physical_keycode, "puerta_muro"):
 		marcar_puerta()
 		get_viewport().set_input_as_handled()
 		return
@@ -1169,10 +1182,17 @@ func _mouse_button(mb: InputEventMouseButton) -> void:
 				cancel_mode()
 			return
 		if mode == "patrol":
+			# --- fluidez 5 --- con Mayús sigue en el modo y cada clic suma un punto a la ronda
 			var gp := cam.ground_at(mb.position)
-			sim.push_command({"t": "patrullar", "player": local, "ids": _own_unit_ids(), "x": int(gp.x * P), "y": int(gp.z * P)})
+			var pc := {"t": "patrullar", "player": local, "ids": _own_unit_ids(), "x": int(gp.x * P), "y": int(gp.z * P)}
+			if _pat_n > 0:
+				pc["sumar"] = true
+			sim.push_command(pc)
+			_pat_n += 1
 			view.add_marker(gp, Palette.UI_BAD)
-			cancel_mode()
+			if not Input.is_key_pressed(KEY_SHIFT):
+				cancel_mode()
+			# --- fin fluidez 5 ---
 			return
 		if Input.is_key_pressed(KEY_ALT):
 			# --- fluidez 4 --- Alt + clic: bengala automática; Alt + arrastrar: rueda de intención
@@ -1205,6 +1225,19 @@ func _left_release(pos: Vector2) -> void:
 		_box_select(Rect2(press_pos, pos - press_pos).abs(), shift)
 		return
 	var id := pick(pos)
+	# --- fluidez 5 --- Ctrl + clic: todos los de ese tipo en pantalla (con Mayús, se suman)
+	if id >= 0 and Input.is_key_pressed(KEY_CTRL):
+		var prev := selection.duplicate()
+		_select_same_type_on_screen(id)
+		var ce: SimEntity = sim.by_id.get(id)
+		if shift and ce != null and ce.owner == local:
+			for p in prev:
+				if not selection.has(p):
+					selection.append(p)
+			_set_selection(selection.duplicate())
+		_last_click_ms = 0
+		return
+	# --- fin fluidez 5 ---
 	var now := Time.get_ticks_msec()
 	if id >= 0 and id == _last_click_id and now - _last_click_ms < 350:
 		# --- órdenes --- (doble clic en un edificio propio: todos los de su tipo en el mapa)
@@ -1343,6 +1376,20 @@ func _right_click(pos: Vector2, rumbo: int = -1) -> void:
 		var loose := Input.is_key_pressed(KEY_ALT)
 		# Un animal propio (llama, cabra…) no es un aliado más: el aldeano lo carnea (la simulación ya lo hace).
 		var own_animal: bool = t != null and t.is_unit() and t.owner == local and t.def.get("animal", false)
+		# --- fluidez 5 --- clic derecho en una unidad propia que no está elegida: escoltarla
+		if t != null and t.id not in ids and t.is_unit() and t.owner == local and not own_animal:
+			# la canoa con lugar (subir) y la reparación de los aldeanos siguen siendo «target»
+			if sim.garrison_cap(t) > 0 or (_has_villager() and sim.can_repair_unit(local, t)):
+				sim.push_command({"t": "target", "player": local, "ids": ids, "target": t.id, "suelto": loose})
+				view.add_marker(WorldView.to_world(t.x, t.y), Palette.UI_ACCENT)
+				return
+			if cola != null:
+				cola.limpiar(ids)
+			sim.push_command({"t": "escoltar", "player": local, "ids": ids, "target": t.id})
+			view.add_marker(WorldView.to_world(t.x, t.y), Palette.UI_GOOD)
+			Respuesta.blanco(self, t, Palette.UI_GOOD)
+			return
+		# --- fin fluidez 5 ---
 		if t != null and t.id not in ids and (not (t.is_unit() and t.owner == local) or own_animal):
 			sim.push_command({"t": "target", "player": local, "ids": ids, "target": t.id, "suelto": loose})
 			var col := Palette.UI_BAD if t.owner >= 0 and t.owner != local else Palette.UI_ACCENT
@@ -1964,14 +2011,15 @@ func plan_linea(tiles: Array) -> Dictionary:
 		if refuerza > 0:
 			info.append(["Refuerza %d %s" % [refuerza, "tramo" if refuerza == 1 else "tramos"], Palette.UI_DIM])
 		if gate != "":
-			info.append(["G: puerta en la casilla del cursor" if _line_gate.x < 0 else "Puerta en el trazo (G la mueve)", Palette.UI_DIM])
+			var tg := Teclas.texto("puerta_muro")
+			info.append(["%s: puerta en la casilla del cursor" % tg if _line_gate.x < 0 else "Puerta en el trazo (%s la mueve)" % tg, Palette.UI_DIM])
 		if tiles.size() >= int(MundoColocacion.cfg().get("muro_tope", 80)):
 			info.append(["Tope de %d casillas por trazo" % int(MundoColocacion.cfg().get("muro_tope", 80)), Palette.UI_ACCENT])
 		info.append(["Mayús: seguir desde el extremo", Palette.UI_DIM])
 	return {"estados": estados, "info": info, "huecos": lista_huecos, "causas": causas, "tramos": tramos, "alcanzan": alcanzan, "total": total, "refuerza": refuerza}
 
 
-## G mientras se arrastra: la casilla del trazo más cercana al cursor va de puerta.
+## La tecla «puerta_muro» mientras se arrastra: la casilla del trazo más cercana al cursor va de puerta.
 func marcar_puerta() -> void:
 	var tile: Vector2i = _ghost.get_meta("tile", _line_start)
 	var tiles := trazo(tile)
@@ -2044,3 +2092,13 @@ func _danados_zona() -> int:
 		return 0
 	return 1 if cola.danado_cerca(cx / n, cy / n, int(MundoColocacion.cfg().get("reparar_zona_radio", 12)) * P) != null else 0
 # --- fin fluidez 2 ---
+
+
+## --- arte en la interfaz --- (proceso/48) Si el pueblo tiene arte pintado para la casilla
+## (data/arte_pueblos.json), lo marca: EstadoCasilla lo dibuja en lugar del glifo, con la ropa en
+## el color del jugador. Solo el pueblo y el color (texto): el comando no lleva texturas.
+func _arte(cmd: Dictionary) -> void:
+	var civ := str(sim.players[local].get("civ", ""))
+	if not ArtePueblo.casilla(civ, str(cmd["id"])).is_empty():
+		cmd["arte_civ"] = civ
+		cmd["arte_equipo"] = Palette.team(local).to_html(false)

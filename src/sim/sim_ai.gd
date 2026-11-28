@@ -971,6 +971,10 @@ func _engine(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: 
 			# Quemar (roza otra vez, sin yerbal) solo si falta alimento para el próximo hito.
 			var need := int(dd.cost_of(_hito_type(p), p["age"]).get("alimento", 0)) if p["age"] < dd.edades.size() else 0
 			var mode := "quemar" if saving and int(p["res"]["alimento"]) < need else "crecer"
+			# C-67 a: sin la vía misión, dejar crecer da capuera y no yerbal: quema siempre.
+			var g_def: Dictionary = dd.edificios.get("granja", {})
+			if g_def.has("deja_requiere_hito") and not sim.has_done_hito(player, String(g_def["deja_requiere_hito"])):
+				mode = "quemar"
 			if str(p.get("modo_monte", "crecer")) != mode:
 				sim.push_command({"t": "modo_monte", "player": player, "modo": mode})
 			# Rozas para la gente del alimento: las que se agotan pasan a yerbal o capuera.
@@ -1033,7 +1037,13 @@ func _engine(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: 
 			if bool(p.get("acogida_pausa", false)) == welcome:
 				sim.push_command({"t": "acoger", "player": player, "on": welcome})
 		"tawantinsuyu":
-			var want_res := 60 if saving else 0
+			# --- proceso 61 --- Ahorrando, aparta la mit'a que pide el hito siguiente (el más
+			# caro de los dos, de los datos). Eran 60 fijos: alcanzaban para la II, pero los
+			# talleres de tejido se comían lo que faltaba para los 120 de la III y los 150 de la IV.
+			var want_res := 0
+			if saving and int(p["age"]) - 1 < dd.hitos.size():
+				for h in dd.hitos[int(p["age"]) - 1]:
+					want_res = maxi(want_res, int(dd.cost_of(str(h), int(p["age"])).get("mita", 0)))
 			if int(p.get("reserva_mita", 0)) != want_res:
 				sim.push_command({"t": "reserve", "player": player, "res": "mita", "n": want_res})
 			# Regalo de cumbi en la edad III, si sobra mit'a por encima de la reserva.
@@ -1170,7 +1180,7 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 	var extra := maxi(0, centers.size() - 1)
 	var margin: int = 3 + (by_type.get("cuartel", []) as Array).size() * 2 + int(level.get("casas_margen_por_centro", 0)) * extra
 	var at_once: int = int(level.get("casas_a_la_vez", 1)) if extra > 0 else 1
-	if p["pop_cap"] < sim.data.reglas["pob_max"] and p["pop_cap"] - p["pop"] <= margin and houses_unbuilt < at_once:
+	if p["pop_cap"] < sim.pob_max() and p["pop_cap"] - p["pop"] <= margin and houses_unbuilt < at_once:
 		_try_build("casa", p, vill, centro, 1)
 	# Expansión (experta): segundo y tercer centro, aunque se esté ahorrando para el hito.
 	_expand(p, vill, centro, by_type, saving, unbuilt)
@@ -1268,6 +1278,8 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 	for t: String in wanted:
 		var have: int = (by_type.get(t, []) as Array).size()
 		var def: Dictionary = sim.dp(player).edificios.get(t, {})
+		if def.has("requiere_tec") and not (p["techs"] as Dictionary).has(def["requiere_tec"]):
+			continue # proceso/53: el barrio chino espera su mejora
 		# Piezas de motor: hasta el máximo de la edad (y no la lista fija de los datos).
 		if def.has("maximo_por_edad"):
 			var maxes: Array = def["maximo_por_edad"]
@@ -1702,7 +1714,21 @@ func _site(type: String, centro: SimEntity, margin: int) -> Vector2i:
 ## Lugar para una granja: si rinde más junto al agua (arrozal de Ayutthaya), primero junto al
 ## agua a `ia_economia.granja_agua_radio` del centro o menos; si no, lo de siempre. Antes
 ## ningún arrozal de la IA tenía el bono, ni en río ni en delta (proceso/24, paso 3).
+## --- proceso 45 --- Dentro de una pensada el mapa no cambia (las órdenes se aplican en el tick
+## siguiente): cada aldeano que busca granja junto al mismo centro recibía el mismo lugar después
+## de recorrer otra vez hasta 600 casillas (picos de 130 ms). Se guarda por centro y por tick.
+var _fs_tick := -1
+var _fs := {}
 func _farm_site(centro: SimEntity) -> Vector2i:
+	if _fs_tick != sim.tick:
+		_fs_tick = sim.tick
+		_fs.clear()
+	if not _fs.has(centro.id):
+		_fs[centro.id] = _farm_site_search(centro)
+	return _fs[centro.id]
+
+
+func _farm_site_search(centro: SimEntity) -> Vector2i:
 	var def: Dictionary = sim.dp(player).edificios.get("granja", {})
 	if def.has("bono_agua_pct"):
 		var tam: Array = def["tam"]
@@ -1714,7 +1740,7 @@ func _farm_site(centro: SimEntity) -> Vector2i:
 						continue
 					var tx: int = c.x + dx - int(tam[0]) / 2
 					var ty: int = c.y + dy - int(tam[1]) / 2
-					if sim._near_water(tx, ty, tam[0], tam[1], 2) and sim.can_place("granja", tx, ty, player):
+					if sim.near_water_cached(tx, ty, tam[0], tam[1], 2) and sim.can_place("granja", tx, ty, player):
 						return Vector2i(tx, ty)
 	return _site("granja", centro, 0)
 
@@ -2260,6 +2286,10 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	var prop: Dictionary = level.get("defensa_proporcional", {})
 	if prop.is_empty() and left >= 0 and not _contest_cfg().is_empty():
 		prop = _contest_cfg()["defensa_proporcional"]
+	# C-49 b (proceso/53): sin victoria por hitos, un hondero suelto junto a un almacén traía de
+	# vuelta a todo el ejército que cazaba al otro lado del mapa, y la conquista no terminaba.
+	if prop.is_empty() and sim._opts.get("hitos_sin_victoria", false):
+		prop = sim.data.reglas["ia_caza"].get("defensa_proporcional", {})
 	if threat != null and ally == null and not prop.is_empty():
 		army = _defend_some(army, threat, prop)
 		if army.is_empty():
@@ -2289,6 +2319,9 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	if personality == "paz": # solo para las pruebas de economía: no pelea fuera de su base
 		st = {"ataca_base": false, "incursiones": "no", "controla_mapa": false}
 	var need: int = int(st.get("ataque_base", level["ataque_base"])) + int(st.get("ataque_paso", level["ataque_paso"])) * wave
+	# C-61 a: con tope de tropa, la oleada nunca pide más que el tope (si no, la fácil atacaba una sola vez).
+	if level.has("ejercito_max"):
+		need = mini(need, int(level["ejercito_max"]))
 	var gap: int = int(st.get("ataque_espera_ticks", level["ataque_espera_ticks"]))
 	var attacks: bool = st.get("ataca_base", personality != "pasiva") and sim.tick >= int(level.get("primer_ataque_ticks", 0))
 	# --- proceso/35 --- la tortuga no sale antes de su edad; el principiante, sin asedio no sale.
@@ -3855,5 +3888,23 @@ func _is_road(t: Vector2i) -> bool:
 	return e != null and e.type == "camino"
 
 
+## --- proceso 45 --- Sin piezas encima, cupo ni agua pedida, `can_place` de una casilla de camino
+## es «libre y en tierra»; se pregunta directo (mismo resultado). La búsqueda de `_road_tiles`
+## prueba miles de casillas cuando un edificio no tiene paso: picos de 130 ms con los incas.
+var _road_simple := -1 # -1 sin calcular, 0 no, 1 sí
 func _road_ok(t: Vector2i) -> bool:
+	if _road_simple < 0:
+		var def: Dictionary = sim.dp(player).edificios.get("camino", {})
+		var tam: Array = def.get("tam", [])
+		var special := false
+		for k in ["puerta", "sobre", "solo_sobre", "maximo_por_edad", "separacion", "funda_corte", "requiere_agua"]:
+			if def.has(k):
+				special = true
+		_road_simple = 1 if not def.is_empty() and tam.size() == 2 and int(tam[0]) == 1 and int(tam[1]) == 1 and not special else 0
+	if _road_simple == 1:
+		var occ := sim.map.occupant(t.x, t.y)
+		if occ == -1:
+			return not sim.map.is_water(t.x, t.y)
+		var e: SimEntity = sim.by_id.get(occ) if occ >= 0 else null
+		return e != null and e.type == "camino"
 	return _is_road(t) or sim.can_place("camino", t.x, t.y, player)

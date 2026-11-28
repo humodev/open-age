@@ -68,12 +68,16 @@ static func _muro(m: Node, check: Callable, muro: String) -> SimEntity:
 	var puerta_sp: Vector2 = m._screen(arbol.tx + 2 + 0.5, arbol.ty + 0.5)
 	m._mouse(puerta_sp, 0, false)
 	await m._frames(2)
-	m._key_tap(KEY_G)
+	m._key_tap(Teclas.tecla("puerta_muro"))
 	await m._frames(2)
 	m._mouse(b2, 0, false)
 	await m._frames(4)
 	var info: String = ctrl.linea_info[0][0] if not ctrl.linea_info.is_empty() else ""
-	check.call("fluidez 2: el muro dice tramos, costo y cuántos alcanzan (%s)" % info, info.contains("tramos") and info.contains("alcanzan") and info.contains("madera"))
+	# El costo en el recurso del muro de ese pueblo (madera la empalizada; el Tawantinsuyu ahora levanta uno de piedra).
+	var con_costo := false
+	for r: String in (sim.build_cost(local, muro) as Dictionary).keys():
+		con_costo = con_costo or info.contains(r)
+	check.call("fluidez 2: el muro dice tramos, costo y cuántos alcanzan (%s)" % info, info.contains("tramos") and info.contains("alcanzan") and con_costo)
 	var info2: String = ctrl.linea_info[1][0] if ctrl.linea_info.size() > 1 else ""
 	check.call("fluidez 2: el trazo avisa el hueco antes de soltar (%s)" % info2, info2.contains("hueco") and info2.contains("árboles"))
 	check.call("fluidez 2: G marca la puerta en el trazo (%s)" % str(ctrl._line_gate), ctrl._line_gate == Vector2i(arbol.tx + 2, arbol.ty))
@@ -219,7 +223,7 @@ static func correr(m: Node, check: Callable) -> void:
 			var tip := ""
 			for l in MundoColocacion.detalles(sim, local, granja, gtile.x, gtile.y):
 				tip += String(l[0]) + " / "
-			check.call("fluidez 2: la granja dice los lugares libres (%s)" % tip, tip.contains("de 8 lugares libres") and tip.contains("Pegada"))
+			check.call("fluidez 2: la granja dice los lugares libres (%s)" % tip, tip.contains(" lugares libres") and tip.contains("Pegada"))
 			ctrl.cancel_mode()
 	# El almacén informa los recursos cerca y la distancia al depósito.
 	var almacen := ""

@@ -54,7 +54,7 @@
     "desc": "Almacén de lo que se cava, piedra y arcilla: junto a la cantera o al barreal."
   },
   "granja": {
-    "nombre": "Granja", "edad_min": 1, "tam": [3, 3], "pv": 300, "armadura": 0,
+    "nombre": "Granja", "edad_min": 1, "tam": [2, 2], "pv": 300, "armadura": 0,
     "costo": { "madera": 60 }, "tiempo_ms": 12000, "vision": 2000,
     "transitable": true, "fuente": "alimento"
   },
@@ -71,7 +71,7 @@
     "ataque": 9, "alcance": 7500, "cadencia_ms": 1500
   },
   "fortaleza": {
-    "nombre": "Fortaleza", "edad_min": 3, "tam": [3, 3], "pv": 3500, "armadura": 4,
+    "nombre": "Fortaleza", "edad_min": 3, "tam": [4, 4], "pv": 3500, "armadura": 4,
     "costo": { "madera": 200, "piedra": 450 }, "tiempo_ms": 90000, "vision": 10000,
     "guarnicion": 12, "flechas": 3,
     "ataque": 10, "alcance": 8000, "cadencia_ms": 2000,
@@ -111,7 +111,7 @@
     "nombre": "Puerta", "edad_min": 1, "tam": [1, 1], "pv": 500, "armadura": 0,
     "costo": { "madera": 20 }, "tiempo_ms": 8000, "vision": 2000, "puerta": true
   },
-  "_doc_muralla": "Muralla de piedra de la edad II (C-101; proceso/32-ronda-8/06-muralla-de-piedra.md). Como en AoE4: mucha vida y armadura que solo el asedio atraviesa (la tropa le saca el daño mínimo), costo en piedra y obra lenta; la empalizada sigue siendo el cerco barato. recibe: el multiplicador del asedio contra la muralla (el ariete y el de área, 400 %); los incendiarios se quedan con el suyo contra edificios (150 %), y con su bono_material le pegan poco a la piedra. sobre: tipos propios que la pieza reemplaza en su casilla (reforzar la empalizada arrastrando la muralla encima; la puerta de piedra sobre la de madera). solo_sobre: la torre de muralla solo va encima de un tramo propio. su_puerta: la puerta que G pone en el trazo. arte y glifo: maqueta (data/arte_edades.json → muros) y glifo de cada pueblo.",
+  "_doc_muralla": "Muralla de piedra de la edad II (C-101; proceso/32-ronda-8/06-muralla-de-piedra.md). Como en AoE4: mucha vida y armadura que solo el asedio atraviesa (la tropa le saca el daño mínimo), costo en piedra y obra lenta; la empalizada sigue siendo el cerco barato. recibe: el multiplicador del asedio contra la muralla (el ariete y el de área, 400 %); los incendiarios se quedan con el suyo contra edificios (150 %), y con su bono_material le pegan poco a la piedra. sobre: tipos propios que la pieza reemplaza en su casilla (reforzar la empalizada arrastrando la muralla encima; la puerta de piedra sobre la de madera). solo_sobre: la torre de muralla solo va encima de un tramo propio. su_puerta: la puerta que la tecla «puerta_muro» (Y de fábrica) pone en el trazo. arte y glifo: maqueta (data/arte_edades.json → muros) y glifo de cada pueblo.",
   "muralla": {
     "nombre": "Muralla de piedra", "edad_min": 2, "tam": [1, 1], "pv": 1800, "armadura": 6, "recibe": { "asedio": 400, "incendiarios": 150 },
     "costo": { "piedra": 20 }, "tiempo_ms": 12000, "vision": 1000, "linea": true,
@@ -129,7 +129,7 @@
     "arte": "sillar", "glifo": "torre_muralla"
   },
   "mercado": {
-    "nombre": "Mercado", "edad_min": 2, "tam": [3, 3], "pv": 1500, "armadura": 1,
+    "nombre": "Mercado", "edad_min": 2, "tam": [4, 4], "pv": 1500, "armadura": 1,
     "costo": { "madera": 175 }, "tiempo_ms": 35000, "vision": 6000, "mercado": true, "ranura": 5, "produce": ["comerciante"],
     "desc": "Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación."
   },
@@ -149,5 +149,11 @@
     "nombre": "Sitio sagrado", "edad_min": 1, "tam": [2, 2], "pv": 1, "armadura": 0,
     "costo": {}, "tiempo_ms": 0, "vision": 0, "transitable": true, "sagrado": true,
     "desc": "Se controla con presencia exclusiva. Rinde riqueza; quien sostiene todos los sitios el tiempo indicado, gana."
+  },
+  "sitio_lalibela": {
+    "nombre": "Lalibela", "edad_min": 1, "tam": [2, 2], "pv": 1, "armadura": 0,
+    "costo": {}, "tiempo_ms": 0, "vision": 0, "transitable": true, "sagrado": true,
+    "_doc": "C-69 a: Lalibela es un sitio zagwe del siglo XIII con culto vivo: no se construye, es un sitio sagrado neutral del mapa (el del centro cuando juega Etiopía; reglas.sitios.centro_por_civ). Mismas reglas que cualquier sitio.",
+    "desc": "Las iglesias talladas en la roca de Lalibela (siglo XIII), con culto vivo: un sitio sagrado neutral. Se controla con presencia exclusiva, rinde riqueza y cuenta para la victoria por sitios, para cualquier pueblo."
   }
 }

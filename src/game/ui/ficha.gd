@@ -16,6 +16,7 @@ extends Control
 
 const O := SimEntity.Order
 const W := 392.0
+const W_COMPACTA := 320.0 # --- fluidez 5 --- nombre, costo y una línea; el resto con Mayús o Alt
 const PAD := 14.0
 const PORTRAIT := 104.0
 const DELAY_WORLD := 0.45
@@ -54,6 +55,9 @@ var _payload: Dictionary = {}
 var _wait := 0.0
 var _alpha := 0.0
 var _pin := ""
+var _w := W # --- fluidez 5 --- ancho de este cuadro (compacta o completa)
+## --- fluidez 5 --- Ficha compacta por defecto (veterano, ronda 7, §8): mantener Mayús o Alt la abre entera.
+static var compacta := true
 
 
 func setup(h: Hud) -> void:
@@ -121,7 +125,8 @@ func _process(delta: float) -> void:
 	_alpha = minf(1.0, _alpha + delta / 0.12)
 	modulate.a = _alpha
 	visible = true
-	size = Vector2(W, _paint(false))
+	_w = W_COMPACTA if _compacta_ahora() else W # --- fluidez 5 ---
+	size = Vector2(_w, _paint(false))
 	_place()
 	queue_redraw()
 
@@ -236,6 +241,34 @@ func _draw() -> void:
 
 ## Arma la ficha del pedido actual: un diccionario con todo lo que se dibuja.
 func _content() -> Dictionary:
+	var c := _content_full()
+	return _compactar(c) if _compacta_ahora() and not c.is_empty() else c # --- fluidez 5 ---
+
+
+# --- fluidez 5 ---
+func _compacta_ahora() -> bool:
+	return compacta and _pin == "" and not (Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_ALT))
+
+
+## Ficha compacta: nombre, función (la línea), lo que impide el clic, la barra, el costo y lo
+## más urgente de «Ahora». La descripción, las estadísticas y fuerte/débil quedan para Mayús o Alt.
+func _compactar(c: Dictionary) -> Dictionary:
+	c["desc"] = ""
+	# C-30 a (proceso/51): el nombre en castellano queda también en la compacta («los nombres en castellano y los originales»).
+	c["stats"] = []
+	c["strong"] = ""
+	c["weak"] = ""
+	if c.get("effects", "") != "" and not (c.get("def", {}) as Dictionary).has("efectos"):
+		c["effects"] = ""
+	c["state"] = (c["state"] as Array).slice(0, 2)
+	var pie: Array = (c["foot"] as Array).filter(func(f: Array) -> bool: return f[1] == Palette.UI_BAD)
+	pie.append(["Mayús o Alt: ficha completa", Color(Palette.UI_DIM, 0.8)])
+	c["foot"] = pie
+	return c
+# --- fin fluidez 5 ---
+
+
+func _content_full() -> Dictionary:
 	if _payload.has("cmd"):
 		return _cmd_content(_payload["cmd"])
 	if _payload.has("id"):
@@ -251,11 +284,12 @@ func _content() -> Dictionary:
 func _base(owner: int, type: String) -> Dictionary:
 	var dd := sim.dp(owner)
 	var def: Dictionary = dd.def_of(type)
-	var c := {"owner": owner, "type": type, "def": def, "name": def.get("nombre", type), "alt": "", "lines": [], "stats": [], "cost": {}, "time": 0, "state": [], "strong": "", "weak": "", "foot": [], "is_res": false}
+	var c := {"owner": owner, "type": type, "def": def, "name": Textos.nombre_de(sim, owner, def, type), "alt": "", "lines": [], "stats": [], "cost": {}, "time": 0, "state": [], "strong": "", "weak": "", "foot": [], "is_res": false}
 	var base_name: String = Grilla.comun(sim.data, dd, type) # --- depósitos de comida --- (4m)
 	if base_name != "" and base_name != c["name"] and dd.clave != "":
 		c["alt"] = base_name
 	c["tex"] = portrait(dd.clave, type)
+	c["retrato"] = Retratos.de_tipo(sim, owner, type) # --- aldeanos por retrato ---
 	return c
 
 
@@ -267,7 +301,7 @@ func _type_content(owner: int, type: String) -> Dictionary:
 	c["cost"] = dd.cost_of(type, age)
 	if dd.unidades.has(type):
 		c["role"] = _unit_role(def)
-		c["desc"] = Controller.DESCS.get(type, def.get("desc", ""))
+		c["desc"] = Controller.DESCS.get(type, Textos.desc_de(sim, owner, def, def.get("desc", ""))) # C-71 a
 		_saber(c, def) # --- paso 6 ---
 		c["time"] = int(def.get("tiempo_ms", 0))
 		c["stats"] = _unit_stats(owner, def, -1, -1)
@@ -358,6 +392,7 @@ func _entity_content(e: SimEntity) -> Dictionary:
 		return _resource_content(e, live)
 	var c := _type_content(e.owner, e.type)
 	c["entity"] = e
+	c["retrato"] = Retratos.de(sim, e) # --- aldeanos por retrato --- el de su sexo y su edad
 	if e.is_unit():
 		c["stats"] = _unit_stats(e.owner, e.def, e.hp, e.hp_max)
 	else:
@@ -838,23 +873,23 @@ func _paint(paint: bool) -> float:
 	var team := Palette.team(owner)
 	var x0 := PAD
 	var y := PAD
-	var tw := W - PAD * 2
+	var tw := _w - PAD * 2
 	# Retrato.
 	var pr := Rect2(x0, y, PORTRAIT, PORTRAIT)
 	if paint:
 		_draw_portrait(pr, c, team)
 	# Encabezado a la derecha del retrato.
 	var hx := x0 + PORTRAIT + 12
-	var hw := W - hx - PAD
+	var hw := _w - hx - PAD
 	var hy := y + 20
 	if paint:
-		draw_string(Hud.font_b, Vector2(hx, hy), c["name"], HORIZONTAL_ALIGNMENT_LEFT, hw - (28 if c.has("hotkey") else 0), 19, Palette.UI_TEXT)
+		draw_string(Hud.font_b, Vector2(hx, hy), c["name"], HORIZONTAL_ALIGNMENT_LEFT, hw - (28 if c.has("hotkey") else 0), Hud.ts(19), Palette.UI_TEXT)
 		if c.has("hotkey"):
-			draw_string(Hud.font_b, Vector2(hx, hy), "[%s]" % c["hotkey"], HORIZONTAL_ALIGNMENT_RIGHT, hw, 13, Palette.UI_DIM)
+			draw_string(Hud.font_b, Vector2(hx, hy), "[%s]" % c["hotkey"], HORIZONTAL_ALIGNMENT_RIGHT, hw, Hud.ts(13), Palette.UI_DIM)
 	if c["alt"] != "":
 		hy += 19
 		if paint:
-			draw_string(Hud.font, Vector2(hx, hy), c["alt"], HORIZONTAL_ALIGNMENT_LEFT, hw, 14, Palette.UI_DIM)
+			draw_string(Hud.font, Vector2(hx, hy), c["alt"], HORIZONTAL_ALIGNMENT_LEFT, hw, Hud.ts(14), Palette.UI_DIM)
 	hy += 22
 	if paint:
 		_flag(Vector2(hx, hy - 11), team, owner < 0 and not c["is_res"])
@@ -863,15 +898,15 @@ func _paint(paint: bool) -> float:
 		var ew := 0.0
 		if edad > 0:
 			var et := "Edad %s" % Sim._roman(edad)
-			ew = Hud.font_b.get_string_size(et, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 8
-			draw_string(Hud.font_b, Vector2(hx, hy), et, HORIZONTAL_ALIGNMENT_RIGHT, hw, 13, Iconos.texto_edad(edad))
+			ew = Hud.font_b.get_string_size(et, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13)).x + 8
+			draw_string(Hud.font_b, Vector2(hx, hy), et, HORIZONTAL_ALIGNMENT_RIGHT, hw, Hud.ts(13), Iconos.texto_edad(edad))
 		# --- fin iconos ---
-		draw_string(Hud.font, Vector2(hx + 20, hy), _people_line(c), HORIZONTAL_ALIGNMENT_LEFT, hw - 20 - ew, 14, team.lightened(0.35) if owner >= 0 else Palette.UI_DIM)
+		draw_string(Hud.font, Vector2(hx + 20, hy), _people_line(c), HORIZONTAL_ALIGNMENT_LEFT, hw - 20 - ew, Hud.ts(14), team.lightened(0.35) if owner >= 0 else Palette.UI_DIM)
 	var role: String = c.get("role", "")
 	if role != "":
-		var rh := Hud.font_b.get_multiline_string_size(role, HORIZONTAL_ALIGNMENT_LEFT, hw, 13).y
+		var rh := Hud.font_b.get_multiline_string_size(role, HORIZONTAL_ALIGNMENT_LEFT, hw, Hud.ts(13)).y
 		if paint:
-			draw_multiline_string(Hud.font_b, Vector2(hx, hy + 20), role, HORIZONTAL_ALIGNMENT_LEFT, hw, 13, -1, Palette.UI_ACCENT)
+			draw_multiline_string(Hud.font_b, Vector2(hx, hy + 20), role, HORIZONTAL_ALIGNMENT_LEFT, hw, Hud.ts(13), -1, Palette.UI_ACCENT)
 		hy += 6 + rh
 	# --- iconos --- primera línea: «Podés…», «Falta: …» o «Necesita la edad III»
 	var status: Array = c.get("status", [])
@@ -896,15 +931,15 @@ func _paint(paint: bool) -> float:
 	# Descripción.
 	var desc: String = c.get("desc", "")
 	if desc != "":
-		var dh := Hud.font.get_multiline_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, tw, 14).y
+		var dh := Hud.font.get_multiline_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(14)).y
 		if paint:
-			draw_multiline_string(Hud.font, Vector2(x0, y + 13), desc, HORIZONTAL_ALIGNMENT_LEFT, tw, 14, -1, Color(Palette.UI_TEXT, 0.82))
+			draw_multiline_string(Hud.font, Vector2(x0, y + 13), desc, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(14), -1, Color(Palette.UI_TEXT, 0.82))
 		y += dh + 8
 	var fx: String = c.get("effects", "")
 	if fx != "":
-		var fh := Hud.font_b.get_multiline_string_size(fx, HORIZONTAL_ALIGNMENT_LEFT, tw, 14).y
+		var fh := Hud.font_b.get_multiline_string_size(fx, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(14)).y
 		if paint:
-			draw_multiline_string(Hud.font_b, Vector2(x0, y + 13), fx, HORIZONTAL_ALIGNMENT_LEFT, tw, 14, -1, Palette.UI_GOOD)
+			draw_multiline_string(Hud.font_b, Vector2(x0, y + 13), fx, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(14), -1, Palette.UI_GOOD)
 		y += fh + 8
 	# Estadísticas en grilla de cuatro columnas.
 	var stats: Array = c["stats"]
@@ -916,8 +951,8 @@ func _paint(paint: bool) -> float:
 			var sx := x0 + (i % 4) * cw
 			var sy := y + (i / 4) * 36
 			if paint:
-				draw_string(Hud.font, Vector2(sx, sy + 11), s[0], HORIZONTAL_ALIGNMENT_LEFT, cw - 4, 11, Palette.UI_DIM)
-				draw_string(Hud.font_b, Vector2(sx, sy + 28), s[1], HORIZONTAL_ALIGNMENT_LEFT, cw - 4, 14 if String(s[1]).length() < 9 else 12, s[2])
+				draw_string(Hud.font, Vector2(sx, sy + 11), s[0], HORIZONTAL_ALIGNMENT_LEFT, cw - 4, Hud.ts(11), Palette.UI_DIM)
+				draw_string(Hud.font_b, Vector2(sx, sy + 28), s[1], HORIZONTAL_ALIGNMENT_LEFT, cw - 4, Hud.ts(14 if String(s[1]).length() < 9 else 12), s[2])
 		y += ceili(stats.size() / 4.0) * 36 + 2
 	# Costo y tiempo.
 	var cost: Dictionary = c["cost"]
@@ -931,13 +966,13 @@ func _paint(paint: bool) -> float:
 	if not state.is_empty():
 		y = _rule(y, paint)
 		if paint:
-			draw_string(Hud.font_b, Vector2(x0, y + 12), "AHORA", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(Palette.UI_ACCENT, 0.85))
+			draw_string(Hud.font_b, Vector2(x0, y + 12), "AHORA", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(11), Color(Palette.UI_ACCENT, 0.85))
 		y += 18
 		for s: Array in state:
-			var sh := Hud.font.get_multiline_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, tw - 12, 14).y
+			var sh := Hud.font.get_multiline_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, tw - 12, Hud.ts(14)).y
 			if paint:
 				draw_circle(Vector2(x0 + 3, y + 8), 2.2, s[1])
-				draw_multiline_string(Hud.font, Vector2(x0 + 12, y + 13), s[0], HORIZONTAL_ALIGNMENT_LEFT, tw - 12, 14, -1, s[1])
+				draw_multiline_string(Hud.font, Vector2(x0 + 12, y + 13), s[0], HORIZONTAL_ALIGNMENT_LEFT, tw - 12, Hud.ts(14), -1, s[1])
 			y += sh + 3
 		y += 3
 	# Fortalezas y debilidades.
@@ -945,14 +980,14 @@ func _paint(paint: bool) -> float:
 		if pair[1] == "":
 			continue
 		var txt: String = "%s: %s" % [pair[0], pair[1]]
-		var th := Hud.font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, tw, 13).y
+		var th := Hud.font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(13)).y
 		if paint:
-			draw_multiline_string(Hud.font, Vector2(x0, y + 13), txt, HORIZONTAL_ALIGNMENT_LEFT, tw, 13, -1, Color(pair[2], 0.9))
+			draw_multiline_string(Hud.font, Vector2(x0, y + 13), txt, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(13), -1, Color(pair[2], 0.9))
 		y += th + 4
 	# Pie: atajos y bloqueos.
 	for f: Array in c["foot"]:
 		if paint:
-			draw_string(Hud.font_b if f[1] == Palette.UI_BAD else Hud.font, Vector2(x0, y + 14), f[0], HORIZONTAL_ALIGNMENT_LEFT, tw, 13, f[1])
+			draw_string(Hud.font_b if f[1] == Palette.UI_BAD else Hud.font, Vector2(x0, y + 14), f[0], HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(13), f[1])
 		y += 19
 	return y + PAD - 4
 
@@ -970,7 +1005,7 @@ func _people_line(c: Dictionary) -> String:
 
 func _rule(y: float, paint: bool) -> float:
 	if paint:
-		draw_line(Vector2(PAD, y + 2), Vector2(W - PAD, y + 2), Color(1, 1, 1, 0.07), 1)
+		draw_line(Vector2(PAD, y + 2), Vector2(_w - PAD, y + 2), Color(1, 1, 1, 0.07), 1)
 	return y + 8
 
 
@@ -993,7 +1028,10 @@ func _draw_portrait(r: Rect2, c: Dictionary, team: Color) -> void:
 	var bot := Color(0.06, 0.065, 0.075, 0.0)
 	draw_polygon(PackedVector2Array([g.position, Vector2(g.end.x, g.position.y), g.end, Vector2(g.position.x, g.end.y)]), PackedColorArray([top, top, bot, bot]))
 	var tex: Texture2D = c.get("tex")
-	if tex != null:
+	var pintado: Dictionary = c.get("retrato", {})
+	if not pintado.is_empty(): # --- aldeanos por retrato ---
+		Retratos.dibujar(self, pintado, r.grow(-3))
+	elif tex != null:
 		draw_texture_rect(tex, r.grow(-3), false)
 	else:
 		var icon: String = c.get("glyph", "")
@@ -1023,7 +1061,7 @@ func _draw_cost(at: Vector2, cost: Dictionary, time_ms: int, check: bool, owner:
 		var col: Color = Palette.RES.get(k, Color(rp.get("color", "#cccccc")))
 		Glyphs.draw(self, k if Palette.RES.has(k) else rp.get("icono", "riqueza"), Rect2(x, at.y + 2, 18, 18), col)
 		var ok: bool = not check or int(res.get(k, 0)) >= int(cost[k])
-		draw_string(Hud.font_b, Vector2(x + 22, at.y + 17), str(cost[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.UI_TEXT if ok else Iconos.color_estado("falta", Palette.UI_ACCENT)) # --- iconos --- ámbar: falta juntar
+		draw_string(Hud.font_b, Vector2(x + 22, at.y + 17), str(cost[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT if ok else Iconos.color_estado("falta", Palette.UI_ACCENT)) # --- iconos --- ámbar: falta juntar
 		x += 70
 	if time_ms > 0:
-		draw_string(Hud.font, Vector2(at.x, at.y + 17), "Tiempo %d s" % (time_ms / 1000), HORIZONTAL_ALIGNMENT_RIGHT, W - PAD * 2, 14, Palette.UI_DIM)
+		draw_string(Hud.font, Vector2(at.x, at.y + 17), "Tiempo %d s" % (time_ms / 1000), HORIZONTAL_ALIGNMENT_RIGHT, _w - PAD * 2, Hud.ts(14), Palette.UI_DIM)

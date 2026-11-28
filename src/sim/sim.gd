@@ -56,7 +56,13 @@ var shells: Array[Dictionary] = []
 var requests: Array[Dictionary] = [] # pedidos de recursos entre aliados: {de, a, recurso, n, tick}
 var recording: Array = [] # comandos externos (humanos) para repeticiones
 var _in_step := false
-var _grid := {} # celda de 1 casilla -> unidades (separación)
+# --- rendimiento 4 --- Celda de 1 casilla -> unidades (separación, trampas, reclamo de animales),
+# en una grilla plana: `_cell_head[x * n + y]` es la primera ranura de la celda (-1: vacía),
+# `_cell_next` la siguiente de la misma celda, `_cell_ent` la unidad. Mismo orden que `actives`.
+var _cell_head := PackedInt32Array()
+var _cell_tail := PackedInt32Array()
+var _cell_next := PackedInt32Array()
+var _cell_ent: Array[SimEntity] = []
 var _ehash := {} # celda de EC -> unidades y edificios (búsqueda)
 var _res_cells := {} # celda de RC casillas -> recursos
 var _wild: Array[SimEntity] = [] # animales sueltos que se pueden reclamar (proceso/23)
@@ -66,6 +72,11 @@ var _dirty := false
 var _teams := PackedInt32Array() # equipo de cada jugador (copia de players[i].equipo)
 var _emask := {} # celda de `_ehash` -> bits de dueños presentes (bit 0: naturaleza)
 var _foe_bits := PackedInt32Array() # por jugador: bits de quienes le pueden ser blanco
+var _arr_ticks := 20 # --- movimiento 60 --- reglas.movimiento.llegada (se leen una vez: corren por cada paso)
+var _arr_min := 150
+var _arr_radio := 1500
+var _arr_repath := 2
+var _work_slack := 250
 var _retarget_every := 3 # reglas.blancos.rebusca_cada_ticks (se lee una vez: corre por cada unidad que ataca)
 const _NONE: Array = [] # celda vacía de las grillas: sin crear un arreglo por consulta
 const RC := 8
@@ -79,6 +90,12 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	_opts = opts
 	tick_ms = data.reglas["tick_ms"]
 	_retarget_every = maxi(1, int(data.reglas["blancos"]["rebusca_cada_ticks"]))
+	var ll: Dictionary = data.reglas["movimiento"]["llegada"] # --- movimiento 60 ---
+	_arr_ticks = int(ll["sin_avance_ticks"])
+	_arr_min = int(ll["avance_min"])
+	_arr_radio = int(ll["radio"])
+	_arr_repath = int(ll["recalcula_max"])
+	_work_slack = int(ll["trabajo_holgura"])
 	rng = SimRng.new(seed_value)
 	# Escaramuza de 3 o más jugadores: mapa más grande y bases en círculo (docs/11).
 	var size: int = data.reglas["mapa_tam"]
@@ -144,6 +161,18 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	_update_players()
 	for pid in players.size():
 		_update_fog(pid)
+	# C-50 a: «Mapa explorado» (como el «revelar mapa» de AoE4): todo arranca explorado; lo que
+	# no se ve sigue en niebla. Las casillas ya visibles (2) no se tocan.
+	if _opts.get("mapa_explorado", false):
+		for g: PackedByteArray in fog.grids:
+			for i in g.size():
+				if g[i] == 0:
+					g[i] = 1
+
+
+## C-50 a: población máxima de la partida (opts.pob_max, del menú; si no, reglas.pob_max).
+func pob_max() -> int:
+	return int(_opts.get("pob_max", data.reglas["pob_max"]))
 
 
 ## Recursos con los que arranca cada jugador según la opción `recursos` (normal, medios,
@@ -230,7 +259,13 @@ func _apply(c: Dictionary) -> void:
 					e.group = -1
 					e.order = O.HOLD
 		"patrullar":
-			_cmd_patrol(pid, _own_units(pid, c.get("ids", [])), int(c["x"]), int(c["y"]))
+			# --- fluidez 5 --- "sumar" (Mayús): un punto más en la ronda de los que ya patrullan
+			if c.get("sumar", false):
+				_cmd_patrol_add(pid, c.get("ids", []), int(c["x"]), int(c["y"]))
+			else:
+				_cmd_patrol(pid, _own_units(pid, c.get("ids", [])), int(c["x"]), int(c["y"]))
+		"escoltar": # --- fluidez 5 --- seguir o escoltar una unidad propia
+			_cmd_escort(pid, _own_units(pid, c.get("ids", [])), int(c.get("target", -1)))
 		"suelo": # --- esport 1a --- atacar el suelo (solo el asedio de área)
 			_cmd_ground(pid, _own_units(pid, c.get("ids", [])), int(c["x"]), int(c["y"]))
 		"bengala":
@@ -351,6 +386,7 @@ func _own_units(pid: int, ids: Array) -> Array[SimEntity]:
 		var e: SimEntity = by_id.get(id)
 		if e != null and e.alive and e.owner == pid and e.is_unit() and e.inside < 0:
 			e.patrol = false # cualquier orden nueva corta la patrulla
+			e.esc = -1 # --- fluidez 5 --- y la escolta
 			out.append(e)
 	return out
 
@@ -400,6 +436,90 @@ func _cmd_patrol(pid: int, units: Array[SimEntity], x: int, y: int) -> void:
 		pu[i].patrol = true
 		pu[i].pat_x = starts[i].x
 		pu[i].pat_y = starts[i].y
+		pu[i].pat_pts = [starts[i], Vector2i(pu[i].amove_x, pu[i].amove_y)] as Array[Vector2i] # --- fluidez 5 ---
+		pu[i].pat_i = 1
+
+
+# --- fluidez 5 --- (proceso/30-fluidez/06-seleccion-y-ordenes.md)
+## Patrulla de varios puntos: suma (x, y) a la ronda de cada unidad que ya patrulla, con el mismo
+## desvío que tenía su último punto respecto del centro del grupo (se mantiene el reparto). Las que
+## no patrullan empiezan una patrulla común hacia ese punto.
+func _cmd_patrol_add(pid: int, ids: Array, x: int, y: int) -> void:
+	var sorted := ids.duplicate()
+	sorted.sort()
+	var on: Array[SimEntity] = []
+	var fresh: Array = []
+	for id in sorted:
+		var e: SimEntity = by_id.get(id)
+		if e == null or not e.alive or e.owner != pid or not e.is_unit() or e.inside >= 0:
+			continue
+		if e.patrol and e.pat_pts.size() >= 2 and e.pat_pts.size() < int(data.reglas["ordenes"]["patrulla_max_puntos"]):
+			on.append(e)
+		else:
+			fresh.append(id)
+	if not on.is_empty():
+		var cx := 0
+		var cy := 0
+		for e in on:
+			var last: Vector2i = e.pat_pts[e.pat_pts.size() - 1]
+			cx += last.x
+			cy += last.y
+		cx /= on.size()
+		cy /= on.size()
+		for e in on:
+			var last: Vector2i = e.pat_pts[e.pat_pts.size() - 1]
+			var px := clampi(x + last.x - cx, 100, map.n * P - 100)
+			var py := clampi(y + last.y - cy, 100, map.n * P - 100)
+			if e.pat_pts.size() == 2: # la ida y vuelta no movía pat_i: hacia dónde va ahora
+				e.pat_i = 0 if Vector2i(e.amove_x, e.amove_y) == e.pat_pts[0] else 1
+			e.pat_pts.append(Vector2i(px, py))
+	if not fresh.is_empty():
+		_cmd_patrol(pid, _own_units(pid, fresh), x, y)
+
+
+## Escolta: sigue a una unidad propia o aliada (no a sí misma). El militar pelea con lo que se
+## acerque a lo que escolta y vuelve a su lado (reglas.ordenes.escolta_*).
+func _cmd_escort(pid: int, units: Array[SimEntity], target_id: int) -> void:
+	var t: SimEntity = by_id.get(target_id)
+	if t == null or not t.alive or not t.is_unit() or t.owner < 0 or enemies(pid, t.owner):
+		return
+	for e in units:
+		if e.id == t.id:
+			continue
+		_set_idle(e)
+		e.group = -1
+		e.order = O.FOLLOW
+		e.esc = t.id
+
+
+func _do_escort(e: SimEntity) -> void:
+	var t: SimEntity = by_id.get(e.esc)
+	if t == null or not t.alive or t.inside >= 0:
+		e.esc = -1
+		_set_idle(e)
+		return
+	var cfg: Dictionary = data.reglas["ordenes"]
+	if e.is_military() and (tick + e.id) % 3 == 0:
+		var foe := find_enemy(e, e.def["vision"], false)
+		if foe != null and dist(foe.x, foe.y, t.x, t.y) <= int(cfg["escolta_correa"]):
+			_order_attack(e, foe, true)
+			return
+	if dist(e.x, e.y, t.x, t.y) <= int(cfg["escolta_distancia"]):
+		e.anchored = false
+		e.path.clear()
+		e.path_i = 0
+		return
+	if e.path.is_empty() or (tick + e.id) % int(cfg["escolta_rehace_ticks"]) == 0:
+		_set_goal(e, t.x, t.y)
+	if _follow(e):
+		e.path.clear()
+		e.path_i = 0
+
+
+func _escort_far(e: SimEntity) -> bool:
+	var t: SimEntity = by_id.get(e.esc)
+	return t == null or not t.alive or dist(e.x, e.y, t.x, t.y) > int(data.reglas["ordenes"]["escolta_correa"])
+# --- fin fluidez 5 ---
 
 
 ## Bengala (Alt + clic): "atacá acá", o "defendé acá" si cae cerca de lo propio o de un aliado.
@@ -458,6 +578,12 @@ func _cmd_move(pid: int, units: Array[SimEntity], x: int, y: int, amove: bool) -
 		cols += 1
 	var rows := (n + cols - 1) / cols
 	var sp := int(data.reglas["grupo"]["separacion"])
+	# --- movimiento 60 --- los destinos, al menos a dos radios del más grande más el hueco del
+	# grupo: con 750 fijos dos jinetes (radio 380) quedaban encimados y se empujaban al llegar.
+	var rmax := 0
+	for e in units:
+		rmax = maxi(rmax, e.radius)
+	sp = maxi(sp, 2 * rmax + int(data.reglas["grupo"]["hueco"]))
 	for i in n:
 		var e := units[i]
 		var gx := x + (i % cols) * sp - (cols - 1) * sp / 2
@@ -1083,14 +1209,16 @@ func _do_garrison(e: SimEntity) -> void:
 func eject_crafts(b: SimEntity) -> void:
 	var ids := b.crafts.duplicate()
 	b.crafts.clear()
+	var k := 0
 	for id in ids:
 		var e: SimEntity = by_id.get(id)
 		if e == null or not e.alive:
 			continue
 		e.inside = -1
-		var tile := _spawn_tile(b)
-		e.x = tile.x * P + P / 2
-		e.y = tile.y * P + P / 2
+		var sp := _spawn_pos(_spawn_tile(b, k), k)
+		k += 1
+		e.x = sp.x
+		e.y = sp.y
 		_set_idle(e)
 		var res := find_resource(e.owner, "alimento", e.x, e.y, data.reglas["radio_retomar"], -1, e.id)
 		if res != null:
@@ -1102,14 +1230,16 @@ func eject_crafts(b: SimEntity) -> void:
 func _eject(b: SimEntity) -> void:
 	var ids := b.garrison.duplicate()
 	b.garrison.clear()
+	var k := 0
 	for id in ids:
 		var e: SimEntity = by_id.get(id)
 		if e == null or not e.alive:
 			continue
 		e.inside = -1
-		var tile := _spawn_tile(b)
-		e.x = tile.x * P + P / 2
-		e.y = tile.y * P + P / 2
+		var sp := _spawn_pos(_spawn_tile(b, k), k)
+		k += 1
+		e.x = sp.x
+		e.y = sp.y
 		_set_idle(e)
 		if e.fn == "civil" and e.gather_kind != "":
 			var res := find_resource(e.owner, e.gather_kind, e.x, e.y, data.reglas["radio_retomar"], -1, e.id)
@@ -1126,7 +1256,9 @@ func mod(pid: int, key: String) -> int:
 	return players[pid]["mods"].get(key, 0)
 
 
+var _rate_epoch := 0 # --- rendimiento 3 --- sube con cada cambio de modificadores o de auras
 func _add_mod(pid: int, key: String, v: int) -> void:
+	_rate_epoch += 1
 	players[pid]["mods"][key] = mod(pid, key) + v
 
 
@@ -1252,6 +1384,8 @@ func _apply_effects(pid: int, efectos: Array) -> void:
 			"regen_tropa":
 				_add_mod(pid, "regen_tropa", ef["n"])
 				players[pid]["regen_tropa_espera"] = int(ef.get("espera_ms", 0))
+			"tratado": # --- C-91 a --- jinetes oromo aliados: llegan de a `n`, no se entrenan
+				_sign_treaty(pid, ef)
 			"trepanacion":
 				players[pid]["trepanacion"] = {"pct": int(ef["pct"]), "radio": int(ef["radio"]), "vida_pct": int(ef["vida_pct"]), "tipos": ef["tipos"], "edificios": ef["edificios"], "n": 0}
 			# --- fin paso 6 ---
@@ -1304,6 +1438,8 @@ func soltar() -> void:
 		groups.sim = null
 	if scenario != null:
 		scenario.sim = null
+	if comercio != null: # --- soltar --- comercio guarda la partida: sin esto la campaña quedaba viva al salir
+		comercio.sim = null
 
 
 ## Las partidas creadas desde que arrancó el programa (referencias débiles: no las retienen).
@@ -1458,7 +1594,7 @@ func _update_players() -> void:
 		elif e.is_building() and e.built:
 			players[e.owner]["pop_cap"] += e.def.get("pob", 0)
 	for p in players:
-		p["pop_cap"] = mini(p["pop_cap"] + int(p.get("pob_extra", 0)), data.reglas["pob_max"])
+		p["pop_cap"] = mini(p["pop_cap"] + int(p.get("pob_extra", 0)), pob_max())
 	_auras.resize(players.size())
 	for pid in players.size():
 		_auras[pid] = []
@@ -1471,6 +1607,20 @@ func _update_players() -> void:
 			var a := aura_of(e)
 			if a.has("recoleccion_pct"):
 				_aura_g[e.owner].append([e, int(a["recoleccion_pct"]), a.get("recursos", null), int(a["radio"])])
+	# --- rendimiento 3 --- Los hitos no se mueven: si las auras son las mismas que en el tick
+	# anterior, valen los valores guardados por fuente (`_aura_cache`).
+	var sig := []
+	for pid in _aura_g.size():
+		sig.append(-1 - pid)
+		for g: Array in _aura_g[pid]:
+			sig.append((g[0] as SimEntity).id)
+			sig.append(g[1])
+			sig.append(g[2])
+			sig.append(g[3])
+	if sig != _aura_sig:
+		_aura_sig = sig
+		_aura_cache.clear()
+		_rate_epoch += 1
 
 
 ## Aura de un hito según el lugar (C-33, como AoE4): la propia del hito o la de su eje en
@@ -1484,9 +1634,24 @@ func aura_of(b: SimEntity) -> Dictionary:
 ## Recolección extra (%) de un recurso junto a un hito propio con aura de recolección.
 ## Corre por cada aldeano que junta: lee `_aura_g` (de `_update_players`, una vez por tick).
 var _aura_g: Array = [] # por jugador: [hito, recoleccion_pct, recursos o null, radio]
+var _aura_sig := []
+var _aura_cache := {} # (id de la fuente × 64 + dueño) × 8 + clase de recurso -> %
+const _KIND_CODE := {"alimento": 1, "madera": 2, "piedra": 3, "riqueza": 4}
 func _aura_gather(owner: int, t: SimEntity, kind: String) -> int:
 	if owner < 0 or owner >= _aura_g.size():
 		return 0
+	if (_aura_g[owner] as Array).is_empty():
+		return 0
+	var ck := (t.id * 64 + owner) * 8 + int(_KIND_CODE.get(kind, 0))
+	var c = _aura_cache.get(ck)
+	if c != null:
+		return c
+	var v := _aura_gather_calc(owner, t, kind)
+	_aura_cache[ck] = v
+	return v
+
+
+func _aura_gather_calc(owner: int, t: SimEntity, kind: String) -> int:
 	var best := 0
 	for g: Array in _aura_g[owner]:
 		if g[2] != null and not (g[2] as Array).has(kind):
@@ -1595,17 +1760,29 @@ func _aura_combat() -> void:
 
 
 func _rebuild_hashes() -> void:
-	_grid.clear()
+	# --- rendimiento 4 ---
+	var nn := map.n
+	if _cell_head.size() != nn * nn:
+		_cell_head.resize(nn * nn)
+		_cell_tail.resize(nn * nn)
+	_cell_head.fill(-1)
+	_cell_next.resize(0)
+	_cell_ent.clear()
 	_ehash.clear()
 	_emask.clear()
 	for e in actives:
 		if not e.alive or e.inside >= 0:
 			continue
 		if e.is_unit():
-			var k := (e.x / P) * 4096 + e.y / P
-			if not _grid.has(k):
-				_grid[k] = []
-			_grid[k].append(e)
+			var k := (e.x / P) * nn + e.y / P
+			var slot := _cell_ent.size()
+			_cell_ent.append(e)
+			_cell_next.append(-1)
+			if _cell_head[k] < 0:
+				_cell_head[k] = slot
+			else:
+				_cell_next[_cell_tail[k]] = slot
+			_cell_tail[k] = slot
 			var ek := (e.x / EC) * 1024 + e.y / EC
 			if not _ehash.has(ek):
 				_ehash[ek] = []
@@ -1630,10 +1807,15 @@ func _update_fog(pid: int) -> void:
 			if team_of(q) == team_of(pid):
 				fog.copy_from(pid, q)
 				return
+	# --- rendimiento 3 --- Por las listas de cada dueño en lugar de todo `actives`: otro orden,
+	# las mismas fuentes; la niebla pinta la unión, así que la grilla queda igual.
 	var sources: Array = []
-	for e in actives:
-		if e.alive and e.inside < 0 and e.owner >= 0 and (e.owner == pid or (shared and not enemies(pid, e.owner) and team_of(e.owner) == team_of(pid))):
-			sources.append(e)
+	for q in players.size():
+		if not (q == pid or (shared and not enemies(pid, q) and team_of(q) == team_of(pid))):
+			continue
+		for e in owned(q):
+			if e.alive and e.inside < 0:
+				sources.append(e)
 	# --- esport 3a --- La guarnición de los sitios la ven todos (reglas.sitios.vision_publica).
 	if fog.site_vision > 0:
 		for e in _sacred:
@@ -1694,10 +1876,19 @@ func _update_unit(e: SimEntity) -> void:
 			_do_garrison(e)
 		O.TRADE:
 			comercio.update(e) # --- comercio ---
+		O.FOLLOW:
+			_do_escort(e) # --- fluidez 5 ---
 
 
 ## Patrulla: llegó a una punta, da la vuelta hacia la otra.
 func _patrol_turn(e: SimEntity) -> void:
+	if e.pat_pts.size() > 2: # --- fluidez 5 --- varios puntos: al siguiente de la ronda
+		e.pat_i = (e.pat_i + 1) % e.pat_pts.size()
+		var q: Vector2i = e.pat_pts[e.pat_i]
+		e.amove_x = q.x
+		e.amove_y = q.y
+		_set_goal(e, q.x, q.y)
+		return
 	var nx := e.pat_x
 	var ny := e.pat_y
 	e.pat_x = e.amove_x
@@ -1755,6 +1946,7 @@ func _order_attack(e: SimEntity, t: SimEntity, auto := false) -> void:
 func _order_gather(e: SimEntity, t: SimEntity) -> void:
 	e.order = O.GATHER
 	e.target = t.id
+	e.anchored = false # --- movimiento 60 ---
 	e.path_target = -1
 	e.gather_kind = resource_kind_of(t)
 
@@ -1762,11 +1954,20 @@ func _order_gather(e: SimEntity, t: SimEntity) -> void:
 func _order_build(e: SimEntity, b: SimEntity) -> void:
 	e.order = O.BUILD
 	e.target = b.id
+	e.anchored = false # --- movimiento 60 ---
 	e.path_target = -1
 
 
 func _do_attack(e: SimEntity) -> void:
 	var t: SimEntity = by_id.get(e.target)
+	# --- fluidez 5 --- el escolta vuelve con su protegido si el blanco murió o se lo lleva lejos
+	if e.esc >= 0 and (t == null or not t.alive or (e.auto_tgt and (tick + e.id) % 3 == 0 and _escort_far(e))):
+		e.order = O.FOLLOW
+		e.target = -1
+		e.path.clear()
+		e.path_i = 0
+		return
+	# --- fin fluidez 5 ---
 	if t == null or not t.alive:
 		if e.resume_amove:
 			e.order = O.ATTACK_MOVE
@@ -1847,6 +2048,7 @@ func _do_gather(e: SimEntity) -> void:
 			return
 		e.target = t.id
 		e.path_target = -1
+		e.anchored = false # --- movimiento 60 --- otra fuente: sin la holgura del que ya trabajaba
 	var kind := resource_kind_of(t)
 	if e.carry >= cap or (e.carry > 0 and e.carry_res != kind):
 		if tele.on and e.carry >= cap:
@@ -1862,7 +2064,9 @@ func _do_gather(e: SimEntity) -> void:
 	if t.def.get("transitable", false):
 		in_range = _approach(e, t, 0)
 	else:
-		in_range = _approach(e, t, e.radius + INTERACT)
+		# --- movimiento 60 --- el que ya trabaja aguanta `trabajo_holgura` más antes de volver a
+		# acercarse: un empujón no lo hace caminar de nuevo (el baile alrededor del árbol).
+		in_range = _approach(e, t, e.radius + INTERACT + (_work_slack if e.anchored else 0))
 	if not in_range:
 		if fresh:
 			e.prog_d = 1 << 60
@@ -1890,6 +2094,7 @@ func _do_gather(e: SimEntity) -> void:
 			if alt != null:
 				e.target = alt.id
 				e.path_target = -1
+				e.anchored = false
 			elif e.carry > 0:
 				e.order = O.RETURN
 				e.aux = -1
@@ -1901,9 +2106,27 @@ func _do_gather(e: SimEntity) -> void:
 	e.anchored = true
 	if t.is_building():
 		t.farmer = e.id
-	var rate_key: String = String(t.def.get("tasa_clave", "granja")) if t.is_building() else String(t.def.get("tasa_clave", kind))
-	var clay := mods.clay_bonus(e.owner, t) if t.is_resource() and t.type == "riqueza" else 0
-	var rate: int = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, "tasa:" + rate_key) + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
+	# --- rendimiento 3 --- La tasa se guarda en el aldeano mientras no cambie nada de lo que la
+	# arma: la fuente, los modificadores (`_add_mod`), las auras (`_update_players`) y el agua del
+	# mapa (bono por sitio). La arcilla (bono por caminos) se calcula siempre.
+	var rate: int
+	var ep := _rate_epoch + (map.water_ver << 32)
+	if e.rate_t == t.id and e.rate_ep == ep:
+		rate = e.rate_v
+	else:
+		var rate_key: String = String(t.def.get("tasa_clave", "granja")) if t.is_building() else String(t.def.get("tasa_clave", kind))
+		var clay := mods.clay_bonus(e.owner, t) if t.is_resource() and t.type == "riqueza" else 0
+		var tkey: String = _tasa_keys.get(rate_key, "")
+		if tkey == "":
+			tkey = "tasa:" + rate_key
+			_tasa_keys[rate_key] = tkey
+		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
+		if t.is_resource() and t.type == "riqueza":
+			e.rate_t = -1
+		else:
+			e.rate_t = t.id
+			e.rate_ep = ep
+			e.rate_v = rate
 	e.carry_res = kind
 	e.carry_src = "granja" if t.is_building() else t.type
 	# Arcilla ajena o del centro: con el techo de lo disputado lleno, no se extrae.
@@ -1929,10 +2152,26 @@ func _path_reaches(e: SimEntity, t: SimEntity) -> bool:
 	return end.x >= t.tx - 1 and end.x <= t.tx + t.w and end.y >= t.ty - 1 and end.y <= t.ty + t.h
 
 
+var _tasa_keys := {} # --- rendimiento 3 --- clave de tasa -> "tasa:" + clave
+
+
 ## Bonificación por sitio de una granja: ladera (andenes) o agua cercana (arrozales).
+## --- rendimiento 3 --- Se guarda por granja; el agua del mapa cambia → `map.water_ver`.
+var _site_cache := {} # id de granja -> [water_ver, bono]
 func _site_bonus(t: SimEntity) -> int:
 	if not t.is_building():
 		return 0
+	if not t.def.has("bono_ladera_pct") and not t.def.has("bono_agua_pct"):
+		return 0
+	var c: Array = _site_cache.get(t.id, _NONE)
+	if not c.is_empty() and int(c[0]) == map.water_ver:
+		return int(c[1])
+	var v := _site_bonus_calc(t)
+	_site_cache[t.id] = [map.water_ver, v]
+	return v
+
+
+func _site_bonus_calc(t: SimEntity) -> int:
 	var bonus := 0
 	if t.def.has("bono_ladera_pct"):
 		for yy in range(t.ty, t.ty + t.h):
@@ -1953,12 +2192,161 @@ func _res_near_water(t: SimEntity, r: int) -> bool:
 	return _water_near_cache[k]
 
 
+## --- proceso 45 --- Lo mismo que `_near_water`, guardado por casilla de origen para una huella
+## y un radio (la IA de Ayutthaya prueba cientos de lugares de arrozal por pensada). Vale mientras
+## no cambie el agua (`map.water_ver`); es solo una caché: no cambia ningún resultado.
+var _nw_ver := -1
+var _nw_key := -1
+var _nw := PackedByteArray() # 0 sin calcular, 1 no, 2 sí
+func near_water_cached(tx: int, ty: int, w: int, h: int, r: int) -> bool:
+	if not map.in_bounds(tx, ty):
+		return _near_water(tx, ty, w, h, r)
+	var k := (w * 64 + h) * 64 + r
+	if _nw_ver != map.water_ver or _nw_key != k:
+		_nw_ver = map.water_ver
+		_nw_key = k
+		_nw.resize(map.n * map.n)
+		_nw.fill(0)
+	var i := ty * map.n + tx
+	if _nw[i] == 0:
+		_nw[i] = 2 if _near_water(tx, ty, w, h, r) else 1
+	return _nw[i] == 2
+
+
 func _near_water(tx: int, ty: int, w: int, h: int, r: int) -> bool:
 	for yy in range(ty - r, ty + h + r):
 		for xx in range(tx - r, tx + w + r):
 			if map.is_water(xx, yy):
 				return true
 	return false
+
+
+## C-67 a: un recurso propio en el borde del monte, entre dist_min y dist_max casillas de la
+## base: el primer lugar libre (anillo por anillo, en orden fijo) con un árbol a 2 casillas o menos.
+func _seed_by_forest(pid: int, base: Vector2i, type: String, amount: int, dmin: int, dmax: int) -> void:
+	var tam: Array = data.recursos[type]["tam"]
+	var c := base + Vector2i(2, 2)
+	for r in range(dmin, dmax + 1):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var t := c + Vector2i(dx, dy)
+				if t.x < 2 or t.y < 2 or t.x + tam[0] > map.n - 2 or t.y + tam[1] > map.n - 2:
+					continue
+				if not map.is_free_rect(t.x - 1, t.y - 1, tam[0] + 2, tam[1] + 2) or map.is_water(t.x, t.y) or map.is_water(t.x + tam[0] - 1, t.y + tam[1] - 1):
+					continue
+				var by_trees := false
+				for o in resources_near(t.x + tam[0] / 2, t.y + tam[1] / 2, tam[0] / 2 + 3):
+					if o.type == "arbol":
+						by_trees = true
+						break
+				if not by_trees:
+					continue
+				var e := spawn_resource(type, t.x, t.y)
+				if amount > 0:
+					e.amount = amount
+				e.res_owner = pid
+				return
+
+
+## --- C-91 a --- Tratado de alianza: aparecen `n` unidades junto al edificio de la mejora
+## (o la capital) y queda el agasajo por minuto (`Sim.treaty_second`, cada segundo).
+func _sign_treaty(pid: int, ef: Dictionary) -> void:
+	var tech := ""
+	for k: String in dp(pid).tecnologias:
+		for e2: Dictionary in dp(pid).tecnologias[k].get("efectos", []):
+			if e2 == ef:
+				tech = k
+	var where: String = dp(pid).tecnologias.get(tech, {}).get("edificio", "")
+	var home: SimEntity = null
+	for b in buildings_of(pid):
+		if b.alive and b.built and (b.type == where or (home == null and b.capital)):
+			home = b
+			if b.type == where:
+				break
+	if home == null:
+		return
+	for i in int(ef["n"]):
+		var u := spawn_near(home, String(ef["unidad"]), pid)
+		events.append({"t": "trained", "id": u.id, "player": pid, "type": u.type})
+	players[pid]["tratado"] = {"tec": tech, "unidad": String(ef["unidad"]), "agasajo_min": int(ef.get("agasajo_min", 0)), "m": 0}
+
+
+## --- C-91 a --- Cada segundo: el agasajo de los aliados vivos, en milésimas. Si no alcanza la
+## riqueza, se rompe el tratado y se van; si cayeron todos, termina y se puede firmar otro.
+func treaty_second(pid: int) -> void:
+	var tr: Dictionary = players[pid].get("tratado", {})
+	if tr.is_empty():
+		return
+	var mine: Array[SimEntity] = []
+	for u in owned(pid):
+		if u.alive and u.is_unit() and u.owner == pid and u.type == tr["unidad"]:
+			mine.append(u)
+	var broken := false
+	if not mine.is_empty():
+		tr["m"] = int(tr["m"]) + mine.size() * int(tr["agasajo_min"]) * 1000 / 60
+		var whole := int(tr["m"]) / 1000
+		if whole > 0:
+			if int(players[pid]["res"].get("riqueza", 0)) < whole:
+				broken = true
+			else:
+				players[pid]["res"]["riqueza"] = int(players[pid]["res"]["riqueza"]) - whole
+				ledger(pid, "agasajo", "riqueza", -whole)
+				tr["m"] = int(tr["m"]) % 1000
+	if mine.is_empty() or broken:
+		for u in mine:
+			remove_quietly(u)
+		(players[pid]["techs"] as Dictionary).erase(tr["tec"])
+		players[pid].erase("tratado")
+		if broken:
+			events.append({"t": "notice", "player": pid, "text": "Sin agasajo, el tratado se rompió: los aliados se van"})
+
+
+## C-100 a (cierra D-024): reparar cuesta reglas.reparacion_costo_pct del costo del edificio,
+## en proporción a la vida que se repara. Lo que no llega a una unidad entera se acumula por
+## jugador y recurso en milésimas (`rep_m`). Si no alcanza, ese tick no se repara (false).
+func _pay_repair(pid: int, b: SimEntity, dh: int) -> bool:
+	var pct := int(data.reglas.get("reparacion_costo_pct", 0))
+	if pct <= 0 or pid < 0 or b.hp_max <= 0:
+		return true
+	var cost := repair_basis(b)
+	var acc: Dictionary = players[pid].get_or_add("rep_m", {})
+	var whole := {}
+	for k in cost:
+		var m := int(acc.get(k, 0)) + int(cost[k]) * pct * dh * 10 / b.hp_max # milésimas: ×1000 / 100
+		whole[k] = m / 1000
+	if not can_afford(pid, whole):
+		if tick % 50 == 0:
+			events.append({"t": "notice", "player": pid, "text": "Falta para reparar"})
+		return false
+	for k in cost:
+		var m := int(acc.get(k, 0)) + int(cost[k]) * pct * dh * 10 / b.hp_max
+		acc[k] = m % 1000
+	_pay(pid, whole)
+	return true
+
+
+## C-100 a: costo de referencia de un edificio para repararlo. Los hitos, el de su edad.
+func repair_basis(b: SimEntity) -> Dictionary:
+	var dd := dp(b.owner)
+	if dd.is_hito(b.type):
+		for i in dd.hitos.size():
+			if (dd.hitos[i] as Array).has(b.type):
+				return dd.cost_of(b.type, i + 1)
+		return {}
+	return dd.cost_of(b.type, 1)
+
+
+## C-69 a: tipo del sitio sagrado del centro: el de reglas.sitios.centro_por_civ del primer
+## jugador que lo tenga (Lalibela, con Etiopía), o el común.
+func _site_type() -> String:
+	var by_civ: Dictionary = data.reglas["sitios"].get("centro_por_civ", {})
+	for p in players:
+		var k := dp(p["id"]).clave
+		if by_civ.has(k) and data.edificios.has(String(by_civ[k])):
+			return String(by_civ[k])
+	return "sitio_sagrado"
 
 
 ## Fuente agotada. Una chacra de roza deja otra fuente en su lugar (sucesión del monte).
@@ -1969,7 +2357,7 @@ func _exhaust(t: SimEntity) -> void:
 	var owner := t.owner if t.is_building() else t.res_owner
 	# Quienes trabajaban ahí siguen en el mismo lugar con lo que sigue (crítica 03b, trampa 5).
 	var workers: Array[SimEntity] = []
-	for u in actives:
+	for u in _units: # --- rendimiento 3 --- las unidades de `actives`, en el mismo orden
 		if u.alive and u.is_unit() and u.target == t.id and (u.order == O.GATHER or u.order == O.RETURN):
 			workers.append(u)
 	_kill(t)
@@ -1997,6 +2385,11 @@ func _roza_follows(t: SimEntity, owner: int, tx: int, ty: int) -> SimEntity:
 		var again := spawn_building(t.type, owner, tx, ty, true)
 		again.amount = int(t.def.get("cantidad", 0)) * int(t.def.get("quemar_pct", 60)) / 100
 		return again
+	# C-67 a: el yerbal plantado es de la vía misión; sin ella, la roza que se deja crecer es capuera.
+	var need_hito: String = t.def.get("deja_requiere_hito", "")
+	if need_hito != "" and not has_done_hito(owner, need_hito):
+		var cap0: String = t.def.get("capuera", "")
+		return spawn_resource(cap0, tx, ty) if data.recursos.has(cap0) else null
 	var caps: Array = t.def.get("yerbales_por_edad", [])
 	if not caps.is_empty():
 		var active := 0
@@ -2095,16 +2488,19 @@ func _do_build(e: SimEntity) -> void:
 		else:
 			_set_idle(e)
 		return
-	if not _approach(e, b, e.radius + INTERACT):
+	if not _approach(e, b, e.radius + INTERACT + (_work_slack if e.anchored else 0)): # --- movimiento 60 ---
 		if e.stuck > 25:
 			_tele_stuck(e)
 			_set_idle(e)
 		return
 	e.anchored = true
 	if b.built:
-		# Reparación: a la velocidad de construcción, sin costo en H1.
+		# Reparación: a la velocidad de construcción.
 		var t_rep: int = maxi(1, dp(b.owner).build_time_of(b.type, 1))
-		b.hp = mini(b.hp_max, b.hp + maxi(1, b.hp_max * tick_ms * (100 + mod(b.owner, "reparacion")) / 100 / t_rep)) # --- paso 4 --- reparación rápida
+		var dh := mini(b.hp_max - b.hp, maxi(1, b.hp_max * tick_ms * (100 + mod(b.owner, "reparacion")) / 100 / t_rep)) # --- paso 4 --- reparación rápida
+		if dh > 0 and b.is_building() and not _pay_repair(e.owner, b, dh):
+			return
+		b.hp = mini(b.hp_max, b.hp + dh)
 		return
 	if b.build_time <= 0:
 		_complete(b)
@@ -2759,20 +3155,86 @@ func _spawn_from(b: SimEntity, type: String) -> void:
 		_cmd_move(b.owner, [u] as Array[SimEntity], b.rally_x, b.rally_y, u.is_military())
 
 
-func _spawn_tile(b: SimEntity) -> Vector2i:
-	for r in range(1, 6):
-		for xx in range(b.tx - r, b.tx + b.w + r):
-			if not map.is_solid(xx, b.ty + b.h - 1 + r, b.owner):
-				return Vector2i(xx, b.ty + b.h - 1 + r)
+## Casilla donde sale una unidad del edificio `b` (proceso/60, como AoE4): la del borde más cerca
+## del punto de reunión, o de la salida por defecto (`reglas.movimiento.salida.defecto`, hacia
+## abajo) si no hay reunión. Tiene que estar libre y llegar al punto: si la más cercana queda en
+## un bolsillo (árboles pegados, un muro), prueba la siguiente del mismo anillo y después el
+## anillo de afuera. Entre las que llegan, prefiere una sin nadie parado encima (las que salen sin
+## reunión no se apilan). `k`: varias que salen juntas (alojadas) se reparten por las primeras.
+func _spawn_tile(b: SimEntity, k: int = 0) -> Vector2i:
+	var cfg: Dictionary = data.reglas["movimiento"]["salida"]
+	var px: int
+	var py: int
+	var rt: SimEntity = by_id.get(b.rally_target) if b.rally_set else null
+	if rt != null and rt.alive and rt != b:
+		px = rt.x
+		py = rt.y
+	elif b.rally_set:
+		px = b.rally_x
+		py = b.rally_y
+	else:
+		var dv: Array = cfg["defecto"]
+		px = b.x + int(dv[0]) * (b.w * P / 2 + int(cfg["defecto_dist"]))
+		py = b.y + int(dv[1]) * (b.h * P / 2 + int(cfg["defecto_dist"]))
+	var goal := map.nearest_free(clampi(px / P, 0, map.n - 1), clampi(py / P, 0, map.n - 1), 6, b.owner)
+	var probes := int(cfg["prueba_caminos"])
+	var first := Vector2i(-1, -1)
+	var nn := map.n
+	for r in range(1, int(cfg["anillo_max"]) + 1):
+		var cand: Array[Vector2i] = []
 		for yy in range(b.ty - r, b.ty + b.h + r):
-			if not map.is_solid(b.tx + b.w - 1 + r, yy, b.owner):
-				return Vector2i(b.tx + b.w - 1 + r, yy)
-			if not map.is_solid(b.tx - r, yy, b.owner):
-				return Vector2i(b.tx - r, yy)
-		for xx in range(b.tx - r, b.tx + b.w + r):
-			if not map.is_solid(xx, b.ty - r, b.owner):
-				return Vector2i(xx, b.ty - r)
-	return Vector2i(b.tx, b.ty + b.h)
+			for xx in range(b.tx - r, b.tx + b.w + r):
+				if xx != b.tx - r and xx != b.tx + b.w + r - 1 and yy != b.ty - r and yy != b.ty + b.h + r - 1:
+					continue
+				if not map.is_solid(xx, yy, b.owner):
+					cand.append(Vector2i(xx, yy))
+		if cand.is_empty():
+			continue
+		cand.sort_custom(func(a: Vector2i, c: Vector2i) -> bool:
+			var da := (a.x * P + P / 2 - px) * (a.x * P + P / 2 - px) + (a.y * P + P / 2 - py) * (a.y * P + P / 2 - py)
+			var dc := (c.x * P + P / 2 - px) * (c.x * P + P / 2 - px) + (c.y * P + P / 2 - py) * (c.y * P + P / 2 - py)
+			return da < dc if da != dc else (a.y < c.y if a.y != c.y else a.x < c.x))
+		if first.x < 0:
+			first = cand[0]
+		var reach: Array[Vector2i] = []
+		var tried := 0
+		for t in cand:
+			if tried >= probes and not reach.is_empty():
+				break
+			var ok := goal.x < 0 or t == goal
+			if not ok and tried < probes * 2:
+				tried += 1
+				var path := map.find_path(t, goal, b.owner)
+				ok = not path.is_empty() and path[path.size() - 1] == goal
+			if ok:
+				reach.append(t)
+		if reach.is_empty():
+			continue
+		if k > 0:
+			return reach[(k / maxi(1, int(cfg["por_casilla"]))) % reach.size()]
+		for t in reach:
+			var busy := false
+			if _cell_head.size() == nn * nn:
+				var slot := _cell_head[t.x * nn + t.y]
+				while slot >= 0:
+					var o: SimEntity = _cell_ent[slot]
+					slot = _cell_next[slot]
+					if o.alive and o.inside < 0 and o.x / P == t.x and o.y / P == t.y:
+						busy = true
+						break
+			if not busy:
+				return t
+		return reach[0]
+	return first if first.x >= 0 else Vector2i(b.tx, b.ty + b.h)
+
+
+## Lugar dentro de la casilla de salida para el `k`-ésimo que sale junto (alojados): sin
+## apilarlos en el mismo punto (la separación tardaba en abrirlos).
+func _spawn_pos(tile: Vector2i, k: int) -> Vector2i:
+	var n := maxi(1, int(data.reglas["movimiento"]["salida"]["por_casilla"]))
+	var off: Array = data.reglas["movimiento"]["salida"]["reparto"]
+	var o: Array = off[(k % n) % off.size()]
+	return Vector2i(tile.x * P + P / 2 + int(o[0]), tile.y * P + P / 2 + int(o[1]))
 
 
 # ---------------------------------------------------------------- Canoas (paso 6)
@@ -2849,6 +3311,9 @@ func _set_goal(e: SimEntity, gx: int, gy: int, target_id: int = -1) -> void:
 	e.path_target = target_id
 	e.path_tick = tick
 	e.stuck = 0
+	e.arr_d = 1 << 60 # --- movimiento 60 ---
+	e.arr_i = 1
+	e.arr_tick = tick
 	var from := Vector2i(e.x / P, e.y / P)
 	var to := Vector2i(gx / P, gy / P)
 	if solid_for(e, from.x, from.y):
@@ -2870,6 +3335,34 @@ func _follow(e: SimEntity) -> bool:
 	if e.stuck > 15:
 		_tele_stuck(e)
 		return true
+	# --- movimiento 60 --- Sin avance (reglas.movimiento.llegada): ni se acerca al destino ni pasa
+	# de casilla del camino en `sin_avance_ticks`. Cerca del destino de una orden de mover, ya
+	# llegó (la gente que llegó antes ocupa el lugar: antes empujaba hasta que la separación la
+	# dejaba pasar, segundos de empujones). Lejos, recalcula el camino desde donde está (se desliza
+	# contra una esquina o lo corrieron de su camino); después de `recalcula_max` veces sin avanzar,
+	# se rinde como el que choca.
+	var dg := dist(e.x, e.y, e.goal_x, e.goal_y)
+	if e.path_i > e.arr_i or dg < e.arr_d - _arr_min:
+		e.arr_d = dg
+		e.arr_i = e.path_i
+		e.arr_tick = tick
+		e.arr_n = 0
+	elif tick - e.arr_tick >= _arr_ticks:
+		var plain := e.path_target < 0 and (e.order == O.MOVE or e.order == O.ATTACK_MOVE)
+		if plain and dg <= _arr_radio:
+			return true
+		var n := e.arr_n + 1
+		if n > _arr_repath:
+			e.arr_tick = tick # en la cola de un paso angosto (orden de mover): sigue esperando su turno
+			if not plain:
+				e.arr_n = 0
+				_tele_stuck(e)
+				return true
+		else:
+			_set_goal(e, e.goal_x, e.goal_y, e.path_target)
+			e.arr_d = dg
+			e.arr_n = n
+			return false
 	var goal_tile := Vector2i(e.goal_x / P, e.goal_y / P)
 	while e.path_i < e.path.size():
 		var wp := e.path[e.path_i]
@@ -2908,6 +3401,9 @@ func step_toward_speed(e: SimEntity, px: int, py: int, spd: int) -> bool:
 	if d > spd:
 		nx = e.x + dx * spd / d
 		ny = e.y + dy * spd / d
+	e.mv_x = nx - e.x # --- movimiento 60 --- hacia dónde camina (la separación lo usa)
+	e.mv_y = ny - e.y
+	e.mv_tick = tick
 	var moved := _try_move(e, nx, ny)
 	if moved == 2:
 		e.stuck = 0
@@ -2944,18 +3440,43 @@ func _try_move(e: SimEntity, nx: int, ny: int) -> int:
 			e.y = ny
 			return 1
 		return 0
-	var corner := tx != cx and ty != cy and (map.is_solid(tx, cy, e.owner) or map.is_solid(cx, ty, e.owner))
-	if map.is_solid(cx, cy, e.owner) or (not map.is_solid(tx, ty, e.owner) and not corner):
+	# --- rendimiento 3 --- `map.is_solid` en línea (sin puertas cerca es solo leer `solid`).
+	var n := map.n
+	var sol := map.solid
+	var gate := map.gate_owner
+	var pid := e.owner
+	var i := cy * n + cx
+	var here := cx < 0 or cy < 0 or cx >= n or cy >= n or sol[i] != 0 or (gate[i] >= 0 and not map._allied(gate[i], pid))
+	if not here:
+		i = ty * n + tx
+		var there := tx < 0 or ty < 0 or tx >= n or ty >= n or sol[i] != 0 or (gate[i] >= 0 and not map._allied(gate[i], pid))
+		if not there:
+			var corner := false
+			if tx != cx and ty != cy:
+				i = cy * n + tx
+				corner = tx < 0 or tx >= n or sol[i] != 0 or (gate[i] >= 0 and not map._allied(gate[i], pid))
+				if not corner:
+					i = ty * n + cx
+					corner = ty < 0 or ty >= n or sol[i] != 0 or (gate[i] >= 0 and not map._allied(gate[i], pid))
+			here = not corner
+	if here:
 		e.x = nx
 		e.y = ny
 		return 2
-	if not map.is_solid(nx / P, e.y / P, e.owner):
+	var ax := nx / P
+	var ay := e.y / P
+	i = ay * n + ax
+	if not (ax < 0 or ay < 0 or ax >= n or ay >= n or sol[i] != 0 or (gate[i] >= 0 and not map._allied(gate[i], pid))):
 		e.x = nx
 		return 1
-	if not map.is_solid(e.x / P, ny / P, e.owner):
+	ax = e.x / P
+	ay = ny / P
+	i = ay * n + ax
+	if not (ax < 0 or ay < 0 or ax >= n or ay >= n or sol[i] != 0 or (gate[i] >= 0 and not map._allied(gate[i], pid))):
 		e.y = ny
 		return 1
 	return 0
+	# --- fin rendimiento 3 ---
 
 
 ## Se acerca a la entidad hasta `reach`. Devuelve true si ya está en alcance.
@@ -2985,7 +3506,10 @@ func _approach(e: SimEntity, t: SimEntity, reach: int) -> bool:
 			# "para depositar recursos hay que ir solo por un lugar específico").
 			var side := _side_tile(e, t)
 			_set_goal(e, side.x * P + P / 2, side.y * P + P / 2, t.id)
-	if _follow(e):
+	# --- movimiento 60 --- Con el camino terminado y a una casilla o menos de su final, va derecho
+	# al borde de `t`: antes volvía al centro de la casilla del costado y de ahí al borde, tick por
+	# medio (en una casilla en diagonal el centro queda fuera de alcance: vaivén junto al árbol).
+	if (e.path_i >= e.path.size() and dist(e.x, e.y, e.goal_x, e.goal_y) <= P) or _follow(e):
 		var cx := clampi(e.x, t.tx * P, (t.tx + t.w) * P)
 		var cy := clampi(e.y, t.ty * P, (t.ty + t.h) * P)
 		_step_toward(e, cx, cy)
@@ -3012,8 +3536,19 @@ func _side_tile(e: SimEntity, t: SimEntity) -> Vector2i:
 func _separate() -> void:
 	# Cada par se separa cada `separacion_cada_ticks` ticks con el empujón multiplicado:
 	# la misma velocidad de separación por la mitad del trabajo (docs/11, paso 6).
+	# --- movimiento 60 --- Choques suaves (reglas.movimiento.separacion): se tolera un poco de
+	# superposición (sin temblor de los que ya llegaron), se corrige una parte por pasada, el que
+	# está quieto le abre paso al que camina (y se corre de costado, no para adelante) y dos que se
+	# cruzan de frente se esquivan cada uno por su derecha.
 	var every := maxi(1, int(data.reglas.get("separacion_cada_ticks", 1)))
-	var cap := 160 * every
+	var sc: Dictionary = data.reglas["movimiento"]["separacion"]
+	var cap := int(sc["tope"]) * every
+	var tol := int(sc["tolerancia"])
+	var frac := int(sc["empuje_pct"])
+	var cede := int(sc["cede_pct"])
+	var lado := int(sc["lado_pct"])
+	var recent := tick - 1
+	var nn := map.n
 	for e in all_units():
 		if not e.alive or not e.is_unit() or e.inside >= 0:
 			continue
@@ -3021,10 +3556,18 @@ func _separate() -> void:
 			continue
 		var cx := e.x / P
 		var cy := e.y / P
+		var e_mv := e.mv_tick >= recent and not e.anchored
 		for ox in range(cx - 1, cx + 2):
+			if ox < 0 or ox >= nn:
+				continue
 			for oy in range(cy - 1, cy + 2):
-				var cell: Array = _grid.get(ox * 4096 + oy, _NONE)
-				for o: SimEntity in cell:
+				if oy < 0 or oy >= nn:
+					continue
+				# --- rendimiento 4 --- la grilla plana en lugar del diccionario de celdas
+				var slot := _cell_head[ox * nn + oy]
+				while slot >= 0:
+					var o: SimEntity = _cell_ent[slot]
+					slot = _cell_next[slot]
 					if o.id <= e.id or not o.alive:
 						continue
 					var rr := e.radius + o.radius
@@ -3040,16 +3583,69 @@ func _separate() -> void:
 						dx = 1 if (e.id & 1) == 0 else -1
 						dy = 0
 						d = 1
-					var push := mini((rr - d), cap)
+					if rr - d <= tol:
+						continue
+					var push := mini((rr - d - tol) * frac / 100 + 1, cap)
+					var o_mv := o.mv_tick >= recent and not o.anchored
 					var we := 50
 					if e.anchored and not o.anchored:
 						we = 15
 					elif o.anchored and not e.anchored:
 						we = 85
+					elif e_mv and not o_mv and o.order == O.IDLE:
+						we = 100 - cede
+					elif o_mv and not e_mv and e.order == O.IDLE:
+						we = cede
 					var pe := push * we / 100
 					var po := push - pe
-					_try_move(o, o.x + dx * po / d, o.y + dy * po / d)
-					_try_move(e, e.x - dx * pe / d, e.y - dy * pe / d)
+					# Desvío de costado (perpendicular al paso de quien camina).
+					var lex := 0
+					var ley := 0
+					var lox := 0
+					var loy := 0
+					# Solo abre paso la quieta sin orden (la que pelea o trabaja no se corre de costado:
+					# en una pelea corrían los blancos de casilla y los perseguidores recalculaban).
+					if lado > 0 and ((e_mv and o_mv) or (e_mv and o.order == O.IDLE) or (o_mv and e.order == O.IDLE)):
+						if e_mv and o_mv:
+							if e.mv_x * o.mv_x + e.mv_y * o.mv_y < 0: # de frente: cada uno por su derecha
+								var me := maxi(1, isqrt(e.mv_x * e.mv_x + e.mv_y * e.mv_y))
+								var mo := maxi(1, isqrt(o.mv_x * o.mv_x + o.mv_y * o.mv_y))
+								lex = -e.mv_y * pe * lado / 100 / me
+								ley = e.mv_x * pe * lado / 100 / me
+								lox = -o.mv_y * po * lado / 100 / mo
+								loy = o.mv_x * po * lado / 100 / mo
+						else:
+							var w := e if e_mv else o
+							var hx := w.mv_x
+							var hy := w.mv_y
+							var hm := maxi(1, isqrt(hx * hx + hy * hy))
+							# lado del quieto respecto de la marcha (desde el que camina hacia el quieto)
+							var rx := dx if e_mv else -dx
+							var ry := dy if e_mv else -dy
+							var cr := hx * ry - hy * rx
+							var sg := 1 if cr > 0 or (cr == 0 and (w.id & 1) == 0) else -1
+							var qx := -hy * sg
+							var qy := hx * sg
+							var ps := po if e_mv else pe
+							var pw := pe if e_mv else po
+							var sx := qx * ps * lado / 100 / hm
+							var sy := qy * ps * lado / 100 / hm
+							var wx := -qx * pw * lado / 100 / hm
+							var wy := -qy * pw * lado / 100 / hm
+							if e_mv:
+								lox = sx
+								loy = sy
+								lex = wx
+								ley = wy
+							else:
+								lex = sx
+								ley = sy
+								lox = wx
+								loy = wy
+					if po > 0 or lox != 0 or loy != 0:
+						_try_move(o, o.x + dx * po / d + lox, o.y + dy * po / d + loy)
+					if pe > 0 or lex != 0 or ley != 0:
+						_try_move(e, e.x - dx * pe / d + lex, e.y - dy * pe / d + ley)
 
 
 # ---------------------------------------------------------------- Consultas
@@ -3138,16 +3734,15 @@ func find_enemy(e: SimEntity, radius: int, units_only: bool) -> SimEntity:
 	return best
 
 
+# --- rendimiento 3 --- (proceso/32-ronda-8/08): sin crear una entidad de sonda por consulta,
+# celdas vacías sin arreglo nuevo y el techo de lo disputado una sola vez. Mismo resultado.
 func find_resource(owner: int, kind: String, x: int, y: int, max_d: int, exclude: int = -1, worker: int = -1, only_type: String = "") -> SimEntity:
 	var best: SimEntity = null
 	var best_d := max_d + 1
-	var probe := SimEntity.new()
-	probe.x = x
-	probe.y = y
 	if kind == "alimento" and only_type == "":
 		for t in buildings_of(owner):
 			if t.alive and t.is_building() and t.owner == owner and t.built and t.id != exclude and t.def.get("fuente", "") == kind and _farm_free(t, worker):
-				var d := dist_to(probe, t)
+				var d := _dist_pt(x, y, t)
 				if d < best_d:
 					best = t
 					best_d = d
@@ -3156,35 +3751,46 @@ func find_resource(owner: int, kind: String, x: int, y: int, max_d: int, exclude
 	var cy := y / P / RC
 	var max_r := max_d / P / RC + 1
 	var skip := not _unreach_res.is_empty() and owner >= 0
+	var room := -1 # disputed_room(owner), al primer uso (no cambia dentro de la consulta)
 	for r in range(0, max_r + 1):
 		if best != null and (r - 1) * RC * P > best_d:
 			break
 		for dy in range(-r, r + 1):
-			for dx in range(-r, r + 1):
-				if absi(dx) != r and absi(dy) != r:
-					continue
-				var cell: Array = _res_cells.get((cx + dx) * 1024 + cy + dy, [])
+			var full := absi(dy) == r
+			var dx := -r
+			while dx <= r:
+				var cell: Array = _res_cells.get((cx + dx) * 1024 + cy + dy, _NONE)
 				for t: SimEntity in cell:
 					if not t.alive or t.id == exclude or t.res_kind != kind or t.amount <= 0 or (only_type != "" and t.type != only_type):
 						continue
-					if kind == "riqueza" and t.res_owner != owner and disputed_room(owner) <= 0:
-						continue # techo de lo disputado lleno: no sirve ir a esa arcilla
+					if kind == "riqueza" and t.res_owner != owner:
+						if room < 0:
+							room = maxi(0, disputed_room(owner))
+						if room <= 0:
+							continue # techo de lo disputado lleno: no sirve ir a esa arcilla
 					if skip and tick < int(_unreach_res.get(t.id * 64 + owner, -1)):
 						continue # no se llega (paso 6c)
-					var d := dist_to(probe, t)
+					var d := _dist_pt(x, y, t)
 					if d < best_d or (d == best_d and best != null and t.id < best.id):
 						if not map.has_free_neighbor(t.tx, t.ty, t.w, t.h):
 							continue
 						best = t
 						best_d = d
+				# En los renglones del medio del anillo, solo las dos puntas.
+				dx = dx + 1 if full or dx == r else r
 	return best
+
+
+## dist_to(sonda en (x, y), t) sin crear la sonda.
+func _dist_pt(x: int, y: int, t: SimEntity) -> int:
+	if t.is_unit():
+		return maxi(0, dist(x, y, t.x, t.y) - t.radius)
+	return dist(x, y, clampi(x, t.tx * P, (t.tx + t.w) * P), clampi(y, t.ty * P, (t.ty + t.h) * P))
+# --- fin rendimiento 3 ---
 
 func nearest_dropoff(owner: int, kind: String, x: int, y: int) -> SimEntity:
 	var best: SimEntity = null
 	var best_d := 1 << 60
-	var probe := SimEntity.new()
-	probe.x = x
-	probe.y = y
 	for b in owned(owner):
 		if not b.alive or b.owner != owner:
 			continue
@@ -3194,7 +3800,7 @@ func nearest_dropoff(owner: int, kind: String, x: int, y: int) -> SimEntity:
 				continue
 		elif not b.is_building() or not b.built or not _accepts(b, kind):
 			continue
-		var d := dist_to(probe, b)
+		var d := _dist_pt(x, y, b)
 		if d < best_d or (d == best_d and best != null and b.id < best.id):
 			best = b
 			best_d = d
@@ -3210,9 +3816,6 @@ func _rebusca_lejos(owner: int, x: int, y: int, kind: String, only_type: String,
 	var max_d := int(cfg.get("max", 0))
 	if max_d <= 0 or kind == "":
 		return null
-	var probe := SimEntity.new()
-	probe.x = x
-	probe.y = y
 	var tipos := [only_type, ""] if only_type != "" else [""]
 	for tipo: String in tipos:
 		var best: SimEntity = null
@@ -3220,12 +3823,12 @@ func _rebusca_lejos(owner: int, x: int, y: int, kind: String, only_type: String,
 		for b in buildings_of(owner):
 			if not b.alive or b.owner != owner or not b.is_building() or not b.built or not _accepts(b, kind):
 				continue
-			if dist_to(probe, b) > max_d:
+			if _dist_pt(x, y, b) > max_d:
 				continue
 			var r := find_resource(owner, kind, b.x, b.y, int(cfg["radio_deposito"]), -1, worker, tipo)
 			if r == null or (r.is_building() and tipo == ""):
 				continue # las granjas ya las busca la rebusca de siempre
-			var d := dist_to(probe, r)
+			var d := _dist_pt(x, y, r)
 			if d < best_d or (d == best_d and r.id < best.id):
 				best = r
 				best_d = d
@@ -3238,12 +3841,9 @@ func _rebusca_lejos(owner: int, x: int, y: int, kind: String, only_type: String,
 func _nearest_unbuilt(owner: int, x: int, y: int, max_d: int) -> SimEntity:
 	var best: SimEntity = null
 	var best_d := max_d + 1
-	var probe := SimEntity.new()
-	probe.x = x
-	probe.y = y
 	for b in buildings_of(owner):
 		if b.alive and b.is_building() and b.owner == owner and not b.built:
-			var d := dist_to(probe, b)
+			var d := _dist_pt(x, y, b)
 			if d < best_d:
 				best = b
 				best_d = d
@@ -3383,6 +3983,48 @@ func _refresh_corridor(b: SimEntity) -> void:
 				if o != null and o.alive and o.id < b.id and _corridor_ok(o):
 					map.open_tile(xx, yy)
 					break
+	_open_walkable(b) # --- movimiento 60 --- el re-marcado tapó también las partes pisables
+
+
+## --- movimiento 60 --- Partes pisables de la huella (reglas.huella_pisable; en el edificio,
+## `pisable`): "esquinas" (las cuatro casillas de las puntas), "anillo" (todo el borde), "todo" o
+## "nada". Como en AoE4, no se rodea el edificio entero por una esquina. Sirve para cualquier
+## `tam`: las esquinas y el anillo salen del tamaño. Siguen ocupadas (no se construye encima).
+func walkable_mode(type: String, def: Dictionary) -> String:
+	if def.get("transitable", false):
+		return "todo"
+	if def.get("linea", false) or def.get("puerta", false):
+		return "nada"
+	if def.has("pisable"):
+		return str(def["pisable"])
+	var cfg: Dictionary = data.reglas.get("huella_pisable", {})
+	var by_type: Dictionary = cfg.get("por_tipo", {})
+	if by_type.has(type):
+		return str(by_type[type])
+	var side := mini(int(def["tam"][0]), int(def["tam"][1]))
+	if side >= int(cfg.get("anillo_desde", 1 << 20)):
+		return "anillo"
+	if side >= int(cfg.get("esquinas_desde", 1 << 20)):
+		return "esquinas"
+	return "nada"
+
+
+func _open_walkable(b: SimEntity) -> void:
+	if not b.is_building() or b.def.get("transitable", false):
+		return
+	var mode := walkable_mode(b.type, b.def)
+	if mode == "nada":
+		return
+	var x1 := b.tx + b.w - 1
+	var y1 := b.ty + b.h - 1
+	for yy in range(b.ty, b.ty + b.h):
+		for xx in range(b.tx, b.tx + b.w):
+			var edge := xx == b.tx or xx == x1 or yy == b.ty or yy == y1
+			var corner := (xx == b.tx or xx == x1) and (yy == b.ty or yy == y1)
+			if mode == "todo" or (mode == "anillo" and edge) or (mode == "esquinas" and corner):
+				if not map.is_solid(xx, yy) or map.occupant(xx, yy) != b.id:
+					continue
+				map.open_tile(xx, yy)
 
 
 ## Al sacar un edificio: los más nuevos que lo tocaban cierran el pasillo que le dejaban.
@@ -3591,7 +4233,14 @@ func _claim_animals() -> void:
 		var bd := r + 1
 		for dy in range(-rt, rt + 1):
 			for dx in range(-rt, rt + 1):
-				for u: SimEntity in _grid.get((w.tx + dx) * 4096 + w.ty + dy, _NONE):
+				var ux := w.tx + dx
+				var uy := w.ty + dy
+				if ux < 0 or uy < 0 or ux >= map.n or uy >= map.n:
+					continue
+				var slot := _cell_head[ux * map.n + uy] # --- rendimiento 4 ---
+				while slot >= 0:
+					var u: SimEntity = _cell_ent[slot]
+					slot = _cell_next[slot]
 					if not u.alive or u.owner < 0 or u.def.get("animal", false) or u.inside >= 0:
 						continue
 					var d := dist(u.x, u.y, w.x, w.y)
@@ -3635,8 +4284,15 @@ func _check_victory() -> void:
 	for b in all_buildings():
 		if b.alive and b.owner >= 0 and b.is_building() and b.built and counts_for_victory(b):
 			has_hito[b.owner] = true
+	# C-48 (proceso/51, docs/diseno/28-modo-nomade.md): con opts.sin_base_inicial (el modo nómade, a
+	# futuro) nadie pierde por quedarse sin edificios hasta haber fundado el primero que cuenta.
+	var nomade: bool = _opts.get("sin_base_inicial", false)
 	for p in players:
+		if nomade and has_hito[p["id"]]:
+			p["fundo"] = true
 		if not p["defeated"] and not has_hito[p["id"]]:
+			if nomade and not p.get("fundo", false):
+				continue
 			_defeat(p["id"])
 
 
@@ -3648,7 +4304,7 @@ func counts_for_victory(b: SimEntity) -> bool:
 
 
 ## Puntaje (reglas.puntaje): recursos juntados, bajas, edificios enemigos destruidos, edad e
-## investigaciones. Decide la partida con tiempo límite; la interfaz lo muestra (F6).
+## investigaciones. Decide la partida con tiempo límite; la interfaz lo muestra (panel de puntaje).
 func score(pid: int) -> int:
 	var pc: Dictionary = data.reglas["puntaje"]
 	var p := players[pid]
@@ -3679,10 +4335,14 @@ func team_score(team: int) -> int:
 
 
 ## Tiempo límite (opts.tiempo_limite_min): gana el equipo con más puntos, entre los que siguen
-## en pie. Si los dos primeros empatan, no gana nadie (winner = -1).
+## en pie. C-47 b: si los primeros empatan, desempata en el orden de
+## reglas.opciones_partida.desempate ("sitios": sitios sagrados en su poder; "edificios":
+## edificios terminados en pie, sin muros, puertas, caminos ni trampas). Si siguen
+## empatados, no gana nadie (winner = -1).
 func end_by_time() -> void:
+	var order: Array = data.reglas["opciones_partida"].get("desempate", [])
 	var best := -1
-	var best_s := -1
+	var best_k: Array = []
 	var tie := false
 	var seen := {}
 	for p in players:
@@ -3690,12 +4350,15 @@ func end_by_time() -> void:
 		if p["defeated"] or seen.has(tm):
 			continue
 		seen[tm] = true
-		var ts := team_score(tm)
-		if ts > best_s:
-			best_s = ts
+		var k: Array = [team_score(tm)]
+		for crit in order:
+			k.append(_tiebreak(tm, String(crit)))
+		var c := _cmp_keys(k, best_k)
+		if best < 0 or c > 0:
+			best_k = k
 			best = tm
 			tie = false
-		elif ts == best_s:
+		elif c == 0:
 			tie = true
 	game_over = true
 	end_reason = "tiempo"
@@ -3708,6 +4371,28 @@ func end_by_time() -> void:
 				winner = p["id"]
 				break
 	events.append({"t": "victory", "player": winner, "equipo": winner_team, "motivo": "tiempo"})
+
+
+## C-47 b: valor de un criterio de desempate para un equipo (ver `end_by_time`).
+func _tiebreak(tm: int, crit: String) -> int:
+	var n := 0
+	if crit == "sitios":
+		for site in _sacred:
+			if site.alive and site.holder >= 0 and team_of(site.holder) == tm:
+				n += 1
+	elif crit == "edificios":
+		for b in all_buildings():
+			if b.alive and b.owner >= 0 and b.built and team_of(b.owner) == tm \
+					and not (b.def.get("linea", false) or b.def.get("camino", false) or b.type == "puerta" or b.def.get("sagrado", false) or b.def.has("trampa")):
+				n += 1
+	return n
+
+
+static func _cmp_keys(a: Array, b: Array) -> int:
+	for i in mini(a.size(), b.size()):
+		if a[i] != b[i]:
+			return 1 if a[i] > b[i] else -1
+	return 0
 
 
 ## El monte paga al rey (Ayutthaya, §3.5.6): parte de lo que se entrega a un elefante
@@ -3884,8 +4569,8 @@ func _gather_origin(e: SimEntity) -> String:
 		return "granja"
 	if t.type == "riqueza" and t.is_resource():
 		return "casa" if t.res_owner == e.owner else "disputado"
-	if t.is_resource() and t.def.has("reabre"):
-		return "propio" # yerbal: motor guaraní
+	if t.is_resource() and (t.def.has("reabre") or t.def.get("motor", false)):
+		return "propio" # yerbal: motor guaraní (también la yerba silvestre, C-67 a)
 	var b := bases[e.owner % bases.size()] + Vector2i(2, 2)
 	return "disputado" if Sim.dist(t.x, t.y, b.x * P, b.y * P) > 20 * P else "casa"
 
@@ -4129,6 +4814,7 @@ func spawn_building(type: String, owner: int, tx: int, ty: int, built: bool) -> 
 		e.hp_max = 1
 	map.mark(tx, ty, e.w, e.h, e.id, not def.get("transitable", false), owner if def.get("puerta", false) else -1)
 	_refresh_corridor(e)
+	_open_walkable(e) # --- movimiento 60 ---
 	if def.has("cantidad"):
 		e.amount = def["cantidad"]
 		if owner >= 0 and mod(owner, "cant_pct:" + type) != 0: # --- paso 6 --- kokue: la roza dura más
@@ -4190,10 +4876,13 @@ func _generate_map() -> void:
 			spawn_unit(dd.civ.get("explorador", "explorador"), pid, sx, sy)
 
 	_spawn_fort_walls()
-	# Recursos semilla de cada civ (yerbal viejo guaraní, §3.5.3), cerca de su base.
+	# Recursos semilla de cada civ, cerca de su base. C-67 a: la yerba guaraní es silvestre y se
+	# busca en el borde del monte (`junto_monte`, `n` lugares).
 	for pid in players.size():
 		for sem: Dictionary in dp(pid).civ.get("recursos_semilla", []):
 			var base := bases[pid % 4]
+			if sem.get("junto_monte", false):
+				continue # después de los bosques, antes de los sitios
 			var tam: Array = data.recursos[sem["tipo"]]["tam"]
 			var dirx := signi(map.n / 2 - base.x)
 			var diry := signi(map.n / 2 - base.y)
@@ -4258,6 +4947,13 @@ func _generate_map() -> void:
 		_res_sym("riqueza", ce + Vector2i(dirx.x * 9, dirx.y * 5))
 		_blob_sym(ce + Vector2i(dirx.x * 4, dirx.y * 13), 3, 80)
 
+	# C-67 a: la yerba silvestre, en el borde del monte que ya está.
+	for pid in players.size():
+		for sem: Dictionary in dp(pid).civ.get("recursos_semilla", []):
+			if sem.get("junto_monte", false):
+				for k in int(sem.get("n", 1)):
+					_seed_by_forest(pid, bases[pid % 4], String(sem["tipo"]), int(sem.get("cantidad", -1)), int(sem.get("dist_min", 7)), int(sem.get("dist_max", 22)))
+
 	# Sitios sagrados: uno al centro y pares simétricos (docs/05, "Victoria").
 	if players.size() == 2 and not _opts.get("sin_sitios", false):
 		var sites: int = data.reglas["sitios"]["cantidad"]
@@ -4265,7 +4961,7 @@ func _generate_map() -> void:
 		for i in mini(sites, spots.size()):
 			var t := map.nearest_free(spots[i].x, spots[i].y, 8)
 			if t.x >= 0 and map.is_free_rect(t.x, t.y, 2, 2):
-				spawn_building("sitio_sagrado", -1, t.x, t.y, true)
+				spawn_building(_site_type() if i == 0 else "sitio_sagrado", -1, t.x, t.y, true)
 
 	# Ingenios neutrales hostiles (§3.2): uno por jugador, en la esquina sin base de su
 	# lado, espejados. Solo en escaramuza (las campañas no tienen sitios ni ingenios).
@@ -4451,7 +5147,7 @@ func _generate_map_n() -> void:
 							continue
 						var t := c + Vector2i(dx, dy)
 						if map.in_bounds(t.x, t.y) and map.is_free_rect(t.x - 1, t.y - 1, 4, 4) and not map.is_water(t.x, t.y) and not map.is_water(t.x + 1, t.y + 1):
-							spawn_building("sitio_sagrado", -1, t.x, t.y, true)
+							spawn_building(_site_type() if sp == mid else "sitio_sagrado", -1, t.x, t.y, true)
 							placed = true
 			if placed:
 				break
@@ -4906,7 +5602,8 @@ func _res_sym_near(type: String, t: Vector2i, amount: int, owner_pair: bool) -> 
 ## casillas de la capital, en el primer rumbo libre de ocho (orden fijo). Solo en escaramuza.
 func _age_veins(pid: int, age: int) -> void:
 	var rm: Dictionary = data.reglas.get("recursos_mapa", {})
-	var list: Array = (rm.get("vetas_por_edad", {}) as Dictionary).get(str(age), [])
+	var list: Array = ((rm.get("vetas_por_edad", {}) as Dictionary).get(str(age), []) as Array).duplicate()
+	list.append_array((dp(pid).civ.get("vetas_por_edad", {}) as Dictionary).get(str(age), [])) # --- C-67 a --- yerba silvestre guaraní
 	if list.is_empty() or _opts.get("sin_sitios", false) or pid >= bases.size():
 		return
 	var c := bases[pid] + Vector2i(2, 2)
@@ -4930,7 +5627,7 @@ func _age_veins(pid: int, age: int) -> void:
 					continue
 				var e := spawn_resource(type, s.x, s.y)
 				e.amount = _min_amt(type, int(v.get("cantidad", -1)))
-				e.res_owner = pid if type == "riqueza" else -1
+				e.res_owner = pid if type == "riqueza" or data.recursos[type].get("motor", false) else -1
 				k = (k + j + 1) % dirs.size()
 				placed = true
 				break
@@ -5558,6 +6255,12 @@ func state_hash() -> int:
 		if e.patrol or e.rumbo >= 0:
 			for v in [int(e.patrol), e.pat_x, e.pat_y, e.rumbo]:
 				h = ((h ^ (v & 0xffffffff)) * 16777619) & 0xffffffff
+		if e.patrol and e.pat_pts.size() > 2: # --- fluidez 5 ---
+			for q in e.pat_pts:
+				h = ((h ^ ((q.x * 31 + q.y) & 0xffffffff)) * 16777619) & 0xffffffff
+			h = ((h ^ e.pat_i) * 16777619) & 0xffffffff
+		if e.esc >= 0:
+			h = ((h ^ e.esc) * 16777619) & 0xffffffff
 	for f in flares:
 		for v in [f["id"], f["player"], f["x"], f["y"], f["tick"]]:
 			h = ((h ^ (int(v) & 0xffffffff)) * 16777619) & 0xffffffff

@@ -5,8 +5,10 @@ extends Control
 signal play(seed_value: int, civ: String, rival: String)
 signal watch(seed_value: int, civ: String, rival: String)
 signal campaigns
+signal arte_guerra # --- C-38 ---
 signal replay
 signal play_custom(args: Dictionary) # --- partida a medida ---
+signal cargar(args: Dictionary) # --- fluidez 6 --- {"cargar": ruta} o {"replay": ruta}
 
 var _seed_edit: LineEdit
 var _civ: OptionButton
@@ -42,6 +44,9 @@ var _op_hitos: CheckButton
 var _op_tiempo: OptionButton
 var _op_recursos: OptionButton
 var _op_ubic: OptionButton
+var _op_pob: OptionButton # C-50 a
+var _op_explorado: CheckButton # C-50 a
+var _pobs: Array = [] # reglas.opciones_partida.pob_max
 var _op_resumen: Label
 var _tiempos: Array = [] # minutos que ofrece reglas.opciones_partida.tiempo_limite_min
 # --- equipos ronda 3 --- tiempo límite por defecto en todos contra todos (opciones_partida.todos_contra_todos_tiempo_min)
@@ -85,14 +90,14 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "Raíces"
 	title.add_theme_font_override("font", load("res://assets/fonts/FiraSans-Bold.ttf"))
-	title.add_theme_font_size_override("font_size", 76)
+	title.add_theme_font_size_override("font_size", Hud.ts(76))
 	title.add_theme_color_override("font_color", Palette.UI_TEXT)
 	box.add_child(title)
 
 	var sub := Label.new()
 	sub.text = "Seis pueblos del sur global, 1400–1800"
 	sub.add_theme_font_override("font", Hud.font)
-	sub.add_theme_font_size_override("font_size", 20)
+	sub.add_theme_font_size_override("font_size", Hud.ts(20))
 	sub.add_theme_color_override("font_color", Palette.UI_ACCENT)
 	box.add_child(sub)
 
@@ -179,7 +184,7 @@ func _ready() -> void:
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(520, 70)
 	_info.add_theme_font_override("font", Hud.font)
-	_info.add_theme_font_size_override("font_size", 15)
+	_info.add_theme_font_size_override("font_size", Hud.ts(15))
 	_info.add_theme_color_override("font_color", Palette.UI_DIM)
 	box.add_child(_info)
 	_civ.item_selected.connect(func(_i: int) -> void: _describe(data))
@@ -193,11 +198,17 @@ func _ready() -> void:
 	var cb := _button("Campañas", func() -> void: campaigns.emit())
 	cb.custom_minimum_size.x = 185
 	crow.add_child(cb)
+	# --- C-38 --- Arte de la guerra junto a las campañas; «Red» baja al renglón de Cargar (el menú no crece).
+	var ag := _button("Arte de la guerra", func() -> void: arte_guerra.emit())
+	ag.tooltip_text = "Cinco misiones cortas, una idea cada una: economía, defensa, contadores, sitios y asedio. Medallas por tiempo."
+	crow.add_child(ag)
 	var pb := _button("A medida", open_custom)
 	pb.custom_minimum_size.x = 185
 	pb.tooltip_text = "Partida personalizada: mapa, jugadores, equipos, colores y opciones (1 contra 3, 1 contra 6…)."
 	crow.add_child(pb)
 	# --- fin partida a medida ---
+	for b: Control in crow.get_children():
+		b.custom_minimum_size.x = 120
 	box.add_child(_button("Escaramuza contra la IA", func() -> void: play.emit(_seed(), _pick(_civ), _pick(_rival))))
 	box.add_child(_button("Mirar IA contra IA", func() -> void: watch.emit(_seed(), _pick(_civ), _pick(_rival))))
 
@@ -215,8 +226,26 @@ func _ready() -> void:
 	row.add_child(_seed_edit)
 	box.add_child(row)
 
-	if FileAccess.file_exists("user://ultima_partida.json"):
-		box.add_child(_button("Ver la última partida", func() -> void: replay.emit()))
+	# --- fluidez 6 --- «Cargar» y «Repeticiones» comparten renglón (src/game/guardado.gd)
+	var grow := HBoxContainer.new()
+	grow.add_theme_constant_override("separation", 10)
+	box.add_child(grow)
+	var gb := _button("Cargar", func() -> void: Guardado.dialogo(self, "Cargar partida", Guardado.DIR_PARTIDAS, func(p: String) -> void: cargar.emit({"cargar": p})))
+	gb.custom_minimum_size.x = 185
+	gb.tooltip_text = "Partidas guardadas, autoguardados y la de la última vez que saliste."
+	grow.add_child(gb)
+	var rb := _button("Repeticiones", func() -> void: Guardado.dialogo(self, "Repeticiones", Guardado.DIR_REPES, func(p: String) -> void: cargar.emit({"replay": p})))
+	rb.custom_minimum_size.x = 185
+	rb.tooltip_text = "Las partidas terminadas: línea de tiempo, saltar a un minuto y velocidad ×2, ×4 u ×8."
+	grow.add_child(rb)
+	# --- red --- (C-38: «Red» pasó a este renglón, los tres más angostos)
+	var red_btn := _button("Red", open_red)
+	red_btn.tooltip_text = "1 contra 1 en red local o por IP (proceso/37)."
+	grow.add_child(red_btn)
+	for b: Control in grow.get_children():
+		b.custom_minimum_size.x = 120
+	# --- fin red ---
+	# --- fin fluidez 6 ---
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 10)
 	box.add_child(gap2)
@@ -225,20 +254,26 @@ func _ready() -> void:
 	var orow := HBoxContainer.new()
 	orow.add_theme_constant_override("separation", 10)
 	box.add_child(orow)
+	# Proceso 51: «Créditos» en el mismo renglón (la música CC BY-SA pide atribución; data/creditos.json).
 	var ob := _button("Opciones", func() -> void: open_options())
-	ob.custom_minimum_size.x = 185
+	ob.custom_minimum_size.x = 140
 	orow.add_child(ob)
+	var crb := _button("Créditos", func() -> void: open_credits())
+	crb.custom_minimum_size.x = 130
+	crb.tooltip_text = "Autores y licencias de la música, los íconos y los mapas."
+	orow.add_child(crb)
 	var qb := _button("Salir", _salir)
-	qb.custom_minimum_size.x = 185
+	qb.custom_minimum_size.x = 90
 	orow.add_child(qb)
 	_options = Opciones.dialogo(self, get_parent().get_parent() if get_parent() != null else null)
+	_credits = Creditos.dialogo(self)
 	# --- fin opciones ---
 
 	var hint := Label.new()
-	hint.text = "Clic izquierdo: seleccionar · Clic derecho: ordenar · Q W E R / A S D F / Z X C V: grilla de comandos\nH: centro · . : aldeano inactivo · Ctrl+1…9: grupos · F3: velocidad · Esc: pausa"
+	hint.text = "Clic izquierdo: seleccionar · Clic derecho: ordenar · Q W E R / A S D F / Z X C V: grilla de comandos\nH: centro · . : aldeano inactivo · Ctrl+1…9: grupos · F1…F4: cámaras (Ctrl guarda) · Esc: pausa"
 	# Abajo a la derecha, fuera de la columna: a 1366×768 (escala 120 %) debajo de "Salir" no entraba.
 	hint.add_theme_font_override("font", Hud.font)
-	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_font_size_override("font_size", Hud.ts(14))
 	hint.add_theme_color_override("font_color", Color(Palette.UI_DIM, 0.85))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.anchor_left = 1.0
@@ -279,6 +314,21 @@ func open_custom() -> void:
 # --- fin partida a medida ---
 
 
+# --- red ---
+var _red: SalaRed
+
+
+## Abre la sala «Red» encima del menú (también --abrir=red). Arranca como la partida a medida.
+func open_red() -> void:
+	if _red != null and is_instance_valid(_red):
+		return
+	_red = SalaRed.new()
+	add_child(_red)
+	_red.volver.connect(func() -> void: _red.queue_free())
+	_red.empezar.connect(func(a: Dictionary) -> void: play_custom.emit(a))
+# --- fin red ---
+
+
 # --- opciones ---
 var _options: PanelContainer
 
@@ -294,6 +344,14 @@ func _salir() -> void:
 
 func open_options() -> void:
 	_options.visible = true
+
+
+var _credits: PanelContainer
+
+
+## Créditos (también --abrir=creditos).
+func open_credits() -> void:
+	_credits.visible = true
 # --- fin opciones ---
 
 
@@ -308,7 +366,7 @@ func _button(text: String, cb: Callable) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(380, 54)
 	b.add_theme_font_override("font", Hud.font_b)
-	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_font_size_override("font_size", Hud.ts(21))
 	var n := StyleBoxFlat.new()
 	n.bg_color = Color(1, 1, 1, 0.07)
 	n.set_corner_radius_all(6)
@@ -418,7 +476,7 @@ func _small(items: Array, w: float, sel: int) -> OptionButton:
 	var ob := OptionButton.new()
 	ob.custom_minimum_size = Vector2(w, 32)
 	ob.add_theme_font_override("font", Hud.font)
-	ob.add_theme_font_size_override("font_size", 14)
+	ob.add_theme_font_size_override("font_size", Hud.ts(14))
 	for it in items:
 		ob.add_item(it)
 	ob.selected = sel
@@ -540,7 +598,7 @@ func _build_match_options(col: VBoxContainer) -> void:
 	for m in _tiempos:
 		tnames.append("Sin límite" if int(m) == 0 else "%d minutos" % int(m))
 	_op_tiempo = _small(tnames, 130, maxi(0, _tiempos.find(int(cur.get("tiempo_limite_min", 0)))))
-	_op_tiempo.tooltip_text = "Al cumplirse el tiempo gana el equipo con más puntos (F6 durante la partida)."
+	_op_tiempo.tooltip_text = "Al cumplirse el tiempo gana el equipo con más puntos (F8 durante la partida)."
 	trow.add_child(_op_tiempo)
 	trow.add_child(_label("Recursos", 70))
 	var rnames: Array = []
@@ -562,18 +620,29 @@ func _build_match_options(col: VBoxContainer) -> void:
 		unames.append(u[1])
 	_op_ubic = _small(unames, 170, maxi(0, UBICACION.map(func(u: Array) -> String: return u[0]).find(str(cur.get("ubicacion_equipos", "juntos")))))
 	urow.add_child(_op_ubic)
+	# C-50 a: población máxima y mapa explorado («revelar mapa» de AoE4).
+	urow.add_child(_label("Población", 70))
+	_pobs = op.get("pob_max", [int(_data.reglas["pob_max"])])
+	var pnames: Array = []
+	for v in _pobs:
+		pnames.append(str(int(v)))
+	_op_pob = _small(pnames, 80, maxi(0, _pobs.find(int(cur.get("pob_max", _data.reglas["pob_max"])))))
+	_op_pob.tooltip_text = "Población máxima de cada jugador."
+	urow.add_child(_op_pob)
+	_op_explorado = _check("Mapa explorado", bool(cur.get("explorado", false)), "Todo el mapa arranca explorado: se ve el terreno y lo que había al empezar. Lo que tus unidades no ven sigue en niebla.")
+	urow.add_child(_op_explorado)
 	col.add_child(urow)
 	_op_resumen = Label.new()
 	_op_resumen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_op_resumen.custom_minimum_size = Vector2(600, 0)
 	_op_resumen.add_theme_font_override("font", Hud.font)
-	_op_resumen.add_theme_font_size_override("font_size", 14)
+	_op_resumen.add_theme_font_size_override("font_size", Hud.ts(14))
 	_op_resumen.add_theme_color_override("font_color", Palette.UI_DIM)
 	col.add_child(_op_resumen)
 	_op_tiempo.item_selected.connect(func(_i: int) -> void: _ffa_auto = false) # --- equipos ronda 3 --- lo eligió el jugador
-	for ob: OptionButton in [_op_tiempo, _op_recursos, _op_ubic]:
+	for ob: OptionButton in [_op_tiempo, _op_recursos, _op_ubic, _op_pob]:
 		ob.item_selected.connect(func(_i: int) -> void: _refresh_match_options(true))
-	for cb: CheckButton in [_op_sitios, _op_hitos, _op_maravilla]:
+	for cb: CheckButton in [_op_sitios, _op_hitos, _op_maravilla, _op_explorado]:
 		cb.toggled.connect(func(_b: bool) -> void: _refresh_match_options(true))
 	# --sitios=no, --tiempo=30… también preeligen en el menú (para las capturas).
 	var ma := {}
@@ -592,6 +661,10 @@ func _build_match_options(col: VBoxContainer) -> void:
 		_ffa_was = true # --- equipos ronda 3 --- el tiempo pedido por argumento no se toca
 	if ma.has("recursos"):
 		_op_recursos.selected = maxi(0, RECURSOS.map(func(r: Array) -> String: return r[0]).find(ma["recursos"]))
+	if ma.has("pob"):
+		_op_pob.selected = maxi(0, _pobs.find(int(ma["pob"])))
+	if ma.has("explorado"):
+		_op_explorado.button_pressed = ma["explorado"] == "si"
 	if ma.has("ubicacion"):
 		_op_ubic.selected = maxi(0, UBICACION.map(func(u: Array) -> String: return u[0]).find(ma["ubicacion"]))
 
@@ -622,7 +695,7 @@ func _check(text: String, on: bool, tip: String) -> CheckButton:
 	cb.button_pressed = on
 	cb.tooltip_text = tip
 	cb.add_theme_font_override("font", Hud.font)
-	cb.add_theme_font_size_override("font_size", 15)
+	cb.add_theme_font_size_override("font_size", Hud.ts(15))
 	Opciones.interruptor_en(cb) # --- equipos ronda 3 --- apagado se veía como un punto suelto
 	return cb
 
@@ -662,7 +735,7 @@ func _refresh_match_options(save := false) -> void:
 	if save:
 		# Lo que puso el menú por ser todos contra todos no se recuerda para la próxima partida.
 		var keep_mins := _ffa_prev if _ffa_auto else mins
-		Opciones.partida = {"sitios": _op_sitios.button_pressed, "hitos": _op_hitos.button_pressed, "maravilla": _op_maravilla.button_pressed, "tiempo_limite_min": keep_mins, "recursos": RECURSOS[maxi(0, _op_recursos.selected)][0], "ubicacion_equipos": UBICACION[maxi(0, _op_ubic.selected)][0]}
+		Opciones.partida = {"sitios": _op_sitios.button_pressed, "hitos": _op_hitos.button_pressed, "maravilla": _op_maravilla.button_pressed, "tiempo_limite_min": keep_mins, "recursos": RECURSOS[maxi(0, _op_recursos.selected)][0], "ubicacion_equipos": UBICACION[maxi(0, _op_ubic.selected)][0], "pob_max": int(_pobs[maxi(0, _op_pob.selected)]), "explorado": _op_explorado.button_pressed}
 		Opciones.guardar()
 
 
@@ -691,9 +764,21 @@ func match_args() -> Dictionary:
 		"maravilla": "si" if _op_maravilla.button_pressed else "no",
 		"tiempo": str(int(_tiempos[maxi(0, _op_tiempo.selected)])),
 		"recursos": RECURSOS[maxi(0, _op_recursos.selected)][0],
+		"pob": str(int(_pobs[maxi(0, _op_pob.selected)])),
+		"explorado": "si" if _op_explorado.button_pressed else "no",
 	}
 	if not _op_ubic.disabled:
 		out["ubicacion"] = UBICACION[maxi(0, _op_ubic.selected)][0]
+	return out
+
+
+## C-63 a: IA contra IA arranca siempre con los sitios prendidos. Lo de Fácil sin sitios
+## (`menu_por_dificultad`) es para la primera partida de alguien nuevo, no para mirar; si el
+## jugador apagó los sitios a mano (opciones guardadas), se respeta.
+func watch_args() -> Dictionary:
+	var out := match_args()
+	if Opciones.partida.is_empty():
+		out["sitios"] = "si" if bool(_data.reglas["opciones_partida"]["menu"].get("sitios", true)) else "no"
 	return out
 # --- fin opciones de partida ---
 

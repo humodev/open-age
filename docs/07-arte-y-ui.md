@@ -64,7 +64,7 @@ Luz: un sol cálido de tarde con sombras suaves, cielo frío y oclusión ambient
 
 ## Cámara
 
-- Perspectiva con lente larga y ángulo alto, para que el mapa se lea casi como un plano sin perder volumen.
+- Perspectiva como AoE4 (D-033, `proceso/59`): lente abierta y cámara cerca, así lo lejano (arriba de la pantalla) se ve claramente más chico. Antes era una lente larga, casi un plano. Los valores están en `data/interfaz.json → camara`; el zoom se mide como la escala del centro de la pantalla, así el aldeano del centro mide lo mismo con cualquier lente.
 - Zoom limitado entre una vista de batalla y una vista táctica.
 - Desplazamiento con teclado, bordes de pantalla y arrastre con botón del medio.
 
@@ -119,7 +119,8 @@ Lo que pasa en la partida se lee sobre el mapa, sin abrir paneles (`src/game/ui/
 | Detener | `S` con unidades seleccionadas |
 | Grupos | `Ctrl + 1…9` para asignar, `Mayús + 1…9` para sumar la selección, `1…9` para seleccionar (doble toque centra) |
 | Ir al último ataque o suceso | `Espacio`; `Inicio` recorre los anteriores |
-| Marcadores de cámara (8) | `Ctrl + Alt + 1…8` guarda, `Alt + 1…8` vuelve; `F7…F9` son atajos de los tres primeros (`Ctrl + F7…F9` guarda). Con `Alt` porque `Ctrl + número` son los grupos |
+| Marcadores de cámara (8) | Como AoE4 (C-35 b): `Ctrl + F1…F4` guarda y `F1…F4` vuelve (también `Mayús + F`, la tecla de vuelta de AoE4). Los ocho, con `Ctrl + Alt + 1…8` y `Alt + 1…8` (con `Alt` porque `Ctrl + número` son los grupos) |
+| Paneles | `F5` economía, `F6` edad, `F7` sucesos, `F8` puntaje y tributos, `F9` ayuda (cómo juega mi pueblo), `F10` pausa, `F11` «Mi base», `F12` hoja de atajos, `K` velocidad. Se corrieron de F1–F6 para dejarle F1–F4 a la cámara (C-35 b, `proceso/52`) |
 | Submenús del aldeano | `Q` Economía, `W` Militar; `Esc`, `V` o clic derecho sobre la grilla vuelve |
 | Aldeano inactivo | `.` |
 | Centro | `H` |

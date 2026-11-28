@@ -43,7 +43,12 @@ var _anim_total := 0 # todas las figuras animadas en pantalla
 var _anim_total_prev := 0
 var _anim_div_comp := 1
 var _anim_cam: Camera3D
+var _anim_k := 1.0 # distancia real por unidad de zoom de la cámara (RtsCamera.k_dist)
 var render_us := 0 # tiempo acumulado en render (tools/aldeanos_animados.gd lo lee para medir)
+# --- fluidez 7 --- la base linda: tierra pisada, pilas, granjas, tocones, estandartes y modo foto
+var base_linda := BaseLinda.new()
+var _arboles := {} # id -> true (los que dejan tocón)
+# --- fin fluidez 7 ---
 
 
 func setup(s: Sim, local_player: int) -> void:
@@ -65,6 +70,7 @@ func setup(s: Sim, local_player: int) -> void:
 	_rally_flag = _make_flag()
 	_rally_flag.visible = false
 	add_child(_rally_flag)
+	base_linda.setup(self) # --- fluidez 7 ---
 	on_tick([])
 	for v in visuals.values():
 		v["prev"] = v["cur"]
@@ -695,6 +701,7 @@ func _build_resources() -> void:
 		match e.type:
 			"arbol":
 				trees[_hash(e.id) % trees.size()].append(e)
+				_arboles[e.id] = true # --- fluidez 7 ---
 			"arbusto":
 				bushes.append(e)
 			_:
@@ -777,6 +784,12 @@ func _make_visual(e: SimEntity) -> Dictionary:
 			var tropa: Dictionary = _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {})
 			var av := AldeanoAnimado.crear(sim.dp(e.owner).civ.get("estilo", {}), team, FIGURE_H * _unit_k, civ, e.type, e.def, tropa)
 			v["anim"] = av
+			var sx := AldeanoAnimado.sexo(e.id, e.def) # --- aldeanos por retrato ---
+			if sx != "" and not av.tropa:
+				AldeanoAnimado.vestir(av, civ, sx, _age_of(e.owner))
+				v["sexo"] = sx
+				v["civ"] = civ
+				v["anim_age"] = _age_of(e.owner) # la ropa cambia con la edad
 			if av.tropa:
 				v["anim_age"] = _age_of(e.owner) # el equipo cambia con la edad
 			body = av.node
@@ -913,7 +926,53 @@ func _model_for(owner: int, type: String, size: float, unit: bool, team := Color
 	_each_geo(inst, func(g: GeometryInstance3D) -> void:
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		_matte(g))
+	if not unit:
+		_equipo_edificio(inst, name, path, team)
 	return holder
+
+
+static var _equipo_cfg := {}
+static var _equipo_mats := {} # "<id del material>_<color>" -> ShaderMaterial
+static var _equipo_masks := {} # ruta -> Texture2D
+
+
+## Color del equipo en un edificio generado (proceso/58-edificios-locales): las telas, toldos y
+## fajas que la referencia pintó en rojo plano toman el color del jugador con la máscara
+## <modelo>_mascara.png (tools/mascara_equipo_3d.py --edificio) y equipo_3d.gdshader, como los
+## aldeanos de Meshy. Sin entrada en data/modelos_equipo.json, el modelo queda como está.
+static func _equipo_edificio(inst: Node3D, name: String, path: String, team: Color) -> void:
+	if _equipo_cfg.is_empty():
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/modelos_equipo.json"))
+		_equipo_cfg = raw if raw is Dictionary else {"_vacio": true}
+	var cfg: Dictionary = (_equipo_cfg.get("mascaras", {}) as Dictionary).get(name, {})
+	if cfg.is_empty():
+		return
+	var mpath := path.get_basename() + "_mascara.png"
+	if not _equipo_masks.has(mpath):
+		_equipo_masks[mpath] = load(mpath) if ResourceLoader.exists(mpath) else null
+	var mask: Texture2D = _equipo_masks[mpath]
+	if mask == null:
+		return
+	_each_geo(inst, func(g: GeometryInstance3D) -> void:
+		if not g is MeshInstance3D or (g as MeshInstance3D).mesh == null:
+			return
+		var mi := g as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var base := mi.get_surface_override_material(i)
+			if base == null:
+				base = mi.mesh.surface_get_material(i)
+			if not base is StandardMaterial3D or (base as StandardMaterial3D).albedo_texture == null:
+				continue
+			var key := "%d_%s" % [base.get_instance_id(), team.to_html()]
+			if not _equipo_mats.has(key):
+				var m := ShaderMaterial.new()
+				m.shader = load("res://src/game/shaders/equipo_3d.gdshader")
+				m.set_shader_parameter("textura", (base as StandardMaterial3D).albedo_texture)
+				m.set_shader_parameter("mascara", mask)
+				m.set_shader_parameter("equipo", team)
+				m.set_shader_parameter("luz_ref", float(cfg.get("luz_ref", 0.08)))
+				_equipo_mats[key] = m
+			mi.set_surface_override_material(i, _equipo_mats[key]))
 
 
 static var _waists := {} # ruta -> {c: centro xz, r: radios xz, y: alto de la cintura}, en coordenadas del modelo
@@ -1057,7 +1116,9 @@ func _stretch_k(e: SimEntity, h: float) -> float:
 	var ev: Dictionary = sim.data.reglas.get("escala_visual", {})
 	# --- veterano ronda 5 --- tope propio de un modelo (la ruka: domo bajo)
 	var modelo: String = sim.dp(e.owner).civ.get("estilo", {}).get("modelos", {}).get(e.type, "")
-	var tope := float((ev.get("estirar_modelo_max_por_modelo", {}) as Dictionary).get(modelo, ev.get("estirar_modelo_max_pct", 150)))
+	# C-106: el tope vale también para el modelo del pipeline del mismo nombre («local/mapuches_casa»).
+	var topes: Dictionary = ev.get("estirar_modelo_max_por_modelo", {})
+	var tope := float(topes.get(modelo, topes.get(modelo.get_file(), ev.get("estirar_modelo_max_pct", 150))))
 	return clampf(want / h, 1.0, tope / 100.0)
 
 
@@ -1133,7 +1194,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 		# sin_modelo: en esa edad el tipo deja el modelo generado y usa la maqueta (el centro
 		# etíope en Gondar pasa de la tienda real al castillo; proceso/24, 4i).
 		if not (cfg.get("sin_modelo", []) as Array).has(e.type):
-			model = _model_for(e.owner, e.type, body * esc, false)
+			model = _model_for(e.owner, e.type, body * esc, false, team)
 		if model != null:
 			if cfg.has("modelo_tinte"):
 				_tint(model, Color(cfg["modelo_tinte"]))
@@ -1147,7 +1208,10 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			# El estandarte va aparte: no se estira con el modelo (media vuelta, como el modelo).
 			var flag_at := Node3D.new()
 			flag_at.rotation.y = GLB_FRENTE_YAW
-			Meshes.team_banner(flag_at, Vector3(e.w * 0.42, 0, -e.h * 0.42), team)
+			if CivMeshes.bandera_para(e.type, e.def): # --- fluidez 7 --- solo donde importa y más chico
+				Meshes.bandera_k = CivMeshes.bandera_escala()
+				Meshes.team_banner(flag_at, Vector3(e.w * 0.42, 0, -e.h * 0.42), team)
+				Meshes.bandera_k = 1.0
 			outer.add_child(flag_at)
 			var dm := CivMeshes.decor(e.type, e.def, team, cfg, e.w, e.h, top * k * alto, body * esc)
 			if dm != null:
@@ -1189,6 +1253,15 @@ static func _tint(n: Node, tint: Color) -> void:
 		var mi := g as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(i)
+			if m is ShaderMaterial: # color del equipo (proceso/58): el tono de la edad va en `tinte`
+				var ks := "%d_%s" % [m.get_instance_id(), tint.to_html()]
+				if not _tint_cache.has(ks):
+					var sm := (m as ShaderMaterial).duplicate() as ShaderMaterial
+					var t0: Color = sm.get_shader_parameter("tinte") if sm.get_shader_parameter("tinte") != null else Color(1.18, 1.15, 1.1)
+					sm.set_shader_parameter("tinte", t0 * tint)
+					_tint_cache[ks] = sm
+				mi.set_surface_override_material(i, _tint_cache[ks])
+				continue
 			if not m is StandardMaterial3D:
 				continue
 			var key := "%d_%s" % [m.get_instance_id(), tint.to_html()]
@@ -1341,7 +1414,7 @@ func on_tick(events: Array) -> void:
 				if not v.is_empty():
 					v["pop"] = 1.0
 			"deposit":
-				pass
+				base_linda.deposito(ev) # --- fluidez 7 ---
 
 
 func _on_died(id: int) -> void:
@@ -1350,7 +1423,11 @@ func _on_died(id: int) -> void:
 		var mm: MultiMesh = slot[0]
 		mm.set_instance_transform(slot[1], Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 		_res_slot.erase(id)
+		if _arboles.has(id): # --- fluidez 7 --- el árbol talado deja el tocón
+			_arboles.erase(id)
+			base_linda.tocon(slot[2])
 		return
+	base_linda.olvidar(id) # --- fluidez 7 ---
 	var v: Dictionary = visuals.get(id, {})
 	if v.is_empty():
 		return
@@ -1596,6 +1673,7 @@ func render(alpha: float, delta: float) -> void:
 	_anim_total_prev = _anim_total
 	_anim_total = 0
 	_anim_cam = get_viewport().get_camera_3d()
+	_anim_k = RtsCamera.k_dist() if _anim_cam != null and _anim_cam.get_parent() is RtsCamera else 1.0
 	# Esqueletos compartidos entre las figuras que hacen lo mismo (rendimiento.compartir).
 	AldeanoAnimado.preparar_coros(self)
 	AldeanoAnimado.avanzar_coros(delta * velocidad)
@@ -1620,7 +1698,19 @@ func render(alpha: float, delta: float) -> void:
 	_render_rally()
 	_render_fx(delta)
 	_render_fog(delta)
+	base_linda.render(delta) # --- fluidez 7 ---
 	render_us += Time.get_ticks_usec() - t0
+
+
+# --- fluidez 7 --- Modo foto: la tecla de Opciones → Teclas («modo_foto», O de fábrica).
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or sim == null:
+		return
+	if Teclas.es(k.physical_keycode, "modo_foto"):
+		base_linda.alternar_foto()
+		get_viewport().set_input_as_handled()
+# --- fin fluidez 7 ---
 
 
 func tick_counter() -> int:
@@ -1686,7 +1776,10 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 	var body: Node3D = v["body"]
 	if v.has("anim_age") and int(v["anim_age"]) != _age_of(e.owner):
 		v["anim_age"] = _age_of(e.owner)
-		AldeanoAnimado.equipar(v["anim"], _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {}))
+		if v.has("sexo"): # --- aldeanos por retrato ---
+			AldeanoAnimado.vestir(v["anim"], v["civ"], v["sexo"], _age_of(e.owner))
+		else:
+			AldeanoAnimado.equipar(v["anim"], _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {}))
 	if v.has("age") and int(v["age"]) != _age_of(e.owner):
 		v["age"] = _age_of(e.owner)
 		(body as MeshInstance3D).mesh = unit_mesh_for(e)
@@ -1766,7 +1859,9 @@ func _render_anim(e: SimEntity, v: Dictionary, moving: bool, walked: float, delt
 	if _anim_cam != null:
 		if not _anim_cam.is_position_in_frustum(node.position + Vector3(0, 0.4, 0)):
 			return
-		dist = _anim_cam.global_position.distance_to(node.position)
+		# En la escala de la lente de referencia (proceso/59): la cámara está más cerca con la
+		# lente abierta, pero lo que importa es cuánto mide la figura en pantalla.
+		dist = _anim_cam.global_position.distance_to(node.position) / _anim_k
 		if dist > AldeanoAnimado.lejos_m:
 			div *= 2
 	var lejos := dist > AldeanoAnimado.compartir_desde_m or (_anim_total_prev > AldeanoAnimado.compartir_con_mas_de and dist > AldeanoAnimado.cerca_m)
@@ -1825,7 +1920,7 @@ func _update_ring(e: SimEntity, v: Dictionary) -> void:
 	var ring: MeshInstance3D = v["ring"]
 	var sel := selected.has(e.id)
 	var hov := hovered == e.id
-	ring.visible = sel or hov
+	ring.visible = (sel or hov) and not base_linda.foto() # --- fluidez 7 --- (modo foto: sin anillos)
 	if ring.visible:
 		var c := Color(1, 1, 1, 0.95)
 		if e.owner != local:

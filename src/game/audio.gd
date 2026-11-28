@@ -37,15 +37,11 @@ const MUSIC := {
 ## Música propia de cada pueblo; se alterna con la general (assets/audio/musica/README.md).
 const CIV_MUSIC := {
 	"tawantinsuyu": {"paz": ["musica/tawantinsuyu/musica_andes_flauta_de_pan_1.ogg", "musica/tawantinsuyu/musica_andes_charango_1.ogg", "musica/musica_flauta_de_pan.ogg"]},
-	"mapuches": {"combate": ["musica/mapuche/musica_mapuche_pifilka_1.ogg", "musica/mapuche/musica_mapuche_pifilka_2.ogg", "musica/musica_marcha_batalla.ogg"]},
+	# Mapuches: la pifilka pasó a la paz (C-08 a), en data/audio.json; en el combate, la general.
 	"guaranies": {"paz": ["musica/guarani/musica_guarani_selva_generica_1.ogg"]},
-	# Palmares: sin pistas propias hasta tener ngoma, marimba y kisanji sintetizados. Salieron los toques
-	# de capoeira (iúna, angola), el ijexá y el "Tropical loop" genérico (revisión histórica 25, 01 R3 y 02 n.º 10).
-	# Ayutthaya: salieron la pista titulada como Lan Xang y "Bamboo Blitz" (25, 03 n.º 2). Maha Nimit sigue
-	# hasta que se conteste C-59.
-	"ayutthaya": {
-		"paz": ["musica/ayutthaya/musica_ayutthaya_maha_nimit_1.ogg"],
-	},
+	# Palmares y Ayutthaya: sus loops de paz sintetizados están en data/audio.json (C-73 a). De Palmares
+	# salieron los toques de capoeira (iúna, angola), el ijexá y el "Tropical loop" (25, 01 R3 y 02 n.º 10);
+	# de Ayutthaya, la pista titulada como Lan Xang, "Bamboo Blitz" (25, 03 n.º 2) y Tra Nimit (C-73 a).
 }
 
 var sim: Sim
@@ -109,7 +105,8 @@ func _civ_music(civ: String, mood: String) -> Array:
 # --- fin sonido por pueblo ---
 
 # --- fluidez 4 --- Con las alertas por zona (src/game/ui/alertas.gd) cada ataque suena con su
-## tipo; la alarma del suceso "alert" solo suena por ahí cuando ninguna alerta la tapó.
+## tipo; la alarma genérica del suceso "alert" solo suena por ahí cuando ninguna alerta la tapó.
+## La alarma propia del pueblo suena igual (regresión corregida en proceso/51).
 func _alertas_por_zona() -> bool:
 	var path := "res://data/interfaz.json"
 	if not _alertas_cfg.has("activo") and FileAccess.file_exists(path):
@@ -356,7 +353,10 @@ func on_events(events: Array) -> void:
 					ui("tech")
 			"alert":
 				if pid == local:
-					if not _alertas_por_zona() and not civ_sfx("alarma"): # --- fluidez 4 ---
+					# --- regresión alarma (proceso/51) --- la alarma propia del pueblo suena siempre al
+					# empezar un ataque (el freno de 15 s de "alert" y su min_s la espacian); las alertas
+					# por zona solo reemplazan la genérica, no la del pueblo.
+					if not civ_sfx("alarma") and not _alertas_por_zona(): # --- fluidez 4 ---
 						ui("alerta", -8.0)
 					_combat_until = _clock + 20.0
 			"trained":

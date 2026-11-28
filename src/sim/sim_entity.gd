@@ -3,7 +3,7 @@ extends RefCounted
 ## Una entidad de la simulación. Las capacidades salen de `def` (datos), no de subclases.
 
 enum Cat { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, ATTACK_MOVE, ATTACK, GATHER, RETURN, BUILD, GARRISON, HOLD, GROUND, TRADE } # --- esport 1a --- GROUND: atacar el suelo; --- comercio --- TRADE: ruta
+enum Order { IDLE, MOVE, ATTACK_MOVE, ATTACK, GATHER, RETURN, BUILD, GARRISON, HOLD, GROUND, TRADE, FOLLOW } # --- esport 1a --- GROUND: atacar el suelo; --- comercio --- TRADE: ruta; --- fluidez 5 --- FOLLOW: escoltar
 
 var id: int
 var owner: int = -1 # -1 = naturaleza
@@ -47,6 +47,13 @@ var amove_y: int
 var patrol := false
 var pat_x: int
 var pat_y: int
+# --- fluidez 5 --- Patrulla de varios puntos (Mayús): la vuelta recorre pat_pts en ronda; pat_i es
+# el punto hacia el que va. Con dos puntos o menos se usa la ida y vuelta de arriba.
+var pat_pts: Array[Vector2i] = []
+var pat_i := 0
+# Escolta: id de la unidad propia que sigue (orden FOLLOW, o pelea y vuelve a ella); -1 ninguna.
+var esc := -1
+# --- fin fluidez 5 ---
 # --- esport 1a --- Atacar el suelo: el punto donde tira el asedio de área (orden GROUND).
 var gnd_x: int
 var gnd_y: int
@@ -54,6 +61,10 @@ var rumbo := -1 # último rumbo de su formación (0..15); "formar" lo usa para c
 var cooldown: int = 0
 var gather_kind: String = ""
 var gather_acc: int = 0
+# --- rendimiento 3 --- tasa de recolección guardada (Sim._do_gather): fuente, época y valor
+var rate_t: int = -1
+var rate_ep: int = -1
+var rate_v: int = 0
 var carry_res: String = ""
 var carry: int = 0
 var anchored := false # trabajando quieto: la separación lo empuja menos
@@ -61,6 +72,16 @@ var stuck: int = 0
 var prog_d: int = 0 # recolección: menor distancia al recurso desde que eligió camino
 var prog_i: int = 0 # recolección: casilla del camino a la que llegó
 var prog_tick: int = 0 # recolección: último tick en que se acercó
+# --- movimiento 60 --- (proceso/60)
+var mv_x: int = 0 # último paso pedido (milésimas): hacia dónde camina, para la separación
+var mv_y: int = 0
+var mv_tick: int = -10 # tick de ese paso
+var arr_d: int = 0 # menor distancia al destino (o a la casilla siguiente) desde el último avance
+var arr_i: int = 0 # casilla del camino a la que llegó
+var arr_tick: int = 0 # último tick en que avanzó
+var arr_n: int = 0 # caminos recalculados sin avanzar
+var rodeo := false # en grupo: hay algo sólido entre ella y su lugar
+var rodeo_wp: int = -1 # en grupo, con rodeo: casilla del camino del grupo hacia la que va (-1: camino propio)
 var inside: int = -1 # id del edificio que la aloja
 var last_combat: int = -100000 # último tick en que pegó o recibió un golpe
 var slow_until: int = -1 # frenada (boleadoras) hasta este tick
