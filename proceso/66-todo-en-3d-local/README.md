@@ -2,7 +2,6 @@
 
 > **Pedido del autor (2026-11-28):** hacer en 3D LOCAL (gratis) todo lo que faltaba, aprovechando al máximo el pipeline local, y DOCUMENTAR qué es cada pieza y cómo se hizo, para poder rehacerla en Meshy más adelante. Inventario de todos los edificios de los 18 pueblos y de los neutrales; primero los neutrales y las sobras del proceso 64, después los seis jugables y por último los rivales solo de IA, con juegos compartidos (andinos sobre el inca, tupíes cerca del guaraní, un juego colonial común con detalles por potencia; Adal y Birmania propios). Catálogo de todas las piezas 3D (`docs/catalogo-3d.md` y `data/catalogo_3d.json`). Capturas por grupo en dos colores.
 
-*(En curso: este README se completa grupo por grupo.)*
 
 ## Inventario
 
@@ -12,6 +11,27 @@
 - **neutrales** (dueño -1): la feria en sus tres estilos (por terreno), el ingenio, el sitio sagrado y Lalibela.
 
 Antes de este proceso ([tabla entera](pruebas/inventario_antes.md)): **local 86, recinto 15, pieza por casillas 94, maqueta 130**. Las 130 maquetas: 120 de los doce rivales (10 tipos cada uno), las 6 neutrales y 4 sobras de los jugables (corral y hoyo mapuches, gult etíope, fojo de Palmares).
+
+Después ([tabla entera](pruebas/inventario_despues.md)): **local 119, recinto 112, pieza por casillas 94, maqueta 0**. Todo edificio que el juego puede mostrar tiene ya un modelo 3D o un recinto.
+
+| | Antes | Después |
+|---|---|---|
+| Modelo del pipeline local (`local/…`) | 86 | 119 |
+| Recinto armado por partes (`recinto/…`) | 15 | 112 |
+| Pieza por casillas (muros, puertas, caminos, campos) | 94 | 94 |
+| Maqueta procedural | 130 | **0** |
+
+**Piezas nuevas del pipeline (19 GLB):** casa redonda de piedra y de bahareque (andinos), mirador tupí, huanca (sitio sagrado), ingenio, almacén, cuerpo de guardia, garita, casa de ladrillo holandesa y casa bandeirista de taipa (coloniales), casa de Harar, tienda del imán, torre del Jugol y cuartel (Adal), *ein*, cuartel, sala del *pyatthat*, *kyaung* y *zedi* (Birmania). Referencias:
+
+![Referencias de FLUX (intento a)](img/referencias_a.jpg)
+
+**Descartadas** (quedan en `piezas_66.json` con su motivo y en el catálogo): la mezquita de Adal (FLUX le puso una cruz dos veces), Lalibela (losa y torre en T), y la casa encalada y la capilla coloniales (tres intentos: el alfa por fondo se come las paredes blancas y Paint las agrisa). Lalibela, la casa y la capilla van procedurales en `Recintos._prop`.
+
+## Catálogo 3D
+
+`catalogo.py` escribe [`docs/catalogo-3d.md`](../../docs/catalogo-3d.md) y `data/catalogo_3d.json`: **370 entradas** (99 edificios sueltos, 112 recintos, 19 estilos de piezas por casillas, 12 aldeanos, 23 soldados, 3 montados, 18 animales, 10 del paisaje, KayKit y 73 GLB sin uso). Por pieza: usos (pueblo, id, nombre), fuente (Meshy, pipeline local, recinto, procedural, KayKit), referencia y prompt (o imágenes de entrada de Meshy, sacadas de `assets/generados/registro.jsonl`), receta, GLB, rig, método y cobertura del color del equipo, debilidades y prioridad para rehacer en Meshy con el motivo. Tiene una sección «Cómo recrear» con los comandos de cada fuente. Las debilidades y prioridades a mano están en `NOTAS` del script; lo demás sale de los datos, así que se regenera con un comando.
+
+Prioridad alta para Meshy: la casa colonial encalada (procedural), el almacén colonial, Lalibela, el hito y la maravilla de Adal (sin mezquita), el fortín de Ayutthaya y el Qorikancha.
 
 ## Método
 
@@ -99,9 +119,39 @@ Lo que la maqueta de C-71 adelantaba, en 3D: la casa de teca sobre pilotes (*ein
 ![Birmania, azul](img/birmanos_azul.jpg)
 ![Birmania, violeta](img/birmanos_violeta.jpg)
 
+## Pruebas
+
+| Prueba | Resultado |
+|---|---|
+| `test_determinism` | OK, hash **3617052205, igual** (todo es imagen) ([salida](pruebas/test_determinism.txt)) |
+| `civ_smoke` | Sin errores ([salida](pruebas/civ_smoke.txt)) |
+| `campaign_smoke` | Sin errores, todas las misiones con sus rivales ([salida](pruebas/campaign_smoke.txt)) |
+| `iconos` | OK, 780 grillas ([salida](pruebas/iconos.txt)) |
+| `grilla` | OK ([salida](pruebas/grilla.txt)) |
+| Autotest con ventana (`--autotest --civ=etiopia --terreno=llano`) | OK, 260 controles, a la primera ([salida](pruebas/autotest_etiopia.txt)) |
+| FPS, base de la IV con todos los edificios nuevos (`--demo=base_completa --perf`) | Castilla 138–145, Birmania 143–145, chankas 141–145 (tope del monitor), 770–890 objetos dibujados ([salida](pruebas/fps.txt)) |
+
+## Tropiezos
+
+- **Paredes blancas:** con fondo gris claro, `gen3d_entradas.py` arma el alfa por la distancia al color del fondo y se come el encalado: la casa colonial salió como un prisma de tejas. Con fondo oscuro salió de frente (una lámina) y desde 40°, rota. Lo mismo que el fortín de Ayutthaya del proceso 65. Las referencias blancas ahora piden fondo carbón; casa y capilla quedaron procedurales.
+- **Tejas pardas en la máscara:** con ±15° de tono, las tejas del ingenio entraban como color del equipo (46 %). Coloniales a ±8° y el ingenio sin faja: 23 %.
+- **FLUX y los símbolos:** la mezquita salió dos veces con cruz aun pidiendo «no cross» (como la cruz de la iglesia etíope del proceso 58).
+- **CUDA sin memoria** en Paint una vez (otro proceso usó la GPU un momento): se reanudó; el pipeline saltea los pasos hechos.
+- **Patio flotante:** sobre un cerro (`monte`), el patio es una losa a la altura de la cima; en la cumbre chanka tapaba todo. Sin patio sobre cerros.
+- **Demo con pocos edificios:** la cámara quedaba lejos de lo puesto; ahora va al medio con `--tipos`.
+- **Herencia de estilo:** las potencias heredan de `invasores`, pero un `estilo` propio pisa entero al heredado: cada potencia lleva una copia del estilo con sus modelos (anotado en `_estilo`).
+
+## Pendientes
+
+- Mezquita de Adal: otra referencia (por ejemplo, la mezquita de Jami de Harar con sus dos alminares) o Meshy, y revisar con alguien de Harar.
+- La casa y la capilla coloniales en Meshy, con la referencia de fondo oscuro (`colonial_casa_43`); el almacén, igual.
+- Las banderas de Portugal [verificar] y de los paulistas.
+- El techo azul oscuro del *ein* birmano se puede confundir con el equipo azul.
+
 ## Commits
 
 - `54c43a4` inventario, herramientas, andinos, tupíes y sobras
 - `7a6e104` neutrales y potencias coloniales
 - `6a6da02` Adal
-- (este) Birmania
+- `3200147` Birmania
+- (este) catálogo 3D, pruebas, inventario final, índice y estado

@@ -58,6 +58,20 @@ NOTAS = {
     "local/mapuches_rewe_malon": ("ruka suelta agrandada parejo: se lee como una casa gigante", "media"),
     "local/tawantinsuyu_torre": ("se parece a la fortaleza (terrazas escalonadas)", "baja"),
     "local/tawantinsuyu_fortaleza": ("se parece a la torre; la fortaleza en uso es el recinto", "baja"),
+    "recinto/colonial_casa_castilla": ("casa procedural de cajas: el pipeline no dio las paredes encaladas", "alta"),
+    "recinto/colonial_casa_portugal": ("casa procedural de cajas: el pipeline no dio las paredes encaladas", "alta"),
+    "recinto/colonial_casa_francia": ("casa procedural de cajas: el pipeline no dio las paredes encaladas", "alta"),
+    "recinto/colonial_casa_invasores": ("casa procedural de cajas: el pipeline no dio las paredes encaladas", "alta"),
+    "local/colonial_almacen": ("Paint agrisó el encalado y el techo quedó gris oscuro; caja simple", "alta"),
+    "local/colonial_cuartel": ("el encalado sale gris y la pared del fondo incompleta", "media"),
+    "local/adal_casa": ("Paint corrió el revoque ocre al naranja y el techo plano salió a cuatro aguas", "media"),
+    "local/adal_cuartel": ("bajo y chato; se lee como un galpón", "baja"),
+    "local/birmanos_casa": ("el techo salió azul oscuro (se puede confundir con el equipo azul)", "media"),
+    "recinto/adal_hito_economia": ("sin mezquita: FLUX la pintó con cruz; Meshy con una referencia propia la daría", "alta"),
+    "recinto/adal_maravilla": ("Harar sin su mezquita (FLUX la pintó con cruz)", "alta"),
+    "recinto/neutral_lalibela": ("iglesia procedural de cajas en un foso pintado: sin profundidad real", "alta"),
+    "local/neutral_huanca": ("piedra plana como una lámina (fondo 0,2)", "baja"),
+    "recinto/trampa_hoyo": ("casi no se ve (a propósito: es una trampa)", "baja"),
 }
 FALLBACK_DEBIL = {
     "pipeline_local": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
@@ -167,7 +181,8 @@ def edificios():
             ent = {"glb": None, "receta": {"datos": f"data/arte_recintos.json → recintos.{clave}", "nota": r.get("nota"),
                                            "proceso": r.get("proceso", "65"),
                                            "piezas": sorted({p["modelo"] for p in r.get("piezas", [])}),
-                                           "materiales": sorted({a.get("material", "") for a in r.get("anillos", [])})},
+                                           "materiales": sorted({a.get("material", "") for a in r.get("anillos", [])}),
+                                           "utileria": sorted({u.get("tipo", "") for u in r.get("utileria", [])})},
                    "color_equipo": {"metodo": "faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara"
                                     if any(a.get("faja") or a.get("banderas") for a in r.get("anillos", [])) else
                                     "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
@@ -397,6 +412,10 @@ def md(items):
                 out.append(f"- **Receta:** `{rec['datos']}`" + (f" — {rec['nota']}" if rec.get("nota") else ""))
             if rec.get("piezas"):
                 out.append("- **Piezas:** " + ", ".join(f"`{p}`" for p in rec["piezas"]))
+            if rec.get("utileria"):
+                out.append("- **Utilería (Recintos._prop):** " + ", ".join(rec["utileria"]))
+            if rec.get("materiales"):
+                out.append("- **Muros:** " + ", ".join(m for m in rec["materiales"] if m))
             if rec.get("codigo"):
                 out.append(f"- **Código:** `{rec['codigo']}`")
             if i.get("rig"):

@@ -1,0 +1,18 @@
+== castilla, base de la IV con todos sus edificios del proceso 66
+perf: 144 fps · tick 50 · 51 entidades activas · 811 objetos dibujados
+perf: 138 fps · tick 100 · 51 entidades activas · 772 objetos dibujados
+perf: 143 fps · tick 150 · 51 entidades activas · 772 objetos dibujados
+perf: 145 fps · tick 200 · 51 entidades activas · 776 objetos dibujados
+perf: 143 fps · tick 250 · 51 entidades activas · 886 objetos dibujados
+== birmanos, base de la IV con todos sus edificios del proceso 66
+perf: 144 fps · tick 50 · 51 entidades activas · 809 objetos dibujados
+perf: 145 fps · tick 100 · 51 entidades activas · 770 objetos dibujados
+perf: 143 fps · tick 150 · 51 entidades activas · 770 objetos dibujados
+perf: 145 fps · tick 200 · 51 entidades activas · 774 objetos dibujados
+perf: 143 fps · tick 250 · 51 entidades activas · 884 objetos dibujados
+== chankas, base de la IV con todos sus edificios del proceso 66
+perf: 141 fps · tick 50 · 51 entidades activas · 817 objetos dibujados
+perf: 143 fps · tick 100 · 51 entidades activas · 777 objetos dibujados
+perf: 144 fps · tick 150 · 51 entidades activas · 777 objetos dibujados
+perf: 142 fps · tick 200 · 51 entidades activas · 781 objetos dibujados
+perf: 145 fps · tick 250 · 51 entidades activas · 891 objetos dibujados

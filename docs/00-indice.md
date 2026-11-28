@@ -27,6 +27,7 @@ RTS histórico con la calidad, legibilidad y asimetría de Age of Empires IV, pr
 | `07-arte-y-ui.md` | Guía de estilo, legibilidad, interfaz, controles | Borrador v1 |
 | `08-ia-rival.md` | Comportamiento de la IA de escaramuza | Borrador v1 |
 | `09-estado.md` | Estado de los hitos y próximos pasos | Vigente |
+| `catalogo-3d.md` | Todas las piezas 3D del juego: fuente, receta, color del equipo y prioridad para rehacer en Meshy (generado; `data/catalogo_3d.json`) | Vigente |
 | `10-terreno-y-mapas.md` | Plan de terreno: relieve real en campañas, mapas inspirados en geografías, materiales y modelos integrados al suelo | Plan |
 | `11-partidas-de-muchos-jugadores.md` | Plan de partidas de 2 a 8 jugadores (foco en 6) y equipos: visión compartida, mapas para N, IA en equipo, menú de lugares | Plan (después de la economía) |
 | `investigacion/` | Informes de investigación histórica y de referencia (no son decisiones) | Vigente: 7 informes |
