@@ -34,6 +34,10 @@ func _init() -> void:
 	for i in all.size():
 		if i % parts == part:
 			_games.append(all[i])
+	# --inverso=1: del último al primero (un segundo proceso que se encuentra con el primero en el
+	# medio; las repetidas se descartan al juntar por cruce y semilla).
+	if a.get("inverso", "0") == "1":
+		_games.reverse()
 	if int(a["max"]) > 0:
 		_games = _games.slice(0, int(a["max"]))
 	print("TORNEO nivel=%s partidas=%d (de %d) hilos=%s" % [a["nivel"], _games.size(), all.size(), a["hilos"]])
