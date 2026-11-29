@@ -75,7 +75,7 @@
     "_doc": "C-115 a (proceso/69): el puesto barato de AoE4 contra el hostigamiento. Solo a cerca_de_deposito casillas (milésimas) o menos de un almacén propio (cualquier edificio con `deposito` que no sea un centro ni un hito): se levanta junto a los campamentos. Refugia a unos pocos aldeanos con la campana y tira una flecha más por cada uno.",
     "nombre": "Puesto de vigía", "edad_min": 1, "tam": [1, 1], "pv": 450, "armadura": 1,
     "costo": { "madera": 60 }, "tiempo_ms": 20000, "vision": 9000,
-    "guarnicion": 3, "flechas": 1, "vigia": true, "cerca_de_deposito": 6000, "glifo": "torre",
+    "guarnicion": 3, "flechas": 1, "vigia": true, "cerca_de_deposito": 6000,
     "ataque": 5, "alcance": 6000, "cadencia_ms": 2000, "bono": { "distancia": 3, "explorador": 4, "ligero": 4 },
     "desc": "Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio."
   },

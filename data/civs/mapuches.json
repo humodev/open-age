@@ -58,9 +58,9 @@
    "efectos": [{"tipo": "renta", "tipos": ["lof"], "recurso": "riqueza", "por_min": 4}, {"tipo": "mercado_venta_pct", "pct": 20}],
    "desc": "El poncho de lana fue la gran mercancía mapuche de la frontera: miles por año hacia Chile y las pampas en el siglo XVIII, con raíz en el chilihueque. Lo tejían las mujeres. Cada lof da 4 de riqueza por minuto y lo que se vende en el mercado rinde 20 % más.",
    "evidencia": "Documentado. León Solís (1990/1991); Villalobos, Vida fronteriza en la Araucanía (1995); Bengoa (2003)."},
-  "kawellu": {"propia": true, "eje": "militar", "nombre": "Kawellu (remonta propia)", "en": {"tipo": "corral"}, "edificio": "corral", "ranura": 1, "edad_min": 3, "costo": {"alimento": 200, "riqueza": 150}, "tiempo_ms": 40000, "icono": "remonta", "_doc_c116": "C-116 a (proceso/69): el pico propio de la III (era de la IV, 300/200)",
-   "efectos": [{"tipo": "vida_pct", "lineas": ["montados"], "pct": 5}, {"tipo": "costo_unidad_pct", "tipos": ["jinete", "kona_waiki", "infanteria_montada"], "pct": -10}],
-   "desc": "Cría propia de caballos desde fines del siglo XVI: el caballo dejó de ser botín para ser economía. +5 % de vida a los montados y la gente a caballo cuesta 10 % menos.",
+  "kawellu": {"propia": true, "eje": "militar", "nombre": "Kawellu (remonta propia)", "en": {"tipo": "corral"}, "edificio": "corral", "ranura": 1, "edad_min": 3, "costo": {"alimento": 300, "riqueza": 200}, "tiempo_ms": 50000, "icono": "remonta", "_doc_c116": "C-116 a (proceso/69): el pico propio de la III (era de la IV), al mismo costo; la rebaja de los montados, -10 → -5 % (con -10 % en la III los mapuches llegaban al 80 % del torneo normal)",
+   "efectos": [{"tipo": "vida_pct", "lineas": ["montados"], "pct": 5}, {"tipo": "costo_unidad_pct", "tipos": ["jinete", "kona_waiki", "infanteria_montada"], "pct": -5}],
+   "desc": "Cría propia de caballos desde fines del siglo XVI: el caballo dejó de ser botín para ser economía. +5 % de vida a los montados y la gente a caballo cuesta 5 % menos.",
    "evidencia": "Documentado. Boccara, Los vencedores (2007); Villalobos (1995), cuya tesis de la «vida fronteriza» minimiza la guerra y está discutida."},
   "werken_pron": {"propia": true, "eje": "mecanica", "nombre": "Werken y pron", "en": {"tipo": "lof"}, "edificio": "lof", "ranura": 7, "edad_min": 4, "costo": {"alimento": 250, "riqueza": 250}, "tiempo_ms": 50000, "icono": "pron",
    "efectos": [{"tipo": "velocidad_pct", "funciones": ["choque", "distancia", "linea"], "pct": 10}],
@@ -140,7 +140,7 @@
  "sin_unidades": ["catapulta"],
  "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
-  "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 30, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta): 110, 143, 176… de madera.",
+  "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 45, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta): 110, 159, 209… de madera (en el torneo normal: con 30 %, mapuches 80 %; con 60 %, 35 %).",
    "nombre": "Lof",
    "edad_min": 1,
    "tam": [

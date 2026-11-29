@@ -191,7 +191,7 @@ func _mapuches(s: Sim) -> void:
 	var jc := s.train_cost(0, corral, "jinete")
 	s._finish_tech(0, "kawellu")
 	_check("kawellu: vida de los montados", j.hp_max == jh * 105 / 100, "%d -> %d" % [jh, j.hp_max])
-	_check("kawellu: el jinete cuesta menos", int(s.train_cost(0, corral, "jinete")["alimento"]) == int(jc["alimento"]) * 90 / 100, "%s -> %s" % [jc, s.train_cost(0, corral, "jinete")])
+	_check("kawellu: el jinete cuesta menos", int(s.train_cost(0, corral, "jinete")["alimento"]) == int(jc["alimento"]) * 95 / 100, "%s -> %s" % [jc, s.train_cost(0, corral, "jinete")])
 	# Werken y pron: la tropa va más rápido.
 	var v0 := w.speed
 	s._finish_tech(0, "werken_pron")

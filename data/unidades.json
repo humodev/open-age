@@ -85,7 +85,7 @@
     "nombre": "Anciano del sitio", "funcion": "religioso", "religioso": true, "edad_min": 2, "pob": 1, "junto_a": "explorador",
     "costo": { "alimento": 50, "riqueza": 100 }, "tiempo_ms": 25000,
     "pv": 80, "armadura": 0, "armadura_distancia": 2, "ataque": 0, "alcance": 0, "cadencia_ms": 1500,
-    "velocidad": 1250, "vision": 8000, "radio": 220, "glifo": "aldeano",
+    "velocidad": 1250, "vision": 8000, "radio": 220,
     "desc": "No pelea. Es la única que toma los sitios sagrados: hay que llevarla y cuidarla. La tropa del rival junto al sitio frena la toma."
   },
   "comerciante": {
