@@ -49,8 +49,8 @@
    "desc": "Herreros que trabajaban el hierro conseguido por trueque o en las correrías, con fuelles de cuenco con membrana de cuero, a la manera centroafricana. Forja, no fundición de mineral; el rito y la realeza del herrero no se usan. Los oficios rinden 25 % más y los estrepes de las cercas pegan 50 % más.",
    "evidencia": "Arqueológico (la técnica centroafricana: Childs y Killick, «Indigenous African Metallurgy», Annual Review of Anthropology 22, 1993). Las forjas en Palmares: documentado (Relação, 1678 [verificar el pasaje]). La herencia directa: debatido."},
   "sanguar": {"propia": true, "eje": "militar", "nombre": "Sanguar", "en": {"tipo": "cuartel"}, "edificio": "cuartel", "ranura": 6, "edad_min": 3, "costo": {"alimento": 150, "riqueza": 100}, "tiempo_ms": 40000, "icono": "sanguar",
-   "efectos": [{"tipo": "esquiva_pct", "tipos": ["guerrero", "zagaieiro"], "pct": 15}],
-   "desc": "La infantería centroafricana peleaba en orden abierto y se entrenaba para esquivar flechas y tiros (sanguar). No es capoeira ni su antecedente (H-28). La gente de guerra y los zagaieiros reciben 15 % menos de daño de la distancia mientras se mueven.",
+   "efectos": [{"tipo": "esquiva_pct", "tipos": ["guerrero", "zagaieiro"], "pct": 25}], "_doc_c116": "C-116 a (proceso/69): el pico propio de la III, 15 → 25 %",
+   "desc": "La infantería centroafricana peleaba en orden abierto y se entrenaba para esquivar flechas y tiros (sanguar). No es capoeira ni su antecedente (H-28). La gente de guerra y los zagaieiros reciben 25 % menos de daño de la distancia mientras se mueven.",
    "evidencia": "Documentado en Angola: Cavazzi (1687); Cadornega, História geral das guerras angolanas (1680); Thornton, «The Art of War in Angola, 1575–1680» (1988) y Warfare in Atlantic Africa (1999). En Palmares: debatido (consulta, §7)."},
   "kilombo": {"propia": true, "eje": "mecanica", "nombre": "Kilombo", "en": {"tipo": "mocambo_guerra"}, "edificio": "mocambo_guerra", "ranura": 6, "edad_min": 3, "costo": {"alimento": 150, "madera": 100}, "tiempo_ms": 40000, "icono": "kilombo",
    "efectos": [{"tipo": "kilombo", "cada": 4, "unidad": "guerrero"}],
@@ -107,6 +107,7 @@
   "1678"
  ],
  "unidades": {
+  "guia": {"nombre": "Mais-velho (ancião) [verificar]", "desc": "Los más viejos del mocambo, que guardan la memoria. Nada religioso en la mecánica (calundu, nganga) hasta la consulta (Q-10). No pelea: cuida los sitios y los toma."},
   "comerciante": {"nombre": "Mascate", "desc": "Vendedor ambulante que iba y venía entre los mocambos y las villas de los moradores [verificar: nombre a revisar por los historiadores]. Va del mercado propio a otro mercado y vuelve con riqueza: cuanto más lejos, más gana."},
   "rebano": {"nombre": "Cerdo", "color": "#9a6a62", "desc": "Cerdos criados en los mocambos [verificar]."},
   "aldeano": {
@@ -125,7 +126,7 @@
  "edificios": {
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
   "maravilla": {"nombre": "Cerca do Outeiro da Barriga", "arte": "maravilla_barriga", "impide_hito": "pacto_cucau", "sitiada": {"radio": 3}, "desc": "La cerca real de la Serra da Barriga, con sus tres anillos (H-17): el asalto que falla es el de 1692 y la caída, febrero de 1694. Mientras está en pie, la fama no se pierde por el tope y la acogida cuesta la mitad. No cae: queda sitiada, y su cuenta se corta mientras haya tropa enemiga adentro, hasta la consulta a la CONAQ y al Parque Memorial (C-97 a); hoy es sitio de memoria del 20 de noviembre. Con el Pacto de Cucaú no se puede levantar: es el precio del pacto (C-68). Documentado (Lara, 2021; Ennes, 1938).", "efectos_maravilla": [{"tipo": "fama_sin_tope"}, {"tipo": "acogida_pct", "pct": 50}]},
-  "fortaleza": {"nombre": "Baluarte da cerca", "material": "madera", "espinas": 3, "costo": {"madera": 250, "piedra": 300}, "desc": "Palmares no tuvo asedio: en su lugar, la defensa (docs/diseno/27, §2). Baluarte de la cerca real, de troncos y estrepes, con guarnición; como la cerca, hiere al que la ataca cuerpo a cuerpo. Las cercas de 1692-1694: Ennes (1938); Lara (2021). El nombre es descriptivo [verificar]."},
+  "fortaleza": {"nombre": "Baluarte da cerca", "material": "madera", "espinas": 3, "costo": {"madera": 250, "piedra": 225}, "desc": "Palmares no tuvo asedio: en su lugar, la defensa (docs/diseno/27, §2). Baluarte de la cerca real, de troncos y estrepes, con guarnición; como la cerca, hiere al que la ataca cuerpo a cuerpo. Las cercas de 1692-1694: Ennes (1938); Lara (2021). El nombre es descriptivo [verificar]."},
   "almacen_alimento": {"nombre": "Paiol"},
   "almacen_mina": {"nombre": "Olaria"},
   "centro": {
@@ -381,9 +382,10 @@
    "guerra_zumbi"
   ]
  ],
- "construye": ["casa", "granja", "almacen_alimento", "almacen_mina", "cuartel", "centro", "mocambo", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla"],
+ "construye": ["casa", "granja", "almacen_alimento", "almacen_mina", "cuartel", "centro", "mocambo", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla", "puesto_vigia"],
  "produce": {"centro": ["explorador"], "cuartel": ["guerrero", "lancero", "arcabucero", "zagaieiro", "guarnicao_cerca", "capitao_mocambo"], "mocambo": ["hondero"]},
  "modulos": {
+    "mocambo_crece": { "_doc": "C-120 a (proceso/69): el mocambo crece con las casas propias a radio casillas o menos (hasta casas_max): +fama_por_casa de fama por minuto cada una. Con grande_casas o más es un mocambo grande y funciona como un centro chico: llega una persona cada gente_cada_ms sin gastar fama (con lugar en la población).", "radio": 6, "fama_por_casa": 3, "casas_max": 6, "grande_casas": 4, "gente_cada_ms": 45000 },
     "oficios": { "puestos": { "mocambo": 3, "cerca_real": 2 }, "por_min": 20, "tope_por_edad": [5, 8, 10, 10], "para_pct": 2, "para_enemigos": 3, "para_radio": 6000 },
   "recurso_propio": {
    "clave": "fama",
@@ -429,6 +431,7 @@
   "mocambo",
   "mocambo"
  ],
+ "ia_expansion": "mocambo", "_doc_ia_expansion": "C-120 a (proceso/69): la expansión de la IA (dificultades con expansion) levanta mocambos: con casas alrededor crecen y el grande recibe gente como un centro chico.",
  "alias_campana": {"deposito": ["mocambo", "deposito", "almacen_alimento", "almacen_mina"]},
  "ia_incursiones": true
 }

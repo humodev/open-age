@@ -203,6 +203,7 @@ func think() -> void:
 	_requests(p)
 	var held := _reserve(p, 1)
 	_army_n = army.size()
+	_n_vill = vill.size()
 	_watch_rival_army()
 	# --- paso 7 --- en la IV se ahorra para la maravilla (si le conviene) con lo mismo que el hito.
 	if int(p["age"]) >= 4 and _age4_tick < 0:
@@ -246,6 +247,7 @@ func think() -> void:
 	if _surrenders(by_type, centro):
 		return
 	_military(army, centro)
+	_guides(p, army, centro) # --- C-119 ---
 	_flares(army, centro)
 	_aim_ground(army) # --- esport 1a ---
 	_no_resend()
@@ -438,7 +440,7 @@ func _research(p: Dictionary, by_type: Dictionary, saving: bool) -> void:
 			continue
 		for k in by_type:
 			for b: SimEntity in by_type[k]:
-				if b.built and b.queue.size() < 2 and sim.tech_here(t, b):
+				if b.built and b.queue.size() < 2 and sim.tech_here(t, b) and not _keeps_villagers(b):
 					sim.push_command({"t": "research", "player": player, "building": b.id, "tech": tech})
 					return
 
@@ -749,6 +751,9 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 		for c in centers:
 			if c != centro:
 				watch.append(c)
+	for q in sim.buildings_of(player): # --- C-115 a --- y los puestos de vigía (sus aldeanos se refugian ahí)
+		if q.alive and q.built and q.def.get("vigia", false):
+			watch.append(q)
 	for c in watch:
 		var en := 0
 		for e in sim.military():
@@ -1276,6 +1281,7 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 		if sim.can_afford(player, sim.dp(player).cost_of(dtype, p["age"])):
 			sim.push_command({"t": "build", "player": player, "ids": [_nearest_villager(vill, far.x, far.y).id], "type": dtype, "tx": site.x, "ty": site.y})
 		break
+	_watch_posts(p, vill, by_type, unbuilt) # --- C-115 a ---
 	# Edificios propios de la civilización (corral, gult, mocambo, kraal...), uno por paso.
 	var wanted := {}
 	for t: String in sim.dp(player).civ.get("ia_edificios", []):
@@ -1536,9 +1542,16 @@ func _useful_stores(stores: Array, kind: String) -> int:
 
 
 func _try_build(type: String, p: Dictionary, vill: Array[SimEntity], centro: SimEntity, workers: int) -> void:
-	if not sim.can_afford(player, sim.dp(player).cost_of(type, p["age"])):
+	if not sim.can_afford(player, sim.build_cost(player, type)): # --- C-120 a --- lo que cobra la simulación (el lof sube)
 		return
 	var site := _site(type, centro, 1)
+	# --- C-120 a --- Palmares: la casa va junto al mocambo más chico, así crece.
+	if type == "casa" and sim.mods.has(player, "mocambo_crece"):
+		var mb := _small_mocambo()
+		if mb != null:
+			var s2 := _site_near("casa", Vector2i(mb.tx + mb.w / 2, mb.ty + mb.h / 2), 0, 3)
+			if s2.x >= 0:
+				site = s2
 	if site.x < 0:
 		return
 	_build_at(type, site, vill, workers)
@@ -1594,7 +1607,7 @@ func _expand(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: 
 	if short:
 		# Con `junta_desde_pct` de cada cosa, se junta lo que falta y se deja de gastar en lo demás.
 		if start:
-			_holding = sim.dp(player).cost_of(ctype, p["age"])
+			_holding = sim.build_cost(player, ctype)
 		return
 	if sim.tick - last_expand < int(cfg["cada_ticks"]):
 		return
@@ -1609,16 +1622,16 @@ func _expand(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: 
 ## aldeanos de `expansion.aldeanos`.
 func _expansion_need(p: Dictionary, n_vill: int, saving: bool) -> Dictionary:
 	var cfg: Dictionary = level.get("expansion", {})
-	if cfg.is_empty() or centers.size() >= int(cfg["centros_max"]):
+	if cfg.is_empty() or _n_centers() >= int(cfg["centros_max"]):
 		return {}
 	var ctype := _center_type()
 	var dd := sim.dp(player)
 	if ctype == "" or p["age"] < maxi(int(dd.edificios[ctype].get("edad_min", 1)), int(cfg.get("edad_min", 1))):
 		return {}
 	var needs: Array = cfg["aldeanos"]
-	if n_vill < int(needs[clampi(centers.size() - 1, 0, needs.size() - 1)]):
+	if n_vill < int(needs[clampi(_n_centers() - 1, 0, needs.size() - 1)]):
 		return {}
-	var out: Dictionary = dd.cost_of(ctype, p["age"]).duplicate()
+	var out: Dictionary = sim.build_cost(player, ctype).duplicate() # --- C-120 a ---
 	# `reserva_hito`: el centro nunca se come lo del hito siguiente, aunque no se esté ahorrando.
 	if saving or cfg.get("reserva_hito", false) and p["age"] < dd.edades.size() and p["age"] < int(level.get("edad_max", 99)) and not sim.hito_in_progress(player):
 		var hc: Dictionary = _goal_cost(p)
@@ -1634,6 +1647,10 @@ func _center_type() -> String:
 		return _ctype
 	_ctype = ""
 	var dd := sim.dp(player)
+	# --- C-120 a --- `ia_expansion`: el pueblo se expande con otro edificio (Palmares, el mocambo).
+	if dd.civ.has("ia_expansion") and dd.edificios.has(str(dd.civ["ia_expansion"])):
+		_ctype = str(dd.civ["ia_expansion"])
+		return _ctype
 	var best_c := 1 << 30
 	for t in dd.unidades.get("aldeano", {}).get("construye", []):
 		var def: Dictionary = dd.edificios.get(t, {})
@@ -1671,7 +1688,7 @@ func _expansion_site(ctype: String, centro: SimEntity, cfg: Dictionary) -> Vecto
 		if d < dmin or d > dmax:
 			continue
 		var ok := true
-		for c in centers:
+		for c in _center_list():
 			if Sim.dist(t.x, t.y, c.x, c.y) < sep:
 				ok = false
 				break
@@ -1699,6 +1716,186 @@ func _expansion_site(ctype: String, centro: SimEntity, cfg: Dictionary) -> Vecto
 					if sim.map.is_free_rect(tx - 1, ty - 1, int(tam[0]) + 2, int(tam[1]) + 2) and sim.can_place(ctype, tx, ty, player):
 						return Vector2i(tx, ty)
 	return Vector2i(-1, -1)
+
+
+## --- proceso/69 --- Experta (`aldeanos_en_todos_los_centros`): no investiga en un edificio que
+## entrena aldeanos mientras le falten aldeanos; la mejora va a un almacén que la tenga. Con un
+## solo centro (el castillo rápido), cinco mejoras seguidas en la III frenaban los aldeanos 5 min.
+func _keeps_villagers(b: SimEntity) -> bool:
+	return level.get("aldeanos_en_todos_los_centros", false) and _n_vill < max_villagers and (b.def.get("produce", []) as Array).has("aldeano")
+
+
+## --- C-120 a --- Centros para la expansión: los que entrenan aldeanos o, si el pueblo se
+## expande con otro edificio (`ia_expansion`), la capital y esos.
+func _center_list() -> Array[SimEntity]:
+	var ct := _center_type()
+	if ct == "" or (sim.dp(player).edificios.get(ct, {}).get("produce", []) as Array).has("aldeano"):
+		return centers
+	var out: Array[SimEntity] = []
+	for b in sim.buildings_of(player):
+		if b.alive and (b.capital or b.type == ct):
+			out.append(b)
+	return out
+
+
+func _n_centers() -> int:
+	return _center_list().size()
+
+
+## --- C-120 a --- El mocambo propio terminado más chico que todavía no es grande (o null).
+func _small_mocambo() -> SimEntity:
+	var cfg := sim.mods.m(player, "mocambo_crece")
+	var best: SimEntity = null
+	var best_n := 1 << 20
+	for b in sim.buildings_of(player):
+		if b.alive and b.built and b.type == "mocambo":
+			var n := sim.mods.mocambo_size(b)
+			if n < int(cfg.get("grande_casas", 4)) and n < best_n:
+				best = b
+				best_n = n
+	return best
+
+
+## --- C-115 a --- Contra el hostigamiento (reglas.ia_vigias): la mejora de armadura de los
+## aldeanos apenas alcanza, y un puesto de vigía junto a cada almacén lejos de los centros.
+func _watch_posts(p: Dictionary, vill: Array[SimEntity], by_type: Dictionary, unbuilt: Dictionary) -> void:
+	var cfg: Dictionary = sim.data.reglas.get("ia_vigias", {})
+	var dd := sim.dp(player)
+	var maxn := int(level.get("vigias_max", cfg.get("max", 0)))
+	if cfg.is_empty() or maxn <= 0 or int(p["age"]) < int(cfg.get("desde_edad", 2)):
+		return
+	var tec := str(cfg.get("tec", ""))
+	var reserve := int(cfg.get("reserva", 0))
+	if level.get("investiga", false) and dd.tecnologias.has(tec) and sim.research_block(player, tec) == "":
+		var t: Dictionary = dd.tecnologias[tec]
+		var ok := true
+		for k in t["costo"]:
+			if int(p["res"].get(k, 0)) < int(t["costo"][k]) + reserve:
+				ok = false
+		if ok:
+			for k in by_type:
+				for b: SimEntity in by_type[k]:
+					if ok and b.built and b.queue.size() < 2 and sim.tech_here(t, b) and not _keeps_villagers(b):
+						sim.push_command({"t": "research", "player": player, "building": b.id, "tech": tec})
+						ok = false
+	if not dd.edificios.has("puesto_vigia") or unbuilt.has("puesto_vigia"):
+		return
+	var posts: Array = by_type.get("puesto_vigia", [])
+	if posts.size() >= maxn or not sim.can_afford(player, sim.build_cost(player, "puesto_vigia")):
+		return
+	var far_r := int(cfg.get("lejos", 12000))
+	var sep := int(cfg.get("separacion", 8000))
+	for k in by_type:
+		for b: SimEntity in by_type[k]:
+			if not b.built or not b.def.has("deposito") or b.capital or b.def.get("avanza_edad", false) or (b.def.get("produce", []) as Array).has("aldeano"):
+				continue
+			var far := true
+			for c in centers:
+				if Sim.dist(b.x, b.y, c.x, c.y) < far_r:
+					far = false
+			if not far:
+				continue
+			var covered := false
+			for q: SimEntity in posts:
+				if Sim.dist(q.x, q.y, b.x, b.y) < sep:
+					covered = true
+			if covered:
+				continue
+			var site := _site_near("puesto_vigia", Vector2i(b.tx + b.w / 2, b.ty + b.h / 2), 0, 1)
+			if site.x >= 0 and not vill.is_empty():
+				sim.push_command({"t": "build", "player": player, "ids": [_nearest_villager(vill, b.x, b.y).id], "type": "puesto_vigia", "tx": site.x, "ty": site.y})
+				return
+
+
+## --- C-119 --- La guía (reglas.ia_guias): solo ella toma los sitios. La IA la entrena, la lleva
+## con escolta al sitio que no es del equipo y la retira si la tropa rival la supera.
+var _n_vill := 0 # --- proceso/69 --- aldeanos de este turno (_keeps_villagers)
+var _guide_to := {} # id de la guía -> id del sitio
+var _guide_tick: int = -1000000
+func _guides(p: Dictionary, army: Array[SimEntity], centro: SimEntity) -> void:
+	var cfg: Dictionary = sim.data.reglas.get("ia_guias", {})
+	if cfg.is_empty() or sim.sacred_sites().is_empty() or not level.get("toma_sitios", true):
+		return
+	if not sim.data.reglas["sitios"].get("captura_solo_religiosos", false) or sim._opts.get("sitios_captura_libre", false):
+		return
+	if not sim.can_take_sites(player) or sim.tick - _guide_tick < int(cfg.get("cada_ticks", 20)):
+		return
+	_guide_tick = sim.tick
+	var dd := sim.dp(player)
+	var guides: Array[SimEntity] = []
+	for e in sim.owned(player):
+		if e.alive and e.owner == player and e.is_unit() and e.inside < 0 and e.def.get("religioso", false):
+			guides.append(e)
+	# Entrenar, de a una.
+	var queued := 0
+	var maker: SimEntity = null
+	var gtype := ""
+	for b in sim.buildings_of(player):
+		if not b.alive or not b.built:
+			continue
+		for q: String in b.queue:
+			if dd.unidades.get(q, {}).get("religioso", false):
+				queued += 1
+		if maker == null:
+			for u: String in b.def.get("produce", []):
+				if dd.unidades.get(u, {}).get("religioso", false) and int(dd.unidades[u].get("edad_min", 1)) <= int(p["age"]):
+					maker = b
+					gtype = u
+					break
+	if maker != null and queued == 0 and guides.size() < int(cfg.get("cantidad", 1)) and maker.queue.size() < 2 and sim.can_afford(player, sim.train_cost(player, maker, gtype)):
+		sim.push_command({"t": "train", "player": player, "building": maker.id, "type": gtype})
+	var flee_r := int(cfg.get("huye_radio", 6000))
+	var foe_r := int(cfg.get("radio_rival", 9000))
+	var taken := {}
+	for g in guides:
+		# Retirada: tropa rival cerca y la propia no la iguala.
+		var foes := _foes_hp_at(g.x, g.y, flee_r)
+		if foes > 0:
+			var mine := 0
+			for u in army:
+				if absi(u.x - g.x) <= flee_r and absi(u.y - g.y) <= flee_r:
+					mine += u.hp
+			if mine < foes:
+				_guide_to.erase(g.id)
+				sim.push_command({"t": "move", "player": player, "ids": [g.id], "x": centro.x, "y": centro.y + centro.h * P / 2 + P})
+				continue
+		var cur: SimEntity = sim.by_id.get(int(_guide_to.get(g.id, -1)), null)
+		if cur != null and cur.alive and (cur.holder < 0 or sim.enemies(player, cur.holder)):
+			taken[cur.id] = true
+			if g.order == O.IDLE and (absi(g.x - cur.x) > 1500 or absi(g.y - cur.y) > 1500):
+				sim.push_command({"t": "move", "player": player, "ids": [g.id], "x": cur.x, "y": cur.y})
+			continue
+		# Sitio nuevo: el del grupo que disputa sitios; si no, el más cercano sin tropa rival.
+		var site: SimEntity = null
+		if not _squad.is_empty():
+			var sq: SimEntity = sim.by_id.get(int(_squad["site"]), null)
+			if sq != null and sq.alive and not taken.has(sq.id) and (sq.holder < 0 or sim.enemies(player, sq.holder)):
+				site = sq
+		if site == null:
+			var best := 1 << 60
+			for e in sim.sacred_sites():
+				if not e.alive or taken.has(e.id) or (e.holder >= 0 and not sim.enemies(player, e.holder)):
+					continue
+				if _foes_hp(e, foe_r) > 0:
+					continue
+				var d := Sim.dist(e.x, e.y, g.x, g.y)
+				if d < best:
+					best = d
+					site = e
+		if site == null:
+			continue
+		taken[site.id] = true
+		_guide_to[g.id] = site.id
+		sim.push_command({"t": "move", "player": player, "ids": [g.id], "x": site.x, "y": site.y})
+		# Escolta: tropa ociosa que no esté en un grupo.
+		var ids := []
+		for u in army:
+			if ids.size() >= int(cfg.get("escolta", 4)):
+				break
+			if u.order == O.IDLE and not _at_flare(u) and not _in_garrison(u.id) and (_squad.is_empty() or not (_squad["ids"] as Array).has(u.id)):
+				ids.append(u.id)
+		if not ids.is_empty():
+			sim.push_command({"t": "move", "player": player, "ids": ids, "x": site.x, "y": site.y, "amove": true})
 
 
 func _nearest_villager(vill: Array[SimEntity], x: int, y: int) -> SimEntity:
@@ -2198,7 +2395,7 @@ func _counter_order(p: Dictionary) -> Array[String]:
 		keys.sort()
 		for t: String in keys:
 			var ud: Dictionary = dd.unidades[t]
-			if ud.get("funcion", "") in ["civil", "asedio", "explorador", "comercio", "ganado", ""] or int(ud.get("edad_min", 1)) > int(p["age"]):
+			if ud.get("funcion", "") in ["civil", "asedio", "explorador", "comercio", "ganado", "religioso", ""] or int(ud.get("edad_min", 1)) > int(p["age"]):
 				continue
 			if not out.has(t) and (own.get("unidades", []) as Array).any(func(it: Dictionary) -> bool: return it["tipo"] == t):
 				continue # lo propio con tope (`max_pct`, `contra_montados`) ya lo filtró ia_propias

@@ -19,9 +19,9 @@
   "fast_castle": {
     "grupo": "experto", "nombre": "Castillo rápido", "dificultad": "experta", "personalidad": "normal",
     "descripcion": "A la edad III cuanto antes, con la defensa mínima; después pelea con lo de la III.",
-    "nivel": { "ahorro_continuo": true, "ejercito_minimo_ahorrando": [0, 3, 10, 30], "hito_constructores": 12, "primer_ataque_ticks": 9600, "expansion": { "centros_max": 1 } },
+    "nivel": { "ahorro_continuo": true, "ejercito_minimo_ahorrando": [0, 3, 10, 30], "hito_constructores": 12, "primer_ataque_ticks": 9600, "expansion": {"centros_max": 2, "edad_min": 3}, "_doc_expansion": "proceso/69: un segundo centro recién en la III (antes, uno solo toda la partida)" },
     "estilo": { "incursiones": "no" },
-    "plan": { "aldeanos_hito": [12, 17, 26] },
+    "plan": { "aldeanos_hito": [12, 17, 26], "hito_desde_min": [0, 0, 24], "ataca_desde_edad": 4, "_doc_hito_desde_min": "proceso/69: después de la III pelea con lo de la III (su pico propio, la herrería II y el veterano) en el mapa y en los sitios, no contra los centros (ataca la base recién en la IV), y desde el minuto 24 junta para la IV. Antes juntaba para la IV apenas llegaba a la III, contra lo que dice su descripción." },
     "verifica": { "edad_iii_min_max": 15 }
   },
   "tortuga": {

@@ -31,6 +31,12 @@ func _init() -> void:
 	var all := _schedule(str(a["nivel"]), int(a["por"]), str(a["solo"]))
 	var part := int(str(a["parte"]).split("/")[0])
 	var parts := int(str(a["parte"]).split("/")[1])
+	# --- proceso/69 --- --con=estilo[,estilo]: solo los cruces donde juega alguno de esos estilos (medición dirigida,
+	# con las mismas semillas y pueblos que en el torneo completo).
+	var con := str(a.get("con", ""))
+	if con != "":
+		var cons: Array = con.split(",")
+		all = all.filter(func(g: Dictionary) -> bool: return (g["p"] as Array).any(func(pp: Dictionary) -> bool: return cons.has(str(pp.get("estilo", "")))))
 	for i in all.size():
 		if i % parts == part:
 			_games.append(all[i])

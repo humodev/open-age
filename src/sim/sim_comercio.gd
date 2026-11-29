@@ -28,14 +28,20 @@ func _init(s: Sim) -> void:
 
 # ---------------------------------------------------------------- Generador
 
-## ¿Sirve la casilla `t` (esquina de la huella de 3×3) para un mercado neutral? Tierra (se
+## C-112 b (proceso/69): lado de la huella del mercado neutral, de los datos (4×4; era 3×3 fijo).
+func tam() -> int:
+	return int((sim.data.edificios.get("mercado_neutral", {}).get("tam", [3, 3]) as Array)[0])
+
+
+## ¿Sirve la casilla `t` (esquina de la huella) para un mercado neutral? Tierra (se
 ## empareja al ponerlo), sin nada encima salvo árboles (se talan), con una casilla libre alrededor.
 func _spot_ok(t: Vector2i, trees := true) -> bool:
 	var m := sim.map
-	if t.x < 3 or t.y < 3 or t.x + 6 > m.n or t.y + 6 > m.n:
+	var k := tam()
+	if t.x < 3 or t.y < 3 or t.x + k + 3 > m.n or t.y + k + 3 > m.n:
 		return false
-	for yy in range(t.y - 1, t.y + 4):
-		for xx in range(t.x - 1, t.x + 4):
+	for yy in range(t.y - 1, t.y + k + 1):
+		for xx in range(t.x - 1, t.x + k + 1):
 			if m.is_water(xx, yy):
 				return false
 			var occ := m.occupant(xx, yy)
@@ -51,7 +57,7 @@ func _spot_ok(t: Vector2i, trees := true) -> bool:
 ## ¿Hay un mercado neutral a menos de `r` casillas de `t`? (los bosques no se les ponen encima)
 func near_neutral(t: Vector2i, r: int) -> bool:
 	for m in neutrals:
-		if absi(t.x - m.tx - 1) < r and absi(t.y - m.ty - 1) < r:
+		if absi(t.x - m.tx - m.w / 2) < r and absi(t.y - m.ty - m.h / 2) < r:
 			return true
 	return false
 
@@ -60,7 +66,7 @@ func near_neutral(t: Vector2i, r: int) -> bool:
 func _reachable(t: Vector2i, pid: int) -> bool:
 	var b: Vector2i = sim.bases[pid] + Vector2i(2, 2)
 	var from := sim.map.nearest_free(b.x, b.y + 3, 6)
-	var to := sim.map.nearest_free(t.x + 1, t.y - 1, 3)
+	var to := sim.map.nearest_free(t.x + tam() / 2, t.y - 1, 3)
 	if from.x < 0 or to.x < 0:
 		return false
 	var path := sim.map.find_path(from, to, pid)
@@ -70,10 +76,11 @@ func _reachable(t: Vector2i, pid: int) -> bool:
 ## Tala los árboles alrededor y pone el mercado. `fill`: si cae en el agua o en un peñasco, se
 ## rellena (el puerto sobre la orilla; último recurso para no correrlo de la mediatriz).
 func _spawn(t: Vector2i, fill := false) -> void:
+	var k := tam()
 	if fill:
 		var m := sim.map
-		for yy in range(t.y - 1, t.y + 4):
-			for xx in range(t.x - 1, t.x + 4):
+		for yy in range(t.y - 1, t.y + k + 1):
+			for xx in range(t.x - 1, t.x + k + 1):
 				if not m.in_bounds(xx, yy):
 					continue
 				var idx := yy * m.n + xx
@@ -85,8 +92,8 @@ func _spawn(t: Vector2i, fill := false) -> void:
 					m.astar.set_point_solid(Vector2i(xx, yy), false)
 					for a in m.astars:
 						a.set_point_solid(Vector2i(xx, yy), false)
-	for yy in range(t.y - 2, t.y + 5):
-		for xx in range(t.x - 2, t.x + 5):
+	for yy in range(t.y - 2, t.y + k + 2):
+		for xx in range(t.x - 2, t.x + k + 2):
 			if not sim.map.in_bounds(xx, yy):
 				continue
 			var occ := sim.map.occupant(xx, yy)
@@ -96,9 +103,9 @@ func _spawn(t: Vector2i, fill := false) -> void:
 			if o != null and o.alive and o.is_resource() and o.res_kind == "madera":
 				sim.remove_quietly(o)
 				sim.map.clear(o.tx, o.ty, o.w, o.h)
-	var h0 := sim.map.h_at(t.x + 1, t.y + 1) # se empareja la huella a la altura del centro
-	for yy in range(t.y, t.y + 3):
-		for xx in range(t.x, t.x + 3):
+	var h0 := sim.map.h_at(t.x + k / 2, t.y + k / 2) # se empareja la huella a la altura del centro
+	for yy in range(t.y, t.y + k):
+		for xx in range(t.x, t.x + k):
 			sim.map.height[yy * sim.map.n + xx] = h0
 	sim.id_aparte = Sim.ID_APARTE + neutrals.size() # sin correr los ids del resto (proceso/34, 01d)
 	var b := sim.spawn_building("mercado_neutral", -1, t.x, t.y, true)
@@ -110,8 +117,8 @@ func _spawn(t: Vector2i, fill := false) -> void:
 	neutrals.append(b)
 	# Todos saben dónde están (como los puestos de AoE4): explorados desde el principio.
 	for g in sim.fog.grids:
-		for yy in range(t.y - 1, t.y + 4):
-			for xx in range(t.x - 1, t.x + 4):
+		for yy in range(t.y - 1, t.y + k + 1):
+			for xx in range(t.x - 1, t.x + k + 1):
 				if sim.map.in_bounds(xx, yy) and g[yy * sim.map.n + xx] == 0:
 					g[yy * sim.map.n + xx] = 1
 
@@ -123,17 +130,18 @@ func place_1v1() -> void:
 	var nc: Dictionary = cfg.get("neutrales", {})
 	var n := sim.map.n
 	var b := int(nc.get("borde", 8))
+	var sz := tam()
 	for k in n / 2 - b - 4:
-		var t := Vector2i(b + k, n - b - 3 - k)
-		var mt := sim._mirror(t, 3, 3)
+		var t := Vector2i(b + k, n - b - sz - k)
+		var mt := sim._mirror(t, sz, sz)
 		# Sin talar (se pone después de los bosques): el mapa queda como sin mercados.
 		if _spot_ok(t, false) and _spot_ok(mt, false) and _reachable(t, 0) and _reachable(mt, 1):
 			_spawn(t)
 			_spawn(mt)
 			return
-	var t0 := Vector2i(b, n - b - 3)
+	var t0 := Vector2i(b, n - b - sz)
 	_spawn(t0, true)
-	_spawn(sim._mirror(t0, 3, 3), true)
+	_spawn(sim._mirror(t0, sz, sz), true)
 
 
 ## Mapas para N: un neutral por hueco elegido entre bases vecinas del anillo, sobre la bisectriz
@@ -250,7 +258,8 @@ func _at(_c: Vector2i, sp: Array, st: Vector2i) -> Vector2i:
 	var perp := Vector2i(-d.y, d.x)
 	var o: Vector2i = sp[3]
 	var pm := o + d * rr + perp * st.y
-	return Vector2i((pm.x - 1000) / P, (pm.y - 1000) / P)
+	var half := (tam() - 1) * P / 2 # del centro a la esquina de la huella (1000 con 3×3)
+	return Vector2i((pm.x - half) / P, (pm.y - half) / P)
 
 
 func _ok_at(c: Vector2i, sp: Array, st: Vector2i, slot: Array) -> bool:

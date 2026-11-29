@@ -2497,7 +2497,8 @@ func _do_build(e: SimEntity) -> void:
 	if b.built:
 		# Reparación: a la velocidad de construcción.
 		var t_rep: int = maxi(1, dp(b.owner).build_time_of(b.type, 1))
-		var dh := mini(b.hp_max - b.hp, maxi(1, b.hp_max * tick_ms * (100 + mod(b.owner, "reparacion")) / 100 / t_rep)) # --- paso 4 --- reparación rápida
+		var own_pct := int(data.reglas.get("reparacion_propia_pct", 0)) if e.owner == b.owner else 0 # --- C-118 a ---
+		var dh := mini(b.hp_max - b.hp, maxi(1, b.hp_max * tick_ms * (100 + mod(b.owner, "reparacion") + own_pct) / 100 / t_rep)) # --- paso 4 --- reparación rápida
 		if dh > 0 and b.is_building() and not _pay_repair(e.owner, b, dh):
 			return
 		b.hp = mini(b.hp_max, b.hp + dh)
@@ -2581,6 +2582,13 @@ func _move_court(b: SimEntity) -> void:
 		remove_quietly(old)
 		map.clear(old.tx, old.ty, old.w, old.h)
 		_close_corridors_of(old.tx, old.ty, old.w, old.h, old.id)
+	# --- C-121 b --- la corte vieja deja un depósito en medio de su huella (las granjas de alrededor)
+	if old != null and fc.has("deja") and dp(pid).edificios.has(str(fc["deja"])):
+		var dt: Array = dp(pid).edificios[str(fc["deja"])]["tam"]
+		var dx := old.tx + (old.w - int(dt[0])) / 2
+		var dy := old.ty + (old.h - int(dt[1])) / 2
+		if can_place(str(fc["deja"]), dx, dy, pid):
+			spawn_building(str(fc["deja"]), pid, dx, dy, true)
 	var court := spawn_building(str(fc["edificio"]), pid, tx, ty, true)
 	court.capital = true
 	court.hp = maxi(1, court.hp_max * pct / 100)
@@ -2709,6 +2717,8 @@ func attack_bonus(a: SimEntity, t: SimEntity) -> int:
 	b += int(own.get(t.fn, 0))
 	if t.def.get("montado", false) or t.def.get("elefante", false):
 		b += int(own.get("montado", 0)) + int(rb.get("montado", 0)) # --- esport 1a --- reglas.bonos también contra «montado»
+	if t.def.get("ligero", false): # --- C-118 a --- torres y fortalezas contra los montados livianos
+		b += int(own.get("ligero", 0))
 	return b
 
 
@@ -3946,6 +3956,8 @@ func can_place(type: String, tx: int, ty: int, pid: int = -1) -> bool:
 		return false
 	if def.get("requiere_agua", false) and not _near_water(tx, ty, tam[0], tam[1], 2):
 		return false
+	if pid >= 0 and def.has("cerca_de_deposito") and not near_own_store(pid, tx * P + int(tam[0]) * P / 2, ty * P + int(tam[1]) * P / 2, int(def["cerca_de_deposito"])):
+		return false
 	if def.get("permite_ladera", false):
 		for yy in range(ty, ty + tam[1]):
 			for xx in range(tx, tx + tam[0]):
@@ -4436,11 +4448,35 @@ func train_block(_pid: int, b: SimEntity, type: String) -> String:
 ## mejoras por tipo y recurso (óga de takuára: casas y almacenes con menos madera).
 func build_cost(pid: int, type: String) -> Dictionary:
 	var cost := dp(pid).cost_of(type, players[pid]["age"]).duplicate()
+	# --- C-120 a --- `costo_sube_pct`: tanto % más por cada uno propio que ya hay (el lof mapuche).
+	var up := int(dp(pid).edificios.get(type, {}).get("costo_sube_pct", 0)) * count_own(pid, type) if pid >= 0 else 0
 	for k in cost:
-		var pct := mod(pid, "costo_b:%s:%s" % [type, k]) + mod(pid, "costo_b:%s:*" % type)
+		var pct := mod(pid, "costo_b:%s:%s" % [type, k]) + mod(pid, "costo_b:%s:*" % type) + up
 		if pct != 0:
 			cost[k] = int(cost[k]) * (100 + pct) / 100
 	return cost
+
+
+## --- C-120 a --- Edificios propios de `type` en pie o en obra.
+func count_own(pid: int, type: String) -> int:
+	var n := 0
+	for b in buildings_of(pid):
+		if b.alive and b.type == type:
+			n += 1
+	return n
+
+
+## --- C-115 a --- ¿Hay un almacén propio (un edificio con `deposito` que no es centro ni hito)
+## a `r` milésimas o menos del punto? Para el puesto de vigía.
+func near_own_store(pid: int, x: int, y: int, r: int) -> bool:
+	for b in buildings_of(pid):
+		if not b.alive or b.owner != pid or not b.def.has("deposito") or b.capital or b.def.get("avanza_edad", false):
+			continue
+		if (b.def.get("produce", []) as Array).has("aldeano"):
+			continue
+		if absi(b.x - x) <= r + b.w * P / 2 and absi(b.y - y) <= r + b.h * P / 2:
+			return true
+	return false
 
 
 ## Costo de entrenar en un edificio: el de la tabla, menos el descuento de los gult

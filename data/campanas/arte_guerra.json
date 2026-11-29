@@ -761,7 +761,7 @@
    "lugar": "Una idea: lo que se tiene, se cuida",
    "intro": [
     "Los sitios sagrados dan riqueza a quien los tiene, y en una partida, quien tiene todos un buen rato, gana.",
-    "Tomá los tres sitios y dejá guardia en cada uno. Se toma uno parando una unidad al lado, sin enemigos cerca. Repartir la tropa ahorra tiempo."
+    "Tomá los tres sitios y dejá guardia en cada uno. Solo el umu (el sacerdote, que no pelea) toma los sitios: llevalo al lado de cada uno, sin enemigos cerca. Mientras, repartí la tropa para cuidarlos."
    ],
    "epilogo": [
     "Tomar es rápido; cuidar es lo que cuesta. Un sitio sin guardia no rinde y se pierde con cualquier patrulla."
@@ -802,6 +802,10 @@
      {
       "tipo": "guerrero",
       "n": 6
+     },
+     {
+      "tipo": "guia",
+      "n": 1
      }
     ]
    },
@@ -817,7 +821,7 @@
    "objetivos": [
     {
      "id": "o1",
-     "texto": "Tomá los 3 sitios sagrados (una unidad parada al lado hasta que la bandera cambie de color).",
+     "texto": "Tomá los 3 sitios sagrados: llevá al umu al lado de cada uno hasta que la bandera cambie de color (solo él los toma).",
      "tipo": "sitio",
      "params": {
       "n": 3
@@ -876,9 +880,10 @@
     }
    ],
    "medallas": {
-    "oro": 60,
-    "plata": 90,
-    "bronce": 150
+    "oro": 100,
+    "plata": 140,
+    "bronce": 210,
+    "_doc": "C-119 (proceso/69): solo el umu (unidades.guia) toma los sitios, de a uno: la marca sube de 60/90/150 a 100/140/210 (el guion de tests/arte_guerra.gd gana a los 1:29)."
    }
   },
   {

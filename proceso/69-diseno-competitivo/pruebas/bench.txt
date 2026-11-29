@@ -1,0 +1,4 @@
+Running as unit: run-p198743-i8584591.scope; invocation ID: 0f58c7ebcfa34f6fb6be60bc28acb6b9
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+200 unidades, 600 ticks: promedio 9.66 ms, peor 72.57 ms, presupuesto 100 ms; vivas al final: 122

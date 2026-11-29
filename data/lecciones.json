@@ -43,7 +43,7 @@
     "sitios": {
       "edad": 2,
       "titulo": "Sitios sagrados con guardia",
-      "que": "Un sitio se toma dejando una unidad al lado, sin enemigos cerca. Pero solo da riqueza si lo cuidás: necesita {reglas:sitios.guarnicion_pob} de población militar tuya a {casillas:sitios.guarnicion_radio} casillas o menos. Sin guardia, la renta se congela.",
+      "que": "Un sitio lo toma solo la unidad religiosa de tu pueblo (la que no pelea; se entrena donde el explorador): llevala al lado, sin enemigos cerca. Pero solo da riqueza si lo cuidás: necesita {reglas:sitios.guarnicion_pob} de población militar tuya a {casillas:sitios.guarnicion_radio} casillas o menos. Sin guardia, la renta se congela.",
       "cuando": "Desde la edad {edad:sitios.captura_edad_min} se pueden tomar. Conviene uno cerca de tu base primero: es fácil de cuidar.",
       "consejo": "Dejá un par de soldados parados junto al sitio (D los mantiene en el lugar). Quien tiene todos los sitios y los cuida {min:sitios.victoria_ms} minutos gana: con pisar uno se corta la cuenta.",
       "para": ["sagrado"]

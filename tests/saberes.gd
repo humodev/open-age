@@ -191,7 +191,7 @@ func _mapuches(s: Sim) -> void:
 	var jc := s.train_cost(0, corral, "jinete")
 	s._finish_tech(0, "kawellu")
 	_check("kawellu: vida de los montados", j.hp_max == jh * 105 / 100, "%d -> %d" % [jh, j.hp_max])
-	_check("kawellu: el jinete cuesta menos", int(s.train_cost(0, corral, "jinete")["alimento"]) == int(jc["alimento"]) * 90 / 100, "%s -> %s" % [jc, s.train_cost(0, corral, "jinete")])
+	_check("kawellu: el jinete cuesta menos", int(s.train_cost(0, corral, "jinete")["alimento"]) == int(jc["alimento"]) * 95 / 100, "%s -> %s" % [jc, s.train_cost(0, corral, "jinete")])
 	# Werken y pron: la tropa va más rápido.
 	var v0 := w.speed
 	s._finish_tech(0, "werken_pron")
@@ -367,7 +367,7 @@ func _etiopia(s: Sim) -> void:
 	var j := s.spawn_unit("guerrero", 0, home.x + 6000, home.y)
 	var a0 := s.effective_armor(j, false)
 	s._finish_tech(0, "cota_malla")
-	_check("cota de malla: +1 cuerpo a cuerpo al choque", s.effective_armor(j, false) == a0 + 1)
+	_check("cota de malla: +2 cuerpo a cuerpo al choque (C-116 a)", s.effective_armor(j, false) == a0 + 2)
 	s._finish_tech(0, "amba_fortaleza")
 	_check("amba: la altura defiende 35 %", int(s.mods.m(0, "defensa_altura")["pct"]) + s.mod(0, "altura_pct") == 35)
 	s._finish_tech(0, "caravanas_amole")
@@ -427,7 +427,7 @@ func _palmares(s: Sim) -> void:
 	var d1 := s.mods.damage(arq, w, 100)
 	w.path.append(Vector2i(w.x / 1000 + 3, w.y / 1000))
 	var d2 := s.mods.damage(arq, w, 100)
-	_check("sanguar: -15 % de la distancia en movimiento", d1 == d0 and d2 == d0 * 85 / 100, "%d %d %d" % [d0, d1, d2])
+	_check("sanguar: -25 % de la distancia en movimiento (C-116 a)", d1 == d0 and d2 == d0 * 75 / 100, "%d %d %d" % [d0, d1, d2])
 	w.path.clear()
 	# Kilombo: de cada 4 que llegan, uno es gente de guerra.
 	s._finish_tech(1, "kilombo")
@@ -479,7 +479,7 @@ func _tawantinsuyu(s: Sim) -> void:
 	var g := s.spawn_unit("guerrero", 0, home.x + 6000, home.y)
 	var atk0 := s.effective_attack(g)
 	s._finish_tech(0, "champi")
-	_check("champi: +1 al choque", s.effective_attack(g) == atk0 + 1)
+	_check("champi: +2 al choque (C-116 a)", s.effective_attack(g) == atk0 + 2)
 	s._finish_tech(0, "wayrachina")
 	_check("wayrachina: riqueza +20 %", s.mod(0, "tasa:riqueza") == 20)
 	var h := s.spawn_unit("hondero", 0, home.x + 6000, home.y + 2000)

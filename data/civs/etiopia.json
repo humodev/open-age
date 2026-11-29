@@ -53,8 +53,8 @@
    "desc": "Solo la farmacopea: plantas como el kosso (Hagenia abyssinica, la flor contra la tenia), minerales, cauterio y cura de heridas y fracturas. Los tratados mezclaban recetas con oraciones y rollos protectores: el juego no usa esa parte. El relevo cura 25 % más; el sanador (wägešša) llega con el resto del paso 4.",
    "evidencia": "Documentado para los siglos XVIII y XIX; debatido para 1500–1700. Strelcyn, Médecine et plantes d'Éthiopie (1968); Pankhurst, An Introduction to the Medical History of Ethiopia (1990). Desde cuándo describen los europeos el kosso, [verificar] (¿Ludolf, 1681?)."},
   "cota_malla": {"propia": true, "eje": "militar", "nombre": "Cota de malla", "en": {"tipo": "establo"}, "edificio": "establo", "ranura": 6, "edad_min": 3, "costo": {"alimento": 100, "riqueza": 125}, "tiempo_ms": 35000, "icono": "cota",
-   "efectos": [{"tipo": "armadura", "contra": "cuerpo", "funciones": ["choque"], "n": 1}],
-   "desc": "Jinetes con cota de malla, importada de Egipto y del mundo otomano, y de pocos. +1 de armadura contra cuerpo a cuerpo al choque.",
+   "efectos": [{"tipo": "armadura", "contra": "cuerpo", "funciones": ["choque"], "n": 2}], "_doc_c116": "C-116 a (proceso/69): el pico propio de la III, +1 → +2",
+   "desc": "Jinetes con cota de malla, importada de Egipto y del mundo otomano, y de pocos. +2 de armadura contra cuerpo a cuerpo al choque.",
    "evidencia": "Documentado. Futūḥ al-Ḥabaša (trad. Stenhouse, notas de Pankhurst, 2003); Álvares (1540) [verificar los pasajes]."},
   "tratado_oromo": {"eje": "militar", "nombre": "Tratado con los oromo", "en": {"tipo": "establo"}, "edificio": "establo", "ranura": 7, "edad_min": 4, "costo": {"riqueza": 250}, "tiempo_ms": 30000, "icono": "jinete_corte", "efectos": [{"tipo": "tratado", "unidad": "caballeria_corte", "n": 5, "agasajo_min": 2}], "desc": "Un tratado de alianza (C-91 a): llegan 5 jinetes oromo al establo. Mientras estén, cada uno pide 2 de riqueza por minuto de agasajo; si no alcanza, el tratado se rompe y se van todos. Si caen todos, se puede firmar otro. La historia es de alianzas y de adopción (moggaasa) en las dos direcciones.", "evidencia": "Documentado. Mohammed Hassen, The Oromo and the Christian Kingdom of Ethiopia, 1300–1700 (2015)."},
   "amba_fortaleza": {"propia": true, "eje": "mecanica", "nombre": "Amba", "en": {"tipo": "centro"}, "edificio": "centro", "ranura": 8, "edad_min": 3, "costo": {"madera": 150, "piedra": 150}, "tiempo_ms": 40000, "icono": "amba",
@@ -98,6 +98,7 @@
   "Gondar"
  ],
  "unidades": {
+  "guia": {"nombre": "Monje (mänäkos) [verificar]", "desc": "Monje de los monasterios de la Iglesia Tewahedo. No pelea: cuida los sitios y los toma. Nombre y figura a consultar con la Iglesia (Q-01, docs/diseno/29)."},
   "comerciante": {"nombre": "Mercader jabarti", "desc": "Mercaderes musulmanes, los jabarti, con caravanas de mulas cargadas de amole (Pankhurst, 1961). Va del mercado propio a otro mercado y vuelve con riqueza: cuanto más lejos, más gana."},
   "catapulta": {"nombre": "Pieza ligera", "ataque": 18, "alcance": 7500, "desc": "Asedio de área: cañones livianos que llegaron con los portugueses de Cristóvão da Gama en 1541 (Castanhoso, 1564; Whiteway, 1902) [verificar el pasaje]. Pega a todos los enemigos cerca del blanco; le hace poco a los edificios."},
   "rebano": {"nombre": "Buey cebú", "color": "#8a7a68", "desc": "Buey cebú de las tierras altas: el par de bueyes tiraba de la maresha y era la riqueza del campesino. Se arrea y da alimento."},
@@ -183,7 +184,7 @@
  "sin_edificios": ["hito_economia", "hito_guerra", "deposito", "campo_tiro"],
  "edificios_nuevos": {
   "corte_nueva": { "nombre": "Corte nueva (cimiento)", "edad_min": 1, "tam": [4, 4], "pv": 2400, "armadura": 1, "costo": { "madera": 150 }, "tiempo_ms": 60000, "vision": 6000, "autoconstruye": true, "vida_inicial_pct": 25, "ranura": 6,
-   "funda_corte": { "edificio": "centro", "cada_ms": 300000, "lejos_de": 20, "sin_combate": 15, "fiesta_distancia": 25, "fiesta_arcilla": 300, "fiesta_ms": 60000 },
+   "funda_corte": { "edificio": "centro", "deja": "almacen_alimento", "_doc_deja": "C-121 b (proceso/69): al mudarse, la corte deja este depósito donde estaba (en medio de su huella), así las granjas de alrededor siguen teniendo dónde entregar.", "cada_ms": 300000, "lejos_de": 20, "sin_combate": 15, "fiesta_distancia": 25, "fiesta_arcilla": 300, "fiesta_ms": 60000 },
    "desc": "La corte se funda en otro lugar: el cimiento se levanta solo en 60 s y, al terminar, la capital se muda ahí con su vida. Una cada 5 minutos, lejos de bases militares rivales. Si queda lejos de la anterior y junto a arcilla con riqueza, hay fiesta: los gult cercanos rinden el doble un minuto (una por arcilla)." },
   "gult": { "nombre_comun": "Derecho de tributo",
    "nombre": "Gult",
@@ -395,7 +396,7 @@
    "alianza"
   ]
  ],
- "construye": ["corte_nueva", "casa", "granja", "almacen_alimento", "almacen_madera", "almacen_mina", "cuartel", "establo", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "gult", "empalizada", "puerta", "mercado", "maravilla"],
+ "construye": ["corte_nueva", "casa", "granja", "almacen_alimento", "almacen_madera", "almacen_mina", "cuartel", "establo", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "gult", "empalizada", "puerta", "mercado", "maravilla", "puesto_vigia"],
  "produce": {"cuartel": ["lancero", "hondero", "guerrero_gasa"], "establo": ["guerrero", "jinete", "farasanna"], "taller": ["ariete", "catapulta"]},
  "modulos": {
   "defensa_altura": {

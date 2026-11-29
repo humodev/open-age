@@ -59,6 +59,8 @@ func tick_second() -> void:
 		_herds(pid)
 		if has(pid, "acogida"):
 			_welcome(pid, p)
+		if has(pid, "mocambo_crece"):
+			_big_mocambos(pid, p)
 		if has(pid, "caminos") and sim.tick % 50 == 0:
 			_update_connection(pid)
 	_regen()
@@ -86,6 +88,9 @@ func _own_resource(pid: int, p: Dictionary) -> void:
 		elif e.is_building() and e.built:
 			per_min += int(cfg.get("por_edificio", {}).get(e.type, 0))
 			cap += int(cfg.get("tope_por_edificio", {}).get(e.type, 0))
+			# --- C-120 a --- el mocambo crece con las casas de alrededor (fama por casa)
+			if e.type == "mocambo" and has(pid, "mocambo_crece"):
+				per_min += mocambo_size(e) * int(m(pid, "mocambo_crece").get("fama_por_casa", 0))
 			# Mocambo junto al monte (Palmares, §3.5.5): +N con suficientes árboles cerca.
 			var monte: Dictionary = cfg.get("monte", {})
 			if monte.has(e.type):
@@ -286,6 +291,35 @@ func _welcome(pid: int, p: Dictionary) -> void:
 	sim.events.append({"t": "trained", "id": u.id, "player": pid, "type": kind})
 	if kind == "aldeano" and has(pid, "oficios"):
 		craft_assign(u)
+
+
+## --- C-120 a --- Tamaño de un mocambo: casas propias terminadas a `radio` casillas o menos
+## (de borde a borde, en cuadro), hasta `casas_max`.
+func mocambo_size(mb: SimEntity) -> int:
+	var cfg := m(mb.owner, "mocambo_crece")
+	var r := int(cfg.get("radio", 6))
+	var n := 0
+	for b in sim.buildings_of(mb.owner):
+		if b.alive and b.built and b.type == "casa" and b.tx + b.w + r > mb.tx and b.tx < mb.tx + mb.w + r and b.ty + b.h + r > mb.ty and b.ty < mb.ty + mb.h + r:
+			n += 1
+	return mini(n, int(cfg.get("casas_max", 6)))
+
+
+## --- C-120 a --- El mocambo grande funciona como un centro chico: cada `gente_cada_ms`, una
+## persona llega a él sin gastar fama (si hay lugar en la población). La cuenta va en `aux`.
+func _big_mocambos(pid: int, p: Dictionary) -> void:
+	var cfg := m(pid, "mocambo_crece")
+	for e in sim.buildings_of(pid):
+		if not e.alive or not e.built or e.type != "mocambo":
+			continue
+		if mocambo_size(e) < int(cfg.get("grande_casas", 4)):
+			continue
+		e.aux += 1000
+		if e.aux < int(cfg.get("gente_cada_ms", 45000)) or int(p["pop"]) >= int(p["pop_cap"]):
+			continue
+		e.aux = 0
+		var u := sim.spawn_near(e, "aldeano")
+		sim.events.append({"t": "trained", "id": u.id, "player": pid, "type": "aldeano"})
 
 
 ## --- C-68 a --- ¿Hizo el hito del pacto que pide este módulo (`pacto_hito`)?
@@ -599,14 +633,27 @@ func _sacred() -> void:
 		if not cubes.has(ck):
 			cubes[ck] = []
 		cubes[ck].append(u)
+	# --- C-119 --- Solo las unidades `religioso` toman (la guía de cada pueblo); cualquier otra
+	# del equipo cuenta para disputar. Con la regla apagada (opts.sitios_captura_libre), todas.
+	var only_rel: bool = cfg.get("captura_solo_religiosos", false) and not sim._opts.get("sitios_captura_libre", false)
 	for site in sites:
 		# Presencia por equipo: los aliados no se disputan un sitio. Lo toma el jugador
 		# de menor id del equipo presente.
 		var present := {}
+		var rel := {} # equipo -> menor dueño con una unidad religiosa junto al sitio
 		for u in _cubes_near(cubes, site, r):
 			if absi(u.x - site.x) <= r and absi(u.y - site.y) <= r and u.alive and u.owner >= 0 and u.inside < 0:
 				var tm := sim.team_of(u.owner)
 				present[tm] = mini(int(present.get(tm, u.owner)), u.owner)
+				if u.def.get("religioso", false):
+					rel[tm] = mini(int(rel.get(tm, u.owner)), u.owner)
+		if only_rel and present.size() == 1 and rel.is_empty():
+			# Sin guía no se toma: la toma a medias se vacía como sin nadie (el dueño lo sigue siendo).
+			if site.capture > 0:
+				site.capture = maxi(0, site.capture - int(cfg.get("vaciado_ms", 0)))
+			continue
+		if only_rel and present.size() == 1:
+			present = rel
 		if present.size() != 1:
 			# --- C-62 a --- Sin nadie, lo que llevaba de captura se vacía de a poco, como AoE4
 			# (reglas.sitios.vaciado_ms por segundo). Disputado, queda como está.

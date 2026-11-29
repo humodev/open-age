@@ -200,10 +200,12 @@ func _init() -> void:
 		if objs.get("o5") == "activo" and not step.has("explorar") and not ex.is_empty():
 			s.push_command({"t": "move", "player": 0, "ids": ids(ex), "x": s.map.n * 500, "y": s.map.n * 500})
 			step["explorar"] = true
-		if objs.get("o6") == "activo" and not step.has("sitio") and not ex.is_empty():
+		# --- C-119 --- solo la guía toma los sitios: la misión la da al empezar.
+		var gu := mine("guia")
+		if objs.get("o6") == "activo" and not step.has("sitio") and not gu.is_empty():
 			for e in s.actives:
 				if e.alive and e.def.get("sagrado", false):
-					s.push_command({"t": "move", "player": 0, "ids": ids(ex), "x": e.x + 1500, "y": e.y})
+					s.push_command({"t": "move", "player": 0, "ids": ids(gu), "x": e.x + 1500, "y": e.y})
 			step["sitio"] = true
 		if objs.get("o7") == "activo" and not step.has("cuartel") and int(r["madera"]) >= 150:
 			var p := place("cuartel", c, 5)

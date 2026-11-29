@@ -45,11 +45,11 @@
    "efectos": [{"tipo": "velocidad_vado_pct", "pct": 30}, {"tipo": "carga_rio", "n": 2, "radio": 2}],
    "desc": "Navegación del Paraná y el Uruguay. Las tropas cruzan los vados 30 % más rápido y el aldeano que junta a 2 casillas del agua carga 2 más por viaje (la canoa lleva lo que la espalda no). Ygara es la forma del tupí antiguo; en el guaraní de Montoya, ygá [verificar].",
    "evidencia": "Documentado. Cartas anuas de la Compañía de Jesús; Furlong, Misiones y sus pueblos de guaraníes (1962); flota de canoas en Mbororé (1641)."},
-  "poha_nana": {"propia": true, "eje": "militar", "nombre": "Pohã ñana (remedios del monte)", "en": {"tipo": "cuartel"}, "edificio": "cuartel", "ranura": 0, "edad_min": 3, "costo": {"alimento": 150, "riqueza": 100}, "tiempo_ms": 40000, "icono": "yuyo",
+  "poha_nana": {"propia": true, "eje": "militar", "nombre": "Pohã ñana (remedios del monte)", "en": {"tipo": "cuartel"}, "edificio": "cuartel", "ranura": 0, "edad_min": 4, "costo": {"alimento": 150, "riqueza": 100}, "tiempo_ms": 40000, "icono": "yuyo", "_doc_c116": "C-116 a (proceso/69): pasa a la IV para dejarle la III a la flecha dura",
    "efectos": [{"tipo": "regen_monte", "n": 1, "espera_ms": 6000}],
    "desc": "Farmacopea guaraní que recogieron las misiones: plantas, usos y nombres. La tropa propia junto al monte, 6 s sin pelear, sana 1 de vida por segundo. Cuánto es guaraní y cuánto jesuita se discute, y la ficha lo dice. Pohã ñana es la expresión paraguaya actual para los yuyos medicinales. El sanador (enfermero o pohãnohára) llega con el resto del paso 4.",
    "evidencia": "Documentado; la autoría, debatida. Montenegro, Materia médica misionera (1710; manuscrito, publicado en 1945); Montoya (1639)."},
-  "oga_takuara": {"propia": true, "eje": "economia", "nombre": "Óga de takuára", "en": {"tipo": "almacen_madera"}, "edificio": "almacen_madera", "ranura": 5, "edad_min": 3, "costo": {"madera": 200, "riqueza": 100}, "tiempo_ms": 40000, "icono": "oga",
+  "oga_takuara": {"propia": true, "eje": "economia", "nombre": "Óga de takuára", "en": {"tipo": "almacen_madera"}, "edificio": "almacen_madera", "ranura": 5, "edad_min": 3, "costo": {"madera": 200, "riqueza": 100}, "tiempo_ms": 40000, "icono": "oga", "_doc_c116": "proceso/69: se movió a la IV y volvió a la III (con la economía de la III más justa, los guaraníes bajaban de 50 a 30 % en el torneo normal); a la IV pasó el pohã ñana",
    "efectos": [{"tipo": "obra_pct", "tipos": ["casa", "almacen_madera", "almacen_mina"], "pct": -30}, {"tipo": "costo_edificio_pct", "tipos": ["casa", "almacen_madera", "almacen_mina"], "recurso": "madera", "pct": -20}, {"tipo": "potiro_extra", "n": 2}],
    "desc": "La gran casa comunal (óga guasu), que levantaba todo el grupo: postes de madera, techo de paja o de pindó y tacuara en las paredes y los entramados. Casas y almacenes: 30 % menos de obra y 20 % menos de madera; el potirõ suma 2 % más por constructor.",
    "evidencia": "Documentado. Montoya (1639); Susnik, Los aborígenes del Paraguay (1979–80); Noelli (1993)."},
@@ -65,7 +65,7 @@
    "efectos": [{"tipo": "tasa", "recurso": "yerba", "pct": 25}],
    "desc": "Vía monte. La cosecha de los yerbales silvestres, sin encomienda: rinden 25 % más. La yerba fue también tributo y trabajo forzado para los reducidos y encomendados: lo dice la ficha.",
    "evidencia": "Documentado. Garavaglia (1983)."},
-  "uy_hata": {"propia": true, "eje": "militar", "nombre": "U'y hatã (flecha dura)", "en": {"tipo": "campo_tiro"}, "edificio": "campo_tiro", "ranura": 2, "edad_min": 4, "costo": {"alimento": 200, "riqueza": 200}, "tiempo_ms": 50000, "icono": "flecha_dura",
+  "uy_hata": {"propia": true, "eje": "militar", "nombre": "U'y hatã (flecha dura)", "en": {"tipo": "campo_tiro"}, "edificio": "campo_tiro", "ranura": 2, "edad_min": 3, "costo": {"alimento": 150, "riqueza": 150}, "tiempo_ms": 40000, "icono": "flecha_dura", "_doc_c116": "C-116 a (proceso/69): el pico propio de la III (era de la IV, 200/200)",
    "efectos": [{"tipo": "ataque", "funciones": ["distancia"], "n": 1}],
    "desc": "Arcos de madera dura (guyrapa, el arco) y puntas endurecidas al fuego o de hueso: arqueros temidos desde las primeras crónicas. +1 de ataque a la distancia. El nombre, a verificar con hablantes.",
    "evidencia": "Documentado. Schmidl (1567); Montoya (1639) [verificar los pasajes]."},
@@ -104,6 +104,7 @@
   "Ñande retã"
  ],
  "unidades": {
+  "guia": {"nombre": "Tujá (anciano) [verificar]", "desc": "Anciano o anciana del pueblo, que guarda la palabra. No es el karai: los especialistas de lo sagrado no entran en la mecánica hasta la consulta mbyá y paĩ-tavyterã (Q-07). No pelea: cuida los sitios y los toma."},
   "comerciante": {"nombre": "Tropa de yerba", "desc": "La yerba bajaba en balsas y tropas hasta Santa Fe [verificar: nombre a revisar por los historiadores]. Va del mercado propio a otro mercado y vuelve con riqueza: cuanto más lejos, más gana."},
   "catapulta": {"nombre": "Cañón de tacuara", "reemplaza": "ariete", "pv": 140, "armadura": 0, "armadura_distancia": 1, "ataque": 18, "alcance": 7000, "cadencia_ms": 4500, "velocidad": 1000, "radio": 300, "pob": 2, "municion": 8, "contadores": {"choque": 100, "distancia": 100, "linea": 100, "civil": 100, "explorador": 100, "asedio": 100, "edificio": 600}, "costo": {"madera": 130, "riqueza": 60}, "desc": "Desde la edad III el cañón de tacuara pasa a la ranura del asedio de área: tacuara reforzada con cuero que tira metralla sobre la tropa (Mbororé, 1641: cartas anuas; Furlong, 1962). Pega a todos los enemigos cerca del blanco; le hace poco a la piedra y se rompe después de 8 disparos."},
   "aldeano": {
@@ -162,8 +163,8 @@
  "edificios": {
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
   "maravilla": {"nombre": "La plaza y el cabildo de la tava", "arte": "maravilla_cabildo", "requiere_hito": "mision", "desc": "El cabildo guaraní de un pueblo de misión, con su escritura, sus talleres y la plaza; no la fachada de la iglesia (H-37). Mientras está en pie, la obra colectiva (potirõ) no tiene freno: cada constructor suma el doble. Solo por la vía de la misión. (Neumann, 2015; Wilde, 2009.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá.", "efectos_maravilla": [{"tipo": "obra_colectiva", "pct_por_constructor": 8}]},
-  "fortaleza": {"nombre": "Trinchera de tacuara", "material": "madera", "pv": 3200, "costo": {"madera": 250, "piedra": 300}, "desc": "Trinchera y empalizada doble de tacuara y troncos, con plataformas para los arqueros y los arcabuces, como las de las misiones contra las malocas (Furlong, 1962) [verificar el pasaje]. La defensa que aguanta de la edad III."},
-  "campo_tiro": {"nombre": "Guyrapa róga", "tam": [2, 2], "costo": {"madera": 125}, "desc": "Casa del arco, junto al monte: más chica, para levantarla entre los árboles."},
+  "fortaleza": {"nombre": "Trinchera de tacuara", "material": "madera", "pv": 3700, "costo": {"madera": 250, "piedra": 225}, "desc": "Trinchera y empalizada doble de tacuara y troncos, con plataformas para los arqueros y los arcabuces, como las de las misiones contra las malocas (Furlong, 1962) [verificar el pasaje]. La defensa que aguanta de la edad III."},
+  "campo_tiro": {"nombre": "Guyrapa róga", "tam": [3, 3], "costo": {"madera": 125}, "_doc_c111": "C-111 b (proceso/69): 3×3 como el campo de tiro de los demás (era 2×2).", "desc": "Casa del arco, junto al monte."},
   "taller": {"nombre": "Taller de tacuara", "costo": {"madera": 150}},
   "almacen_madera": {"nombre": "Tapyi", "deposito": ["alimento", "madera"], "costo": {"madera": 60}, "desc": "Rancho al borde del monte: guarda la comida (caza, frutos y roza) y la madera. Levantalo junto a la caza o el monte, así no vuelven hasta el Oga guasu."},
   "almacen_mina": {"nombre": "Ñai'ũ renda"},
@@ -383,7 +384,7 @@
    "yvy_marane"
   ]
  ],
- "construye": ["casa", "granja", "almacen_madera", "almacen_mina", "cuartel", "campo_tiro", "taller", "fortaleza", "centro", "empalizada", "puerta", "mercado", "maravilla", "maravilla_monte"],
+ "construye": ["casa", "granja", "almacen_madera", "almacen_mina", "cuartel", "campo_tiro", "taller", "fortaleza", "centro", "empalizada", "puerta", "mercado", "maravilla", "maravilla_monte", "puesto_vigia"],
  "produce": {"cuartel": ["guerrero", "lancero"], "campo_tiro": ["hondero"], "taller": ["ariete", "catapulta"], "almacen_madera": ["yga"]},
  "recursos_semilla": [{ "tipo": "yerbal_silvestre", "junto_monte": true, "n": 3, "cantidad": 300, "dist_min": 7, "dist_max": 22 }],
  "_doc_yerba": "C-67 a: la yerba es silvestre del monte (recursos_semilla junto al monte y vetas_por_edad); el yerbal plantado solo con la vía misión (granja.deja_requiere_hito); sin ella la roza que se deja crecer queda en capuera; la misión cría ganado vacuno (mision.ganado).",
