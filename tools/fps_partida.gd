@@ -1,0 +1,114 @@
+extends SceneTree
+## --- rendimiento 70 --- Cuadros por segundo en una partida guardada (proceso/70-rendimiento-y-red):
+## carga la partida (la de tools/partida_tardia.gd, un 4 contra 4 en el minuto 40), pone la cámara
+## donde hay más gente (zoom inicial) y mide `--rondas` tramos de 4 s de juego, sin sincronización
+## vertical ni tope. Los argumentos que no son de esta herramienta pasan a main.gd (por ejemplo
+## --graficos=bajo o --lod_personas=0).
+##
+##   godot --path . -s tools/fps_partida.gd -- --cargar=user://pruebas/tardia_4v4.json --mute [--rondas=5] [--zoom=24] [--captura=ruta.png]
+
+var args := {}
+var main: Node
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Graficos.sin_tope = true
+	Opciones.solo_lectura = true # no se tocan las opciones del jugador
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+	main = load("res://src/game/main.tscn").instantiate()
+	root.add_child(main)
+	_medir.call_deferred()
+
+
+func _medir() -> void:
+	while main.get("sim") == null or main.get("_cargando") or main.get("view") == null:
+		await process_frame
+	for i in 30:
+		await process_frame
+	var sim: Sim = main.sim
+	main.cam.edge_pan = false
+	if args.has("sin_script"): # para medir: --sin_script=minimap apaga los nodos con ese script
+		for n in main.hud.find_children("*", "", true, false):
+			var sc: Script = n.get_script()
+			if sc != null and sc.resource_path.contains(str(args["sin_script"])) and n is CanvasItem:
+				n.process_mode = Node.PROCESS_MODE_DISABLED
+				(n as CanvasItem).visible = false
+				print("apagado: ", n.name)
+	if args.has("sin"): # para medir: --sin=hud apaga la interfaz (proceso y dibujo)
+		var n: Node = main.get(str(args["sin"]))
+		if n != null:
+			var p := n.get_parent() if n.get_parent() is CanvasLayer else n
+			p.process_mode = Node.PROCESS_MODE_DISABLED
+			if p is CanvasLayer:
+				(p as CanvasLayer).visible = false
+			elif p is CanvasItem:
+				(p as CanvasItem).visible = false
+	# Donde hay más gente: la celda de 24 casillas con más unidades fuera de los edificios.
+	var celdas := {}
+	for e: SimEntity in sim.actives:
+		if e.is_unit() and e.inside < 0:
+			var k := Vector2i(e.x / 24000, e.y / 24000)
+			celdas[k] = celdas.get(k, 0) + 1
+	var mejor := Vector2i.ZERO
+	for k: Vector2i in celdas:
+		if celdas[k] > celdas.get(mejor, 0):
+			mejor = k
+	var foco := Vector3(mejor.x * 24 + 12, 0, mejor.y * 24 + 12)
+	var zoom := float(args.get("zoom", "28"))
+	var fps: Array[float] = []
+	var lineas: Array[String] = []
+	for ronda in int(args.get("rondas", "5")) + 1:
+		main.cam.look_at_point(foco)
+		main.cam.zoom = zoom
+		main.cam.set("_zoom_target", zoom)
+		var f0 := Engine.get_frames_drawn()
+		var t0 := Time.get_ticks_usec()
+		main.view.render_us = 0
+		main.view.us_unidades = 0
+		main.view.us_edificios = 0
+		main.view.us_anim = 0
+		AldeanoAnimado.us_actualizar = 0
+		AldeanoAnimado.us_coros = 0
+		main.sim_us = 0
+		var cpu_r := 0.0
+		var dc := 0.0
+		var prim := 0.0
+		var peor := 0
+		var tc := Time.get_ticks_usec()
+		var until: int = sim.tick + int(4000.0 / sim.tick_ms)
+		while sim.tick < until:
+			await process_frame
+			var ahora := Time.get_ticks_usec()
+			peor = maxi(peor, ahora - tc)
+			tc = ahora
+			cpu_r += RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu()
+			dc += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			prim += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		var fr := Engine.get_frames_drawn() - f0
+		var secs := (Time.get_ticks_usec() - t0) / 1000000.0
+		if ronda == 0:
+			continue # la primera calienta (sombras, mallas que se arman)
+		fps.append(fr / secs)
+		var gpu := RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid())
+		lineas.append("ronda %d: %.1f fps · cuadro %.2f ms (peor %.0f) · vista %.2f · simulación %.2f · render CPU %.2f · GPU %.2f ms · %d llamadas · %.0f mil triángulos" % [
+			ronda, fr / secs, secs * 1000.0 / fr, peor / 1000.0, main.view.render_us / 1000.0 / fr, main.sim_us / 1000.0 / fr, cpu_r / fr, gpu, roundi(dc / fr), prim / fr / 1000.0])
+		print(lineas[-1])
+		print("    vista: unidades %.2f ms (animación %.2f, actualizar %.2f, coros %.2f) · edificios %.2f ms por cuadro" % [main.view.us_unidades / 1000.0 / fr, main.view.us_anim / 1000.0 / fr, AldeanoAnimado.us_actualizar / 1000.0 / fr, AldeanoAnimado.us_coros / 1000.0 / fr, main.view.us_edificios / 1000.0 / fr])
+	var vis := 0
+	var cam := root.get_viewport().get_camera_3d()
+	for v in main.view.visuals.values():
+		if v["kind"] == "unit" and (v["node"] as Node3D).visible and cam.is_position_in_frustum((v["node"] as Node3D).position):
+			vis += 1
+	if args.has("captura"):
+		await process_frame
+		root.get_texture().get_image().save_png(str(args["captura"]))
+	fps.sort()
+	print("niebla: %s · local %d" % [main.view.fog_on, main.view.local])
+	print("FPS_PARTIDA minuto %.1f · %d unidades activas · %d en pantalla · graficos %s · lod %s · mediana %.1f · min %.1f · max %.1f" % [
+		sim.tick * sim.tick_ms / 60000.0, sim.actives.filter(func(e: SimEntity) -> bool: return e.is_unit()).size(), vis,
+		Graficos.preset_actual(), str(AldeanoAnimado.lod_cfg().get("activo", false)), fps[fps.size() / 2], fps[0], fps[-1]])
+	quit(0)

@@ -32,6 +32,8 @@ func _initialize() -> void:
 	dir = args.get("dir", dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Graficos.sin_tope = true # --- rendimiento 70 --- main aplica los gráficos sin sincronización ni tope
+	Opciones.solo_lectura = true # y no se tocan las opciones del jugador
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	match args.get("modo", "poses"):
 		"poses":
@@ -279,6 +281,10 @@ func _partida() -> void:
 	if args.has("max_por_cuadro"): # para medir: cuántas figuras con esqueleto propio por cuadro
 		AldeanoAnimado.cfg()
 		AldeanoAnimado.max_por_cuadro = int(args["max_por_cuadro"])
+	if args.has("lod_umbral"): # --- rendimiento 70 --- pruebas de LOD y sombras
+		root.get_viewport().mesh_lod_threshold = float(args["lod_umbral"])
+	if args.get("sombras", "1") == "0":
+		main._sun.shadow_enabled = false
 	main.cam.edge_pan = false # el mouse en el borde de la ventana no mueve la cámara
 	var sim: Sim = main.sim
 	var b: Vector2i = sim.bases[0]
@@ -450,7 +456,15 @@ func _fps(sim: Sim, b: Vector2i) -> void:
 		var u := sim.spawn_unit("aldeano", 0, t.x * 1000 + 500, t.y * 1000 + 500)
 		(walkers if i % 2 == 0 else workers).append(u.id)
 	var tree: SimEntity = sim.find_resource(0, "madera", c.x * 1000, c.y * 1000, 40000)
-	if tree != null:
+	if args.has("trabajando"): # --- proceso/71 --- los 200 trabajan: madera, piedra, comida y riqueza, y llevan la carga
+		workers.append_array(walkers)
+		walkers = []
+		var kinds := ["madera", "madera", "piedra", "alimento", "riqueza"]
+		for i in workers.size():
+			var r: SimEntity = sim.find_resource(0, kinds[i % kinds.size()], c.x * 1000 + (i % 7) * 900, c.y * 1000 + (i % 5) * 900, 40000)
+			if r != null:
+				sim.push_command({"t": "target", "player": 0, "ids": [workers[i]], "target": r.id})
+	elif tree != null:
 		sim.push_command({"t": "target", "player": 0, "ids": workers, "target": tree.id})
 	var march := []
 	var fight := [[], []]
@@ -494,16 +508,24 @@ func _fps(sim: Sim, b: Vector2i) -> void:
 		AldeanoAnimado.n_play = 0
 		AldeanoAnimado.n_malla = 0
 		var proc := 0.0
+		var cpu_r := 0.0 # --- rendimiento 70 --- CPU del render, llamadas de dibujo, triángulos
+		var dc := 0.0
+		var prim := 0.0
+		main.sim_us = 0
 		var until: int = sim.tick + int(4.0 * 1000.0 / sim.tick_ms)
 		while sim.tick < until:
 			await process_frame
 			proc += Performance.get_monitor(Performance.TIME_PROCESS)
+			cpu_r += RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu()
+			dc += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			prim += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		var fr := Engine.get_process_frames() - f0
 		var secs := (Time.get_ticks_usec() - t1) / 1000000.0
 		if round >= 1:
 			times.append(fr / secs)
 			view_ms.append(main.view.render_us / 1000.0 / fr)
 			print("  ronda %d: %.1f fps · proceso %.2f ms · vista %.2f ms · actualizar %.2f ms (avance %.2f ms, compartidos %.2f ms) por cuadro" % [round, fr / secs, proc * 1000.0 / fr, main.view.render_us / 1000.0 / fr, AldeanoAnimado.us_actualizar / 1000.0 / fr, AldeanoAnimado.us_avance / 1000.0 / fr, AldeanoAnimado.us_coros / 1000.0 / fr])
+			print("    cuadro %.2f ms · simulación %.2f ms · render CPU %.2f ms · %d llamadas de dibujo · %.0f mil triángulos" % [secs * 1000.0 / fr, main.sim_us / 1000.0 / fr, cpu_r / fr, roundi(dc / fr), prim / fr / 1000.0]) # --- rendimiento 70 ---
 			print("    base linda (tierra pisada, pilas, granjas) %.3f ms por cuadro" % (main.view.base_linda.us / 1000.0 / fr)) # --- fluidez 7 ---
 			print("    play por cuadro %.1f · malla por cuadro %.1f · esqueletos propios %d · compartidos activos %d" % [AldeanoAnimado.n_play / float(fr), AldeanoAnimado.n_malla / float(fr), AldeanoAnimado.n_propios, AldeanoAnimado.n_coros_activos])
 			gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))

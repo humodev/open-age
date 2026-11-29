@@ -3,14 +3,15 @@
   "activo": true,
   "archivo": "res://assets/animaciones/kaykit/personas_kaykit.glb",
   "acciones": {
-    "quieto":    { "anim": "Idle_A" },
-    "caminar":   { "anim": "Walking_A" },
+    "quieto":    { "anim": "Idle_A", "variantes": ["Idle_A", "Idle_mirar", "Idle_A", "Idle_peso"] },
+    "caminar":   { "anim": "Walking_A", "con_carga": "Walking_carga" },
     "correr":    { "anim": "Running_A" },
     "talar":     { "anim": "Chopping",  "herramienta": "hacha" },
     "picar":     { "anim": "Pickaxing", "herramienta": "pico", "vel_pct": 140 },
-    "juntar":    { "anim": "Working_A", "herramienta": "canasta" },
+    "juntar":    { "anim": "Juntar", "herramienta": "canasta" },
+    "pescar":    { "anim": "Pescar", "herramienta": "cana" },
     "cosechar":  { "anim": "Digging",   "herramienta": "azada" },
-    "carnear":   { "anim": "Working_A", "herramienta": "cuchillo" },
+    "carnear":   { "anim": "Carnear", "herramienta": "cuchillo" },
     "construir": { "anim": "Hammering", "herramienta": "martillo" },
     "pegar":     { "anim": "Melee_1H_Attack_Chop", "herramienta": "hacha" },
     "morir":     { "anim": "Death_A" },
@@ -34,6 +35,48 @@
   "correr_desde_pasos": 3.2,
   "mezcla_s": 0.18,
   "cambio_s": 0.2,
+  "mezclas": {
+    "_doc": "Animación pulida (proceso/71): segundos de mezcla entre dos estados, «de>a», «de>*» o «*>a» (golpe: cualquier ataque; quieto>quieto: el paso de una variante del quieto a otra). Sin entrada, mezcla_s.",
+    "quieto>caminar": 0.16, "caminar>quieto": 0.28, "caminar>correr": 0.3, "correr>caminar": 0.3, "quieto>quieto": 0.5,
+    "*>golpe": 0.1, "golpe>*": 0.25, "caminar>talar": 0.25, "caminar>picar": 0.25, "caminar>construir": 0.25, "caminar>cosechar": 0.25, "caminar>juntar": 0.3
+  },
+  "sincronia": {
+    "_doc": "Animación pulida (proceso/71): el golpe y el tiro de la animación caen cuando la simulación pega o tira. La simulación pega cuando su cooldown llega a cero (sin preparación; el primer golpe al llegar sale enseguida) y vuelve a la cadencia; la animación lee cuánto falta y se adelanta para que su momento de impacto (acciones.<golpe>.impacto_pct, o medido) caiga justo. correccion_s: en cuánto corrige una diferencia chica; salto_pct: con una diferencia mayor que este % del ciclo, salta. desfase_ms: por tipo de unidad, o por golpe (lanzar, arco, golpe_1m…), o «_»: cuántos ms antes del golpe de la simulación cae el de la animación (positivo: antes). activo: false vuelve a llevar la animación al impacto en cada golpe, como antes.",
+    "activo": true, "correccion_s": 0.12, "salto_pct": 25,
+    "desfase_ms": { "_": -40, "lancero": 0 }
+  },
+  "cargas": {
+    "_doc": "Animación pulida (proceso/71): la carga de cada recurso a la espalda mientras vuelve al depósito, con dos correas por delante (AldeanoAnimado._carga_recurso). forma: atado (leña: troncos atravesados con dos ataduras; largo y radio), piedras (dos bloques en un armazón de palos; marco), cesto (con lo juntado asomando: contenido), bolsa (atada, con lo que brilla en la boca: brillo). color: el del recurso si falta. «_»: la de los recursos sin entrada. Caminando con carga se usa acciones.caminar.con_carga (inclinado hacia adelante, sin trote).",
+    "madera":   { "forma": "atado", "color": "#7a5634", "cuerda": "#c8b07a", "largo": 0.34, "radio": 0.026 },
+    "piedra":   { "forma": "piedras", "color": "#9a958c", "marco": "#6e5034" },
+    "alimento": { "forma": "cesto", "fibra": "#a8843e", "contenido": ["#d8b440", "#b8502a", "#7e9a3e", "#e0c060"] },
+    "riqueza":  { "forma": "bolsa", "color": "#8a6a44", "cuerda": "#c8b07a", "brillo": "#e8c860" },
+    "_":        { "forma": "cesto", "fibra": "#a8843e" }
+  },
+  "clips_propios": {
+    "_doc": "Animación pulida (proceso/71-animacion-pulida): clips armados en el juego sobre una animación de KayKit (AldeanoAnimado._clips_propios). base: la animación; base_desde_pct/base_hasta_pct: un tramo; ida_y_vuelta: el tramo para adelante y para atrás (para hacer bucle con una que no lo es, como PickUp); base_vel: velocidad de la base; largo_s: largo del clip (sin esto, una vuelta de la base). huesos: capas de rotación por hueso, claves [segundo, [x, y, z]] en grados en los ejes del cuerpo (x al lado izquierdo, y arriba, z adelante; x positivo inclina hacia adelante, y positivo gira a la izquierda), unidas con curva suave. fijos: huesos que toman el reposo en vez de la base. cadera: claves de desplazamiento de la cadera (alto 1). Solo imagen.",
+    "Idle_mirar": { "base": "Idle_A", "largo_s": 4.8, "huesos": {
+      "head":  [[0, [0, 0, 0]], [0.7, [0, 38, 0]], [1.9, [4, 40, 0]], [2.7, [0, -32, 4]], [3.9, [0, -34, 4]], [4.8, [0, 0, 0]]],
+      "chest": [[0, [0, 0, 0]], [0.8, [0, 12, 0]], [1.9, [0, 12, 0]], [2.8, [0, -10, 0]], [3.9, [0, -10, 0]], [4.8, [0, 0, 0]]] } },
+    "Idle_peso": { "base": "Idle_A", "largo_s": 5.2, "huesos": {
+      "spine": [[0, [0, 0, 0]], [1.2, [3, 0, -5]], [2.4, [3, 0, -5]], [3.6, [0, 0, 4]], [4.4, [0, 0, 4]], [5.2, [0, 0, 0]]],
+      "head":  [[0, [0, 0, 0]], [1.2, [10, 0, 6]], [2.4, [12, 6, 6]], [3.6, [-4, 0, -5]], [4.4, [-4, 0, -5]], [5.2, [0, 0, 0]]],
+      "upperarm.r": [[0, [0, 0, 0]], [1.2, [-8, 0, -6]], [2.4, [-8, 0, -6]], [3.6, [0, 0, 0]]] } },
+    "Pescar": { "base": "Melee_2H_Idle", "largo_s": 5.0, "huesos": {
+      "upperarm.r": [[0, [-18, 0, 0]], [2.6, [-18, 0, 0]], [3.0, [-48, 0, 0]], [3.25, [-4, 0, 0]], [3.7, [-18, 0, 0]], [5.0, [-18, 0, 0]]],
+      "upperarm.l": [[0, [-14, 0, 0]], [2.6, [-14, 0, 0]], [3.0, [-40, 0, 0]], [3.25, [-2, 0, 0]], [3.7, [-14, 0, 0]], [5.0, [-14, 0, 0]]],
+      "chest": [[0, [4, 0, 0]], [2.6, [4, 0, 0]], [3.0, [-6, 0, 0]], [3.25, [10, 0, 0]], [3.8, [4, 0, 0]], [5.0, [4, 0, 0]]],
+      "head": [[0, [12, 0, 0]], [5.0, [12, 0, 0]]] } },
+    "Juntar": { "base": "PickUp", "base_desde_pct": 8, "base_hasta_pct": 72, "ida_y_vuelta": true, "base_vel": 0.8, "huesos": {
+      "head": [[0, [10, 0, 0]]] } },
+    "Carnear": { "base": "PickUp", "base_desde_pct": 45, "base_hasta_pct": 45, "largo_s": 1.2, "huesos": {
+      "upperarm.r": [[0, [0, 0, 0]], [0.3, [28, 0, 0]], [0.6, [-6, 0, 0]], [0.9, [24, 0, 0]], [1.2, [0, 0, 0]]],
+      "upperarm.l": [[0, [-10, 0, 0]], [0.6, [-14, 0, 0]], [1.2, [-10, 0, 0]]],
+      "head": [[0, [14, 0, 0]]] } },
+    "Walking_carga": { "base": "Walking_A", "huesos": {
+      "spine": [[0, [9, 0, 0]]], "head": [[0, [-7, 0, 0]]],
+      "upperarm.l": [[0, [-10, 0, 8]]], "upperarm.r": [[0, [-10, 0, -8]]] } }
+  },
   "reaccion": { "bloquear_pct": 60 },
   "rendimiento": { "max_por_cuadro": 80, "lejos_m": 46, "compartir": true, "compartir_desde_m": 34, "compartir_con_mas_de": 90, "cerca_m": 18, "fases": 3, "fases_ataque": 6, "paso_pct": 8, "paso_caminar_pct": 15, "ajuste_paso_pct": 12, "paso_min_pct": 50 },
   "aspecto": { "textura_pct": 55, "sombra_pies_pct": 26, "variacion_pct": 7, "tela_tropa_pct": 18 },
@@ -150,7 +193,7 @@
       "caballeria_corte":  { "montura": "caballo_criollo", "jinete": "hondero" },
       "etiopia:guerrero":  { "montura": "caballo_criollo", "jinete": "guerrero_gasa" },
       "caballeria_mision": { "montura": "caballo_criollo", "jinete": "lancero" },
-      "chang_suek":        { "montura": "elefante_guerra", "jinete": "ngao", "mahout": true },
+      "chang_suek":        { "montura": "elefante_guerra_local", "jinete": "ngao", "mahout": true },
       "elefante_rey":      { "montura": "elefante_rey" }
     },
     "animales": { "activo": true, "pastar_pct": 45 },

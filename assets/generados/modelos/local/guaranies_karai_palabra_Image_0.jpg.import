@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd725f7c7odk0"
-path="res://.godot/imported/guaranies_karai_palabra_Image_0.jpg-a6bacec18d28a3acb52c35eda9b82c1d.ctex"
+path.s3tc="res://.godot/imported/guaranies_karai_palabra_Image_0.jpg-a6bacec18d28a3acb52c35eda9b82c1d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "20345ec9f5b9a3bb5e68629cc390690b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/guaranies_karai_palabra_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_karai_palabra_Image_0.jpg-a6bacec18d28a3acb52c35eda9b82c1d.ctex"]
+dest_files=["res://.godot/imported/guaranies_karai_palabra_Image_0.jpg-a6bacec18d28a3acb52c35eda9b82c1d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

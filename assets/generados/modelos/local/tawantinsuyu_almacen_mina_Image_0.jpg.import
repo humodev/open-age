@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxw18unmvsbt2"
-path="res://.godot/imported/tawantinsuyu_almacen_mina_Image_0.jpg-8d4139747b2203de1b6c474589c4ea6f.ctex"
+path.s3tc="res://.godot/imported/tawantinsuyu_almacen_mina_Image_0.jpg-8d4139747b2203de1b6c474589c4ea6f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5cdb6d2fba5d8759ea9242999bb06435"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/tawantinsuyu_almacen_mina_Image_0.jpg"
-dest_files=["res://.godot/imported/tawantinsuyu_almacen_mina_Image_0.jpg-8d4139747b2203de1b6c474589c4ea6f.ctex"]
+dest_files=["res://.godot/imported/tawantinsuyu_almacen_mina_Image_0.jpg-8d4139747b2203de1b6c474589c4ea6f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvyhv3ibjq53l"
-path="res://.godot/imported/ayutthaya_aldeano_Image_0.jpg-270f984c835444705fb8d47dc7aa0c07.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_aldeano_Image_0.jpg-270f984c835444705fb8d47dc7aa0c07.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "87a1f208fa1d901b6e5086a229f0271a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/ayutthaya_aldeano_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_aldeano_Image_0.jpg-270f984c835444705fb8d47dc7aa0c07.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_aldeano_Image_0.jpg-270f984c835444705fb8d47dc7aa0c07.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

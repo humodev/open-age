@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cit42w0crh3xe"
-path="res://.godot/imported/guaranies_cuartel_Image_0.jpg-ee3ac1ed04a45c691c5ec37a29c4381a.ctex"
+path.s3tc="res://.godot/imported/guaranies_cuartel_Image_0.jpg-ee3ac1ed04a45c691c5ec37a29c4381a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "985aa4faf34b1d44e555d0fa3c2d23be"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/guaranies_cuartel_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_cuartel_Image_0.jpg-ee3ac1ed04a45c691c5ec37a29c4381a.ctex"]
+dest_files=["res://.godot/imported/guaranies_cuartel_Image_0.jpg-ee3ac1ed04a45c691c5ec37a29c4381a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

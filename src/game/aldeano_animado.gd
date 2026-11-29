@@ -55,6 +55,11 @@ static var compartir_con_mas_de := 90
 static var cerca_m := 18.0
 static var _fases := 4
 static var _paso_q := 1.06
+# --- rendimiento 70 --- niveles de detalle y opciones gráficas (Graficos, data/graficos.json)
+static var sombra_personas := true # la gente proyecta sombra
+static var sombra_lejos := false # también con el detalle más bajo
+static var lod_k := 1.0 # multiplica las distancias de lod_personas
+static var _lod := {}
 
 
 static func cfg() -> Dictionary:
@@ -75,6 +80,79 @@ static func cfg() -> Dictionary:
 		_ajuste_paso = float(r.get("ajuste_paso_pct", 12)) / 100.0
 		_paso_min = float(r.get("paso_min_pct", 50)) / 100.0
 	return _cfg
+
+
+## --- rendimiento 70 --- Calidad de la animación (Graficos): `k` multiplica cuántas figuras con
+## esqueleto propio se actualizan por cuadro y las distancias desde las que se comparte esqueleto
+## o se anima a medias (los valores de data/arte_animaciones.json → rendimiento son los de k = 1).
+static func calidad(k: float) -> void:
+	var r: Dictionary = cfg().get("rendimiento", {})
+	max_por_cuadro = maxi(1, roundi(float(r.get("max_por_cuadro", 80)) * k))
+	lejos_m = float(r.get("lejos_m", 46)) * k
+	compartir_desde_m = float(r.get("compartir_desde_m", 34)) * k
+	compartir_con_mas_de = maxi(1, roundi(float(r.get("compartir_con_mas_de", 90)) * k))
+	cerca_m = float(r.get("cerca_m", 18)) * k
+
+
+## --- rendimiento 70 --- data/graficos.json → lod_personas.
+static func lod_cfg() -> Dictionary:
+	if _lod.is_empty():
+		_lod = Graficos.cfg().get("lod_personas", {"activo": false})
+	return _lod
+
+
+## Nivel de detalle de una figura de Meshy por su distancia a la cámara (en la escala de la lente
+## de referencia, como lejos_m), con margen para no titilar; y su sombra (Graficos). Cambiar de
+## nivel es cambiar la malla y la piel: el esqueleto (propio o compartido) es el mismo.
+static func poner_lod(st: Estado, dist: float) -> void:
+	if st.modelo.is_empty():
+		return
+	var lods: Array = st.modelo.get("lods", [])
+	var n := 0
+	if not lods.is_empty() and lod_cfg().get("activo", false):
+		var ds: Array = _lod["distancias"]
+		var h := float(_lod.get("histeresis", 1.5))
+		n = st.lod if st.lod >= 0 else 0
+		while n < lods.size() and n < ds.size() and dist > float(ds[n]) * lod_k + h:
+			n += 1
+		while n > 0 and dist < float(ds[n - 1]) * lod_k - h:
+			n -= 1
+		n = mini(n, lods.size())
+	if n == st.lod and st.lod_ver == Graficos.version:
+		return
+	if n != st.lod:
+		var m: Dictionary = st.modelo if n == 0 else lods[n - 1]
+		st.mi.mesh = m["mesh"]
+		st.mi.skin = m["skin"]
+		st.mi.set_surface_override_material(0, _material_modelo(st.modelo, st.team))
+		st.lod = n
+	st.lod_ver = Graficos.version
+	var sombra := sombra_personas and (sombra_lejos or n < maxi(1, lods.size()))
+	st.mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if st.extra != null:
+		st.extra.cast_shadow = st.mi.cast_shadow
+
+
+## Las mallas _lod1, _lod2… del modelo (tools/lod_personas.py), con su piel: [{mesh, skin}].
+static func _lods_de(path: String, nombre: String) -> Array:
+	var out: Array = []
+	if not lod_cfg().get("activo", false):
+		return out
+	for suf: String in _lod.get("sufijos", []):
+		var p := path.trim_suffix(".glb") + suf + ".glb"
+		if not ResourceLoader.exists(p):
+			break
+		var sc: Node = (load(p) as PackedScene).instantiate()
+		var mi: MeshInstance3D = null
+		for c in sc.find_children("*", "MeshInstance3D", true, false):
+			if (c as MeshInstance3D).skin != null and (mi == null or c.name == nombre):
+				mi = c
+		if mi != null:
+			out.append({"mesh": mi.mesh, "skin": mi.skin})
+		sc.free()
+		if mi == null:
+			break
+	return out
 
 
 ## Al cerrar el juego (main.gd, _exit_tree): el esqueleto molde nunca entra al árbol y, como
@@ -180,6 +258,7 @@ static func _template() -> Dictionary:
 			var joined := "+".join(PackedStringArray(names))
 			if not lib.has_animation(joined):
 				lib.add_animation(joined, _encadenar(lib, names))
+	_clips_propios(sk, lib) # --- animación pulida (proceso/71) ---
 	_variantes_montado(sk, lib) # --- montados (proceso/63) ---
 	var skin := sk.create_skin_from_rest_transforms()
 	_tpl = {"sk": sk, "lib": lib, "skin": skin}
@@ -213,6 +292,115 @@ static func _encadenar(lib: AnimationLibrary, names: Array) -> Animation:
 	out.length = t0
 	out.loop_mode = Animation.LOOP_LINEAR
 	return out
+
+
+# --- animación pulida (proceso/71-animacion-pulida) ---
+## Clips propios armados sobre el esqueleto (data/arte_animaciones.json → clips_propios): una
+## animación de KayKit de base (entera, un tramo, o de ida y vuelta) con capas de rotación por
+## hueso encima. Cada capa es una lista de claves [segundo, [x, y, z]] en grados, en los ejes
+## del cuerpo (x hacia el lado izquierdo, y arriba, z adelante), alrededor de la articulación:
+## «mirar a un lado» es la cabeza en y. Las claves se unen con una curva suave. `fijos`: huesos
+## que no toman la base sino el reposo (en T) más su capa (brazos que sostienen algo). `cadera`:
+## claves de desplazamiento de la cadera (alto de la persona = 1). Así se hacen las variantes
+## del quieto, pescar, juntar agachado o caminar con carga sin Blender ni más paquetes.
+static func _clips_propios(sk: Skeleton3D, lib: AnimationLibrary) -> void:
+	var cp: Dictionary = cfg().get("clips_propios", {})
+	if cp.is_empty():
+		return
+	var orden: Array[int] = []
+	for b in sk.get_bone_count():
+		if sk.get_bone_parent(b) < 0:
+			_orden_huesos(sk, b, orden)
+	var hips := sk.find_bone("hips")
+	for nm: String in cp:
+		if nm.begins_with("_") or lib.has_animation(nm):
+			continue
+		var d: Dictionary = cp[nm]
+		var base := str(d.get("base", "Idle_A"))
+		if not lib.has_animation(base):
+			push_warning("AldeanoAnimado: clip %s sin base %s" % [nm, base])
+			continue
+		var a0 := lib.get_animation(base)
+		var desde := float(d.get("base_desde_pct", 0)) / 100.0 * a0.length
+		var hasta := float(d.get("base_hasta_pct", 100)) / 100.0 * a0.length
+		var seg := maxf(0.001, hasta - desde)
+		var vel := float(d.get("base_vel", 1.0))
+		var ida_vuelta := bool(d.get("ida_y_vuelta", false))
+		# Sin largo_s, una vuelta de la base (ida y vuelta: dos tramos).
+		var largo := float(d.get("largo_s", seg * (2.0 if ida_vuelta else 1.0) / maxf(0.01, vel)))
+		var capas: Dictionary = d.get("huesos", {})
+		var fijos: Array = d.get("fijos", [])
+		var cadera: Array = d.get("cadera", [])
+		var out := Animation.new()
+		out.length = largo
+		out.loop_mode = Animation.LOOP_LINEAR if bool(d.get("bucle", true)) else Animation.LOOP_NONE
+		var src_tr: Array[int] = []
+		var dst_tr: Array[int] = []
+		for b in sk.get_bone_count():
+			var np := NodePath("Skeleton3D:" + sk.get_bone_name(b))
+			src_tr.append(a0.find_track(np, Animation.TYPE_ROTATION_3D))
+			var t := out.add_track(Animation.TYPE_ROTATION_3D)
+			out.track_set_path(t, np)
+			dst_tr.append(t)
+		var hp_src := a0.find_track(NodePath("Skeleton3D:hips"), Animation.TYPE_POSITION_3D)
+		var hp_dst := out.add_track(Animation.TYPE_POSITION_3D)
+		out.track_set_path(hp_dst, NodePath("Skeleton3D:hips"))
+		var n := maxi(2, int(ceil(largo * float(d.get("cuadros_s", 20)))) + 1)
+		for i in n:
+			var t := largo * float(i) / float(n - 1)
+			var u := t * vel
+			var tb := desde + fposmod(u, seg)
+			if ida_vuelta:
+				var p := fposmod(u, 2.0 * seg)
+				tb = desde + (p if p <= seg else 2.0 * seg - p)
+			elif i == n - 1 and out.loop_mode == Animation.LOOP_NONE:
+				tb = hasta
+			var g: Array[Basis] = []
+			g.resize(sk.get_bone_count())
+			for b in orden:
+				var bn := sk.get_bone_name(b)
+				var q: Quaternion = sk.get_bone_rest(b).basis.get_rotation_quaternion()
+				if src_tr[b] >= 0 and not bn in fijos:
+					q = a0.rotation_track_interpolate(src_tr[b], tb)
+				var par := sk.get_bone_parent(b)
+				var gp: Basis = g[par] if par >= 0 else Basis.IDENTITY
+				if capas.has(bn):
+					var off := _capa(capas[bn], t) * (PI / 180.0)
+					var r := Basis.from_euler(off, EULER_ORDER_YXZ)
+					q = (gp.inverse() * r * gp * Basis(q)).get_rotation_quaternion().normalized()
+				g[b] = gp * Basis(q)
+				out.rotation_track_insert_key(dst_tr[b], t, q)
+			var ho: Vector3 = a0.position_track_interpolate(hp_src, tb) if hp_src >= 0 else sk.get_bone_rest(hips).origin
+			if not cadera.is_empty():
+				var par := sk.get_bone_parent(hips)
+				var dv := _capa(cadera, t)
+				ho += (sk.get_bone_global_rest(par).basis.inverse() * dv) if par >= 0 else dv
+			out.position_track_insert_key(hp_dst, t, ho)
+		lib.add_animation(nm, out)
+
+
+static func _orden_huesos(sk: Skeleton3D, b: int, out: Array[int]) -> void:
+	out.append(b)
+	for c in sk.get_bone_children(b):
+		_orden_huesos(sk, c, out)
+
+
+## Valor de una capa en el segundo t: claves [segundo, [x, y, z]] unidas con una curva suave
+## (fuera de las claves, la primera o la última).
+static func _capa(keys: Array, t: float) -> Vector3:
+	if keys.is_empty():
+		return Vector3.ZERO
+	var v := func(k: Array) -> Vector3: return Vector3(float(k[1][0]), float(k[1][1]), float(k[1][2]))
+	if t <= float(keys[0][0]):
+		return v.call(keys[0])
+	for i in range(1, keys.size()):
+		var t1 := float(keys[i][0])
+		if t <= t1:
+			var t0 := float(keys[i - 1][0])
+			var s := clampf((t - t0) / maxf(0.0001, t1 - t0), 0.0, 1.0)
+			s = s * s * (3.0 - 2.0 * s)
+			return (v.call(keys[i - 1]) as Vector3).lerp(v.call(keys[i]), s)
+	return v.call(keys[keys.size() - 1])
 
 
 # --- montados (proceso/63-montados-y-animales) ---
@@ -520,7 +708,9 @@ static func malla(style: Dictionary, team: Color, tool: String, carga: Color, fo
 	var parts: Array = [] # [malla, transform en el modelo, color, hueso, Pieza]
 	cuerpo(parts, sk, c, team, c["tela"], str(c["vest"].get("prenda", "ninguna")), Color(c["vest"].get("prenda_color", (c["tela"] as Color).to_html())), true)
 	_herramienta(parts, tool, sk, c["madera"], c["piedra"], c["fibra"], c["vest"])
-	if carga.a > 0.0 and forma_carga != "":
+	if carga.a > 0.0 and forma_carga.begins_with("res:"): # --- animación pulida --- la carga de cada recurso
+		_carga_recurso(parts, sk, forma_carga.trim_prefix("res:"), carga, c)
+	elif carga.a > 0.0 and forma_carga != "":
 		_carga_comercio(parts, sk, forma_carga, carga, c)
 	elif carga.a > 0.0:
 		var ch: Vector3 = _P(sk, "chest")
@@ -555,6 +745,61 @@ static func _carga_comercio(parts: Array, sk: Skeleton3D, forma: String, col: Co
 		_:
 			parts.append([_box(Vector3(0.22, 0.2, 0.15)), Transform3D(Basis.IDENTITY, back), col, bc])
 			parts.append([_box(Vector3(0.012, 0.2, 0.17)), Transform3D(Basis.IDENTITY, back + Vector3(0.06, 0, 0.04)), c["cuero"], bc, Pieza.MADERA])
+
+
+## --- animación pulida (proceso/71) --- La carga de cada recurso a la espalda, con las correas
+## por delante (data/arte_animaciones.json → cargas): atado de leña, piedras en un armazón,
+## cesto con comida y bolsa de la riqueza. Sin entrada para el recurso, el atado de siempre.
+static func _carga_recurso(parts: Array, sk: Skeleton3D, res: String, col: Color, c: Dictionary) -> void:
+	var cc: Dictionary = cfg().get("cargas", {})
+	var d: Dictionary = cc.get(res, cc.get("_", {}))
+	var ch: Vector3 = _P(sk, "chest")
+	var bc := sk.find_bone("chest")
+	var back := ch + Vector3(0, 0.05, -0.118)
+	var cuero: Color = c["cuero"]
+	var base := Color(str(d.get("color", col.to_html()))) if d.has("color") else col
+	var M := Pieza.MADERA
+	# Correas: de cada hombro al costado, por delante del pecho.
+	for sx in [-1.0, 1.0]:
+		var a := ch + Vector3(sx * 0.07, 0.13, 0.0)
+		var b := ch + Vector3(sx * 0.09, -0.03, 0.07)
+		parts.append(_seg(a, b, 0.009, 0.009, cuero, bc, M))
+	match str(d.get("forma", "atado")):
+		"atado": # leña: troncos atravesados, en dos filas, con dos ataduras
+			var largo := float(d.get("largo", 0.36))
+			var r := float(d.get("radio", 0.026))
+			var i := 0
+			for fila in 2:
+				for k in (3 if fila == 0 else 2):
+					var x0 := (k - (1.0 if fila == 0 else 0.5)) * r * 2.05
+					var p := back + Vector3((i % 3 - 1) * 0.015, -0.05 + fila * r * 1.8 + x0 * 0.0, -0.01 + x0)
+					parts.append([_cyl(r, r * 1.08, largo + (i % 2) * 0.05, 6), Transform3D(Basis(Vector3.BACK, PI / 2 + (i - 2) * 0.05), p), base.darkened(0.08 * (i % 3)), bc, M])
+					i += 1
+			for sx in [-0.1, 0.1]:
+				parts.append([_box(Vector3(0.02, 0.1, 0.12)), Transform3D(Basis.IDENTITY, back + Vector3(sx, -0.03, 0.0)), Color(str(d.get("cuerda", "#c8b07a"))), bc])
+		"piedras": # piedras en un armazón de palos
+			var marco := Color(str(d.get("marco", "#6e5034")))
+			for sx in [-0.075, 0.075]:
+				parts.append([_box(Vector3(0.018, 0.26, 0.018)), Transform3D(Basis.IDENTITY, back + Vector3(sx, 0.0, 0.03)), marco, bc, M])
+			parts.append([_box(Vector3(0.17, 0.018, 0.1)), Transform3D(Basis.IDENTITY, back + Vector3(0, -0.12, -0.01)), marco, bc, M])
+			parts.append([_box(Vector3(0.13, 0.1, 0.09)), Transform3D(Basis(Vector3.UP, 0.25), back + Vector3(-0.01, -0.06, -0.015)), base, bc])
+			parts.append([_box(Vector3(0.1, 0.08, 0.08)), Transform3D(Basis(Vector3.UP, -0.4) * Basis(Vector3.BACK, 0.3), back + Vector3(0.02, 0.03, -0.02)), base.lightened(0.08), bc])
+		"cesto": # cesto con lo juntado asomando
+			var fibra := Color(str(d.get("fibra", "#a8843e")))
+			parts.append([_cyl(0.085, 0.065, 0.2, 10), Transform3D(Basis.IDENTITY, back + Vector3(0, -0.02, -0.015)), fibra, bc])
+			parts.append([_cyl(0.088, 0.088, 0.018, 10), Transform3D(Basis.IDENTITY, back + Vector3(0, 0.08, -0.015)), fibra.darkened(0.2), bc, M])
+			var cont: Array = d.get("contenido", ["#d8b440", "#b8502a", "#6e8a3a"])
+			for k in 5:
+				var ang := k * TAU / 5.0
+				var p := back + Vector3(cos(ang) * 0.045, 0.095 + (k % 2) * 0.012, -0.015 + sin(ang) * 0.04)
+				parts.append([_sphere(0.032, 6), Transform3D(Basis.IDENTITY, p), Color(str(cont[k % cont.size()])), bc])
+		"bolsa": # bolsa atada, con lo que brilla asomando por la boca
+			parts.append([_sphere(0.1, 8), Transform3D(Basis.from_scale(Vector3(1.05, 1.2, 0.85)), back + Vector3(0, -0.03, -0.02)), base, bc])
+			parts.append([_cyl(0.03, 0.045, 0.05, 8), Transform3D(Basis.IDENTITY, back + Vector3(0, 0.1, -0.02)), base.darkened(0.15), bc])
+			parts.append([_box(Vector3(0.07, 0.015, 0.06)), Transform3D(Basis.IDENTITY, back + Vector3(0, 0.08, -0.02)), Color(str(d.get("cuerda", "#c8b07a"))), bc])
+			parts.append([_sphere(0.022, 6), Transform3D(Basis.IDENTITY, back + Vector3(0.012, 0.135, -0.02)), Color(str(d.get("brillo", "#e0c060"))), bc, Pieza.METAL])
+		_:
+			parts.append([_box(Vector3(0.15, 0.13, 0.1)), Transform3D(Basis.IDENTITY, ch + Vector3(0, 0.08, -0.11)), base.darkened(0.15), bc])
 
 
 static func _P(sk: Skeleton3D, bone: String) -> Vector3:
@@ -732,6 +977,9 @@ static func _herramienta(parts: Array, tool: String, sk: Skeleton3D, wood: Color
 			parts.append([_box(Vector3(0.09, 0.014, 0.075)), X.call(Vector3(0.04, 0.45, 0)), stone, slot, M])
 		"cuchillo":
 			parts.append([_box(Vector3(0.022, 0.13, 0.01)), X.call(Vector3(0, 0.08, 0)), stone, slot, M])
+		"cana": # --- animación pulida --- caña de pescar: vara larga y fina, con el sedal en la punta
+			parts.append([_cyl(0.005, 0.011, 1.15, 5), X.call(Vector3(0, 0.45, 0)), wood.lightened(0.15), slot, M])
+			parts.append([_cyl(0.0025, 0.0025, 0.45, 3), X.call(Vector3(0.0, 1.02, 0.12), Basis(Vector3.RIGHT, 1.1)), Color("e8e0c8"), slot, M])
 		"pushka": # --- aldeanos por retrato --- huso de hilar con su tortera y el ovillo de lana
 			var lana := Color(str(vest.get("manta_borde", "#d8ccb0")))
 			parts.append([_cyl(0.004, 0.005, 0.2, 5), X.call(Vector3(0, 0.03, 0)), wood, slot, M])
@@ -920,7 +1168,9 @@ static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
 	var mesh: Mesh = mi0.mesh
 	var skin: Skin = mi0.skin # por nombre de hueso: sirve con cualquier copia del esqueleto
 	var base_mat := mesh.surface_get_material(0)
+	var mi_nombre := mi0.name
 	src.free()
+	var lods := _lods_de(path, mi_nombre) # --- rendimiento 70 ---
 	var tp := _template()
 	var tsk: Skeleton3D = tp["sk"]
 	var corr := _correccion(tsk, sk)
@@ -933,7 +1183,7 @@ static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
 	return {
 		"id": id + ":", "sk": sk, "lib": lib, "skin": skin, "mesh": mesh, "corr": corr,
 		"skin_extra": sk.create_skin_from_rest_transforms(), "tex": tex, "mascara": mask,
-		"luz_ref": float(d.get("luz_ref", 0.08)), "mats": {}, "mallas": {},
+		"luz_ref": float(d.get("luz_ref", 0.08)), "mats": {}, "mallas": {}, "lods": lods,
 	}
 
 
@@ -977,8 +1227,8 @@ static func _material_modelo(md: Dictionary, team: Color) -> ShaderMaterial:
 ## Herramienta y carga del modelo: las piezas de siempre (malla(), en el esqueleto de plantilla)
 ## llevadas al hueso del modelo «como en el reposo de la plantilla» (corrección × reposo), así
 ## reciben la misma rotación de la animación que en el juego (tools/rig_y_color.gd, _colgar).
-static func malla_modelo(md: Dictionary, style: Dictionary, tool: String, carga: Color, per := {}) -> ArrayMesh:
-	var key := "%s_%s_%s" % [tool, carga.to_html(), per.get("_key", "")]
+static func malla_modelo(md: Dictionary, style: Dictionary, tool: String, carga: Color, per := {}, forma := "") -> ArrayMesh:
+	var key := "%s_%s_%s_%s" % [tool, carga.to_html(), per.get("_key", ""), forma]
 	var cache: Dictionary = md["mallas"]
 	if cache.has(key):
 		return cache[key]
@@ -986,7 +1236,9 @@ static func malla_modelo(md: Dictionary, style: Dictionary, tool: String, carga:
 	var c := colores(style, per)
 	var parts: Array = []
 	_herramienta(parts, tool, tsk, c["madera"], c["piedra"], c["fibra"], c["vest"])
-	if carga.a > 0.0:
+	if carga.a > 0.0 and forma.begins_with("res:"): # --- animación pulida ---
+		_carga_recurso(parts, tsk, forma.trim_prefix("res:"), carga, c)
+	elif carga.a > 0.0:
 		var ch: Vector3 = _P(tsk, "chest")
 		var bc := tsk.find_bone("chest")
 		parts.append([_box(Vector3(0.15, 0.13, 0.1)), Transform3D(Basis.IDENTITY, ch + Vector3(0, 0.08, -0.11)), carga.darkened(0.15), bc])
@@ -1258,6 +1510,8 @@ class Estado:
 	var modelo := {} # --- aldeanos de Meshy --- el modelo (modelo_de); vacío: la figura de KayKit
 	var montado := false # --- montados --- va sentado en un animal (crear_jinete): animaciones «@m»
 	var extra: MeshInstance3D # herramienta y carga del modelo de Meshy (piel aparte)
+	var lod := 0 # --- rendimiento 70 --- nivel de detalle puesto (0: la malla entera)
+	var lod_ver := -1 # Graficos.version con que se puso la sombra
 	var golpe_act := "pegar"
 	var quieto_act := "quieto"
 	var accion := ""
@@ -1277,6 +1531,11 @@ class Estado:
 	var atk_t := 0.0 # reloj del ciclo de ataque (sigue aunque la animación sea otra)
 	var hit_left := 0.0 # lo que falta de la reacción a un golpe
 	var fase := 0
+	var id := -1 # --- animación pulida --- la unidad: elige el quieto y el tono sin azar
+	var quieto_anim := ""
+	var quieto_t := 0.0
+	var quieto_k := 0
+	var carga_res := ""
 	var work_order := -1 # orden y blanco de los que salió la herramienta guardada
 	var work_target := -2
 	var work_tool := ""
@@ -1297,6 +1556,14 @@ static var _cambio := 0.2
 static var _correr := 99.0
 static var _bloquear := 0.6
 static var _len := {} # animación -> largo
+# --- animación pulida (proceso/71) ---
+static var _quietos: Array = [] # variantes del quieto (acciones.quieto.variantes)
+static var _con_carga := "" # caminar con carga (acciones.caminar.con_carga)
+static var _mezclas := {} # "de>a" -> segundos de mezcla
+static var _sincro := {} # sincronia: desfase por tipo y corrección
+static var alfa := 0.0 # fracción del tick que ya pasó (WorldView.render): el golpe se espera sin saltos
+static var medir_sincronia := false # tools/animacion_pulida.gd --modo=ataque
+static var sincronia_err: Array = [] # [tipo, segundos que le faltaban a la animación al pegar]
 const LOOPS := ["quieto", "caminar", "correr", "talar", "picar", "juntar", "cosechar", "carnear", "construir", "quieto_2m", "quieto_arco", "quieto_fuego"]
 
 
@@ -1326,6 +1593,15 @@ static func _prep() -> void:
 	var lib: AnimationLibrary = _template()["lib"]
 	for an in lib.get_animation_list():
 		_len[String(an)] = lib.get_animation(an).length
+	var ac: Dictionary = c.get("acciones", {})
+	for an: String in ac.get("quieto", {}).get("variantes", []):
+		if _len.has(an):
+			_quietos.append(an)
+	_con_carga = str(ac.get("caminar", {}).get("con_carga", ""))
+	if not _len.has(_con_carga):
+		_con_carga = ""
+	_mezclas = c.get("mezclas", {})
+	_sincro = c.get("sincronia", {})
 
 
 ## Momento del golpe de una acción de ataque (en segundos de su animación).
@@ -1343,7 +1619,7 @@ static func _imp(act: String) -> float:
 ## Cuerpo animado de una unidad: raíz con la malla (el esqueleto, propio o compartido, se le da
 ## en la primera actualización). `k`: alto en el mundo. Para un soldado: `civ`, `type`, `def` y
 ## `tropa` (el aspecto de la edad, data/arte_edades.json → tropa).
-static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "", def := {}, tropa := {}) -> Estado:
+static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "", def := {}, tropa := {}, id := -1) -> Estado:
 	var tp := _template()
 	_prep()
 	var st := Estado.new()
@@ -1373,16 +1649,29 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 	else:
 		st.mi.mesh = malla(style, team, "", Color(0, 0, 0, 0))
 	var var_pct := float(cfg().get("aspecto", {}).get("variacion_pct", 7)) / 100.0
-	st.mi.set_instance_shader_parameter("tono", 1.0 + randf_range(-var_pct, var_pct))
-	st.acc_t = randf() * 2.0 # cada uno en otro momento del ciclo
-	st.fase = randi() % _fases
+	# --- animación pulida --- con la unidad, sin azar: la repetición se ve igual
+	st.id = id
+	var h := _h(id, 1) if id >= 0 else randi()
+	st.mi.set_instance_shader_parameter("tono", 1.0 + (float(h % 1001) / 500.0 - 1.0) * var_pct)
+	st.acc_t = float(_h(id, 2) % 1000) / 500.0 if id >= 0 else randf() * 2.0 # cada uno en otro momento del ciclo
+	st.fase = (_h(id, 3) if id >= 0 else randi()) % _fases
+	st.quieto_k = _h(id, 4) % 97 if id >= 0 else 0
 	return st
+
+
+## --- animación pulida --- Un entero del id de la unidad y una sal (sin azar).
+static func _h(id: int, sal: int) -> int:
+	var x := ((id + 1) * 2654435761 + sal * 40503) & 0xffffffff
+	x ^= x >> 13
+	x = (x * 1274126177) & 0xffffffff
+	x ^= x >> 16
+	return x & 0x7fffffff
 
 
 ## --- montados --- Jinete (o mahout): la figura de siempre, sentada; pega y reacciona con las
 ## animaciones «@m». La mueve CuadrupedoAnimado (cuelga del hueso «silla» del animal).
-static func crear_jinete(style: Dictionary, team: Color, k: float, civ := "", type := "", def := {}, tropa := {}) -> Estado:
-	var st := crear(style, team, k, civ, type, def, tropa)
+static func crear_jinete(style: Dictionary, team: Color, k: float, civ := "", type := "", def := {}, tropa := {}, id := -1) -> Estado:
+	var st := crear(style, team, k, civ, type, def, tropa, id)
 	st.montado = true
 	for a: String in ["golpe_act", "quieto_act"]:
 		var act := str(st.get(a))
@@ -1486,8 +1775,7 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 		var cad := maxf(0.2, float(e.def.get("cadencia_ms", 1000)) / 1000.0)
 		rate = alen / cad
 		st.atk_t = fposmod(st.atk_t + dt * rate, alen)
-		if golpe:
-			st.atk_t = _imp(act)
+		_sincronizar(st, e, sim, act, alen, rate, dt, golpe)
 		anim_dt = dt * rate
 	# Reacción a un golpe recibido: si no camina y, si está peleando, si le da el tiempo antes de
 	# su propio golpe.
@@ -1508,6 +1796,10 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 		_avanzar(st, dt)
 		return
 	var name: String = _anim_of.get(act, "Idle_A")
+	if act == "caminar" and e.carry > 0 and not st.tropa and _con_carga != "": # --- animación pulida ---
+		name = _con_carga
+	if act == "quieto" and not _quietos.is_empty() and not st.montado:
+		name = _quieto_de(st, cur, dt)
 	if act == "caminar":
 		# El paso sigue a la distancia: tiempo de animación = distancia / velocidad de la animación.
 		var paso: Dictionary = _tpl["paso"]
@@ -1516,7 +1808,7 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 			# Pasos por segundo (dos por ciclo), suavizados; trote por encima del umbral, con margen.
 			var sps := (walked / dt) / v * 2.0 / float(paso["largo"])
 			st.sps = lerpf(st.sps, sps, clampf(dt * 4.0, 0.0, 1.0))
-		if st.sps > (_correr * 0.85 if cur == "correr" else _correr) and _anim_of.has("correr"):
+		if st.sps > (_correr * 0.85 if cur == "correr" else _correr) and _anim_of.has("correr") and not (e.carry > 0 and not st.tropa and _con_carga != ""):
 			act = "correr"
 			name = _anim_of["correr"]
 			paso = _tpl["paso_correr"]
@@ -1547,17 +1839,92 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 		st.accion = act
 		if ataque:
 			if st.anim != name:
-				st.ap.play(name, _mezcla if cur != "" else 0.0)
+				st.ap.play(name, _mezcla_de(cur, act, st) if cur != "" else 0.0)
 				n_play += 1
 			st.ap.seek(st.atk_t, false)
 			anim_dt = 0.0
 		elif name != st.anim:
-			st.ap.play(name, _mezcla if cur != "" else 0.0)
+			st.ap.play(name, _mezcla_de(cur, act, st) if cur != "" else 0.0)
 			n_play += 1
 		st.anim = name
+	elif ataque and absf(st.ap.current_animation_position - st.atk_t) > 0.04 and absf(st.ap.current_animation_position - st.atk_t) < float(_len.get(name, 1.0)) - 0.04:
+		st.ap.seek(st.atk_t, false) # --- animación pulida --- el reloj del ataque manda (sincronía)
+		anim_dt = 0.0
 	st.acc_t += anim_dt
 	_avanzar(st, st.acc_t)
 	st.acc_t = 0.0
+
+
+# --- animación pulida (proceso/71-animacion-pulida) ---
+## Sincronía del golpe: la simulación pega cuando su `cooldown` llega a cero (sim.gd, _do_attack:
+## sin preparación, el golpe y el tiro salen en ese tick y la cadencia vuelve a empezar). La
+## animación se adelanta: el reloj del ataque apunta a que el momento del impacto caiga justo
+## cuando falta cero, leyendo cuánto le falta al cooldown (y la fracción del tick que ya pasó).
+## Las diferencias chicas se corrigen de a poco (sincronia.correccion_s); las grandes, de golpe.
+## sincronia.desfase_ms por tipo (o por golpe): cuánto antes del golpe de la simulación cae el
+## de la animación. El primer golpe al llegar no tiene preparación (la simulación pega al
+## llegar), así que ese salta al impacto, como antes.
+static func _sincronizar(st: Estado, e: SimEntity, sim: Sim, act: String, alen: float, rate: float, dt: float, golpe: bool) -> void:
+	var imp := _imp(act)
+	if golpe and medir_sincronia:
+		# Error en el golpe: cuánto le faltaba a la animación para el impacto en el momento en que
+		# la simulación pegó (ese momento quedó alfa × tick atrás: el cuadro llega después).
+		var nominal := imp + clampf(alfa, 0.0, 1.0) * float(sim.tick_ms) / 1000.0 * rate
+		sincronia_err.append([e.type, wrapf(nominal - st.atk_t, -alen * 0.5, alen * 0.5) / maxf(0.01, rate)])
+	if not bool(_sincro.get("activo", true)) or e.order != O.ATTACK:
+		if golpe:
+			st.atk_t = imp
+		return
+	var des: Dictionary = _sincro.get("desfase_ms", {})
+	var desfase := float(des.get(e.type, des.get(act.trim_suffix("@m"), des.get("_", 0)))) / 1000.0
+	var tick_s := float(sim.tick_ms) / 1000.0
+	var falta := maxf(0.0, float(e.cooldown) / 1000.0 - clampf(alfa, 0.0, 1.0) * tick_s) - desfase
+	var objetivo := fposmod(imp - falta * rate, alen)
+	var err := wrapf(objetivo - st.atk_t, -alen * 0.5, alen * 0.5)
+	if absf(err) > alen * float(_sincro.get("salto_pct", 25)) / 100.0:
+		st.atk_t = objetivo
+	else:
+		st.atk_t = fposmod(st.atk_t + err * clampf(dt / maxf(0.01, float(_sincro.get("correccion_s", 0.12))), 0.0, 1.0), alen)
+
+
+## Mezcla entre dos estados (mezclas: «de>a», «de>*», «*>a»; «golpe» es cualquier ataque y
+## «quieto» cualquier variante); sin entrada, mezcla_s.
+static func _mezcla_de(de: String, a: String, st: Estado) -> float:
+	var k1 := "golpe" if de == st.golpe_act else de.trim_suffix("@m")
+	var k2 := "golpe" if a == st.golpe_act else a.trim_suffix("@m")
+	for k: String in ["%s>%s" % [k1, k2], "%s>*" % k1, "*>%s" % k2]:
+		if _mezclas.has(k):
+			return float(_mezclas[k])
+	return _mezcla
+
+
+## La variante del quieto: cada vuelta del ciclo elige la siguiente con el id de la unidad (sin
+## azar), con la de base más seguido si aparece varias veces en la lista.
+static func _quieto_de(st: Estado, cur: String, dt: float) -> String:
+	if cur != "quieto" or st.quieto_anim == "":
+		st.quieto_t = 0.0
+		if st.quieto_anim == "":
+			st.quieto_anim = str(_quietos[st.quieto_k % _quietos.size()])
+		return st.quieto_anim
+	st.quieto_t += dt
+	var ln := float(_len.get(st.quieto_anim, 2.0))
+	if st.quieto_t >= ln:
+		st.quieto_t -= ln
+		st.quieto_k += 1
+		st.quieto_anim = str(_quietos[_h(st.id, st.quieto_k) % _quietos.size()])
+	return st.quieto_anim
+
+
+## El nombre de la animación de una acción (para las vitrinas): con carga (`res`), la de
+## caminar cargado; `variante` ≥ 0, esa variante del quieto.
+static func anim_de(act: String, res := "", variante := -1) -> String:
+	_template()
+	_prep()
+	if act == "caminar" and res != "" and _con_carga != "":
+		return _con_carga
+	if act == "quieto" and variante >= 0 and not _quietos.is_empty():
+		return str(_quietos[variante % _quietos.size()])
+	return str(_anim_of.get(act, "Idle_A"))
 
 
 ## La velocidad a la que camina la figura, para elegir el esqueleto compartido: si la medida
@@ -1614,18 +1981,20 @@ static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Sim, act: String
 					tool = hs[w] # caminando al trabajo, la herramienta propia de ese trabajo
 					break
 	var carga := Color(0, 0, 0, 0)
+	var forma := ""
 	if e.carry > 0:
 		carga = Palette.RES.get(e.carry_res, Color.WHITE)
-	var forma := ""
+		forma = "res:" + str(e.carry_res) # --- animación pulida --- la forma de cada carga
 	if e.def.get("comerciante", false): # --- comercio --- vacío a la ida, cargado a la vuelta
 		tool = ""
 		forma = str(st.eq.get("carga", "fardo"))
 		carga = Color(str(CARGAS.get(forma, "8a6a44"))) if e.trade_gain > 0 else Color(0, 0, 0, 0)
-	if tool != st.tool or carga != st.carga:
+	if tool != st.tool or carga != st.carga or forma != st.carga_res:
 		st.tool = tool
 		st.carga = carga
+		st.carga_res = forma
 		if not st.modelo.is_empty(): # --- aldeanos de Meshy ---
-			st.extra.mesh = malla_modelo(st.modelo, st.style, tool, carga, st.per)
+			st.extra.mesh = malla_modelo(st.modelo, st.style, tool, carga, st.per, forma)
 		else:
 			st.mi.mesh = malla(st.style, st.team, tool, carga, forma, st.per)
 		n_malla += 1

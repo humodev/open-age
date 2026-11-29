@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bei0m5lpe2pfd"
-path="res://.godot/imported/tawantinsuyu_guerrero_Image_0.jpg-eb0ccd39eddf24c14a73aae5608dc169.ctex"
+path.s3tc="res://.godot/imported/tawantinsuyu_guerrero_Image_0.jpg-eb0ccd39eddf24c14a73aae5608dc169.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "482072b104bed01dea72f034d5ce6fbb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/tawantinsuyu_guerrero_Image_0.jpg"
-dest_files=["res://.godot/imported/tawantinsuyu_guerrero_Image_0.jpg-eb0ccd39eddf24c14a73aae5608dc169.ctex"]
+dest_files=["res://.godot/imported/tawantinsuyu_guerrero_Image_0.jpg-eb0ccd39eddf24c14a73aae5608dc169.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -1,0 +1,15 @@
+netem: qdisc noqueue 0: root refcnt 2 
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47930
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47930…
+RED: Se unió un rival
+RED: ping 28 ms · retardo de entrada 3 → 2 turnos
+RED: ping 7 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 2597749702 · anfitrión 2597749702 · retardo 2 · recuperada por foto en el tick -1 · frenado 0.0 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES local_0ms: OK · hash igual · 1200 ticks en 120.1 s (ideal 120.0, velocidad 100 %) · frenado 0.0 s en 0 tramos (peor 0 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 7 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3ycgnocg1vyd"
-path="res://.godot/imported/guaranies_guerrero_Image_0.jpg-ae808a8a019dcabfa10f9ba7fcc47b30.ctex"
+path.s3tc="res://.godot/imported/guaranies_guerrero_Image_0.jpg-ae808a8a019dcabfa10f9ba7fcc47b30.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "222452649c51009a75804abdfb01f9a1"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/guaranies_guerrero_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_guerrero_Image_0.jpg-ae808a8a019dcabfa10f9ba7fcc47b30.ctex"]
+dest_files=["res://.godot/imported/guaranies_guerrero_Image_0.jpg-ae808a8a019dcabfa10f9ba7fcc47b30.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

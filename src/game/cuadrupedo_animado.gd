@@ -201,6 +201,8 @@ class Estado:
 static func crear(md: Dictionary, alto: float, team: Color, tinte := Color.WHITE) -> Estado:
 	var st := Estado.new()
 	st.md = md
+	if tinte == Color.WHITE: # --- animación pulida --- el tinte del modelo (especies con modelo del pipeline)
+		tinte = md.get("tinte", Color.WHITE)
 	st.juego = (md.get("tipo", {}) as Dictionary).get("juego", {})
 	st.node = Node3D.new()
 	st.node.name = "CuadrupedoAnimado"
@@ -273,12 +275,24 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 	for j: AldeanoAnimado.Estado in st.jinetes:
 		AldeanoAnimado.actualizar(j, e, sim, false, 0.0, dt, golpe, recibe, lejos)
 	var lens: Dictionary = st.md["len"]
+	# --- animación pulida (proceso/71) --- el ataque del animal arranca antes, para que su
+	# momento de impacto (juego.ataque_impacto_pct del clip) caiga cuando la simulación pega
+	# (cuando su cooldown llega a cero). Si el golpe llega sin aviso, salta al impacto.
+	var cada := maxi(1, int(st.juego.get("ataque_cada", 1)))
 	if golpe and e.order == O.ATTACK:
 		st.golpes += 1
-		if st.golpes % maxi(1, int(st.juego.get("ataque_cada", 1))) == 0 and lens.has("ataque"):
-			st.ataque_left = float(lens["ataque"])
-			_poner(st, "ataque", 0.1)
-			st.ap.seek(0.0, true)
+	if lens.has("ataque") and e.order == O.ATTACK and e.anchored and not moving and st.ataque_left <= 0.0 and (st.golpes + 1) % cada == 0:
+		var imp := float(lens["ataque"]) * float(st.juego.get("ataque_impacto_pct", 45)) / 100.0
+		var falta := maxf(0.0, float(e.cooldown) / 1000.0 - clampf(AldeanoAnimado.alfa, 0.0, 1.0) * float(sim.tick_ms) / 1000.0)
+		if falta > 0.0 and falta <= imp and not golpe:
+			st.ataque_left = float(lens["ataque"]) - (imp - falta)
+			_poner(st, "ataque", 0.08)
+			st.ap.seek(imp - falta, true)
+	if golpe and e.order == O.ATTACK and st.golpes % cada == 0 and st.ataque_left <= 0.0 and lens.has("ataque"):
+		var imp2 := float(lens["ataque"]) * float(st.juego.get("ataque_impacto_pct", 45)) / 100.0
+		st.ataque_left = float(lens["ataque"]) - imp2
+		_poner(st, "ataque", 0.08)
+		st.ap.seek(imp2, true)
 	if st.ataque_left > 0.0 and not moving:
 		st.ataque_left -= dt
 		st.ap.advance(dt)

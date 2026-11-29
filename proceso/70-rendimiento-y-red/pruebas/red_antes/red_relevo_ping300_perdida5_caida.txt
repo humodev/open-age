@@ -1,0 +1,65 @@
+netem: qdisc netem 8013: root refcnt 2 limit 1000 delay 75ms  10ms loss 2.5% seed 7604975276187136238
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-11-29 00:04:19,321 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995
+RED: Pidiendo sala al relevo…
+2026-11-29 00:04:21,037 ('127.0.0.1', 53580) en la sala XGQBBW como 0 (1 salas)
+RED: Sala XGQBBW: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala XGQBBW…
+2026-11-29 00:04:30,591 ('127.0.0.1', 53788) en la sala XGQBBW como 1 (1 salas)
+RED: Se unió un rival
+RED: ping 497 ms · retardo de entrada 3 → 4 turnos
+RED: ping 325 ms · retardo de entrada 4 → 3 turnos
+RED: ping 584 ms · retardo de entrada 3 → 4 turnos
+RED: ping 328 ms · retardo de entrada 4 → 3 turnos
+RED: ping 502 ms · retardo de entrada 3 → 4 turnos
+RED: ping 489 ms · retardo de entrada 3 → 4 turnos
+RED: ping 407 ms · retardo de entrada 4 → 3 turnos
+RED: ping 415 ms · retardo de entrada 4 → 3 turnos
+RED: ping 538 ms · retardo de entrada 3 → 4 turnos
+RED: ping 504 ms · retardo de entrada 3 → 4 turnos
+RED: ping 438 ms · retardo de entrada 4 → 3 turnos
+RED: ping 442 ms · retardo de entrada 4 → 3 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-29 00:05:13,714 ('127.0.0.1', 53788) dejó la sala XGQBBW
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala XGQBBW…
+2026-11-29 00:05:15,303 ('127.0.0.1', 50338) en la sala XGQBBW como 1 (1 salas)
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: ping 1000 ms · retardo de entrada 3 → 6 turnos
+RED: Partida recuperada en el tick 402 (foto en 265 ms)
+RED: ping 580 ms · retardo de entrada 6 → 4 turnos
+RED: ping 565 ms · retardo de entrada 3 → 4 turnos
+RED: ping 462 ms · retardo de entrada 4 → 3 turnos
+RED: ping 394 ms · retardo de entrada 4 → 3 turnos
+RED: ping 511 ms · retardo de entrada 3 → 4 turnos
+RED: ping 554 ms · retardo de entrada 3 → 4 turnos
+RED: ping 477 ms · retardo de entrada 4 → 3 turnos
+RED: ping 435 ms · retardo de entrada 4 → 3 turnos
+RED: ping 497 ms · retardo de entrada 3 → 4 turnos
+RED: ping 504 ms · retardo de entrada 3 → 4 turnos
+RED: ping 468 ms · retardo de entrada 4 → 3 turnos
+RED: ping 373 ms · retardo de entrada 4 → 3 turnos
+RED: ping 579 ms · retardo de entrada 3 → 4 turnos
+RED: ping 401 ms · retardo de entrada 4 → 3 turnos
+RED: ping 538 ms · retardo de entrada 3 → 4 turnos
+RED: ping 587 ms · retardo de entrada 3 → 4 turnos
+RED: ping 366 ms · retardo de entrada 4 → 3 turnos
+RED: ping 449 ms · retardo de entrada 4 → 3 turnos
+RED: ping 531 ms · retardo de entrada 3 → 4 turnos
+RED: ping 538 ms · retardo de entrada 3 → 4 turnos
+RED: ping 339 ms · retardo de entrada 4 → 3 turnos
+RED: ping 379 ms · retardo de entrada 4 → 3 turnos
+RED: ping 552 ms · retardo de entrada 3 → 4 turnos
+RED: ping 573 ms · retardo de entrada 3 → 4 turnos
+cliente: tick 1200 hash 3164054542 · anfitrión 3164054542 · retardo 4 · recuperada por foto en el tick 402 · frenado 1.7 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-29 00:06:37,794 ('127.0.0.1', 50338) dejó la sala XGQBBW
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_ping300_perdida5_caida: OK · hash igual · 1200 ticks en 123.2 s (ideal 120.0, velocidad 97 %) · frenado 62.5 s en 744 tramos (peor 3297 ms) · retardo de entrada 3..6 turnos, al final 4 (400 ms) · ping 510 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

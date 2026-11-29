@@ -783,7 +783,7 @@ a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar
 Las partidas terminan por sitios 90 veces de 140 que terminan en el mapa. Pueden quedar como la forma principal de ganar, o como una más.
 a) Tomar los sitios recién desde la II y alargar la cuenta para ganar *(por defecto)* · b) Pedir todos los sitios, no la mayoría · c) Dejarlo: es parte de la identidad del juego · d) Que den más riqueza y menos victoria
 
-**Respuesta:** «¿Quién puede tomar los sitios? Solo deberían ser unidades religiosas; eso debería limitar las capturas» (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): como en AoE4, **solo la unidad religiosa toma los sitios** (`reglas.sitios.captura_solo_religiosos`, D-034); cualquier otra del rival junto al sitio la frena. Ningún pueblo tenía una: se sumó una unidad común que no pelea ni cura (`unidades.guia`, desde la II, junto al explorador), con nombre y figura de maqueta por pueblo. La IA entrena hasta dos y las lleva con escolta (`reglas.ia_guias`). El tutorial y el Arte de la guerra la dan al empezar. Los nombres van a consulta: ver C-122.
+**Respuesta:** «¿Quién puede tomar los sitios? Solo deberían ser unidades religiosas; eso debería limitar las capturas» (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): como en AoE4, **solo la unidad religiosa toma los sitios** (`reglas.sitios.captura_solo_religiosos`, D-034); cualquier otra del rival junto al sitio la frena. Ningún pueblo tenía una: se sumó una unidad común que no pelea ni cura (`unidades.guia`, desde la II, junto al explorador), con nombre y figura de maqueta por pueblo. La IA entrena hasta dos y las lleva con escolta (`reglas.ia_guias`). El tutorial y el Arte de la guerra la dan al empezar. Los nombres van a consulta: ver C-124.
 
 ### C-120 · (competitivo) Palmares entre expertos (20 %) y el lof mapuche barato (68 %)
 Palmares no entrena aldeanos en un centro, sino que los suma con la fama, así que expandirse no le sirve. El lof mapuche es un centro barato y los mapuches se expanden demasiado fácil.
@@ -797,9 +797,17 @@ a) La IA etíope muda también las granjas, o deja un granero junto a ellas *(po
 
 **Respuesta:** b) Al mudarse, la corte deja un depósito donde estaba (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): al mudarse, la corte vieja deja un *gotära* (granero, 2×2) en medio de su huella (`etiopia.json → corte_nueva.funda_corte.deja`).
 
+### C-122 · (rendimiento) El 4 contra 4 tardío va a 7 cuadros por segundo
+Con 786 unidades en el minuto 40, el cuadro es todo CPU: la simulación se lleva unos 60 ms por cuadro, la vista 28 y la interfaz el resto; la placa de video sobra (`proceso/70-rendimiento-y-red`). El menú de gráficos no lo cambia.
+a) Llevar la simulación a otro hilo (es pura, sin nodos) con un doble búfer de lo que lee la vista, y que la vista y la interfaz solo recorran lo que se mueve o está en pantalla *(por defecto)* · b) Primero lo barato: los recorridos completos por tick de la simulación (como `detected_by` al elegir blancos) y de la interfaz, y medir otra vez · c) Dejarlo: el 4 contra 4 tardío es raro
+
+### C-123 · (red) El relevo por TCP con pérdida de paquetes
+Directo por ENet, la ráfaga sin reenvío dejó el juego parejo hasta 300 ms y 5 % de pérdida. Por el relevo (TCP) un paquete perdido frena todo lo de atrás: con 300 ms y 5 % hay tirones de hasta 2,7 s.
+a) Pasar el relevo a UDP (ENet en el servidor) con la misma ráfaga *(por defecto)* · b) Dejar TCP: con pérdidas normales (menos de 1 %) no se nota
+
 ## Unidades religiosas (2026-11-29, `proceso/69`)
 
-### C-122 · ¿Quién toma los sitios en cada pueblo?
+### C-124 · ¿Quién toma los sitios en cada pueblo?
 Para C-119 hacía falta una unidad religiosa y ningún pueblo tenía una. Sumé una que no pelea ni cura y que solo toma los sitios. Donde la tradición es una institución con nombre claro, es su religioso; donde los historiadores pidieron dejar afuera de las mecánicas al especialista de lo sagrado (la machi, el karai, el calundu), es una persona mayor que guarda la palabra. Todos los nombres llevan [verificar] y entran en las consultas a comunidades (`docs/diseno/29`, Q-29).
 - Etiopía: **Monje (*mänäkos*)** · Ayutthaya: **Monje (*phra*)** · Tawantinsuyu: **Umu (sacerdote)**
 - Guaraníes: **Tujá (anciano)** · Mapuches: **Kimche (sabio)** · Palmares: **Mais-velho (ancião)**

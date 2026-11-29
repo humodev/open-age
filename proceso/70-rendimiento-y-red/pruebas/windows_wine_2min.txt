@@ -1,0 +1,14 @@
+MESA-EGL: warning: pci id for fd 33: 10de:1f06, driver (null)
+pci id for fd 34: 10de:1f06, driver (null)
+pci id for fd 35: 10de:1f06, driver (null)
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: pci id for fd 33: 10de:1f06, driver (null)
+pci id for fd 34: 10de:1f06, driver (null)
+pci id for fd 35: 10de:1f06, driver (null)
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: pci id for fd 33: 10de:1f06, driver (null)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PARTIDA A MEDIDA: semilla 68821 · vos:azar:normal:eq0:Azul, ia:azar:normal:eq1:Rojo
+PARTIDA A MEDIDA: 2:00 de juego · 0:guaranies pob 7 edad 1 · 1:palmares pob 14 edad 1 · mapa valle de 128
+Telemetría: C:/users/humodev/AppData/Roaming/Godot/app_userdata/Raíces/telemetria/2026-11-29T00-40-57-68821.jsonl

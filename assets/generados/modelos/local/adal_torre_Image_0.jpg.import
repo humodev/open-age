@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jv7cvr7i7yis"
-path="res://.godot/imported/adal_torre_Image_0.jpg-9da85cf0b277d3473b0b413bd73bd97b.ctex"
+path.s3tc="res://.godot/imported/adal_torre_Image_0.jpg-9da85cf0b277d3473b0b413bd73bd97b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2fc3c531a5a21ebb223d64f5d770bf12"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/adal_torre_Image_0.jpg"
-dest_files=["res://.godot/imported/adal_torre_Image_0.jpg-9da85cf0b277d3473b0b413bd73bd97b.ctex"]
+dest_files=["res://.godot/imported/adal_torre_Image_0.jpg-9da85cf0b277d3473b0b413bd73bd97b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbwhssvcai52o"
-path="res://.godot/imported/guaranies_taller_Image_0.jpg-644791a949ed31aa5c7ec5f345c396b0.ctex"
+path.s3tc="res://.godot/imported/guaranies_taller_Image_0.jpg-644791a949ed31aa5c7ec5f345c396b0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a307a1abfc920d7ecdf9f8b8b0f0b417"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/guaranies_taller_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_taller_Image_0.jpg-644791a949ed31aa5c7ec5f345c396b0.ctex"]
+dest_files=["res://.godot/imported/guaranies_taller_Image_0.jpg-644791a949ed31aa5c7ec5f345c396b0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

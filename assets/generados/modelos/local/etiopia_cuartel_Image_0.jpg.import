@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct6q3sbk3hy37"
-path="res://.godot/imported/etiopia_cuartel_Image_0.jpg-43288359261e8c7f8dfc9f8e63cc3ecf.ctex"
+path.s3tc="res://.godot/imported/etiopia_cuartel_Image_0.jpg-43288359261e8c7f8dfc9f8e63cc3ecf.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f734a9f4ccb10a9a9e704be960c9abf3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/etiopia_cuartel_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_cuartel_Image_0.jpg-43288359261e8c7f8dfc9f8e63cc3ecf.ctex"]
+dest_files=["res://.godot/imported/etiopia_cuartel_Image_0.jpg-43288359261e8c7f8dfc9f8e63cc3ecf.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

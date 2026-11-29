@@ -1,0 +1,41 @@
+netem: qdisc netem 800e: root refcnt 2 limit 1000 delay 75ms  10ms loss 2% seed 10695410661974446442
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47930
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47930…
+RED: Se unió un rival
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+RED: ping 145 ms · retardo de entrada 3 → 2 turnos
+RED: ping 421 ms · retardo de entrada 2 → 3 turnos
+RED: ping 310 ms · retardo de entrada 2 → 3 turnos
+RED: ping 180 ms · retardo de entrada 3 → 2 turnos
+RED: ping 180 ms · retardo de entrada 3 → 2 turnos
+RED: ping 408 ms · retardo de entrada 2 → 3 turnos
+RED: ping 345 ms · retardo de entrada 2 → 3 turnos
+RED: ping 193 ms · retardo de entrada 3 → 2 turnos
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+RED: ping 338 ms · retardo de entrada 2 → 3 turnos
+RED: ping 193 ms · retardo de entrada 3 → 2 turnos
+RED: ping 283 ms · retardo de entrada 2 → 3 turnos
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+RED: ping 352 ms · retardo de entrada 2 → 3 turnos
+RED: ping 194 ms · retardo de entrada 3 → 2 turnos
+RED: ping 317 ms · retardo de entrada 2 → 3 turnos
+RED: ping 170 ms · retardo de entrada 3 → 2 turnos
+RED: ping 331 ms · retardo de entrada 2 → 3 turnos
+RED: ping 171 ms · retardo de entrada 3 → 2 turnos
+RED: ping 352 ms · retardo de entrada 2 → 3 turnos
+RED: ping 283 ms · retardo de entrada 2 → 3 turnos
+RED: ping 179 ms · retardo de entrada 3 → 2 turnos
+RED: ping 172 ms · retardo de entrada 3 → 2 turnos
+RED: ping 283 ms · retardo de entrada 2 → 3 turnos
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+RED: ping 304 ms · retardo de entrada 2 → 3 turnos
+RED: ping 172 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 1217093285 · anfitrión 1217093285 · retardo 2 · recuperada por foto en el tick -1 · frenado 1.3 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES ping150_perdida2: OK · hash igual · 1200 ticks en 120.3 s (ideal 120.0, velocidad 100 %) · frenado 47.5 s en 854 tramos (peor 676 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 173 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

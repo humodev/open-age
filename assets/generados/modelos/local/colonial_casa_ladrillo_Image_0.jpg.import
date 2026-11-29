@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfbrk4paqslgk"
-path="res://.godot/imported/colonial_casa_ladrillo_Image_0.jpg-de78aff6013dfc1b6a8495ab7d925eef.ctex"
+path.s3tc="res://.godot/imported/colonial_casa_ladrillo_Image_0.jpg-de78aff6013dfc1b6a8495ab7d925eef.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1e491f93d5795217577789b052d2630c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/colonial_casa_ladrillo_Image_0.jpg"
-dest_files=["res://.godot/imported/colonial_casa_ladrillo_Image_0.jpg-de78aff6013dfc1b6a8495ab7d925eef.ctex"]
+dest_files=["res://.godot/imported/colonial_casa_ladrillo_Image_0.jpg-de78aff6013dfc1b6a8495ab7d925eef.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dy58pmlb5fc3f"
-path="res://.godot/imported/guaranies_m_Image_0.jpg-362007438f895fa80adccaf4e6405a8d.ctex"
+path.s3tc="res://.godot/imported/guaranies_m_Image_0.jpg-362007438f895fa80adccaf4e6405a8d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0f228ceca455481c582d963070d60ab5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_aldeanos/guaranies_m_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_m_Image_0.jpg-362007438f895fa80adccaf4e6405a8d.ctex"]
+dest_files=["res://.godot/imported/guaranies_m_Image_0.jpg-362007438f895fa80adccaf4e6405a8d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

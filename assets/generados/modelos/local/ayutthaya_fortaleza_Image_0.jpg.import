@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://isl4wre3orl7"
-path="res://.godot/imported/ayutthaya_fortaleza_Image_0.jpg-df35f3a4072990d867c7ab0bba91821e.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_fortaleza_Image_0.jpg-df35f3a4072990d867c7ab0bba91821e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f8c787add2d81170af716ddf7fc8c11b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/ayutthaya_fortaleza_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_fortaleza_Image_0.jpg-df35f3a4072990d867c7ab0bba91821e.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_fortaleza_Image_0.jpg-df35f3a4072990d867c7ab0bba91821e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

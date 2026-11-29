@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjmrsbtkws0y"
-path="res://.godot/imported/inca_m_Image_0.jpg-e43267a59cc3ad2807cbaaf1a656f1ed.ctex"
+path.s3tc="res://.godot/imported/inca_m_Image_0.jpg-e43267a59cc3ad2807cbaaf1a656f1ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "60237b907b759c2f55f82e12f8550f8d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_aldeanos/inca_m_Image_0.jpg"
-dest_files=["res://.godot/imported/inca_m_Image_0.jpg-e43267a59cc3ad2807cbaaf1a656f1ed.ctex"]
+dest_files=["res://.godot/imported/inca_m_Image_0.jpg-e43267a59cc3ad2807cbaaf1a656f1ed.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

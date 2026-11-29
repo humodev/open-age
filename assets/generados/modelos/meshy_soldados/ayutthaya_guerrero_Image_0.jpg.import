@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5ki1ar0kejr"
-path="res://.godot/imported/ayutthaya_guerrero_Image_0.jpg-bdfab5e3db4a961d08eaa65f2a7949c2.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_guerrero_Image_0.jpg-bdfab5e3db4a961d08eaa65f2a7949c2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dcbe1df1ae7ee040c2fe99d6d380e5b6"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/ayutthaya_guerrero_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_guerrero_Image_0.jpg-bdfab5e3db4a961d08eaa65f2a7949c2.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_guerrero_Image_0.jpg-bdfab5e3db4a961d08eaa65f2a7949c2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

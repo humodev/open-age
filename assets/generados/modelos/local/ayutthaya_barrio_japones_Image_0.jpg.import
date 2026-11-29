@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgnpf23kowlty"
-path="res://.godot/imported/ayutthaya_barrio_japones_Image_0.jpg-e4c5f6947db27d5da7cb0c3b8a2e9d0d.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_barrio_japones_Image_0.jpg-e4c5f6947db27d5da7cb0c3b8a2e9d0d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "20509b1bf44b9c1590dcc7b00e506468"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/ayutthaya_barrio_japones_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_barrio_japones_Image_0.jpg-e4c5f6947db27d5da7cb0c3b8a2e9d0d.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_barrio_japones_Image_0.jpg-e4c5f6947db27d5da7cb0c3b8a2e9d0d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

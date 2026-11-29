@@ -48,6 +48,18 @@ func setup(s: Sim, c: RtsCamera, controller: Controller, local_player: int) -> v
 		tam_i = int(mc.get("inicial", 1))
 	_extra.set("filtros", filtros)
 	# --- fin fluidez 4 ---
+	# --- rendimiento 70 --- Lo que se mueve en cada cuadro (lo que ve la cámara, los avisos y las
+	# bengalas) va en una capa encima; las entidades se redibujan cada redibujo_s (data/interfaz.json
+	# → minimapa): en un 4 contra 4 tardío recorrer y dibujar 5.000 entidades en cada cuadro se
+	# llevaba unos 35 ms.
+	_redibujo_s = float(mc.get("redibujo_s", 0.1))
+	if _vivo == null:
+		_vivo = Control.new()
+		_vivo.name = "Vivo"
+		_vivo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_vivo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_vivo.draw.connect(_draw_vivo)
+		add_child(_vivo)
 	_rebuild()
 
 
@@ -142,7 +154,17 @@ func _process(delta: float) -> void:
 		if float(senalado["t"]) <= 0.0:
 			senalado = {}
 	_extra.process(delta) # --- mundo ---
-	queue_redraw()
+	_redibujo_t -= delta # --- rendimiento 70 ---
+	if _redibujo_t <= 0.0:
+		_redibujo_t = _redibujo_s
+		queue_redraw()
+	if _vivo != null:
+		_vivo.queue_redraw()
+
+
+var _vivo: Control # --- rendimiento 70 --- capa de lo que cambia en cada cuadro
+var _redibujo_s := 0.1
+var _redibujo_t := 0.0
 
 
 func _draw() -> void:
@@ -173,40 +195,51 @@ func _draw() -> void:
 	# Borde del mapa.
 	var corners := PackedVector2Array([xf * Vector2(0, 0), xf * Vector2(n, 0), xf * Vector2(n, n), xf * Vector2(0, n), xf * Vector2(0, 0)])
 	draw_polyline(corners, Color(1, 1, 1, 0.12), 1.0, true)
+	_draw_chips() # --- fluidez 4 ---
+
+
+## --- rendimiento 70 --- La capa de arriba, en cada cuadro: lo que ve la cámara, las maravillas,
+## los avisos de ataque, lo señalado y las bengalas.
+func _draw_vivo() -> void:
+	var c := _vivo
+	if sim == null or c == null:
+		return
+	var xf := _xf()
 	# Lo que ve la cámara.
 	var vs := get_viewport().get_visible_rect().size
 	var quad := PackedVector2Array()
 	for sp in [Vector2(0, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(0, vs.y), Vector2(0, 0)]:
 		var g := cam.ground_at(sp)
 		quad.append(xf * Vector2(g.x, g.z))
-	draw_polyline(quad, Color(0, 0, 0, 0.5), 3.5, true) # --- mundo --- contorno para que se lea sobre el pasto claro
-	draw_polyline(quad, Color(1, 1, 1, 0.85), 1.5, true)
-	_draw_wonders(xf) # --- ronda 8, 05 ---
+	c.draw_polyline(quad, Color(0, 0, 0, 0.5), 3.5, true) # --- mundo --- contorno para que se lea sobre el pasto claro
+	c.draw_polyline(quad, Color(1, 1, 1, 0.85), 1.5, true)
+	_draw_wonders(xf, c) # --- ronda 8, 05 ---
 	for p in _pings:
 		var k: float = fmod(p["t"], 1.0)
-		draw_arc(xf * (p["p"] as Vector2), 4.0 + k * 16.0, 0, TAU, 24, Color(Palette.UI_BAD, 1.0 - k), 2.0, true)
+		c.draw_arc(xf * (p["p"] as Vector2), 4.0 + k * 16.0, 0, TAU, 24, Color(Palette.UI_BAD, 1.0 - k), 2.0, true)
 	if not senalado.is_empty():
 		var sp: Vector2 = xf * (senalado["p"] as Vector2)
 		var sk := fmod(float(senalado["t"]), 1.0)
-		draw_arc(sp, 6.0 + sk * 10.0, 0, TAU, 24, Color(Palette.UI_ACCENT, 0.4 + 0.6 * sk), 2.5, true)
+		c.draw_arc(sp, 6.0 + sk * 10.0, 0, TAU, 24, Color(Palette.UI_ACCENT, 0.4 + 0.6 * sk), 2.5, true)
 		for dv in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-			draw_line(sp + dv * 4.0, sp + dv * 10.0, Color(0, 0, 0, 0.7), 3.5)
-			draw_line(sp + dv * 4.0, sp + dv * 10.0, Palette.UI_ACCENT, 1.8)
+			c.draw_line(sp + dv * 4.0, sp + dv * 10.0, Color(0, 0, 0, 0.7), 3.5)
+			c.draw_line(sp + dv * 4.0, sp + dv * 10.0, Palette.UI_ACCENT, 1.8)
 	# --- órdenes --- (bengalas del equipo)
 	if ordenes != null:
 		for f in ordenes.flares:
 			var fk: float = fmod(f["t"] * 1.5, 1.0)
 			var fp: Vector2 = xf * Vector2(f["x"], f["y"])
-			draw_arc(fp, 5.0 + fk * 18.0, 0, TAU, 24, Color(Palette.team(f["player"]), 1.0 - fk), 2.5, true)
-			draw_circle(fp, 3.5, Color.WHITE)
+			c.draw_arc(fp, 5.0 + fk * 18.0, 0, TAU, 24, Color(Palette.team(f["player"]), 1.0 - fk), 2.5, true)
+			c.draw_circle(fp, 3.5, Color.WHITE)
 	# --- fin órdenes ---
-	_draw_chips() # --- fluidez 4 ---
 
 
 # --- fluidez 4 ---
 ## --- ronda 8, 05 --- Marca fija de cada maravilla, en obra o terminada, aun con la niebla (la
 ## ven todos, como en AoE4): un rombo con el color del dueño y, si es rival, un anillo que late.
-func _draw_wonders(xf: Transform2D) -> void:
+func _draw_wonders(xf: Transform2D, ci: CanvasItem = null) -> void:
+	if ci == null:
+		ci = self
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
 	for p in sim.players:
 		var w := sim.wonder_of(int(p["id"]))
@@ -216,11 +249,11 @@ func _draw_wonders(xf: Transform2D) -> void:
 		var col := Palette.team(w.owner)
 		var r := 6.0
 		var dia := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
-		draw_colored_polygon(dia, Color(0, 0, 0, 0.75))
+		ci.draw_colored_polygon(dia, Color(0, 0, 0, 0.75))
 		var r2 := r - 1.8
-		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r2), c + Vector2(r2, 0), c + Vector2(0, r2), c + Vector2(-r2, 0)]), col if w.built else Color(col, 0.6))
+		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r2), c + Vector2(r2, 0), c + Vector2(0, r2), c + Vector2(-r2, 0)]), col if w.built else Color(col, 0.6))
 		if sim.enemies(local, w.owner):
-			draw_arc(c, 9.0 + beat * 3.0, 0, TAU, 24, Color(Palette.UI_BAD, 0.5 + 0.5 * beat), 2.0, true)
+			ci.draw_arc(c, 9.0 + beat * 3.0, 0, TAU, 24, Color(Palette.UI_BAD, 0.5 + 0.5 * beat), 2.0, true)
 
 
 static func cfg_minimapa() -> Dictionary:

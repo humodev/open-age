@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwv1epqattq4s"
-path="res://.godot/imported/andes_casa_piedra_Image_0.jpg-16ea90e52394691f4a291ae27bb1d24e.ctex"
+path.s3tc="res://.godot/imported/andes_casa_piedra_Image_0.jpg-16ea90e52394691f4a291ae27bb1d24e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5485e05dd6666bfc2dbe7c18e2c25831"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/andes_casa_piedra_Image_0.jpg"
-dest_files=["res://.godot/imported/andes_casa_piedra_Image_0.jpg-16ea90e52394691f4a291ae27bb1d24e.ctex"]
+dest_files=["res://.godot/imported/andes_casa_piedra_Image_0.jpg-16ea90e52394691f4a291ae27bb1d24e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -1,0 +1,23 @@
+netem: qdisc netem 8017: root refcnt 2 limit 1000 delay 150ms  20ms loss 5% seed 9586487677781986450
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47930
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47930…
+RED: Se unió un rival
+WARNING: Sending 1400 bytes unreliably which is above the MTU (1392), this will result in higher packet loss
+     at: put_packet (modules/enet/enet_multiplayer_peer.cpp:365)
+     GDScript backtrace (most recent call first):
+         [0] enviar_rapido (res://src/net/transporte.gd:97)
+         [1] _enviar_salida (res://src/net/sesion_red.gd:415)
+         [2] antes_del_paso (res://src/net/sesion_red.gd:355)
+         [3] _cuadro (res://tests/red_condiciones.gd:87)
+         [4] _anfitrion (res://tests/red_condiciones.gd:155)
+RED: ping 276 ms · retardo de entrada 3 → 2 turnos
+RED: ping 311 ms · retardo de entrada 2 → 3 turnos
+cliente: tick 1200 hash 2612550562 · anfitrión 2612550562 · retardo 3 · recuperada por foto en el tick -1 · frenado 0.0 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES ping300_perdida5: OK · hash igual · 1200 ticks en 120.4 s (ideal 120.0, velocidad 100 %) · frenado 0.2 s en 6 tramos (peor 97 ms) · retardo de entrada 3..3 turnos, al final 3 (300 ms) · ping 310 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

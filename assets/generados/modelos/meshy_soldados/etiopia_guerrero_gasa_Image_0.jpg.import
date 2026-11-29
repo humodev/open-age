@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dh6djxduh0jf5"
-path="res://.godot/imported/etiopia_guerrero_gasa_Image_0.jpg-121f7da0ab864a1b9f2e9b3d772d1103.ctex"
+path.s3tc="res://.godot/imported/etiopia_guerrero_gasa_Image_0.jpg-121f7da0ab864a1b9f2e9b3d772d1103.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7a841713cc45b8061754ae0c809847e7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_guerrero_gasa_Image_0.jpg-121f7da0ab864a1b9f2e9b3d772d1103.ctex"]
+dest_files=["res://.godot/imported/etiopia_guerrero_gasa_Image_0.jpg-121f7da0ab864a1b9f2e9b3d772d1103.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
