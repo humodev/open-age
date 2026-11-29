@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0w8vph0256"
-path="res://.godot/imported/palmares_ferraria_Image_0.jpg-a3742f1108303beb6ea283b71dde8a2e.ctex"
+path.s3tc="res://.godot/imported/palmares_ferraria_Image_0.jpg-a3742f1108303beb6ea283b71dde8a2e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8b4d37bc33d723faa81066fe5ac0150d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/palmares_ferraria_Image_0.jpg"
-dest_files=["res://.godot/imported/palmares_ferraria_Image_0.jpg-a3742f1108303beb6ea283b71dde8a2e.ctex"]
+dest_files=["res://.godot/imported/palmares_ferraria_Image_0.jpg-a3742f1108303beb6ea283b71dde8a2e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sffb3qy4xmow"
-path="res://.godot/imported/mapuches_aldeano_Image_0.jpg-b7675b40f3067dbfcd33158a69f58089.ctex"
+path.s3tc="res://.godot/imported/mapuches_aldeano_Image_0.jpg-b7675b40f3067dbfcd33158a69f58089.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "69424d1a9ee662a9004fd61dc8427f9c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/mapuches_aldeano_Image_0.jpg"
-dest_files=["res://.godot/imported/mapuches_aldeano_Image_0.jpg-b7675b40f3067dbfcd33158a69f58089.ctex"]
+dest_files=["res://.godot/imported/mapuches_aldeano_Image_0.jpg-b7675b40f3067dbfcd33158a69f58089.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

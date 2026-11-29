@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2pgc7lxt6aj3"
-path="res://.godot/imported/palmares_cerca_real_Image_0.jpg-61d0bfef56846e5fe7f1c487ae0b9178.ctex"
+path.s3tc="res://.godot/imported/palmares_cerca_real_Image_0.jpg-61d0bfef56846e5fe7f1c487ae0b9178.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6f4d28e6f9ac43423c235b710e2dca61"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/palmares_cerca_real_Image_0.jpg"
-dest_files=["res://.godot/imported/palmares_cerca_real_Image_0.jpg-61d0bfef56846e5fe7f1c487ae0b9178.ctex"]
+dest_files=["res://.godot/imported/palmares_cerca_real_Image_0.jpg-61d0bfef56846e5fe7f1c487ae0b9178.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

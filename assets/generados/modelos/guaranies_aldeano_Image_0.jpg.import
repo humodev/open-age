@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5r7oaq5ntp72"
-path="res://.godot/imported/guaranies_aldeano_Image_0.jpg-0a10ecf40eac984ccfb07a3071e1629d.ctex"
+path.s3tc="res://.godot/imported/guaranies_aldeano_Image_0.jpg-0a10ecf40eac984ccfb07a3071e1629d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "271d39a5c47fbbad1e3be4f9932019d3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/guaranies_aldeano_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_aldeano_Image_0.jpg-0a10ecf40eac984ccfb07a3071e1629d.ctex"]
+dest_files=["res://.godot/imported/guaranies_aldeano_Image_0.jpg-0a10ecf40eac984ccfb07a3071e1629d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

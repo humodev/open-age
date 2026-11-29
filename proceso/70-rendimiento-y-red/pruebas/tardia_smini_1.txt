@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1410 ms
+CARGA: hash 2119048597 · esperado 2119048597 · igual
+apagado: @Control@11703
+ronda 1: 5.8 fps · cuadro 172.54 ms (peor 253) · vista 39.45 · simulación 92.02 · render CPU 2.29 · GPU 10.76 ms · 1283 llamadas · 3860 mil triángulos
+    vista: unidades 17.31 ms (animación 2.43, actualizar 1.07, coros 0.17) · posición 0.37 · visible 9.15 · edificios 11.62 ms por cuadro
+ronda 2: 5.6 fps · cuadro 177.13 ms (peor 275) · vista 40.80 · simulación 95.89 · render CPU 2.14 · GPU 11.71 ms · 1285 llamadas · 3923 mil triángulos
+    vista: unidades 17.52 ms (animación 2.70, actualizar 1.41, coros 0.20) · posición 0.37 · visible 9.15 · edificios 11.98 ms por cuadro
+ronda 3: 6.0 fps · cuadro 165.56 ms (peor 232) · vista 38.53 · simulación 85.64 · render CPU 2.12 · GPU 11.02 ms · 1256 llamadas · 3719 mil triángulos
+    vista: unidades 16.85 ms (animación 2.81, actualizar 1.65, coros 0.47) · posición 0.31 · visible 8.77 · edificios 11.24 ms por cuadro
+ronda 4: 5.9 fps · cuadro 170.24 ms (peor 256) · vista 40.84 · simulación 88.36 · render CPU 2.29 · GPU 6.97 ms · 1329 llamadas · 3811 mil triángulos
+    vista: unidades 17.80 ms (animación 3.29, actualizar 1.94, coros 0.58) · posición 0.31 · visible 9.09 · edificios 11.66 ms por cuadro
+ronda 5: 5.3 fps · cuadro 188.97 ms (peor 500) · vista 39.48 · simulación 91.94 · render CPU 2.29 · GPU 9.98 ms · 1334 llamadas · 3901 mil triángulos
+    vista: unidades 16.50 ms (animación 2.23, actualizar 0.97, coros 0.47) · posición 0.34 · visible 8.87 · edificios 11.52 ms por cuadro
+niebla: true · local 0
+FPS_PARTIDA minuto 40.5 · 778 unidades activas · 29 en pantalla · graficos alto · lod true · mediana 5.8 · min 5.3 · max 6.0

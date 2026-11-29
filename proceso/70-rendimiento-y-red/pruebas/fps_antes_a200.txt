@@ -1,0 +1,24 @@
+Running as unit: run-p3565271-i7761241.scope; invocation ID: 3d425ec700904cbcbeb7f8e710c798d4
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+  ronda 1: 46.3 fps · proceso 41.80 ms · vista 6.36 ms · actualizar 1.47 ms (avance 0.00 ms, compartidos 0.62 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.035 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.4 · esqueletos propios 91 · compartidos activos 70
+  ronda 2: 45.0 fps · proceso 43.44 ms · vista 6.59 ms · actualizar 1.51 ms (avance 0.00 ms, compartidos 0.65 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.032 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.5 · esqueletos propios 91 · compartidos activos 58
+  ronda 3: 42.7 fps · proceso 58.05 ms · vista 6.70 ms · actualizar 1.49 ms (avance 0.00 ms, compartidos 0.71 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.033 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.3 · esqueletos propios 91 · compartidos activos 65
+  ronda 4: 44.4 fps · proceso 46.92 ms · vista 6.49 ms · actualizar 1.45 ms (avance 0.00 ms, compartidos 0.66 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.034 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.5 · esqueletos propios 91 · compartidos activos 62
+  ronda 5: 43.2 fps · proceso 43.28 ms · vista 6.62 ms · actualizar 1.50 ms (avance 0.00 ms, compartidos 0.65 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.059 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.7 · esqueletos propios 91 · compartidos activos 46
+captura: screenshots/p70_antes/fps_anim_comp.png
+modelos de Meshy armados en 474 ms (retarget incluido)
+vista (WorldView.render) ms por cuadro: mediana=6.59 [6.35883333333333, 6.49201694915254, 6.59376111111111, 6.62392485549133, 6.70390588235294] · GPU ms: [7.51800012588501, 7.61499977111816, 7.63899993896484, 7.56699991226196, 7.79699993133545]
+esqueletos compartidos activos por animación: { "inca_m:Idle_A": 3, "inca_f:Idle_A": 3, "inca_m:Chopping": 2, "Idle_A": 1, "inca_m:Walking_A": 11, "inca_f:Walking_A": 8, "inca_f:Chopping": 3, "inca_m:Running_A": 7, "inca_f:Running_A": 9 }
+FPS animaciones=data compartir=true unidades en pantalla=200 animadas=201 mediana=44.4 min=42.7 max=46.3 muestras=[42.7164442228773, 43.1756084266808, 44.3636263379581, 44.9613107920634, 46.3490180736252]

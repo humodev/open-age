@@ -18,6 +18,7 @@ const CAMPOS := {
 	"reanudar": {"n": TYPE_INT},
 	"ping": {"t": TYPE_INT},
 	"pong": {"t": TYPE_INT},
+	"rafaga": {"l": TYPE_ARRAY}, # --- red 70 --- copias sin reenvío de los últimos turnos
 }
 ## Claves de un comando que la simulación usa como enteros.
 const ENTEROS := ["player", "x", "y", "tx", "ty", "target", "building", "edificio", "unit", "n", "index", "max", "rumbo", "tick"]
@@ -61,6 +62,15 @@ static func motivo(m: Variant, local: int, cfg: Dictionary) -> String:
 					var r := comando(cmd, cfg)
 					if r != "":
 						return r
+		"rafaga": # --- red 70 --- solo turnos, y pocos
+			if (d["l"] as Array).size() > int(cfg.get("max_rafaga", 16)):
+				return "ráfaga demasiado larga"
+			for x in (d["l"] as Array):
+				if not x is Dictionary or str((x as Dictionary).get("tipo", "")) != "turno":
+					return "ráfaga con algo que no es un turno"
+				var r := motivo(x, local, cfg)
+				if r != "":
+					return "ráfaga: " + r
 		"turnos", "retomar": # --- caida anfitrion --- el anfitrión que vuelve recibe «retomar» del invitado
 			if tipo == "retomar" and str(d.get("partida", "")).length() > tope_texto: # --- retomar con identificador ---
 				return "partida demasiado larga"

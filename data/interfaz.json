@@ -163,6 +163,8 @@
     "_doc": "--- fluidez 4 --- (src/game/minimap.gd) Tamaños en píxeles que recorre el botón ± y el inicial (índice); filtros que arrancan prendidos. rutas (comercio, proceso/33): con el botón, todas las rutas propias y aliadas, y las enemigas donde hay visión; apagado, solo las de lo seleccionado.",
     "tamanos": [200, 250, 320],
     "inicial": 1,
+    "_doc_redibujo": "--- rendimiento 70 --- cada cuántos segundos se redibujan las entidades del minimapa (lo que ve la cámara, los avisos y las bengalas van en cada cuadro).",
+    "redibujo_s": 0.1,
     "filtros": { "recursos": true, "militares": true, "edificios": true, "rutas": false }
   },
   "equipo": {

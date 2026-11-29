@@ -149,6 +149,12 @@ func _opciones_al_arrancar() -> void:
 	Opciones.aplicar_sonido(self)
 	if Opciones.pantalla_completa and not prueba and not _args.has("ventana"):
 		Opciones.aplicar_pantalla()
+	# --- rendimiento 70 --- gráficos: --graficos=bajo|medio|alto|ultra pisa lo guardado
+	if _args.has("graficos"):
+		Graficos.usar_preset(str(_args["graficos"]))
+	if _args.has("lod_personas"):
+		AldeanoAnimado.lod_cfg()["activo"] = _args["lod_personas"] == "1"
+	Graficos.aplicar(self)
 
 
 ## --abrir=opciones: abre el diálogo de opciones (para las capturas).
@@ -157,10 +163,14 @@ func _abrir_opciones() -> void:
 		_menu.open_options()
 		if _args.get("abrir", "") == "teclas": # --- veterano ronda 4 ---
 			(_menu._options.find_child("BotonTeclas", true, false) as Button).pressed.emit()
+		if _args.get("abrir", "") == "graficos": # --- rendimiento 70 ---
+			(_menu._options.find_child("BotonGraficos", true, false) as Button).pressed.emit()
 	elif hud != null:
 		hud._options.visible = true
 		if _args.get("abrir", "") == "teclas": # --- veterano ronda 4 ---
 			(hud._options.find_child("BotonTeclas", true, false) as Button).pressed.emit()
+		if _args.get("abrir", "") == "graficos": # --- rendimiento 70 ---
+			(hud._options.find_child("BotonGraficos", true, false) as Button).pressed.emit()
 # --- fin opciones ---
 
 
@@ -535,7 +545,7 @@ func _build_scene(aivai: bool) -> void:
 			_open_arte_guerra.call_deferred(layer)
 		elif _args.get("abrir", "") == "intro":
 			layer.add_child(CampaignUI.story(_mission_data("palmares", 0), false, [["Comenzar", func() -> void: pass], ["Volver", func() -> void: pass]], "palmares"))
-	if _args.get("abrir", "") in ["opciones", "teclas"]: # --- opciones --- (teclas: veterano ronda 4)
+	if _args.get("abrir", "") in ["opciones", "teclas", "graficos"]: # --- opciones --- (teclas: veterano ronda 4; gráficos: rendimiento 70)
 		_abrir_opciones.call_deferred()
 	if _args.has("autotest"):
 		cam.edge_pan = false
@@ -1471,6 +1481,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		hud.toggle_menu()
 
 
+var sim_us := 0 # --- rendimiento 70 --- µs de simulación acumulados (para medir)
+
+
 func _process(delta: float) -> void:
 	if _cargando: # --- fluidez 6 ---
 		return
@@ -1487,7 +1500,7 @@ func _process(delta: float) -> void:
 				_acc = tick_s * tope
 		while _acc >= tick_s and steps < tope:
 			if red != null and not red.antes_del_paso(): # --- red --- falta el turno del rival, pausa o desincronización
-				_acc = minf(_acc, tick_s * MAX_STEPS_PER_FRAME)
+				_acc = red.acumulado_al_frenar(_acc, tick_s, MAX_STEPS_PER_FRAME) # --- red 70 ---
 				break
 			var t0 := Time.get_ticks_usec()
 			sim.step()
@@ -1495,6 +1508,7 @@ func _process(delta: float) -> void:
 				red.despues_del_paso() # --- red ---
 			# Telemetría: un tick que no entra en su parte del cuadro a la velocidad actual.
 			var us := Time.get_ticks_usec() - t0
+			sim_us += us # --- rendimiento 70 --- medición (tools/aldeanos_animados.gd --modo=fps)
 			if us > int(sim.tick_ms * 1000 / maxf(1.0, speed)):
 				sim.tele.add(sim.tick, "tick_lento", -1, -1, -1, {"ms": us / 1000, "x": speed}, "tl", 50)
 			view.on_tick(sim.events)

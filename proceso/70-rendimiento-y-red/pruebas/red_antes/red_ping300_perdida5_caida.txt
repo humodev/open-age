@@ -1,0 +1,82 @@
+netem: qdisc netem 8011: root refcnt 2 limit 1000 delay 150ms  20ms loss 5% seed 18314044195757475193
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47930
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47930…
+RED: Se unió un rival
+RED: ping 3735 ms · retardo de entrada 3 → 10 turnos
+RED: ping 3388 ms · retardo de entrada 3 → 10 turnos
+RED: ping 965 ms · retardo de entrada 10 → 6 turnos
+RED: ping 697 ms · retardo de entrada 10 → 5 turnos
+RED: ping 684 ms · retardo de entrada 6 → 5 turnos
+RED: ping 668 ms · retardo de entrada 5 → 4 turnos
+RED: ping 642 ms · retardo de entrada 5 → 4 turnos
+RED: ping 326 ms · retardo de entrada 4 → 3 turnos
+RED: ping 360 ms · retardo de entrada 4 → 3 turnos
+RED: ping 484 ms · retardo de entrada 3 → 4 turnos
+RED: ping 739 ms · retardo de entrada 3 → 5 turnos
+RED: ping 762 ms · retardo de entrada 4 → 5 turnos
+RED: ping 1049 ms · retardo de entrada 5 → 6 turnos
+RED: ping 504 ms · retardo de entrada 5 → 4 turnos
+RED: ping 663 ms · retardo de entrada 6 → 4 turnos
+RED: ping 926 ms · retardo de entrada 4 → 6 turnos
+RED: ping 1372 ms · retardo de entrada 4 → 8 turnos
+RED: ping 690 ms · retardo de entrada 6 → 5 turnos
+RED: ping 614 ms · retardo de entrada 8 → 4 turnos
+RED: ping 808 ms · retardo de entrada 4 → 5 turnos
+RED: ping 677 ms · retardo de entrada 5 → 4 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Conectando con 127.0.0.1:47930…
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: ping 3257 ms · retardo de entrada 4 → 10 turnos
+RED: Partida recuperada en el tick 405 (foto en 251 ms)
+RED: ping 748 ms · retardo de entrada 3 → 5 turnos
+RED: ping 1200 ms · retardo de entrada 10 → 7 turnos
+RED: ping 1284 ms · retardo de entrada 5 → 8 turnos
+RED: ping 807 ms · retardo de entrada 8 → 5 turnos
+RED: ping 648 ms · retardo de entrada 7 → 4 turnos
+RED: ping 560 ms · retardo de entrada 5 → 4 turnos
+RED: ping 945 ms · retardo de entrada 4 → 6 turnos
+RED: ping 1428 ms · retardo de entrada 4 → 8 turnos
+RED: ping 663 ms · retardo de entrada 8 → 4 turnos
+RED: ping 594 ms · retardo de entrada 6 → 4 turnos
+RED: ping 364 ms · retardo de entrada 4 → 3 turnos
+RED: ping 890 ms · retardo de entrada 4 → 6 turnos
+RED: ping 973 ms · retardo de entrada 3 → 6 turnos
+RED: ping 572 ms · retardo de entrada 6 → 4 turnos
+RED: ping 711 ms · retardo de entrada 6 → 5 turnos
+RED: ping 649 ms · retardo de entrada 5 → 4 turnos
+RED: ping 476 ms · retardo de entrada 4 → 3 turnos
+RED: ping 704 ms · retardo de entrada 3 → 5 turnos
+RED: ping 601 ms · retardo de entrada 5 → 4 turnos
+RED: ping 463 ms · retardo de entrada 4 → 3 turnos
+RED: ping 1042 ms · retardo de entrada 4 → 6 turnos
+RED: ping 621 ms · retardo de entrada 3 → 4 turnos
+RED: ping 683 ms · retardo de entrada 6 → 5 turnos
+RED: ping 407 ms · retardo de entrada 4 → 3 turnos
+RED: ping 615 ms · retardo de entrada 5 → 4 turnos
+RED: ping 532 ms · retardo de entrada 3 → 4 turnos
+RED: ping 697 ms · retardo de entrada 4 → 5 turnos
+RED: ping 697 ms · retardo de entrada 4 → 5 turnos
+RED: ping 664 ms · retardo de entrada 5 → 4 turnos
+RED: ping 531 ms · retardo de entrada 5 → 4 turnos
+RED: ping 683 ms · retardo de entrada 4 → 5 turnos
+RED: ping 1082 ms · retardo de entrada 4 → 7 turnos
+RED: ping 1498 ms · retardo de entrada 5 → 9 turnos
+RED: ping 717 ms · retardo de entrada 9 → 5 turnos
+RED: ping 531 ms · retardo de entrada 7 → 4 turnos
+RED: ping 676 ms · retardo de entrada 5 → 4 turnos
+RED: ping 436 ms · retardo de entrada 4 → 3 turnos
+RED: ping 635 ms · retardo de entrada 3 → 4 turnos
+RED: ping 773 ms · retardo de entrada 4 → 5 turnos
+RED: ping 862 ms · retardo de entrada 4 → 5 turnos
+RED: ping 559 ms · retardo de entrada 5 → 4 turnos
+cliente: tick 1200 hash 2144555919 · anfitrión 2144555919 · retardo 4 · recuperada por foto en el tick 405 · frenado 47.5 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+CONDICIONES ping300_perdida5_caida: OK · hash igual · 1200 ticks en 124.2 s (ideal 120.0, velocidad 97 %) · frenado 44.3 s en 176 tramos (peor 5237 ms) · retardo de entrada 3..10 turnos, al final 5 (500 ms) · ping 766 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

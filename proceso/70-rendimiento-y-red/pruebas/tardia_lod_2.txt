@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1450 ms
+CARGA: hash 2119048597 · esperado 2119048597 · igual
+ronda 1: 4.2 fps · cuadro 240.22 ms (peor 326) · vista 65.88 · simulación 97.46 · render CPU 2.98 · GPU 6.85 ms · 1639 llamadas · 3869 mil triángulos
+ronda 2: 4.6 fps · cuadro 217.25 ms (peor 300) · vista 61.17 · simulación 90.77 · render CPU 2.30 · GPU 8.43 ms · 1638 llamadas · 3927 mil triángulos
+ronda 3: 4.5 fps · cuadro 219.87 ms (peor 379) · vista 63.08 · simulación 87.56 · render CPU 2.50 · GPU 13.52 ms · 1616 llamadas · 3727 mil triángulos
+ronda 4: 4.5 fps · cuadro 222.33 ms (peor 311) · vista 63.04 · simulación 89.35 · render CPU 2.51 · GPU 10.83 ms · 1692 llamadas · 3817 mil triángulos
+ronda 5: 4.4 fps · cuadro 226.78 ms (peor 358) · vista 60.95 · simulación 92.92 · render CPU 2.73 · GPU 7.06 ms · 1693 llamadas · 3904 mil triángulos
+FPS_PARTIDA minuto 40.5 · 779 unidades activas · 33 en pantalla · graficos alto · lod true · mediana 4.5 · min 4.2 · max 4.6

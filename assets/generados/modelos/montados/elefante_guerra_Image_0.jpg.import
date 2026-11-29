@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rgyk0b3i3nbx"
-path="res://.godot/imported/elefante_guerra_Image_0.jpg-714548ce4ad42784ebb2371ab99749bc.ctex"
+path.s3tc="res://.godot/imported/elefante_guerra_Image_0.jpg-714548ce4ad42784ebb2371ab99749bc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c64c5d602db380be9df70e652a842fc5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/montados/elefante_guerra_Image_0.jpg"
-dest_files=["res://.godot/imported/elefante_guerra_Image_0.jpg-714548ce4ad42784ebb2371ab99749bc.ctex"]
+dest_files=["res://.godot/imported/elefante_guerra_Image_0.jpg-714548ce4ad42784ebb2371ab99749bc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

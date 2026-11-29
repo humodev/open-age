@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhv64lgka66t"
-path="res://.godot/imported/tawantinsuyu_almacen_madera_Image_0.jpg-42fc8992e90505a5078a175a6bfcfdbb.ctex"
+path.s3tc="res://.godot/imported/tawantinsuyu_almacen_madera_Image_0.jpg-42fc8992e90505a5078a175a6bfcfdbb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "02d8c0c7b13cbfa8f1f96d8f217966d7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/tawantinsuyu_almacen_madera_Image_0.jpg"
-dest_files=["res://.godot/imported/tawantinsuyu_almacen_madera_Image_0.jpg-42fc8992e90505a5078a175a6bfcfdbb.ctex"]
+dest_files=["res://.godot/imported/tawantinsuyu_almacen_madera_Image_0.jpg-42fc8992e90505a5078a175a6bfcfdbb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

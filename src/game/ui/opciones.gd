@@ -108,6 +108,7 @@ static func cargar(ruta: String = RUTA) -> void:
 		victorias = vi
 	EstadoCasilla.nombres = nombres_grilla
 	Teclas.cargar(cf) # --- veterano ronda 4 ---
+	Graficos.cargar(cf) # --- rendimiento 70 ---
 
 
 static func guardar(ruta: String = RUTA) -> void:
@@ -135,6 +136,7 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("partida", "opciones", partida)
 	cf.set_value("logros", "victorias", victorias) # --- ronda 6 ---
 	Teclas.guardar(cf) # --- veterano ronda 4 ---
+	Graficos.guardar(cf) # --- rendimiento 70 ---
 	cf.save(ruta)
 
 
@@ -406,6 +408,16 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	rb.text = "Restablecer"
 	rb.custom_minimum_size = Vector2(200, 0)
 	botones.add_child(rb)
+	# --- rendimiento 70 --- Gráficos: la misma ventana cambia al panel de gráficos
+	var gb := Button.new()
+	gb.name = "BotonGraficos"
+	gb.text = "Gráficos"
+	gb.custom_minimum_size = Vector2(200, 0)
+	botones.add_child(gb)
+	var graf := Graficos.panel(main)
+	graf.visible = false
+	vb.add_child(graf)
+	vb.move_child(graf, cols.get_index() + 1)
 	# --- veterano ronda 4 --- Teclas: la misma ventana cambia a la lista de atajos
 	var tb := Button.new()
 	tb.name = "BotonTeclas"
@@ -421,8 +433,17 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		cols.visible = not teclas.visible
 		nota.visible = not teclas.visible
 		rb.visible = not teclas.visible
+		gb.visible = not teclas.visible # --- rendimiento 70 ---
 		tl.text = "Opciones · Teclas" if teclas.visible else "Opciones"
 		tb.text = "Volver" if teclas.visible else "Teclas")
+	gb.pressed.connect(func() -> void: # --- rendimiento 70 ---
+		graf.visible = not graf.visible
+		cols.visible = not graf.visible
+		nota.visible = not graf.visible
+		rb.visible = not graf.visible
+		tb.visible = not graf.visible
+		tl.text = "Opciones · Gráficos" if graf.visible else "Opciones"
+		gb.text = "Volver" if graf.visible else "Gráficos")
 	# --- fin veterano ronda 4 ---
 	var cb := Button.new()
 	cb.text = "Cerrar"
@@ -456,6 +477,8 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 			guardar()
 			if teclas.visible: # --- veterano ronda 4 --- se vuelve a abrir en la vista general
 				tb.pressed.emit()
+			if graf.visible: # --- rendimiento 70 ---
+				gb.pressed.emit()
 		else:
 			# Encima de todo lo que se haya agregado después (paneles F5–F9, fichas).
 			dim.move_to_front()

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8aof246iykdo"
-path="res://.godot/imported/mapuches_jinete_Image_0.jpg-0debd7fbf801063417e4ec00b63be96c.ctex"
+path.s3tc="res://.godot/imported/mapuches_jinete_Image_0.jpg-0debd7fbf801063417e4ec00b63be96c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "30d3b6ee9f8008372bf8a95b30dc8f2e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/mapuches_jinete_Image_0.jpg"
-dest_files=["res://.godot/imported/mapuches_jinete_Image_0.jpg-0debd7fbf801063417e4ec00b63be96c.ctex"]
+dest_files=["res://.godot/imported/mapuches_jinete_Image_0.jpg-0debd7fbf801063417e4ec00b63be96c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

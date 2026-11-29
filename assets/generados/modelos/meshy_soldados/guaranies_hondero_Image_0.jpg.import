@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5x84w7ulxl0j"
-path="res://.godot/imported/guaranies_hondero_Image_0.jpg-5d029d42b740fe3d5bbfcaf730b774d8.ctex"
+path.s3tc="res://.godot/imported/guaranies_hondero_Image_0.jpg-5d029d42b740fe3d5bbfcaf730b774d8.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3adf7c16478f3933df27b1a94c581d11"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/guaranies_hondero_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_hondero_Image_0.jpg-5d029d42b740fe3d5bbfcaf730b774d8.ctex"]
+dest_files=["res://.godot/imported/guaranies_hondero_Image_0.jpg-5d029d42b740fe3d5bbfcaf730b774d8.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

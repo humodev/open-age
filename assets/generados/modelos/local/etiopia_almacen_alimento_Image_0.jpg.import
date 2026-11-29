@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cv6qc1d1a3esx"
-path="res://.godot/imported/etiopia_almacen_alimento_Image_0.jpg-f99d76db0569671bb29ecb5e4d649e11.ctex"
+path.s3tc="res://.godot/imported/etiopia_almacen_alimento_Image_0.jpg-f99d76db0569671bb29ecb5e4d649e11.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "99c0f7df351c944445c309c741d96463"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/etiopia_almacen_alimento_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_almacen_alimento_Image_0.jpg-f99d76db0569671bb29ecb5e4d649e11.ctex"]
+dest_files=["res://.godot/imported/etiopia_almacen_alimento_Image_0.jpg-f99d76db0569671bb29ecb5e4d649e11.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

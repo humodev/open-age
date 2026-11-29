@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsbhxif18k465"
-path="res://.godot/imported/birmanos_cuartel_Image_0.jpg-f058c6372d3b2d4fca4bfe28775e01f4.ctex"
+path.s3tc="res://.godot/imported/birmanos_cuartel_Image_0.jpg-f058c6372d3b2d4fca4bfe28775e01f4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1df92741ae7eb64e28cec2b866b62349"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/birmanos_cuartel_Image_0.jpg"
-dest_files=["res://.godot/imported/birmanos_cuartel_Image_0.jpg-f058c6372d3b2d4fca4bfe28775e01f4.ctex"]
+dest_files=["res://.godot/imported/birmanos_cuartel_Image_0.jpg-f058c6372d3b2d4fca4bfe28775e01f4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

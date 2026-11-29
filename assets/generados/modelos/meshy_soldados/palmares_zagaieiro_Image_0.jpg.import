@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7r1jeepwypuv"
-path="res://.godot/imported/palmares_zagaieiro_Image_0.jpg-d7a83745aa6d72b7ec3a5b1b1d76bf3e.ctex"
+path.s3tc="res://.godot/imported/palmares_zagaieiro_Image_0.jpg-d7a83745aa6d72b7ec3a5b1b1d76bf3e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "62d09059a4e1d0bbb26fb196d8b41f37"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/palmares_zagaieiro_Image_0.jpg"
-dest_files=["res://.godot/imported/palmares_zagaieiro_Image_0.jpg-d7a83745aa6d72b7ec3a5b1b1d76bf3e.ctex"]
+dest_files=["res://.godot/imported/palmares_zagaieiro_Image_0.jpg-d7a83745aa6d72b7ec3a5b1b1d76bf3e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

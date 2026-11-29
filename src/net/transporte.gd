@@ -82,6 +82,23 @@ func enviar(msg: Dictionary) -> void:
 	_cola.append([_ultima_salida, b])
 
 
+## --- red 70 --- Sin reenvío ni orden (ENet no confiable): puede perderse. Devuelve si lo mandó
+## así (el relevo, por TCP, no puede: devuelve falso y quien llama lo manda confiable).
+func enviar_rapido(msg: Dictionary) -> bool:
+	if peer == null:
+		return true
+	if latencia_ms > 0 or vaiven_ms > 0: # la demora simulada de las pruebas: por la cola, como lo demás
+		enviar(msg)
+		return true
+	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return true
+	peer.set_target_peer(MultiplayerPeer.TARGET_PEER_BROADCAST)
+	peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
+	peer.put_packet(var_to_bytes(msg))
+	peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
+	return true
+
+
 ## Saca lo retenido que ya cumplió su demora, atiende ENet y devuelve lo recibido.
 func poll() -> Array:
 	var out: Array = []

@@ -1,0 +1,21 @@
+netem: qdisc netem 8012: root refcnt 2 limit 1000 delay 38ms  5ms loss 1% seed 5769708205349939339
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-11-29 00:01:55,290 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995
+RED: Pidiendo sala al relevo…
+2026-11-29 00:01:56,317 ('127.0.0.1', 59368) en la sala UJBNER como 0 (1 salas)
+RED: Sala UJBNER: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala UJBNER…
+2026-11-29 00:02:04,501 ('127.0.0.1', 53516) en la sala UJBNER como 1 (1 salas)
+RED: Se unió un rival
+RED: ping 159 ms · retardo de entrada 3 → 2 turnos
+RED: ping 167 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 2918175676 · anfitrión 2918175676 · retardo 2 · recuperada por foto en el tick -1 · frenado 0.0 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-29 00:04:08,727 ('127.0.0.1', 53516) dejó la sala UJBNER
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_ping150_perdida2: OK · hash igual · 1200 ticks en 120.2 s (ideal 120.0, velocidad 100 %) · frenado 3.2 s en 42 tramos (peor 166 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 183 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

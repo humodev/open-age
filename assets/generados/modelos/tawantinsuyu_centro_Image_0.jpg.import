@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bug1winf6a4r1"
-path="res://.godot/imported/tawantinsuyu_centro_Image_0.jpg-82734adfd3ec14c7e46ce3b53ec93f56.ctex"
+path.s3tc="res://.godot/imported/tawantinsuyu_centro_Image_0.jpg-82734adfd3ec14c7e46ce3b53ec93f56.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1c326446150c2e2df956d59344b1ea23"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/tawantinsuyu_centro_Image_0.jpg"
-dest_files=["res://.godot/imported/tawantinsuyu_centro_Image_0.jpg-82734adfd3ec14c7e46ce3b53ec93f56.ctex"]
+dest_files=["res://.godot/imported/tawantinsuyu_centro_Image_0.jpg-82734adfd3ec14c7e46ce3b53ec93f56.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-11-28 23:44:58,055 relevo en 127.0.0.1:47990 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47990
+2026-11-28 23:44:58,763 ('127.0.0.1', 48954) en la sala UFJKBE como 0 (1 salas)
+2026-11-28 23:44:58,778 ('127.0.0.1', 48958) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+2026-11-28 23:44:58,779 ('127.0.0.1', 48962) rechazado: no hay ninguna sala ZZZZZZ
+RED: Entrando a la sala UFJKBE…
+2026-11-28 23:44:58,794 ('127.0.0.1', 48976) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+RED: Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+relevo: sala UFJKBE · otra versión: «versión distinta de la del anfitrión: actualicen los dos a la última versión» · código falso: «no hay ninguna sala ZZZZZZ» · mensaje gigante cortado: true · otra versión no se cuela: true
+2026-11-28 23:44:58,821 ('127.0.0.1', 48954) dejó la sala UFJKBE
+RED: Pidiendo sala al relevo…
+2026-11-28 23:44:58,836 ('127.0.0.1', 48990) en la sala AJFJTT como 0 (2 salas)
+RED: Sala AJFJTT: pasale el código al rival
+anfitrión: sala AJFJTT en el relevo
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala AJFJTT…
+2026-11-28 23:45:04,566 ('127.0.0.1', 48030) en la sala AJFJTT como 1 (2 salas)
+RED: Se unió un rival
+RED: ping 12 ms · retardo de entrada 3 → 2 turnos
+RED: ping 51 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-28 23:45:08,020 ('127.0.0.1', 48030) dejó la sala AJFJTT
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala AJFJTT…
+2026-11-28 23:45:09,549 ('127.0.0.1', 48044) en la sala AJFJTT como 1 (2 salas)
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 202 ms)
+RED: ping 205 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 3875036055 · anfitrión 3875036055 · recuperada por foto en el tick 402
+anfitrión: tick 1200 hash 3875036055 · cliente 3875036055 · comandos por el relevo [26, 29] · retardo 2 turnos (ping 17 ms)
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-28 23:45:14,219 ('127.0.0.1', 48044) dejó la sala AJFJTT
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-28 23:45:14,414 ('127.0.0.1', 48990) dejó la sala AJFJTT
+RELEVO: partida de 1200 ticks en 15.6 s
+RED RELEVO: OK

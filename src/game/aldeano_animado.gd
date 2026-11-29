@@ -55,6 +55,11 @@ static var compartir_con_mas_de := 90
 static var cerca_m := 18.0
 static var _fases := 4
 static var _paso_q := 1.06
+# --- rendimiento 70 --- niveles de detalle y opciones gráficas (Graficos, data/graficos.json)
+static var sombra_personas := true # la gente proyecta sombra
+static var sombra_lejos := false # también con el detalle más bajo
+static var lod_k := 1.0 # multiplica las distancias de lod_personas
+static var _lod := {}
 
 
 static func cfg() -> Dictionary:
@@ -75,6 +80,79 @@ static func cfg() -> Dictionary:
 		_ajuste_paso = float(r.get("ajuste_paso_pct", 12)) / 100.0
 		_paso_min = float(r.get("paso_min_pct", 50)) / 100.0
 	return _cfg
+
+
+## --- rendimiento 70 --- Calidad de la animación (Graficos): `k` multiplica cuántas figuras con
+## esqueleto propio se actualizan por cuadro y las distancias desde las que se comparte esqueleto
+## o se anima a medias (los valores de data/arte_animaciones.json → rendimiento son los de k = 1).
+static func calidad(k: float) -> void:
+	var r: Dictionary = cfg().get("rendimiento", {})
+	max_por_cuadro = maxi(1, roundi(float(r.get("max_por_cuadro", 80)) * k))
+	lejos_m = float(r.get("lejos_m", 46)) * k
+	compartir_desde_m = float(r.get("compartir_desde_m", 34)) * k
+	compartir_con_mas_de = maxi(1, roundi(float(r.get("compartir_con_mas_de", 90)) * k))
+	cerca_m = float(r.get("cerca_m", 18)) * k
+
+
+## --- rendimiento 70 --- data/graficos.json → lod_personas.
+static func lod_cfg() -> Dictionary:
+	if _lod.is_empty():
+		_lod = Graficos.cfg().get("lod_personas", {"activo": false})
+	return _lod
+
+
+## Nivel de detalle de una figura de Meshy por su distancia a la cámara (en la escala de la lente
+## de referencia, como lejos_m), con margen para no titilar; y su sombra (Graficos). Cambiar de
+## nivel es cambiar la malla y la piel: el esqueleto (propio o compartido) es el mismo.
+static func poner_lod(st: Estado, dist: float) -> void:
+	if st.modelo.is_empty():
+		return
+	var lods: Array = st.modelo.get("lods", [])
+	var n := 0
+	if not lods.is_empty() and lod_cfg().get("activo", false):
+		var ds: Array = _lod["distancias"]
+		var h := float(_lod.get("histeresis", 1.5))
+		n = st.lod if st.lod >= 0 else 0
+		while n < lods.size() and n < ds.size() and dist > float(ds[n]) * lod_k + h:
+			n += 1
+		while n > 0 and dist < float(ds[n - 1]) * lod_k - h:
+			n -= 1
+		n = mini(n, lods.size())
+	if n == st.lod and st.lod_ver == Graficos.version:
+		return
+	if n != st.lod:
+		var m: Dictionary = st.modelo if n == 0 else lods[n - 1]
+		st.mi.mesh = m["mesh"]
+		st.mi.skin = m["skin"]
+		st.mi.set_surface_override_material(0, _material_modelo(st.modelo, st.team))
+		st.lod = n
+	st.lod_ver = Graficos.version
+	var sombra := sombra_personas and (sombra_lejos or n < maxi(1, lods.size()))
+	st.mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if st.extra != null:
+		st.extra.cast_shadow = st.mi.cast_shadow
+
+
+## Las mallas _lod1, _lod2… del modelo (tools/lod_personas.py), con su piel: [{mesh, skin}].
+static func _lods_de(path: String, nombre: String) -> Array:
+	var out: Array = []
+	if not lod_cfg().get("activo", false):
+		return out
+	for suf: String in _lod.get("sufijos", []):
+		var p := path.trim_suffix(".glb") + suf + ".glb"
+		if not ResourceLoader.exists(p):
+			break
+		var sc: Node = (load(p) as PackedScene).instantiate()
+		var mi: MeshInstance3D = null
+		for c in sc.find_children("*", "MeshInstance3D", true, false):
+			if (c as MeshInstance3D).skin != null and (mi == null or c.name == nombre):
+				mi = c
+		if mi != null:
+			out.append({"mesh": mi.mesh, "skin": mi.skin})
+		sc.free()
+		if mi == null:
+			break
+	return out
 
 
 ## Al cerrar el juego (main.gd, _exit_tree): el esqueleto molde nunca entra al árbol y, como
@@ -920,7 +998,9 @@ static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
 	var mesh: Mesh = mi0.mesh
 	var skin: Skin = mi0.skin # por nombre de hueso: sirve con cualquier copia del esqueleto
 	var base_mat := mesh.surface_get_material(0)
+	var mi_nombre := mi0.name
 	src.free()
+	var lods := _lods_de(path, mi_nombre) # --- rendimiento 70 ---
 	var tp := _template()
 	var tsk: Skeleton3D = tp["sk"]
 	var corr := _correccion(tsk, sk)
@@ -933,7 +1013,7 @@ static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
 	return {
 		"id": id + ":", "sk": sk, "lib": lib, "skin": skin, "mesh": mesh, "corr": corr,
 		"skin_extra": sk.create_skin_from_rest_transforms(), "tex": tex, "mascara": mask,
-		"luz_ref": float(d.get("luz_ref", 0.08)), "mats": {}, "mallas": {},
+		"luz_ref": float(d.get("luz_ref", 0.08)), "mats": {}, "mallas": {}, "lods": lods,
 	}
 
 
@@ -1258,6 +1338,8 @@ class Estado:
 	var modelo := {} # --- aldeanos de Meshy --- el modelo (modelo_de); vacío: la figura de KayKit
 	var montado := false # --- montados --- va sentado en un animal (crear_jinete): animaciones «@m»
 	var extra: MeshInstance3D # herramienta y carga del modelo de Meshy (piel aparte)
+	var lod := 0 # --- rendimiento 70 --- nivel de detalle puesto (0: la malla entera)
+	var lod_ver := -1 # Graficos.version con que se puso la sombra
 	var golpe_act := "pegar"
 	var quieto_act := "quieto"
 	var accion := ""

@@ -1,0 +1,24 @@
+Running as unit: run-p3567479-i7767519.scope; invocation ID: f7d27335c1854eb09d81ad28d9bb623b
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+  ronda 1: 17.5 fps · proceso 145.84 ms · vista 12.50 ms · actualizar 2.17 ms (avance 0.00 ms, compartidos 1.07 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.122 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.4 · esqueletos propios 7 · compartidos activos 115
+  ronda 2: 20.1 fps · proceso 90.24 ms · vista 12.40 ms · actualizar 1.75 ms (avance 0.00 ms, compartidos 1.26 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.118 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.2 · esqueletos propios 7 · compartidos activos 108
+  ronda 3: 21.1 fps · proceso 87.68 ms · vista 11.88 ms · actualizar 1.50 ms (avance 0.00 ms, compartidos 1.11 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.105 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.3 · esqueletos propios 7 · compartidos activos 103
+  ronda 4: 20.9 fps · proceso 79.85 ms · vista 12.08 ms · actualizar 1.59 ms (avance 0.00 ms, compartidos 1.20 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.095 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 7 · compartidos activos 105
+  ronda 5: 21.8 fps · proceso 95.69 ms · vista 11.99 ms · actualizar 1.44 ms (avance 0.00 ms, compartidos 1.16 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.105 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 7 · compartidos activos 104
+captura: screenshots/p70_antes/fps_anim_comp.png
+modelos de Meshy armados en 1167 ms (retarget incluido)
+vista (WorldView.render) ms por cuadro: mediana=12.08 [11.8783333333333, 11.9928352941176, 12.0830588235294, 12.4018024691358, 12.5038533333333] · GPU ms: [12.9379997253418, 12.8909997940063, 13.3280000686646, 9.38199996948242, 13.2220001220703]
+esqueletos compartidos activos por animación: { "sol_tawantinsuyu_guerrero:Idle_A": 3, "sol_tawantinsuyu_hondero:Idle_A": 3, "sol_tawantinsuyu_lancero:Idle_A": 1, "sol_tawantinsuyu_guerrero:Melee_1H_Attack_Chop": 5, "sol_tawantinsuyu_hondero:Throw": 3, "inca_f:Running_A": 5, "inca_m:Running_A": 9, "inca_m:Walking_A": 11, "sol_tawantinsuyu_lancero:Running_A": 11, "inca_f:Walking_A": 6, "sol_tawantinsuyu_lancero:Melee_1H_Attack_Stab": 6, "sol_tawantinsuyu_guerrero:Walking_A": 3, "sol_tawantinsuyu_guerrero:Running_A": 11, "sol_tawantinsuyu_hondero:Walking_A": 9, "sol_tawantinsuyu_lancero:Walking_A": 2, "sol_tawantinsuyu_hondero:Running_A": 6, "inca_f:Chopping": 2, "inca_m:Chopping": 1 }
+FPS animaciones=data compartir=true unidades en pantalla=370 animadas=372 mediana=20.9 min=17.5 max=21.8 muestras=[17.5094673690064, 20.1455202953681, 20.9484212900038, 21.0964423863693, 21.7720557969123]
