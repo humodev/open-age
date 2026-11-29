@@ -1,0 +1,57 @@
+netem: qdisc netem 801b: root refcnt 2 limit 1000 delay 75ms  10ms loss 2.5% seed 203079004513822933
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-11-29 00:25:38,500 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995
+RED: Pidiendo sala al relevo…
+2026-11-29 00:25:40,191 ('127.0.0.1', 42440) en la sala PFAYUU como 0 (1 salas)
+RED: Sala PFAYUU: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala PFAYUU…
+2026-11-29 00:25:49,167 ('127.0.0.1', 55642) en la sala PFAYUU como 1 (1 salas)
+RED: Se unió un rival
+RED: ping 510 ms · retardo de entrada 3 → 4 turnos
+RED: ping 566 ms · retardo de entrada 3 → 4 turnos
+RED: ping 418 ms · retardo de entrada 4 → 3 turnos
+RED: ping 338 ms · retardo de entrada 4 → 3 turnos
+RED: ping 511 ms · retardo de entrada 3 → 4 turnos
+RED: ping 352 ms · retardo de entrada 4 → 3 turnos
+RED: ping 545 ms · retardo de entrada 3 → 4 turnos
+RED: ping 510 ms · retardo de entrada 3 → 4 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-29 00:26:33,921 ('127.0.0.1', 55642) dejó la sala PFAYUU
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala PFAYUU…
+2026-11-29 00:26:35,475 ('127.0.0.1', 38928) en la sala PFAYUU como 1 (1 salas)
+RED: El rival volvió
+RED: ping 359 ms · retardo de entrada 4 → 3 turnos
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 404 (foto en 238 ms)
+RED: ping 514 ms · retardo de entrada 3 → 4 turnos
+RED: ping 519 ms · retardo de entrada 3 → 4 turnos
+RED: ping 457 ms · retardo de entrada 4 → 3 turnos
+RED: ping 380 ms · retardo de entrada 4 → 3 turnos
+RED: ping 524 ms · retardo de entrada 3 → 4 turnos
+RED: ping 545 ms · retardo de entrada 3 → 4 turnos
+RED: ping 400 ms · retardo de entrada 4 → 3 turnos
+RED: ping 518 ms · retardo de entrada 3 → 4 turnos
+RED: ping 435 ms · retardo de entrada 4 → 3 turnos
+RED: ping 489 ms · retardo de entrada 3 → 4 turnos
+RED: ping 476 ms · retardo de entrada 4 → 3 turnos
+RED: ping 490 ms · retardo de entrada 3 → 4 turnos
+RED: ping 442 ms · retardo de entrada 4 → 3 turnos
+RED: ping 511 ms · retardo de entrada 3 → 4 turnos
+RED: ping 470 ms · retardo de entrada 4 → 3 turnos
+RED: ping 359 ms · retardo de entrada 4 → 3 turnos
+RED: ping 504 ms · retardo de entrada 3 → 4 turnos
+RED: ping 469 ms · retardo de entrada 4 → 3 turnos
+RED: ping 524 ms · retardo de entrada 3 → 4 turnos
+RED: ping 538 ms · retardo de entrada 3 → 4 turnos
+cliente: tick 1200 hash 2941450908 · anfitrión 2941450908 · retardo 4 · recuperada por foto en el tick 404 · frenado 7.2 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-11-29 00:28:02,926 ('127.0.0.1', 38928) dejó la sala PFAYUU
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_ping300_perdida5_caida: OK · hash igual · 1200 ticks en 129.4 s (ideal 120.0, velocidad 93 %) · frenado 9.7 s en 65 tramos (peor 2741 ms) · retardo de entrada 3..4 turnos, al final 4 (400 ms) · ping 670 ms
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

@@ -1,0 +1,9 @@
+CONDICIONES local_0ms: OK · hash igual · 1200 ticks en 120.0 s (ideal 120.0, velocidad 100 %) · frenado 0.0 s en 0 tramos (peor 0 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 7 ms
+CONDICIONES ping150: OK · hash igual · 1200 ticks en 120.2 s (ideal 120.0, velocidad 100 %) · frenado 0.0 s en 0 tramos (peor 0 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 180 ms
+CONDICIONES ping300: OK · hash igual · 1200 ticks en 120.3 s (ideal 120.0, velocidad 100 %) · frenado 0.1 s en 11 tramos (peor 21 ms) · retardo de entrada 3..3 turnos, al final 3 (300 ms) · ping 338 ms
+CONDICIONES ping150_perdida2: OK · hash igual · 1200 ticks en 120.4 s (ideal 120.0, velocidad 100 %) · frenado 0.0 s en 4 tramos (peor 14 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 175 ms
+CONDICIONES ping300_perdida5: OK · hash igual · 1200 ticks en 120.4 s (ideal 120.0, velocidad 100 %) · frenado 0.2 s en 6 tramos (peor 97 ms) · retardo de entrada 3..3 turnos, al final 3 (300 ms) · ping 310 ms
+CONDICIONES ping150_perdida2_caida: OK · hash igual · 1200 ticks en 123.0 s (ideal 120.0, velocidad 98 %) · frenado 3.0 s en 1 tramos (peor 2959 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 166 ms
+CONDICIONES ping300_perdida5_caida: OK · hash igual · 1200 ticks en 123.9 s (ideal 120.0, velocidad 97 %) · frenado 3.8 s en 9 tramos (peor 3555 ms) · retardo de entrada 2..3 turnos, al final 3 (300 ms) · ping 339 ms
+CONDICIONES relevo_ping150_perdida2: OK · hash igual · 1200 ticks en 121.7 s (ideal 120.0, velocidad 99 %) · frenado 1.7 s en 27 tramos (peor 173 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 165 ms
+CONDICIONES relevo_ping300_perdida5_caida: OK · hash igual · 1200 ticks en 129.4 s (ideal 120.0, velocidad 93 %) · frenado 9.7 s en 65 tramos (peor 2741 ms) · retardo de entrada 3..4 turnos, al final 4 (400 ms) · ping 670 ms
