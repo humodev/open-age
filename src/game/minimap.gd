@@ -111,6 +111,11 @@ func ping(x: int, y: int) -> void:
 ## Destello chico donde golpean algo propio (más frecuente que el aviso "¡Nos atacan!").
 func flash(x: int, y: int) -> void:
 	_extra.flash(x, y)
+
+
+## --- proceso 72 --- pelea a la vista que no es tuya (aliados, rivales entre sí): pulso naranja.
+func pelea(x: int, y: int) -> void:
+	_extra.pelea(x, y)
 # --- fin mundo ---
 
 
@@ -164,6 +169,11 @@ func _draw() -> void:
 			# Aliados (docs/11): sus edificios llevan borde claro, así se separan de los rivales.
 			if e.owner >= 0 and e.owner != local and not sim.enemies(local, e.owner):
 				draw_rect(Rect2(e.tx - 0.6, e.ty - 0.6, e.w + 1.2, e.h + 1.2), Color(1, 1, 1, 0.8), false, 0.8)
+	# --- proceso 72 --- edificios que cayeron en la niebla y todavía se recuerdan
+	if filtros.get("edificios", true):
+		for g: Array in ctrl.view.fantasmas():
+			var gr: Rect2i = g[0]
+			draw_rect(Rect2(gr.position, gr.size), Color(Palette.team(int(g[1])), 0.45))
 	for e in sim.actives:
 		if e.is_unit() and e.inside < 0 and ctrl.view.fog_state(e) == 2 and (filtros.get("militares", true) or not e.is_military()): # --- fluidez 4 ---
 			draw_rect(Rect2(e.x / 1000.0 - 0.9, e.y / 1000.0 - 0.9, 1.8, 1.8), Palette.team(e.owner).lightened(0.15))

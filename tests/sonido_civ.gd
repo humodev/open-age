@@ -113,8 +113,65 @@ func _run() -> void:
 	_check(not au2.civ_sfx("fanfarria"), "adal sin fanfarria propia: suena la genérica")
 	au2.queue_free()
 
+	_combate() # --- proceso 72 ---
 	print("RESULTADO: ", "OK" if fails == 0 else "%d FALLAS" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## --- proceso 72 --- (proceso/72-combate-y-niebla) los archivos del combate, el trabajo y elegir por tipo;
+## el tope de voces y de cada clase con una ráfaga de golpes, y el sonido de elegir por tipo de tropa.
+func _combate() -> void:
+	var sd: Dictionary = EfectosCombate.cfg().get("sonido", {})
+	var files := {}
+	for grupo: String in ["golpe", "tiro", "impacto", "edificio"]:
+		for k: String in sd.get(grupo, {}):
+			for f: String in (sd[grupo][k] as Dictionary).get("archivos", []):
+				files[f] = true
+	for f: String in sd.get("muerte", {}).get("archivos", []):
+		files[f] = true
+	for k: String in ["hacha", "pico", "azada", "martillo"]:
+		files[str(sd["trabajo"][k]["archivo"])] = true
+	for civ in CIVS:
+		for t in ["distancia", "montado", "asedio"]:
+			files["civ/%s/%s_elegir_%s.ogg" % [civ, civ, t]] = true
+	for t in ["distancia", "montado", "asedio"]:
+		files["ui/ui_elegir_%s.ogg" % t] = true
+	var malos := []
+	for f: String in files:
+		var st: AudioStream = load(GameAudio.BASE + f) if ResourceLoader.exists(GameAudio.BASE + f) else null
+		if st == null or st.get_length() < 0.04:
+			malos.append(f)
+	_check(malos.is_empty(), "combate: %d archivos de golpes, tiros, impactos, trabajo y elegir por tipo cargan %s" % [files.size(), malos])
+	var largo := (load(GameAudio.BASE + str(sd["trabajo"]["hacha"]["archivo"])) as AudioStream).get_length()
+	_check(largo > 4.0, "combate: el bucle de hacha dura %.1f s" % largo)
+	# Ráfaga de 120 golpes en el mismo lugar: nunca más voces que el tope ni más de max_por_clase golpes.
+	var s := Sim.new(5, 2, null, {"civs": ["guaranies", "mapuches"]})
+	var cam := RtsCamera.new()
+	root.add_child(cam)
+	cam.focus = Vector3(20, 0, 20)
+	var au := GameAudio.new()
+	root.add_child(au)
+	au.sim = s
+	au.cam = cam
+	for i in 120:
+		au.combate("golpe", ["metal", "madera", "cuerpo", "piedra"][i % 4], Vector3(20 + (i % 5), 0, 20))
+	var tope := int(sd.get("max_por_clase", {}).get("golpe", 6))
+	var voces := int(EfectosCombate.cfg().get("mezcla", {}).get("voces", 28))
+	print("   ráfaga: ", au.voces_cuenta, " · sonando ", au.voces_activas())
+	_check(au.voces_activas() <= mini(tope, voces), "combate: ráfaga de 120 golpes → %d voces a la vez (tope %d)" % [au.voces_activas(), tope])
+	_check(int(au.voces_cuenta["sonaron"]) >= 1, "combate: los golpes suenan (%d)" % int(au.voces_cuenta["sonaron"]))
+	# Lejos de la cámara no suena.
+	var antes := int(au.voces_cuenta["sonaron"])
+	au.combate("golpe", "metal", Vector3(20 + cam.zoom * 3.0, 0, 20))
+	_check(int(au.voces_cuenta["sonaron"]) == antes, "combate: un golpe lejos de la cámara no suena")
+	# Pelea → la música baja (duck).
+	for i in 60:
+		au._pelea += 1.0
+		au._mezclar(0.05)
+	_check(au.duck_db() < -2.0, "combate: con pelea la música baja %.1f dB" % au.duck_db())
+	au.callar()
+	au.queue_free()
+	cam.queue_free()
 
 
 func _sonando(au: GameAudio) -> int:

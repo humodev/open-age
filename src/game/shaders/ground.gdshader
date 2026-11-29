@@ -19,9 +19,8 @@ uniform sampler2D splat : filter_linear;
 // R manchas de pasto alto, G pedregal al pie de los peñascos.
 uniform sampler2D splat2 : filter_linear;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
-// Niebla: 0 sin explorar, 1 explorado, 2 visible (bytes crudos de SimFog).
-uniform sampler2D fog_tex : filter_linear;
-uniform bool fog_on = false;
+// Niebla: 0 sin explorar, 1 explorado, 2 visible (bytes crudos de SimFog); proceso/72.
+#include "res://src/game/shaders/niebla.gdshaderinc"
 uniform float map_size = 128.0;
 uniform float grid_alpha = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -197,9 +196,8 @@ void fragment() {
 	float inside = step(0.0, p.x) * step(0.0, p.y) * step(p.x, map_size) * step(p.y, map_size);
 	col = mix(col * 0.28, col, inside);
 	if (fog_on) {
-		float f = texture(fog_tex, p / map_size).r * 255.0 / 2.0;
-		float light = f < 0.5 ? mix(0.04, 0.42, f * 2.0) : mix(0.42, 1.0, (f - 0.5) * 2.0);
-		col *= light;
+		float luz;
+		col = niebla_aplicar(col, p, map_size, luz);
 	}
 	ALBEDO = col;
 	NORMAL_MAP = nrm;

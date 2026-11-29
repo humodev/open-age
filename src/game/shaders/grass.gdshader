@@ -5,20 +5,22 @@ render_mode diffuse_burley, cull_disabled, specular_disabled;
 // juncos y totora; etapa 16). El color viene en el vértice; el balanceo crece
 // con el cuadrado de la altura de la hoja y tiene ráfagas que recorren el mapa.
 // Lo sin explorar no se dibuja y lo explorado fuera de la vista se oscurece.
-uniform sampler2D fog_tex : filter_linear;
-uniform bool fog_on = false;
+#include "res://src/game/shaders/niebla.gdshaderinc"
 uniform float map_size = 128.0;
 uniform float wind = 1.0;
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 varying float fogl;
+varying float fogvis; // --- proceso 72 --- 1 a la vista, 0 recuerdo (desaturado)
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 o = MODEL_MATRIX[3].xyz;
 	fogl = 1.0;
+	fogvis = 1.0;
 	if (fog_on) {
 		float f = textureLod(fog_tex, o.xz / map_size, 0.0).r * 255.0 / 2.0;
-		fogl = f < 0.5 ? mix(0.04, 0.42, f * 2.0) : mix(0.42, 1.0, (f - 0.5) * 2.0);
+		fogvis = smoothstep(0.62, 0.92, f);
+		fogl = mix(niebla_valor, 1.0, fogvis);
 		if (f < 0.25) {
 			VERTEX = vec3(0.0); // sin explorar: no se ve
 		}
@@ -37,7 +39,8 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb * fogl;
+	vec3 c = mix(mix(vec3(niebla_luma(COLOR.rgb)), COLOR.rgb, niebla_sat) * niebla_tinte, COLOR.rgb, fogvis);
+	ALBEDO = c * fogl;
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.18, 0.2, 0.1) * fogl * step(0.5, COLOR.a);
 }

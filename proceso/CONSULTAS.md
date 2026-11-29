@@ -796,3 +796,8 @@ Cuando la corte se muda, las granjas quedan lejos del depósito y la comida cae 
 a) La IA etíope muda también las granjas, o deja un granero junto a ellas *(por defecto)* · b) Al mudarse, la corte deja un depósito donde estaba · c) Las dos cosas
 
 **Respuesta:** b) Al mudarse, la corte deja un depósito donde estaba (2026-11-29, página de consultas).
+
+### C-122 · (sonido) ¿Palabras breves en la lengua de cada pueblo al elegir y al ordenar?
+El AoE4 responde con una palabra en la lengua de cada pueblo. Hoy Raíces responde con golpes y notas de sus instrumentos, sin voz (`proceso/72-combate-y-niebla`). Una palabra necesita hablantes, permiso y cuidado para no usar fórmulas rituales.
+a) Seguir sin voz: golpes y notas, como ahora *(por defecto)* · b) Grabar palabras breves y cotidianas («vamos», «sí», «a trabajar») con hablantes de cada lengua, con consentimiento y crédito, después de las consultas a comunidades (C-74) · c) Solo en los pueblos con hablantes que ya colaboran, y los demás sin voz
+
