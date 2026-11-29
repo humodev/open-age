@@ -202,6 +202,16 @@ func jugar(m: Dictionary, camp: Dictionary) -> Dictionary:
 						if not par.is_empty():
 							s.push_command({"t": "move", "player": 0, "ids": ids(par), "x": sitios[k].x + 1500, "y": sitios[k].y})
 					state["repartidos"] = true
+				# --- C-119 --- la guía, de sitio en sitio: al más cercano que todavía no es propio.
+				var gu := mine(["guia"])
+				if not gu.is_empty() and s.tick % 30 == 0 and (gu[0] as SimEntity).order == SimEntity.Order.IDLE:
+					var g0: SimEntity = gu[0]
+					var best: SimEntity = null
+					for st: SimEntity in sitios:
+						if st.holder != 0 and (best == null or Sim.dist(st.x, st.y, g0.x, g0.y) < Sim.dist(best.x, best.y, g0.x, g0.y)):
+							best = st
+					if best != null and (absi(g0.x - best.x) > 2000 or absi(g0.y - best.y) > 2000):
+						s.push_command({"t": "move", "player": 0, "ids": [g0.id], "x": best.x + 1000, "y": best.y})
 			"arte-5":
 				economia(false, false)
 				var torre := enemy_building("torre")

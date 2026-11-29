@@ -65,16 +65,26 @@
     "desc": "Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este."
   },
   "torre": {
-    "nombre": "Torre", "edad_min": 2, "tam": [2, 2], "pv": 1000, "armadura": 2,
-    "costo": { "madera": 50, "piedra": 150 }, "tiempo_ms": 45000, "vision": 9000,
+    "_doc_c118": "C-118 a (proceso/69): defender paga. Piedra 150 → 100, vida 1000 → 1200 y +3 contra lo liviano (+5 en el primer torneo: la tortuga llegó al 70 %) (la distancia, el explorador y los montados livianos, `ligero` en la unidad).",
+    "nombre": "Torre", "edad_min": 2, "tam": [2, 2], "pv": 1200, "armadura": 2,
+    "costo": { "madera": 50, "piedra": 100 }, "tiempo_ms": 45000, "vision": 9000,
     "guarnicion": 5, "flechas": 1,
-    "ataque": 9, "alcance": 7500, "cadencia_ms": 1500
+    "ataque": 9, "alcance": 7500, "cadencia_ms": 1500, "bono": { "distancia": 3, "explorador": 3, "ligero": 3 }
+  },
+  "puesto_vigia": {
+    "_doc": "C-115 a (proceso/69): el puesto barato de AoE4 contra el hostigamiento. Solo a cerca_de_deposito casillas (milésimas) o menos de un almacén propio (cualquier edificio con `deposito` que no sea un centro ni un hito): se levanta junto a los campamentos. Refugia a unos pocos aldeanos con la campana y tira una flecha más por cada uno.",
+    "nombre": "Puesto de vigía", "edad_min": 1, "tam": [1, 1], "pv": 450, "armadura": 1,
+    "costo": { "madera": 60 }, "tiempo_ms": 20000, "vision": 9000,
+    "guarnicion": 3, "flechas": 1, "vigia": true, "cerca_de_deposito": 6000, "glifo": "torre",
+    "ataque": 5, "alcance": 6000, "cadencia_ms": 2000, "bono": { "distancia": 3, "explorador": 4, "ligero": 4 },
+    "desc": "Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio."
   },
   "fortaleza": {
-    "nombre": "Fortaleza", "edad_min": 3, "tam": [4, 4], "pv": 3500, "armadura": 4,
-    "costo": { "madera": 200, "piedra": 450 }, "tiempo_ms": 90000, "vision": 10000,
+    "nombre": "Fortaleza", "edad_min": 3, "tam": [4, 4], "pv": 4000, "armadura": 4,
+    "costo": { "madera": 200, "piedra": 350 }, "tiempo_ms": 90000, "vision": 10000,
     "guarnicion": 12, "flechas": 3,
-    "ataque": 10, "alcance": 8000, "cadencia_ms": 2000,
+    "ataque": 10, "alcance": 8000, "cadencia_ms": 2000, "bono": { "distancia": 3, "explorador": 3, "ligero": 3 },
+    "_doc_c118": "C-118 a (proceso/69): piedra 450 → 350, vida 3500 → 4000 y el mismo +3 contra lo liviano que la torre. Las fortalezas propias de cada pueblo bajan la piedra en la misma proporción.",
     "fortaleza": true, "material": "piedra",
     "_doc": "La defensa que aguanta (paso 4 del juego tardío, docs/diseno/27, §4.2): una por pueblo, con su nombre (data/civs). Dispara como la torre, más fuerte, y aguanta al asedio. material: piedra o madera (los incendiarios mapuches pegan más contra la madera).",
     "desc": "La defensa que aguanta, desde la edad III: dispara una andanada (más una flecha por cada unidad adentro) y resiste el asedio. Se refuerza con las mejoras de defensa."
@@ -134,7 +144,8 @@
     "desc": "Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación."
   },
   "mercado_neutral": {
-    "nombre": "Feria", "edad_min": 1, "tam": [3, 3], "pv": 1, "armadura": 0,
+    "_doc_c112": "C-112 b (proceso/69): 4×4 como el mercado propio (era 3×3). El generador (sim_comercio.gd) lee el tamaño de acá.",
+    "nombre": "Feria", "edad_min": 1, "tam": [4, 4], "pv": 1, "armadura": 0,
     "costo": {}, "tiempo_ms": 0, "vision": 0, "mercado_neutral": true, "indestructible": true, "glifo": "mercado_neutral",
     "desc": "Mercado de nadie (proceso/33-comercio): no se rompe ni se captura. Los comerciantes de todos van y vuelven; si hay tropa enemiga al lado y ninguna propia, la ruta queda cortada."
   },

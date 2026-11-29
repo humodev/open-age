@@ -41,7 +41,8 @@
      "riqueza": 150
     },
     "aldeanos": 6,
-    "tropas": []
+    "tropas": [{"tipo": "guia", "n": 1}],
+    "_doc_tropas": "C-119 (proceso/69): solo la unidad religiosa (unidades.guia; el umu de los incas) toma los sitios sagrados; la misión la da desde el principio (se entrena desde la II)."
    },
    "rivales": [
     {
@@ -122,7 +123,7 @@
     },
     {
      "id": "o6",
-     "texto": "Tomá el sitio sagrado: dejá al explorador parado al lado hasta que la bandera tome tu color.",
+     "texto": "Tomá el sitio sagrado: solo el umu (el sacerdote, que no pelea) toma los sitios. Elegilo y llevalo con clic derecho al lado del sitio hasta que la bandera tome tu color.",
      "tipo": "sitio",
      "params": {
       "n": 1
@@ -402,7 +403,7 @@
       "tipo": "dialogo",
       "params": {
        "quien": "Guía",
-       "texto": "Eso es un sitio sagrado. Se toma dejando una unidad al lado, sin enemigos cerca. Da riqueza mientras sea tuyo y tenga guardia: soldados tuyos parados cerca. En una escaramuza, el que tiene todos los sitios gana si los mantiene un rato: aparece una cuenta regresiva grande arriba al centro. Para cortarla, llevá tropas a pararse en uno."
+       "texto": "Eso es un sitio sagrado. Lo toma solo el umu, el sacerdote que no pelea: llevalo al lado, sin enemigos cerca. Da riqueza mientras sea tuyo y tenga guardia: soldados tuyos parados cerca. En una escaramuza, el que tiene todos los sitios gana si los mantiene un rato: aparece una cuenta regresiva grande arriba al centro. Para cortarla, llevá tropas a pararse en uno."
       }
      }
     },

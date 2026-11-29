@@ -46,7 +46,7 @@
    "efectos": [{"tipo": "habilita", "edificios": ["hoyo"]}],
    "desc": "La gente cava hoyos tapados con ramas y estacas en el fondo: el que cae se lastima y se frena, el caballo más. El rival los ve recién a 2 casillas.",
    "evidencia": "Documentado. Hoyos encubiertos contra la caballería en el fuerte de Lautaro en Peteroa y en Mataquito (1556–1557): Góngora Marmolejo (1575); Vivar, Crónica (1558) [verificar los pasajes]."},
-  "lawen": {"propia": true, "eje": "militar", "nombre": "Lawen (remedios)", "en": {"tipo": "cuartel"}, "edificio": "cuartel", "ranura": 2, "edad_min": 3, "costo": {"alimento": 150, "riqueza": 100}, "tiempo_ms": 40000, "icono": "lawen",
+  "lawen": {"propia": true, "eje": "militar", "nombre": "Lawen (remedios)", "en": {"tipo": "cuartel"}, "edificio": "cuartel", "ranura": 2, "edad_min": 4, "costo": {"alimento": 150, "riqueza": 100}, "tiempo_ms": 40000, "icono": "lawen", "_doc_c116": "C-116 a (proceso/69): pasa a la IV para dejarle la III al kawellu",
    "efectos": [{"tipo": "relevo_pct", "pct": 25}],
    "desc": "Herbolaria para las heridas: el matico (Buddleja globosa; pañil o palngiñ [verificar la grafía]) y otras plantas que cierran cortes. El relevo cura 25 % más. Solo el remedio: el límite entre remedio y ceremonia lo pone la comunidad (consulta). El sanador (ampive) llega con el resto del paso 4.",
    "evidencia": "Documentado tardío: Mösbach, Botánica indígena de Chile (1992), recoge saber del siglo XX. Para la época, Ovalle (1646) y Rosales (c. 1674) sobre la cura de heridas [verificar]."},
@@ -58,7 +58,7 @@
    "efectos": [{"tipo": "renta", "tipos": ["lof"], "recurso": "riqueza", "por_min": 4}, {"tipo": "mercado_venta_pct", "pct": 20}],
    "desc": "El poncho de lana fue la gran mercancía mapuche de la frontera: miles por año hacia Chile y las pampas en el siglo XVIII, con raíz en el chilihueque. Lo tejían las mujeres. Cada lof da 4 de riqueza por minuto y lo que se vende en el mercado rinde 20 % más.",
    "evidencia": "Documentado. León Solís (1990/1991); Villalobos, Vida fronteriza en la Araucanía (1995); Bengoa (2003)."},
-  "kawellu": {"propia": true, "eje": "militar", "nombre": "Kawellu (remonta propia)", "en": {"tipo": "corral"}, "edificio": "corral", "ranura": 1, "edad_min": 4, "costo": {"alimento": 300, "riqueza": 200}, "tiempo_ms": 50000, "icono": "remonta",
+  "kawellu": {"propia": true, "eje": "militar", "nombre": "Kawellu (remonta propia)", "en": {"tipo": "corral"}, "edificio": "corral", "ranura": 1, "edad_min": 3, "costo": {"alimento": 200, "riqueza": 150}, "tiempo_ms": 40000, "icono": "remonta", "_doc_c116": "C-116 a (proceso/69): el pico propio de la III (era de la IV, 300/200)",
    "efectos": [{"tipo": "vida_pct", "lineas": ["montados"], "pct": 5}, {"tipo": "costo_unidad_pct", "tipos": ["jinete", "kona_waiki", "infanteria_montada"], "pct": -10}],
    "desc": "Cría propia de caballos desde fines del siglo XVI: el caballo dejó de ser botín para ser economía. +5 % de vida a los montados y la gente a caballo cuesta 10 % menos.",
    "evidencia": "Documentado. Boccara, Los vencedores (2007); Villalobos (1995), cuya tesis de la «vida fronteriza» minimiza la guerra y está discutida."},
@@ -93,6 +93,7 @@
  "inicio_edificio": "lof",
  "explorador": "explorador",
  "unidades": {
+  "guia": {"nombre": "Kimche (sabio) [verificar]", "desc": "Persona sabia de la comunidad. No es la machi: nada de machi en las mecánicas hasta la consulta (Q-06). No pelea: cuida los sitios y los toma."},
   "comerciante": {"nombre": "Conchavador", "desc": "Conchavo de ganado y ponchos en la frontera, en el siglo XVIII [verificar la fecha con los historiadores]. Va del mercado propio a otro mercado y vuelve con riqueza: cuanto más lejos, más gana."},
   "rebano": {"nombre": "Chilihueque", "color": "#8a6a4a", "desc": "Chilihueque (hueque): el camélido que criaban los mapuches antes de la oveja [verificar]."},
   "aldeano": {
@@ -119,7 +120,7 @@
  "edificios": {
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
   "maravilla": {"nombre": "El gran koyagtun", "arte": "maravilla_koyagtun", "desc": "Campo de parlamento (koyagtun; Febrés registra coyagh [verificar]) con ramadas y la gente de los ayllarewe. Mientras está en pie y sin enemigos dentro, los rivales no pueden tomar los sitios sagrados cercanos: es lo que lograron Quilín (1641) y los parlamentos siguientes, una frontera reconocida por tratado. Documentado (Zavala, 2008; Zavala, ed., 2015 [verificar el título]). El parlamento era bilateral y tenía rito: el juego no muestra el rito, y la consulta es imprescindible.", "efectos_maravilla": [{"tipo": "sitios_protegidos", "radio": 15, "libre_radio": 4}]},
-  "fortaleza": {"nombre": "Pukara", "material": "madera", "pv": 3000, "costo": {"madera": 300, "piedra": 250}, "desc": "Pukara de frontera: fuerte de madera y tierra en un cerro, con fosos y empalizada, sin cantería (la piedra del costo es el relleno de tierra y piedra suelta). Las crónicas llaman pucaraes a los fuertes mapuches y la arqueología los confirma (Dillehay, 2007). La defensa que aguanta de la edad III; arde más que la piedra."},
+  "fortaleza": {"nombre": "Pukara", "material": "madera", "pv": 3500, "costo": {"madera": 300, "piedra": 200}, "desc": "Pukara de frontera: fuerte de madera y tierra en un cerro, con fosos y empalizada, sin cantería (la piedra del costo es el relleno de tierra y piedra suelta). Las crónicas llaman pucaraes a los fuertes mapuches y la arqueología los confirma (Dillehay, 2007). La defensa que aguanta de la edad III; arde más que la piedra."},
   "casa": {
    "nombre": "Ruka"
   },
@@ -139,7 +140,7 @@
  "sin_unidades": ["catapulta"],
  "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
-  "lof": { "lento_fuera_de_capital_pct": 50,
+  "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 30, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta): 110, 143, 176… de madera.",
    "nombre": "Lof",
    "edad_min": 1,
    "tam": [
@@ -365,7 +366,7 @@
    "weichan"
   ]
  ],
- "construye": ["casa", "granja", "cuartel", "lof", "corral", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla"],
+ "construye": ["casa", "granja", "cuartel", "lof", "corral", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla", "puesto_vigia"],
  "produce": {"cuartel": ["lancero", "hondero", "incendiarios"], "lof": ["aldeano", "explorador", "guerrero"], "corral": ["jinete", "infanteria_montada", "kona_waiki"]},
  "unidades_nuevas": {
   "incendiarios": {"nombre": "Incendiarios", "funcion": "asedio", "edad_min": 3, "pob": 1, "costo": {"alimento": 50, "madera": 40, "riqueza": 30}, "tiempo_ms": 20000, "pv": 90, "armadura": 0, "armadura_distancia": 0, "ataque": 12, "alcance": 450, "cadencia_ms": 2000, "velocidad": 1400, "vision": 7000, "radio": 240, "solo_edificios": true, "contadores": {"edificio": 150}, "bono_material": {"madera": 300, "piedra": 60}, "recibe": {"choque": 100, "distancia": 100, "linea": 100, "edificio": 100}, "desc": "Ocupan la ranura del asedio de área: antorchas y fuego contra los techos de paja y las empalizadas. Triple daño contra los edificios de madera y poco contra la piedra. Son gente a pie, no máquinas: la distancia los daña entero. La quema de las ciudades y fuertes del sur en el gran alzamiento (1598-1604): Rosales (c. 1674); González de Nájera (1614). Si aparece el pasaje de las flechas incendiarias, pasan a llamarse flecheros de fuego."},

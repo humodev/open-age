@@ -176,6 +176,8 @@ static func _building(type: String, def: Dictionary, team: Color, style: Diction
 		_field(p, type, w, d, pal, team, def)
 	elif _is_center(type, def):
 		_center(p, forma, w, d, pal, team, base_y, cfg)
+	elif def.get("vigia", false): # --- C-115 a --- puesto de vigía (maqueta)
+		_watch_post(p, pal, team)
 	elif type == "torre":
 		_tower(p, str(cfg.get("torre", "almenada")), pal, team, cfg)
 	elif def.get("fortaleza", false): # --- paso 4 ---
@@ -627,6 +629,22 @@ static func _store(p: Array, forma: String, w: float, d: float, pal: Array, team
 ## Torres según el pueblo (data/arte_edades.json → torres_por_forma y civs.*.torre). Solo
 ## la de los invasores europeos lleva almenas cuadradas. Huella de 2×2: el cuerpo no pasa de
 ## 1,4 de lado (margen de 0,3).
+## --- C-115 a --- Puesto de vigía de maqueta (1×1): cuatro postes, plataforma con baranda y un
+## techito de paja; el banderín del dueño arriba.
+static func _watch_post(p: Array, pal: Array, team: Color) -> void:
+	var wood := Palette.WOOD_BEAM
+	var r := 0.5 - margin() * 0.5
+	for x in [-r * 0.8, r * 0.8]:
+		for z in [-r * 0.8, r * 0.8]:
+			p.append([Meshes.cyl(0.05, 0.06, 1.9, 6), Meshes.xf(Vector3(x, 0.95, z)), wood])
+	p.append([Meshes.box(r * 2.1, 0.08, r * 2.1), Meshes.xf(Vector3(0, 1.6, 0)), wood.darkened(0.1)])
+	for side in [Vector2(0, -1), Vector2(0, 1), Vector2(-1, 0), Vector2(1, 0)]:
+		var sz := Vector3(r * 2.1, 0.22, 0.05) if side.x == 0 else Vector3(0.05, 0.22, r * 2.1)
+		p.append([Meshes.box(sz.x, sz.y, sz.z), Meshes.xf(Vector3(side.x * r, 1.75, side.y * r)), wood])
+	p.append([Meshes.cyl(0.0, r * 1.5, 0.45, 8), Meshes.xf(Vector3(0, 2.15, 0)), Palette.TRUNK.lightened(0.35)])
+	p.append([Meshes.box(0.04, 0.2, 0.28), Meshes.xf(Vector3(0, 2.5, 0.14)), team])
+
+
 static func _tower(p: Array, kind: String, pal: Array, team: Color, cfg: Dictionary) -> void:
 	var hk := _f(cfg, "torre_alto_pct")
 	var stone: Color = pal[2]
@@ -1130,6 +1148,9 @@ static func _person(p: Array, fn: String, at: Vector3, team: Color, pal: Array, 
 				p.append([Meshes.box(0.3, 0.3, 0.6), Meshes.xf(at + Vector3(0, 0.15, 0.5)), wood])
 		"explorador":
 			p.append([Meshes.cyl(0.015, 0.015, 1.0, 6), Meshes.xf(at + Vector3(0.16, 0.5, 0.12), Vector3(18, 0, 0)), wood])
+		"religioso": # --- C-119 --- la guía de maqueta: bastón alto y un manto claro, sin arma ni símbolo
+			p.append([Meshes.cyl(0.018, 0.022, 1.25, 6), Meshes.xf(at + Vector3(0.22, 0.62, 0.08)), wood])
+			p.append([Meshes.box(r * 2.4, 0.42, r * 1.7), Meshes.xf(at + Vector3(0, 0.5, -0.02)), Color("e6dcc4")])
 
 
 # --- paso 4 ---

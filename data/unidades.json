@@ -7,7 +7,7 @@
     "velocidad": 1250, "vision": 7000, "radio": 220,
     "carga": 10,
     "tasa": { "carne": 1200, "alimento": 1000, "granja": 750, "madera": 850, "piedra": 700, "yerba": 700, "riqueza": 700 },
-    "construye": ["casa", "granja", "deposito", "cuartel", "torre", "centro", "empalizada", "puerta", "mercado", "muralla", "puerta_piedra", "torre_muralla"]
+    "construye": ["casa", "granja", "deposito", "cuartel", "torre", "centro", "empalizada", "puerta", "mercado", "muralla", "puerta_piedra", "torre_muralla", "puesto_vigia"]
   },
   "guerrero": {
     "nombre": "Guerrero de choque", "funcion": "choque", "edad_min": 1, "pob": 1,
@@ -56,7 +56,7 @@
     "nombre": "Jinete", "funcion": "choque", "edad_min": 2, "pob": 2,
     "costo": { "alimento": 100, "riqueza": 70 }, "tiempo_ms": 22000,
     "pv": 170, "armadura": 1, "armadura_distancia": 4, "ataque": 13, "alcance": 500, "cadencia_ms": 1250,
-    "velocidad": 2200, "vision": 9000, "radio": 380, "montado": true
+    "velocidad": 2200, "vision": 9000, "radio": 380, "montado": true, "ligero": true
   },
   "arcabucero": {
     "nombre": "Arcabucero", "funcion": "distancia", "edad_min": 3, "pob": 1,
@@ -79,6 +79,14 @@
     "pv": 190, "armadura": 1, "armadura_distancia": 3, "ataque": 17, "alcance": 5000, "cadencia_ms": 1750,
     "velocidad": 1100, "vision": 9000, "radio": 240,
     "desc": "Tiradores de élite de la edad IV: caros, sin riqueza, y fuertes por casilla de población. Gastan el alimento y la madera que sobran en el final."
+  },
+  "guia": {
+    "_doc": "C-119 (proceso/69): como en AoE4, solo esta unidad toma los sitios sagrados (reglas.sitios.captura_solo_religiosos). No pelea (ataque 0) y no cura. Se entrena junto al explorador (junto_a) desde la II. Cada pueblo le da su nombre y su figura en data/civs (unidades.guia); los nombres esperan la consulta a cada comunidad (docs/diseno/29). La simulación la reconoce por `religioso`.",
+    "nombre": "Anciano del sitio", "funcion": "religioso", "religioso": true, "edad_min": 2, "pob": 1, "junto_a": "explorador",
+    "costo": { "alimento": 50, "riqueza": 100 }, "tiempo_ms": 25000,
+    "pv": 80, "armadura": 0, "armadura_distancia": 2, "ataque": 0, "alcance": 0, "cadencia_ms": 1500,
+    "velocidad": 1250, "vision": 8000, "radio": 220, "glifo": "aldeano",
+    "desc": "No pelea. Es la única que toma los sitios sagrados: hay que llevarla y cuidarla. La tropa del rival junto al sitio frena la toma."
   },
   "comerciante": {
     "nombre": "Comerciante", "funcion": "comercio", "edad_min": 3, "pob": 1,

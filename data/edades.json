@@ -4,6 +4,6 @@
     { "nombre": "Asentamiento", "bono_ataque_edificio": 0 },
     { "nombre": "Consolidación", "bono_ataque_edificio": 10, "hito_costo": { "alimento": 500, "riqueza": 300 }, "hito_tiempo_ms": 150000 },
     { "nombre": "Apogeo", "bono_ataque_edificio": 20, "hito_costo": { "alimento": 800, "riqueza": 500, "piedra": 100 }, "_doc_costo": "--- esport 3a --- De 1000 A / 600 R a 800 A / 500 R (la piedra queda en 100): el primero en la III ganaba 9 de 12 (proceso/34-hacia-esport/04, cambio 2). Los costo_extra de cada pueblo se suman igual.", "hito_tiempo_ms": 180000 },
-    { "nombre": "Pólvora y rebelión", "bono_ataque_edificio": 35, "hito_costo": { "alimento": 1800, "riqueza": 1200, "piedra": 400 }, "hito_tiempo_ms": 210000 }
+    { "nombre": "Pólvora y rebelión", "bono_ataque_edificio": 35, "hito_costo": { "alimento": 2200, "riqueza": 1500, "piedra": 500 }, "hito_tiempo_ms": 270000, "_doc_c117": "C-117 a (proceso/69): la IV más cara (1800/1200/400 → 2200/1500/500) y lenta (210 → 270 s); su ventaja militar, más chica: la élite y la herrería III suman la mitad (tecnologias.json), así la élite de la III compite." }
   ]
 }

@@ -717,25 +717,25 @@ a) Regenerar los tres con Meshy, el mapuche con `--remesh --poli=15000` (90 cré
 El centro pasa a 4×4 en todos lados, pero el lof es «un centro chico» a propósito: los mapuches levantan varios. Lo dejé en 3×3 (también el mocambo de Palmares, que es una aldea secundaria).
 a) Dejar el lof y el mocambo en 3×3, como centros chicos *(por defecto)* · b) Lof en 4×4 como cualquier centro · c) Los dos en 4×4
 
-**Respuesta:** a) Dejar el lof y el mocambo en 3×3, como centros chicos (2026-11-29, página de consultas).
+**Respuesta:** a) Dejar el lof y el mocambo en 3×3, como centros chicos (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): ya estaban en 3×3; no cambió nada. Además, el lof cuesta más por cada lof (C-120).
 
 ### C-110 · La maravilla: ¿6×6 o 4×4?
 La regla dice «lo grande, 4×4», pero en las capturas no hay maravilla, y en AoE4 es claramente más grande que un hito. La dejé en 6×6.
 a) 6×6, más grande que los hitos *(por defecto)* · b) 5×5 · c) 4×4 como los hitos
 
-**Respuesta:** a) 6×6, más grande que los hitos (2026-11-29, página de consultas).
+**Respuesta:** a) 6×6, más grande que los hitos (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): ya era de 6×6; no cambió nada.
 
 ### C-111 · La casa del arco guaraní (2×2)
 El campo de tiro pasa a 3×3, pero el guaraní tiene su *guyrapa róga* en 2×2 a propósito («más chica, para levantarla entre los árboles»). La dejé así.
 a) Dejarla en 2×2 *(por defecto)* · b) 3×3 como los demás
 
-**Respuesta:** b) 3×3 como los demás (2026-11-29, página de consultas).
+**Respuesta:** b) 3×3 como los demás (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): la *guyrapa róga* pasa a 3×3 (`guaranies.json → edificios.campo_tiro.tam`). La IA la sigue ubicando (civ_smoke, mapas_smoke) y las misiones guaraníes entran en su mapa (`tests/escenarios_caben.gd`).
 
 ### C-112 · El mercado neutral del mapa (3×3)
 El mercado propio pasa a 4×4; el neutral (feria, puerto de río) es parte del generador de mapas y lo dejé en 3×3, como los puestos de comercio de AoE4, que son más chicos que un mercado.
 a) Dejarlo en 3×3 *(por defecto)* · b) 4×4 como el mercado propio (hay que tocar el generador)
 
-**Respuesta:** b) 4×4 como el mercado propio (hay que tocar el generador) (2026-11-29, página de consultas).
+**Respuesta:** b) 4×4 como el mercado propio (hay que tocar el generador) (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): el mercado neutral es de 4×4 y el generador (`sim_comercio.gd`) lee el tamaño de los datos en lugar de suponer 3×3 (lugar libre, tala, nivelado, espejo en el 1 contra 1, centro de la huella en los mapas para N). Es lo único que cambia el hash de `test_determinism` (3617052205 → 3519689149): con 3×3 da el de antes. `tests/mapas_smoke.gd` arma los 13 terrenos.
 
 ## Caminos, muros y árboles (2026-11-28, `proceso/64`)
 
@@ -743,13 +743,13 @@ a) Dejarlo en 3×3 *(por defecto)* · b) 4×4 como el mercado propio (hay que to
 Solo el Tawantinsuyu construye caminos (el Qhapaq Ñan, empedrado). Dejé lista la huella de tierra para cualquier otro pueblo que tenga caminos (una misión o un cambio futuro), pero ninguno los construye hoy. En el AoE4 los senderos entre edificios salen solos del suelo pisado.
 a) Dejarlo así: caminos solo incas; los otros tienen el suelo pisado de los aldeanos *(por defecto)* · b) Senderos de tierra automáticos entre los edificios de cada base (solo imagen) · c) Que todos puedan construir caminos de tierra (cambia mecánicas)
 
-**Respuesta:** a) Dejarlo así: caminos solo incas; los otros tienen el suelo pisado de los aldeanos (2026-11-29, página de consultas).
+**Respuesta:** a) Dejarlo así: caminos solo incas; los otros tienen el suelo pisado de los aldeanos (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): nada que cambiar: caminos solo incas, suelo pisado para los demás.
 
 ### C-114 · Alto de los árboles
 Los árboles bajaron de 4,5–5,8 aldeanos a 3,8–4,8 (el AoE4 los tiene en 3,5–5), y los arbustos de 1,2 a 0,9 aldeanos (`data/reglas.json → escala_visual`). La araucaria y la palmera quedan las más altas.
 a) Así *(por defecto)* · b) Más bajos todavía (3–4 aldeanos) · c) Volver a los de antes
 
-**Respuesta:** a) Así (2026-11-29, página de consultas).
+**Respuesta:** a) Así (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): los árboles quedan como están; no cambió nada.
 
 ## Diseño competitivo tras el torneo de expertos (2026-11-28, `proceso/35`)
 
@@ -759,40 +759,51 @@ a) Así *(por defecto)* · b) Más bajos todavía (3–4 aldeanos) · c) Volver 
 Golpear aldeanos y campamentos rinde demasiado y defenderlos casi no rinde. En AoE4 la respuesta son las torres de avanzada baratas, los aldeanos que se refugian y la armadura de los aldeanos.
 a) Puesto de vigía barato con flechas junto a los campamentos, más una mejora de armadura de aldeanos en la II *(por defecto)* · b) Los campamentos pueden refugiar aldeanos y disparan · c) La caballería ligera hace menos daño a aldeanos y edificios · d) Las incursiones de la IA más caras: menos y más grandes
 
-**Respuesta:** a) Puesto de vigía barato con flechas junto a los campamentos, más una mejora de armadura de aldeanos en la II (2026-11-29, página de consultas).
+**Respuesta:** a) Puesto de vigía barato con flechas junto a los campamentos, más una mejora de armadura de aldeanos en la II (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): **puesto de vigía** (`edificios.json → puesto_vigia`): 1×1, 60 de madera, flechas, bono contra lo liviano y refugio para 3 aldeanos; solo a 6 casillas o menos de un almacén propio. **Ropa acolchada** en la II (`tecnologias.json → armadura_aldeanos`): +2 de armadura contra la distancia, +1 contra el cuerpo a cuerpo y +20 % de vida a los aldeanos. La IA (`reglas.ia_vigias`, `sim_ai._watch_posts`) compra la mejora y levanta un puesto junto a cada almacén lejos de sus centros (normal y difícil 2, experta 4, fácil ninguno), y la campana mira también los puestos.
 
 ### C-116 · (competitivo) El castillo rápido no paga (31 %)
 Subir rápido a la III no da un salto de poder. En AoE4 la edad de castillos trae caballeros, ballestas y la herrería II.
 a) Cada pueblo recibe en la III una unidad o mejora militar fuerte propia, más la herrería II *(por defecto)* · b) El hito de la III da un bono militar claro (por ejemplo +15 % de ataque cerca del hito) · c) La III más barata o más rápida de levantar · d) Una mejora económica grande en la III
 
-**Respuesta:** a) Cada pueblo recibe en la III una unidad o mejora militar fuerte propia, más la herrería II (2026-11-29, página de consultas).
+**Respuesta:** a) Cada pueblo recibe en la III una unidad o mejora militar fuerte propia, más la herrería II (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): la herrería II ya estaba en la III. Lo propio, con lo que ya había (movido o reforzado, nada nuevo): Tawantinsuyu, *champi* +1 → +2 al choque; mapuches, *kawellu* pasa de la IV a la III (y el *lawen* a la IV); guaraníes, *u'y hatã* (+1 a la distancia) pasa de la IV a la III (y la *óga de takuára* a la IV); Etiopía, cota de malla +1 → +2 de armadura; Palmares, *sanguar* 15 → 25 %; Ayutthaya, el *ngao* con 150 de vida y 11 de ataque (130 y 9). Siguen 2 · 3 · 3 saberes por edad (`tests/saberes.gd`).
 
 ### C-117 · (competitivo) La edad IV decide casi todo
 En 174 de 180 partidas alguien llega a la IV, y la edad más alta gana 74 de 76 veces. Llegar antes a la IV pesa más que el ejército o el mapa.
 a) La IV más cara y lenta, y su ventaja militar más chica: la élite de la III compite (regla del ×2 más estricta) *(por defecto)* · b) Mecánicas de remontada: defensa más barata y fuerte para el que va atrás de edad · c) Las mejoras de la IV como elecciones excluyentes (economía o guerra), no todas · d) Dejarlo: en AoE4 también pasa bastante
 
-**Respuesta:** a) La IV más cara y lenta, y su ventaja militar más chica: la élite de la III compite (regla del ×2 más estricta) (2026-11-29, página de consultas).
+**Respuesta:** a) La IV más cara y lenta, y su ventaja militar más chica: la élite de la III compite (regla del ×2 más estricta) (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): el hito de la IV cuesta 2200/1500/500 (1800/1200/400) y tarda 270 s (210); los élite suman +5 % de ataque (+10 %) y la herrería III de ataque +1 (+2). En `tools/modelo_progreso.py`, lo que compra la IV pasa de ×1,27–1,49 a ×1,23–1,43 del poder de la III (D-035).
 
 ### C-118 · (competitivo) Defender no paga
 Las tortugas quedan parejas (51 %), pero defender un ataque no deja ventaja.
 a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar más rápido en edificios propios *(por defecto)* · b) Bono de combate cerca de un hito o centro propio (aura de defensa) · c) La empalizada en la I más barata · d) Las bajas del atacante dan botín al defensor
 
-**Respuesta:** a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar más rápido en edificios propios (2026-11-29, página de consultas).
+**Respuesta:** a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar más rápido en edificios propios (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): torre 150 → 100 de piedra y 1000 → 1200 de vida; fortaleza 450 → 350 de piedra y 3500 → 4000 de vida (las propias de cada pueblo bajan la piedra igual); las dos con +5 contra la distancia, el explorador y los montados livianos (`ligero`: el jinete y los que heredan de él). Reparar lo propio, 50 % más rápido (`reglas.reparacion_propia_pct`).
 
 ### C-119 · (competitivo) Los sitios sagrados terminan la mitad de las partidas
 Las partidas terminan por sitios 90 veces de 140 que terminan en el mapa. Pueden quedar como la forma principal de ganar, o como una más.
 a) Tomar los sitios recién desde la II y alargar la cuenta para ganar *(por defecto)* · b) Pedir todos los sitios, no la mayoría · c) Dejarlo: es parte de la identidad del juego · d) Que den más riqueza y menos victoria
 
-**Respuesta:** «¿Quién puede tomar los sitios? Solo deberían ser unidades religiosas; eso debería limitar las capturas» (2026-11-29, página de consultas).
+**Respuesta:** «¿Quién puede tomar los sitios? Solo deberían ser unidades religiosas; eso debería limitar las capturas» (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): como en AoE4, **solo la unidad religiosa toma los sitios** (`reglas.sitios.captura_solo_religiosos`, D-034); cualquier otra del rival junto al sitio la frena. Ningún pueblo tenía una: se sumó una unidad común que no pelea ni cura (`unidades.guia`, desde la II, junto al explorador), con nombre y figura de maqueta por pueblo. La IA entrena hasta dos y las lleva con escolta (`reglas.ia_guias`). El tutorial y el Arte de la guerra la dan al empezar. Los nombres van a consulta: ver C-122.
 
 ### C-120 · (competitivo) Palmares entre expertos (20 %) y el lof mapuche barato (68 %)
 Palmares no entrena aldeanos en un centro, sino que los suma con la fama, así que expandirse no le sirve. El lof mapuche es un centro barato y los mapuches se expanden demasiado fácil.
 a) Palmares: cada mocambo suma fama o gente según su tamaño, y un mocambo grande funciona como un centro chico. Mapuches: el lof cuesta más por cada lof que ya tengan *(por defecto)* · b) Solo Palmares · c) Solo mapuches · d) Dejarlo para la próxima ronda de balance
 
-**Respuesta:** a) Palmares: cada mocambo suma fama o gente según su tamaño, y un mocambo grande funciona como un centro chico. Mapuches: el lof cuesta más por cada lof que ya tengan (2026-11-29, página de consultas).
+**Respuesta:** a) Palmares: cada mocambo suma fama o gente según su tamaño, y un mocambo grande funciona como un centro chico. Mapuches: el lof cuesta más por cada lof que ya tengan (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): Palmares (`modulos.mocambo_crece`): cada casa propia a 6 casillas de un mocambo le suma 3 de fama por minuto (hasta 6 casas); con 4 o más es un mocambo grande y recibe una persona cada 45 s sin gastar fama. La IA pone las casas junto al mocambo más chico y la experta se expande con mocambos (`ia_expansion`). Mapuches: el lof cuesta 30 % más por cada lof propio (110, 143, 176… de madera; `costo_sube_pct`), y la IA paga lo que cobra la simulación (`Sim.build_cost`).
 
 ### C-121 · (balance) Etiopía al borde (35 %)
 Cuando la corte se muda, las granjas quedan lejos del depósito y la comida cae (los viajes pasan de 2 a 7 segundos).
 a) La IA etíope muda también las granjas, o deja un granero junto a ellas *(por defecto)* · b) Al mudarse, la corte deja un depósito donde estaba · c) Las dos cosas
 
-**Respuesta:** b) Al mudarse, la corte deja un depósito donde estaba (2026-11-29, página de consultas).
+**Respuesta:** b) Al mudarse, la corte deja un depósito donde estaba (2026-11-29, página de consultas). **Aplicado** (2026-11-29, `proceso/69-diseno-competitivo`): al mudarse, la corte vieja deja un *gotära* (granero, 2×2) en medio de su huella (`etiopia.json → corte_nueva.funda_corte.deja`).
+
+## Unidades religiosas (2026-11-29, `proceso/69`)
+
+### C-122 · ¿Quién toma los sitios en cada pueblo?
+Para C-119 hacía falta una unidad religiosa y ningún pueblo tenía una. Sumé una que no pelea ni cura y que solo toma los sitios. Donde la tradición es una institución con nombre claro, es su religioso; donde los historiadores pidieron dejar afuera de las mecánicas al especialista de lo sagrado (la machi, el karai, el calundu), es una persona mayor que guarda la palabra. Todos los nombres llevan [verificar] y entran en las consultas a comunidades (`docs/diseno/29`, Q-29).
+- Etiopía: **Monje (*mänäkos*)** · Ayutthaya: **Monje (*phra*)** · Tawantinsuyu: **Umu (sacerdote)**
+- Guaraníes: **Tujá (anciano)** · Mapuches: **Kimche (sabio)** · Palmares: **Mais-velho (ancião)**
+
+a) Así, y se confirma con cada comunidad *(por defecto)* · b) Religiosos en los seis (karai, ngenpin o machi, y un religioso de Palmares), después de consultar · c) Una sola figura común para todos («peregrino»), sin nombre propio
+
+**Respuesta:**
