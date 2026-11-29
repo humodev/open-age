@@ -748,3 +748,51 @@ a) Dejarlo así: caminos solo incas; los otros tienen el suelo pisado de los ald
 ### C-114 · Alto de los árboles
 Los árboles bajaron de 4,5–5,8 aldeanos a 3,8–4,8 (el AoE4 los tiene en 3,5–5), y los arbustos de 1,2 a 0,9 aldeanos (`data/reglas.json → escala_visual`). La araucaria y la palmera quedan las más altas.
 a) Así *(por defecto)* · b) Más bajos todavía (3–4 aldeanos) · c) Volver a los de antes
+
+**Respuesta:**
+
+## Diseño competitivo tras el torneo de expertos (2026-11-28, `proceso/35`)
+
+> Problemas que encontraron el torneo de estilos (180 partidas de IA experta) y el panel (5,75 de 10). Cada consulta trae opciones; la recomendada lleva *(por defecto)*. Se pueden elegir varias, separadas por comas, en el texto libre.
+
+### C-115 · (competitivo) El hostigamiento domina (70 %)
+Golpear aldeanos y campamentos rinde demasiado y defenderlos casi no rinde. En AoE4 la respuesta son las torres de avanzada baratas, los aldeanos que se refugian y la armadura de los aldeanos.
+a) Puesto de vigía barato con flechas junto a los campamentos, más una mejora de armadura de aldeanos en la II *(por defecto)* · b) Los campamentos pueden refugiar aldeanos y disparan · c) La caballería ligera hace menos daño a aldeanos y edificios · d) Las incursiones de la IA más caras: menos y más grandes
+
+**Respuesta:**
+
+### C-116 · (competitivo) El castillo rápido no paga (31 %)
+Subir rápido a la III no da un salto de poder. En AoE4 la edad de castillos trae caballeros, ballestas y la herrería II.
+a) Cada pueblo recibe en la III una unidad o mejora militar fuerte propia, más la herrería II *(por defecto)* · b) El hito de la III da un bono militar claro (por ejemplo +15 % de ataque cerca del hito) · c) La III más barata o más rápida de levantar · d) Una mejora económica grande en la III
+
+**Respuesta:**
+
+### C-117 · (competitivo) La edad IV decide casi todo
+En 174 de 180 partidas alguien llega a la IV, y la edad más alta gana 74 de 76 veces. Llegar antes a la IV pesa más que el ejército o el mapa.
+a) La IV más cara y lenta, y su ventaja militar más chica: la élite de la III compite (regla del ×2 más estricta) *(por defecto)* · b) Mecánicas de remontada: defensa más barata y fuerte para el que va atrás de edad · c) Las mejoras de la IV como elecciones excluyentes (economía o guerra), no todas · d) Dejarlo: en AoE4 también pasa bastante
+
+**Respuesta:**
+
+### C-118 · (competitivo) Defender no paga
+Las tortugas quedan parejas (51 %), pero defender un ataque no deja ventaja.
+a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar más rápido en edificios propios *(por defecto)* · b) Bono de combate cerca de un hito o centro propio (aura de defensa) · c) La empalizada en la I más barata · d) Las bajas del atacante dan botín al defensor
+
+**Respuesta:**
+
+### C-119 · (competitivo) Los sitios sagrados terminan la mitad de las partidas
+Las partidas terminan por sitios 90 veces de 140 que terminan en el mapa. Pueden quedar como la forma principal de ganar, o como una más.
+a) Tomar los sitios recién desde la II y alargar la cuenta para ganar *(por defecto)* · b) Pedir todos los sitios, no la mayoría · c) Dejarlo: es parte de la identidad del juego · d) Que den más riqueza y menos victoria
+
+**Respuesta:**
+
+### C-120 · (competitivo) Palmares entre expertos (20 %) y el lof mapuche barato (68 %)
+Palmares no entrena aldeanos en un centro, sino que los suma con la fama, así que expandirse no le sirve. El lof mapuche es un centro barato y los mapuches se expanden demasiado fácil.
+a) Palmares: cada mocambo suma fama o gente según su tamaño, y un mocambo grande funciona como un centro chico. Mapuches: el lof cuesta más por cada lof que ya tengan *(por defecto)* · b) Solo Palmares · c) Solo mapuches · d) Dejarlo para la próxima ronda de balance
+
+**Respuesta:**
+
+### C-121 · (balance) Etiopía al borde (35 %)
+Cuando la corte se muda, las granjas quedan lejos del depósito y la comida cae (los viajes pasan de 2 a 7 segundos).
+a) La IA etíope muda también las granjas, o deja un granero junto a ellas *(por defecto)* · b) Al mudarse, la corte deja un depósito donde estaba · c) Las dos cosas
+
+**Respuesta:**
