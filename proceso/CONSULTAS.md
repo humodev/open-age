@@ -717,25 +717,25 @@ a) Regenerar los tres con Meshy, el mapuche con `--remesh --poli=15000` (90 cré
 El centro pasa a 4×4 en todos lados, pero el lof es «un centro chico» a propósito: los mapuches levantan varios. Lo dejé en 3×3 (también el mocambo de Palmares, que es una aldea secundaria).
 a) Dejar el lof y el mocambo en 3×3, como centros chicos *(por defecto)* · b) Lof en 4×4 como cualquier centro · c) Los dos en 4×4
 
-**Respuesta:**
+**Respuesta:** a) Dejar el lof y el mocambo en 3×3, como centros chicos (2026-11-29, página de consultas).
 
 ### C-110 · La maravilla: ¿6×6 o 4×4?
 La regla dice «lo grande, 4×4», pero en las capturas no hay maravilla, y en AoE4 es claramente más grande que un hito. La dejé en 6×6.
 a) 6×6, más grande que los hitos *(por defecto)* · b) 5×5 · c) 4×4 como los hitos
 
-**Respuesta:**
+**Respuesta:** a) 6×6, más grande que los hitos (2026-11-29, página de consultas).
 
 ### C-111 · La casa del arco guaraní (2×2)
 El campo de tiro pasa a 3×3, pero el guaraní tiene su *guyrapa róga* en 2×2 a propósito («más chica, para levantarla entre los árboles»). La dejé así.
 a) Dejarla en 2×2 *(por defecto)* · b) 3×3 como los demás
 
-**Respuesta:**
+**Respuesta:** b) 3×3 como los demás (2026-11-29, página de consultas).
 
 ### C-112 · El mercado neutral del mapa (3×3)
 El mercado propio pasa a 4×4; el neutral (feria, puerto de río) es parte del generador de mapas y lo dejé en 3×3, como los puestos de comercio de AoE4, que son más chicos que un mercado.
 a) Dejarlo en 3×3 *(por defecto)* · b) 4×4 como el mercado propio (hay que tocar el generador)
 
-**Respuesta:**
+**Respuesta:** b) 4×4 como el mercado propio (hay que tocar el generador) (2026-11-29, página de consultas).
 
 ## Caminos, muros y árboles (2026-11-28, `proceso/64`)
 
@@ -743,13 +743,13 @@ a) Dejarlo en 3×3 *(por defecto)* · b) 4×4 como el mercado propio (hay que to
 Solo el Tawantinsuyu construye caminos (el Qhapaq Ñan, empedrado). Dejé lista la huella de tierra para cualquier otro pueblo que tenga caminos (una misión o un cambio futuro), pero ninguno los construye hoy. En el AoE4 los senderos entre edificios salen solos del suelo pisado.
 a) Dejarlo así: caminos solo incas; los otros tienen el suelo pisado de los aldeanos *(por defecto)* · b) Senderos de tierra automáticos entre los edificios de cada base (solo imagen) · c) Que todos puedan construir caminos de tierra (cambia mecánicas)
 
-**Respuesta:**
+**Respuesta:** a) Dejarlo así: caminos solo incas; los otros tienen el suelo pisado de los aldeanos (2026-11-29, página de consultas).
 
 ### C-114 · Alto de los árboles
 Los árboles bajaron de 4,5–5,8 aldeanos a 3,8–4,8 (el AoE4 los tiene en 3,5–5), y los arbustos de 1,2 a 0,9 aldeanos (`data/reglas.json → escala_visual`). La araucaria y la palmera quedan las más altas.
 a) Así *(por defecto)* · b) Más bajos todavía (3–4 aldeanos) · c) Volver a los de antes
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-11-29, página de consultas).
 
 ## Diseño competitivo tras el torneo de expertos (2026-11-28, `proceso/35`)
 
@@ -759,40 +759,40 @@ a) Así *(por defecto)* · b) Más bajos todavía (3–4 aldeanos) · c) Volver 
 Golpear aldeanos y campamentos rinde demasiado y defenderlos casi no rinde. En AoE4 la respuesta son las torres de avanzada baratas, los aldeanos que se refugian y la armadura de los aldeanos.
 a) Puesto de vigía barato con flechas junto a los campamentos, más una mejora de armadura de aldeanos en la II *(por defecto)* · b) Los campamentos pueden refugiar aldeanos y disparan · c) La caballería ligera hace menos daño a aldeanos y edificios · d) Las incursiones de la IA más caras: menos y más grandes
 
-**Respuesta:**
+**Respuesta:** a) Puesto de vigía barato con flechas junto a los campamentos, más una mejora de armadura de aldeanos en la II (2026-11-29, página de consultas).
 
 ### C-116 · (competitivo) El castillo rápido no paga (31 %)
 Subir rápido a la III no da un salto de poder. En AoE4 la edad de castillos trae caballeros, ballestas y la herrería II.
 a) Cada pueblo recibe en la III una unidad o mejora militar fuerte propia, más la herrería II *(por defecto)* · b) El hito de la III da un bono militar claro (por ejemplo +15 % de ataque cerca del hito) · c) La III más barata o más rápida de levantar · d) Una mejora económica grande en la III
 
-**Respuesta:**
+**Respuesta:** a) Cada pueblo recibe en la III una unidad o mejora militar fuerte propia, más la herrería II (2026-11-29, página de consultas).
 
 ### C-117 · (competitivo) La edad IV decide casi todo
 En 174 de 180 partidas alguien llega a la IV, y la edad más alta gana 74 de 76 veces. Llegar antes a la IV pesa más que el ejército o el mapa.
 a) La IV más cara y lenta, y su ventaja militar más chica: la élite de la III compite (regla del ×2 más estricta) *(por defecto)* · b) Mecánicas de remontada: defensa más barata y fuerte para el que va atrás de edad · c) Las mejoras de la IV como elecciones excluyentes (economía o guerra), no todas · d) Dejarlo: en AoE4 también pasa bastante
 
-**Respuesta:**
+**Respuesta:** a) La IV más cara y lenta, y su ventaja militar más chica: la élite de la III compite (regla del ×2 más estricta) (2026-11-29, página de consultas).
 
 ### C-118 · (competitivo) Defender no paga
 Las tortugas quedan parejas (51 %), pero defender un ataque no deja ventaja.
 a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar más rápido en edificios propios *(por defecto)* · b) Bono de combate cerca de un hito o centro propio (aura de defensa) · c) La empalizada en la I más barata · d) Las bajas del atacante dan botín al defensor
 
-**Respuesta:**
+**Respuesta:** a) Torres y fortalezas más baratas y fuertes contra unidades ligeras, y reparar más rápido en edificios propios (2026-11-29, página de consultas).
 
 ### C-119 · (competitivo) Los sitios sagrados terminan la mitad de las partidas
 Las partidas terminan por sitios 90 veces de 140 que terminan en el mapa. Pueden quedar como la forma principal de ganar, o como una más.
 a) Tomar los sitios recién desde la II y alargar la cuenta para ganar *(por defecto)* · b) Pedir todos los sitios, no la mayoría · c) Dejarlo: es parte de la identidad del juego · d) Que den más riqueza y menos victoria
 
-**Respuesta:**
+**Respuesta:** «¿Quién puede tomar los sitios? Solo deberían ser unidades religiosas; eso debería limitar las capturas» (2026-11-29, página de consultas).
 
 ### C-120 · (competitivo) Palmares entre expertos (20 %) y el lof mapuche barato (68 %)
 Palmares no entrena aldeanos en un centro, sino que los suma con la fama, así que expandirse no le sirve. El lof mapuche es un centro barato y los mapuches se expanden demasiado fácil.
 a) Palmares: cada mocambo suma fama o gente según su tamaño, y un mocambo grande funciona como un centro chico. Mapuches: el lof cuesta más por cada lof que ya tengan *(por defecto)* · b) Solo Palmares · c) Solo mapuches · d) Dejarlo para la próxima ronda de balance
 
-**Respuesta:**
+**Respuesta:** a) Palmares: cada mocambo suma fama o gente según su tamaño, y un mocambo grande funciona como un centro chico. Mapuches: el lof cuesta más por cada lof que ya tengan (2026-11-29, página de consultas).
 
 ### C-121 · (balance) Etiopía al borde (35 %)
 Cuando la corte se muda, las granjas quedan lejos del depósito y la comida cae (los viajes pasan de 2 a 7 segundos).
 a) La IA etíope muda también las granjas, o deja un granero junto a ellas *(por defecto)* · b) Al mudarse, la corte deja un depósito donde estaba · c) Las dos cosas
 
-**Respuesta:**
+**Respuesta:** b) Al mudarse, la corte deja un depósito donde estaba (2026-11-29, página de consultas).
