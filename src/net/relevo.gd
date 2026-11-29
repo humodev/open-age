@@ -209,6 +209,11 @@ func _perdido() -> void:
 	_prox_reintento = Time.get_ticks_msec() + reintento_ms
 
 
+## --- red 70 --- El relevo va por TCP: no hay envío sin reenvío (lo manda confiable quien llama).
+func enviar_rapido(_msg: Dictionary) -> bool:
+	return false
+
+
 func enviar(msg: Dictionary) -> void:
 	if _tcp == null:
 		return

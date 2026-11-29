@@ -1,0 +1,272 @@
+class_name Graficos
+extends RefCounted
+## Opciones gráficas (proceso/70-rendimiento-y-red): preset y opciones sueltas (sombras, escala
+## de la resolución, distancia del detalle, calidad de la animación, efectos, sincronización
+## vertical y tope de cuadros). Los valores de cada nivel están en data/graficos.json; lo elegido
+## se guarda en user://opciones.cfg, sección [graficos] (Opciones.guardar). Solo imagen.
+
+const OPCIONES := ["sombras", "escala_pct", "lod", "animacion", "efectos", "vsync", "tope_fps"]
+
+static var _cfg := {}
+static var preset := ""
+static var sombras := ""
+static var escala_pct := 100
+static var lod := ""
+static var animacion := ""
+static var efectos := ""
+static var vsync := true
+static var tope_fps := 0
+## Pisa la sincronización vertical y el tope (mediciones de cuadros: tools/aldeanos_animados.gd).
+static var sin_tope := false
+## Sube cada vez que algo cambia: las figuras animadas rehacen su nivel de detalle y su sombra.
+static var version := 0
+
+
+static func cfg() -> Dictionary:
+	if _cfg.is_empty():
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/graficos.json"))
+		_cfg = raw if raw is Dictionary else {}
+		if preset == "":
+			restablecer()
+	return _cfg
+
+
+## Los valores de fábrica: el preset inicial de data/graficos.json.
+static func restablecer() -> void:
+	usar_preset(str(cfg().get("preset_inicial", "alto")))
+
+
+static func usar_preset(nombre: String) -> void:
+	var p: Dictionary = (cfg().get("presets", {}) as Dictionary).get(nombre, {})
+	if p.is_empty():
+		return
+	preset = nombre
+	sombras = str(p["sombras"])
+	escala_pct = int(p["escala_pct"])
+	lod = str(p["lod"])
+	animacion = str(p["animacion"])
+	efectos = str(p["efectos"])
+	vsync = bool(p["vsync"])
+	tope_fps = int(p["tope_fps"])
+
+
+## El preset que coincide con lo elegido, o «personalizado».
+static func preset_actual() -> String:
+	var presets: Dictionary = cfg().get("presets", {})
+	for n: String in presets:
+		var p: Dictionary = presets[n]
+		if p["sombras"] == sombras and int(p["escala_pct"]) == escala_pct and p["lod"] == lod and p["animacion"] == animacion \
+				and p["efectos"] == efectos and bool(p["vsync"]) == vsync and int(p["tope_fps"]) == tope_fps:
+			return n
+	return "personalizado"
+
+
+static func nivel(opcion: String, nombre := "") -> Dictionary:
+	var tabla: Dictionary = cfg().get(opcion, {})
+	if nombre == "":
+		nombre = str({"sombras": sombras, "lod": lod, "animacion": animacion, "efectos": efectos}.get(opcion, ""))
+	if tabla.has(nombre):
+		return tabla[nombre]
+	return tabla.values()[0] if not tabla.is_empty() else {}
+
+
+static func cargar(cf: ConfigFile) -> void:
+	cfg()
+	var p := str(cf.get_value("graficos", "preset", preset))
+	if p != "personalizado":
+		usar_preset(p)
+	sombras = _valido("sombras", str(cf.get_value("graficos", "sombras", sombras)), sombras)
+	escala_pct = clampi(int(cf.get_value("graficos", "escala_pct", escala_pct)), 25, 100)
+	lod = _valido("lod", str(cf.get_value("graficos", "lod", lod)), lod)
+	animacion = _valido("animacion", str(cf.get_value("graficos", "animacion", animacion)), animacion)
+	efectos = _valido("efectos", str(cf.get_value("graficos", "efectos", efectos)), efectos)
+	vsync = bool(cf.get_value("graficos", "vsync", vsync))
+	tope_fps = maxi(0, int(cf.get_value("graficos", "tope_fps", tope_fps)))
+	preset = preset_actual()
+
+
+static func _valido(opcion: String, v: String, si_no: String) -> String:
+	return v if (cfg().get(opcion, {}) as Dictionary).has(v) else si_no
+
+
+static func guardar(cf: ConfigFile) -> void:
+	cfg()
+	cf.set_value("graficos", "preset", preset_actual())
+	cf.set_value("graficos", "sombras", sombras)
+	cf.set_value("graficos", "escala_pct", escala_pct)
+	cf.set_value("graficos", "lod", lod)
+	cf.set_value("graficos", "animacion", animacion)
+	cf.set_value("graficos", "efectos", efectos)
+	cf.set_value("graficos", "vsync", vsync)
+	cf.set_value("graficos", "tope_fps", tope_fps)
+
+
+# ---------------------------------------------------------------- Aplicar
+
+## Aplica todo a la partida de `main` (el sol, el ambiente y la ventana) y a las figuras.
+static func aplicar(main: Node) -> void:
+	cfg()
+	version += 1
+	var vp := main.get_viewport()
+	# Sombras del sol.
+	var so := nivel("sombras")
+	var sun: Variant = main.get("_sun")
+	if sun is DirectionalLight3D:
+		var s := sun as DirectionalLight3D
+		s.shadow_enabled = bool(so.get("activo", true))
+		s.directional_shadow_max_distance = float(so.get("distancia", 110))
+		var div := int(so.get("divisiones", 4))
+		s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if div >= 4 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if div == 2 else DirectionalLight3D.SHADOW_ORTHOGONAL)
+	RenderingServer.directional_shadow_atlas_set_size(int(so.get("tamano", 8192)), true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(clampi(int(so.get("filtro", 3)), 0, 5) as RenderingServer.ShadowQuality)
+	AldeanoAnimado.sombra_personas = bool(so.get("personas", true)) and bool(so.get("activo", true))
+	AldeanoAnimado.sombra_lejos = bool(so.get("personas_lejos", false)) and AldeanoAnimado.sombra_personas
+	# Resolución del 3D.
+	vp.scaling_3d_scale = clampf(escala_pct / 100.0, 0.25, 1.0)
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if escala_pct < 100 else Viewport.SCALING_3D_MODE_BILINEAR
+	# Detalle.
+	var lo := nivel("lod")
+	vp.mesh_lod_threshold = float(lo.get("umbral", 1.0))
+	AldeanoAnimado.lod_k = float(lo.get("k", 1.0))
+	# Animación.
+	AldeanoAnimado.calidad(float(nivel("animacion").get("k", 1.0)))
+	# Efectos.
+	var ef := nivel("efectos")
+	var env: Variant = main.get("_env")
+	if env is Environment:
+		(env as Environment).ssao_enabled = bool(ef.get("ssao", true))
+		(env as Environment).glow_enabled = bool(ef.get("glow", true))
+	var ms := int(ef.get("msaa", 2))
+	vp.msaa_3d = Viewport.MSAA_4X if ms >= 4 else (Viewport.MSAA_2X if ms >= 2 else Viewport.MSAA_DISABLED)
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(ef.get("fxaa", true)) else Viewport.SCREEN_SPACE_AA_DISABLED
+	# Cuadros.
+	if sin_tope:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+	else:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = tope_fps
+
+
+# ---------------------------------------------------------------- Panel
+
+## El panel «Gráficos» del diálogo de opciones (Opciones.dialogo lo muestra con su botón).
+static func panel(main: Node) -> VBoxContainer:
+	cfg()
+	var box := VBoxContainer.new()
+	box.name = "Graficos"
+	box.add_theme_constant_override("separation", 8)
+	box.custom_minimum_size = Vector2(620, 0)
+	var ctls := {}
+	var ref := [] # el refresco se arma al final; las lambdas capturan la lista, no la variable
+	var cambio := func() -> void:
+		preset = preset_actual()
+		aplicar(main)
+		if not ref.is_empty():
+			(ref[0] as Callable).call()
+
+	Opciones._seccion(box, "Calidad")
+	var pr := OptionButton.new()
+	pr.name = "Preset"
+	var nombres: Dictionary = cfg().get("nombres_preset", {})
+	var lista: Array = (cfg().get("presets", {}) as Dictionary).keys() + ["personalizado"]
+	for n: String in lista:
+		pr.add_item(str(nombres.get(n, n)))
+	pr.item_selected.connect(func(i: int) -> void:
+		if lista[i] == "personalizado":
+			return
+		usar_preset(lista[i])
+		cambio.call())
+	Opciones._fila(box, "Preset", pr)
+	ctls["preset"] = pr
+
+	Opciones._seccion(box, "Opciones")
+	for op: String in ["sombras", "lod", "animacion", "efectos"]:
+		var ob := OptionButton.new()
+		ob.name = op.capitalize()
+		var claves: Array = (cfg().get(op, {}) as Dictionary).keys()
+		for k: String in claves:
+			ob.add_item(str((cfg()[op][k] as Dictionary).get("nombre", k)))
+		var o := op
+		ob.item_selected.connect(func(i: int) -> void:
+			_poner(o, claves[i])
+			cambio.call())
+		Opciones._fila(box, {"sombras": "Sombras", "lod": "Distancia del detalle", "animacion": "Calidad de la animación", "efectos": "Efectos"}[op], ob)
+		ctls[op] = ob
+	var esc := OptionButton.new()
+	var escalas: Array = cfg().get("escalas_pct", [100])
+	for e in escalas:
+		esc.add_item("%d %%" % int(e))
+	esc.item_selected.connect(func(i: int) -> void:
+		escala_pct = int(escalas[i])
+		cambio.call())
+	Opciones._fila(box, "Escala de la resolución 3D", esc)
+	ctls["escala_pct"] = esc
+	var vs := Opciones._interruptor()
+	vs.toggled.connect(func(on: bool) -> void:
+		if on != vsync:
+			vsync = on
+			cambio.call())
+	Opciones._fila(box, "Sincronización vertical", vs)
+	ctls["vsync"] = vs
+	var tp := OptionButton.new()
+	var topes: Array = cfg().get("topes_fps", [0])
+	for t in topes:
+		tp.add_item("Sin tope" if int(t) == 0 else "%d" % int(t))
+	tp.item_selected.connect(func(i: int) -> void:
+		tope_fps = int(topes[i])
+		cambio.call())
+	Opciones._fila(box, "Tope de cuadros por segundo", tp)
+	ctls["tope_fps"] = tp
+
+	var fps := Label.new()
+	fps.name = "Cuadros"
+	fps.add_theme_font_size_override("font_size", Hud.ts(15))
+	fps.add_theme_color_override("font_color", Palette.UI_DIM)
+	box.add_child(fps)
+	var t := Timer.new()
+	t.wait_time = 0.5
+	t.autostart = true
+	t.timeout.connect(func() -> void:
+		if box.is_visible_in_tree():
+			fps.text = "Ahora: %d cuadros por segundo · %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name()])
+	box.add_child(t)
+
+	var refrescar := func() -> void:
+		(ctls["preset"] as OptionButton).selected = maxi(0, lista.find(preset_actual()))
+		for op: String in ["sombras", "lod", "animacion", "efectos"]:
+			(ctls[op] as OptionButton).selected = maxi(0, (cfg().get(op, {}) as Dictionary).keys().find(_valor(op)))
+		(ctls["escala_pct"] as OptionButton).selected = _cercano(escalas, escala_pct)
+		(ctls["vsync"] as Button).set_pressed_no_signal(vsync)
+		(ctls["vsync"] as Button).text = "Sí" if vsync else "No"
+		(ctls["tope_fps"] as OptionButton).selected = _cercano(topes, tope_fps)
+	ref.append(refrescar)
+	refrescar.call()
+	box.visibility_changed.connect(func() -> void:
+		if box.visible:
+			refrescar.call())
+	return box
+
+
+static func _poner(op: String, v: String) -> void:
+	match op:
+		"sombras":
+			sombras = v
+		"lod":
+			lod = v
+		"animacion":
+			animacion = v
+		"efectos":
+			efectos = v
+
+
+static func _valor(op: String) -> String:
+	return str({"sombras": sombras, "lod": lod, "animacion": animacion, "efectos": efectos}.get(op, ""))
+
+
+static func _cercano(lista: Array, v: int) -> int:
+	var mejor := 0
+	for i in lista.size():
+		if absi(int(lista[i]) - v) < absi(int(lista[mejor]) - v):
+			mejor = i
+	return mejor

@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RED: Pidiendo sala al relevo…
+RED: Sala LUEBPT: pasale el código al rival
+RED: Se unió un rival
+RED: ping 700 ms · retardo de entrada 3 → 5 turnos
+RED: ping 194 ms · retardo de entrada 5 → 2 turnos
+PARTIDA A MEDIDA: 2:00 de juego · 0:guaranies pob 7 edad 1 · 1:mapuches pob 7 edad 1 · mapa valle de 128
+Telemetría: /home/humodev/.local/share/godot/app_userdata/Raíces/telemetria/2026-11-29T01-04-07-22456.jsonl
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

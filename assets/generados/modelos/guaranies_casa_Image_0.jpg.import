@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xcnwjt1aefj6"
-path="res://.godot/imported/guaranies_casa_Image_0.jpg-607ebc1f033b503eb20d8e8ffb9f8ee6.ctex"
+path.s3tc="res://.godot/imported/guaranies_casa_Image_0.jpg-607ebc1f033b503eb20d8e8ffb9f8ee6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "158521ea2339b40b54a454b3e37ad483"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/guaranies_casa_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_casa_Image_0.jpg-607ebc1f033b503eb20d8e8ffb9f8ee6.ctex"]
+dest_files=["res://.godot/imported/guaranies_casa_Image_0.jpg-607ebc1f033b503eb20d8e8ffb9f8ee6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

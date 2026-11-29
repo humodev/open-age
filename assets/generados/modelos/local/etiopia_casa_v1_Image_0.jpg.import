@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnb1nuyasdgml"
-path="res://.godot/imported/etiopia_casa_v1_Image_0.jpg-cf6461cda08924f6743f034b8c470fb0.ctex"
+path.s3tc="res://.godot/imported/etiopia_casa_v1_Image_0.jpg-cf6461cda08924f6743f034b8c470fb0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4ca8ba1bdea6b52cf31b435df2cb6703"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/etiopia_casa_v1_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_casa_v1_Image_0.jpg-cf6461cda08924f6743f034b8c470fb0.ctex"]
+dest_files=["res://.godot/imported/etiopia_casa_v1_Image_0.jpg-cf6461cda08924f6743f034b8c470fb0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

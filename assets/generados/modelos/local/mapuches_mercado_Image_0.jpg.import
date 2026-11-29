@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c02d3qxqs4ojr"
-path="res://.godot/imported/mapuches_mercado_Image_0.jpg-f3de7b4185c3a3ed5b401a84b44f97cd.ctex"
+path.s3tc="res://.godot/imported/mapuches_mercado_Image_0.jpg-f3de7b4185c3a3ed5b401a84b44f97cd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "588fe196de20275a5b13cffd9e95e963"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/mapuches_mercado_Image_0.jpg"
-dest_files=["res://.godot/imported/mapuches_mercado_Image_0.jpg-f3de7b4185c3a3ed5b401a84b44f97cd.ctex"]
+dest_files=["res://.godot/imported/mapuches_mercado_Image_0.jpg-f3de7b4185c3a3ed5b401a84b44f97cd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

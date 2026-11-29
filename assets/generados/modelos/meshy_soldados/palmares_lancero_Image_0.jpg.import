@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://76omrvep537v"
-path="res://.godot/imported/palmares_lancero_Image_0.jpg-1af50ed3d24e04e67c99b3f73dbd7324.ctex"
+path.s3tc="res://.godot/imported/palmares_lancero_Image_0.jpg-1af50ed3d24e04e67c99b3f73dbd7324.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0d65e09053d893c68e40ac4ba9204200"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_soldados/palmares_lancero_Image_0.jpg"
-dest_files=["res://.godot/imported/palmares_lancero_Image_0.jpg-1af50ed3d24e04e67c99b3f73dbd7324.ctex"]
+dest_files=["res://.godot/imported/palmares_lancero_Image_0.jpg-1af50ed3d24e04e67c99b3f73dbd7324.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

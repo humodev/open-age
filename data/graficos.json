@@ -1,0 +1,43 @@
+{
+  "_doc": "Opciones gráficas (src/game/ui/graficos.gd; proceso/70-rendimiento-y-red). Solo imagen: nada de esto toca la simulación. Se guardan en user://opciones.cfg, sección [graficos]. preset_inicial: el de un jugador nuevo. presets: cada uno fija todas las opciones; si el jugador cambia una a mano, el preset pasa a «personalizado». Cada opción es una lista de niveles con su nombre en pantalla y sus valores.",
+  "preset_inicial": "alto",
+  "presets": {
+    "bajo":  { "sombras": "baja",  "escala_pct": 75,  "lod": "cerca",  "animacion": "baja",  "efectos": "bajos",  "vsync": true, "tope_fps": 60 },
+    "medio": { "sombras": "media", "escala_pct": 90,  "lod": "normal", "animacion": "media", "efectos": "medios", "vsync": true, "tope_fps": 0 },
+    "alto":  { "sombras": "alta",  "escala_pct": 100, "lod": "normal", "animacion": "alta",  "efectos": "altos",  "vsync": true, "tope_fps": 0 },
+    "ultra": { "sombras": "ultra", "escala_pct": 100, "lod": "lejos",  "animacion": "alta",  "efectos": "altos",  "vsync": true, "tope_fps": 0 }
+  },
+  "nombres_preset": { "bajo": "Bajo", "medio": "Medio", "alto": "Alto", "ultra": "Ultra", "personalizado": "Personalizado" },
+  "_doc_sombras": "Sol: tamano, lado del mapa de sombras en píxeles; divisiones, cascadas (1, 2 o 4); distancia, hasta dónde hay sombra (casillas); filtro, suavizado (0 a 5, el 3 es el de antes); personas: si la gente proyecta sombra; personas_lejos: si también la gente con el detalle más bajo.",
+  "sombras": {
+    "no":    { "nombre": "Sin sombras", "activo": false, "tamano": 1024, "divisiones": 1, "distancia": 0,   "filtro": 0, "personas": false, "personas_lejos": false },
+    "baja":  { "nombre": "Bajas",       "activo": true,  "tamano": 2048, "divisiones": 2, "distancia": 70,  "filtro": 1, "personas": true,  "personas_lejos": false },
+    "media": { "nombre": "Medias",      "activo": true,  "tamano": 4096, "divisiones": 2, "distancia": 90,  "filtro": 2, "personas": true,  "personas_lejos": false },
+    "alta":  { "nombre": "Altas",       "activo": true,  "tamano": 8192, "divisiones": 4, "distancia": 110, "filtro": 3, "personas": true,  "personas_lejos": false },
+    "ultra": { "nombre": "Ultra",       "activo": true,  "tamano": 8192, "divisiones": 4, "distancia": 140, "filtro": 3, "personas": true,  "personas_lejos": true }
+  },
+  "_doc_escala": "Escala de la resolución del 3D (la interfaz siempre a la resolución real). Por debajo de 100 se usa FSR 1 para reescalar. Los pasos del menú.",
+  "escalas_pct": [50, 60, 67, 75, 85, 90, 100],
+  "_doc_lod": "Distancia de los niveles de detalle: k multiplica las distancias de lod_personas; umbral es el mesh_lod_threshold de Godot para los edificios y la naturaleza (píxeles de error: más alto, menos detalle).",
+  "lod": {
+    "cerca":  { "nombre": "Corta",  "k": 0.65, "umbral": 2.0 },
+    "normal": { "nombre": "Normal", "k": 1.0,  "umbral": 1.0 },
+    "lejos":  { "nombre": "Larga",  "k": 1.6,  "umbral": 0.5 }
+  },
+  "_doc_lod_personas": "Personas de Meshy (aldeanos, soldados y jinetes) en tres mallas: la entera (unos 15.000 triángulos), _lod1 (5.000) y _lod2 (1.800), hechas con tools/lod_personas.py. distancias: desde dónde se usa cada nivel, en la escala de la lente de referencia (la misma del zoom: con el zoom inicial de 24, la gente del centro está a 24); histeresis: margen para no titilar entre dos niveles. activo: false vuelve a la malla entera siempre.",
+  "lod_personas": { "activo": true, "sufijos": ["_lod1", "_lod2"], "distancias": [17, 31], "histeresis": 1.5 },
+  "_doc_animacion": "Calidad de la animación: k multiplica rendimiento.max_por_cuadro (cuántas figuras con esqueleto propio se actualizan por cuadro) y las distancias desde las que se comparte esqueleto o se anima a medias (data/arte_animaciones.json → rendimiento). Fuera de la pantalla nunca se anima.",
+  "animacion": {
+    "baja":  { "nombre": "Baja",  "k": 0.5 },
+    "media": { "nombre": "Media", "k": 0.75 },
+    "alta":  { "nombre": "Alta",  "k": 1.0 }
+  },
+  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA.",
+  "efectos": {
+    "bajos":  { "nombre": "Bajos",  "ssao": false, "glow": false, "msaa": 0, "fxaa": true },
+    "medios": { "nombre": "Medios", "ssao": false, "glow": true,  "msaa": 2, "fxaa": false },
+    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true }
+  },
+  "_doc_tope": "Tope de cuadros por segundo (0: sin tope).",
+  "topes_fps": [0, 30, 60, 75, 90, 120, 144, 165, 240]
+}

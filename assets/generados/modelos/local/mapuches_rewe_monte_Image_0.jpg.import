@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdb1vn81t02qb"
-path="res://.godot/imported/mapuches_rewe_monte_Image_0.jpg-c78dd0a10ca9d1624f43407555d0cfd1.ctex"
+path.s3tc="res://.godot/imported/mapuches_rewe_monte_Image_0.jpg-c78dd0a10ca9d1624f43407555d0cfd1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "627eb66180f33b625b55a7f558db4cc9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/mapuches_rewe_monte_Image_0.jpg"
-dest_files=["res://.godot/imported/mapuches_rewe_monte_Image_0.jpg-c78dd0a10ca9d1624f43407555d0cfd1.ctex"]
+dest_files=["res://.godot/imported/mapuches_rewe_monte_Image_0.jpg-c78dd0a10ca9d1624f43407555d0cfd1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

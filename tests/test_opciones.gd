@@ -79,6 +79,35 @@ func _init() -> void:
 	Teclas.de_fabrica()
 	# --- fin veterano ronda 4 ---
 
+	# --- rendimiento 70 --- gráficos (src/game/ui/graficos.gd, data/graficos.json)
+	Graficos.restablecer()
+	var gcfg := Graficos.cfg()
+	check.call("gráficos de fábrica: el preset inicial (%s)" % Graficos.preset_actual(), Graficos.preset_actual() == str(gcfg["preset_inicial"]))
+	var todos_ok := true
+	for n: String in gcfg["presets"]:
+		Graficos.usar_preset(n)
+		todos_ok = todos_ok and Graficos.preset_actual() == n and not Graficos.nivel("sombras").is_empty() and not Graficos.nivel("efectos").is_empty()
+	check.call("cada preset se reconoce y sus niveles existen", todos_ok)
+	Graficos.usar_preset("bajo")
+	Graficos.escala_pct = 67
+	Graficos.tope_fps = 144
+	Graficos.vsync = false
+	Opciones.guardar(PRUEBA)
+	Graficos.restablecer()
+	Opciones.cargar(PRUEBA)
+	check.call("se recuperan los gráficos (sombras %s, escala %d, tope %d)" % [Graficos.sombras, Graficos.escala_pct, Graficos.tope_fps], Graficos.sombras == str(gcfg["presets"]["bajo"]["sombras"]) and Graficos.escala_pct == 67 and Graficos.tope_fps == 144 and not Graficos.vsync)
+	check.call("cambiado a mano, el preset es «personalizado»", Graficos.preset_actual() == "personalizado")
+	var cf2 := ConfigFile.new()
+	cf2.load(PRUEBA)
+	cf2.set_value("graficos", "sombras", "inexistente")
+	cf2.save(PRUEBA)
+	Opciones.cargar(PRUEBA)
+	check.call("un nivel que no existe no rompe (sombras %s)" % Graficos.sombras, (gcfg["sombras"] as Dictionary).has(Graficos.sombras))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PRUEBA))
+	Graficos.restablecer()
+	Opciones.restablecer()
+	# --- fin rendimiento 70 ---
+
 	# --- veterano ronda 5 --- atajos globales, los ocho marcadores y las barras al pelear
 	Teclas.de_fabrica()
 	check.call("de fábrica: B campana, N todos los aldeanos y P la producción militar", Teclas.accion(KEY_B) == "campana" and Teclas.accion(KEY_N) == "todos_aldeanos" and Teclas.accion(KEY_P) == "produccion_todos")

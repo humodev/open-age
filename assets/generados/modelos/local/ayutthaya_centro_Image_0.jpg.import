@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h7kvpn43gd6t"
-path="res://.godot/imported/ayutthaya_centro_Image_0.jpg-e1b39fb771b4e9cad9aec1d9087de056.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_centro_Image_0.jpg-e1b39fb771b4e9cad9aec1d9087de056.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9b9b6184800286e6e884d884bb92bbd9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/ayutthaya_centro_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_centro_Image_0.jpg-e1b39fb771b4e9cad9aec1d9087de056.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_centro_Image_0.jpg-e1b39fb771b4e9cad9aec1d9087de056.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

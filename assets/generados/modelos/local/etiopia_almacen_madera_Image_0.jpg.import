@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4wn4dts25agq"
-path="res://.godot/imported/etiopia_almacen_madera_Image_0.jpg-80a69e825b948f8e4a7d31bef569e606.ctex"
+path.s3tc="res://.godot/imported/etiopia_almacen_madera_Image_0.jpg-80a69e825b948f8e4a7d31bef569e606.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "67c712a9df7a219ff061c937f4304234"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/etiopia_almacen_madera_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_almacen_madera_Image_0.jpg-80a69e825b948f8e4a7d31bef569e606.ctex"]
+dest_files=["res://.godot/imported/etiopia_almacen_madera_Image_0.jpg-80a69e825b948f8e4a7d31bef569e606.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

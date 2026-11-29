@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bciroikp621jd"
-path="res://.godot/imported/guaranies_aty_guasu_Image_0.jpg-4ce88166a98e900da3cedf8805fd579e.ctex"
+path.s3tc="res://.godot/imported/guaranies_aty_guasu_Image_0.jpg-4ce88166a98e900da3cedf8805fd579e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "23585076d6973aa8c332ebf8ba1a978d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/guaranies_aty_guasu_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_aty_guasu_Image_0.jpg-4ce88166a98e900da3cedf8805fd579e.ctex"]
+dest_files=["res://.godot/imported/guaranies_aty_guasu_Image_0.jpg-4ce88166a98e900da3cedf8805fd579e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

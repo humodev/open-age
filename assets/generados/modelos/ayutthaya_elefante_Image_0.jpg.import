@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djxn5wvulb7ph"
-path="res://.godot/imported/ayutthaya_elefante_Image_0.jpg-e9864a49d91c3d02429346d8bf73c77d.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_elefante_Image_0.jpg-e9864a49d91c3d02429346d8bf73c77d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c64c5d602db380be9df70e652a842fc5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/ayutthaya_elefante_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_elefante_Image_0.jpg-e9864a49d91c3d02429346d8bf73c77d.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_elefante_Image_0.jpg-e9864a49d91c3d02429346d8bf73c77d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

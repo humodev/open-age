@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0ackqkergpr2"
-path="res://.godot/imported/tawantinsuyu_campo_tiro_Image_0.jpg-11e7f54120c00eb9090fe1dbffc21458.ctex"
+path.s3tc="res://.godot/imported/tawantinsuyu_campo_tiro_Image_0.jpg-11e7f54120c00eb9090fe1dbffc21458.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a9c9db7ca0c74171347add42b81a5e20"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/tawantinsuyu_campo_tiro_Image_0.jpg"
-dest_files=["res://.godot/imported/tawantinsuyu_campo_tiro_Image_0.jpg-11e7f54120c00eb9090fe1dbffc21458.ctex"]
+dest_files=["res://.godot/imported/tawantinsuyu_campo_tiro_Image_0.jpg-11e7f54120c00eb9090fe1dbffc21458.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

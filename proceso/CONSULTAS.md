@@ -796,3 +796,11 @@ Cuando la corte se muda, las granjas quedan lejos del depósito y la comida cae 
 a) La IA etíope muda también las granjas, o deja un granero junto a ellas *(por defecto)* · b) Al mudarse, la corte deja un depósito donde estaba · c) Las dos cosas
 
 **Respuesta:** b) Al mudarse, la corte deja un depósito donde estaba (2026-11-29, página de consultas).
+
+### C-122 · (rendimiento) El 4 contra 4 tardío va a 7 cuadros por segundo
+Con 786 unidades en el minuto 40, el cuadro es todo CPU: la simulación se lleva unos 60 ms por cuadro, la vista 28 y la interfaz el resto; la placa de video sobra (`proceso/70-rendimiento-y-red`). El menú de gráficos no lo cambia.
+a) Llevar la simulación a otro hilo (es pura, sin nodos) con un doble búfer de lo que lee la vista, y que la vista y la interfaz solo recorran lo que se mueve o está en pantalla *(por defecto)* · b) Primero lo barato: los recorridos completos por tick de la simulación (como `detected_by` al elegir blancos) y de la interfaz, y medir otra vez · c) Dejarlo: el 4 contra 4 tardío es raro
+
+### C-123 · (red) El relevo por TCP con pérdida de paquetes
+Directo por ENet, la ráfaga sin reenvío dejó el juego parejo hasta 300 ms y 5 % de pérdida. Por el relevo (TCP) un paquete perdido frena todo lo de atrás: con 300 ms y 5 % hay tirones de hasta 2,7 s.
+a) Pasar el relevo a UDP (ENet en el servidor) con la misma ráfaga *(por defecto)* · b) Dejar TCP: con pérdidas normales (menos de 1 %) no se nota

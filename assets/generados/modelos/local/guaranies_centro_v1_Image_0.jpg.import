@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b30eh2nf4js1c"
-path="res://.godot/imported/guaranies_centro_v1_Image_0.jpg-5b7256a122dfdc6aba51bc83687c3c47.ctex"
+path.s3tc="res://.godot/imported/guaranies_centro_v1_Image_0.jpg-5b7256a122dfdc6aba51bc83687c3c47.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d1354e4219a575c348995696d18af55b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/guaranies_centro_v1_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_centro_v1_Image_0.jpg-5b7256a122dfdc6aba51bc83687c3c47.ctex"]
+dest_files=["res://.godot/imported/guaranies_centro_v1_Image_0.jpg-5b7256a122dfdc6aba51bc83687c3c47.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

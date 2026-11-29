@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ooi73cm16fac"
-path="res://.godot/imported/tawantinsuyu_qollqa_Image_0.jpg-cdd08d45f1c463781fc8fc934bebf3ed.ctex"
+path.s3tc="res://.godot/imported/tawantinsuyu_qollqa_Image_0.jpg-cdd08d45f1c463781fc8fc934bebf3ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "653b6a827f12960e5f2fe8cb20db5338"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/tawantinsuyu_qollqa_Image_0.jpg"
-dest_files=["res://.godot/imported/tawantinsuyu_qollqa_Image_0.jpg-cdd08d45f1c463781fc8fc934bebf3ed.ctex"]
+dest_files=["res://.godot/imported/tawantinsuyu_qollqa_Image_0.jpg-cdd08d45f1c463781fc8fc934bebf3ed.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

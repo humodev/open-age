@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6sre2p4q7fls"
-path="res://.godot/imported/etiopia_iglesia_Image_0.jpg-1c44b41e7d0482a32b5a95b6bf812cb5.ctex"
+path.s3tc="res://.godot/imported/etiopia_iglesia_Image_0.jpg-1c44b41e7d0482a32b5a95b6bf812cb5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4c951e65432604e65f31c9015deb1a84"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/etiopia_iglesia_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_iglesia_Image_0.jpg-1c44b41e7d0482a32b5a95b6bf812cb5.ctex"]
+dest_files=["res://.godot/imported/etiopia_iglesia_Image_0.jpg-1c44b41e7d0482a32b5a95b6bf812cb5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

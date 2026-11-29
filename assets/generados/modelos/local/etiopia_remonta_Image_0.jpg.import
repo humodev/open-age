@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1tj3n1dedu5f"
-path="res://.godot/imported/etiopia_remonta_Image_0.jpg-363acc60742a1a4737abe243b3e98680.ctex"
+path.s3tc="res://.godot/imported/etiopia_remonta_Image_0.jpg-363acc60742a1a4737abe243b3e98680.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "19c87a3793ca817c1c9bb6bebf707b11"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/etiopia_remonta_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_remonta_Image_0.jpg-363acc60742a1a4737abe243b3e98680.ctex"]
+dest_files=["res://.godot/imported/etiopia_remonta_Image_0.jpg-363acc60742a1a4737abe243b3e98680.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

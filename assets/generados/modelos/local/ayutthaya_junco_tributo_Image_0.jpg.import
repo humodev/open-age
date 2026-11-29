@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1l7rcxaagj57"
-path="res://.godot/imported/ayutthaya_junco_tributo_Image_0.jpg-3cb08a08b024f0bd2483eb400784e7a6.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_junco_tributo_Image_0.jpg-3cb08a08b024f0bd2483eb400784e7a6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "612a87e06508ac0e04d6e85323fc0c5a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/ayutthaya_junco_tributo_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_junco_tributo_Image_0.jpg-3cb08a08b024f0bd2483eb400784e7a6.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_junco_tributo_Image_0.jpg-3cb08a08b024f0bd2483eb400784e7a6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

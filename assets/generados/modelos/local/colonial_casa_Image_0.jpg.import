@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcrq73w1qqlj6"
-path="res://.godot/imported/colonial_casa_Image_0.jpg-e306a9fcf8fc0a0f20ef328dfd3bc8d2.ctex"
+path.s3tc="res://.godot/imported/colonial_casa_Image_0.jpg-e306a9fcf8fc0a0f20ef328dfd3bc8d2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b6ea601134a82212ae90803520837df4"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/colonial_casa_Image_0.jpg"
-dest_files=["res://.godot/imported/colonial_casa_Image_0.jpg-e306a9fcf8fc0a0f20ef328dfd3bc8d2.ctex"]
+dest_files=["res://.godot/imported/colonial_casa_Image_0.jpg-e306a9fcf8fc0a0f20ef328dfd3bc8d2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

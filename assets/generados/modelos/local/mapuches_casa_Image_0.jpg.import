@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://y15ci0mcv4eq"
-path="res://.godot/imported/mapuches_casa_Image_0.jpg-bc2a9934464e9a0fa1663721f5f630df.ctex"
+path.s3tc="res://.godot/imported/mapuches_casa_Image_0.jpg-bc2a9934464e9a0fa1663721f5f630df.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "71e87320ce73addf333a3afd0e275042"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/mapuches_casa_Image_0.jpg"
-dest_files=["res://.godot/imported/mapuches_casa_Image_0.jpg-bc2a9934464e9a0fa1663721f5f630df.ctex"]
+dest_files=["res://.godot/imported/mapuches_casa_Image_0.jpg-bc2a9934464e9a0fa1663721f5f630df.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

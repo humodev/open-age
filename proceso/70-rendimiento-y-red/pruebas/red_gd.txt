@@ -1,0 +1,204 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47911
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47911…
+RED: Se unió un rival
+WARNING: Sending 1400 bytes unreliably which is above the MTU (1392), this will result in higher packet loss
+     at: put_packet (modules/enet/enet_multiplayer_peer.cpp:365)
+     GDScript backtrace (most recent call first):
+         [0] enviar_rapido (res://src/net/transporte.gd:97)
+         [1] _enviar_salida (res://src/net/sesion_red.gd:415)
+         [2] antes_del_paso (res://src/net/sesion_red.gd:355)
+         [3] _avanzar (res://tests/red.gd:87)
+         [4] _anfitrion (res://tests/red.gd:120)
+RED: ping 7 ms · retardo de entrada 3 → 2 turnos
+RED: ping 43 ms · retardo de entrada 3 → 2 turnos
+anfitrión: pausa en el tick 304 (de 0), sigo
+cliente: tick 1800 hash 1477531281 · anfitrión 1477531281 · retardo 2 turnos · recuperada por foto en el tick -1
+anfitrión: tick 1800 hash 1477531281 · cliente 1477531281 · comandos por la red [36, 36] · edades 1/1
+anfitrión: retardo de entrada 2 turnos (ping 10 ms) · descartados 0 mensajes y 0 paquetes
+RED: jugador 1 · tick 1800 · hashes iguales hasta el tick 1800 · desincronización no · pausas { 0: 1, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1800 · hashes iguales hasta el tick 1800 · desincronización no · pausas { 0: 1, 1: 0 }
+CASO directo: OK · 1800 ticks · 16.1 s
+RED: Esperando rival en el puerto 47912
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47912…
+RED: Se unió un rival
+RED: ping 1318 ms · retardo de entrada 3 → 8 turnos
+RED: ping 242 ms · retardo de entrada 3 → 2 turnos
+RED: ping 814 ms · retardo de entrada 8 → 5 turnos
+RED: ping 228 ms · retardo de entrada 5 → 2 turnos
+anfitrión: tick 600 hash 3463879353 · cliente 3463879353 · comandos por la red [18, 17] · edades 1/1
+anfitrión: retardo de entrada 2 turnos (ping 241 ms) · descartados 0 mensajes y 0 paquetes
+cliente: tick 600 hash 3463879353 · anfitrión 3463879353 · retardo 2 turnos · recuperada por foto en el tick -1
+RED: jugador 1 · tick 600 · hashes iguales hasta el tick 600 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 600 · hashes iguales hasta el tick 600 · desincronización no · pausas { 0: 0, 1: 0 }
+CASO latencia: OK · 600 ticks · 28.2 s
+RED: Esperando rival en el puerto 47913
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47913…
+RED: Se unió un rival
+RED: ping 6 ms · retardo de entrada 3 → 2 turnos
+RED: ping 988 ms · retardo de entrada 3 → 6 turnos
+cliente: me caigo en el tick 300
+RED: jugador 1 · tick 300 · hashes iguales hasta el tick 250 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Conectando con 127.0.0.1:47913…
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: ping 152 ms · retardo de entrada 6 → 2 turnos
+RED: Partida recuperada en el tick 301 (foto en 186 ms)
+RED: ping 193 ms · retardo de entrada 3 → 2 turnos
+anfitrión: tick 900 hash 3381325721 · cliente 3381325721 · comandos por la red [22, 20] · edades 1/1
+anfitrión: retardo de entrada 2 turnos (ping 10 ms) · descartados 0 mensajes y 0 paquetes
+cliente: tick 900 hash 3381325721 · anfitrión 3381325721 · retardo 2 turnos · recuperada por foto en el tick 301
+RED: jugador 1 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+CASO reconexion: OK · 900 ticks · 12.2 s
+RED: Esperando rival en el puerto 47914
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47914…
+RED: Se unió un rival
+RED: ping 7 ms · retardo de entrada 3 → 2 turnos
+RED: ping 1010 ms · retardo de entrada 3 → 6 turnos
+ERROR: Desincronización en el tick 150
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://src/net/sesion_red.gd:286)
+       [1] _comparar (res://src/net/lockstep.gd:276)
+       [2] recibir (res://src/net/lockstep.gd:131)
+       [3] _recibir (res://src/net/sesion_red.gd:568)
+       [4] _process (res://src/net/sesion_red.gd:431)
+RED: Desincronización en el tick 150
+anfitrión: desincronización en el tick 150
+ERROR: Desincronización en el tick 150
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://src/net/sesion_red.gd:286)
+       [1] _comparar (res://src/net/lockstep.gd:276)
+       [2] recibir (res://src/net/lockstep.gd:131)
+       [3] _recibir (res://src/net/sesion_red.gd:568)
+       [4] _process (res://src/net/sesion_red.gd:431)
+RED: Desincronización en el tick 150
+cliente: desincronización en el tick 150
+RED: jugador 1 · tick 156 · hashes iguales hasta el tick 100 · desincronización en 150 · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 152 · hashes iguales hasta el tick 100 · desincronización en 150 · pausas { 0: 0, 1: 0 }
+CASO desincronizacion: OK · 300 ticks · 7.1 s
+RED: Esperando rival en el puerto 47915
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47915…
+RED: Se unió un rival
+RED: ping 1593 ms · retardo de entrada 3 → 9 turnos
+RED: ping 532 ms · retardo de entrada 3 → 4 turnos
+RED: ping 1089 ms · retardo de entrada 9 → 7 turnos
+RED: ping 586 ms · retardo de entrada 7 → 4 turnos
+anfitrión: tick 600 hash 1100135077 · cliente 1100135077 · comandos por la red [18, 17] · edades 1/1
+anfitrión: retardo de entrada 4 turnos (ping 586 ms) · descartados 0 mensajes y 0 paquetes
+cliente: tick 600 hash 1100135077 · anfitrión 1100135077 · retardo 4 turnos · recuperada por foto en el tick -1
+RED: jugador 1 · tick 600 · hashes iguales hasta el tick 600 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 600 · hashes iguales hasta el tick 600 · desincronización no · pausas { 0: 0, 1: 0 }
+CASO ping: OK · 600 ticks · 41.5 s
+RED: Esperando rival en el puerto 47916
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47916…
+RED: Se unió un rival
+RED: ping 8 ms · retardo de entrada 3 → 2 turnos
+RED: ping 1040 ms · retardo de entrada 3 → 6 turnos
+cliente: mando basura en el tick 102
+WARNING: RED: mensaje descartado: turno a nombre de otro jugador
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _recibir (res://src/net/sesion_red.gd:491)
+         [1] _process (res://src/net/sesion_red.gd:431)
+WARNING: RED: mensaje descartado: turno.n con otro tipo
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _recibir (res://src/net/sesion_red.gd:491)
+         [1] _process (res://src/net/sesion_red.gd:431)
+WARNING: RED: mensaje descartado: comando move: x no es entero
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _recibir (res://src/net/sesion_red.gd:491)
+         [1] _process (res://src/net/sesion_red.gd:431)
+WARNING: RED: mensaje descartado: demasiados comandos en un turno
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _recibir (res://src/net/sesion_red.gd:491)
+         [1] _process (res://src/net/sesion_red.gd:431)
+WARNING: RED: mensaje descartado: hash.h con otro tipo
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _recibir (res://src/net/sesion_red.gd:491)
+         [1] _process (res://src/net/sesion_red.gd:431)
+anfitrión: tick 600 hash 2710200703 · cliente 2710200703 · comandos por la red [18, 18] · edades 1/1
+anfitrión: retardo de entrada 6 turnos (ping 1040 ms) · descartados 6 mensajes y 2 paquetes
+cliente: tick 600 hash 2710200703 · anfitrión 2710200703 · retardo 2 turnos · recuperada por foto en el tick -1
+RED: ping 540 ms · retardo de entrada 6 → 4 turnos
+RED: jugador 1 · tick 600 · hashes iguales hasta el tick 600 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 600 · hashes iguales hasta el tick 600 · desincronización no · pausas { 0: 0, 1: 0 }
+CASO basura: OK · 600 ticks · 8.7 s
+RED: Esperando rival en el puerto 47917
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47917…
+RED: Se unió un rival
+RED: ping 7 ms · retardo de entrada 3 → 2 turnos
+RED: ping 1031 ms · retardo de entrada 3 → 6 turnos
+anfitrión: me caigo en el tick 300
+RED: jugador 0 · tick 300 · hashes iguales hasta el tick 300 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Esperando rival en el puerto 47917
+RED: Conexión recuperada
+RED: Se unió un rival
+RED: El anfitrión volvió: sigue desde mi foto (tick 306)
+RED: El invitado tenía la partida: sigo desde su foto
+RED: Partida recuperada en el tick 306 (foto en 194 ms)
+RED: ping 197 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 900 hash 3381325721 · anfitrión 3381325721 · retardo 2 turnos · recuperada por foto en el tick -1
+anfitrión: tick 900 hash 3381325721 · cliente 3381325721 · comandos por la red [22, 20] · edades 1/1
+anfitrión: retardo de entrada 2 turnos (ping 15 ms) · descartados 0 mensajes y 0 paquetes
+anfitrión: volví de cero y seguí desde la foto del invitado en el tick 306
+cliente: le mandé la foto al anfitrión en el tick 306
+RED: jugador 1 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+CASO anfitrion_vuelve: OK · 900 ticks · 12.4 s
+RED: Esperando rival en el puerto 47918
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47918…
+RED: Se unió un rival
+RED: ping 7 ms · retardo de entrada 3 → 2 turnos
+RED: ping 969 ms · retardo de entrada 3 → 6 turnos
+anfitrión: me caigo en el tick 300
+RED: jugador 0 · tick 300 · hashes iguales hasta el tick 250 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: El anfitrión no vuelve: seguí contra la IA o guardá y salí
+RED: Partida guardada: user://red_prueba_caida.json
+cliente: cargado tick 306/306 hash 2129904503/2129904503 ias [0.0, 1.0]
+cliente: anfitrión caído en el tick 306 · guardado user://red_prueba_caida.json · se carga igual true
+RED: jugador 1 · tick 306 · hashes iguales hasta el tick 300 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: la IA toma al jugador caído en el tick 306
+cliente: la IA tomó al anfitrión en el tick 306 · entrenó 3 unidades hasta el tick 900
+CASO anfitrion_no_vuelve: OK · 900 ticks · 11.7 s
+RED: Esperando rival en el puerto 47919
+RED: Un invitado quiso retomar otra partida: no se acepta
+RED: Un invitado quiso retomar otra partida: no se acepta
+RED: Un invitado quiso retomar otra partida: no se acepta
+RED: Un invitado quiso retomar otra partida: no se acepta
+anfitrión: descarta 4 «retomar» ajenos (sigue en la sala: true) · acepta el de su partida: true
+CASO retomar_ajeno: OK · 0 ticks · 0.0 s
+RED: OK

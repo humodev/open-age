@@ -2104,6 +2104,11 @@ func fx_vivos(kind: String) -> int:
 
 # ---------------------------------------------------------------- Imagen
 
+var us_unidades := 0 # --- rendimiento 70 --- medición (tools/fps_partida.gd)
+var us_edificios := 0
+var us_anim := 0
+
+
 func render(alpha: float, delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_time += delta
@@ -2132,17 +2137,25 @@ func render(alpha: float, delta: float) -> void:
 			continue
 		match v["kind"]:
 			"unit":
+				var tu := Time.get_ticks_usec() # --- rendimiento 70 --- medición
 				_render_unit(e, v, alpha, delta)
+				us_unidades += Time.get_ticks_usec() - tu
 			"building":
+				var tb := Time.get_ticks_usec()
 				_render_building(e, v, delta)
+				us_edificios += Time.get_ticks_usec() - tb
 			"rock":
 				var k := 0.45 + 0.55 * float(e.amount) / float(v["max"])
 				var rock: MeshInstance3D = v["node"]
 				var k0: float = v.get("k0", 1.0)
-				rock.scale = Vector3(k0, k * k0, k0)
+				var rs := Vector3(k0, k * k0, k0)
+				if rock.scale != rs: # --- rendimiento 70 --- solo si cambió
+					rock.scale = rs
 				var fs := fog_state(e)
 				rock.visible = fs > 0
-				rock.material_overlay = Meshes.fog_overlay() if fs == 1 else null
+				if fs != int(v.get("fog_drawn", -1)):
+					v["fog_drawn"] = fs
+					rock.material_overlay = Meshes.fog_overlay() if fs == 1 else null
 				if v.has("cuad"): # --- montados --- la caza pasta hasta que la carnean
 					_render_fauna(e, v, rock, delta)
 	if _road_sucio: # --- proceso 64 --- caminos nuevos: se sube la textura (a lo sumo 4 veces por segundo)
@@ -2184,8 +2197,41 @@ func _stealthed(e: SimEntity) -> bool:
 		_stealth_tick = sim.tick
 		_stealth.clear()
 	if not _stealth.has(e.id):
-		_stealth[e.id] = sim.mods.is_hidden_now(e) and not sim.mods.detected_by(e, local)
+		_stealth[e.id] = sim.mods.is_hidden_now(e) and not _detectado(e)
 	return _stealth[e.id]
+
+
+## --- rendimiento 70 --- Lo mismo que SimMods.detected_by(e, local), con lo del jugador local
+## repartido en cubos una vez por tick: detected_by recorre todas las entidades activas por cada
+## escondido, y en un 4 contra 4 tardío (con mapuches en el monte) se llevaba 30 ms por cuadro.
+const _CUBO := 8000
+var _vigias := {}
+var _vigias_tick := -1
+
+
+func _detectado(e: SimEntity) -> bool:
+	if _vigias_tick != sim.tick:
+		_vigias_tick = sim.tick
+		_vigias.clear()
+		for o in sim.actives:
+			if o.alive and o.owner == local and (o.is_unit() or o.is_building()) and o.inside < 0:
+				var k := Vector2i(floori(o.x / float(_CUBO)), floori(o.y / float(_CUBO)))
+				if not _vigias.has(k):
+					_vigias[k] = []
+				(_vigias[k] as Array).append(o)
+	var r: int = sim.mods.m(e.owner, "sigilo").get("radio_deteccion", 3000)
+	if e.def.has("deteccion"):
+		r = int(e.def["deteccion"])
+	var ws := sim.mods.wonder_fx(e.owner, "sigilo_monte")
+	if not ws.is_empty():
+		r = r * int(ws["deteccion_pct"]) / 100
+	var alc := r + 2000
+	for cy in range(floori((e.y - alc) / float(_CUBO)), floori((e.y + alc) / float(_CUBO)) + 1):
+		for cx in range(floori((e.x - alc) / float(_CUBO)), floori((e.x + alc) / float(_CUBO)) + 1):
+			for o: SimEntity in _vigias.get(Vector2i(cx, cy), []):
+				if absi(o.x - e.x) <= alc and absi(o.y - e.y) <= alc and sim.dist_to(o, e) <= r:
+					return true
+	return false
 
 
 ## Estado de niebla del jugador local (2 = visible) para una entidad.
@@ -2249,7 +2295,9 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 	var prev: Vector3 = v["prev"]
 	var cur: Vector3 = v["cur"]
 	var before := node.position
-	node.position = prev.lerp(cur, alpha)
+	var np := prev.lerp(cur, alpha)
+	if np != before: # --- rendimiento 70 --- escribir la posición avisa a todos los hijos: solo si cambió
+		node.position = np
 	# El paso sigue a la distancia recorrida: no patina a ninguna velocidad de juego.
 	v["walk"] = float(v.get("walk", 0.0)) + Vector2(node.position.x - before.x, node.position.z - before.z).length()
 	var move := cur - prev
@@ -2263,18 +2311,21 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 			var d := to_world(t.x, t.y) - node.position
 			if d.length_squared() > 0.0001:
 				want = atan2(d.x, d.z)
-	v["yaw"] = Pulido.girar(float(v["yaw"]), want, delta, "elefante" if e.def.get("elefante", false) else ("montado" if e.def.get("montado", false) else "")) # --- animación pulida ---
-	node.rotation.y = v["yaw"]
+	var yaw := Pulido.girar(float(v["yaw"]), want, delta, "elefante" if e.def.get("elefante", false) else ("montado" if e.def.get("montado", false) else "")) # --- animación pulida ---
+	if yaw != float(v["yaw"]) or v.get("yaw_drawn", 99.0) != yaw: # --- rendimiento 70 --- solo si cambió
+		v["yaw"] = yaw
+		v["yaw_drawn"] = yaw
+		node.rotation.y = yaw
 	if v.has("cuad"): # --- montados (proceso/63) ---
 		_render_cuad(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
-		v["spawn"] = maxf(0.0, float(v["spawn"]) - delta * 3.0)
-		body.scale = Vector3.ONE * (1.0 - float(v["spawn"]) * 0.7)
+		_escala_cuerpo(v, body, 1.0, delta)
 		_update_ring(e, v)
 		return
 	if v.has("anim"):
+		var ta := Time.get_ticks_usec() # --- rendimiento 70 --- medición
 		_render_anim(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
-		v["spawn"] = maxf(0.0, float(v["spawn"]) - delta * 3.0)
-		body.scale = Vector3.ONE * float(v.get("k", _unit_k)) * (1.0 - float(v["spawn"]) * 0.7)
+		us_anim += Time.get_ticks_usec() - ta
+		_escala_cuerpo(v, body, float(v.get("k", _unit_k)), delta)
 		_update_ring(e, v)
 		return
 	# Animaciones de maqueta: paso, trabajo y golpe.
@@ -2327,6 +2378,7 @@ func _render_anim(e: SimEntity, v: Dictionary, moving: bool, walked: float, delt
 		dist = _anim_cam.global_position.distance_to(node.position) / _anim_k
 		if dist > AldeanoAnimado.lejos_m:
 			div *= 2
+		AldeanoAnimado.poner_lod(av, dist) # --- rendimiento 70 --- malla según la distancia
 	var lejos := dist > AldeanoAnimado.compartir_desde_m or (_anim_total_prev > AldeanoAnimado.compartir_con_mas_de and dist > AldeanoAnimado.cerca_m)
 	_anim_total += 1
 	if av.coro == null:
@@ -2373,6 +2425,8 @@ func _render_cuad(e: SimEntity, v: Dictionary, moving: bool, walked: float, delt
 		if not _anim_cam.is_position_in_frustum(node.position + Vector3(0, 0.5, 0)):
 			return
 		dist = _anim_cam.global_position.distance_to(node.position) / _anim_k
+		for j: AldeanoAnimado.Estado in st.jinetes: # --- rendimiento 70 --- jinetes con su detalle
+			AldeanoAnimado.poner_lod(j, dist)
 	# Presupuesto: con más de montados.rendimiento.max_por_cuadro en pantalla, cada uno se
 	# actualiza cada _cuad_div cuadros (lejos, el doble); entre turnos se junta lo recorrido.
 	_cuad_vis += 1
@@ -2402,7 +2456,8 @@ func _render_fauna(e: SimEntity, v: Dictionary, rock: MeshInstance3D, delta: flo
 
 func _render_building(e: SimEntity, v: Dictionary, delta: float) -> void:
 	var found: MeshInstance3D = v["found"]
-	if v.has("flag"):
+	if v.has("flag") and v.get("flag_de", -2) != e.holder: # --- rendimiento 70 --- solo si cambió de dueño
+		v["flag_de"] = e.holder
 		(v["flag"] as MeshInstance3D).material_override = Meshes.mat(Palette.team(e.holder) if e.holder >= 0 else Color("e8e2d4"), 0.6, 0.25)
 	var fs := fog_state(e)
 	(v["node"] as Node3D).visible = fs > 0
@@ -2422,15 +2477,33 @@ func _render_building(e: SimEntity, v: Dictionary, delta: float) -> void:
 		Pulido.revelar(v["obra"], 100.0 * float(e.progress) / float(maxi(1, e.build_time)))
 	if fs == 2 and Piezas.clase(e.def) == Piezas.Clase.NADA:
 		Pulido.danio(v, e, struct) # --- animación pulida --- humo y fuego
+	# --- rendimiento 70 --- la escala se escribe solo si cambia: cada escritura avisa a todas las
+	# piezas del edificio (un recinto tiene decenas) y con cientos de edificios era lo más caro.
+	var sc := Vector3.ONE
 	if e.built:
 		found.visible = false
-		v["pop"] = maxf(0.0, float(v["pop"]) - delta * 2.5)
 		var pop: float = v["pop"]
-		struct.scale = Vector3(1.0 + pop * 0.06, 1.0 + pop * 0.1, 1.0 + pop * 0.06)
+		if pop > 0.0:
+			pop = maxf(0.0, pop - delta * 2.5)
+			v["pop"] = pop
+		sc = Vector3(1.0 + pop * 0.06, 1.0 + pop * 0.1, 1.0 + pop * 0.06)
 	else:
 		found.visible = true
-		struct.scale = Vector3.ONE
+	if struct.scale != sc:
+		struct.scale = sc
 	_update_ring(e, v)
+
+
+## --- rendimiento 70 --- El cuerpo crece al aparecer; después la escala queda quieta y no se
+## vuelve a escribir (cada escritura avisa a la malla, la piel y el anillo).
+func _escala_cuerpo(v: Dictionary, body: Node3D, k: float, delta: float) -> void:
+	var sp: float = v["spawn"]
+	if sp <= 0.0 and v.get("k_drawn", -1.0) == k:
+		return
+	sp = maxf(0.0, sp - delta * 3.0)
+	v["spawn"] = sp
+	body.scale = Vector3.ONE * k * (1.0 - sp * 0.7)
+	v["k_drawn"] = k if sp <= 0.0 else -1.0
 
 
 func _update_ring(e: SimEntity, v: Dictionary) -> void:

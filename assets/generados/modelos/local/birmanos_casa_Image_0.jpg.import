@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c08hyi3ng7atd"
-path="res://.godot/imported/birmanos_casa_Image_0.jpg-5e43dd87fa7d0dd7a0991f4f9824ed87.ctex"
+path.s3tc="res://.godot/imported/birmanos_casa_Image_0.jpg-5e43dd87fa7d0dd7a0991f4f9824ed87.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ad71c1f174795ff7bad7be13fb96c80b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/birmanos_casa_Image_0.jpg"
-dest_files=["res://.godot/imported/birmanos_casa_Image_0.jpg-5e43dd87fa7d0dd7a0991f4f9824ed87.ctex"]
+dest_files=["res://.godot/imported/birmanos_casa_Image_0.jpg-5e43dd87fa7d0dd7a0991f4f9824ed87.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

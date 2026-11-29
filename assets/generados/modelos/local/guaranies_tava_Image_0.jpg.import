@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhjo43um4qhyx"
-path="res://.godot/imported/guaranies_tava_Image_0.jpg-c2f043d5adb2f097aa1bde9f5b117ede.ctex"
+path.s3tc="res://.godot/imported/guaranies_tava_Image_0.jpg-c2f043d5adb2f097aa1bde9f5b117ede.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d32f86ed637ec5381983f579bfb095ab"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/guaranies_tava_Image_0.jpg"
-dest_files=["res://.godot/imported/guaranies_tava_Image_0.jpg-c2f043d5adb2f097aa1bde9f5b117ede.ctex"]
+dest_files=["res://.godot/imported/guaranies_tava_Image_0.jpg-c2f043d5adb2f097aa1bde9f5b117ede.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

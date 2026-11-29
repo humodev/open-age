@@ -1,0 +1,6 @@
+2026-11-29 01:01:51,580 relevo en 127.0.0.1:47977 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47977
+2026-11-29 01:01:57,208 ('127.0.0.1', 49054) en la sala LUEBPT como 0 (1 salas)
+2026-11-29 01:02:04,951 ('127.0.0.1', 35182) en la sala LUEBPT como 1 (1 salas)
+2026-11-29 01:04:08,066 ('127.0.0.1', 49054) dejó la sala LUEBPT
+2026-11-29 01:04:08,217 ('127.0.0.1', 35182) dejó la sala LUEBPT

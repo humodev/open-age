@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbjnrqvydvj4g"
-path="res://.godot/imported/palmares_cuartel_Image_0.jpg-bf5ee930d6b7b2d684aea62d08e8ff6f.ctex"
+path.s3tc="res://.godot/imported/palmares_cuartel_Image_0.jpg-bf5ee930d6b7b2d684aea62d08e8ff6f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b1e74ba59c38d7375d4052118437253a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/palmares_cuartel_Image_0.jpg"
-dest_files=["res://.godot/imported/palmares_cuartel_Image_0.jpg-bf5ee930d6b7b2d684aea62d08e8ff6f.ctex"]
+dest_files=["res://.godot/imported/palmares_cuartel_Image_0.jpg-bf5ee930d6b7b2d684aea62d08e8ff6f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

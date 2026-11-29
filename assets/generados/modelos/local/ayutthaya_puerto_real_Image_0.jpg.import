@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8ytg7mieg773"
-path="res://.godot/imported/ayutthaya_puerto_real_Image_0.jpg-d32617191ef32d76701baf641d40b921.ctex"
+path.s3tc="res://.godot/imported/ayutthaya_puerto_real_Image_0.jpg-d32617191ef32d76701baf641d40b921.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "60d03c93e70e40d15fedb392168ae7f5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/ayutthaya_puerto_real_Image_0.jpg"
-dest_files=["res://.godot/imported/ayutthaya_puerto_real_Image_0.jpg-d32617191ef32d76701baf641d40b921.ctex"]
+dest_files=["res://.godot/imported/ayutthaya_puerto_real_Image_0.jpg-d32617191ef32d76701baf641d40b921.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

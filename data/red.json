@@ -24,6 +24,10 @@
   "caida_anfitrion_s": 20,
   "ia_toma_dificultad": "normal",
   "_doc_relevo": "proceso/37-red/04. Relevo y salas (server/relevo.py) para jugar sin abrir puertos: servidor y puerto por defecto en la sala del menú (servidor vacío: el jugador lo escribe; la sala usa primero lo último que escribió, guardado en user://red.cfg, después relevo.txt junto al ejecutable y por último este valor, proceso/44); latido_ms: cada cuánto se avisa al relevo que se sigue vivo (corta a los 60 s de silencio); reintento_ms: cada cuánto se vuelve a conectar con el relevo si se corta.",
+  "_doc_red70": "proceso/70-rendimiento-y-red. atraso_al_frenar_ticks: cuando falta el turno del otro, cuántos ticks de tiempo pendiente se guardan (antes, todos los del cuadro: el que iba adelante quedaba chocando con el turno del otro en cada tick). rafaga_turnos: además de cada turno confiable, se mandan sin reenvío los últimos N (0 = no); si se pierde un paquete, el siguiente trae el turno sin esperar el reenvío de ENet. ping_sin_reenvio: los ping y pong van sin reenvío (un ping perdido no infla la medida ni sube el retardo). validacion.max_rafaga: tope de turnos en una ráfaga.",
+  "atraso_al_frenar_ticks": 1,
+  "rafaga_turnos": 4,
+  "ping_sin_reenvio": true,
   "relevo": { "servidor": "", "puerto": 47900, "latido_ms": 5000, "reintento_ms": 2000 },
-  "validacion": { "max_bytes": 16777216, "max_comandos_por_turno": 100, "max_claves_comando": 24, "max_texto": 64, "max_lista": 2000 }
+  "validacion": { "max_bytes": 16777216, "max_comandos_por_turno": 100, "max_claves_comando": 24, "max_texto": 64, "max_lista": 2000, "max_rafaga": 16 }
 }

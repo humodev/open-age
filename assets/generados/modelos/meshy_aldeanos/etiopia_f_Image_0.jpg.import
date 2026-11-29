@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://iq6ojsp0im8n"
-path="res://.godot/imported/etiopia_f_Image_0.jpg-3b102b7d635e72df2540f5e067676bc6.ctex"
+path.s3tc="res://.godot/imported/etiopia_f_Image_0.jpg-3b102b7d635e72df2540f5e067676bc6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "eb7d68d0d356cd0cf003df4816239d2a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/meshy_aldeanos/etiopia_f_Image_0.jpg"
-dest_files=["res://.godot/imported/etiopia_f_Image_0.jpg-3b102b7d635e72df2540f5e067676bc6.ctex"]
+dest_files=["res://.godot/imported/etiopia_f_Image_0.jpg-3b102b7d635e72df2540f5e067676bc6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -328,7 +328,7 @@ func _medir_ping(ahora: int) -> void:
 		return
 	if ahora >= _prox_ping:
 		_prox_ping = ahora + int(cfg.get("ping_cada_ms", 500))
-		transporte.enviar({"tipo": "ping", "t": ahora})
+		_rapido({"tipo": "ping", "t": ahora}) # --- red 70 --- sin reenvíos: un ping perdido no infla la medida
 	if ahora >= _prox_ajuste and not _rtts.is_empty():
 		_prox_ajuste = ahora + int(cfg.get("retardo_ajuste_cada_ms", 2000))
 		# El peor ping reciente sin el pico más alto (un tirón al cargar no fija el retardo).
@@ -366,6 +366,16 @@ func despues_del_paso() -> void:
 		_enviar_salida()
 
 
+## --- red 70 --- (proceso/70-rendimiento-y-red) Cuánto tiempo pendiente se guarda cuando falta
+## el turno del otro. Antes se guardaban hasta `tope` ticks: el que iba adelante quedaba siempre
+## con atraso acumulado, chocaba con el turno del otro en cada tick y daba los ticks a los
+## saltos. Guardando a lo sumo red.json → atraso_al_frenar_ticks, el que va adelante se corre
+## atrás lo que esperó y los dos quedan a destiempo, sin choques.
+func acumulado_al_frenar(acc: float, tick_s: float, tope: int) -> float:
+	var k := int(cfg.get("atraso_al_frenar_ticks", tope))
+	return minf(acc, tick_s * clampi(k, 0, tope))
+
+
 ## Pasos por cuadro: los de siempre o muchos más si hay que alcanzar (reconexión, tirón).
 func pasos_por_cuadro(base: int) -> int:
 	if lock != null and lock.atraso() > int(cfg.get("atraso_para_alcanzar_turnos", 6)):
@@ -388,9 +398,30 @@ func pausa_local(p: bool) -> void:
 func _enviar_salida() -> void:
 	if lock == null:
 		return
+	var turnos_nuevos := false
 	for m in lock.salida:
 		transporte.enviar(m)
+		if str(m.get("tipo", "")) == "turno": # --- red 70 ---
+			_ultimos.append(m)
+			turnos_nuevos = true
 	lock.salida.clear()
+	# --- red 70 --- Además de cada turno confiable, una ráfaga sin reenvío con los últimos
+	# red.json → rafaga_turnos: si se pierde un paquete, el siguiente trae el turno sin esperar
+	# el reenvío de ENet (que con pérdida se espacia y frenaba el juego segundos).
+	var k := int(cfg.get("rafaga_turnos", 0))
+	if turnos_nuevos and k > 0:
+		while _ultimos.size() > k:
+			_ultimos.pop_front()
+		transporte.enviar_rapido({"tipo": "rafaga", "l": _ultimos.duplicate()})
+
+
+var _ultimos: Array = [] # --- red 70 --- últimos turnos propios (para la ráfaga)
+
+
+## --- red 70 --- Sin reenvío si el transporte puede (ENet); si no (relevo por TCP), confiable.
+func _rapido(m: Dictionary) -> void:
+	if not cfg.get("ping_sin_reenvio", true) or not transporte.enviar_rapido(m):
+		transporte.enviar(m)
 
 
 # ---------------------------------------------------------------- Red
@@ -461,7 +492,7 @@ func _recibir(m: Dictionary) -> void:
 		return
 	match str(m.get("tipo", "")):
 		"ping":
-			transporte.enviar({"tipo": "pong", "t": m["t"]})
+			_rapido({"tipo": "pong", "t": m["t"]}) # --- red 70 ---
 		"pong":
 			_rtts.append(maxi(0, Time.get_ticks_msec() - int(m["t"])))
 			if _rtts.size() > int(cfg.get("ping_muestras", 8)):
@@ -537,6 +568,10 @@ func _recibir(m: Dictionary) -> void:
 				lock.recibir(m)
 			else:
 				_pendiente.append(m)
+		"rafaga": # --- red 70 --- copias sin reenvío de los últimos turnos del otro (repetidos: se ignoran)
+			if lock != null:
+				for x: Dictionary in m["l"]:
+					lock.recibir(x)
 
 
 # --- caida anfitrion ---

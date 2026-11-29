@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by1u812b8gqt6"
-path="res://.godot/imported/palmares_aldeano_Image_0.jpg-3557a8f28cd9e2389b2d01a00f4ae75c.ctex"
+path.s3tc="res://.godot/imported/palmares_aldeano_Image_0.jpg-3557a8f28cd9e2389b2d01a00f4ae75c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "32957c315f850ae2b09af27269286e6a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/generados/modelos/local/palmares_aldeano_Image_0.jpg"
-dest_files=["res://.godot/imported/palmares_aldeano_Image_0.jpg-3557a8f28cd9e2389b2d01a00f4ae75c.ctex"]
+dest_files=["res://.godot/imported/palmares_aldeano_Image_0.jpg-3557a8f28cd9e2389b2d01a00f4ae75c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
