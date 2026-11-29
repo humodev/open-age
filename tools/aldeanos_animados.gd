@@ -450,7 +450,15 @@ func _fps(sim: Sim, b: Vector2i) -> void:
 		var u := sim.spawn_unit("aldeano", 0, t.x * 1000 + 500, t.y * 1000 + 500)
 		(walkers if i % 2 == 0 else workers).append(u.id)
 	var tree: SimEntity = sim.find_resource(0, "madera", c.x * 1000, c.y * 1000, 40000)
-	if tree != null:
+	if args.has("trabajando"): # --- proceso/71 --- los 200 trabajan: madera, piedra, comida y riqueza, y llevan la carga
+		workers.append_array(walkers)
+		walkers = []
+		var kinds := ["madera", "madera", "piedra", "alimento", "riqueza"]
+		for i in workers.size():
+			var r: SimEntity = sim.find_resource(0, kinds[i % kinds.size()], c.x * 1000 + (i % 7) * 900, c.y * 1000 + (i % 5) * 900, 40000)
+			if r != null:
+				sim.push_command({"t": "target", "player": 0, "ids": [workers[i]], "target": r.id})
+	elif tree != null:
 		sim.push_command({"t": "target", "player": 0, "ids": workers, "target": tree.id})
 	var march := []
 	var fight := [[], []]

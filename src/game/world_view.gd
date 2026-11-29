@@ -47,6 +47,7 @@ var _anim_k := 1.0 # distancia real por unidad de zoom de la cámara (RtsCamera.
 var render_us := 0 # tiempo acumulado en render (tools/aldeanos_animados.gd lo lee para medir)
 # --- fluidez 7 --- la base linda: tierra pisada, pilas, granjas, tocones, estandartes y modo foto
 var base_linda := BaseLinda.new()
+var pulido := Pulido.new() # --- animación pulida (proceso/71) --- giro, cuerpos, obra, daño y derrumbe
 var _arboles := {} # id -> true (los que dejan tocón)
 # --- proceso 64 --- piezas por casillas, suelo pisado y caminos pintados
 const CAPA_SUELO := 2 # capa visual del terreno (bit 2): solo ahí pintan las calcomanías
@@ -924,7 +925,7 @@ func _make_visual(e: SimEntity) -> Dictionary:
 		elif AldeanoAnimado.usa(e.def, e.type):
 			var civ := str(sim.players[e.owner].get("civ", "")) if e.owner >= 0 and e.owner < sim.players.size() else ""
 			var tropa: Dictionary = _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {})
-			var av := AldeanoAnimado.crear(sim.dp(e.owner).civ.get("estilo", {}), team, FIGURE_H * _unit_k, civ, e.type, e.def, tropa)
+			var av := AldeanoAnimado.crear(sim.dp(e.owner).civ.get("estilo", {}), team, FIGURE_H * _unit_k, civ, e.type, e.def, tropa, e.id)
 			v["anim"] = av
 			var sx := AldeanoAnimado.sexo(e.id, e.def) # --- aldeanos por retrato ---
 			if sx != "" and not av.tropa:
@@ -1020,10 +1021,10 @@ func _cuadrupedo(e: SimEntity, team: Color) -> CuadrupedoAnimado.Estado:
 		var tropa: Dictionary = _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {})
 		if m.has("jinete"):
 			var fn := str(e.def.get("funcion", "choque"))
-			var j := AldeanoAnimado.crear_jinete(style, team, k, civ, str(m["jinete"]), {"funcion": fn}, tropa)
+			var j := AldeanoAnimado.crear_jinete(style, team, k, civ, str(m["jinete"]), {"funcion": fn}, tropa, e.id)
 			CuadrupedoAnimado.montar(st, j, "silla", k)
 		if m.get("mahout", false):
-			var mh := AldeanoAnimado.crear_jinete(style, team, k, civ, "aldeano", {"funcion": "civil"})
+			var mh := AldeanoAnimado.crear_jinete(style, team, k, civ, "aldeano", {"funcion": "civil"}, {}, e.id + 7919)
 			AldeanoAnimado.vestir(mh, civ, "m", _age_of(e.owner))
 			CuadrupedoAnimado.montar(st, mh, "cuello_asiento", k)
 	return st
@@ -1458,7 +1459,11 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	var outer := Node3D.new()
 	var team := Palette.team(e.owner)
 	var model: Node3D = null
-	if e.built:
+	v.erase("obra")
+	# --- animación pulida (proceso/71) --- en obra, el modelo local con cimiento, andamio y telas
+	var obra_local: bool = not e.built and Pulido.obra_local() and not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)) \
+			and _modelo_de(e.owner, e.type) != "" and not (cfg.get("sin_modelo", []) as Array).has(e.type)
+	if e.built or obra_local:
 		var esc := minf(1.0, float(cfg.get("escala_pct", 100)) / 100.0)
 		var esc1 := minf(1.0, float(_age_cfg(e.owner, 1).get("escala_pct", 100)) / 100.0)
 		var cerco := 0.2 if cfg.has("cerco") and (CivMeshes._is_center(e.type, e.def) or e.capital) else 0.0
@@ -1477,6 +1482,11 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			var alto := float(cfg.get("alto_pct", 100)) / 100.0
 			model.scale.y *= k * alto
 			outer.add_child(model)
+			if obra_local: # --- animación pulida ---
+				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg)
+				(v["node"] as Node3D).add_child(outer)
+				v["struct"] = outer
+				return
 			# El estandarte va aparte: no se estira con el modelo (media vuelta, como el modelo).
 			var flag_at := Node3D.new()
 			flag_at.rotation.y = GLB_FRENTE_YAW
@@ -1866,21 +1876,20 @@ func _on_died(id: int) -> void:
 	var node: Node3D = v["node"]
 	if v.get("ring") != null:
 		v["ring"].visible = false
+	# --- animación pulida (proceso/71) --- el cuerpo queda y se desvanece; el edificio se derrumba
+	pulido.view = self
+	if v["kind"] == "unit": # el disco del equipo, la carga y el anillo no quedan con el cuerpo
+		for c in node.get_children():
+			if c != v.get("body") and c is Node3D:
+				(c as Node3D).visible = false
 	if v["kind"] == "unit" and v.has("cuad"): # --- montados --- cae con sus jinetes
-		var aps := CuadrupedoAnimado.morir(v["cuad"])
-		if not aps.is_empty():
-			_fx.append({"kind": "die_anim", "node": node, "t": 0.0, "dur": 3.2, "ap": aps[0], "aps": aps})
-		else:
-			_fx.append({"kind": "die_unit", "node": node, "t": 0.0, "dur": 2.2, "yaw": node.rotation.y})
+		pulido.muerte(node, CuadrupedoAnimado.morir(v["cuad"]), node.rotation.y, true)
 	elif v["kind"] == "unit" and v.has("anim"):
-		var ap := AldeanoAnimado.morir(v["anim"])
-		_fx.append({"kind": "die_anim", "node": node, "t": 0.0, "dur": 2.6, "ap": ap})
+		pulido.muerte(node, [AldeanoAnimado.morir(v["anim"])], node.rotation.y)
 	elif v["kind"] == "unit":
-		_fx.append({"kind": "die_unit", "node": node, "t": 0.0, "dur": 2.2, "yaw": node.rotation.y})
+		pulido.muerte(node, [], node.rotation.y)
 	else:
-		_fx.append({"kind": "die_building", "node": node, "t": 0.0, "dur": 2.5})
-		for i in 8:
-			_dust(node.position + Vector3(randf_range(-1.2, 1.2), 0.2, randf_range(-1.2, 1.2)), 0.6 + randf() * 0.6)
+		pulido.derrumbe(node, id, v)
 
 
 func _on_hit(ev: Dictionary) -> void:
@@ -2098,6 +2107,7 @@ func fx_vivos(kind: String) -> int:
 func render(alpha: float, delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_time += delta
+	AldeanoAnimado.alfa = alpha # --- animación pulida --- el golpe se espera dentro del tick
 	# Presupuesto de los aldeanos animados (data/arte_animaciones.json → rendimiento): con muchos
 	# en pantalla, cada uno se actualiza cada `_anim_div` cuadros.
 	_anim_frame += 1
@@ -2143,6 +2153,7 @@ func render(alpha: float, delta: float) -> void:
 			_road_tex.update(_road_img)
 	_render_rally()
 	_render_fx(delta)
+	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_fog(delta)
 	base_linda.render(delta) # --- fluidez 7 ---
 	render_us += Time.get_ticks_usec() - t0
@@ -2252,7 +2263,7 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 			var d := to_world(t.x, t.y) - node.position
 			if d.length_squared() > 0.0001:
 				want = atan2(d.x, d.z)
-	v["yaw"] = lerp_angle(float(v["yaw"]), want, clampf(delta * 10.0, 0.0, 1.0))
+	v["yaw"] = Pulido.girar(float(v["yaw"]), want, delta, "elefante" if e.def.get("elefante", false) else ("montado" if e.def.get("montado", false) else "")) # --- animación pulida ---
 	node.rotation.y = v["yaw"]
 	if v.has("cuad"): # --- montados (proceso/63) ---
 		_render_cuad(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
@@ -2407,6 +2418,10 @@ func _render_building(e: SimEntity, v: Dictionary, delta: float) -> void:
 		v["fog_drawn"] = fs
 		var ov := Meshes.fog_overlay() if fs == 1 else null
 		_each_geo(struct, func(g: GeometryInstance3D) -> void: g.material_overlay = ov)
+	if v.has("obra") and not e.built: # --- animación pulida --- el modelo sube con la obra
+		Pulido.revelar(v["obra"], 100.0 * float(e.progress) / float(maxi(1, e.build_time)))
+	if fs == 2 and Piezas.clase(e.def) == Piezas.Clase.NADA:
+		Pulido.danio(v, e, struct) # --- animación pulida --- humo y fuego
 	if e.built:
 		found.visible = false
 		v["pop"] = maxf(0.0, float(v["pop"]) - delta * 2.5)

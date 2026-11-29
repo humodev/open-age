@@ -1,5 +1,5 @@
 {
- "_doc": "Cuadrúpedos animados (proceso/63-montados-y-animales). Solo imagen: la simulación no lo lee y el hash no cambia. Lo leen tools/gen3d_rig_cuadrupedo.py (Blender: esqueleto, arreos y ciclos) y src/game/cuadrupedo_animado.gd (el juego). tipos: anatomía y andar de cada clase de animal. silla_pct: dónde va el jinete, de las patas traseras (0) a las delanteras (1); silla_alto_pct: alto del lomo en ese punto si el modelo trae algo encima (el howdah del elefante del rey); cuello_pct: dónde va el mahout (solo elefante; más de 1 es delante de las manos); rigido_desde_pct: los vértices por encima de ese alto (en % del alto) van enteros al lomo, sin doblarse (lo que el modelo trae montado); trompa: tres huesos más; arreos: manta (la tela del color del equipo, ancho y largo en % del largo del cuerpo, caida en % del alto) y howdah (la plataforma de madera para el soldado, en % del largo; alto_pct de la baranda). clips: largo de cada animación en segundos (ciclo_s) y su forma. fases: en qué momento del ciclo (0 a 1) levanta cada pata (trasera izq., delantera izq., trasera der., delantera der.): caminar es el paso de cuatro tiempos; galope, el galope transverso (las traseras y las delanteras casi juntas); el ambladura del elefante y el paso de la llama van de a pares del mismo lado. pierna_grados: cuánto va y viene la pata; doblez_grados: cuánto se dobla al levantarla; lomo_grados: cuánto se arquea el lomo en el galope; rebote_pct: sube y baja del cuerpo (en % del alto); cabeceo_grados: el cuello. ataque: encabritar (se para en las patas de atrás y manotea), pisoton (levanta la mano y la trompa y pisa), cabezazo (baja la cabeza y embiste). juego: en el juego (cuadrupedo_animado.gd); galope_desde: casillas por segundo desde las que pasa de caminar a galope (con un 15 % de margen al volver); ataque_cada: cada cuántos golpes de la simulación hace su ataque (el resto del tiempo el jinete pega y el animal se queda en el lugar); vel_min_pct y vel_max_pct: tope de lo que se acelera o frena la animación para seguir a la distancia recorrida (el paso no patina dentro de esos topes). modelos: cada GLB riggeado; alto_persona: alto total en personas (la persona animada mide 1); tipo; tinte: multiplica el color de la textura. forma_tipo: el tipo de cada forma de data/arte_animales.json. especies: ver su _doc.",
+ "_doc": "Cuadrúpedos animados (proceso/63-montados-y-animales). Solo imagen: la simulación no lo lee y el hash no cambia. Lo leen tools/gen3d_rig_cuadrupedo.py (Blender: esqueleto, arreos y ciclos) y src/game/cuadrupedo_animado.gd (el juego). tipos: anatomía y andar de cada clase de animal. silla_pct: dónde va el jinete, de las patas traseras (0) a las delanteras (1); silla_alto_pct: alto del lomo en ese punto si el modelo trae algo encima (el howdah del elefante del rey); cuello_pct: dónde va el mahout (solo elefante; más de 1 es delante de las manos); rigido_desde_pct: los vértices por encima de ese alto (en % del alto) van enteros al lomo, sin doblarse (lo que el modelo trae montado); trompa: tres huesos más; arreos: manta (la tela del color del equipo, ancho y largo en % del largo del cuerpo, caida en % del alto) y howdah (la plataforma de madera para el soldado, en % del largo; alto_pct de la baranda). clips: largo de cada animación en segundos (ciclo_s) y su forma. fases: en qué momento del ciclo (0 a 1) levanta cada pata (trasera izq., delantera izq., trasera der., delantera der.): caminar es el paso de cuatro tiempos; galope, el galope transverso (las traseras y las delanteras casi juntas); el ambladura del elefante y el paso de la llama van de a pares del mismo lado. pierna_grados: cuánto va y viene la pata; doblez_grados: cuánto se dobla al levantarla; lomo_grados: cuánto se arquea el lomo en el galope; rebote_pct: sube y baja del cuerpo (en % del alto); cabeceo_grados: el cuello. ataque: encabritar (se para en las patas de atrás y manotea), pisoton (levanta la mano y la trompa y pisa), cabezazo (baja la cabeza y embiste). juego: en el juego (cuadrupedo_animado.gd); galope_desde: casillas por segundo desde las que pasa de caminar a galope (con un 15 % de margen al volver); ataque_cada: cada cuántos golpes de la simulación hace su ataque; ataque_impacto_pct: en qué parte del clip de ataque cae el golpe (el clip arranca antes para que caiga cuando la simulación pega, proceso/71) (el resto del tiempo el jinete pega y el animal se queda en el lugar); vel_min_pct y vel_max_pct: tope de lo que se acelera o frena la animación para seguir a la distancia recorrida (el paso no patina dentro de esos topes). modelos: cada GLB riggeado; alto_persona: alto total en personas (la persona animada mide 1); tipo; tinte: multiplica el color de la textura. forma_tipo: el tipo de cada forma de data/arte_animales.json. especies: ver su _doc.",
  "tipos": {
   "caballo": {
    "silla_pct": 0.62,
@@ -59,7 +59,7 @@
    },
    "juego": {
     "galope_desde": 1.3,
-    "ataque_cada": 4,
+    "ataque_cada": 4, "ataque_impacto_pct": 45,
     "vel_min_pct": 50,
     "vel_max_pct": 220
    }
@@ -130,7 +130,7 @@
    },
    "juego": {
     "galope_desde": 1.3,
-    "ataque_cada": 1,
+    "ataque_cada": 1, "ataque_impacto_pct": 45,
     "vel_min_pct": 50,
     "vel_max_pct": 200
    }
@@ -187,7 +187,7 @@
    },
    "juego": {
     "galope_desde": 0.5,
-    "ataque_cada": 1,
+    "ataque_cada": 1, "ataque_impacto_pct": 45,
     "vel_min_pct": 55,
     "vel_max_pct": 190
    }
@@ -244,7 +244,7 @@
    },
    "juego": {
     "galope_desde": 0.5,
-    "ataque_cada": 1,
+    "ataque_cada": 1, "ataque_impacto_pct": 45,
     "vel_min_pct": 55,
     "vel_max_pct": 190
    }
@@ -301,7 +301,7 @@
    },
    "juego": {
     "galope_desde": 0.5,
-    "ataque_cada": 1,
+    "ataque_cada": 1, "ataque_impacto_pct": 45,
     "vel_min_pct": 55,
     "vel_max_pct": 190
    }
@@ -358,7 +358,7 @@
    },
    "juego": {
     "galope_desde": 0.5,
-    "ataque_cada": 1,
+    "ataque_cada": 1, "ataque_impacto_pct": 45,
     "vel_min_pct": 55,
     "vel_max_pct": 190
    }
@@ -415,13 +415,22 @@
    },
    "juego": {
     "galope_desde": 0.5,
-    "ataque_cada": 1,
+    "ataque_cada": 1, "ataque_impacto_pct": 45,
     "vel_min_pct": 55,
     "vel_max_pct": 190
    }
   }
  },
  "modelos": {
+    "elefante_guerra_local": { "glb": "res://assets/generados/modelos/local/animal_elefante_guerra.glb", "tipo": "elefante", "alto_persona": 2.0 },
+    "llama_local": { "glb": "res://assets/generados/modelos/local/animal_llama.glb", "tipo": "llama", "alto_persona": 1.0 },
+    "guanaco_local": { "glb": "res://assets/generados/modelos/local/animal_llama.glb", "tipo": "llama", "alto_persona": 0.95, "tinte": "#c89a66" },
+    "buey_local": { "glb": "res://assets/generados/modelos/local/animal_buey.glb", "tipo": "buey", "alto_persona": 0.95 },
+    "bufalo_local": { "glb": "res://assets/generados/modelos/local/animal_buey.glb", "tipo": "buey", "alto_persona": 0.95, "tinte": "#5a5450" },
+    "venado_local": { "glb": "res://assets/generados/modelos/local/animal_venado.glb", "tipo": "venado", "alto_persona": 0.85 },
+    "cabra_local": { "glb": "res://assets/generados/modelos/local/animal_cabra.glb", "tipo": "cabra", "alto_persona": 0.55 },
+    "cerdo_local": { "glb": "res://assets/generados/modelos/local/animal_cerdo.glb", "tipo": "cerdo", "alto_persona": 0.45 },
+    "pecari_local": { "glb": "res://assets/generados/modelos/local/animal_cerdo.glb", "tipo": "cerdo", "alto_persona": 0.42, "tinte": "#6a5a4a" },
   "caballo_criollo": {
    "glb": "res://assets/generados/modelos/local/caballo_criollo.glb",
    "tipo": "caballo",
@@ -454,7 +463,12 @@
  },
  "especies": {
   "_doc": "Sin entrada: la silueta de la especie riggeada (assets/generados/modelos/animales/<especie>.glb, de tools/exportar_animales.gd + gen3d_rig_cuadrupedo.py), con el tipo de su forma (forma_tipo) y su alto de siempre. Con entrada {modelo, tinte, escala_pct}: un modelo de la lista de arriba (para cuando haya mallas del pipeline). activo: false deja a todos los animales con la silueta fija.",
-  "activo": true
+  "llama": { "modelo": "llama_local" }, "chilihueque": { "modelo": "llama_local", "escala_pct": 92 }, "guanaco": { "modelo": "guanaco_local" },
+    "cabra": { "modelo": "cabra_local" }, "walia": { "modelo": "cabra_local", "escala_pct": 110 },
+    "bufalo": { "modelo": "bufalo_local" }, "cebu": { "modelo": "buey_local" }, "vaca": { "modelo": "buey_local" },
+    "cerdo": { "modelo": "cerdo_local" }, "pecari": { "modelo": "pecari_local" },
+    "venado": { "modelo": "venado_local" }, "taruka": { "modelo": "venado_local", "escala_pct": 90 }, "huemul": { "modelo": "venado_local", "escala_pct": 95 }, "bushbuck": { "modelo": "venado_local", "escala_pct": 90 }, "sambar": { "modelo": "venado_local", "escala_pct": 110 },
+    "activo": true
  },
  "forma_tipo": {
   "camelido": "llama",

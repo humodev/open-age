@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+  ronda 1: 26.4 fps · proceso 66.03 ms · vista 10.64 ms · actualizar 2.61 ms (avance 0.00 ms, compartidos 1.22 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.066 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.6 · esqueletos propios 83 · compartidos activos 108
+  ronda 2: 28.0 fps · proceso 60.57 ms · vista 10.04 ms · actualizar 2.12 ms (avance 0.00 ms, compartidos 1.29 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.051 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.4 · esqueletos propios 83 · compartidos activos 114
+  ronda 3: 26.9 fps · proceso 61.80 ms · vista 10.45 ms · actualizar 2.20 ms (avance 0.00 ms, compartidos 1.47 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.053 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.3 · esqueletos propios 83 · compartidos activos 106
+  ronda 4: 27.0 fps · proceso 60.67 ms · vista 9.93 ms · actualizar 2.05 ms (avance 0.00 ms, compartidos 1.24 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.051 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 83 · compartidos activos 96
+  ronda 5: 28.3 fps · proceso 63.83 ms · vista 9.43 ms · actualizar 1.81 ms (avance 0.00 ms, compartidos 1.11 ms) por cuadro
+    base linda (tierra pisada, pilas, granjas) 0.076 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 83 · compartidos activos 81
+captura: screenshots/sp/p71/fps/fps_anim_comp.png
+modelos de Meshy armados en 1105 ms (retarget incluido)
+vista (WorldView.render) ms por cuadro: mediana=10.04 [9.42811504424779, 9.93379816513762, 10.0434910714286, 10.4522990654206, 10.6442830188679] · GPU ms: [10.8470001220703, 12.3590002059937, 12.5719995498657, 12.8249998092651, 11.1680002212524]
+esqueletos compartidos activos por animación: { "mapuches_m:Chopping": 2, "mapuches_m:Idle_A": 1, "mapuches_m:Idle_mirar": 1, "mapuches_m:Idle_peso": 2, "mapuches_m:Pickaxing": 3, "mapuches_m:Walking_A": 3, "mapuches_f:Running_A": 4, "mapuches_f:Chopping": 2, "mapuches_m:Running_A": 3, "mapuches_f:Juntar": 3, "mapuches_m:Walking_carga": 27, "mapuches_m:Juntar": 1, "mapuches_f:Walking_carga": 31, "mapuches_f:Pickaxing": 2, "Idle_A": 1 }
+FPS animaciones=data compartir=true unidades en pantalla=168 animadas=168 mediana=27.0 min=26.4 max=28.3 muestras=[26.387437787259, 26.860477142487, 26.9510988383335, 28.0325387693766, 28.2827018740419]

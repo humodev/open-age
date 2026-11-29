@@ -1,0 +1,22 @@
+{
+  "_doc": "Animación pulida (proceso/71-animacion-pulida), lo que no es de la gente (src/game/pulido.gd). Solo imagen: la simulación no lo lee y el hash no cambia. giro: grados por segundo de tope al girar (grados_s; montado_grados_s y elefante_grados_s para los grandes) y suave (cuánto frena al llegar: más alto, más rápido). muertes: segundos que el cuerpo queda en el suelo (queda_s; montado_queda_s para el animal con su jinete), desvanece_s, cuánto se hunde al desvanecerse (hundir_m) y en cuánto cae la figura sin animación (maqueta_cae_s). obra: la obra de los edificios con modelo local (activo: false vuelve a la maqueta cortada); etapa 0 cimiento con zanja, estacas y cuerda; etapas 1 y 2 andamio con telas (tela, tela_alto_pct) y el modelo que sube con el porcentaje de obra; cimiento_pct: el alto que se ve al terminar la etapa 0; borde: color de la franja de material nuevo (borde_m de alto). Las etapas son las de data/arte_edades.json → obra.etapas_pct. danio: humo con menos de humo_pct de vida y fuego con menos de fuego_pct; cada emisor con cantidad, vida_s, sube_min/max, viento, radio, tam y colores (del nacer al morir, con alfa). derrumbe: dur_s de la caída, ladeo_grados, polvo (nubes por tanda, dos tandas; polvo_tam, su tamaño), escombros que quedan escombros_s y se desvanecen en escombros_desvanece_s, piezas_por_casilla (tope piezas_max), colores y suelo.",
+  "giro": { "grados_s": 540, "montado_grados_s": 320, "elefante_grados_s": 170, "suave": 11 },
+  "muertes": { "queda_s": 7.0, "montado_queda_s": 9.0, "desvanece_s": 1.6, "hundir_m": 0.18, "maqueta_cae_s": 0.45 },
+  "obra": {
+    "activo": true, "cimiento_pct": 9,
+    "estaca": "#7a5a3a", "cuerda": "#d8c8a0", "zanja": "#4e3e2c", "palo": "#8a6a44",
+    "tela": ["#d8cbb0", "#c4ae86"], "tela_alto_pct": 55,
+    "borde": "#e8d8b0", "borde_m": 0.09
+  },
+  "danio": {
+    "activo": true, "humo_pct": 66, "fuego_pct": 33,
+    "humo": { "cantidad": 14, "vida_s": 3.4, "sube_min": 0.45, "sube_max": 0.8, "empuje": 0.08, "viento_x": 0.14, "viento_z": 0.1, "radio": 0.15, "abre_grados": 14, "tam_min": 0.6, "tam_max": 1.0, "tam_inicio": 0.4, "tam_fin": 1.9, "colores": ["#3e3b38d8", "#5a5652c0", "#8a868000"] },
+    "humo_fuego": { "cantidad": 18, "vida_s": 3.6, "sube_min": 0.6, "sube_max": 1.0, "empuje": 0.12, "viento_x": 0.16, "viento_z": 0.1, "radio": 0.2, "abre_grados": 14, "tam_min": 0.7, "tam_max": 1.2, "tam_inicio": 0.5, "tam_fin": 2.3, "colores": ["#2a2624d0", "#3e3a36b0", "#5a565000"] },
+    "fuego": { "cantidad": 30, "vida_s": 0.75, "sube_min": 0.5, "sube_max": 0.95, "empuje": 0.4, "viento_x": 0.04, "viento_z": 0.02, "radio": 0.22, "abre_grados": 18, "tam_min": 0.6, "tam_max": 1.05, "tam_inicio": 1.0, "tam_fin": 0.3, "colores": ["#fff0a0ff", "#ff8a20f0", "#c0301000"] }
+  },
+  "derrumbe": {
+    "dur_s": 2.4, "ladeo_grados": 9, "polvo": 18, "polvo_tam": 0.45,
+    "escombros_s": 30, "escombros_desvanece_s": 3, "piezas_por_casilla": 7, "piezas_max": 60,
+    "colores": ["#7e766a", "#6a5038", "#9a8a6a", "#5a4a3a", "#8a7a5a"], "suelo": "#6e5e48"
+  }
+}
