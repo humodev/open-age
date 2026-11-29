@@ -1,0 +1,29 @@
+Running as unit: run-p3745154-i7956542.scope; invocation ID: 847d521be16e4f9084e2709ecd4b6fbe
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+  ronda 1: 26.5 fps · proceso 73.67 ms · vista 12.22 ms · actualizar 1.37 ms (avance 0.00 ms, compartidos 0.84 ms) por cuadro
+    cuadro 37.72 ms · simulación 4.44 ms · render CPU 4.47 ms · 2543 llamadas de dibujo · 5258 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.082 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.0 · esqueletos propios 7 · compartidos activos 88
+  ronda 2: 28.6 fps · proceso 78.66 ms · vista 11.92 ms · actualizar 1.25 ms (avance 0.00 ms, compartidos 0.84 ms) por cuadro
+    cuadro 34.97 ms · simulación 4.19 ms · render CPU 4.05 ms · 2228 llamadas de dibujo · 4854 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.075 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.0 · esqueletos propios 7 · compartidos activos 67
+  ronda 3: 28.8 fps · proceso 71.13 ms · vista 11.52 ms · actualizar 1.07 ms (avance 0.00 ms, compartidos 0.75 ms) por cuadro
+    cuadro 34.76 ms · simulación 4.61 ms · render CPU 3.98 ms · 2094 llamadas de dibujo · 4676 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.073 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.0 · esqueletos propios 7 · compartidos activos 57
+  ronda 4: 28.4 fps · proceso 70.16 ms · vista 11.72 ms · actualizar 1.13 ms (avance 0.00 ms, compartidos 0.78 ms) por cuadro
+    cuadro 35.19 ms · simulación 4.95 ms · render CPU 3.93 ms · 2093 llamadas de dibujo · 4657 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.067 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.0 · esqueletos propios 7 · compartidos activos 65
+  ronda 5: 29.2 fps · proceso 70.19 ms · vista 11.57 ms · actualizar 1.07 ms (avance 0.00 ms, compartidos 0.76 ms) por cuadro
+    cuadro 34.21 ms · simulación 4.59 ms · render CPU 3.89 ms · 2102 llamadas de dibujo · 4659 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.069 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.0 · esqueletos propios 7 · compartidos activos 73
+captura: screenshots/p70_despues/fps_anim_comp.png
+modelos de Meshy armados en 479 ms (retarget incluido)
+vista (WorldView.render) ms por cuadro: mediana=11.72 [11.5170869565217, 11.5694482758621, 11.7152807017544, 11.9239912280702, 12.2189622641509] · GPU ms: [13.4270000457764, 11.460000038147, 11.6079998016357, 11.5749998092651, 11.7880001068115]
+esqueletos compartidos activos por animación: { "sol_tawantinsuyu_hondero:Idle_A": 3, "sol_tawantinsuyu_guerrero:Idle_A": 1, "sol_tawantinsuyu_lancero:Running_A": 10, "inca_m:Running_A": 3, "inca_f:Running_A": 4, "sol_tawantinsuyu_guerrero:Walking_A": 7, "sol_tawantinsuyu_lancero:Walking_A": 3, "sol_tawantinsuyu_lancero:Melee_1H_Attack_Stab": 4, "sol_tawantinsuyu_guerrero:Melee_1H_Attack_Chop": 4, "sol_tawantinsuyu_hondero:Walking_A": 10, "sol_tawantinsuyu_hondero:Running_A": 10, "sol_tawantinsuyu_guerrero:Running_A": 10, "sol_tawantinsuyu_hondero:Throw": 2 }
+FPS animaciones=data compartir=true unidades en pantalla=348 animadas=348 mediana=28.6 min=26.5 max=29.2 muestras=[26.5129383138972, 28.418042365817, 28.5974099275658, 28.7664112376111, 29.2349466487426]

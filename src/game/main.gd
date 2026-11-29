@@ -128,8 +128,8 @@ func _ready() -> void:
 ## Las capturas y la prueba de punta a punta no leen ni escriben el archivo; para ellas
 ## están --escala=auto|0.8|1|1.25|1.5, --paleta=<modo> y --barras=1.
 func _opciones_al_arrancar() -> void:
-	var prueba := _args.has("shot") or _args.has("autotest")
-	Opciones.solo_lectura = prueba
+	var prueba := _args.has("shot") or _args.has("autotest") or _args.has("graficos") # --- rendimiento 70 --- --graficos (mediciones) no se guarda
+	Opciones.solo_lectura = prueba or Opciones.solo_lectura # --- rendimiento 70 --- las herramientas de medición lo prenden antes
 	if not prueba:
 		Opciones.cargar()
 	if _args.has("escala"):
@@ -1181,7 +1181,7 @@ func _cargar() -> void:
 		print("CARGA: %d ticks en %d ms (%s)" % [hasta, Time.get_ticks_msec() - t0, path.get_file()])
 		capa.queue_free()
 		_cargando = false
-	_build_scene(repe)
+	_build_scene(repe or _args.has("aivai")) # --- rendimiento 70 --- una partida de espectador guardada vuelve sin niebla, como era
 	var tms := sim.tick * sim.tick_ms
 	if repe:
 		ctrl.enabled = false

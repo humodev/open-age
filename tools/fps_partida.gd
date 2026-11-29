@@ -17,6 +17,7 @@ func _initialize() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Graficos.sin_tope = true
+	Opciones.solo_lectura = true # no se tocan las opciones del jugador
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	main = load("res://src/game/main.tscn").instantiate()
 	root.add_child(main)

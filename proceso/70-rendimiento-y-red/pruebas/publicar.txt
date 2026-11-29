@@ -1,0 +1,33 @@
+Raíces 2026.11.29-5c90d69 · Godot 4.7.2.stable · salida /home/humodev/_01_Projects/raices-builds/2026.11.29-5c90d69
+
+== Importar recursos
+
+== Exportar Linux
+   raices.x86_64: 682 MB
+
+== Exportar Windows
+   raices.exe: 716 MB
+
+== Versión de la exportación = versión del proyecto
+   proyecto:    2026.11.29-5c90d69-godot4.7-3d71e1cadfb8fc02
+   exportación: 2026.11.29-5c90d69-godot4.7-3d71e1cadfb8fc02
+
+== La exportación de Linux arranca y juega 30 s sin ventana
+PARTIDA A MEDIDA: 0:30 de juego · 0:tawantinsuyu pob 7 edad 1 · 1:etiopia pob 8 edad 1 · mapa rio de 128
+
+== Determinismo (tests/test_determinism.gd)
+ticks=3000 hash=3617052205
+DETERMINISMO: OK
+
+== Dos clientes por el relevo (tests/red_relevo.gd, con la versión distinta rechazada)
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+anfitrión: tick 1200 hash 2918175676 · cliente 2918175676 · comandos por el relevo [26, 27] · retardo 2 turnos (ping 18 ms)
+RED RELEVO: OK
+
+== Armar los zip
+   /home/humodev/_01_Projects/raices-builds/2026.11.29-5c90d69/raices-2026.11.29-5c90d69-linux-x86_64.zip  426 MB
+   /home/humodev/_01_Projects/raices-builds/2026.11.29-5c90d69/raices-2026.11.29-5c90d69-windows-x86_64.zip  435 MB
+
+(No se subió nada: para subir, tools/publicar.sh --subir)
+
+PUBLICAR: OK · 2026.11.29-5c90d69 · /home/humodev/_01_Projects/raices-builds/2026.11.29-5c90d69

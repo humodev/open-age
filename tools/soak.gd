@@ -25,6 +25,7 @@ var _partidas := 1
 var _guardado := false
 var _cam_t := 0.0
 var _rng := RandomNumberGenerator.new()
+var _vieja: Sim = null # la partida que se está cerrando
 
 
 func _initialize() -> void:
@@ -32,6 +33,7 @@ func _initialize() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_rng.seed = int(args.get("seed", "7"))
+	Opciones.solo_lectura = true # no se tocan las opciones del jugador
 	main = load("res://src/game/main.tscn").instantiate()
 	root.add_child(main)
 	var ruta := str(args.get("csv", "user://soak.csv"))
@@ -65,8 +67,8 @@ func _cuadro() -> void:
 	if dt > 50000:
 		_lentos += 1
 	var sim: Sim = main.get("sim")
-	if sim == null or main.get("_cargando"):
-		return
+	if sim == null or main.get("_cargando") or sim == _vieja:
+		return # (reiniciar tarda un cuadro: hasta que no hay partida nueva, se espera)
 	var ahora := Time.get_ticks_msec()
 	var min_real := (ahora - _t0) / 60000.0
 	_camara(dt / 1000000.0, sim)
@@ -78,6 +80,7 @@ func _cuadro() -> void:
 		a.erase("cargar")
 		a["seed"] = str(_rng.randi() % 100000)
 		_linea(sim, min_real, evento)
+		_vieja = sim
 		main.call("_start", a)
 		return
 	if not _guardado and min_real >= float(args.get("guardar_min", "60")):
@@ -88,9 +91,10 @@ func _cuadro() -> void:
 		_linea(sim, min_real, "guardado en el tick %d: %s" % [tick_antes, ruta])
 		var a: Dictionary = (main.get("_args") as Dictionary).duplicate(true)
 		a["cargar"] = ruta
+		_vieja = sim
 		main.call("_start", a)
 		await process_frame
-		while main.get("_cargando") or main.get("sim") == null:
+		while main.get("_cargando") or main.get("sim") == null or main.get("sim") == _vieja:
 			await process_frame
 		var s2: Sim = main.get("sim")
 		_linea(s2, (Time.get_ticks_msec() - _t0) / 60000.0, "cargado: tick %d/%d hash %s" % [s2.tick, tick_antes, "igual" if s2.state_hash() == hash_antes else "DISTINTO"])

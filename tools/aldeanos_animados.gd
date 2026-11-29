@@ -33,6 +33,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Graficos.sin_tope = true # --- rendimiento 70 --- main aplica los gráficos sin sincronización ni tope
+	Opciones.solo_lectura = true # y no se tocan las opciones del jugador
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	match args.get("modo", "poses"):
 		"poses":
