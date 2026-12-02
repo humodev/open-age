@@ -1,0 +1,111 @@
+{
+  "_doc": "--- trailer (proceso/75) --- El tráiler del juego, toma por toma y en orden. Lo graba y lo edita tools/trailer.sh (tools/trailer.py); cada toma de juego se graba sola con `godot --write-movie … -- --cine=<id>` (src/game/cine.gd). Casi todas son partidas reales de IA contra IA (args iguales a los de --explorar, que encontró los momentos: proceso/75). Toma de juego: args (los mismos de la línea de comandos), previo_s (segundos de partida simulados antes de dibujar), entrada (segundos grabados antes de la cámara, que se cortan), dur (segundos que quedan), desde (origen de los focos: demo, base, base1, capital, capital1, centro, sitio, maravilla, mapa) o punto [x, y] del mapa, seguir ({que: pelea | tipo | ejercito, tipos, jugador, radio, grupo, suave}: la cámara va detrás de la acción), curva (suave, muy_suave o lineal), claves (t en s, foco [x, z] en casillas desde el origen o lo seguido, zoom, yaw y pitch en grados), hud (true: con la interfaz), sin_ia_local (el jugador 0 lo manejan las acciones), acciones (t, hacer: pueblo, seleccionar, orden, construir, colocar, danar, derribar, marcha) y rotulo (nombre abajo a la izquierda, con la faja del pueblo). Cartel: cartel {titulo, sub, estandartes, faja, fajas, creditos} y dur. fundido: segundos de fundido con la toma anterior. Música: pistas con desde y hasta (segundos o «toma:<id>», el comienzo de esa toma en el tráiler), inicio (s en la pista), db y fundido; todas CC0 u obra propia (assets/CREDITOS.md). sfx_db: volumen de los sonidos del juego grabados con cada toma. fotos: las tomas de las tres fotos del README.",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "fundido": 0.5,
+  "sfx_db": -4,
+  "grado": "eq=contrast=1.04:saturation=1.06:gamma=0.98,colorbalance=rm=0.02:bm=-0.02:rh=0.02:bh=-0.03",
+  "fotos": ["tawantinsuyu", "batalla", "maravilla"],
+  "musica": [
+    {"archivo": "assets/audio/musica/tawantinsuyu/musica_andes_flauta_de_pan_1.ogg", "desde": 0.0, "inicio": 0.0, "hasta": "toma:defender", "db": -3, "fundido": 2.0, "credito": "«Peru Style 3», Tozan (CC0)"},
+    {"archivo": "assets/audio/musica/musica_marcha_batalla.ogg", "desde": "toma:defender", "inicio": 0.0, "hasta": "toma:sitio", "db": -10, "fundido": 1.5, "credito": "«March of Manganda», Eldritch Grim (CC0)"},
+    {"archivo": "assets/audio/musica/palmares/musica_palmares_ngoma_marimba_1.ogg", "desde": "toma:sitio", "inicio": 0.0, "hasta": 999.0, "db": -2, "fundido": 2.5, "credito": "ngoma y marimba sintetizadas, obra propia"}
+  ],
+  "tomas": [
+    {"id": "apertura", "cartel": {"titulo": "Seis pueblos del sur global", "sub": "1400 – 1800", "estandartes": true}, "dur": 3.5},
+
+    {"id": "pueblos", "args": {"menu": "1", "abrir": "pueblos", "pueblo": "tawantinsuyu", "seed": "11"}, "hud": true,
+     "entrada": 1.5, "dur": 5.5,
+     "acciones": [{"t": 0.9, "hacer": "pueblo", "i": 0}, {"t": 1.8, "hacer": "pueblo", "i": 1}, {"t": 2.7, "hacer": "pueblo", "i": 2}, {"t": 3.6, "hacer": "pueblo", "i": 3}, {"t": 4.5, "hacer": "pueblo", "i": 4}]},
+
+    {"id": "tawantinsuyu", "rotulo": {"texto": "Tawantinsuyu", "pueblo": "tawantinsuyu"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 648, "punto": [26, 30], "entrada": 1.5, "dur": 4.2,
+     "claves": [{"t": 0, "foco": [-4, -6], "zoom": 30, "yaw": 25, "pitch": 34}, {"t": 4.2, "foco": [0, 3], "zoom": 26, "yaw": 50, "pitch": 38}]},
+
+    {"id": "guaranies", "rotulo": {"texto": "Guaraníes", "pueblo": "guaranies"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 656, "punto": [110, 106], "entrada": 1.5, "dur": 3.8,
+     "claves": [{"t": 0, "foco": [-4, -4], "zoom": 28, "yaw": 240, "pitch": 46}, {"t": 3.8, "foco": [-6, -6], "zoom": 30, "yaw": 215, "pitch": 48}]},
+
+    {"id": "etiopia", "rotulo": {"texto": "Etiopía", "pueblo": "etiopia"},
+     "args": {"civ": "etiopia", "rival": "palmares", "terreno": "mesetas", "seed": "5", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 402, "punto": [22, 20], "entrada": 1.5, "dur": 3.8,
+     "claves": [{"t": 0, "foco": [4, 4], "zoom": 30, "yaw": 30, "pitch": 36}, {"t": 3.8, "foco": [-1, -2], "zoom": 26, "yaw": 55, "pitch": 38}]},
+
+    {"id": "palmares", "rotulo": {"texto": "Palmares", "pueblo": "palmares"},
+     "args": {"civ": "etiopia", "rival": "palmares", "terreno": "mesetas", "seed": "5", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 340, "punto": [105, 103], "entrada": 1.5, "dur": 3.8,
+     "claves": [{"t": 0, "foco": [-3, -3], "zoom": 26, "yaw": 210, "pitch": 36}, {"t": 3.8, "foco": [-1, -2], "zoom": 30, "yaw": 240, "pitch": 40}]},
+
+    {"id": "ayutthaya", "rotulo": {"texto": "Ayutthaya", "pueblo": "ayutthaya"},
+     "args": {"civ": "ayutthaya", "rival": "mapuches", "terreno": "llano", "seed": "7", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 300, "desde": "capital", "entrada": 1.5, "dur": 3.8,
+     "claves": [{"t": 0, "foco": [3, 4], "zoom": 28, "yaw": 55, "pitch": 34}, {"t": 3.8, "foco": [-2, 0], "zoom": 26, "yaw": 30, "pitch": 38}]},
+
+    {"id": "mapuches", "rotulo": {"texto": "Mapuches", "pueblo": "mapuches"},
+     "args": {"civ": "ayutthaya", "rival": "mapuches", "terreno": "llano", "seed": "7", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 330, "desde": "capital1", "entrada": 1.5, "dur": 3.8,
+     "claves": [{"t": 0, "foco": [-3, -3], "zoom": 28, "yaw": 215, "pitch": 36}, {"t": 3.8, "foco": [-1, -2], "zoom": 26, "yaw": 240, "pitch": 40}]},
+
+    {"id": "trabajo", "rotulo": {"texto": "Trabajar la tierra"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 72, "punto": [28, 21], "seguir": {"que": "tipo", "tipos": ["aldeano"], "jugador": 0, "grupo": 5, "suave": 2.0},
+     "entrada": 1.5, "dur": 4.5,
+     "claves": [{"t": 0, "foco": [0, 0], "zoom": 11, "yaw": 30, "pitch": 32}, {"t": 4.5, "foco": [0, 0], "zoom": 13, "yaw": 55, "pitch": 36}]},
+
+    {"id": "paisaje", "rotulo": {"texto": "Sierras, ríos y quebradas"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 600, "punto": [40, 40], "entrada": 1.5, "dur": 5.0, "curva": "lineal",
+     "claves": [{"t": 0, "foco": [-8, -10], "zoom": 62, "yaw": 25, "pitch": 34}, {"t": 5.0, "foco": [10, 8], "zoom": 58, "yaw": 50, "pitch": 38}]},
+
+    {"id": "jugar", "hud": true, "sin_ia_local": true,
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 505, "desde": "capital", "entrada": 1.5, "dur": 5.5,
+     "acciones": [{"t": 0.3, "hacer": "construir", "tipo": "casa", "n": 3, "en": [5, -3]}, {"t": 1.6, "hacer": "colocar"},
+                  {"t": 3.2, "hacer": "orden", "tipo": "militar", "n": 10, "en": [6, 6]}],
+     "claves": [{"t": 0, "foco": [3, 0], "zoom": 28, "yaw": 45, "pitch": 52}, {"t": 1.8, "foco": [3, 0], "zoom": 28, "yaw": 45, "pitch": 52}, {"t": 5.5, "foco": [6, 4], "zoom": 25, "yaw": 45, "pitch": 52}]},
+
+    {"id": "defender", "cartel": {"titulo": "Defender lo propio", "faja": "tawantinsuyu"}, "dur": 2.4},
+
+    {"id": "batalla",
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 902, "punto": [44, 48], "seguir": {"que": "pelea", "radio": 14, "suave": 1.5},
+     "entrada": 2.0, "dur": 6.0,
+     "claves": [{"t": 0, "foco": [0, 0], "zoom": 19, "yaw": 25, "pitch": 32}, {"t": 6.0, "foco": [0, 0], "zoom": 16, "yaw": 60, "pitch": 36}]},
+
+    {"id": "jugar_tropa", "hud": true,
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 1572, "punto": [76, 71], "seguir": {"que": "pelea", "radio": 14, "suave": 1.2},
+     "entrada": 1.5, "dur": 4.5,
+     "acciones": [{"t": 0.4, "hacer": "seleccionar", "tipo": "militar", "n": 14}],
+     "claves": [{"t": 0, "foco": [0, 0], "zoom": 26, "yaw": 45, "pitch": 50}, {"t": 4.5, "foco": [0, 0], "zoom": 25, "yaw": 45, "pitch": 50}]},
+
+    {"id": "montados", "rotulo": {"texto": "Caballos y elefantes"},
+     "args": {"demo": "batalla", "civ": "ayutthaya", "rival": "mapuches", "terreno": "llano", "seed": "7"},
+     "desde": "demo", "entrada": 2.5, "dur": 5.5,
+     "seguir": {"que": "tipo", "tipos": ["elefante_rey", "chang_suek"], "jugador": 0, "grupo": 8, "suave": 1.2},
+     "acciones": [
+       {"t": -2.5, "hacer": "marcha", "jugador": 0, "tipos": ["elefante_rey", "chang_suek", "chang_suek"], "n": 6, "columnas": 3, "desde": [-11, -2], "hacia": [8, 0], "atacar": true},
+       {"t": -2.5, "hacer": "marcha", "jugador": 1, "tipos": ["infanteria_montada", "jinete"], "n": 8, "columnas": 4, "desde": [10, -2], "hacia": [-8, 0], "atacar": true}],
+     "claves": [{"t": 0, "foco": [0, 0], "zoom": 19, "yaw": 20, "pitch": 30}, {"t": 5.5, "foco": [0, 0], "zoom": 21, "yaw": 55, "pitch": 34}]},
+
+    {"id": "fuego", "rotulo": {"texto": "Asedio y fuego"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 1661, "punto": [47, 54], "entrada": 1.5, "dur": 6.0,
+     "claves": [{"t": 0, "foco": [-1, -2], "zoom": 17, "yaw": 30, "pitch": 34}, {"t": 6.0, "foco": [0, 0], "zoom": 15, "yaw": 55, "pitch": 36}]},
+
+    {"id": "sitio", "rotulo": {"texto": "Sitios sagrados"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 380, "punto": [64, 64], "entrada": 1.5, "dur": 4.5,
+     "claves": [{"t": 0, "foco": [0, 0], "zoom": 15, "yaw": 30, "pitch": 40}, {"t": 4.5, "foco": [0, 0], "zoom": 13, "yaw": 55, "pitch": 42}]},
+
+    {"id": "maravilla", "rotulo": {"texto": "Una maravilla en obra"},
+     "args": {"civ": "tawantinsuyu", "rival": "guaranies", "terreno": "sierra", "seed": "3", "aivai": "1", "dificultad": "dificil"},
+     "previo_s": 2160, "punto": [82, 84], "entrada": 1.5, "dur": 6.0, "curva": "muy_suave",
+     "claves": [{"t": 0, "foco": [0, 0], "zoom": 27, "yaw": 20, "pitch": 36}, {"t": 6.0, "foco": [0, 0], "zoom": 36, "yaw": 70, "pitch": 42}]},
+
+    {"id": "final", "cartel": {"titulo": "Raíces", "sub": "Estrategia en tiempo real · 1400 – 1800", "fajas": true, "creditos": true}, "dur": 6.0, "fundido": 1.0}
+  ]
+}

@@ -79,6 +79,7 @@ const REPLAY := "user://ultima_partida.json"
 var _cargando := false # re-simulando una carga: no se dibuja ni se atienden teclas
 var _prox_autoguardado := 0 # tick del próximo autoguardado
 var _nombre_repe := "" # archivo de la repetición de esta partida en user://repeticiones/
+var _cine: Cine # --- trailer (proceso/75) --- la toma que se graba (--cine)
 var _guardado_hash := -1 # hash esperado al terminar una carga (-1: no se comprueba)
 
 
@@ -89,6 +90,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if _args.has("cine"): # --- trailer (proceso/75) --- la toma trae sus propios argumentos
+		_args = Cine.args_de(str(_args["cine"]), _args)
 	if _args.has("imprimir-version"): # --- versiones --- (proceso/44: tools/publicar.sh)
 		print("VERSION: %s" % RedRelevo.version())
 		get_tree().quit()
@@ -128,7 +131,7 @@ func _ready() -> void:
 ## Las capturas y la prueba de punta a punta no leen ni escriben el archivo; para ellas
 ## están --escala=auto|0.8|1|1.25|1.5, --paleta=<modo> y --barras=1.
 func _opciones_al_arrancar() -> void:
-	var prueba := _args.has("shot") or _args.has("autotest") or _args.has("graficos") # --- rendimiento 70 --- --graficos (mediciones) no se guarda
+	var prueba := _args.has("shot") or _args.has("autotest") or _args.has("graficos") or _args.has("cine") # --- rendimiento 70 --- --graficos (mediciones) no se guarda
 	Opciones.solo_lectura = prueba or Opciones.solo_lectura # --- rendimiento 70 --- las herramientas de medición lo prenden antes
 	if not prueba:
 		Opciones.cargar()
@@ -463,6 +466,12 @@ func _build_scene(aivai: bool) -> void:
 	Textos.datos(sim.data) # --- ronda 7 --- sin las notas «[verificar]» y con los niveles por tropa
 	if _args.has("demo"):
 		_demo(_args["demo"])
+	if _args.has("explorar"): # --- trailer (proceso/75) --- buscar momentos sin dibujar, y salir
+		Cine.explorar(sim, _args)
+		get_tree().quit.call_deferred(0)
+		return
+	if _args.has("cine"): # --- trailer (proceso/75) --- adelantar la partida antes de dibujarla
+		Cine.adelantar(sim, str(_args["cine"]))
 
 	WorldView.piezas_on = str(_args.get("piezas", "1")) != "0" # --- proceso 64 --- --piezas=0 para medir
 	view = WorldView.new()
@@ -556,6 +565,11 @@ func _build_scene(aivai: bool) -> void:
 		# Captura reproducible: ninguna entrada real afecta la partida.
 		ctrl.enabled = false
 		get_viewport().gui_disable_input = true
+	if _args.has("cine"): # --- trailer (proceso/75) ---
+		_cine = Cine.new()
+		_cine.name = "Cine"
+		add_child(_cine)
+		_cine.setup(self, str(_args["cine"]))
 
 
 func _demo(kind: String) -> void:
@@ -1203,7 +1217,7 @@ func _cargar() -> void:
 ## repetición, una demo ni una captura.
 func puede_guardar() -> bool:
 	return sim != null and not _menu_mode and not _cargando and not _replay_meta.is_empty() \
-		and not (_args.has("replay") or _args.has("demo") or _args.has("shot"))
+		and not (_args.has("replay") or _args.has("demo") or _args.has("shot") or _args.has("cine"))
 
 
 ## Guarda la partida en user://partidas/. `tipo`: "partida" (a mano, un archivo por vez),
@@ -1487,7 +1501,7 @@ var sim_us := 0 # --- rendimiento 70 --- µs de simulación acumulados (para med
 
 
 func _process(delta: float) -> void:
-	if _cargando: # --- fluidez 6 ---
+	if _cargando or view == null: # --- fluidez 6 --- (y --explorar, que sale sin armar la vista)
 		return
 	_errores.flush(sim)
 	if not paused:
@@ -1514,6 +1528,8 @@ func _process(delta: float) -> void:
 			if us > int(sim.tick_ms * 1000 / maxf(1.0, speed)):
 				sim.tele.add(sim.tick, "tick_lento", -1, -1, -1, {"ms": us / 1000, "x": speed}, "tl", 50)
 			view.on_tick(sim.events)
+			if _cine != null: # --- trailer (proceso/75) --- la cámara que sigue la pelea
+				_cine.on_events(sim.events)
 			hud.on_events(sim.events)
 			audio.on_events(sim.events)
 			_acc -= tick_s

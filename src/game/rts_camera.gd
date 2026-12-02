@@ -20,6 +20,7 @@ var _zoom_target := 28.0
 var map_size := 128.0
 var edge_pan := true
 var _drag := false
+var yaw_cine := NAN # --- trailer (proceso/75) --- giro de la cinemática (--cine); NAN: el de los datos
 
 
 ## data/interfaz.json → camara (se lee una vez).
@@ -55,7 +56,7 @@ func _ready() -> void:
 
 
 func forward_xz() -> Vector3:
-	var yaw := deg_to_rad(_f("yaw_deg", YAW_DEG))
+	var yaw := deg_to_rad(_f("yaw_deg", YAW_DEG) if is_nan(yaw_cine) else yaw_cine)
 	return Vector3(sin(yaw), 0, cos(yaw))
 
 
