@@ -104,6 +104,8 @@ func _ready() -> void:
 		AldeanoAnimado.forzar_compartir = int(_args["compartir"])
 		AldeanoAnimado.cfg()
 		AldeanoAnimado.compartir = AldeanoAnimado.forzar_compartir == 1
+	if _args.get("realismo", "1") == "0": # --- realismo (proceso/76) --- --realismo=0: la luz de antes, para comparar
+		Ambiente.realismo_on = false
 	# --- escala --- (--ventana=ANCHOxALTO: ventana de ese tamaño, para capturas a otras resoluciones)
 	if _args.has("ventana"):
 		_ventana(str(_args["ventana"]))
@@ -294,6 +296,23 @@ func _apply_ambiente(terrain: String) -> void:
 	_env.glow_intensity = 0.3
 	_env.glow_bloom = 0.05
 	_env.glow_hdr_threshold = 1.1
+	# --- realismo (proceso/76) --- posproceso de data/ambiente.json → realismo.post
+	if Ambiente.realismo_on and a.has("realismo"):
+		var po: Dictionary = (a["realismo"] as Dictionary).get("post", {})
+		_env.tonemap_mode = {"agx": Environment.TONE_MAPPER_AGX, "aces": Environment.TONE_MAPPER_ACES, "filmic": Environment.TONE_MAPPER_FILMIC}.get(String(po.get("tonemap", "agx")), Environment.TONE_MAPPER_AGX)
+		_env.ssao_radius = Ambiente.pct(po.get("ssao_radio_cm", 120))
+		_env.ssao_intensity = Ambiente.pct(po.get("ssao_intensidad", 180))
+		_env.ssao_power = Ambiente.pct(po.get("ssao_potencia", 150))
+		_env.ssao_detail = Ambiente.pct(po.get("ssao_detalle", 60))
+		_env.ssao_light_affect = Ambiente.pct(po.get("ssao_luz", 0))
+		_env.ssil_radius = Ambiente.pct(po.get("ssil_radio_cm", 300))
+		_env.ssil_intensity = Ambiente.pct(po.get("ssil_intensidad", 100))
+		_env.glow_intensity = Ambiente.pct(po.get("brillo", 30))
+		_env.glow_bloom = Ambiente.pct(po.get("brillo_bloom", 5))
+		_env.glow_hdr_threshold = Ambiente.pct(po.get("brillo_umbral", 110))
+		_env.fog_aerial_perspective = Ambiente.pct(po.get("perspectiva_aerea", 30))
+		_env.fog_sun_scatter = Ambiente.pct(po.get("dispersion_sol", 0))
+		_sun.shadow_opacity = Ambiente.pct(po.get("sombra_opacidad", 100))
 # --- fin ambiente por bioma ---
 
 

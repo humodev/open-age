@@ -70,8 +70,11 @@ func look_at_point(p: Vector3) -> void:
 
 
 func _apply() -> void:
-	focus.x = clampf(focus.x, -4.0, map_size + 4.0)
-	focus.z = clampf(focus.z, -4.0, map_size + 4.0)
+	# El centro de la vista no sale más de margen_borde casillas del mapa: el paisaje de afuera
+	# (BordeMapa, proceso/76) se ve en los costados, pero no se puede pasear por él.
+	var mb := _f("margen_borde", 4.0)
+	focus.x = clampf(focus.x, -mb, map_size + mb)
+	focus.z = clampf(focus.z, -mb, map_size + mb)
 	var pitch := deg_to_rad(pitch_deg)
 	var dist := zoom * k_dist()
 	var back := -forward_xz() * cos(pitch) * dist

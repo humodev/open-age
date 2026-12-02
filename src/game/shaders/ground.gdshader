@@ -43,6 +43,17 @@ uniform float road_kerb = 0.14;
 // saturado que los edificios; data/ambiente.json → suelo).
 uniform float suelo_valor = 1.0;
 uniform float suelo_sat = 1.0;
+uniform float suelo_calvas = 0.0; // proceso/76: fuerza de las calvas de tierra en el pasto
+uniform float lecho_valor = 1.0; // proceso/76: valor del lecho bajo el agua (más oscuro, agua más honda)
+// Borde del mapa (proceso/76, como AoE4): el paisaje sigue afuera (BordeMapa), una línea
+// pintada marca el límite y todo se oscurece hasta el negro entre borde_desde y borde_hasta
+// casillas fuera del mapa (data/ambiente.json → borde).
+uniform float borde_desde = 0.0;
+uniform float borde_hasta = 22.0;
+uniform vec4 borde_linea : source_color = vec4(0.94, 0.89, 0.77, 0.6);
+uniform float borde_linea_ancho = 0.3;
+uniform float borde_desaturar = 0.45;
+uniform float borde_salto = 0.35; // cuánto se oscurece de una al cruzar la línea
 
 varying vec3 wpos;
 varying vec3 wnorm;
@@ -103,6 +114,13 @@ void fragment() {
 	float n_fine = texture(noise_tex, p * 0.35).r;
 	vec4 sp = texture(splat, p / map_size);
 	vec2 sp2 = texture(splat2, p / map_size).rg;
+	// Afuera del mapa las mezclas se estiran desde la orilla: se apagan de a poco (la tierra
+	// pisada y el barro no siguen en rayas; el pasto seco sí, que es paisaje).
+	vec2 o_out = max(max(-p, p - vec2(map_size)), vec2(0.0));
+	float d_out = length(o_out);
+	float k_out = smoothstep(0.0, 5.0, d_out);
+	sp.rg *= 1.0 - k_out;
+	sp2 *= 1.0 - k_out;
 
 	vec3 col = detiled(t_grass, uv, n_mid, far);
 	vec3 nrm = texture(n_grass, uv).rgb;
@@ -117,6 +135,16 @@ void fragment() {
 	}
 	// Variación grande de tono, para que el llano no sea un solo verde.
 	col *= mix(vec3(0.86, 0.9, 0.86), vec3(1.08, 1.06, 0.98), n_mac);
+	// --- realismo (proceso/76) --- calvas de tierra entre el pasto, como el AoE4: manchas grandes
+	// de borde roto donde el pasto ralea y asoma la tierra (suelo_calvas, data/ambiente.json).
+	if (suelo_calvas > 0.001) {
+		float nb2 = texture(noise_tex, p * 0.031 + vec2(0.77, 0.19)).r;
+		float calva = smoothstep(0.56, 0.74, nb2 + (n_fine - 0.5) * 0.3 + (n_mid - 0.5) * 0.15) * (1.0 - lush);
+		if (calva > 0.001) {
+			vec3 tierra = detiled(t_dirt, uv * 0.95, n_mid, far) * dirt_tint * vec3(0.92, 0.9, 0.86);
+			col = mix(col, mix(col, tierra, 0.75), calva * suelo_calvas);
+		}
+	}
 	// Barro en las orillas.
 	float mud = smoothstep(0.25, 0.7, sp.g + (n_fine - 0.5) * 0.5);
 	if (mud > 0.001) {
@@ -160,13 +188,13 @@ void fragment() {
 		vec3 sand = mix(dirt_c, vec3(luma(dirt_c)), 0.3) * vec3(1.05, 1.0, 0.86);
 		vec3 pebbles = texture(t_rock, p * 0.9 + vec2(0.37, 0.11)).rgb * vec3(1.0, 0.97, 0.9);
 		sand = mix(sand, pebbles, smoothstep(0.35, 0.65, n_mid) * 0.7 + 0.2);
-		col = mix(col, sand, under * 0.7);
+		col = mix(col, sand * lecho_valor, under * 0.7);
 		col *= mix(1.0, 0.5, smoothstep(-0.45, -0.85, wpos.y));
 	}
 	col *= tint.rgb;
 	col = mix(vec3(luma(col)), col, suelo_sat) * suelo_valor;
 	// Caminos: huella de tierra con dos rodadas y empedrado de losas con cordón de piedras.
-	if (road_on) {
+	if (road_on && d_out < 0.5) {
 		vec2 rd = texture(road_tex, p / map_size).rg;
 		float tr = smoothstep(0.5, 0.64, rd.g + (n_fine - 0.5) * 0.22);
 		if (tr > 0.001) {
@@ -192,15 +220,30 @@ void fragment() {
 	vec2 g = abs(fract(p) - 0.5);
 	float gw = fwidth(p.x) * 1.2;
 	float line = smoothstep(0.5 - gw, 0.5, max(g.x, g.y));
-	col = mix(col, vec3(1.0), line * grid_alpha);
-	// Fuera del mapa.
 	float inside = step(0.0, p.x) * step(0.0, p.y) * step(p.x, map_size) * step(p.y, map_size);
-	col = mix(col * 0.28, col, inside);
+	col = mix(col, vec3(1.0), line * grid_alpha * inside);
+	// Fuera del mapa (proceso/76): una pincelada marca el límite (ancho y fuerza que cambian a lo
+	// largo, como un trazo) y afuera el paisaje se apaga y se oscurece hasta el negro; el borde
+	// del oscurecido también tiembla, para que no sea una regla.
+	float sd = d_out > 0.0 ? d_out : -min(min(p.x, p.y), min(map_size - p.x, map_size - p.y));
+	float along = (abs(o_out.x) > abs(o_out.y) || (d_out <= 0.0 && min(p.x, map_size - p.x) < min(p.y, map_size - p.y))) ? p.y : p.x;
+	float pres = texture(noise_tex, vec2(along * 0.045, 0.37)).r;
+	float pres2 = texture(noise_tex, vec2(along * 0.21, 0.71)).r;
+	float lw = borde_linea_ancho * (0.55 + 0.9 * pres);
+	float lc = sd + (pres2 - 0.5) * 0.18;
+	float stroke = (1.0 - smoothstep(lw * 0.35, lw * 0.5 + fwidth(sd), abs(lc))) * smoothstep(0.15, 0.5, pres * 0.6 + pres2 * 0.6);
+	float dd = d_out + (n_mid - 0.5) * 2.4 + (n_fine - 0.5) * 0.8;
+	float dark = smoothstep(borde_desde, borde_hasta, dd);
+	col = mix(col, vec3(luma(col)), borde_desaturar * smoothstep(0.0, 3.0, d_out));
+	col *= (1.0 - dark) * (1.0 - dark) * (1.0 - borde_salto * smoothstep(0.0, 1.2, d_out));
+	float line_light = 1.0;
 	if (fog_on) {
 		float f = texture(fog_tex, p / map_size).r * 255.0 / 2.0;
 		float light = f < 0.5 ? mix(0.04, 0.42, f * 2.0) : mix(0.42, 1.0, (f - 0.5) * 2.0);
 		col *= light;
+		line_light = max(light, 0.3); // el límite se adivina también en lo no explorado
 	}
+	col = mix(col, borde_linea.rgb * mix(0.6, 1.0, pres2) * line_light, stroke * borde_linea.a);
 	ALBEDO = col;
 	NORMAL_MAP = nrm;
 	NORMAL_MAP_DEPTH = mix(0.7, 0.35, far);

@@ -136,6 +136,7 @@ static func aplicar(main: Node) -> void:
 	if env is Environment:
 		(env as Environment).ssao_enabled = bool(ef.get("ssao", true))
 		(env as Environment).glow_enabled = bool(ef.get("glow", true))
+		(env as Environment).ssil_enabled = bool(ef.get("ssil", false)) # --- realismo (proceso/76) ---
 	var ms := int(ef.get("msaa", 2))
 	vp.msaa_3d = Viewport.MSAA_4X if ms >= 4 else (Viewport.MSAA_2X if ms >= 2 else Viewport.MSAA_DISABLED)
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(ef.get("fxaa", true)) else Viewport.SCREEN_SPACE_AA_DISABLED
