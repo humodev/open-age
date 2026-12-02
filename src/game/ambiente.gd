@@ -4,6 +4,8 @@ class_name Ambiente
 
 static var _raw: Dictionary
 static var _cache := {}
+## --- realismo (proceso/76) --- false (--realismo=0): la luz y el suelo de antes, para comparar.
+static var realismo_on := true
 
 
 ## Datos del mapa ya mezclados con "base".
@@ -13,8 +15,42 @@ static func of(terrain: String) -> Dictionary:
 	if _raw.is_empty():
 		_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/ambiente.json"))
 	var d := _merge(_raw["base"], _raw.get(terrain, {}))
+	if realismo_on and d.has("realismo"):
+		_realismo(d, d["realismo"])
+	elif not realismo_on:
+		d["borde"] = {"ancho": 0}
 	_cache[terrain] = d
 	return d
+
+
+## --- realismo (proceso/76) --- Ajuste común a todos los mapas, encima de lo de cada uno (así cada
+## bioma conserva su diferencia): sol más bajo y cálido (sombras largas), menos relleno y menos
+## ambiente (sombras con cuerpo), menos saturación y algo más de contraste, suelo más oscuro.
+static func _realismo(d: Dictionary, r: Dictionary) -> void:
+	var so: Dictionary = d["sol"]
+	so["altura"] = float(so["altura"]) + float(r.get("sol_altura_delta", 0))
+	so["energia"] = float(so["energia"]) * pct(r.get("sol_energia_pct", 100))
+	var c := col(so["color"])
+	var cal := pct(r.get("sol_calido", 0))
+	so["color"] = Color(c.r, c.g * (1.0 - cal * 0.35), c.b * (1.0 - cal)).to_html(false)
+	d["relleno"]["energia"] = float(d["relleno"]["energia"]) * pct(r.get("relleno_pct", 100))
+	d["ambiente"] = float(d["ambiente"]) * pct(r.get("ambiente_pct", 100))
+	d["saturacion"] = float(d["saturacion"]) * pct(r.get("saturacion_pct", 100))
+	d["contraste"] = float(d["contraste"]) + float(r.get("contraste_delta", 0))
+	d["exposicion"] = float(d["exposicion"]) + float(r.get("exposicion_delta", 0))
+	var su: Dictionary = d["suelo"]
+	su["valor"] = float(su.get("valor", 100)) * pct(r.get("suelo_valor_pct", 100))
+	su["saturacion"] = float(su.get("saturacion", 100)) * pct(r.get("suelo_sat_pct", 100))
+	su["calvas"] = su.get("calvas", r.get("suelo_calvas", 0))
+	su["lecho"] = su.get("lecho", r.get("lecho", 100))
+	var ni: Dictionary = d["niebla"]
+	ni["desde"] = float(ni["desde"]) * pct(r.get("niebla_desde_pct", 100))
+	ni["maxima"] = float(ni["maxima"]) * pct(r.get("niebla_pct", 100))
+	var ag: Dictionary = d["agua"]
+	ag["reflejo"] = float(ag["reflejo"]) * pct(r.get("agua_reflejo_pct", 100))
+	ag["turbidez"] = float(ag["turbidez"]) * pct(r.get("agua_turbidez_pct", 100))
+	for k in ["hondo", "bajo"]:
+		ag[k] = col(ag[k]).darkened(pct(r.get("agua_oscura", 0))).to_html(false)
 
 
 static func _merge(a: Dictionary, b: Dictionary) -> Dictionary:

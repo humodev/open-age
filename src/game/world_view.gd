@@ -60,6 +60,7 @@ var _road_res := 6
 var _road_sucio := false
 var _road_t := 0.0
 static var _pisada_tex: Texture2D
+var borde: BordeMapa # --- realismo (proceso/76) --- paisaje fuera del mapa
 static var piezas_on := true # --piezas=0: muros, caminos y campos con la maqueta de antes, sin cimiento ni suelo pisado (para comparar)
 # --- fin fluidez 7 ---
 
@@ -139,7 +140,9 @@ static func height_at(wx: float, wz: float) -> float:
 func _build_ground() -> void:
 	var n := float(sim.map.n)
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(n + 160.0, n + 160.0)
+	# --- realismo (proceso/76) --- debajo y más allá del paisaje de afuera (BordeMapa): negro
+	var bc: Dictionary = Ambiente.of(sim.terrain).get("borde", {})
+	plane.size = Vector2(n + 2.0 * float(bc.get("ancho", 40)) + 400.0, n + 2.0 * float(bc.get("ancho", 40)) + 400.0)
 	plane.subdivide_width = 4
 	plane.subdivide_depth = 4
 	var mi := MeshInstance3D.new()
@@ -177,6 +180,17 @@ func _build_ground() -> void:
 	ground_mat.set_shader_parameter("wet_k", Ambiente.pct(su["humedo"]))
 	ground_mat.set_shader_parameter("suelo_valor", Ambiente.pct(su.get("valor", 100))) # --- proceso 64 ---
 	ground_mat.set_shader_parameter("suelo_sat", Ambiente.pct(su.get("saturacion", 100)))
+	ground_mat.set_shader_parameter("suelo_calvas", Ambiente.pct(su.get("calvas", 0)))
+	ground_mat.set_shader_parameter("lecho_valor", Ambiente.pct(su.get("lecho", 100)))
+	# --- realismo (proceso/76) --- borde del mapa: línea pintada y oscurecido hasta el negro
+	ground_mat.set_shader_parameter("borde_desde", float(bc.get("oscuro_desde_cm", 0)) / 100.0)
+	ground_mat.set_shader_parameter("borde_hasta", float(bc.get("oscuro_hasta_cm", 2200)) / 100.0)
+	var lc := Ambiente.col(bc.get("linea", "efe3c4"))
+	lc.a = Ambiente.pct(bc.get("linea_alfa", 60))
+	ground_mat.set_shader_parameter("borde_linea", lc)
+	ground_mat.set_shader_parameter("borde_linea_ancho", float(bc.get("linea_ancho_cm", 30)) / 100.0)
+	ground_mat.set_shader_parameter("borde_desaturar", Ambiente.pct(bc.get("desaturar", 45)))
+	ground_mat.set_shader_parameter("borde_salto", Ambiente.pct(bc.get("salto", 35)))
 	_build_splat()
 	var b0 := sim.bases[0] + Vector2i(2, 2)
 	var b1 := sim.bases[1] + Vector2i(2, 2)
@@ -296,6 +310,11 @@ func _build_terrain() -> void:
 	for cz in ceili(n / float(CHUNK)):
 		for cx in ceili(n / float(CHUNK)):
 			_rebuild_chunk(cx, cz)
+	# --- realismo (proceso/76) --- el paisaje sigue afuera del mapa
+	borde = BordeMapa.new()
+	borde.name = "BordeMapa"
+	add_child(borde)
+	borde.armar(self, Ambiente.of(sim.terrain).get("borde", {}))
 	var has_water := false
 	for w in map.water:
 		if w != 0:
@@ -303,13 +322,16 @@ func _build_terrain() -> void:
 			break
 	if has_water:
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(n, n)
+		plane.size = Vector2(n + 2 * borde.ancho, n + 2 * borde.ancho) # --- realismo --- el río sigue afuera
 		var wmi := MeshInstance3D.new()
 		wmi.mesh = plane
 		wmi.position = Vector3(n / 2.0, -0.18, n / 2.0)
 		_water_mat = ShaderMaterial.new()
 		_water_mat.shader = preload("res://src/game/shaders/water.gdshader")
 		_water_mat.set_shader_parameter("map_size", float(n))
+		_water_mat.set_shader_parameter("borde_desde", float(borde.cfg.get("oscuro_desde_cm", 0)) / 100.0)
+		_water_mat.set_shader_parameter("borde_hasta", float(borde.cfg.get("oscuro_hasta_cm", 2200)) / 100.0)
+		_water_mat.set_shader_parameter("borde_salto", Ambiente.pct(borde.cfg.get("salto", 35)))
 		_water_mat.set_shader_parameter("water_tex", _water_texture())
 		# Agua y reflejo por bioma (data/ambiente.json → agua, cielo, sol).
 		var amb := Ambiente.of(sim.terrain)
@@ -890,8 +912,9 @@ func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE) -> Array:
 			var b := lean * Basis(Vector3.UP, float(hsh % 628) / 100.0).scaled(Vector3(s * tk.x, s * tk.y * (0.9 + float(hsh % 23) / 100.0), s * tk.x))
 			var t := Transform3D(b, p)
 			mm.set_instance_transform(i, t)
-			mm.set_instance_color(i, Color.WHITE)
-			_res_slot[e.id] = [mm, i, t, e.tx, e.ty, -1]
+			var tono := _tono_arbol(hsh)
+			mm.set_instance_color(i, tono)
+			_res_slot[e.id] = [mm, i, t, e.tx, e.ty, -1, tono]
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -899,6 +922,19 @@ func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE) -> Array:
 		add_child(mmi)
 		out.append(mmi)
 	return out
+
+
+## --- realismo (proceso/76) --- Valor y tibieza un poco distintos de un árbol a otro, para que
+## el monte no sea un solo verde (data/ambiente.json → realismo.arboles; blanco sin realismo).
+func _tono_arbol(hsh: int) -> Color:
+	var ar: Dictionary = Ambiente.of(sim.terrain).get("realismo", {}).get("arboles", {})
+	if ar.is_empty() or not Ambiente.realismo_on:
+		return Color.WHITE
+	var lo := Ambiente.pct(ar.get("valor_min", 100))
+	var hi := Ambiente.pct(ar.get("valor_max", 100))
+	var v := lo + (hi - lo) * float((hsh / 17) % 100) / 99.0
+	var tib := Ambiente.pct(ar.get("tibio_max", 0)) * float((hsh / 1700) % 100) / 99.0
+	return Color(v * (1.0 + tib), v, v * (1.0 - tib))
 
 
 static func _hash(v: int) -> int:
@@ -951,7 +987,8 @@ func _make_visual(e: SimEntity) -> Dictionary:
 		v["k"] = bk
 		body.scale = Vector3.ONE * bk
 		root.add_child(body)
-		root.add_child(Meshes.team_disc(team, maxf(0.25, e.radius / 1000.0 + 0.05)))
+		# --- realismo (proceso/76) --- sin el disco del color del equipo: el color va en la ropa
+		# y en los estandartes, como AoE4 (Meshes.team_disc queda para quien lo pida).
 		var carry := MeshInstance3D.new()
 		carry.mesh = Meshes.box(0.2, 0.18, 0.16)
 		carry.position = Vector3(0, 0.5, -0.2)
@@ -961,8 +998,8 @@ func _make_visual(e: SimEntity) -> Dictionary:
 		# --- montados --- un animal grande se tapa a sí mismo más que la mano o el escudo
 		var sil := _silueta(team, maxf(0.35, cuad.s * float(cuad.md["h0"]) * 0.9) if cuad != null else 0.35)
 		_each_geo(body, func(g: GeometryInstance3D) -> void: g.material_overlay = sil)
-		var rr := maxf(0.85, e.radius / 500.0 + 0.3)
-		var ring := _ring(0, Vector2(rr, rr))
+		var rr := maxf(0.85, e.radius / 500.0 + 0.3) * float(Overlay.mundo().get("anillo", {}).get("radio_pct", 100)) / 100.0
+		var ring := _ring_sel(0, Vector2(rr, rr))
 		root.add_child(ring)
 		v.merge({"kind": "unit", "body": body, "carry": carry, "ring": ring, "yaw": 0.0, "lunge": 0.0, "spawn": 0.0, "phase": randf() * TAU})
 	else:
@@ -974,7 +1011,7 @@ func _make_visual(e: SimEntity) -> Dictionary:
 			_pieza_en[Vector2i(e.tx, e.ty)] = e.id
 			_pieza_de[e.id] = [Vector2i(e.tx, e.ty), cls]
 		root.add_child(found)
-		var ring := _ring(1, Vector2(e.w + 0.3, e.h + 0.3))
+		var ring := _ring_sel(1, Vector2(e.w + 0.3, e.h + 0.3))
 		root.add_child(ring)
 		v.merge({"kind": "building", "found": found, "ring": ring, "pop": 0.0})
 		_build_struct(e, v, _look(e))
@@ -1787,6 +1824,17 @@ func _ring(shape: int, size: Vector2) -> MeshInstance3D:
 	return mi
 
 
+## --- realismo (proceso/76) --- Aro de selección fino y difuso, como AoE4
+## (data/interfaz.json → mundo.anillo).
+func _ring_sel(shape: int, size: Vector2) -> MeshInstance3D:
+	var an: Dictionary = Overlay.mundo().get("anillo", {})
+	var mi := _ring(shape, size)
+	var m := mi.material_override as ShaderMaterial
+	m.set_shader_parameter("thickness", float(an.get("grosor_unidad" if shape == 0 else "grosor_edificio", 0.07 if shape == 0 else 0.1)))
+	m.set_shader_parameter("soft", float(an.get("suave", 0.0)))
+	return mi
+
+
 func _make_flag() -> Node3D:
 	var root := Node3D.new()
 	var pole := MeshInstance3D.new()
@@ -2248,6 +2296,8 @@ func fog_state(e: SimEntity) -> int:
 func _render_fog(delta: float) -> void:
 	if not fog_on:
 		return
+	if borde != null:
+		borde.niebla(local, delta) # --- realismo (proceso/76) ---
 	_fog_t -= delta
 	if _fog_t > 0.0 or _fog_tick == sim.tick:
 		return
@@ -2267,7 +2317,8 @@ func _render_fog(delta: float) -> void:
 			mm.set_instance_transform(slot[1], Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 		else:
 			mm.set_instance_transform(slot[1], slot[2])
-			mm.set_instance_color(slot[1], Color.WHITE if st == 2 else Color(0.42, 0.44, 0.48))
+			var tono: Color = slot[6] # --- realismo --- la variación de cada árbol
+			mm.set_instance_color(slot[1], tono if st == 2 else Color(tono.r * 0.42, tono.g * 0.44, tono.b * 0.48))
 
 
 func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> void:
@@ -2512,11 +2563,14 @@ func _update_ring(e: SimEntity, v: Dictionary) -> void:
 	var hov := hovered == e.id
 	ring.visible = (sel or hov) and not base_linda.foto() # --- fluidez 7 --- (modo foto: sin anillos)
 	if ring.visible:
-		var c := Color(1, 1, 1, 0.95)
+		# --- realismo (proceso/76) --- aro fino y sutil (data/interfaz.json → mundo.anillo)
+		var an: Dictionary = Overlay.mundo().get("anillo", {})
+		var c := Color(String(an.get("propio", "ffffff")))
 		if e.owner != local:
-			c = Color(Palette.UI_BAD, 0.95)
+			c = Color(String(an["rival"])) if String(an.get("rival", "")) != "" else Palette.UI_BAD
+		c.a = float(an.get("alfa_elegido", 95)) / 100.0
 		if hov and not sel:
-			c.a = 0.45
+			c.a = float(an.get("alfa_mouse", 45)) / 100.0
 		(ring.material_override as ShaderMaterial).set_shader_parameter("color", c)
 
 

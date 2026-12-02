@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+  ronda 1: 41.1 fps · proceso 37.23 ms · vista 8.59 ms · actualizar 1.85 ms (avance 0.00 ms, compartidos 0.67 ms) por cuadro
+    cuadro 24.34 ms · simulación 1.43 ms · render CPU 2.30 ms · 1370 llamadas de dibujo · 4356 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.044 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 83 · compartidos activos 62
+  ronda 2: 38.6 fps · proceso 65.16 ms · vista 9.74 ms · actualizar 2.66 ms (avance 0.00 ms, compartidos 0.94 ms) por cuadro
+    cuadro 25.91 ms · simulación 1.78 ms · render CPU 2.46 ms · 1371 llamadas de dibujo · 4361 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.045 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.3 · esqueletos propios 83 · compartidos activos 77
+  ronda 3: 39.2 fps · proceso 41.57 ms · vista 8.91 ms · actualizar 1.83 ms (avance 0.00 ms, compartidos 0.94 ms) por cuadro
+    cuadro 25.48 ms · simulación 1.77 ms · render CPU 2.47 ms · 1372 llamadas de dibujo · 4385 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.041 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.2 · esqueletos propios 83 · compartidos activos 77
+  ronda 4: 39.6 fps · proceso 42.93 ms · vista 8.64 ms · actualizar 1.68 ms (avance 0.00 ms, compartidos 0.81 ms) por cuadro
+    cuadro 25.28 ms · simulación 1.52 ms · render CPU 2.42 ms · 1372 llamadas de dibujo · 4417 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 0.045 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 83 · compartidos activos 55
+  ronda 5: 38.3 fps · proceso 45.27 ms · vista 9.64 ms · actualizar 1.66 ms (avance 0.00 ms, compartidos 0.80 ms) por cuadro
+    cuadro 26.09 ms · simulación 1.58 ms · render CPU 2.36 ms · 1370 llamadas de dibujo · 4459 mil triángulos
+    base linda (tierra pisada, pilas, granjas) 1.056 ms por cuadro
+    play por cuadro 0.0 · malla por cuadro 0.1 · esqueletos propios 83 · compartidos activos 61
+captura: screenshots/anim/fps_anim_comp.png
+modelos de Meshy armados en 511 ms (retarget incluido)
+vista (WorldView.render) ms por cuadro: mediana=8.91 [8.59311515151515, 8.63909493670886, 8.91419108280255, 9.63966883116883, 9.73534415584415] · GPU ms: [22.9389991760254, 16.3059997558594, 21.3649997711182, 21.0, 18.9400005340576]
+esqueletos compartidos activos por animación: { "inca_m:Idle_A": 1, "inca_m:Idle_peso": 2, "inca_m:Chopping": 3, "inca_f:Chopping": 3, "inca_m:Walking_A": 1, "inca_f:Running_A": 4, "inca_m:Running_A": 7, "inca_f:Walking_carga": 17, "inca_m:Walking_carga": 23, "Idle_mirar": 1, "Walking_A": 1 }
+FPS animaciones=data compartir=true unidades en pantalla=202 animadas=202 mediana=39.2 min=38.3 max=41.1 muestras=[38.3227858574985, 38.5918969546232, 39.2387973233642, 39.5524861491199, 41.0846138867987]

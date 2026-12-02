@@ -26,6 +26,10 @@ uniform sampler2D fog_tex : filter_linear;
 uniform bool fog_on = false;
 uniform float map_size = 128.0;
 uniform float flow_speed = 0.35;
+// Borde del mapa (proceso/76): el agua que sigue afuera se oscurece como el suelo.
+uniform float borde_desde = 0.0;
+uniform float borde_hasta = 22.0;
+uniform float borde_salto = 0.35;
 // Unidades en el agua: xy posición, z fase. Las actualiza OndasAgua.
 uniform vec4 units[24];
 uniform int unit_count = 0;
@@ -125,6 +129,12 @@ void fragment() {
 		glow *= fl * fl;
 		spec_k = fl;
 	}
+	vec2 o_out = max(max(-p, p - vec2(map_size)), vec2(0.0));
+	float dark = smoothstep(borde_desde, borde_hasta, length(o_out));
+	float lb = (1.0 - dark) * (1.0 - dark) * (1.0 - borde_salto * smoothstep(0.0, 1.2, length(o_out)));
+	albedo *= lb;
+	glow *= lb;
+	spec_k *= 1.0 - dark;
 	ALBEDO = albedo;
 	EMISSION = glow;
 	ROUGHNESS = mix(0.08, 0.5, foam);

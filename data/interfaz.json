@@ -94,7 +94,9 @@
     "barra_unidad": { "ancho_px": 18, "alto_px": 2, "sobre_cabeza": 0.12, "tope_zoom": 1.4 },
     "ocioso": { "letra_px": 7, "contorno_px": 3, "sobre_cabeza": 0.14 },
     "_doc_funcion_alt": "Ronda 6 (veterano): con Alt, el glifo de la función (choque, distancia, línea, asedio, explorador, aldeano) sobre cada unidad a la vista, como el de los edificios sobre el techo. px: lado del glifo a zoom 40 (crece al acercar, hasta tope_zoom); sobre_cabeza: casillas por encima de la cabeza (encima de la barra de vida).",
-    "funcion_alt": { "px": 14, "sobre_cabeza": 0.45, "tope_zoom": 1.4 }
+    "funcion_alt": { "px": 14, "sobre_cabeza": 0.45, "tope_zoom": 1.4 },
+    "_doc_anillo": "Proceso 76 (realismo): sin disco del color del equipo bajo cada unidad (el color lo dan la ropa y los estandartes, como AoE4). Solo lo elegido o lo que está bajo el mouse lleva un aro fino. radio_pct: tamaño del aro de una unidad (% del de antes); grosor: casillas (unidad y edificio); alfa: elegido y bajo el mouse (0-100); suave: borde difuso en casillas; propio y rival: color del aro (el rival en el color malo de la paleta si va vacío).",
+    "anillo": { "radio_pct": 72, "grosor_unidad": 0.035, "grosor_edificio": 0.06, "alfa_elegido": 72, "alfa_mouse": 38, "suave": 0.025, "propio": "f2ead2", "rival": "" }
   },
   "frases_ia": {
     "_doc": "Lo que dice la IA aliada en el chat (suceso ia_dice de la simulación). {a}: el jugador nombrado; {n}: cantidad; {llegan}: lo que llega tras la comisión del tributo; {recurso}: recurso; {pedido}: el recurso pedido cuando manda otro.",
@@ -237,7 +239,9 @@
     "borde_px": 6,
     "arrastre": 0.0022,
     "cerca": 0.5,
-    "lejos": 400.0
+    "lejos": 400.0,
+    "_doc_margen_borde": "Proceso 76: el centro de la vista no sale más de margen_borde casillas del mapa (el paisaje de afuera se ve, pero no se recorre).",
+    "margen_borde": 4.0
   },
   "hud_estilo": {
     "_doc": "--- interfaz como AoE4 --- (proceso/67; src/game/ui/marco_hud.gd y src/game/hud.gd) Un solo marco para los paneles del HUD. Colores en hex sin #. fondo_arriba/fondo_abajo: degradé del fondo (con alfa); borde, brillo (arista de arriba) y ornamento (rombos de las esquinas) con su alfa; sombra_px/sombra_alfa: sombra sobre el mundo; radio: esquinas en px. El fondo de las casillas (casilla_vacia) no puede ser más claro que el FONDO de tests/test_paleta.gd (contraste de los textos). cabecera_alfa/cabecera_fin: franja del color del dueño en la cabecera de la selección (fin: hasta qué fracción del ancho). pastilla_*: cantidades de aldeanos y ociosos. ocioso_pulso_s: período del pulso del botón de ociosos cuando hay alguno.",

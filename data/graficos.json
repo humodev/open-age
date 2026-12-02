@@ -5,7 +5,7 @@
     "bajo":  { "sombras": "baja",  "escala_pct": 75,  "lod": "cerca",  "animacion": "baja",  "efectos": "bajos",  "vsync": true, "tope_fps": 60 },
     "medio": { "sombras": "media", "escala_pct": 90,  "lod": "normal", "animacion": "media", "efectos": "medios", "vsync": true, "tope_fps": 0 },
     "alto":  { "sombras": "alta",  "escala_pct": 100, "lod": "normal", "animacion": "alta",  "efectos": "altos",  "vsync": true, "tope_fps": 0 },
-    "ultra": { "sombras": "ultra", "escala_pct": 100, "lod": "lejos",  "animacion": "alta",  "efectos": "altos",  "vsync": true, "tope_fps": 0 }
+    "ultra": { "sombras": "ultra", "escala_pct": 100, "lod": "lejos",  "animacion": "alta",  "efectos": "ultra",  "vsync": true, "tope_fps": 0 }
   },
   "nombres_preset": { "bajo": "Bajo", "medio": "Medio", "alto": "Alto", "ultra": "Ultra", "personalizado": "Personalizado" },
   "_doc_sombras": "Sol: tamano, lado del mapa de sombras en píxeles; divisiones, cascadas (1, 2 o 4); distancia, hasta dónde hay sombra (casillas); filtro, suavizado (0 a 5, el 3 es el de antes); personas: si la gente proyecta sombra; personas_lejos: si también la gente con el detalle más bajo.",
@@ -32,11 +32,12 @@
     "media": { "nombre": "Media", "k": 0.75 },
     "alta":  { "nombre": "Alta",  "k": 1.0 }
   },
-  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA.",
+  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), iluminación indirecta en pantalla (ssil; proceso/76, solo en ultra), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA. Los valores de cada efecto están en data/ambiente.json → realismo.post.",
   "efectos": {
     "bajos":  { "nombre": "Bajos",  "ssao": false, "glow": false, "msaa": 0, "fxaa": true },
     "medios": { "nombre": "Medios", "ssao": false, "glow": true,  "msaa": 2, "fxaa": false },
-    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true }
+    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true },
+    "ultra":  { "nombre": "Ultra",  "ssao": true,  "ssil": true, "glow": true,  "msaa": 2, "fxaa": true }
   },
   "_doc_tope": "Tope de cuadros por segundo (0: sin tope).",
   "topes_fps": [0, 30, 60, 75, 90, 120, 144, 165, 240]

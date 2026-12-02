@@ -23,7 +23,20 @@
       "flores_pct": 6,
       "juncos_pct": 70,
       "viento": 100
-    }
+    },
+    "_doc_realismo": "Proceso 76 (realismo, como AoE4): ajuste común encima de lo de cada mapa (src/game/ambiente.gd, _realismo; --realismo=0 lo saca para comparar). sol_altura_delta: grados (sol más bajo, sombras más largas); *_pct: porcentaje de lo del mapa; contraste_delta y exposicion_delta: puntos; sol_calido: % menos de azul en la luz del sol; agua_oscura: % que se oscurecen el agua honda y la baja; suelo_calvas: calvas de tierra entre el pasto (%, un mapa puede poner su suelo.calvas); lecho: valor del lecho bajo el agua (%). post: tonemap (agx, aces, filmic), oclusión ambiental (ssao_*: radio en centésimas, intensidad, potencia y detalle en %, luz: cuánto oscurece también al sol), iluminación indirecta del preset ultra (ssil_*), brillo (glow), perspectiva aérea y dispersión del sol en la niebla, opacidad de la sombra del sol (todo en %). arboles: variación de valor y de tibieza de un árbol a otro (%).",
+    "realismo": {
+      "sol_altura_delta": -16, "sol_energia_pct": 104, "sol_calido": 7,
+      "relleno_pct": 50, "ambiente_pct": 68,
+      "saturacion_pct": 86, "contraste_delta": 8, "exposicion_delta": 0,
+      "suelo_valor_pct": 72, "suelo_sat_pct": 85, "suelo_calvas": 70, "lecho": 72,
+      "niebla_desde_pct": 85, "niebla_pct": 115,
+      "agua_reflejo_pct": 75, "agua_turbidez_pct": 85, "agua_oscura": 25,
+      "post": {"tonemap": "agx", "ssao_radio_cm": 120, "ssao_intensidad": 240, "ssao_potencia": 150, "ssao_detalle": 60, "ssao_luz": 20, "ssil_radio_cm": 300, "ssil_intensidad": 80, "brillo": 22, "brillo_bloom": 4, "brillo_umbral": 120, "perspectiva_aerea": 45, "dispersion_sol": 6, "sombra_opacidad": 92},
+      "arboles": {"valor_min": 78, "valor_max": 98, "tibio_max": 7}
+    },
+    "_doc_borde":"Proceso 76 (realismo, como AoE4): el paisaje sigue fuera del mapa (src/game/borde_mapa.gd) y se oscurece hasta el negro. ancho: casillas de paisaje afuera; trozo: casillas por malla; relieve_cm y frecuencia_milesimas: lomas de afuera (centésimas de casilla de alto, frecuencia del ruido); oscuro_desde_cm y oscuro_hasta_cm: dónde empieza y dónde ya es negro (centésimas de casilla fuera del mapa); salto: cuánto se oscurece de una al cruzar la línea (%); desaturar: cuánto color pierde afuera (%); linea, linea_alfa y linea_ancho_cm: la pincelada del límite; arboles_pct (sueltos), arboles_bosque_pct (en manchas), arboles_monte_pct (siguiendo el monte del mapa cerca de la orilla), rocas_pct y arboles_hasta_cm: lo que se siembra afuera; trozo_arboles: casillas por grupo de árboles (lo que queda fuera de cámara no se dibuja).",
+    "borde": {"ancho": 40, "trozo": 32, "relieve_cm": 260, "frecuencia_milesimas": 35, "oscuro_desde_cm": 0, "oscuro_hasta_cm": 1500, "salto": 50, "desaturar": 55, "linea": "f4e8c8", "linea_alfa": 70, "linea_ancho_cm": 18, "arboles_pct": 4, "arboles_bosque_pct": 35, "arboles_monte_pct": 50, "rocas_pct": 1, "arboles_hasta_cm": 1100, "trozo_arboles": 16}
   },
   "rio": {
     "agua": {"turbidez": 40, "turbio": "6e6a48"}
