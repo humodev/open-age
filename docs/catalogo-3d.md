@@ -9,7 +9,7 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 | edificio | pipeline_local | 99 |
 | kaykit | kaykit | 1 |
 | montado | meshy | 2 |
-| montado | pipeline_local | 1 |
+| montado | pipeline_local | 10 |
 | paisaje | meshy | 10 |
 | pieza | procedural | 19 |
 | recinto | recinto | 112 |
@@ -29,6 +29,29 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 - `recinto/colonial_casa_portugal` (portugal): casa procedural de cajas: el pipeline no dio las paredes encaladas
 - `recinto/neutral_lalibela` (neutral): iglesia procedural de cajas en un foso pintado: sin profundidad real
 - `recinto/tawantinsuyu_qorikancha` (tawantinsuyu): las salas de adentro son la kallanka con ventanas; la piedra fina se lee como sillería pareja, no poligonal
+- `sol_ayutthaya_guerrero` (ayutthaya): rehacer en Meshy con armadura (pecho desnudo, chong kraben oscuro, paño de cabeza rojo (el color del equipo)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_ayutthaya_hondero` (ayutthaya): rehacer en Meshy con armadura (chaqueta corta roja, chong kraben oscuro, banda cruzada); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_ayutthaya_lancero` (ayutthaya): rehacer en Meshy con armadura (chaqueta roja (el color del equipo) cerrada, chong kraben oscuro, casco de punta lacado [verificar]); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_ayutthaya_ngao` (ayutthaya): rehacer en Meshy con armadura (chaqueta roja, casco de punta lacado con borde dorado [verificar], chong kraben oscuro); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_etiopia_guerrero_gasa` (etiopia): rehacer en Meshy con armadura (piel de colobo sobre los hombros, shamma con guarda roja; sin melena de león (es del siglo XIX)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_etiopia_hondero` (etiopia): rehacer en Meshy con armadura (shamma blanca corta con guarda roja, vincha); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_etiopia_lancero` (etiopia): rehacer en Meshy con armadura (shamma blanca con la guarda roja en el borde (el color del equipo) y faja; sin casco (era raro: proceso/25, Etiopía 30), escudo gasha grande con borde de metal); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_guaranies_guerrero` (guaranies): rehacer en Meshy con armadura (sin armadura documentada: tipoy de algodón crudo, vincha de plumas (el rojo, en las plumas y la faja)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_guaranies_hondero` (guaranies): rehacer en Meshy con armadura (sin armadura: tipoy crudo corto, vincha de plumas, carcaj a la espalda); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_guaranies_lancero` (guaranies): rehacer en Meshy con armadura (peto de cuero (de buey, como los cañones de 1754), tipoy crudo, vincha de plumas); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_mapuches_guerrero` (mapuches): rehacer en Meshy con armadura (coselete de cuero crudo en bandas atadas (cuero de lobo marino; después de vacuno), casco de cuero, makuñ oscuro); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_mapuches_hondero` (mapuches): rehacer en Meshy con armadura (sin armadura: makuñ oscuro corto, trarilonko); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_mapuches_incendiarios` (mapuches): rehacer en Meshy con armadura (sin armadura: makuñ oscuro, vincha, bolsa de las brasas); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_mapuches_lancero` (mapuches): rehacer en Meshy con armadura (coselete de cuero en bandas, casco de cuero con ala, makuñ oscuro); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_palmares_arcabucero` (palmares): rehacer en Meshy con armadura (sin armadura: túnica cruda, gorro oscuro, bandolera y bolsa de pólvora); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_palmares_guerrero` (palmares): rehacer en Meshy con armadura (peto de cuero, túnica de algodón crudo, vincha; facão y escudo de palma (piezas)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_palmares_hondero` (palmares): rehacer en Meshy con armadura (sin armadura: túnica cruda corta, vincha); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_palmares_lancero` (palmares): rehacer en Meshy con armadura (peto de cuero, túnica cruda, vincha); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_palmares_zagaieiro` (palmares): rehacer en Meshy con armadura (sin armadura: túnica cruda, vincha, haz de azagayas a la espalda); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_tawantinsuyu_boleador` (tawantinsuyu): rehacer en Meshy con armadura (sin armadura: unku corto pardo, vincha, bolsa a la cadera); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_tawantinsuyu_guerrero` (tawantinsuyu): rehacer en Meshy con armadura (unku acolchado de algodón crudo con costuras en rombo, casco de caña tejida con penacho, hombros acolchados); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_tawantinsuyu_hondero` (tawantinsuyu): rehacer en Meshy con armadura (sin armadura (tropa ligera): unku corto de lana parda, la honda trenzada en la cabeza, bolsa de piedras a la cadera); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
+- `sol_tawantinsuyu_lancero` (tawantinsuyu): rehacer en Meshy con armadura (unku acolchado de algodón crudo, casco de caña tejida); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ## Cómo recrear
 
@@ -2899,8 +2922,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (pecho desnudo, chong kraben oscuro, paño de cabeza rojo (el color del equipo)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_ayutthaya_hondero`
 
@@ -2910,8 +2933,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (chaqueta corta roja, chong kraben oscuro, banda cruzada); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_ayutthaya_lancero`
 
@@ -2921,8 +2944,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (chaqueta roja (el color del equipo) cerrada, chong kraben oscuro, casco de punta lacado [verificar]); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_ayutthaya_ngao`
 
@@ -2932,8 +2955,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (chaqueta roja, casco de punta lacado con borde dorado [verificar], chong kraben oscuro); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_etiopia_guerrero_gasa`
 
@@ -2943,8 +2966,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (piel de colobo sobre los hombros, shamma con guarda roja; sin melena de león (es del siglo XIX)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_etiopia_hondero`
 
@@ -2954,8 +2977,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (shamma blanca corta con guarda roja, vincha); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_etiopia_lancero`
 
@@ -2965,8 +2988,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (shamma blanca con la guarda roja en el borde (el color del equipo) y faja; sin casco (era raro: proceso/25, Etiopía 30), escudo gasha grande con borde de metal); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_guaranies_guerrero`
 
@@ -2976,8 +2999,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura documentada: tipoy de algodón crudo, vincha de plumas (el rojo, en las plumas y la faja)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_guaranies_hondero`
 
@@ -2987,8 +3010,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: tipoy crudo corto, vincha de plumas, carcaj a la espalda); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_guaranies_lancero`
 
@@ -2998,8 +3021,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (peto de cuero (de buey, como los cañones de 1754), tipoy crudo, vincha de plumas); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_mapuches_guerrero`
 
@@ -3009,8 +3032,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (coselete de cuero crudo en bandas atadas (cuero de lobo marino; después de vacuno), casco de cuero, makuñ oscuro); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_mapuches_hondero`
 
@@ -3020,8 +3043,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: makuñ oscuro corto, trarilonko); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_mapuches_incendiarios`
 
@@ -3031,8 +3054,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: makuñ oscuro, vincha, bolsa de las brasas); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_mapuches_lancero`
 
@@ -3042,8 +3065,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (coselete de cuero en bandas, casco de cuero con ala, makuñ oscuro); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_palmares_arcabucero`
 
@@ -3053,8 +3076,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: túnica cruda, gorro oscuro, bandolera y bolsa de pólvora); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_palmares_guerrero`
 
@@ -3064,8 +3087,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (peto de cuero, túnica de algodón crudo, vincha; facão y escudo de palma (piezas)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_palmares_hondero`
 
@@ -3075,8 +3098,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: túnica cruda corta, vincha); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_palmares_lancero`
 
@@ -3086,8 +3109,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (peto de cuero, túnica cruda, vincha); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_palmares_zagaieiro`
 
@@ -3097,8 +3120,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: túnica cruda, vincha, haz de azagayas a la espalda); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_tawantinsuyu_boleador`
 
@@ -3108,8 +3131,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura: unku corto pardo, vincha, bolsa a la cadera); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_tawantinsuyu_guerrero`
 
@@ -3119,8 +3142,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (unku acolchado de algodón crudo con costuras en rombo, casco de caña tejida con penacho, hombros acolchados); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_tawantinsuyu_hondero`
 
@@ -3130,8 +3153,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (sin armadura (tropa ligera): unku corto de lana parda, la honda trenzada en la cabeza, bolsa de piedras a la cadera); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ### `sol_tawantinsuyu_lancero`
 
@@ -3141,10 +3164,127 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
 - **Rig:** tools/gen3d_rig.py --normalizar --cabeza-rigida: 19 huesos con nombres de KayKit; animaciones de assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)
 - **Color del equipo:** máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader
-- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas
-- **Rehacer en Meshy:** baja — ya es de Meshy
+- **Debilidades:** vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)
+- **Rehacer en Meshy:** alta — rehacer en Meshy con armadura (unku acolchado de algodón crudo, casco de caña tejida); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 
 ## Montados
+
+### `elefante_guerra_local`
+
+- **Usos:** varios · `elefante_guerra_local` (elefante_guerra_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_elefante_guerra.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/elefante_guerra_101.png` (semilla 101)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single Asian war elephant from Siam, a large bull with long curved ivory tusks, a domed head and small ears, seen from the side in profile, the whole body visible from the tip of the trunk to the tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no howdah, no saddle, no cloth, no harness, no rider, bare back. Dark grey wrinkled skin with a few pale pink spots on the ears and trunk. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `elefante_guerra` (Hunyuan hy-mini-turbo, 5000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `llama_local`
+
+- **Usos:** varios · `llama_local` (llama_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_llama.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/llama_21.png` (semilla 21)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single Andean llama, a domestic camelid with a long upright neck, long banana-shaped ears and a thick woolly coat, seen from the side in profile, the whole body visible from the ears to the hooves and the short tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no saddle, no load, no rope, no rider. Cream white wool with a light brown head. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `llama` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `guanaco_local`
+
+- **Usos:** varios · `guanaco_local` (guanaco_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_llama.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/llama_21.png` (semilla 21)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single Andean llama, a domestic camelid with a long upright neck, long banana-shaped ears and a thick woolly coat, seen from the side in profile, the whole body visible from the ears to the hooves and the short tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no saddle, no load, no rope, no rider. Cream white wool with a light brown head. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `llama` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `buey_local`
+
+- **Usos:** varios · `buey_local` (buey_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_buey.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/buey_31.png` (semilla 31)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single zebu ox, a sturdy humped working ox with a big hump over the shoulders, a hanging dewlap and short curved horns, seen from the side in profile, the whole body visible from the horns to the hooves and the tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no yoke, no saddle, no rope, no rider. Light grey-brown coat. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `buey` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `bufalo_local`
+
+- **Usos:** varios · `bufalo_local` (bufalo_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_buey.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/buey_31.png` (semilla 31)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single zebu ox, a sturdy humped working ox with a big hump over the shoulders, a hanging dewlap and short curved horns, seen from the side in profile, the whole body visible from the horns to the hooves and the tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no yoke, no saddle, no rope, no rider. Light grey-brown coat. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `buey` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `venado_local`
+
+- **Usos:** varios · `venado_local` (venado_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_venado.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/venado_41.png` (semilla 41)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single deer, a slender wild deer stag with branching antlers and long thin legs, seen from the side in profile, the whole body visible from the antlers to the hooves and the short tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no rider, nothing else. Warm reddish brown coat with a pale belly. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `venado` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `cabra_local`
+
+- **Usos:** varios · `cabra_local` (cabra_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_cabra.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/cabra_51.png` (semilla 51)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single domestic goat with short curved horns, a small beard and a short tail, seen from the side in profile, the whole body visible from the horns to the hooves and the tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no rope, no rider. Dark brown and black coat. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `cabra` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `cerdo_local`
+
+- **Usos:** varios · `cerdo_local` (cerdo_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_cerdo.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/cerdo_61.png` (semilla 61)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single domestic pig, a stocky village pig with a long snout, small ears and short legs, seen from the side in profile, the whole body visible from the snout to the hooves and the curly tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no rope, nothing else. Pinkish brown skin with sparse dark bristles. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `cerdo` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
+
+### `pecari_local`
+
+- **Usos:** varios · `pecari_local` (pecari_local)
+- **Fuente:** pipeline_local (proceso 47-54)
+- **GLB:** `assets/generados/modelos/local/animal_cerdo.glb`
+- **Referencia:** `/mnt/games/01_Projects/comfyui/output/gen3d/cerdo_61.png` (semilla 61)
+- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Reference for 3D modeling: one single domestic pig, a stocky village pig with a long snout, small ears and short legs, seen from the side in profile, the whole body visible from the snout to the hooves and the curly tail, walking slowly so all four legs are clearly visible and separated, the near legs and the far legs apart, head up, no rope, nothing else. Pinkish brown skin with sparse dark bristles. Even flat studio light, plain light grey background, no shadow on the ground.
+- **Receta:** `data/gen3d_piezas.json` → `cerdo` (Hunyuan hy-mini-turbo, 4000 caras, textura 1024 px)
+- **Rig:** tools/gen3d_rig_cuadrupedo.py (quieto, caminar, galope, ataque, golpeado, morir; tiempos en data/arte_cuadrupedos.json)
+- **Color del equipo:** manta del equipo y jinete de Meshy con su máscara (CuadrupedoAnimado)
+- **Debilidades:** caballo del pipeline desde una vista: patas finas, crin simple
+- **Rehacer en Meshy:** media — lo ven en todas las batallas; una malla de Meshy tendría patas y cabeza más limpias
 
 ### `caballo_criollo`
 

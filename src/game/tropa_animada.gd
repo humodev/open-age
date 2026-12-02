@@ -52,13 +52,7 @@ static func malla(style: Dictionary, team: Color, eq: Dictionary, tropa: Diction
 		parts.append([AldeanoAnimado._cyl(0.04, 0.04, 0.012, 10), Transform3D(Basis(Vector3.RIGHT, PI / 2), ch + Vector3(0, 0.08, 0.072)), Palette.WEALTH, sk.find_bone("chest"), AldeanoAnimado.Pieza.METAL])
 	if eq.has("tocado") and not casco: # --- paso 6, par 3 --- el tocado propio de la unidad en su pueblo
 		_tocado(parts, str(eq["tocado"]), Color(eq.get("tocado_color", "#a63a2a")), head, hb)
-	var largo := float(eq.get("largo_pct", 100)) / 100.0
-	_arma(parts, str(eq.get("arma", "maza")), sk, c, largo)
-	var esc := str(eq.get("escudo", "ninguno"))
-	if esc != "ninguno":
-		_escudo(parts, esc, sk, team, Color(tropa.get("escudo_borde", (c["cuero"] as Color).to_html())), c)
-	if eq.get("carcaj", false):
-		_carcaj(parts, sk, c)
+	_armas(parts, eq, sk, c, team, Color(tropa.get("escudo_borde", (c["cuero"] as Color).to_html())))
 	var mesh := AldeanoAnimado._skinned(parts)
 	_meshes[key] = mesh
 	return mesh
@@ -75,15 +69,126 @@ static func malla_modelo(md: Dictionary, style: Dictionary, team: Color, eq: Dic
 	var sk: Skeleton3D = AldeanoAnimado._template()["sk"]
 	var c := AldeanoAnimado.colores(style)
 	var parts: Array = []
-	_arma(parts, str(eq.get("arma", "maza")), sk, c, float(eq.get("largo_pct", 100)) / 100.0)
-	var esc := str(eq.get("escudo", "ninguno"))
-	if esc != "ninguno":
-		_escudo(parts, esc, sk, team, c["cuero"], c)
-	if eq.get("carcaj", false):
-		_carcaj(parts, sk, c)
-	var mesh := AldeanoAnimado.llevar(md, parts)
+	_armas(parts, eq, sk, c, team, c["cuero"])
+	var mesh := AldeanoAnimado.llevar(md, parts, _piezas_modelo(md, team))
 	cache[key] = mesh
 	return mesh
+
+
+# --- legibilidad (proceso/77-legibilidad-soldados) ---
+## Arma, escudo y carcaj, más grandes que de verdad y de materiales que contrastan (madera
+## oscura, metal o piedra clara), como exagera el AoE4: data/arte_animaciones.json →
+## legibilidad.armas (escala por arma, escala del escudo y del carcaj, colores, largo de la lanza).
+static func _armas(parts: Array, eq: Dictionary, sk: Skeleton3D, c: Dictionary, team: Color, borde: Color) -> void:
+	var la: Dictionary = AldeanoAnimado.leg().get("armas", {})
+	var cw := c.duplicate()
+	for k: String in la.get("colores", {}):
+		cw[k] = Color(str(la["colores"][k]))
+	var arma := str(eq.get("arma", "maza"))
+	var largo := float(eq.get("largo_pct", 100)) / 100.0
+	if arma in ["lanza", "guja"]:
+		largo *= float(la.get("lanza_largo_pct", 100)) / 100.0
+	var esc_k: Dictionary = la.get("escala", {})
+	var n := parts.size()
+	_arma(parts, arma, sk, cw, largo)
+	_escalar(parts, n, sk, float(esc_k.get(arma, esc_k.get("_", 1.0))))
+	var esc := str(eq.get("escudo", "ninguno"))
+	if esc != "ninguno":
+		n = parts.size()
+		_escudo(parts, esc, sk, team, Color(str(la["borde_escudo"])) if la.has("borde_escudo") else borde, cw)
+		_escalar(parts, n, sk, float(la.get("escudo_escala", 1.0)))
+	if eq.get("carcaj", false):
+		n = parts.size()
+		_carcaj(parts, sk, cw)
+		var k := float(la.get("carcaj_escala", 1.0))
+		for i in range(n, parts.size()):
+			var tf: Transform3D = parts[i][1]
+			parts[i][1] = Transform3D(tf.basis.scaled(Vector3.ONE * k), tf.origin)
+
+
+## Agranda las piezas desde `desde` alrededor del punto de su hueso (el puño, el antebrazo).
+static func _escalar(parts: Array, desde: int, sk: Skeleton3D, k: float) -> void:
+	if is_equal_approx(k, 1.0):
+		return
+	for i in range(desde, parts.size()):
+		var g := sk.get_bone_global_rest(int(parts[i][3]))
+		parts[i][1] = g * Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO) * g.affine_inverse() * (parts[i][1] as Transform3D)
+
+
+## Piezas que cambian la silueta (cascos, vincha, plumas, hombreras, bolsa de piedras), armadas
+## directo en el esqueleto del modelo con sus medidas (tools/regiones_equipo.py → lista.medidas):
+## legibilidad.soldados…piezas, una lista de {tipo, color} («equipo»: el color del jugador).
+static func _piezas_modelo(md: Dictionary, team: Color) -> Array:
+	var out: Array = []
+	var lg: Dictionary = md.get("leg", {})
+	var med: Dictionary = md.get("medidas", {})
+	var sk: Skeleton3D = md["sk"]
+	if lg.is_empty() or med.is_empty() or not med.has("cabeza"):
+		return out
+	var bb: AABB = md.get("aabb", AABB(Vector3.ZERO, Vector3.ONE))
+	var H := bb.size.y
+	var y0 := bb.position.y
+	var cab: Array = med["cabeza"]
+	var head := Vector3(float(cab[0]) * H, y0 + float(cab[1]) * H, float(cab[2]) * H)
+	var r := float(med.get("cabeza_r", 0.065)) * H
+	var top := y0 + float(med.get("coronilla", 1.0)) * H
+	var hb := sk.find_bone("head")
+	var A := AldeanoAnimado
+	for pz: Dictionary in lg.get("piezas", []):
+		var col_s := str(pz.get("color", "#8a6c4c"))
+		var col := team if col_s == "equipo" else Color(col_s)
+		var k := float(pz.get("escala", 1.0))
+		var R := r * 1.12 * k
+		var yb := top - R * 0.92 + 0.008 * H # base del casco: a la altura de la frente
+		var base := Vector3(head.x, yb, head.z)
+		match str(pz.get("tipo", "")):
+			"casco", "casco_cana", "casco_cuero":
+				var dome := SphereMesh.new()
+				dome.radius = R
+				dome.height = R
+				dome.is_hemisphere = true
+				dome.radial_segments = 12
+				dome.rings = 5
+				out.append([dome, Transform3D(Basis.from_scale(Vector3(1.0, float(pz.get("alto", 0.95)), 1.05)), base), col, hb, A.Pieza.MADERA])
+				var ala := float(pz.get("ala", 1.08))
+				out.append([A._cyl(R * ala, R * ala, 0.014 * H, 14), Transform3D(Basis.IDENTITY, base + Vector3(0, 0.004 * H, 0)), col.darkened(0.3), hb, A.Pieza.MADERA])
+			"casco_punta":
+				var dome := SphereMesh.new()
+				dome.radius = R
+				dome.height = R
+				dome.is_hemisphere = true
+				dome.radial_segments = 12
+				dome.rings = 4
+				out.append([dome, Transform3D(Basis.from_scale(Vector3(1.0, 0.7, 1.05)), base), col, hb, A.Pieza.METAL])
+				var hp := R * float(pz.get("punta", 1.9))
+				out.append([A._cyl(0.0, R * 0.62, hp, 10), Transform3D(Basis.IDENTITY, base + Vector3(0, R * 0.55 + hp * 0.5, 0)), col, hb, A.Pieza.METAL])
+				out.append([A._cyl(R * 1.1, R * 1.1, 0.016 * H, 14), Transform3D(Basis.IDENTITY, base), Color(str(pz.get("borde", "#c9a24a"))), hb, A.Pieza.METAL])
+			"vincha":
+				out.append([A._cyl(r * 1.06 * k, r * 1.06 * k, 0.03 * H, 14), Transform3D(Basis.IDENTITY, Vector3(head.x, top - r * 0.75, head.z)), col, hb, A.Pieza.TELA])
+			"plumas", "penacho":
+				var n := int(pz.get("n", 3))
+				var alto := float(pz.get("alto", 0.13)) * H * k
+				var sobre := float(pz.get("sobre", 0.0)) * H
+				for i in n:
+					var a := (float(i) - (n - 1) * 0.5) * 0.28
+					var b := Basis(Vector3.FORWARD, a) * Basis(Vector3.RIGHT, -0.25)
+					var p := Vector3(head.x, top - r * 0.4 + sobre, head.z - r * 0.55) + b * Vector3(0, alto * 0.5, 0)
+					out.append([A._box(Vector3(0.022 * H, alto, 0.008 * H)), Transform3D(b, p), col, hb, A.Pieza.TELA])
+			"hombreras":
+				for lado in ["l", "r"]:
+					var ub := sk.find_bone("upperarm." + lado)
+					if ub < 0:
+						continue
+					var p := sk.get_bone_global_rest(ub).origin
+					var sp := A._sphere(0.04 * H * k, 8)
+					out.append([sp, Transform3D(Basis.from_scale(Vector3(1.2, 0.7, 1.1)), p + Vector3(0, 0.01 * H, 0)), col, ub, A.Pieza.TELA])
+			"bolsa":
+				var hip := sk.find_bone("hips")
+				var cin: Array = med.get("cintura", [0.07, 0.07, 0.0])
+				var p := Vector3(-float(cin[0]) * H * 1.05, y0 + 0.5 * H, float(cin[2]) * H + 0.02 * H)
+				out.append([A._sphere(0.04 * H * k, 8), Transform3D(Basis.from_scale(Vector3(0.8, 1.0, 0.7)), p), col, hip, A.Pieza.MADERA])
+				out.append([A._sphere(0.022 * H * k, 6), Transform3D(Basis.IDENTITY, p + Vector3(0, 0.035 * H * k, 0)), Color(str(pz.get("piedra", "#bdb6a8"))), hip, A.Pieza.METAL])
+	return out
 
 
 ## Arma en la mano derecha. Como las de KayKit Adventurers: el mango por el +y del hueso
@@ -242,9 +347,11 @@ static func _escudo(parts: Array, kind: String, sk: Skeleton3D, team: Color, bor
 	if kind == "cuadrado":
 		parts.append([AldeanoAnimado._box(Vector3(0.25, 0.25, 0.014)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z)), borde, slot, AldeanoAnimado.Pieza.MADERA])
 		parts.append([AldeanoAnimado._box(Vector3(0.2, 0.2, 0.01)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z + 0.008)), team.darkened(0.15), slot])
+		parts.append([AldeanoAnimado._box(Vector3(0.2, 0.2, 0.01)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z - 0.008)), team.darkened(0.15), slot]) # --- legibilidad --- las dos caras
 	else:
 		parts.append([AldeanoAnimado._cyl(0.14, 0.14, 0.016, 14), g * Transform3D(cara, Vector3(0, 0.02, z)), borde, slot, AldeanoAnimado.Pieza.MADERA])
 		parts.append([AldeanoAnimado._cyl(0.115, 0.115, 0.012, 14), g * Transform3D(cara, Vector3(0, 0.02, z + 0.008)), team.darkened(0.15), slot])
+		parts.append([AldeanoAnimado._cyl(0.115, 0.115, 0.012, 14), g * Transform3D(cara, Vector3(0, 0.02, z - 0.008)), team.darkened(0.15), slot]) # --- legibilidad --- las dos caras
 		parts.append([AldeanoAnimado._sphere(0.025, 6), g * Transform3D(Basis.from_scale(Vector3(1, 1, 0.6)), Vector3(0, 0.02, z + 0.016)), c["metal"], slot, AldeanoAnimado.Pieza.METAL])
 
 

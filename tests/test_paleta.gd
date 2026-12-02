@@ -24,6 +24,12 @@ const EXTRA_EQUIPO := 18.0
 const EXTRA_RECURSO := 22.0
 const VIDA := 40.0
 const CONTRASTE_TEXTO := 4.5
+## --- legibilidad (proceso/77) --- La tela natural y la armadura de la gente (data/arte_animaciones.json
+## → legibilidad) no se confunden con el color de ningún equipo, y la faja apagada del aldeano
+## sigue distinguiendo a los equipos 1 a 4 entre sí.
+const TELA_EQUIPO := 18.0
+const TELA_EQUIPO_EXTRA := 14.0
+const FAJA_FAJA := 15.0
 ## Fondo de una casilla de la grilla (panel UI_BG + 7,5 % de blanco, sobre el mapa oscuro).
 const FONDO := Color("26282b")
 
@@ -39,6 +45,7 @@ func _init() -> void:
 	_medir_relativa()
 	_medir_vida_y_contraste()
 	_medir_texturas()
+	_medir_legibilidad()
 	print("Peor caso de cada regla (ΔE, o contraste para los textos):")
 	var claves := _peor.keys()
 	claves.sort()
@@ -70,6 +77,54 @@ func _medir_modo(modo: String) -> void:
 	for i in res.size():
 		for j in range(i + 1, res.size()):
 			_exigir("recursos entre sí", res[i], res[j], VISIONES.keys(), RECURSO_RECURSO)
+
+
+## --- legibilidad (proceso/77) --- Telas, armaduras y piezas de color fijo contra los equipos, en
+## los cinco modos; y la faja del aldeano (el color del equipo con su saturación) entre equipos.
+func _medir_legibilidad() -> void:
+	var lg: Dictionary = AldeanoAnimado.cfg().get("legibilidad", {})
+	if not lg.get("activo", false):
+		return
+	var telas: Array[Color] = []
+	var juntar := func(d: Dictionary, f: Callable) -> void:
+		if d.has("tela"):
+			telas.append(Color(str(d["tela"])))
+		if d.get("armadura", {}).has("color"):
+			telas.append(Color(str(d["armadura"]["color"])))
+		for pz: Dictionary in d.get("piezas", []):
+			if str(pz.get("color", "equipo")) != "equipo":
+				telas.append(Color(str(pz["color"])))
+		for k in d:
+			if d[k] is Dictionary and k != "armadura" and k != "equipo" and k != "equipo2":
+				f.call(d[k], f)
+	juntar.call(lg.get("aldeanos", {}), juntar)
+	juntar.call(lg.get("soldados", {}), juntar)
+	var sat := float(lg.get("aldeanos", {}).get("_", {}).get("equipo", {}).get("sat", 1.0))
+	for modo in Palette.MODOS_ORDEN:
+		if modo == "relativa":
+			continue
+		Palette.aplicar(modo)
+		var propia := "deuteranopia" if modo == "normal" else modo
+		var t := Palette.TEAM
+		# Como los equipos 5 a 8: en visión normal y en la del modo (la segura, con deuteranopía);
+		# en los modos para daltonismo, la tela va más gris (AldeanoAnimado.tela_modo).
+		for i in t.size():
+			for c0 in telas:
+				var c := AldeanoAnimado.tela_modo(c0, modo)
+				if i < 4:
+					_exigir("%s: tela o armadura contra equipos 1-4" % modo, t[i], c, ["normal", propia], TELA_EQUIPO)
+				else:
+					_exigir("%s: tela o armadura contra equipos 5-8" % modo, t[i], c, ["normal", propia], TELA_EQUIPO_EXTRA)
+		for i in 4:
+			for j in range(i + 1, 4):
+				_exigir("%s: faja del aldeano entre equipos 1-4" % modo, _apagar(t[i], sat), _apagar(t[j], sat), VISIONES.keys(), FAJA_FAJA)
+	Palette.aplicar("normal")
+
+
+## El color del equipo con la saturación de la faja (como equipo_3d.gdshader, eq_sat).
+static func _apagar(c: Color, sat: float) -> Color:
+	var g := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+	return Color(lerpf(g, c.r, sat), lerpf(g, c.g, sat), lerpf(g, c.b, sat))
 
 
 func _medir_relativa() -> void:

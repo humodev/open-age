@@ -202,6 +202,38 @@ def edificios():
     return out, set(usos)
 
 
+# --- proceso 77 (legibilidad de soldados) --- Los 23 soldados de Meshy se pintaron con casi toda
+# la ropa en rojo (el color del equipo) y sin armadura: de lejos se parecen a los aldeanos. Hoy lo
+# arreglan las regiones del shader y las piezas (data/arte_animaciones.json → legibilidad); con
+# créditos, rehacerlos con la armadura en la hoja y el rojo solo en el tabardo.
+HOJA_77 = "hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas"
+SOLDADOS_77 = {
+    "sol_tawantinsuyu_guerrero": "unku acolchado de algodón crudo con costuras en rombo, casco de caña tejida con penacho, hombros acolchados",
+    "sol_tawantinsuyu_lancero": "unku acolchado de algodón crudo, casco de caña tejida",
+    "sol_tawantinsuyu_hondero": "sin armadura (tropa ligera): unku corto de lana parda, la honda trenzada en la cabeza, bolsa de piedras a la cadera",
+    "sol_tawantinsuyu_boleador": "sin armadura: unku corto pardo, vincha, bolsa a la cadera",
+    "sol_mapuches_guerrero": "coselete de cuero crudo en bandas atadas (cuero de lobo marino; después de vacuno), casco de cuero, makuñ oscuro",
+    "sol_mapuches_lancero": "coselete de cuero en bandas, casco de cuero con ala, makuñ oscuro",
+    "sol_mapuches_hondero": "sin armadura: makuñ oscuro corto, trarilonko",
+    "sol_mapuches_incendiarios": "sin armadura: makuñ oscuro, vincha, bolsa de las brasas",
+    "sol_guaranies_guerrero": "sin armadura documentada: tipoy de algodón crudo, vincha de plumas (el rojo, en las plumas y la faja)",
+    "sol_guaranies_lancero": "peto de cuero (de buey, como los cañones de 1754), tipoy crudo, vincha de plumas",
+    "sol_guaranies_hondero": "sin armadura: tipoy crudo corto, vincha de plumas, carcaj a la espalda",
+    "sol_etiopia_lancero": "shamma blanca con la guarda roja en el borde (el color del equipo) y faja; sin casco (era raro: proceso/25, Etiopía 30), escudo gasha grande con borde de metal",
+    "sol_etiopia_hondero": "shamma blanca corta con guarda roja, vincha",
+    "sol_etiopia_guerrero_gasa": "piel de colobo sobre los hombros, shamma con guarda roja; sin melena de león (es del siglo XIX)",
+    "sol_palmares_guerrero": "peto de cuero, túnica de algodón crudo, vincha; facão y escudo de palma (piezas)",
+    "sol_palmares_lancero": "peto de cuero, túnica cruda, vincha",
+    "sol_palmares_hondero": "sin armadura: túnica cruda corta, vincha",
+    "sol_palmares_zagaieiro": "sin armadura: túnica cruda, vincha, haz de azagayas a la espalda",
+    "sol_palmares_arcabucero": "sin armadura: túnica cruda, gorro oscuro, bandolera y bolsa de pólvora",
+    "sol_ayutthaya_guerrero": "pecho desnudo, chong kraben oscuro, paño de cabeza rojo (el color del equipo)",
+    "sol_ayutthaya_lancero": "chaqueta roja (el color del equipo) cerrada, chong kraben oscuro, casco de punta lacado [verificar]",
+    "sol_ayutthaya_hondero": "chaqueta corta roja, chong kraben oscuro, banda cruzada",
+    "sol_ayutthaya_ngao": "chaqueta roja, casco de punta lacado con borde dorado [verificar], chong kraben oscuro",
+}
+
+
 def personas():
     out = []
     lista = ANIM["modelos"]["lista"]
@@ -224,8 +256,10 @@ def personas():
                            "assets/animaciones/kaykit/personas_kaykit.glb retargeteadas (AldeanoAnimado)",
                     "color_equipo": {"metodo": "máscara roja de la ropa (tools/mascara_equipo_3d.py --metodo=rojo) + equipo_3d.gdshader",
                                      "luz_ref": d.get("luz_ref"), "cobertura_pct": None},
-                    "debilidades": "vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas",
-                    "rehacer_meshy": {"prioridad": "baja", "motivo": "ya es de Meshy"}})
+                    "debilidades": "vistas de frente y espalda que no siempre coinciden (Meshy usa la de frente); manos y caras simplificadas"
+                                   + ("; ropa casi toda roja y sin armadura: de lejos se parece al aldeano (hoy lo tapan las regiones y piezas del proceso 77)" if idm in SOLDADOS_77 else ""),
+                    "rehacer_meshy": {"prioridad": "alta", "motivo": f"rehacer en Meshy con armadura ({SOLDADOS_77[idm]}); {HOJA_77}"}
+                                     if idm in SOLDADOS_77 else {"prioridad": "baja", "motivo": "ya es de Meshy"}})
     return out
 
 
@@ -310,7 +344,7 @@ def todo():
     vistos = {i["glb"] for i in items if i.get("glb")}
     for g in sorted((R / "assets/generados/modelos").rglob("*.glb")):
         rel = str(g.relative_to(R))
-        if rel in vistos:
+        if rel in vistos or re.sub(r"_lod\d+\.glb$", ".glb", rel) in vistos:  # los niveles de detalle (proceso 70) van con su modelo
             continue
         m = rel.removeprefix("assets/generados/modelos/").removesuffix(".glb")
         rec = receta_pipeline(rel)

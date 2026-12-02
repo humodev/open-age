@@ -3,6 +3,9 @@
   "activo": true,
   "archivo": "res://assets/animaciones/kaykit/personas_kaykit.glb",
   "acciones": {
+    "quieto_listo": {"anim": "Idle_listo"},
+    "quieto_guardia": {"anim": "Idle_guardia"},
+    "quieto_tiro": {"anim": "Idle_tiro"},
     "quieto":    { "anim": "Idle_A", "variantes": ["Idle_A", "Idle_mirar", "Idle_A", "Idle_peso"] },
     "caminar":   { "anim": "Walking_A", "con_carga": "Walking_carga" },
     "correr":    { "anim": "Running_A" },
@@ -54,6 +57,15 @@
     "_":        { "forma": "cesto", "fibra": "#a8843e" }
   },
   "clips_propios": {
+    "_doc_legibilidad": "--- legibilidad (proceso/77-legibilidad-soldados) --- El soldado con el arma lista, no colgando: Idle_listo (el antebrazo adelante, con el arma o la lanza parada; sin escudo, los dos brazos), Idle_guardia (lo mismo con el escudo adelante, el brazo izquierdo de Melee_Blocking), Idle_tiro (la honda o la jabalina en alto) y los caminares con esos brazos sobre Walking_A. brazos_de: los huesos de la lista toman la rotación de otra animación en el momento t (fracción) de su ciclo; las capas de huesos van encima. base puede ser un clip propio de más arriba.",
+    "Idle_listo": {"base": "Idle_A", "huesos": {"upperarm.r": [[0, [10, 0, 0]]], "lowerarm.r": [[0, [95, 0, 0]]], "wrist.r": [[0, [180, 0, 0]]], "wrist.l": [[0, [180, 0, 0]]], "upperarm.l": [[0, [30, 0, 0]]], "lowerarm.l": [[0, [60, 0, 0]]]}},
+    "Idle_guardia": {"base": "Idle_listo", "brazos_de": {"anim": "Melee_Blocking", "t": 0.3, "huesos": ["upperarm.l", "lowerarm.l", "wrist.l", "hand.l"]}, "huesos": {"upperarm.l": [[0, [-14, 0, 0]]]}},
+    "Idle_tiro": {"base": "Idle_A", "huesos": {"upperarm.r": [[0, [-10, 0, -55]]], "lowerarm.r": [[0, [70, 0, 0]]]}},
+    "Walking_listo": {"base": "Walking_A", "brazos_de": {"anim": "Idle_listo", "t": 0.3, "huesos": ["upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l"]}},
+    "Walking_guardia": {"base": "Walking_A", "brazos_de": {"anim": "Idle_guardia", "t": 0.3, "huesos": ["upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l"]}},
+    "Walking_tiro": {"base": "Walking_A", "brazos_de": {"anim": "Idle_tiro", "t": 0.3, "huesos": ["upperarm.r", "lowerarm.r", "wrist.r", "hand.r"]}},
+    "Walking_2m": {"base": "Walking_A", "brazos_de": {"anim": "Melee_2H_Idle", "t": 0.3, "huesos": ["upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l"]}},
+    "Walking_arco": {"base": "Walking_A", "brazos_de": {"anim": "Ranged_Bow_Idle", "t": 0.3, "huesos": ["upperarm.r", "lowerarm.r", "wrist.r", "hand.r", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l"]}},
     "_doc": "Animación pulida (proceso/71-animacion-pulida): clips armados en el juego sobre una animación de KayKit (AldeanoAnimado._clips_propios). base: la animación; base_desde_pct/base_hasta_pct: un tramo; ida_y_vuelta: el tramo para adelante y para atrás (para hacer bucle con una que no lo es, como PickUp); base_vel: velocidad de la base; largo_s: largo del clip (sin esto, una vuelta de la base). huesos: capas de rotación por hueso, claves [segundo, [x, y, z]] en grados en los ejes del cuerpo (x al lado izquierdo, y arriba, z adelante; x positivo inclina hacia adelante, y positivo gira a la izquierda), unidas con curva suave. fijos: huesos que toman el reposo en vez de la base. cadera: claves de desplazamiento de la cadera (alto 1). Solo imagen.",
     "Idle_mirar": { "base": "Idle_A", "largo_s": 4.8, "huesos": {
       "head":  [[0, [0, 0, 0]], [0.7, [0, 38, 0]], [1.9, [4, 40, 0]], [2.7, [0, -32, 4]], [3.9, [0, -34, 4]], [4.8, [0, 0, 0]]],
@@ -125,41 +137,41 @@
     "_doc": "Aldeanos de Meshy con nuestro rig (proceso/57-aldeanos-meshy; receta en proceso/56-rig-y-color): malla texturizada, esqueleto de tools/gen3d_rig.py con los nombres de KayKit y las animaciones de arriba retargeteadas (una biblioteca por modelo, compartida). La herramienta cuelga de handslot.r y la carga del pecho; la ropa en rojo de la hoja toma el color del equipo con src/game/shaders/equipo_3d.gdshader y la máscara (tools/mascara_equipo_3d.py --metodo=rojo; luz_ref la imprime esa herramienta). por_civ[pueblo][sexo]: el modelo de ese aldeano; sin entrada (o borrando la línea), la figura de KayKit de siempre. activo: false los apaga a todos. Solo imagen.",
     "activo": true,
     "lista": {
-      "sol_ayutthaya_ngao": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_ngao.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_ngao_mascara.png", "luz_ref": 0.070 },
-      "sol_ayutthaya_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_hondero_mascara.png", "luz_ref": 0.060 },
-      "sol_ayutthaya_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_lancero_mascara.png", "luz_ref": 0.063 },
-      "sol_ayutthaya_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_guerrero_mascara.png", "luz_ref": 0.067 },
-      "sol_palmares_arcabucero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_arcabucero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_arcabucero_mascara.png", "luz_ref": 0.099 },
-      "sol_palmares_zagaieiro": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_zagaieiro.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_zagaieiro_mascara.png", "luz_ref": 0.095 },
-      "sol_palmares_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_hondero_mascara.png", "luz_ref": 0.081 },
-      "sol_palmares_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_lancero_mascara.png", "luz_ref": 0.091 },
-      "sol_palmares_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_guerrero_mascara.png", "luz_ref": 0.099 },
-      "sol_etiopia_guerrero_gasa": { "glb": "res://assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa_mascara.png", "luz_ref": 0.052 },
-      "sol_etiopia_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/etiopia_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/etiopia_hondero_mascara.png", "luz_ref": 0.087 },
-      "sol_etiopia_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/etiopia_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/etiopia_lancero_mascara.png", "luz_ref": 0.069 },
-      "sol_guaranies_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/guaranies_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/guaranies_hondero_mascara.png", "luz_ref": 0.080 },
-      "sol_guaranies_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/guaranies_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/guaranies_lancero_mascara.png", "luz_ref": 0.066 },
-      "sol_guaranies_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/guaranies_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/guaranies_guerrero_mascara.png", "luz_ref": 0.094 },
-      "sol_mapuches_incendiarios": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_incendiarios.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_incendiarios_mascara.png", "luz_ref": 0.050 },
-      "sol_mapuches_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_hondero_mascara.png", "luz_ref": 0.053 },
-      "sol_mapuches_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_lancero_mascara.png", "luz_ref": 0.064 },
-      "sol_mapuches_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_guerrero_mascara.png", "luz_ref": 0.075 },
-      "sol_tawantinsuyu_boleador": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_boleador.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_boleador_mascara.png", "luz_ref": 0.056 },
-      "sol_tawantinsuyu_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_hondero_mascara.png", "luz_ref": 0.062 },
-      "sol_tawantinsuyu_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_lancero_mascara.png", "luz_ref": 0.071 },
-      "sol_tawantinsuyu_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_guerrero_mascara.png", "luz_ref": 0.065 },
-      "inca_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/inca_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/inca_m_mascara.png", "luz_ref": 0.076 },
-      "guaranies_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/guaranies_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/guaranies_m_mascara.png", "luz_ref": 0.084 },
-      "etiopia_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/etiopia_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/etiopia_m_mascara.png", "luz_ref": 0.073 },
-      "palmares_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/palmares_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/palmares_m_mascara.png", "luz_ref": 0.092 },
-      "ayutthaya_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_m_mascara.png", "luz_ref": 0.09 },
-      "inca_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/inca_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/inca_f_mascara.png", "luz_ref": 0.069 },
-      "guaranies_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/guaranies_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/guaranies_f_mascara.png", "luz_ref": 0.068 },
-      "palmares_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/palmares_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/palmares_f_mascara.png", "luz_ref": 0.1 },
-      "ayutthaya_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_f_mascara.png", "luz_ref": 0.078 },
-      "mapuches_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/mapuches_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/mapuches_m_mascara.png", "luz_ref": 0.084 },
-      "etiopia_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/etiopia_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/etiopia_f_mascara.png", "luz_ref": 0.086 },
-      "mapuches_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/mapuches_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/mapuches_f_mascara.png", "luz_ref": 0.087 }
+      "sol_ayutthaya_ngao": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_ngao.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_ngao_mascara.png", "luz_ref": 0.070, "medidas": {"cabeza": [0.0001, 0.9304, 0.0003], "cabeza_r": 0.0662, "coronilla": 1.0, "cuello": 0.8608, "pecho": [0.1097, 0.0808, 0.0204], "cintura": [0.0829, 0.0844, 0.06]} },
+      "sol_ayutthaya_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_hondero_mascara.png", "luz_ref": 0.060, "medidas": {"cabeza": [-0.0, 0.9304, -0.0024], "cabeza_r": 0.0674, "coronilla": 1.0, "cuello": 0.8609, "pecho": [0.0931, 0.0834, -0.0175], "cintura": [0.0901, 0.0955, 0.0539]} },
+      "sol_ayutthaya_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_lancero_mascara.png", "luz_ref": 0.063, "medidas": {"cabeza": [0.0003, 0.9303, -0.0006], "cabeza_r": 0.069, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.102, 0.0821, 0.0126], "cintura": [0.0802, 0.0931, 0.0369]} },
+      "sol_ayutthaya_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/ayutthaya_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/ayutthaya_guerrero_mascara.png", "luz_ref": 0.067, "medidas": {"cabeza": [-0.0077, 0.93, -0.0126], "cabeza_r": 0.0894, "coronilla": 1.0, "cuello": 0.86, "pecho": [0.0865, 0.07, 0.019], "cintura": [0.0745, 0.0829, 0.046]} },
+      "sol_palmares_arcabucero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_arcabucero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_arcabucero_mascara.png", "luz_ref": 0.099, "medidas": {"cabeza": [-0.0088, 0.9306, 0.0192], "cabeza_r": 0.0889, "coronilla": 1.0, "cuello": 0.8611, "pecho": [0.0953, 0.0869, -0.0089], "cintura": [0.0731, 0.0831, 0.0349]} },
+      "sol_palmares_zagaieiro": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_zagaieiro.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_zagaieiro_mascara.png", "luz_ref": 0.095, "medidas": {"cabeza": [-0.0003, 0.9304, 0.0098], "cabeza_r": 0.0688, "coronilla": 1.0, "cuello": 0.8609, "pecho": [0.0962, 0.0848, -0.0176], "cintura": [0.0708, 0.0781, 0.0656]} },
+      "sol_palmares_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_hondero_mascara.png", "luz_ref": 0.081, "medidas": {"cabeza": [0.0002, 0.9303, -0.0158], "cabeza_r": 0.0744, "coronilla": 1.0, "cuello": 0.8606, "pecho": [0.0964, 0.082, -0.0127], "cintura": [0.0817, 0.0824, 0.0553]} },
+      "sol_palmares_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_lancero_mascara.png", "luz_ref": 0.091, "medidas": {"cabeza": [0.0, 0.9303, 0.0123], "cabeza_r": 0.0663, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.094, 0.0862, -0.0024], "cintura": [0.0753, 0.0876, 0.0624]} },
+      "sol_palmares_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/palmares_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/palmares_guerrero_mascara.png", "luz_ref": 0.099, "medidas": {"cabeza": [0.0, 0.9304, -0.0068], "cabeza_r": 0.0749, "coronilla": 1.0, "cuello": 0.8608, "pecho": [0.0919, 0.0884, -0.0179], "cintura": [0.0732, 0.085, 0.063]} },
+      "sol_etiopia_guerrero_gasa": { "glb": "res://assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa_mascara.png", "luz_ref": 0.052, "medidas": {"cabeza": [0.0, 0.9306, -0.0023], "cabeza_r": 0.0725, "coronilla": 1.0, "cuello": 0.8612, "pecho": [0.0963, 0.083, 0.0061], "cintura": [0.094, 0.0908, 0.0472]} },
+      "sol_etiopia_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/etiopia_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/etiopia_hondero_mascara.png", "luz_ref": 0.087, "medidas": {"cabeza": [0.0002, 0.9303, 0.012], "cabeza_r": 0.0637, "coronilla": 1.0, "cuello": 0.8606, "pecho": [0.0953, 0.0852, -0.0072], "cintura": [0.0832, 0.0903, 0.0645]} },
+      "sol_etiopia_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/etiopia_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/etiopia_lancero_mascara.png", "luz_ref": 0.069, "medidas": {"cabeza": [0.0015, 0.9303, 0.0122], "cabeza_r": 0.0668, "coronilla": 1.0, "cuello": 0.8606, "pecho": [0.0904, 0.0852, -0.017], "cintura": [0.0635, 0.0903, 0.0582]} },
+      "sol_guaranies_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/guaranies_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/guaranies_hondero_mascara.png", "luz_ref": 0.080, "medidas": {"cabeza": [-0.0053, 0.9304, -0.0039], "cabeza_r": 0.072, "coronilla": 1.0, "cuello": 0.8608, "pecho": [0.1148, 0.0763, 0.0014], "cintura": [0.0981, 0.0848, 0.0437]} },
+      "sol_guaranies_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/guaranies_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/guaranies_lancero_mascara.png", "luz_ref": 0.066, "medidas": {"cabeza": [-0.0013, 0.9303, -0.0062], "cabeza_r": 0.0679, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.1102, 0.0728, 0.0096], "cintura": [0.0971, 0.0893, 0.0313]} },
+      "sol_guaranies_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/guaranies_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/guaranies_guerrero_mascara.png", "luz_ref": 0.094, "medidas": {"cabeza": [-0.0005, 0.9305, 0.0016], "cabeza_r": 0.0668, "coronilla": 1.0, "cuello": 0.861, "pecho": [0.0946, 0.0771, -0.0119], "cintura": [0.1005, 0.087, 0.0288]} },
+      "sol_mapuches_incendiarios": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_incendiarios.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_incendiarios_mascara.png", "luz_ref": 0.050, "medidas": {"cabeza": [0.0009, 0.9303, 0.0126], "cabeza_r": 0.0719, "coronilla": 1.0, "cuello": 0.8606, "pecho": [0.1046, 0.0816, 0.0169], "cintura": [0.0941, 0.0838, 0.049]} },
+      "sol_mapuches_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_hondero_mascara.png", "luz_ref": 0.053, "medidas": {"cabeza": [0.0012, 0.9303, 0.0057], "cabeza_r": 0.0704, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.1024, 0.0882, 0.0129], "cintura": [0.0984, 0.0926, 0.0492]} },
+      "sol_mapuches_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_lancero_mascara.png", "luz_ref": 0.064, "medidas": {"cabeza": [0.0009, 0.9291, -0.0056], "cabeza_r": 0.0707, "coronilla": 1.0, "cuello": 0.8581, "pecho": [0.1056, 0.0886, -0.0119], "cintura": [0.0905, 0.0908, 0.0532]} },
+      "sol_mapuches_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/mapuches_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/mapuches_guerrero_mascara.png", "luz_ref": 0.075, "medidas": {"cabeza": [0.0003, 0.9303, -0.0037], "cabeza_r": 0.0696, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.102, 0.0896, -0.0067], "cintura": [0.0817, 0.0848, 0.0515]} },
+      "sol_tawantinsuyu_boleador": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_boleador.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_boleador_mascara.png", "luz_ref": 0.056, "medidas": {"cabeza": [0.0005, 0.9304, -0.0216], "cabeza_r": 0.0854, "coronilla": 1.0, "cuello": 0.8608, "pecho": [0.1029, 0.0966, 0.0078], "cintura": [0.0831, 0.101, 0.0415]} },
+      "sol_tawantinsuyu_hondero": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_hondero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_hondero_mascara.png", "luz_ref": 0.062, "medidas": {"cabeza": [0.0012, 0.9306, 0.005], "cabeza_r": 0.0757, "coronilla": 1.0, "cuello": 0.8612, "pecho": [0.1058, 0.096, 0.01], "cintura": [0.1034, 0.1009, 0.0642]} },
+      "sol_tawantinsuyu_lancero": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_lancero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_lancero_mascara.png", "luz_ref": 0.071, "medidas": {"cabeza": [-0.0017, 0.9304, -0.0074], "cabeza_r": 0.0824, "coronilla": 1.0, "cuello": 0.8608, "pecho": [0.0977, 0.0878, -0.0196], "cintura": [0.079, 0.09, 0.0626]} },
+      "sol_tawantinsuyu_guerrero": { "glb": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_guerrero.glb", "mascara": "res://assets/generados/modelos/meshy_soldados/tawantinsuyu_guerrero_mascara.png", "luz_ref": 0.065, "medidas": {"cabeza": [-0.0003, 0.9304, -0.0099], "cabeza_r": 0.0814, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.1008, 0.0975, -0.0362], "cintura": [0.0872, 0.0971, 0.0545]} },
+      "inca_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/inca_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/inca_m_mascara.png", "luz_ref": 0.076, "medidas": {"cabeza": [0.0001, 0.9303, 0.003], "cabeza_r": 0.0696, "coronilla": 1.0, "cuello": 0.8606, "pecho": [0.0979, 0.0898, -0.0098], "cintura": [0.0788, 0.0942, 0.0622]} },
+      "guaranies_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/guaranies_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/guaranies_m_mascara.png", "luz_ref": 0.084, "medidas": {"cabeza": [-0.0004, 0.9303, 0.006], "cabeza_r": 0.074, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.0969, 0.0858, -0.0164], "cintura": [0.0831, 0.0902, 0.0425]} },
+      "etiopia_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/etiopia_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/etiopia_m_mascara.png", "luz_ref": 0.073, "medidas": {"cabeza": [-0.0049, 0.9251, 0.007], "cabeza_r": 0.0691, "coronilla": 1.0, "cuello": 0.8501, "pecho": [0.0916, 0.0878, -0.0026], "cintura": [0.0769, 0.0861, 0.0438]} },
+      "palmares_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/palmares_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/palmares_m_mascara.png", "luz_ref": 0.092, "medidas": {"cabeza": [-0.0116, 0.9305, -0.012], "cabeza_r": 0.0771, "coronilla": 1.0, "cuello": 0.8609, "pecho": [0.0957, 0.0779, -0.0375], "cintura": [0.0986, 0.0798, 0.0011]} },
+      "ayutthaya_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_m_mascara.png", "luz_ref": 0.09, "medidas": {"cabeza": [-0.0046, 0.9305, 0.0038], "cabeza_r": 0.0653, "coronilla": 1.0, "cuello": 0.8609, "pecho": [0.1063, 0.0878, -0.0231], "cintura": [0.0828, 0.0855, 0.0676]} },
+      "inca_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/inca_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/inca_f_mascara.png", "luz_ref": 0.069, "medidas": {"cabeza": [-0.0011, 0.8948, -0.0134], "cabeza_r": 0.0886, "coronilla": 1.0, "cuello": 0.7896, "pecho": [0.0903, 0.0855, 0.0247], "cintura": [0.082, 0.0906, 0.0799]} },
+      "guaranies_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/guaranies_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/guaranies_f_mascara.png", "luz_ref": 0.068, "medidas": {"cabeza": [-0.0003, 0.9303, -0.0002], "cabeza_r": 0.0687, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.087, 0.079, 0.0153], "cintura": [0.0761, 0.0781, -0.0091]} },
+      "palmares_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/palmares_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/palmares_f_mascara.png", "luz_ref": 0.1, "medidas": {"cabeza": [-0.001, 0.9303, -0.0196], "cabeza_r": 0.079, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.0859, 0.0802, 0.0081], "cintura": [0.0934, 0.0887, 0.0541]} },
+      "ayutthaya_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/ayutthaya_f_mascara.png", "luz_ref": 0.078, "medidas": {"cabeza": [0.0, 0.9304, -0.0066], "cabeza_r": 0.081, "coronilla": 1.0, "cuello": 0.8607, "pecho": [0.0865, 0.0774, -0.008], "cintura": [0.0857, 0.0823, 0.0605]} },
+      "mapuches_m": { "glb": "res://assets/generados/modelos/meshy_aldeanos/mapuches_m.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/mapuches_m_mascara.png", "luz_ref": 0.084, "medidas": {"cabeza": [-0.0009, 0.9218, -0.0023], "cabeza_r": 0.0773, "coronilla": 1.0, "cuello": 0.8436, "pecho": [0.0957, 0.0768, 0.0021], "cintura": [0.0908, 0.0823, -0.0195]} },
+      "etiopia_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/etiopia_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/etiopia_f_mascara.png", "luz_ref": 0.086, "medidas": {"cabeza": [-0.0074, 0.9303, -0.0138], "cabeza_r": 0.0787, "coronilla": 1.0, "cuello": 0.8606, "pecho": [0.0846, 0.093, -0.0452], "cintura": [0.0671, 0.0875, 0.03]} },
+      "mapuches_f": { "glb": "res://assets/generados/modelos/meshy_aldeanos/mapuches_f.glb", "mascara": "res://assets/generados/modelos/meshy_aldeanos/mapuches_f_mascara.png", "luz_ref": 0.087, "medidas": {"cabeza": [-0.0006, 0.9304, 0.0022], "cabeza_r": 0.0834, "coronilla": 1.0, "cuello": 0.8608, "pecho": [0.1063, 0.0994, 0.0198], "cintura": [0.0866, 0.1026, 0.0614]} }
     },
     "por_civ": {
       "tawantinsuyu": { "m": "inca_m", "f": "inca_f" },
@@ -237,6 +249,85 @@
       "_doc_ronda8_guardia": "--- ronda 8, 05 --- La guardia de la IV (común): lanza larga y escudo cuadrado; cada pueblo le pone tela, arma y tocado con lo que ya usa su tropa (llawtu, lomphok, macana, guja).", "_doc_paso6_par3": "--- paso 6, par 3 --- Las unidades nuevas de Tawantinsuyu y Ayutthaya con color (tela), tocado (llawtu, lomphok, pano; tocado_color) y arma propios. También valen en la maqueta fija (civ_meshes.gd).",
       "tawantinsuyu": { "comerciante": {"carga": "cantaro"}, "guardia_distancia": {"arma": "honda", "golpe": "lanzar", "escudo": "cuadrado", "tela": "#5a2a2a", "tocado": "llawtu", "tocado_color": "#e2b13c"},"guardia": {"arma": "maza", "golpe": "golpe_1m", "escudo": "cuadrado", "tela": "#5a2a2a", "tocado": "llawtu", "tocado_color": "#e2b13c"}, "galgueros": {"arma": "galga", "golpe": "lanzar", "tela": "#7a4a2a", "tocado": "llawtu", "tocado_color": "#a63a2a"}, "jinete_manco": {"tela": "#4a2424", "tocado": "llawtu", "tocado_color": "#e2b13c"}},
       "ayutthaya": { "comerciante": {"carga": "vara"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#5a1f1f", "tocado": "lomphok", "tocado_color": "#c9a24a"},"guardia": {"arma": "guja", "golpe": "estocada_2m", "largo_pct": 125, "escudo": "ninguno", "tela": "#5a1f1f", "tocado": "lomphok", "tocado_color": "#c9a24a"}, "ngao": {"arma": "guja", "golpe": "estocada_2m", "largo_pct": 125, "tela": "#2f4a6a", "tocado": "lomphok", "tocado_color": "#c9a24a"}, "defensores_suan_phlu": {"arma": "lanza", "golpe": "estocada", "escudo": "redondo", "largo_pct": 130, "tela": "#1f2a3a", "tocado": "pano", "tocado_color": "#2a2a2a"}}
+    }
+  },
+  "legibilidad": {
+    "_doc": "--- legibilidad (proceso/77-legibilidad-soldados) --- Que se distinga de un vistazo un aldeano de un soldado y un soldado de otro, con el color del equipo claro. Solo imagen. Con las regiones de cada modelo de Meshy (<modelo>_regiones.png, tools/regiones_equipo.py: alto, peso del tronco y lado de cada texel en reposo), el shader equipo_3d deja el color del equipo en una parte y pinta el resto de la ropa roja de tela natural. aldeanos/soldados: «_» común, por_civ[pueblo] (y en soldados, por_civ[pueblo][«_» | tipo]); se unen en ese orden. equipo: la parte con el color del jugador (alto [desde, hasta] en altos del modelo, 0 los pies y 1 la coronilla; lado: medio ancho en altos, 1 sin límite; tronco: peso mínimo del tronco, 0 sin límite; diag: faja cruzada; suave: borde; sat: saturación del color; fuerza). equipo2: otra parte (mismo formato). tela: el color natural del resto de la ropa roja (tela_fuerza 0 la deja roja). armadura: pintada encima del tronco ({alto, lado, tronco, color, patron: lisa|acolchado|cuero|laminas, rayas, sobre_piel}). piezas: lo que cambia la silueta, colgado de los huesos con las medidas del modelo ({tipo: casco|casco_cana|casco_cuero|casco_punta|vincha|plumas|hombreras|bolsa, color: «equipo» o #rgb, escala, …}). armas: escala de cada arma (el AoE4 las agranda 1,3–1,6×), escudo_escala, carcaj_escala, lanza_largo_pct y colores que contrastan (madera oscura, metal y piedra claros). poses: con qué quieto y qué caminar va cada golpe («golpe+escudo» antes que «golpe»), así el arma no cuelga. activo: false vuelve a todo como antes.",
+    "activo": true,
+    "aldeanos": {
+      "_": {"equipo": {"alto": [0.49, 0.61], "lado": 1.0, "tronco": 0.25, "suave": 0.01, "sat": 0.8, "fuerza": 1.0}, "tela_fuerza": 1.0, "tela": "#8a6c4c"},
+      "por_civ": {
+        "tawantinsuyu": {"tela": "#7e6248"},
+        "mapuches": {"tela": "#4a4646"},
+        "guaranies": {"tela": "#cbbd9a"},
+        "etiopia": {"tela": "#ddd6c4"},
+        "palmares": {"tela": "#9c8662"},
+        "ayutthaya": {"tela": "#6e5038"}
+      }
+    },
+    "soldados": {
+      "_": {"equipo": {"alto": [0.4, 0.83], "lado": 0.07, "tronco": 0.0, "suave": 0.008, "sat": 1.0, "fuerza": 1.0}, "equipo2": {"alto": [0.535, 0.585], "lado": 1.0, "tronco": 0.3}, "tela_fuerza": 1.0, "tela": "#6e5a44", "piezas": []},
+      "por_civ": {
+        "tawantinsuyu": {
+          "_": {"tela": "#6f5640", "armadura": {"alto": [0.5, 0.83], "lado": 1.0, "tronco": 0.45, "color": "#d6c8a2", "patron": "acolchado", "rayas": 26}},
+          "guerrero": {"piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "penacho", "color": "equipo", "n": 3, "alto": 0.1, "sobre": 0.03}, {"tipo": "hombreras", "color": "#d6c8a2"}]},
+          "lancero": {"piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "hombreras", "color": "#d6c8a2"}]},
+          "hondero": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#5a3e28"}]},
+          "boleador": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#5a3e28"}]}
+        },
+        "mapuches": {
+          "_": {"tela": "#45403c", "armadura": {"alto": [0.5, 0.83], "lado": 1.0, "tronco": 0.45, "color": "#7a5232", "patron": "cuero", "rayas": 22}},
+          "guerrero": {"piezas": [{"tipo": "casco_cuero", "color": "#6b4529", "ala": 1.2}, {"tipo": "hombreras", "color": "#7a5232"}]},
+          "lancero": {"piezas": [{"tipo": "casco_cuero", "color": "#6b4529", "ala": 1.2}, {"tipo": "penacho", "color": "equipo", "n": 2, "alto": 0.09, "sobre": 0.03}]},
+          "hondero": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "incendiarios": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#4e3828"}]}
+        },
+        "guaranies": {
+          "_": {"tela": "#c4b490", "piezas": [{"tipo": "plumas", "color": "equipo", "n": 3, "alto": 0.13}]},
+          "lancero": {"armadura": {"alto": [0.5, 0.8], "lado": 1.0, "tronco": 0.45, "color": "#7e5a3a", "patron": "cuero", "rayas": 18}}
+        },
+        "etiopia": {
+          "_": {"tela": "#e0d9c6", "equipo2": {"alto": [0.3, 0.36], "lado": 1.0, "tronco": 0.0}},
+          "lancero": {"piezas": [{"tipo": "vincha", "color": "#e0d9c6"}]},
+          "hondero": {"piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "guerrero_gasa": {"piezas": [{"tipo": "hombreras", "color": "#2a2622", "escala": 1.2}]}
+        },
+        "palmares": {
+          "_": {"tela": "#9a8460", "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "guerrero": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#6e4c30", "patron": "cuero", "rayas": 20}},
+          "lancero": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#6e4c30", "patron": "cuero", "rayas": 20}},
+          "hondero": {"piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "arcabucero": {"piezas": [{"tipo": "bolsa", "color": "#3e2e22"}]}
+        },
+        "ayutthaya": {
+          "_": {"tela": "#5a4632", "equipo": {"alto": [0.5, 0.84], "lado": 1.0, "tronco": 0.35}, "equipo2": {"alto": [0, 0]}},
+          "guerrero": {"equipo": {"alto": [0.4, 0.84], "lado": 0.055, "tronco": 0.0}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "lancero": {"piezas": [{"tipo": "casco_punta", "color": "#2a201c", "borde": "#c9a24a"}]},
+          "ngao": {"piezas": [{"tipo": "casco_punta", "color": "#2a201c", "borde": "#c9a24a", "punta": 2.3}]},
+          "hondero": {"piezas": [{"tipo": "vincha", "color": "equipo"}]}
+        }
+      }
+    },
+    "daltonismo": {"_doc": "En los modos de color para daltonismo (Palette.modo), la tela natural y la armadura van más grises (tela_sat: 0 gris, 1 como en los datos; tela_luz multiplica la luz; tela_fija: un solo gris claro para toda la tela; por_modo pisa lo común. En tritanopía la mostaza y el oliva de ese modo caen justo en los pardos y grises medios: la tela va gris claro), para que ningún pardo se confunda con un equipo de ese modo (tests/test_paleta.gd).", "tela_sat": 0.3, "por_modo": {"tritanopia": {"tela_fija": "#bcbab4"}}},
+    "armas": {
+      "escala": {"_": 1.45, "lanza": 1.2, "guja": 1.25, "arco": 1.35, "honda": 1.6, "boleadoras": 1.6, "jabalina": 1.3, "arcabuz": 1.25, "ballesta": 1.25, "dap": 1.4},
+      "escudo_escala": 1.5,
+      "carcaj_escala": 1.4,
+      "lanza_largo_pct": 135,
+      "colores": {"madera": "#3b2918", "metal": "#dcdee2", "piedra": "#c2bbae", "cuerda": "#d9c9a0"},
+      "borde_escudo": "#2e2016"
+    },
+    "poses": {
+      "golpe_1m+escudo": {"quieto": "quieto_guardia", "caminar": "Walking_guardia"},
+      "golpe_1m": {"quieto": "quieto_listo", "caminar": "Walking_listo"},
+      "estocada+escudo": {"quieto": "quieto_guardia", "caminar": "Walking_guardia"},
+      "estocada": {"quieto": "quieto_listo", "caminar": "Walking_listo"},
+      "estocada_2m": {"quieto": "quieto_2m", "caminar": "Walking_2m"},
+      "golpe_2m": {"caminar": "Walking_2m"},
+      "dos_armas": {"quieto": "quieto_listo", "caminar": "Walking_listo"},
+      "arco": {"caminar": "Walking_arco"},
+      "lanzar": {"quieto": "quieto_tiro", "caminar": "Walking_tiro"},
+      "fuego": {"caminar": "Walking_2m"}
     }
   }
 }

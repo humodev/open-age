@@ -31,6 +31,8 @@ func _initialize() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	dir = args.get("dir", dir)
+	if args.get("legibilidad", "1") == "0": # --- legibilidad (proceso/77) --- para comparar con lo de antes
+		(AldeanoAnimado.cfg().get("legibilidad", {}) as Dictionary)["activo"] = false
 	DirAccess.make_dir_recursive_absolute(dir)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Graficos.sin_tope = true # --- rendimiento 70 --- main aplica los gráficos sin sincronización ni tope
@@ -137,6 +139,8 @@ func _pose(av: AldeanoAnimado.Estado, act: String, st: Dictionary, team: Color, 
 	var ap: AnimationPlayer = av.ap
 	var a: Dictionary = acts.get(act, {})
 	var names: Array = a.get("anims", [a.get("anim", "Idle_A")])
+	if act == "caminar" and av.caminar_anim != "": # --- legibilidad --- el soldado camina con el arma lista
+		names = [av.caminar_anim]
 	ap.play("+".join(PackedStringArray(names)))
 	ap.advance(t * ap.current_animation_length if not act.begins_with("morir") else 2.0)
 
