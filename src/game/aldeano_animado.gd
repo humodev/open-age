@@ -34,6 +34,8 @@ const RESTO := 0.45
 const SIN_BUCLE := ["Death_A", "Death_B", "Hit_A", "Hit_B", "PickUp", "Interact", "Melee_Block_Hit"]
 ## Tipo de cada pieza (UV2.x del vértice): cuánto se ve la trama y cuánto brilla.
 enum Pieza { TELA, PIEL, METAL, MADERA, PELO }
+## --- legibilidad --- Dibujos de la armadura pintada (equipo_3d.gdshader, arm_patron).
+const PATRONES := ["lisa", "acolchado", "cuero", "laminas"]
 
 static var _cfg := {}
 static var _tpl := {}
@@ -148,7 +150,8 @@ static func _lods_de(path: String, nombre: String) -> Array:
 			if (c as MeshInstance3D).skin != null and (mi == null or c.name == nombre):
 				mi = c
 		if mi != null:
-			out.append({"mesh": mi.mesh, "skin": mi.skin})
+			var sks2 := sc.find_children("*", "Skeleton3D", true, false)
+			out.append({"mesh": regiones(mi.mesh, mi.skin, sks2[0] if not sks2.is_empty() else null) if not leg().is_empty() else mi.mesh, "skin": mi.skin})
 		sc.free()
 		if mi == null:
 			break
@@ -330,6 +333,11 @@ static func _clips_propios(sk: Skeleton3D, lib: AnimationLibrary) -> void:
 		var largo := float(d.get("largo_s", seg * (2.0 if ida_vuelta else 1.0) / maxf(0.01, vel)))
 		var capas: Dictionary = d.get("huesos", {})
 		var fijos: Array = d.get("fijos", [])
+		# --- legibilidad --- «brazos_de»: esos huesos toman la rotación de otra animación (los
+		# brazos de la guardia sobre el paso de caminar), en el mismo momento de su ciclo.
+		var otra: Dictionary = d.get("brazos_de", {})
+		var a1: Animation = lib.get_animation(str(otra["anim"])) if otra.has("anim") and lib.has_animation(str(otra["anim"])) else null
+		var de_otra: Array = otra.get("huesos", []) if a1 != null else []
 		var cadera: Array = d.get("cadera", [])
 		var out := Animation.new()
 		out.length = largo
@@ -360,7 +368,11 @@ static func _clips_propios(sk: Skeleton3D, lib: AnimationLibrary) -> void:
 			for b in orden:
 				var bn := sk.get_bone_name(b)
 				var q: Quaternion = sk.get_bone_rest(b).basis.get_rotation_quaternion()
-				if src_tr[b] >= 0 and not bn in fijos:
+				if bn in de_otra:
+					var t1 := a1.find_track(NodePath("Skeleton3D:" + bn), Animation.TYPE_ROTATION_3D)
+					if t1 >= 0:
+						q = a1.rotation_track_interpolate(t1, fposmod(t, a1.length) if bool(otra.get("ciclo", false)) else float(otra.get("t", 0.0)) * a1.length)
+				elif src_tr[b] >= 0 and not bn in fijos:
 					q = a0.rotation_track_interpolate(src_tr[b], tb)
 				var par := sk.get_bone_parent(b)
 				var gp: Basis = g[par] if par >= 0 else Basis.IDENTITY
@@ -1167,6 +1179,8 @@ static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
 	sk.reset_bone_poses()
 	var mesh: Mesh = mi0.mesh
 	var skin: Skin = mi0.skin # por nombre de hueso: sirve con cualquier copia del esqueleto
+	if not leg().is_empty(): # --- legibilidad --- alto, tronco y lado de cada vértice
+		mesh = regiones(mesh, mi0.skin, sks[0])
 	var base_mat := mesh.surface_get_material(0)
 	var mi_nombre := mi0.name
 	src.free()
@@ -1184,7 +1198,123 @@ static func _armar_modelo(id: String, d: Dictionary) -> Dictionary:
 		"id": id + ":", "sk": sk, "lib": lib, "skin": skin, "mesh": mesh, "corr": corr,
 		"skin_extra": sk.create_skin_from_rest_transforms(), "tex": tex, "mascara": mask,
 		"luz_ref": float(d.get("luz_ref", 0.08)), "mats": {}, "mallas": {}, "lods": lods,
+		"leg": _leg_modelo(id), "medidas": d.get("medidas", {}), "aabb": mesh.get_aabb(),
 	}
+
+
+# --- legibilidad (proceso/77-legibilidad-soldados) ---
+## La malla con las regiones del cuerpo en el color de cada vértice (lo lee equipo_3d.gdshader):
+## R, el alto en reposo (0 los pies, 1 la coronilla); G, el peso del tronco (hips, spine,
+## chest); B, el lado (0,5 el centro, ±0,5 medio alto a cada lado). Se arma una vez por modelo
+## (y por nivel de detalle), al cargarlo. Con esto el color del equipo queda en una parte del
+## cuerpo y el resto de la ropa roja toma una tela natural (legibilidad).
+static func regiones(mesh: Mesh, skin: Skin, sk: Skeleton3D) -> Mesh:
+	if mesh == null or mesh.get_surface_count() == 0:
+		return mesh
+	var arr := mesh.surface_get_arrays(0)
+	var pv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+	if pv.is_empty() or bones.is_empty():
+		return mesh
+	var nb := bones.size() / pv.size()
+	# Qué huesos de la piel son tronco (la piel nombra los huesos o da su índice).
+	var tronco := {}
+	for i in skin.get_bind_count():
+		var nm := String(skin.get_bind_name(i))
+		if nm == "" and sk != null and skin.get_bind_bone(i) >= 0:
+			nm = sk.get_bone_name(skin.get_bind_bone(i))
+		if nm in ["hips", "spine", "chest", "root"]:
+			tronco[i] = true
+	var y0 := INF
+	var y1 := -INF
+	for v in pv:
+		y0 = minf(y0, v.y)
+		y1 = maxf(y1, v.y)
+	var alto := maxf(0.0001, y1 - y0)
+	var col := PackedColorArray()
+	col.resize(pv.size())
+	for i in pv.size():
+		var t := 0.0
+		for j in nb:
+			if tronco.has(bones[i * nb + j]):
+				t += w[i * nb + j]
+		col[i] = Color((pv[i].y - y0) / alto, clampf(t, 0.0, 1.0), clampf(0.5 + pv[i].x / alto, 0.0, 1.0))
+	arr[Mesh.ARRAY_COLOR] = col
+	var out := ArrayMesh.new()
+	var fl := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if nb == 8 else 0
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
+	out.surface_set_material(0, mesh.surface_get_material(0))
+	return out
+
+
+## data/arte_animaciones.json → legibilidad, o {} si está apagada.
+static func leg() -> Dictionary:
+	var l: Dictionary = cfg().get("legibilidad", {})
+	return l if l.get("activo", false) else {}
+
+
+## Tela natural o armadura en el modo de color del jugador: en los modos para daltonismo, más
+## gris (legibilidad.daltonismo.tela_sat), así ningún pardo se confunde con un equipo de ese modo
+## (tests/test_paleta.gd, «tela o armadura contra equipos»).
+static func tela_modo(c: Color, modo := "") -> Color:
+	var m := modo if modo != "" else Palette.modo
+	if m == "normal" or m == "relativa":
+		return c
+	var dd: Dictionary = leg().get("daltonismo", {})
+	dd = mezclar(dd, dd.get("por_modo", {}).get(m, {}))
+	if dd.has("tela_fija"):
+		return Color(str(dd["tela_fija"]))
+	var k := float(dd.get("tela_sat", 1.0))
+	var l := float(dd.get("tela_luz", 1.0))
+	var g := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+	return Color(lerpf(g, c.r, k) * l, lerpf(g, c.g, k) * l, lerpf(g, c.b, k) * l)
+
+
+## Une dos diccionarios: lo de `b` pisa a `a`, y los diccionarios de adentro se unen igual.
+static func mezclar(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate(true)
+	for k in b:
+		if out.get(k) is Dictionary and b[k] is Dictionary:
+			out[k] = mezclar(out[k], b[k])
+		else:
+			out[k] = b[k]
+	return out
+
+
+## Lo que dice legibilidad de un modelo: si es de un soldado (modelos.soldados[civ][tipo]), lo
+## común de los soldados, lo del pueblo («_») y lo del tipo; si es de un aldeano, lo común de
+## los aldeanos y lo del pueblo. Así el modelo sabe dónde va el color del equipo, de qué color
+## es el resto de la ropa, qué armadura lleva pintada y qué piezas se le cuelgan.
+static func _leg_modelo(id: String) -> Dictionary:
+	var l := leg()
+	if l.is_empty():
+		return {}
+	var mc: Dictionary = cfg().get("modelos", {})
+	var sol: Dictionary = mc.get("soldados", {})
+	for civ: String in sol:
+		for tipo: String in sol[civ]:
+			if str(sol[civ][tipo]) == id:
+				var s: Dictionary = l.get("soldados", {})
+				var pc: Dictionary = s.get("por_civ", {}).get(civ, {})
+				var r := mezclar(mezclar(s.get("_", {}), pc.get("_", {})), pc.get(tipo, {}))
+				r["_clase"] = "soldado"
+				return r
+	for civ: String in mc.get("por_civ", {}):
+		if (mc["por_civ"][civ] as Dictionary).values().has(id):
+			var a: Dictionary = l.get("aldeanos", {})
+			var r := mezclar(a.get("_", {}), a.get("por_civ", {}).get(civ, {}))
+			r["_clase"] = "aldeano"
+			return r
+	return {}
+
+
+## Los parámetros del shader para una región de legibilidad ({alto, lado, tronco, diag}).
+static func _region(m: ShaderMaterial, pre: String, r: Dictionary) -> void:
+	var alto: Array = r.get("alto", [0.0, 0.0])
+	m.set_shader_parameter(pre + "_alto", Vector2(float(alto[0]), float(alto[1])))
+	m.set_shader_parameter(pre + "_lado", float(r.get("lado", 1.0)))
+	m.set_shader_parameter(pre + "_tronco", float(r.get("tronco", 0.0)))
 
 
 ## Pone el modelo en una figura recién creada (la malla, la piel y el material del equipo) y
@@ -1211,7 +1341,7 @@ static func _apuntar(st: Estado, sk: Skeleton3D) -> void:
 
 
 static func _material_modelo(md: Dictionary, team: Color) -> ShaderMaterial:
-	var key := team.to_html()
+	var key := team.to_html() + Palette.modo # --- legibilidad --- la tela cambia con el modo de color
 	var mats: Dictionary = md["mats"]
 	if not mats.has(key):
 		var m := ShaderMaterial.new()
@@ -1220,6 +1350,25 @@ static func _material_modelo(md: Dictionary, team: Color) -> ShaderMaterial:
 		m.set_shader_parameter("mascara", md["mascara"])
 		m.set_shader_parameter("equipo", team)
 		m.set_shader_parameter("luz_ref", md["luz_ref"])
+		var lg: Dictionary = md.get("leg", {})
+		if not lg.is_empty(): # --- legibilidad ---
+			m.set_shader_parameter("regiones", true)
+			var eq: Dictionary = lg.get("equipo", {})
+			_region(m, "eq", eq)
+			m.set_shader_parameter("eq_diag", float(eq.get("diag", 0.0)))
+			m.set_shader_parameter("eq_suave", float(eq.get("suave", 0.01)))
+			m.set_shader_parameter("eq_sat", float(eq.get("sat", 1.0)))
+			m.set_shader_parameter("fuerza", float(eq.get("fuerza", 1.0)))
+			_region(m, "eq2", lg.get("equipo2", {}))
+			m.set_shader_parameter("tela", tela_modo(Color(str(lg.get("tela", "#8a6c4c")))))
+			m.set_shader_parameter("tela_fuerza", float(lg.get("tela_fuerza", 1.0)))
+			var ar: Dictionary = lg.get("armadura", {})
+			if not ar.is_empty():
+				_region(m, "arm", ar)
+				m.set_shader_parameter("arm_color", tela_modo(Color(str(ar.get("color", "#cfc2a0")))))
+				m.set_shader_parameter("arm_sobre_piel", float(ar.get("sobre_piel", 0.0)))
+				m.set_shader_parameter("arm_patron", int(PATRONES.find(str(ar.get("patron", "lisa")))))
+				m.set_shader_parameter("arm_rayas", float(ar.get("rayas", 30.0)))
 		mats[key] = m
 	return mats[key]
 
@@ -1250,7 +1399,7 @@ static func malla_modelo(md: Dictionary, style: Dictionary, tool: String, carga:
 
 ## Lleva piezas armadas en el esqueleto de plantilla (herramienta, carga, arma, escudo) al
 ## esqueleto del modelo: cada una a su hueso, en el marco «corrección × reposo».
-static func llevar(md: Dictionary, parts: Array) -> ArrayMesh:
+static func llevar(md: Dictionary, parts: Array, en_modelo: Array = []) -> ArrayMesh:
 	var mesh: ArrayMesh = null
 	var tsk: Skeleton3D = _template()["sk"]
 	var sk: Skeleton3D = md["sk"]
@@ -1268,7 +1417,9 @@ static func llevar(md: Dictionary, parts: Array) -> ArrayMesh:
 			var tf: Transform3D = p[1]
 			p[1] = g * Transform3D(inv * tf.basis.scaled(Vector3.ONE * s), inv * ((tf.origin - ancla) * s))
 			p[3] = j
-		mesh = _skinned(parts)
+	# --- legibilidad --- piezas armadas ya en el esqueleto del modelo (casco, bolsa, hombreras)
+	if not parts.is_empty() or not en_modelo.is_empty():
+		mesh = _skinned(parts + en_modelo)
 	return mesh
 
 
@@ -1514,6 +1665,7 @@ class Estado:
 	var lod_ver := -1 # Graficos.version con que se puso la sombra
 	var golpe_act := "pegar"
 	var quieto_act := "quieto"
+	var caminar_anim := "" # --- legibilidad --- el soldado camina con el arma lista (legibilidad.poses)
 	var accion := ""
 	var anim := ""
 	var tool := "-"
@@ -1564,7 +1716,7 @@ static var _sincro := {} # sincronia: desfase por tipo y corrección
 static var alfa := 0.0 # fracción del tick que ya pasó (WorldView.render): el golpe se espera sin saltos
 static var medir_sincronia := false # tools/animacion_pulida.gd --modo=ataque
 static var sincronia_err: Array = [] # [tipo, segundos que le faltaban a la animación al pegar]
-const LOOPS := ["quieto", "caminar", "correr", "talar", "picar", "juntar", "cosechar", "carnear", "construir", "quieto_2m", "quieto_arco", "quieto_fuego"]
+const LOOPS := ["quieto", "caminar", "correr", "talar", "picar", "juntar", "cosechar", "carnear", "construir", "quieto_2m", "quieto_arco", "quieto_fuego", "quieto_guardia", "quieto_lanza", "quieto_tiro"]
 
 
 static func _prep() -> void:
@@ -1640,6 +1792,7 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 		st.eq = TropaAnimada.equipo(civ, str(style.get("forma", "")), type, fn)
 		st.golpe_act = str(st.eq.get("golpe", "golpe_1m"))
 		st.quieto_act = str(st.eq.get("quieto", "quieto"))
+		_pose_lista(st)
 		var md := modelo_tropa(civ, type) # --- soldados de Meshy ---
 		if md.is_empty():
 			st.mi.mesh = TropaAnimada.malla(style, team, st.eq, tropa)
@@ -1657,6 +1810,20 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 	st.fase = (_h(id, 3) if id >= 0 else randi()) % _fases
 	st.quieto_k = _h(id, 4) % 97 if id >= 0 else 0
 	return st
+
+
+## --- legibilidad (proceso/77) --- El soldado quieto y caminando con el arma lista, no colgando:
+## legibilidad.poses por golpe («golpe_1m+escudo» antes que «golpe_1m»): {quieto, caminar}. El
+## quieto es una acción (acciones), el caminar una animación (clips_propios). Si el tipo ya pide
+## su quieto (quieto_2m, quieto_arco…), queda ese.
+static func _pose_lista(st: Estado) -> void:
+	var po: Dictionary = leg().get("poses", {})
+	var esc := str(st.eq.get("escudo", "ninguno")) != "ninguno"
+	var p: Dictionary = po.get(st.golpe_act + ("+escudo" if esc else ""), po.get(st.golpe_act, {}))
+	if p.has("quieto") and not st.eq.has("quieto") and _anim_of.has(str(p["quieto"])):
+		st.quieto_act = str(p["quieto"])
+	var cam := str(p.get("caminar", ""))
+	st.caminar_anim = cam if _len.has(cam) else ""
 
 
 ## --- animación pulida --- Un entero del id de la unidad y una sal (sin azar).
@@ -1800,6 +1967,8 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 		name = _con_carga
 	if act == "quieto" and not _quietos.is_empty() and not st.montado:
 		name = _quieto_de(st, cur, dt)
+	if act == "caminar" and st.caminar_anim != "": # --- legibilidad --- el arma lista al caminar
+		name = st.caminar_anim
 	if act == "caminar":
 		# El paso sigue a la distancia: tiempo de animación = distancia / velocidad de la animación.
 		var paso: Dictionary = _tpl["paso"]
