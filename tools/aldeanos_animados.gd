@@ -10,7 +10,8 @@ extends SceneTree
 ##       200 aldeanos en pantalla (100 caminando, 100 trabajando): cuadros por segundo.
 ##       Con --soldados=200 --aldeanos=100: 100 soldados que marchan en formación de un lado a
 ##       otro, 100 que pelean (con vida de sobra, para que no se mueran) y los aldeanos. Con
-##       --compartir=0, sin esqueletos compartidos.
+##       --compartir=0, sin esqueletos compartidos. --marchan=N y --pelean=N fijan cada mitad
+##       (proceso/72: --soldados=200 --marchan=0 --pelean=200 es una batalla de 200 con todos los efectos).
 ##   godot --path . -s tools/aldeanos_animados.gd -- --modo=tropas [--civs=a,b] [--accion=golpe|quieto|caminar|golpeado|bloquear|morir] [--edad=1..4] [--t=0.5]
 ##       Vitrina de soldados: una fila por pueblo con cada tipo a pie, sin partida.
 ##   godot --path . -s tools/aldeanos_animados.gd -- --modo=batalla --civ=mapuches --rival=tawantinsuyu --terreno=llano --nofog --mute [--edad=3] [--zoom=10] [--seguir=S]
@@ -417,6 +418,9 @@ func _batalla(sim: Sim) -> void:
 	for pid in 2:
 		sim.push_command({"t": "move", "player": pid, "ids": ids[pid], "x": c.x * 1000 + 500, "y": c.y * 1000 + 500, "amove": true})
 	var tag := "%s_%s" % [sim.players[0].get("civ", ""), sim.players[1].get("civ", "")]
+	if args.has("legible"): # --- proceso 72 --- lectura de la batalla: aro del blanco, ataque en movimiento, tooltip
+		await _legible(sim, ids, c, tag)
+		return
 	if args.has("seguir"):
 		print("video desde el cuadro ", Engine.get_frames_drawn())
 		await _game_secs(sim, float(args["seguir"]))
@@ -429,6 +433,49 @@ func _batalla(sim: Sim) -> void:
 
 
 var _last_t := 0.0
+
+
+## --- proceso 72 --- La mitad de la tropa propia ataca a un enemigo (aro rojo que late sobre el blanco),
+## la otra mitad va en ataque en movimiento detrás (línea que corre y cruz), con todo elegido; el mouse
+## sobre otro enemigo muestra el tooltip rápido. Capturas a los 3 y 5 s.
+func _legible(sim: Sim, ids: Array, c: Vector2i, tag: String) -> void:
+	await _game_secs(sim, 2.0)
+	var mios: Array[int] = []
+	for id: int in ids[0]:
+		var e: SimEntity = sim.by_id.get(id)
+		if e != null and e.alive:
+			mios.append(id)
+	var enemigos: Array = (ids[1] as Array).filter(func(id: int) -> bool: return sim.by_id.has(id) and (sim.by_id[id] as SimEntity).alive)
+	if mios.is_empty() or enemigos.is_empty():
+		return
+	var mitad := mios.size() / 2
+	sim.push_command({"t": "target", "player": 0, "ids": mios.slice(0, mitad), "target": enemigos[0]})
+	sim.push_command({"t": "move", "player": 0, "ids": mios.slice(mitad), "x": (c.x + 7) * 1000, "y": (c.y + 3) * 1000, "amove": true})
+	await _game_secs(sim, 0.4)
+	main.ctrl.select_ids(mios)
+	for t in [3.0, 5.0]:
+		await _game_secs(sim, t - 2.4 if t == 3.0 else 2.0)
+		_mirar(Vector3(c.x + 0.5, 0, c.y + 0.5))
+		var vivos: Array = (ids[1] as Array).filter(func(id: int) -> bool: return sim.by_id.has(id) and (sim.by_id[id] as SimEntity).alive)
+		if vivos.size() > 1:
+			# El enemigo más cerca de un punto arriba a la izquierda del centro (lejos del HUD y del montón).
+			var mira := main.get_viewport().get_visible_rect().size * Vector2(0.4, 0.38)
+			var e2: SimEntity = null
+			var sp := Vector2.ZERO
+			for id: int in vivos:
+				var en: SimEntity = sim.by_id[id]
+				var p2: Vector2 = main.cam.cam.unproject_position(WorldView.to_world(en.x, en.y, 0.6))
+				if e2 == null or p2.distance_to(mira) < sp.distance_to(mira):
+					e2 = en
+					sp = p2
+			Input.warp_mouse(sp)
+			await _frames(2)
+			Input.warp_mouse(sp)
+			if not main.ctrl.enabled: # la herramienta corre con el controlador apagado: el «bajo el mouse», a mano
+				main.view.hovered = e2.id
+			await _frames(4)
+			print("mouse ", main.get_viewport().get_mouse_position(), " sobre ", sp, " · bajo el mouse ", main.view.hovered, " (", e2.id, ")")
+		await _shot("legible_%s_%04.1f" % [tag, t])
 
 
 func _mirar(p: Vector3) -> void:
@@ -469,10 +516,10 @@ func _fps(sim: Sim, b: Vector2i) -> void:
 	var march := []
 	var fight := [[], []]
 	var types := ["guerrero", "lancero", "hondero"]
-	for i in n_sol / 2:
+	for i in int(args.get("marchan", str(n_sol / 2))): # --- proceso 72 --- --marchan=0: solo la pelea
 		var t := sim.map.nearest_free(c.x + 2 + i % 10, c.y - 12 + i / 10, 10, 0)
 		march.append(sim.spawn_unit(types[i % 3], 0, t.x * 1000 + 500, t.y * 1000 + 500).id)
-	for i in n_sol / 2:
+	for i in int(args.get("pelean", str(n_sol / 2))): # --- proceso 72 --- --pelean=N: cuántos en la pelea
 		var pid := i % 2
 		var j := i / 2
 		var t := sim.map.nearest_free(c.x - 6 + (j % 10) + (0 if pid == 0 else 0), c.y + 3 + (j / 10) * 2 + pid, 10, pid)

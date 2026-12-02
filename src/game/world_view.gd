@@ -27,6 +27,14 @@ var _trees: Array[MultiMeshInstance3D] = []
 var _bushes: Array = [] # MultiMeshInstance3D por trozo
 var _res_slot := {} # id -> [multimesh, índice, transform]
 var _fx: Array[Dictionary] = [] # proyectiles, marcadores, muertes, polvo
+# --- proceso 72 --- combate y niebla (src/game/efectos_combate.gd; data/vista_combate.json)
+## Lo que se oye del combate a la vista: tipo (golpe, tiro, impacto, edificio, muerte, derrumbe),
+## clase (material del golpe o del edificio, clase del tiro) y dónde. audio.gd lo escucha.
+signal sonido_combate(tipo: String, clase: String, pos: Vector3)
+var efectos: EfectosCombate
+var _visto := {} # id -> true: edificios ajenos que el jugador ya vio (los otros no salen en la niebla)
+var _fantasmas := {} # id -> {node, rect, owner}: edificios que cayeron sin que se viera, como recuerdo
+# --- fin proceso 72 ---
 var _rally_flag: Node3D
 var _time := 0.0
 var fog_on := true
@@ -85,6 +93,15 @@ func setup(s: Sim, local_player: int) -> void:
 	_rally_flag = _make_flag()
 	_rally_flag.visible = false
 	add_child(_rally_flag)
+	# --- proceso 72 ---
+	efectos = EfectosCombate.new()
+	efectos.name = "EfectosCombate"
+	add_child(efectos)
+	efectos.setup(self)
+	_niebla_params(ground_mat)
+	if _water_mat != null:
+		_niebla_params(_water_mat)
+	# --- fin proceso 72 ---
 	base_linda.setup(self) # --- fluidez 7 ---
 	on_tick([])
 	for v in visuals.values():
@@ -815,7 +832,8 @@ func _build_clutter() -> void:
 	(func() -> void:
 		if _fog_tex != null:
 			gm.set_shader_parameter("fog_tex", _fog_tex)
-			gm.set_shader_parameter("fog_on", fog_on)).call_deferred()
+			gm.set_shader_parameter("fog_on", fog_on)
+			_niebla_params(gm)).call_deferred() # --- proceso 72 ---
 
 
 ## Peñascos: bloques de roca sobre las casillas que no se pasan, para que se lean
@@ -1103,6 +1121,7 @@ static func _silueta(team: Color, margen := 0.35) -> ShaderMaterial:
 		m.shader = preload("res://src/game/shaders/silueta.gdshader")
 		m.set_shader_parameter("color", Color(team.r, team.g, team.b, 0.6))
 		m.set_shader_parameter("margen", margen)
+		m.set_shader_parameter("golpe_color", EfectosCombate.col(EfectosCombate.cfg().get("golpe", {}).get("destello", {}).get("color", "#fff4dc"))) # --- proceso 72 ---
 		_siluetas[key] = m
 	return _siluetas[key]
 
@@ -1858,6 +1877,9 @@ func on_tick(events: Array) -> void:
 		if v.is_empty():
 			v = _make_visual(e)
 			visuals[e.id] = v
+			v["owner"] = e.owner # --- proceso 72 --- (el recuerdo de lo que cae en la niebla)
+			if e.is_building():
+				v["rect"] = Rect2i(e.tx, e.ty, maxi(1, e.w), maxi(1, e.h))
 			if e.is_unit():
 				v["spawn"] = 1.0
 		v["prev"] = v["cur"]
@@ -1877,7 +1899,7 @@ func on_tick(events: Array) -> void:
 					visuals[re.id] = {"node": mi, "kind": "rock", "max": re.amount, "cur": mi.position, "prev": mi.position, "k0": _res_k(re)}
 					_fauna(re, mi, visuals[re.id]) # --- montados (proceso/63) ---
 			"died":
-				_on_died(ev["id"])
+				_on_died(ev["id"], ev) # --- proceso 72 --- (con quién lo tiró)
 			"absorbed":
 				# Cabeza de ganado que entró al corral: se va sin animación de muerte.
 				var av: Dictionary = visuals.get(ev["id"], {})
@@ -1894,8 +1916,11 @@ func on_tick(events: Array) -> void:
 			"area":
 				var c := to_world(int(ev["x"]), int(ev["y"]), 0.2)
 				var rr := float(ev["r"]) / 1000.0
-				for i in 6:
-					_dust(c + Vector3(randf_range(-rr, rr) * 0.7, 0.0, randf_range(-rr, rr) * 0.7), 0.45 + randf() * 0.35)
+				# --- proceso 72 --- polvo de la reserva (antes, seis nodos por tiro) y el golpe que se oye
+				if not fog_on or sim.fog.state(local, int(ev["x"]) / 1000, int(ev["y"]) / 1000) == 2:
+					var aa: Dictionary = EfectosCombate.cfg().get("asedio_area", {})
+					efectos.polvo(c, Color(Palette.DIRT, 0.8), int(aa.get("polvo_nubes", 7)), float(aa.get("polvo_tam", 0.55)), rr * 0.7)
+					sonido_combate.emit("impacto", "asedio", c)
 			"built":
 				var v: Dictionary = visuals.get(ev["id"], {})
 				if not v.is_empty():
@@ -1904,7 +1929,7 @@ func on_tick(events: Array) -> void:
 				base_linda.deposito(ev) # --- fluidez 7 ---
 
 
-func _on_died(id: int) -> void:
+func _on_died(id: int, ev: Dictionary = {}) -> void:
 	if _res_slot.has(id):
 		var slot: Array = _res_slot[id]
 		var mm: MultiMesh = slot[0]
@@ -1924,6 +1949,19 @@ func _on_died(id: int) -> void:
 	var node: Node3D = v["node"]
 	if v.get("ring") != null:
 		v["ring"].visible = false
+	# --- proceso 72 --- un edificio ajeno que cae sin que se vea queda como recuerdo hasta que se vuelve a ver
+	if v["kind"] == "building" and fog_on and int(v.get("owner", -1)) != local and node.visible and v.has("rect"):
+		var r: Rect2i = v["rect"]
+		if not _rect_visible(r):
+			_fantasmas[id] = {"node": node, "rect": r, "owner": int(v.get("owner", -1))}
+			return
+	if v["kind"] == "unit" and node.visible:
+		var por := int(ev.get("by", -1))
+		efectos.baja(node.position, int(v.get("owner", -1)) == local, int(v.get("owner", -1)) == local or por == local)
+		sonido_combate.emit("muerte", "", node.position)
+	elif v["kind"] == "building" and (not fog_on or node.visible):
+		sonido_combate.emit("derrumbe", "", node.position)
+	# --- fin proceso 72 ---
 	# --- animación pulida (proceso/71) --- el cuerpo queda y se desvanece; el edificio se derrumba
 	pulido.view = self
 	if v["kind"] == "unit": # el disco del equipo, la carga y el anillo no quedan con el cuerpo
@@ -1946,32 +1984,101 @@ func _on_hit(ev: Dictionary) -> void:
 	var va: Dictionary = visuals.get(ev["a"], {})
 	if a != null and b != null and fog_state(a) < 2 and fog_state(b) < 2:
 		return
+	var vr: Dictionary = visuals.get(ev["b"], {})
+	var b_visto := b != null and fog_state(b) == 2
 	if ev.get("area", false): # --- esport 1a --- el golpe de un tiro que llegó: solo la reacción
-		var vh: Dictionary = visuals.get(ev["b"], {})
-		if not vh.is_empty() and (vh.has("anim") or vh.has("cuad")):
-			vh["recibe"] = true
+		if not vr.is_empty() and (vr.has("anim") or vr.has("cuad")):
+			vr["recibe"] = true
+		if b_visto and not vr.is_empty() and vr["kind"] == "unit":
+			efectos.destellar(b.id, vr["body"]) # --- proceso 72 ---
 		return
+	# --- proceso 72 --- tiros por clase y golpes por material (data/vista_combate.json)
+	var arma := _arma(va)
 	if ev["ranged"] and a != null:
 		var from := to_world(a.x, a.y, 0.85 if a.is_unit() else 3.0)
 		var to := to_world(b.x, b.y, 0.45) if b != null else from
 		if b != null and not b.is_unit():
 			to.y = 0.8
-		# Flecha desde torres y desde arqueros y ballesteros animados; piedra o bala, el resto.
-		var flecha := a.is_building() or (va.has("anim") and str((va["anim"] as AldeanoAnimado.Estado).eq.get("arma", "")) in ["arco", "ballesta"])
-		_projectile(from, to, flecha)
+		var clase := EfectosCombate.clase_tiro(a, arma)
+		var cuerpo: Node3D = vr.get("body") if b_visto and not vr.is_empty() and vr["kind"] == "unit" else null
+		efectos.tiro(clase, from, to, -1.0, -1.0, true, b.id if cuerpo != null else -1, cuerpo)
+		sonido_combate.emit("tiro", clase, from)
 		if not va.is_empty() and va["kind"] == "unit":
 			va["golpe"] = true # el tiro sale con el gesto (gente animada)
 	elif not va.is_empty() and va["kind"] == "unit":
 		va["lunge"] = 1.0
 		va["golpe"] = true
+		if b != null and a != null:
+			var mat := "ariete" if a.def.get("solo_edificios", false) else EfectosCombate.material_golpe(a, arma, b)
+			var pa := to_world(a.x, a.y)
+			var pb := to_world(b.x, b.y, 0.75 if b.is_unit() else 0.9)
+			var dir := Vector3(pb.x - pa.x, 0.0, pb.z - pa.z)
+			dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector3.FORWARD
+			if b.is_building(): # en la cara del edificio que mira al que pega
+				var lado := maxf(0.4, minf(float(b.w), float(b.h)) * 0.45)
+				pb = pb - dir * lado
+			elif not vr.is_empty():
+				pb = (vr["node"] as Node3D).position - dir * 0.18 + Vector3(0, 0.75 * _unit_k, 0)
+			if b_visto:
+				efectos.golpe(pb, "madera" if mat == "ariete" else mat, dir, 1.6 if mat == "ariete" else 1.0)
+			sonido_combate.emit("golpe", mat, pb)
 	# Reacción del que recibe el golpe (gente animada).
-	var vr: Dictionary = visuals.get(ev["b"], {})
 	if not vr.is_empty() and (vr.has("anim") or vr.has("cuad")):
 		vr["recibe"] = true
-	if b != null and b.is_building():
-		var vb: Dictionary = visuals.get(ev["b"], {})
-		if not vb.is_empty() and randf() < 0.35:
-			_dust(to_world(b.x, b.y, 0.3) + Vector3(randf_range(-0.8, 0.8), 0.2, randf_range(-0.8, 0.8)), 0.35)
+	if b_visto and not ev["ranged"] and not vr.is_empty() and vr["kind"] == "unit":
+		efectos.destellar(b.id, vr["body"])
+	if b != null and b.is_building() and b_visto:
+		var pm := EfectosCombate.material_golpe(null, "", b)
+		sonido_combate.emit("edificio", pm, to_world(b.x, b.y, 0.8))
+		if randf() < 0.35:
+			var pc: Variant = EfectosCombate.cfg().get("golpe", {}).get("materiales", {}).get(pm, {}).get("polvo", "#a08a6a")
+			efectos.polvo(to_world(b.x, b.y, 0.3) + Vector3(randf_range(-0.8, 0.8), 0.2, randf_range(-0.8, 0.8)), EfectosCombate.col(pc, 0.7), 1, 0.35)
+
+
+## Arma de una figura animada (data/arte_animaciones.json → tropas), o "" si no es gente animada.
+func _arma(v: Dictionary) -> String:
+	if v.has("anim"):
+		return str((v["anim"] as AldeanoAnimado.Estado).eq.get("arma", ""))
+	return ""
+
+
+## ¿Se ve ahora alguna casilla de `r`? (el recuerdo de un edificio caído se borra al volver a verlo)
+func _rect_visible(r: Rect2i) -> bool:
+	for ty in range(r.position.y, r.end.y):
+		for tx in range(r.position.x, r.end.x):
+			if sim.fog.state(local, tx, ty) == 2:
+				return true
+	return false
+
+
+## Los edificios que cayeron en la niebla y todavía se recuerdan: [rect, dueño] (el minimapa los dibuja).
+func fantasmas() -> Array:
+	var out := []
+	for id in _fantasmas:
+		out.append([_fantasmas[id]["rect"], _fantasmas[id]["owner"]])
+	return out
+
+
+## Parámetros de la niebla (data/vista_combate.json → niebla) en un material con niebla.gdshaderinc.
+func _niebla_params(m: ShaderMaterial) -> void:
+	if m == null:
+		return
+	var nb: Dictionary = EfectosCombate.cfg().get("niebla", {})
+	if nb.is_empty():
+		return
+	m.set_shader_parameter("niebla_ruido", ground_mat.get_shader_parameter("noise_tex"))
+	m.set_shader_parameter("niebla_sat", float(nb.get("saturacion", 0.22)))
+	m.set_shader_parameter("niebla_valor", float(nb.get("valor", 0.56)))
+	m.set_shader_parameter("niebla_tinte", Color.html(str(nb.get("tinte", "#d8dce6"))))
+	m.set_shader_parameter("niebla_borde", float(nb.get("borde_casillas", 0.85)))
+	m.set_shader_parameter("niebla_quiebre", float(nb.get("ruido_casillas", 0.9)))
+	m.set_shader_parameter("niebla_escala", float(nb.get("ruido_escala", 0.07)))
+	m.set_shader_parameter("niebla_negro", Color.html(str(nb.get("negro", "#151210"))))
+	m.set_shader_parameter("niebla_papel", float(nb.get("papel", 0.35)))
+	m.set_shader_parameter("niebla_velo", Color.html(str(nb.get("veladura", "#4a3c2e"))))
+	m.set_shader_parameter("niebla_velo_k", float(nb.get("veladura_k", 0.55)))
+	m.set_shader_parameter("niebla_velo_r", float(nb.get("veladura_casillas", 3.0)))
+# --- fin proceso 72 ---
 
 
 # --- esport 1a ---
@@ -1987,23 +2094,26 @@ func _on_shell(ev: Dictionary) -> void:
 	var to := to_world(x, y, 0.2)
 	var dur := float(int(ev["ticks"]) * sim.tick_ms) / 1000.0
 	if a != null:
+		# --- proceso 72 --- la piedra de la reserva, con su sombra; suena al caer con el suceso "area"
 		var from := to_world(a.x, a.y, 1.0)
-		_projectile(from, to, false)
-		var f: Dictionary = _fx[_fx.size() - 1]
-		f["dur"] = dur
-		f["arc"] = maxf(1.5, from.distance_to(to) * 0.35)
-		(f["node"] as Node3D).scale = Vector3.ONE * 2.2
+		efectos.tiro("asedio", from, to, dur, maxf(1.5, from.distance_to(to) * 0.35), false)
+		sonido_combate.emit("tiro", "asedio", from)
 	var r := 1.0
 	if a != null:
 		r = float(a.def.get("area", 1000)) / 1000.0
+	var aa: Dictionary = EfectosCombate.cfg().get("asedio_area", {})
+	var cc := EfectosCombate.col(aa.get("color", "#d9583b"), 0.85)
 	var mi := _ring(0, Vector2(r * 2.0, r * 2.0))
 	mi.visible = true
 	var m: ShaderMaterial = mi.material_override
-	m.set_shader_parameter("color", Color(Palette.UI_BAD, 0.8))
-	m.set_shader_parameter("thickness", 0.06)
+	m.set_shader_parameter("color", cc)
+	m.set_shader_parameter("thickness", float(aa.get("grosor", 0.07)))
+	m.set_shader_parameter("fill", float(aa.get("relleno", 0.16)))
 	mi.position = to + Vector3(0, -0.14, 0)
 	add_child(mi)
-	_fx.append({"kind": "marker", "node": mi, "t": 0.0, "dur": dur, "mat": m, "color": Color(Palette.UI_BAD, 0.8)})
+	# Se llena a medida que el tiro se acerca: se lee cuánto falta para esquivarlo.
+	_fx.append({"kind": "marker", "node": mi, "t": 0.0, "dur": dur, "mat": m, "color": cc,
+		"llena": [float(aa.get("relleno", 0.16)), float(aa.get("relleno_final", 0.34))]})
 # --- fin esport 1a ---
 
 
@@ -2215,6 +2325,8 @@ func render(alpha: float, delta: float) -> void:
 	_render_rally()
 	_render_fx(delta)
 	pulido.render(delta, velocidad) # --- animación pulida ---
+	_render_focos() # --- proceso 72 ---
+	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
 	_render_fog(delta)
 	base_linda.render(delta) # --- fluidez 7 ---
 	render_us += Time.get_ticks_usec() - t0
@@ -2289,8 +2401,16 @@ func fog_state(e: SimEntity) -> int:
 	if e.is_building() and e.def.get("maravilla", false): # --- paso 7 --- la maravilla la ven todos
 		return 2
 	if sim.fog.is_visible(local, e):
+		if e.is_building():
+			_visto[e.id] = true # --- proceso 72 ---
 		return 0 if _stealthed(e) else 2
-	return 1 if sim.fog.is_explored(local, e) else 0
+	if not sim.fog.is_explored(local, e):
+		return 0
+	# --- proceso 72 --- en la niebla solo se recuerda lo que ya se vio: un edificio enemigo levantado
+	# donde no mirabas no aparece hasta que lo ves (como AoE4).
+	if e.is_building() and e.owner >= 0 and not _visto.has(e.id) and sim.enemies(local, e.owner):
+		return 0
+	return 1
 
 
 func _render_fog(delta: float) -> void:
@@ -2303,8 +2423,29 @@ func _render_fog(delta: float) -> void:
 		return
 	_fog_t = 0.1
 	_fog_tick = sim.tick
+	if not _paisaje_niebla: # --- proceso 72 --- árboles y arbustos desaturados en lo explorado
+		_paisaje_niebla = true
+		var om := ShaderMaterial.new()
+		om.shader = preload("res://src/game/shaders/niebla_objeto.gdshader")
+		om.set_shader_parameter("fog_tex", _fog_tex)
+		om.set_shader_parameter("fog_on", true)
+		om.set_shader_parameter("map_size", float(sim.map.n))
+		_niebla_params(om)
+		var todos: Array = []
+		todos.append_array(_trees)
+		todos.append_array(_bushes)
+		for mmi: MultiMeshInstance3D in todos:
+			mmi.material_overlay = om
 	_fog_img.set_data(sim.map.n, sim.map.n, false, Image.FORMAT_R8, sim.fog.grids[local])
 	_fog_tex.update(_fog_img)
+	# --- proceso 72 --- el recuerdo de lo que cayó en la niebla se borra al volver a ver el lugar
+	for id: int in _fantasmas.keys():
+		var g: Dictionary = _fantasmas[id]
+		if _rect_visible(g["rect"]):
+			var gn: Node3D = g["node"]
+			efectos.polvo(gn.position + Vector3(0, 0.2, 0), Color(Palette.DIRT, 0.7), 3, 0.6, 0.8)
+			gn.queue_free()
+			_fantasmas.erase(id)
 	# Árboles y arbustos: ocultos sin explorar, atenuados fuera de la vista.
 	for id in _res_slot:
 		var slot: Array = _res_slot[id]
@@ -2317,8 +2458,33 @@ func _render_fog(delta: float) -> void:
 			mm.set_instance_transform(slot[1], Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 		else:
 			mm.set_instance_transform(slot[1], slot[2])
-			var tono: Color = slot[6] # --- realismo --- la variación de cada árbol
-			mm.set_instance_color(slot[1], tono if st == 2 else Color(tono.r * 0.42, tono.g * 0.44, tono.b * 0.48))
+			mm.set_instance_color(slot[1], slot[6]) # --- realismo --- la variación de cada árbol; la niebla la pone niebla_objeto.gdshader (proceso 72)
+
+
+# --- proceso 72 ---
+var _paisaje_niebla := false
+
+
+## Aro rojo sobre el blanco de lo que tenés elegido (la orden de atacar en curso), como AoE4.
+func _render_focos() -> void:
+	var blancos := []
+	var ya := {}
+	if not base_linda.foto():
+		for id in selected:
+			var e: SimEntity = sim.by_id.get(id)
+			if e == null or e.owner != local or not e.is_unit() or e.order != O.ATTACK or e.target < 0 or ya.has(e.target):
+				continue
+			var t: SimEntity = sim.by_id.get(e.target)
+			if t == null or not t.alive or fog_state(t) < 2:
+				continue
+			ya[e.target] = true
+			var vt: Dictionary = visuals.get(t.id, {})
+			if vt.is_empty():
+				continue
+			var r := maxf(0.95, t.radius / 500.0 + 0.45) if t.is_unit() else maxf(1.2, float(maxi(t.w, t.h)) + 0.4)
+			blancos.append([(vt["node"] as Node3D).position, r])
+	efectos.focos(blancos)
+# --- fin proceso 72 ---
 
 
 func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> void:
@@ -2603,9 +2769,14 @@ func _render_fx(delta: float) -> void:
 					node.look_at_from_position(node.position, p, Vector3.UP)
 				node.position = p
 			"marker":
-				node.scale = Vector3.ONE * (1.0 - k * 0.5)
 				var c: Color = f["color"]
-				(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(c, 1.0 - k))
+				if f.has("llena"): # --- proceso 72 --- marca del asedio de área: no se achica, se llena
+					var ll: Array = f["llena"]
+					(f["mat"] as ShaderMaterial).set_shader_parameter("fill", lerpf(ll[0], ll[1], k))
+					(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(c, c.a * (0.75 + 0.25 * sin(k * PI * 6.0) * (1.0 - k))))
+				else:
+					node.scale = Vector3.ONE * (1.0 - k * 0.5)
+					(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(c, 1.0 - k))
 			"die_unit":
 				var fall := clampf(f["t"] / 0.35, 0.0, 1.0)
 				node.rotation = Vector3(fall * PI * 0.5 * 0.95, f["yaw"], 0)

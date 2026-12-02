@@ -46,6 +46,7 @@ extends Node3D
 ##   --paleta=normal|deuteranopia|protanopia|tritanopia|relativa  modo de colores
 ##   --texto=grande|normal  letra de la interfaz (si no, la de user://opciones.cfg)
 ##   --barras=1         barras de vida siempre visibles
+##   --efectos=alta|baja  efectos de combate (Opciones → Pantalla; data/vista_combate.json → calidad)
 ##   --nombres=1        nombres en la grilla de órdenes
 ##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red, creditos y pueblos en el menú; --pueblo=clave preelige)
 ##   --bengala=1        tira una bengala propia cerca de la base antes de la captura (con aliados)
@@ -145,6 +146,8 @@ func _opciones_al_arrancar() -> void:
 		Opciones.texto_grande = _args["texto"] == "grande"
 	if _args.has("barras"):
 		Opciones.barras_siempre = _args["barras"] == "1"
+	if _args.has("efectos"): # --- proceso 72 --- --efectos=alta|baja
+		Opciones.efectos_calidad = str(_args["efectos"])
 	if _args.has("nombres"): # --- aprender ---
 		Opciones.nombres_grilla = _args["nombres"] == "1"
 		EstadoCasilla.nombres = Opciones.nombres_grilla
@@ -545,6 +548,7 @@ func _build_scene(aivai: bool) -> void:
 	audio.sim = sim
 	audio.cam = cam
 	audio.local = local
+	audio.conectar_vista(view) # --- proceso 72 --- el combate a la vista suena por material y clase
 	audio.ambient(true)
 	audio.music("menu" if _menu_mode else "paz")
 	if _menu_mode:

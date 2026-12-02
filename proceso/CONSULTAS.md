@@ -827,3 +827,11 @@ La pantalla de elección de pueblo tiene un estandarte por pueblo hecho con su f
 a) Estandartes y dificultad así; el puesto pasa a otra casilla libre de la grilla militar *(por defecto)* · b) Cambiar alguna carga o dificultad (decir cuál) · c) Dejar el puesto donde está y cambiar la prueba
 
 **Respuesta:** (pendiente para estandartes y dificultad). Aplicado ya (2026-12-02): el puesto de vigía pasó a la casilla 10 (C) de la grilla de economía, junto a los almacenes; la militar no tenía casillas libres. `tests/grilla.gd` vuelve a dar OK.
+
+## Combate y niebla (2026-11-28, `proceso/72`; fusionada el 2026-12-02)
+
+### C-126 · (sonido) ¿Palabras breves en la lengua de cada pueblo al elegir y al ordenar?
+El AoE4 responde con una palabra en la lengua de cada pueblo. Hoy Raíces responde con golpes y notas de sus instrumentos, sin voz (`proceso/72-combate-y-niebla`). Una palabra necesita hablantes, permiso y cuidado para no usar fórmulas rituales.
+a) Seguir sin voz: golpes y notas, como ahora *(por defecto)* · b) Grabar palabras breves y cotidianas («vamos», «sí», «a trabajar») con hablantes de cada lengua, con consentimiento y crédito, después de las consultas a comunidades (C-74) · c) Solo en los pueblos con hablantes que ya colaboran, y los demás sin voz
+
+**Respuesta:**

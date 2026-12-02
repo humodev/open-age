@@ -107,6 +107,13 @@ Sin muestras grabadas ni material de terceros: osciladores, ruido y filtros escr
 | musica/etiopia/musica_etiopia_krar_kebero_1.ogg | krar, masenqo, kebero (34,6 s, loop) | música de paz de Etiopía |
 | musica/palmares/musica_palmares_ngoma_marimba_1.ogg | ngongi, ngoma, marimba (27,4 s, loop; C-73 a) | música de paz de Palmares |
 | musica/ayutthaya/musica_ayutthaya_khong_ranat_1.ogg | khong wong, ranat ek, ching (32 s, loop; C-73 a) | música de paz de Ayutthaya |
+| civ/<civ>/<civ>_elegir_{distancia,montado,asedio}.ogg | los mismos instrumentos que el elegir de cada pueblo, sin kebero ni ching (4h): quena y sikus, kull-kull, kakelkultrun y trutruka, mimby y angu'apu, krar y masenqo, kisanji, ngongi y marimba, ranat y khong (`tools/audio/generar_combate.py`, proceso/72) | elegir tropa por tipo |
+| ui/ui_elegir_{distancia,montado,asedio}.ogg | golpes de madera (`generar_combate.py`) | elegir por tipo, pueblos sin sonido propio |
+| combate/golpe_{metal,madera,cuerpo,piedra}_N.ogg | modos inarmónicos, ruido filtrado y gravilla (`generar_combate.py`) | golpe cuerpo a cuerpo por material |
+| combate/tiro_{jabalina,honda,arcabuz,asedio}_N.ogg | soplo, honda que gira, estampido con eco, brazo de madera que golpea el tope | tiros por clase |
+| combate/impacto_{piedra,bala,asedio}_N.ogg | golpe sordo, chasquido, retumbo con tierra que cae | llegada del tiro |
+| combate/edificio_{madera,piedra}_N.ogg, combate/derrumbe_2.ogg | madera grande, piedra con gravilla, derrumbe de 3,2 s | edificio golpeado y caído |
+| combate/trabajo_{hacha,pico,azada,martillo}_loop.ogg | golpes de varios aldeanos a su ritmo, 6 s en bucle sin salto | bucles de trabajo |
 
 ## Texturas (`texturas/`)
 

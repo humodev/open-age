@@ -30,6 +30,9 @@ static var ambiente := 100.0
 static var bordes := true
 static var velocidad_camara := 100.0
 static var pantalla_completa := false
+## --- proceso 72 --- Efectos de combate: "alta" o "baja" (data/vista_combate.json → calidad).
+static var efectos_calidad := "alta"
+const EFECTOS_CALIDAD := ["alta", "baja"]
 static var barras_siempre := false
 ## --- veterano ronda 5 --- barras de las unidades sanas que pelean (antes, siempre; ahora se elige).
 static var barras_pelea := false
@@ -93,6 +96,9 @@ static func cargar(ruta: String = RUTA) -> void:
 	bordes = bool(cf.get_value("camara", "bordes", bordes))
 	velocidad_camara = float(cf.get_value("camara", "velocidad", velocidad_camara))
 	pantalla_completa = bool(cf.get_value("pantalla", "completa", pantalla_completa))
+	efectos_calidad = str(cf.get_value("pantalla", "efectos", efectos_calidad)) # --- proceso 72 ---
+	if not EFECTOS_CALIDAD.has(efectos_calidad):
+		efectos_calidad = "alta"
 	aprendizaje = str(cf.get_value("ayuda", "aprendizaje", aprendizaje)) # --- ronda 8 ---
 	if not APRENDIZAJE.has(aprendizaje):
 		aprendizaje = "auto"
@@ -129,6 +135,7 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("camara", "bordes", bordes)
 	cf.set_value("camara", "velocidad", velocidad_camara)
 	cf.set_value("pantalla", "completa", pantalla_completa)
+	cf.set_value("pantalla", "efectos", efectos_calidad) # --- proceso 72 ---
 	cf.set_value("ayuda", "aprendizaje", aprendizaje) # --- ronda 8 ---
 	cf.set_value("ayuda", "aviso_parados", aviso_parados) # --- frente 1 ---
 	cf.set_value("ayuda", "nombres_grilla", nombres_grilla)
@@ -152,6 +159,7 @@ static func restablecer() -> void:
 	bordes = true
 	velocidad_camara = 100.0
 	pantalla_completa = false
+	efectos_calidad = "alta" # --- proceso 72 ---
 	barras_siempre = false
 	barras_pelea = false # --- veterano ronda 5 ---
 	banderas = "" # --- fluidez 7 ---
@@ -393,6 +401,15 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		pantalla_completa = on
 		aplicar_pantalla())
 	_fila(der, "Pantalla completa", fs)
+	# --- proceso 72 --- partículas, destello del golpe, humo y sombras del asedio (data/vista_combate.json)
+	var efx := OptionButton.new()
+	efx.name = "EfectosCombate"
+	for t in ["Altos", "Bajos"]:
+		efx.add_item(t)
+	efx.selected = maxi(0, EFECTOS_CALIDAD.find(efectos_calidad))
+	efx.tooltip_text = "Chispas, polvo, humo de las armas de fuego, destello del golpe y sombra de las piedras del asedio.\nEn «Bajos», menos partículas y sin destello, humo ni sombras: para equipos lentos o batallas muy grandes."
+	efx.item_selected.connect(func(i: int) -> void: efectos_calidad = EFECTOS_CALIDAD[i])
+	_fila(der, "Efectos de combate", efx)
 
 	var nota := Label.new()
 	nota.text = "Los colores de las unidades y los edificios cambian desde la próxima partida."

@@ -58,6 +58,29 @@ static func categoria(c: Controller, ids: Array[int]) -> String:
 	return "aldeano" if civiles > 0 else "edificio"
 
 
+## --- proceso 72 --- La tropa elegida por tipo, por mayoría: distancia, montado o asedio; "" a pie
+## (suena el elegir_tropa de siempre).
+static func subtipo(c: Controller, ids: Array[int]) -> String:
+	var n := {"": 0, "distancia": 0, "montado": 0, "asedio": 0}
+	for id in ids:
+		var e: SimEntity = c.sim.by_id.get(id)
+		if e == null or e.owner != c.local or not e.is_unit() or e.fn == "civil":
+			continue
+		var f := ""
+		if e.fn == "asedio":
+			f = "asedio"
+		elif e.def.get("montado", false) or e.def.get("elefante", false) or e.fn == "explorador":
+			f = "montado"
+		elif e.fn == "distancia":
+			f = "distancia"
+		n[f] += 1
+	var mejor := ""
+	for f: String in ["", "distancia", "montado", "asedio"]:
+		if n[f] > n[mejor]:
+			mejor = f
+	return mejor
+
+
 ## Función de la orden según la mayoría de las unidades elegidas: civil, a_pie, montado o asedio.
 static func funcion(c: Controller) -> String:
 	var n := {"civil": 0, "a_pie": 0, "montado": 0, "asedio": 0}
@@ -85,7 +108,8 @@ static func al_elegir(c: Controller, ids: Array[int]) -> void:
 	if ids.is_empty():
 		return
 	var a := _audio(c)
-	if a != null and a.elegir(categoria(c, ids)):
+	var cat := categoria(c, ids)
+	if a != null and a.elegir(cat, subtipo(c, ids) if cat == "tropa" else ""): # --- proceso 72 ---
 		_contar("elegir")
 
 

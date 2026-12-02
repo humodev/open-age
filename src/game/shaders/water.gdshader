@@ -22,8 +22,7 @@ uniform sampler2D ford_tex : filter_linear;
 uniform sampler2D ripple : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D foam_noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-uniform sampler2D fog_tex : filter_linear;
-uniform bool fog_on = false;
+#include "res://src/game/shaders/niebla.gdshaderinc"
 uniform float map_size = 128.0;
 uniform float flow_speed = 0.35;
 // Borde del mapa (proceso/76): el agua que sigue afuera se oscurece como el suelo.
@@ -122,10 +121,9 @@ void fragment() {
 	col = mix(col, foam_col, foam * 0.7);
 	vec3 albedo = col * (1.0 - refl);
 	float spec_k = 1.0;
-	if (fog_on) {
-		float f = texture(fog_tex, p / map_size).r * 255.0 / 2.0;
-		float fl = f < 0.5 ? mix(0.04, 0.42, f * 2.0) : mix(0.42, 1.0, (f - 0.5) * 2.0);
-		albedo *= fl;
+	if (fog_on) { // --- proceso 72 --- la niebla del suelo; los brillos se apagan con la luz que queda
+		float fl;
+		albedo = niebla_aplicar(albedo, p, map_size, fl);
 		glow *= fl * fl;
 		spec_k = fl;
 	}
@@ -145,4 +143,9 @@ void fragment() {
 	a = mix(a, 0.4, ford * 0.85); // el vado deja ver el fondo
 	a *= smoothstep(0.0, 0.025, thick); // borde sin línea dura
 	ALPHA = clamp(a + foam * 0.5, 0.0, 1.0) * smoothstep(0.0, 0.012, thick);
+	if (fog_on) { // --- proceso 72 --- sin explorar, el agua no se ve (el lago no deja su forma)
+		float ex = niebla_explorado(p, map_size);
+		ALPHA *= ex;
+		ROUGHNESS = mix(1.0, ROUGHNESS, ex);
+	}
 }

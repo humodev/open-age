@@ -72,6 +72,9 @@ static func en_combate(s: Sim, e: SimEntity, ticks: int = -1) -> bool:
 	return e.is_unit() and s.tick - e.last_combat <= (ticks if ticks >= 0 else combat_ticks(s))
 
 
+var _barras_prev := 0 # --- proceso 72 --- barras de unidad dibujadas en el cuadro anterior
+
+
 func _process(_delta: float) -> void:
 	queue_redraw()
 
@@ -87,6 +90,12 @@ func _draw() -> void:
 	var uk := minf(zoom_k, float(bu.get("tope_zoom", 1.4)))
 	var uw := float(bu.get("ancho_px", 18)) * uk
 	var uh := maxf(2.0, round(float(bu.get("alto_px", 2)) * uk))
+	# --- proceso 72 --- en batallas grandes la barra engorda un píxel y lleva borde más oscuro
+	var bg: Dictionary = EfectosCombate.cfg().get("legibilidad", {}).get("barra_grande", {})
+	var grande := _barras_prev > int(bg.get("desde_unidades", 40))
+	if grande:
+		uh += float(bg.get("alto_extra_px", 1))
+	var barras := 0
 	for e in sim.actives:
 		var sel := view.selected.has(e.id)
 		var hov := view.hovered == e.id
@@ -103,7 +112,9 @@ func _draw() -> void:
 		var sp := cam.cam.unproject_position(wp)
 		var w := uw if e.is_unit() else 64.0 * zoom_k
 		var r := Rect2(sp.x - w / 2, sp.y - (uh if e.is_unit() else 0.0), w, uh if e.is_unit() else 5.0)
-		draw_rect(r.grow(1), Color(0, 0, 0, 0.45 if e.is_unit() else 0.6))
+		draw_rect(r.grow(1), Color(0, 0, 0, (0.7 if grande else 0.45) if e.is_unit() else 0.6))
+		if e.is_unit():
+			barras += 1
 		var k := float(e.hp) / float(e.hp_max)
 		var col := Palette.team(e.owner)
 		if e.owner == ctrl.local:
@@ -129,6 +140,7 @@ func _draw() -> void:
 				var tp := Vector2(sp.x - tw / 2, pr.end.y + 13)
 				draw_string_outline(Hud.font_b, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.7))
 				draw_string(Hud.font_b, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.UI_ACCENT)
+	_barras_prev = barras
 	if ctrl.dragging:
 		var m := ctrl.mouse_pos()
 		var box := Rect2(ctrl.press_pos, m - ctrl.press_pos).abs()

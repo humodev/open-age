@@ -902,16 +902,20 @@ static func ring_material(color: Color) -> ShaderMaterial:
 	return m
 
 
-static var _fog_overlay: StandardMaterial3D
+static var _fog_overlay: Material
 
 
-## Capa oscura para lo explorado que no se ve ahora.
-static func fog_overlay() -> StandardMaterial3D:
+## Capa para lo explorado que no se ve ahora: el recuerdo desaturado y apagado, como el suelo en la
+## niebla (--- proceso 72 --- shaders/recuerdo.gdshader; data/vista_combate.json → niebla.recuerdo).
+static func fog_overlay() -> Material:
 	if _fog_overlay == null:
-		_fog_overlay = StandardMaterial3D.new()
-		_fog_overlay.albedo_color = Color(0.02, 0.03, 0.05, 0.55)
-		_fog_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_fog_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var r: Dictionary = EfectosCombate.cfg().get("niebla", {}).get("recuerdo", {})
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://src/game/shaders/recuerdo.gdshader")
+		m.set_shader_parameter("sat", float(r.get("saturacion", 0.2)))
+		m.set_shader_parameter("valor", float(r.get("valor", 0.55)))
+		m.set_shader_parameter("tinte", Color.html(str(r.get("tinte", "#d8dce6"))))
+		_fog_overlay = m
 	return _fog_overlay
 
 

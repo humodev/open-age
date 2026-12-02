@@ -3,6 +3,10 @@ extends Node
 ## Sonido del juego con audio CC0 (assets/CREDITOS.md). Escucha los eventos de la simulación;
 ## el volumen del mundo baja con la distancia a la cámara. Cada pueblo tiene además su fanfarria de edad,
 ## su alarma, su sonido de entrenado y de orden, sintetizados (data/audio.json, tools/audio/).
+## --- proceso 72 --- El combate a la vista suena por material y por clase de tiro (la vista lo avisa con
+## WorldView.sonido_combate), con voces 3D que se reparten por prioridad, buses (Musica, Efectos, Interfaz,
+## Ambiente), la música que baja en la pelea y bucles de trabajo donde trabajan tus aldeanos
+## (data/vista_combate.json → sonido y mezcla).
 
 const BASE := "res://assets/audio/"
 const UI := {
@@ -151,9 +155,16 @@ func respuesta_ui(tipo: String, path: String) -> bool:
 
 
 ## Al elegir: aldeano, tropa o edificio, del pueblo local si lo tiene; lo ajeno, el clic bajo.
-func elegir(cat: String) -> bool:
+## --- proceso 72 --- `sub`: la tropa por tipo (distancia, montado o asedio); sin archivo, la de tropa.
+func elegir(cat: String, sub := "") -> bool:
 	if cat == "ajeno":
 		return _respuesta("elegir_ajeno", "ui/ui_clic.ogg")
+	if cat == "tropa" and sub != "":
+		var sp := _civ_path("elegir_" + sub)
+		if sp == "" and _stream("ui/ui_elegir_%s.ogg" % sub) != null:
+			sp = "ui/ui_elegir_%s.ogg" % sub
+		if sp != "":
+			return _respuesta("elegir", sp)
 	var path := _civ_path("elegir_" + cat)
 	return _respuesta("elegir", path if path != "" else "ui/ui_elegir_%s.ogg" % cat)
 
@@ -176,16 +187,45 @@ func orden(fn: String) -> bool:
 
 
 func _ready() -> void:
-	for i in 20:
+	_buses() # --- proceso 72 ---
+	var mz := _mezcla()
+	for i in int(mz.get("voces_ui", 10)):
 		var p := AudioStreamPlayer.new()
+		p.bus = _bus("Interfaz")
 		add_child(p)
 		_pool.append(p)
+	# --- proceso 72 --- voces del mundo, con paneo desde el centro de la cámara
+	for i in int(mz.get("voces", 28)):
+		var v := AudioStreamPlayer3D.new()
+		v.bus = _bus("Efectos")
+		v.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		v.panning_strength = float((mz.get("distancia", {}) as Dictionary).get("paneo", 0.55))
+		v.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+		add_child(v)
+		_voces.append(v)
+		_voz_prio.append(0)
+		_voz_clase.append("")
+		_voz_t.append(0.0)
+	_oyente = AudioListener3D.new()
+	add_child(_oyente)
+	_oyente.make_current()
+	for k: String in ["hacha", "pico", "azada", "martillo"]:
+		var w := AudioStreamPlayer3D.new()
+		w.bus = _bus("Efectos")
+		w.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		w.panning_strength = float((mz.get("distancia", {}) as Dictionary).get("paneo", 0.55)) * 0.6
+		w.volume_db = -80.0
+		add_child(w)
+		_bucles[k] = {"p": w, "db": -80.0, "meta": -80.0, "pos": Vector3.ZERO}
+	# --- fin proceso 72 ---
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = -12.0
+	_music.bus = _bus("Musica") # --- proceso 72 ---
 	add_child(_music)
 	_music.finished.connect(func() -> void: _play_music(_mood, true))
 	_ambient = AudioStreamPlayer.new()
 	_ambient.volume_db = -20.0
+	_ambient.bus = _bus("Ambiente") # --- proceso 72 ---
 	add_child(_ambient)
 	_ambient.finished.connect(_ambiente_otra_vez)
 
@@ -203,12 +243,16 @@ var _mudo := false
 func callar() -> void:
 	_mudo = true
 	set_process(false)
-	var todos: Array = Array(_pool)
+	var todos: Array = [] # --- proceso 72 --- sin tipo: van reproductores 2D y 3D
+	todos.append_array(_pool)
 	todos.append_array([_music, _ambient])
-	for p: AudioStreamPlayer in todos:
+	todos.append_array(_voces)
+	for b: Dictionary in _bucles.values():
+		todos.append(b["p"])
+	for p: Node in todos:
 		if p != null and is_instance_valid(p):
-			p.stop()
-			p.stream = null
+			p.call("stop")
+			p.set("stream", null)
 	_streams.clear()
 
 
@@ -231,7 +275,7 @@ func _play(path: String, db: float, pitch: float = 1.0) -> void:
 	var p := _pool[_next]
 	_next = (_next + 1) % _pool.size()
 	p.stream = s
-	p.volume_db = db + _fx_offset
+	p.volume_db = db # --- proceso 72 --- el volumen de Opciones va en los buses Efectos e Interfaz
 	p.pitch_scale = pitch
 	p.play()
 
@@ -245,6 +289,11 @@ func set_volume(music_bus: bool, db: float) -> void:
 		_music.volume_db = -12.0 + db
 	else:
 		_fx_offset = db
+		# --- proceso 72 --- los efectos del mundo y de la interfaz, por sus buses
+		for b: String in ["Efectos", "Interfaz"]:
+			var i := AudioServer.get_bus_index(b)
+			if i >= 0:
+				AudioServer.set_bus_volume_db(i, float((_mezcla().get("buses", {}) as Dictionary).get(b, 0.0)) + db)
 
 
 # --- opciones --- volumen del ambiente (Opciones → Sonido)
@@ -261,16 +310,270 @@ func ui(kind: String, db: float = -6.0) -> void:
 
 ## Sonido del mundo en (x, y) de la simulación; se apaga lejos de la cámara.
 func world(kind: String, x: int, y: int, db: float = -8.0) -> void:
-	if cam == null:
-		return
-	var d := Vector2(x / 1000.0, y / 1000.0).distance_to(Vector2(cam.focus.x, cam.focus.z))
-	var reach := cam.zoom * 0.9
-	if d > reach:
-		return
 	var list: Array = WORLD.get(kind, [])
 	if list.is_empty():
 		return
-	_play(list[_rng.randi() % list.size()], db - d / reach * 14.0, _rng.randf_range(0.92, 1.08))
+	_mundo(list[_rng.randi() % list.size()], WorldView.to_world(x, y), db, kind, 3) # --- proceso 72 ---
+
+
+# --- proceso 72 --- mezcla, voces 3D, combate por material y bucles de trabajo
+var _voces: Array[AudioStreamPlayer3D] = []
+var _voz_prio: Array[int] = []
+var _voz_clase: Array[String] = []
+var _voz_t: Array[float] = []
+var _oyente: AudioListener3D
+var _bucles := {} # hacha, pico, azada, martillo -> {p, db, meta, pos}
+var _bucle_t := 0.0
+var _vista: WorldView
+var _pelea := 0.0 # golpes recientes a la vista (decae en un segundo)
+var _duck := 0.0 # dB que la música está bajada ahora
+## Cuántos sonidos del mundo sonaron, se cortaron por falta de voces o por el tope de su clase (las pruebas lo leen).
+var voces_cuenta := {"sonaron": 0, "robadas": 0, "sin_voz": 0, "tope_clase": 0}
+
+
+static func _vc() -> Dictionary:
+	return EfectosCombate.cfg()
+
+
+static func _mezcla() -> Dictionary:
+	return _vc().get("mezcla", {})
+
+
+## Crea los buses de la mezcla si el proyecto no los trae (todos al Master).
+static func _buses() -> void:
+	for b: String in (_mezcla().get("buses", {}) as Dictionary):
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, b)
+			AudioServer.set_bus_send(i, "Master")
+			AudioServer.set_bus_volume_db(i, float(_mezcla()["buses"][b]))
+
+
+static func _bus(b: String) -> StringName:
+	return StringName(b) if AudioServer.get_bus_index(b) >= 0 else &"Master"
+
+
+## La vista avisa lo que se oye del combate (solo lo que se ve, ya filtrado por la niebla).
+func conectar_vista(v: WorldView) -> void:
+	if _vista != null and is_instance_valid(_vista) and _vista.sonido_combate.is_connected(combate):
+		_vista.sonido_combate.disconnect(combate)
+	_vista = v
+	if v != null:
+		v.sonido_combate.connect(combate)
+
+
+## Un sonido del combate: `tipo` y `clase` como en data/vista_combate.json → sonido.
+func combate(tipo: String, clase: String, pos: Vector3) -> void:
+	var sd: Dictionary = _vc().get("sonido", {})
+	var entry: Dictionary = {}
+	var prio_k := tipo
+	match tipo:
+		"golpe":
+			if clase == "ariete":
+				var la: Array = WORLD["ariete"]
+				_mundo(la[_rng.randi() % la.size()], pos, -6.0, "golpe", _prio("golpe") + 1)
+				_pelea += 1.0
+				return
+			entry = (sd.get("golpe", {}) as Dictionary).get(clase, (sd.get("golpe", {}) as Dictionary).get("cuerpo", {}))
+			_pelea += 1.0
+		"tiro":
+			entry = (sd.get("tiro", {}) as Dictionary).get(clase, {})
+			if clase in ["bala", "asedio"]:
+				prio_k = clase
+			_pelea += 0.6
+		"impacto":
+			entry = (sd.get("impacto", {}) as Dictionary).get(clase, {})
+			if clase == "asedio":
+				prio_k = "asedio"
+		"edificio":
+			entry = (sd.get("edificio", {}) as Dictionary).get("golpe_" + clase, {})
+			if _rng.randf() > float(entry.get("prob", 0.3)):
+				return
+		"muerte":
+			entry = sd.get("muerte", {})
+		"derrumbe":
+			entry = (sd.get("edificio", {}) as Dictionary).get("derrumbe", {})
+	var files: Array = entry.get("archivos", [])
+	if files.is_empty():
+		return
+	_mundo(files[_rng.randi() % files.size()], pos, float(entry.get("db", -12.0)), prio_k, _prio(prio_k))
+
+
+static func _prio(k: String) -> int:
+	return int((_vc().get("sonido", {}).get("prioridad", {}) as Dictionary).get(k, 3))
+
+
+## Volumen por la distancia al centro de la cámara (casillas); null si queda fuera del alcance.
+func _atenuar(pos: Vector3) -> Variant:
+	if cam == null:
+		return null
+	var dc: Dictionary = _mezcla().get("distancia", {})
+	var d := Vector2(pos.x, pos.z).distance_to(Vector2(cam.focus.x, cam.focus.z))
+	var reach := cam.zoom * float(dc.get("alcance_zoom", 0.9))
+	if d > reach:
+		return null
+	return d / reach * float(dc.get("borde_db", -16.0))
+
+
+## Suena `path` en `pos` (mundo) en una voz 3D. Si se llenaron, se corta la de menos prioridad y más
+## vieja, si no es más importante que esta; y cada clase tiene su tope (sonido.max_por_clase).
+func _mundo(path: String, pos: Vector3, db: float, clase: String, prio: int) -> void:
+	if _mudo or _voces.is_empty():
+		return
+	var at: Variant = _atenuar(pos)
+	if at == null:
+		return
+	var s := _stream(path)
+	if s == null:
+		return
+	var tope := int((_vc().get("sonido", {}).get("max_por_clase", {}) as Dictionary).get(clase, 8))
+	var misma := 0
+	var libre := -1
+	var peor := -1
+	for i in _voces.size():
+		if not _voces[i].playing:
+			if libre < 0:
+				libre = i
+			continue
+		if _voz_clase[i] == clase:
+			misma += 1
+		if peor < 0 or _voz_prio[i] < _voz_prio[peor] or (_voz_prio[i] == _voz_prio[peor] and _voz_t[i] < _voz_t[peor]):
+			peor = i
+	if misma >= tope:
+		voces_cuenta["tope_clase"] += 1
+		return
+	var i := libre
+	if i < 0:
+		if peor < 0 or _voz_prio[peor] > prio:
+			voces_cuenta["sin_voz"] += 1
+			return
+		i = peor
+		voces_cuenta["robadas"] += 1
+	var v := _voces[i]
+	v.stop()
+	v.stream = s
+	v.volume_db = db + float(at)
+	v.pitch_scale = _rng.randf_range(0.93, 1.07)
+	v.position = pos
+	v.play()
+	_voz_prio[i] = prio
+	_voz_clase[i] = clase
+	_voz_t[i] = _clock
+	voces_cuenta["sonaron"] += 1
+
+
+## Voces del mundo sonando ahora (las pruebas lo leen).
+func voces_activas() -> int:
+	var n := 0
+	for v in _voces:
+		if v.playing:
+			n += 1
+	return n
+
+
+## El oyente en el centro de la cámara, mirando hacia donde mira ella (paneo izquierda y derecha).
+func _mover_oyente() -> void:
+	if cam == null or _oyente == null or cam.cam == null:
+		return
+	var alto := float((_mezcla().get("distancia", {}) as Dictionary).get("alto_oyente", 6.0))
+	var fwd := -cam.cam.global_transform.basis.z
+	fwd.y = 0.0
+	if fwd.length_squared() < 0.0001:
+		fwd = Vector3.FORWARD
+	var p := Vector3(cam.focus.x, WorldView.height_at(cam.focus.x, cam.focus.z) + alto, cam.focus.z)
+	_oyente.global_transform = Transform3D(Basis.looking_at(fwd.normalized(), Vector3.UP), p)
+
+
+## La música (y un poco el ambiente) bajan mientras hay pelea a la vista.
+func _mezclar(delta: float) -> void:
+	var dk: Dictionary = _mezcla().get("duck", {})
+	_pelea *= exp(-delta)
+	var k := clampf(_pelea / maxf(1.0, float(dk.get("lleno_golpes", 6.0))), 0.0, 1.0)
+	var meta := float(dk.get("duck_db", -7.0)) * k
+	var tau := float(dk.get("ataque_s", 0.4)) if meta < _duck else float(dk.get("vuelta_s", 2.5))
+	_duck = lerpf(_duck, meta, clampf(delta / maxf(0.05, tau), 0.0, 1.0))
+	var buses: Dictionary = _mezcla().get("buses", {})
+	var im := AudioServer.get_bus_index("Musica")
+	if im >= 0:
+		AudioServer.set_bus_volume_db(im, float(buses.get("Musica", 0.0)) + _duck)
+	var ia := AudioServer.get_bus_index("Ambiente")
+	if ia >= 0:
+		var amb := float(dk.get("ambiente_db", -4.0)) * (_duck / minf(-0.01, float(dk.get("duck_db", -7.0))))
+		AudioServer.set_bus_volume_db(ia, float(buses.get("Ambiente", 0.0)) + amb)
+
+
+## Cuánto está bajada la música por la pelea, en dB (las pruebas lo leen).
+func duck_db() -> float:
+	return _duck
+
+
+## Bucles de trabajo: donde trabajan tus aldeanos cerca de la cámara, el ruido de ese trabajo, más
+## fuerte cuantos más son. Devuelve false si no hay bucles (vuelven los golpes sueltos de antes).
+func _trabajo(delta: float) -> bool:
+	var td: Dictionary = _vc().get("sonido", {}).get("trabajo", {})
+	if td.is_empty() or _bucles.is_empty():
+		return false
+	_bucle_t -= delta
+	if _bucle_t <= 0.0:
+		_bucle_t = float(td.get("cada_s", 0.25))
+		var n := {}
+		var suma := {}
+		var por_rec: Dictionary = td.get("recurso", {})
+		for e in sim.actives:
+			if e.owner != local or not e.anchored or e.fn != "civil":
+				continue
+			var k := ""
+			if e.order == SimEntity.Order.BUILD:
+				k = "martillo"
+			elif e.order == SimEntity.Order.GATHER:
+				k = str(por_rec.get(e.gather_kind, ""))
+			if k == "" or not _bucles.has(k):
+				continue
+			var p := WorldView.to_world(e.x, e.y)
+			if _atenuar(p) == null:
+				continue
+			n[k] = int(n.get(k, 0)) + 1
+			suma[k] = (suma.get(k, Vector3.ZERO) as Vector3) + p
+		var lleno := maxf(1.0, float(td.get("lleno_con", 6)))
+		for k: String in _bucles:
+			var b: Dictionary = _bucles[k]
+			var c := int(n.get(k, 0))
+			if c == 0:
+				b["meta"] = -80.0
+				continue
+			var centro: Vector3 = (suma[k] as Vector3) / float(c)
+			b["pos"] = centro
+			var at: Variant = _atenuar(centro)
+			b["meta"] = float((td.get(k, {}) as Dictionary).get("db", -16.0)) + linear_to_db(clampf(float(c) / lleno, 0.2, 1.0)) + (float(at) if at != null else -40.0)
+	var fund := maxf(0.05, float(td.get("fundido_s", 0.6)))
+	var alguno := false
+	for k: String in _bucles:
+		var b: Dictionary = _bucles[k]
+		var w: AudioStreamPlayer3D = b["p"]
+		if w.stream == null:
+			var path := str((td.get(k, {}) as Dictionary).get("archivo", ""))
+			var st := _stream(path) if path != "" else null
+			if st == null:
+				continue
+			if st is AudioStreamOggVorbis:
+				(st as AudioStreamOggVorbis).loop = true
+			w.stream = st
+		alguno = true
+		b["db"] = lerpf(float(b["db"]), float(b["meta"]), clampf(delta / fund, 0.0, 1.0))
+		w.volume_db = float(b["db"])
+		w.position = w.position.lerp(b["pos"], clampf(delta * 2.0, 0.0, 1.0))
+		if float(b["db"]) > -60.0 and not w.playing and not _mudo:
+			w.play(_rng.randf_range(0.0, 5.0))
+		elif float(b["db"]) <= -60.0 and float(b["meta"]) <= -60.0 and w.playing:
+			w.stop()
+	return alguno
+
+
+## Volumen de un bucle de trabajo ahora, en dB (las pruebas lo leen).
+func bucle_db(k: String) -> float:
+	return float(_bucles.get(k, {}).get("db", -80.0))
+# --- fin proceso 72 ---
 
 
 func music(mood: String) -> void:
@@ -317,6 +620,10 @@ func on_events(events: Array) -> void:
 				var b: SimEntity = sim.by_id.get(ev["b"])
 				if a == null or b == null:
 					continue
+				if _vista != null: # --- proceso 72 --- lo que se oye lo avisa la vista (por material y clase)
+					if a.owner == local or b.owner == local:
+						_combat_until = _clock + 12.0
+					continue
 				if ev.get("area", false): # --- esport 1a --- golpe del tiro que llegó
 					world("impacto", b.x, b.y, -12.0)
 				elif ev["ranged"]:
@@ -332,9 +639,11 @@ func on_events(events: Array) -> void:
 					_combat_until = _clock + 12.0
 			"tiro": # --- esport 1a --- sale el tiro del asedio de área
 				var sa: SimEntity = sim.by_id.get(ev["a"])
-				if sa != null:
+				if sa != null and _vista == null: # --- proceso 72 --- con vista, suena desde ella
 					world("honda", sa.x, sa.y, -10.0)
 			"died":
+				if _vista != null: # --- proceso 72 --- la muerte y el derrumbe, desde la vista (si se ven)
+					continue
 				if ev.get("cat", -1) == SimEntity.Cat.BUILDING:
 					world("derrumbe", ev["x"], ev["y"], -2.0)
 				elif ev.get("cat", -1) == SimEntity.Cat.UNIT:
@@ -394,6 +703,12 @@ func _process(delta: float) -> void:
 		return
 	if _mood != "menu":
 		music("combate" if _clock < _combat_until else "paz")
+	# --- proceso 72 ---
+	_mover_oyente()
+	_mezclar(delta)
+	if _trabajo(delta):
+		return
+	# --- fin proceso 72 ---
 	_work_t -= delta
 	if _work_t > 0.0:
 		return

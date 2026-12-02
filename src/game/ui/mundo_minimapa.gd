@@ -33,11 +33,36 @@ func flash(x: int, y: int) -> void:
 	_flashes.append({"p": Vector2(x / P, y / P), "t": 0.0})
 
 
+# --- proceso 72 --- peleas a la vista (data/vista_combate.json → minimapa)
+var _peleas: Array[Dictionary] = []
+var _last_pelea := {}
+
+
+func pelea(x: int, y: int) -> void:
+	var md: Dictionary = EfectosCombate.cfg().get("minimapa", {})
+	var zona := maxi(1, int(md.get("zona_casillas", ZONA)))
+	var zone := Vector2i(x / int(P) / zona, y / int(P) / zona)
+	if _t - float(_last_pelea.get(zone, -99.0)) < float(md.get("espera_s", 3.0)):
+		return
+	if _t - float(_last_flash.get(Vector2i(x / int(P) / ZONA, y / int(P) / ZONA), -99.0)) < ESPERA:
+		return # ya late el rojo de "te atacan" ahí
+	_last_pelea[zone] = _t
+	_peleas.append({"p": Vector2(x / P, y / P), "t": 0.0, "dur": float(md.get("dura_s", 1.4)), "c": EfectosCombate.col(md.get("pelea_color", "#ff9a3c"))})
+
+
+func peleas_vivas() -> int:
+	return _peleas.size()
+# --- fin proceso 72 ---
+
+
 func process(delta: float) -> void:
 	_t += delta
 	for f in _flashes:
 		f["t"] += delta
 	_flashes = _flashes.filter(func(f: Dictionary) -> bool: return f["t"] < DURA)
+	for f in _peleas: # --- proceso 72 ---
+		f["t"] += delta
+	_peleas = _peleas.filter(func(f: Dictionary) -> bool: return f["t"] < f["dur"])
 	_scan -= delta
 	if _scan <= 0.0:
 		_scan = 2.0
@@ -77,6 +102,15 @@ func draw(ci: CanvasItem, view: WorldView, px: float) -> void:
 	for e in sim.actives:
 		if e.owner == local and e.fn == "civil" and e.inside < 0 and e.order == O.IDLE:
 			ci.draw_arc(Vector2(e.x / P, e.y / P), 2.2, 0, TAU, 12, Color(Palette.UI_ACCENT, 0.4 + 0.6 * pulse), px * 1.5, true)
+	# --- proceso 72 --- peleas a la vista: dos espadas cruzadas chicas que laten
+	for f in _peleas:
+		var k: float = f["t"] / f["dur"]
+		var p: Vector2 = f["p"]
+		var c: Color = f["c"]
+		var r := 1.8 + k * 2.0
+		ci.draw_circle(p, r + 1.2, Color(0, 0, 0, 0.35 * (1.0 - k)))
+		ci.draw_line(p + Vector2(-r, -r), p + Vector2(r, r), Color(c, 1.0 - k), px * 2.0, true)
+		ci.draw_line(p + Vector2(-r, r), p + Vector2(r, -r), Color(c, 1.0 - k), px * 2.0, true)
 	# Destellos de ataque.
 	for f in _flashes:
 		var k: float = f["t"] / DURA

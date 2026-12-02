@@ -1,0 +1,352 @@
+[
+ {
+  "archivo": "assets/audio/civ/ayutthaya/ayutthaya_elegir_asedio.ogg",
+  "lufs": -22.0,
+  "pico_dbfs": -12.3,
+  "duracion_s": 0.45,
+  "bytes": 5075
+ },
+ {
+  "archivo": "assets/audio/civ/ayutthaya/ayutthaya_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.12,
+  "bytes": 4470
+ },
+ {
+  "archivo": "assets/audio/civ/ayutthaya/ayutthaya_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.6,
+  "duracion_s": 0.18,
+  "bytes": 5035
+ },
+ {
+  "archivo": "assets/audio/civ/etiopia/etiopia_elegir_asedio.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.34,
+  "bytes": 6858
+ },
+ {
+  "archivo": "assets/audio/civ/etiopia/etiopia_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.6,
+  "duracion_s": 0.14,
+  "bytes": 4719
+ },
+ {
+  "archivo": "assets/audio/civ/etiopia/etiopia_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.8,
+  "duracion_s": 0.2,
+  "bytes": 5655
+ },
+ {
+  "archivo": "assets/audio/civ/guaranies/guaranies_elegir_asedio.ogg",
+  "lufs": -22.0,
+  "pico_dbfs": -9.2,
+  "duracion_s": 0.44,
+  "bytes": 4941
+ },
+ {
+  "archivo": "assets/audio/civ/guaranies/guaranies_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.6,
+  "duracion_s": 0.09,
+  "bytes": 4632
+ },
+ {
+  "archivo": "assets/audio/civ/guaranies/guaranies_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.21,
+  "bytes": 5478
+ },
+ {
+  "archivo": "assets/audio/civ/mapuches/mapuches_elegir_asedio.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -3.8,
+  "duracion_s": 0.29,
+  "bytes": 6540
+ },
+ {
+  "archivo": "assets/audio/civ/mapuches/mapuches_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -3.5,
+  "duracion_s": 0.08,
+  "bytes": 4788
+ },
+ {
+  "archivo": "assets/audio/civ/mapuches/mapuches_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.4,
+  "duracion_s": 0.22,
+  "bytes": 5089
+ },
+ {
+  "archivo": "assets/audio/civ/palmares/palmares_elegir_asedio.ogg",
+  "lufs": -22.0,
+  "pico_dbfs": -13.8,
+  "duracion_s": 0.45,
+  "bytes": 5678
+ },
+ {
+  "archivo": "assets/audio/civ/palmares/palmares_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.6,
+  "duracion_s": 0.18,
+  "bytes": 5153
+ },
+ {
+  "archivo": "assets/audio/civ/palmares/palmares_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.7,
+  "duracion_s": 0.21,
+  "bytes": 5067
+ },
+ {
+  "archivo": "assets/audio/civ/tawantinsuyu/tawantinsuyu_elegir_asedio.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.4,
+  "duracion_s": 0.4,
+  "bytes": 4917
+ },
+ {
+  "archivo": "assets/audio/civ/tawantinsuyu/tawantinsuyu_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.1,
+  "bytes": 4759
+ },
+ {
+  "archivo": "assets/audio/civ/tawantinsuyu/tawantinsuyu_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.9,
+  "duracion_s": 0.2,
+  "bytes": 5769
+ },
+ {
+  "archivo": "assets/audio/combate/derrumbe_2.ogg",
+  "lufs": -16.6,
+  "pico_dbfs": -1.2,
+  "duracion_s": 4.59,
+  "bytes": 43452
+ },
+ {
+  "archivo": "assets/audio/combate/edificio_madera_1.ogg",
+  "lufs": -22.1,
+  "pico_dbfs": -1.8,
+  "duracion_s": 1.22,
+  "bytes": 13918
+ },
+ {
+  "archivo": "assets/audio/combate/edificio_madera_2.ogg",
+  "lufs": -21.1,
+  "pico_dbfs": -1.9,
+  "duracion_s": 1.19,
+  "bytes": 13743
+ },
+ {
+  "archivo": "assets/audio/combate/edificio_piedra_1.ogg",
+  "lufs": -22.6,
+  "pico_dbfs": -1.9,
+  "duracion_s": 1.16,
+  "bytes": 14290
+ },
+ {
+  "archivo": "assets/audio/combate/edificio_piedra_2.ogg",
+  "lufs": -23.1,
+  "pico_dbfs": -1.7,
+  "duracion_s": 1.25,
+  "bytes": 15113
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_cuerpo_1.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.26,
+  "bytes": 5697
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_madera_1.ogg",
+  "lufs": -21.3,
+  "pico_dbfs": -2.2,
+  "duracion_s": 0.53,
+  "bytes": 7930
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_madera_2.ogg",
+  "lufs": -21.5,
+  "pico_dbfs": -1.6,
+  "duracion_s": 0.56,
+  "bytes": 8227
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_metal_1.ogg",
+  "lufs": -20.3,
+  "pico_dbfs": -2.0,
+  "duracion_s": 0.68,
+  "bytes": 9531
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_metal_2.ogg",
+  "lufs": -20.0,
+  "pico_dbfs": -2.6,
+  "duracion_s": 0.64,
+  "bytes": 8934
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_metal_3.ogg",
+  "lufs": -20.2,
+  "pico_dbfs": -3.0,
+  "duracion_s": 0.59,
+  "bytes": 8748
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_piedra_1.ogg",
+  "lufs": -25.3,
+  "pico_dbfs": -1.7,
+  "duracion_s": 0.65,
+  "bytes": 10509
+ },
+ {
+  "archivo": "assets/audio/combate/golpe_piedra_2.ogg",
+  "lufs": -25.6,
+  "pico_dbfs": -2.0,
+  "duracion_s": 0.64,
+  "bytes": 10475
+ },
+ {
+  "archivo": "assets/audio/combate/impacto_asedio_1.ogg",
+  "lufs": -18.3,
+  "pico_dbfs": -1.9,
+  "duracion_s": 2.58,
+  "bytes": 27192
+ },
+ {
+  "archivo": "assets/audio/combate/impacto_asedio_2.ogg",
+  "lufs": -18.2,
+  "pico_dbfs": -1.8,
+  "duracion_s": 2.43,
+  "bytes": 25621
+ },
+ {
+  "archivo": "assets/audio/combate/impacto_bala_1.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.9,
+  "duracion_s": 0.07,
+  "bytes": 4444
+ },
+ {
+  "archivo": "assets/audio/combate/impacto_bala_2.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.6,
+  "duracion_s": 0.07,
+  "bytes": 4422
+ },
+ {
+  "archivo": "assets/audio/combate/impacto_piedra_1.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.7,
+  "duracion_s": 0.2,
+  "bytes": 5350
+ },
+ {
+  "archivo": "assets/audio/combate/impacto_piedra_2.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -5.2,
+  "duracion_s": 0.19,
+  "bytes": 5352
+ },
+ {
+  "archivo": "assets/audio/combate/tiro_arcabuz_1.ogg",
+  "lufs": -21.1,
+  "pico_dbfs": -1.5,
+  "duracion_s": 2.61,
+  "bytes": 24400
+ },
+ {
+  "archivo": "assets/audio/combate/tiro_arcabuz_2.ogg",
+  "lufs": -21.1,
+  "pico_dbfs": -2.2,
+  "duracion_s": 2.61,
+  "bytes": 24230
+ },
+ {
+  "archivo": "assets/audio/combate/tiro_asedio_1.ogg",
+  "lufs": -21.1,
+  "pico_dbfs": -2.1,
+  "duracion_s": 1.86,
+  "bytes": 17665
+ },
+ {
+  "archivo": "assets/audio/combate/tiro_honda_2.ogg",
+  "lufs": -21.2,
+  "pico_dbfs": -5.0,
+  "duracion_s": 0.47,
+  "bytes": 8160
+ },
+ {
+  "archivo": "assets/audio/combate/tiro_jabalina_1.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -5.1,
+  "duracion_s": 0.28,
+  "bytes": 6145
+ },
+ {
+  "archivo": "assets/audio/combate/tiro_jabalina_2.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.1,
+  "duracion_s": 0.28,
+  "bytes": 6289
+ },
+ {
+  "archivo": "assets/audio/combate/trabajo_azada_loop.ogg",
+  "lufs": -24.2,
+  "pico_dbfs": -6.1,
+  "duracion_s": 6.0,
+  "bytes": 58009
+ },
+ {
+  "archivo": "assets/audio/combate/trabajo_hacha_loop.ogg",
+  "lufs": -24.1,
+  "pico_dbfs": -2.3,
+  "duracion_s": 6.0,
+  "bytes": 55338
+ },
+ {
+  "archivo": "assets/audio/combate/trabajo_martillo_loop.ogg",
+  "lufs": -24.0,
+  "pico_dbfs": -2.1,
+  "duracion_s": 6.0,
+  "bytes": 56851
+ },
+ {
+  "archivo": "assets/audio/combate/trabajo_pico_loop.ogg",
+  "lufs": -24.3,
+  "pico_dbfs": -2.0,
+  "duracion_s": 6.0,
+  "bytes": 65931
+ },
+ {
+  "archivo": "assets/audio/ui/ui_elegir_asedio.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.27,
+  "bytes": 5153
+ },
+ {
+  "archivo": "assets/audio/ui/ui_elegir_distancia.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -5.1,
+  "duracion_s": 0.12,
+  "bytes": 4396
+ },
+ {
+  "archivo": "assets/audio/ui/ui_elegir_montado.ogg",
+  "lufs": -70.0,
+  "pico_dbfs": -4.6,
+  "duracion_s": 0.19,
+  "bytes": 5086
+ }
+]
