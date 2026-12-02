@@ -47,7 +47,7 @@ extends Node3D
 ##   --texto=grande|normal  letra de la interfaz (si no, la de user://opciones.cfg)
 ##   --barras=1         barras de vida siempre visibles
 ##   --nombres=1        nombres en la grilla de órdenes
-##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red y creditos en el menú)
+##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red, creditos y pueblos en el menú; --pueblo=clave preelige)
 ##   --bengala=1        tira una bengala propia cerca de la base antes de la captura (con aliados)
 ##   --formacion=linea  elige la formación de la grilla y la aplica a lo seleccionado antes de la captura
 ##   --piezas=0        muros, caminos y campos con la maqueta de antes (proceso/64, para comparar)
@@ -537,6 +537,8 @@ func _build_scene(aivai: bool) -> void:
 			_menu.open_custom.call_deferred()
 		if _args.get("abrir", "") == "red": # --- red ---
 			_menu.open_red.call_deferred()
+		if _args.get("abrir", "") == "pueblos": # --- elección de pueblo --- (proceso/74; --pueblo=clave)
+			_menu.open_pueblos.call_deferred(str(_args.get("pueblo", "")))
 		if _args.get("abrir", "") == "creditos": # proceso 51
 			_menu.open_credits.call_deferred()
 		if _args.get("abrir", "") == "campanas":
@@ -2616,6 +2618,38 @@ func cursores_sheet() -> bool:
 	return hud.cursores != null and hud.cursores.hoja() != null
 
 
+## La pantalla de elección de pueblo (proceso/74) con eventos reales: flechas, clic, Intro y Esc.
+func _autotest_pueblos(check: Callable) -> void:
+	var layer := hud.get_parent()
+	var elegido := [""]
+	var s := SeleccionPueblo.abrir(layer, "guaranies", "Elegí tu pueblo", false, func(k: String) -> void: elegido[0] = k)
+	await _frames(8)
+	check.call("pueblos: siete estandartes (%d)" % s._tarjetas.size(), s._tarjetas.size() == 7 and s._tarjetas.all(func(b: Button) -> bool: return (b.find_child("Emblema", true, false) as TextureRect).texture != null))
+	var nombre := s.find_child("NombrePueblo", true, false) as Label
+	check.call("pueblos: abre con el pueblo de la partida (%s)" % (nombre.text if nombre else "?"), s.clave_actual() == "guaranies" and nombre != null and nombre.text == "Guaraníes")
+	var antes := s.clave_actual()
+	_key_tap(KEY_RIGHT)
+	await _frames(4)
+	check.call("pueblos: la flecha pasa al siguiente (%s → %s)" % [antes, s.clave_actual()], s.clave_actual() == s.claves[s.claves.find(antes) + 1])
+	var t := s._tarjetas[s.claves.find("etiopia")]
+	await _click(t.get_global_rect().get_center())
+	await _frames(4)
+	nombre = s.find_child("NombrePueblo", true, false) as Label
+	check.call("pueblos: clic en Etiopía muestra su ficha (%s)" % (nombre.text if nombre else "?"), s.clave_actual() == "etiopia" and nombre != null and nombre.text == "Etiopía")
+	check.call("pueblos: la ficha cabe en la ventana", s._det.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y + 1.0)
+	get_viewport().get_texture().get_image().save_png("screenshots/autotest_pueblos.png")
+	_key_tap(KEY_ENTER)
+	await _frames(4)
+	check.call("pueblos: Intro elige (%s)" % elegido[0], elegido[0] == "etiopia" and not is_instance_valid(s))
+	var s2 := SeleccionPueblo.abrir(layer, "azar", "Elegí tu pueblo", false, func(k: String) -> void: elegido[0] = k)
+	elegido[0] = ""
+	await _frames(6)
+	check.call("pueblos: «al azar» al final", s2.clave_actual() == "azar")
+	_key_tap(KEY_ESCAPE)
+	await _frames(4)
+	check.call("pueblos: Esc vuelve sin elegir", elegido[0] == "" and not is_instance_valid(s2))
+
+
 func _autotest() -> void:
 	var results: Array[String] = []
 	var ok := true
@@ -3109,6 +3143,7 @@ func _autotest() -> void:
 	check.call("la pantalla de fin tiene el gráfico de edad", fin.CHARTS.any(func(c: Array) -> bool: return c[0] == "age"))
 	fin.visible = false
 	await _autotest_primera_victoria(check, fin) # --- ronda 6 ---
+	await _autotest_pueblos(check) # --- elección de pueblo --- (proceso/74)
 	# --- fin aprender ---
 	var img := get_viewport().get_texture().get_image()
 	img.save_png("screenshots/autotest.png")

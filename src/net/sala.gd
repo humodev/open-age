@@ -118,6 +118,7 @@ func _ready() -> void:
 		color.select(i)
 		var listo := _check("Listo")
 		r.add_child(civ)
+		r.add_child(SeleccionPueblo.boton_para(civ, _civ_keys, "Elegí tu pueblo", 34.0)) # --- elección de pueblo --- (proceso/74)
 		r.add_child(color)
 		r.add_child(listo)
 		civ.item_selected.connect(func(_x: int) -> void: _mio())

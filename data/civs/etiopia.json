@@ -412,5 +412,37 @@
   "gult",
   "gult"
  ],
- "alias_campana": {"granja": ["granja", "gult"], "deposito": ["deposito", "almacen_alimento", "almacen_madera", "almacen_mina"]}
+ "alias_campana": {"granja": ["granja", "gult"], "deposito": ["deposito", "almacen_alimento", "almacen_madera", "almacen_mina"]},
+ "seleccion": {
+   "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
+   "nombre_original": "Ityop'ya [verificar la grafía]",
+   "nombre_castellano": "Etiopía, el reino salomónico de las tierras altas",
+   "descripcion": "El reino de las tierras altas, gobernado desde una corte que se mudaba. La corte saca riqueza sola de la arcilla cercana y los gult le rinden tributo sin aldeanos; los nobles pelean a caballo desde la edad I. En la altura se defiende mejor que nadie.",
+   "dificultad": "media",
+   "dificultad_motivo": "Rinde sin aldeanos, pero hay que decidir cuándo y adónde mudar la corte, y pelear desde la altura.",
+   "bonos": [
+     "La corte saca sola {modulos.corte_extrae.por_edad.0} de riqueza por minuto de la arcilla cercana ({modulos.corte_extrae.por_edad.3} en la IV).",
+     "Gult: rinde {edificios.gult.renta.riqueza} de riqueza y {edificios.gult.renta.alimento} de alimento por minuto sin aldeanos ({edificios.gult.renta_cerca_capital.riqueza} de riqueza cerca de la corte).",
+     "La corte se muda: el cimiento de una corte nueva se levanta solo, uno cada {edificios.corte_nueva.funda_corte.cada_ms|/60000} minutos.",
+     "Altura: la tropa recibe {modulos.defensa_altura.pct} % menos de daño de quien le pega desde abajo."
+   ],
+   "pico_iii": {
+     "tecnologia": "cota_malla"
+   },
+   "como_jugar": [
+     "Gult temprano cerca de la corte: rinden sin aldeanos. Los gäbbar al alimento y la madera; la corte junta sola la riqueza de la arcilla cercana.",
+     "Para la II, Iglesia o Monasterio. Mudá la corte hacia la arcilla y los gult: si queda lejos de la anterior y junto a arcilla con riqueza, hay fiesta.",
+     "En la III, la cota de malla y el färäsäñña; Amba fortificada o Remonta. En la IV, Gondar fija la capital o la Alianza trae armas de fuego, y el tratado con los oromo suma jinetes. Peleá desde la altura."
+   ],
+   "fondo": "gondar",
+   "emblema": {
+     "motivo": "Mula de las caravanas de amole (barras de sal)",
+     "arte": "caravanas_amole",
+     "campo": "ddd3bf",
+     "carga": "5a2a1c",
+     "forma": "punta",
+     "fuente": "Las barras de sal (amole) como moneda, en caravanas de mulas desde la llanura de sal hasta las tierras altas: Pankhurst, An Introduction to the Economic History of Ethiopia (1961); Álvares (1540). Es la riqueza del pueblo en el juego. Arte: la mejora Caravanas de amole (proceso/49).",
+     "por_que": "Secular: el comercio de la sal que sostenía la corte. Sin cruces, el León de Judá (emblema real y religioso) ni la tricolor (bandera moderna). Campo de algodón blanco, como la netela del tibeb."
+   }
+ }
 }

@@ -1,7 +1,7 @@
 {
  "nombre": "Tawantinsuyu",
  "adjetivo": "inca",
- "riqueza_nombre": "Cumbi (tela)", "riqueza_desc": "Tela de los talleres: la mit'a que sobra se teje y se vuelve riqueza (24 por minuto por taller). Además, la arcilla de casa.",
+ "riqueza_nombre": "Cumbi (tela)", "riqueza_desc": "Tela de los talleres: la mit'a que sobra se teje y se vuelve riqueza (22 por minuto por taller). Además, la arcilla de casa.",
  "frase": "El imperio que se construye como una red.",
  "region": "Andes, 1438–1572",
  "descripcion": "Economía de turnos de trabajo (mit'a), red de caminos que conecta y acelera, qollqas que levan escuadrones y andenes que hacen rendir las laderas.",
@@ -493,5 +493,36 @@
  "ia_edificios": [
   "qollqa"
  ],
- "alias_campana": {"deposito": ["qollqa", "deposito", "almacen_madera", "almacen_mina"]}
+ "alias_campana": {"deposito": ["qollqa", "deposito", "almacen_madera", "almacen_mina"]},
+ "seleccion": {
+   "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
+   "nombre_original": "Tawantinsuyu",
+   "nombre_castellano": "El imperio inca: «las cuatro regiones juntas»",
+   "descripcion": "El Estado andino que organizó el trabajo por turnos. Cada runa aporta mit'a sin dejar su tarea, y esa mit'a se gasta en levas, qollqas, obras y en los talleres que la vuelven tela, la riqueza inca. Una red de caminos une la capital con todo lo demás: si se la cortan, se frena.",
+   "dificultad": "dificil",
+   "dificultad_motivo": "Recurso propio con tope, caminos que hay que trazar y un taller que convierte: tres cosas para atender a la vez.",
+   "bonos": [
+     "Mit'a: cada runa suma {modulos.recurso_propio.por_aldeano_por_edad.0} por minuto sin dejar su tarea; tope de {modulos.recurso_propio.tope}, que suben las qollqas (+{modulos.recurso_propio.tope_por_edificio.qollqa}) y los centros (+{modulos.recurso_propio.tope_por_edificio.centro}).",
+     "Qhapaq Ñan: por el camino se anda {modulos.caminos.velocidad_pct} % más rápido, y lo unido a la capital por camino produce {modulos.caminos.bono_conectado_pct} % más rápido.",
+     "Andenes: granjas en terrazas que rinden mucho más en lomas y laderas."
+   ],
+   "pico_iii": {
+     "tecnologia": "champi"
+   },
+   "como_jugar": [
+     "Runas al alimento y la madera, y un taller de tejido temprano: la mit'a que sobra se vuelve riqueza. Trazá el camino de la capital al taller y al cuartel antes de que la base crezca.",
+     "Para la II, Ushnu y plaza o Pukara de frontera. Qollqas para subir el tope de mit'a y levar escuadrones al instante; andenes en las laderas.",
+     "En la III, el champi y los galgueros desde lo alto. En la IV, Espíritu Pampa abre el jinete de Manco (hasta {unidades.jinete_manco.maximo_por_edad.3}). Cuidá caminos y qollqas: sin ellos todo se frena."
+   ],
+   "fondo": "pukara_mayor",
+   "emblema": {
+     "motivo": "Llama",
+     "arte": "rebano",
+     "campo": "8e2a22",
+     "carga": "e6d8b4",
+     "forma": "recto",
+     "fuente": "La llama de las caravanas y de los rebaños del ayllu y del Estado: el animal de carga del Qhapaq Ñan (Murra, 1975). Arte: la llama del juego (proceso/42).",
+     "por_que": "Un animal de uso diario, no una huaca ni una figura de culto. No se usa la chakana, el sol (Inti), el tocapu ni la wiphala (símbolo posterior). Campo rojo de cochinilla, como el del pallay de la faja."
+   }
+ }
 }

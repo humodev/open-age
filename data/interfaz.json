@@ -301,5 +301,48 @@
         "ayutthaya": { "marca": "casa", "faja": { "motivo": "prajam_yam", "filas": 9, "periodo": 10, "colores": ["17120f", "c9a04a", "e6c878", "5e1f1a"], "fuente": "Lai Thai: flor de cuatro pétalos (prajam yam) de los textiles (pha nung) y la cerámica benjarong, en oro sobre laca negra. Sin Buda, sin deidades, sin el kranok de los frontones de templo." } }
       }
     }
+  },
+  "seleccion_pueblo": {
+    "_doc": "Pantalla de elección de pueblo (proceso/74, src/game/ui/seleccion_pueblo.gd). Los textos de cada pueblo están en data/civs/<pueblo>.json → seleccion; acá, el emblema de «al azar», las medidas y la regla de la dificultad.",
+    "emblemas": "res://assets/ui/emblemas",
+    "azar": {
+      "motivo": "Signo de pregunta sobre los seis campos",
+      "campo": "4a3a2a",
+      "carga": "e0c27a",
+      "forma": "recto",
+      "faja": "neutro",
+      "descripcion": "Que decida la suerte: uno de los seis pueblos, sin saber cuál hasta que empieza la partida."
+    },
+    "tarjeta_px": [
+      168,
+      224
+    ],
+    "tarjeta_min_px": [
+      96,
+      128
+    ],
+    "emblema_ficha_px": [
+      96,
+      128
+    ],
+    "retrato_px": 104,
+    "icono_px": 44,
+    "columna_tarjetas_pct": 31,
+    "fondo_alfa": 0.42,
+    "dificultad": {
+      "_doc": "La dificultad se escribe a mano en cada pueblo (seleccion.dificultad) y se revisa con la cuenta de mecánicas propias: módulos + edificios propios que no son hitos ni maravilla + unidades propias que no son élite (tests/seleccion_pueblo.gd la imprime). Desde «media» y desde «dificil», el mínimo de esa cuenta.",
+      "media": 6,
+      "dificil": 10,
+      "nombres": {
+        "facil": "Fácil",
+        "media": "Media",
+        "dificil": "Difícil"
+      },
+      "pips": {
+        "facil": 1,
+        "media": 2,
+        "dificil": 3
+      }
+    }
   }
 }

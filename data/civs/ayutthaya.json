@@ -389,5 +389,37 @@
   "barrio_portugues",
   "barrio_chinos"
  ],
- "alias_campana": {"casa": ["barrio_japones", "barrio_portugues", "casa"], "jinete": ["chang_suek", "jinete"], "arcabucero": ["arcabucero", "compania_japonesa"], "deposito": ["deposito", "almacen_mina"]}
+ "alias_campana": {"casa": ["barrio_japones", "barrio_portugues", "casa"], "jinete": ["chang_suek", "jinete"], "arcabucero": ["arcabucero", "compania_japonesa"], "deposito": ["deposito", "almacen_mina"]},
+ "seleccion": {
+   "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
+   "nombre_original": "Krung Si Ayutthaya",
+   "nombre_castellano": "El reino de Ayutthaya (Siam)",
+   "descripcion": "La ciudad isla del rey, en la llanura que inunda el río. El arroz rinde junto al agua, el monte le paga al rey en especie (el suai) y los barrios extranjeros pagan renta y alquilan compañías. Sus elefantes de guerra arrasan en área.",
+   "dificultad": "media",
+   "dificultad_motivo": "Elefantes caros y que hay que cuidar, arrozales junto al agua y barrios que se alquilan; la base se arma como la común.",
+   "bonos": [
+     "Khlong: un canal junto a la base; el arrozal rinde más a 2 casillas del agua.",
+     "Elefante del rey: un almacén que camina. El {unidades.elefante_rey.tributo.arbol} % de la madera, los arbustos y la piedra que recibe entra además como riqueza (suai).",
+     "Barrios extranjeros: el japonés y el portugués desde la II, el chino desde la III; pagan renta y alquilan compañías.",
+     "Chang suek: el elefante de guerra, desde la II, pega a todo lo que está junto al blanco."
+   ],
+   "pico_iii": {
+     "unidad": "ngao"
+   },
+   "como_jugar": [
+     "Arrozales junto al khlong y el elefante del rey al lado del monte: junta y paga suai a la vez. Phrai a la madera y el alimento.",
+     "Para la II, Wat Mahathat o Kraal real. Un kraal de elefantes y un barrio extranjero para alquilar compañías.",
+     "En la III, la ngao contra los montados y los elefantes; Puerto real o Fortaleza de la isla. En la IV, Junco de tributo o Guardia extranjera. Los elefantes cuestan mucho: no los pierdas en la primera pelea."
+   ],
+   "fondo": "fortaleza_rio",
+   "emblema": {
+     "motivo": "Elefante de guerra (chang suek)",
+     "arte": "chang_suek",
+     "campo": "201814",
+     "carga": "c9a04a",
+     "forma": "cola",
+     "fuente": "El elefante de guerra y el saber de los cornacas: La Loubère, Du Royaume de Siam (1691); Baker y Pasuk, A History of Ayutthaya (2017). Arte: el chang suek del juego (proceso/49).",
+     "por_que": "Militar y secular. No es el elefante blanco (chang phueak, real y sagrado) ni la bandera de 1855–1916 (elefante blanco sobre rojo): elefante oscuro en oro sobre laca negra, como el lai prajam yam de la faja. Sin Buda ni templos."
+   }
+ }
 }

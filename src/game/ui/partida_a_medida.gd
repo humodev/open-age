@@ -113,7 +113,7 @@ func _ready() -> void:
 
 	# Jugadores
 	var head := _row(col)
-	for h in [["", 6], ["", 70], ["Tipo", 100], ["Pueblo", 160], ["Dificultad", 110], ["Estilo", 125], ["Equipo", 110], ["Color", 120]]:
+	for h in [["", 6], ["", 70], ["Tipo", 100], ["Pueblo", 160 + 30 + 6], ["Dificultad", 110], ["Estilo", 125], ["Equipo", 110], ["Color", 120]]:
 		var l := _label(h[0], h[1])
 		l.add_theme_font_size_override("font_size", Hud.ts(13))
 		head.add_child(l)
@@ -134,6 +134,8 @@ func _ready() -> void:
 			(w["col"] as OptionButton).add_icon_item(_swatch(Palette.TEAM[c]), Palette.TEAM_NAMES[c])
 		for k in ["tipo", "civ", "dif", "sty", "eq", "col"]:
 			r.add_child(w[k])
+			if k == "civ": # --- elección de pueblo --- (proceso/74)
+				r.add_child(SeleccionPueblo.boton_para(w["civ"], _civ_keys, "Elegí el pueblo del jugador %d" % (i + 1), 30.0))
 		(w["tipo"] as OptionButton).item_selected.connect(func(t: int) -> void: _tipo(i, t))
 		(w["col"] as OptionButton).item_selected.connect(func(c: int) -> void: _color(i, c))
 		for k in ["civ", "dif", "sty", "eq"]:

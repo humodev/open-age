@@ -400,5 +400,36 @@
   "lof"
  ],
  "alias_campana": {"deposito": ["lof", "deposito"], "centro": ["lof"]},
- "ia_incursiones": true
+ "ia_incursiones": true,
+ "seleccion": {
+   "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
+   "nombre_original": "Mapuche",
+   "nombre_castellano": "«Gente de la tierra» (mapu, tierra; che, gente)",
+   "descripcion": "Un pueblo sin capital que tomar: cada lof es un centro chico y la riqueza camina en los corrales. El malón trae ganado del rival, los weichafe se relevan para curarse lejos del golpe y el caballo propio cambia la guerra desde la III.",
+   "dificultad": "media",
+   "dificultad_motivo": "Ganado que crece solo y lof repartidos; pide malones y relevos, pero la economía es simple.",
+   "bonos": [
+     "Kulliñ: cada cabeza de los corrales da {edificios.corral.ganado.riqueza_por_cabeza} de riqueza por minuto y nace una cada {edificios.corral.ganado.cria_ms|/1000} s, hasta {edificios.corral.ganado.max}. El malón arrea las del rival: caminan solas a tu corral.",
+     "Relevo: la tropa que sale del combate se cura {modulos.relevo.pct_por_seg} % por segundo tras {modulos.relevo.espera_ms|/1000} s.",
+     "Sigilo: junto a los árboles no se los ve de lejos (a menos de {modulos.sigilo.radio_deteccion|/1000} casillas sí), y el primer golpe pega {modulos.sigilo.emboscada_pct} % más."
+   ],
+   "pico_iii": {
+     "tecnologia": "kawellu"
+   },
+   "como_jugar": [
+     "Lof y corrales temprano: el ganado se cría solo y es tu riqueza. Repartí los lof; ninguno es una capital que el rival pueda tomar.",
+     "Para la II, Malón del toqui o Nguillatuwe del rewe. Weichafe montados para golpear y salir, y malones a los corrales del rival.",
+     "En la III, el kawellu abarata la gente a caballo; incendiarios contra la madera y hoyos con estacas en los pasos. En la IV, la kona de waiki carga contra los montados. Evitá la batalla frontal: no tenés piedra ni torres."
+   ],
+   "fondo": "parlamento",
+   "emblema": {
+     "motivo": "Jinete (kawellu)",
+     "arte": "jinete",
+     "campo": "2a2622",
+     "carga": "e2d9c6",
+     "forma": "punta",
+     "fuente": "El caballo (kawellu), tomado y criado desde fines del siglo XVI: la caballería mapuche de la frontera (Boccara, Los vencedores, 2007). Arte: el kona montado del juego (proceso/49).",
+     "por_que": "Secular y documentado. Sin el kultrun, el rewe, la machi ni la wenufoye (bandera de 1992, símbolo político moderno). Campo negro y blanco del witral, como la faja."
+   }
+ }
 }

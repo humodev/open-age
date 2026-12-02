@@ -1,7 +1,7 @@
 {
  "nombre": "Palmares",
  "adjetivo": "palmarista",
- "riqueza_nombre": "Oficios", "riqueza_desc": "La gente que llega trabaja en los oficios del mocambo (herrero, alfarero, cestero, tejedor de palma): 15 por minuto por puesto. Además, la arcilla de casa.",
+ "riqueza_nombre": "Oficios", "riqueza_desc": "La gente que llega trabaja en los oficios del mocambo (herrero, alfarero, cestero, tejedor de palma): 20 por minuto por puesto. Además, la arcilla de casa.",
  "frase": "La libertad que se toma y se defiende en la sierra.",
  "region": "Palmares de Pernambuco (hoy Alagoas), fines del siglo XVI a 1714",
  "descripcion": "No entrena aldeanos: la gente huye de los ingenios y llega por la fama. Mocambos ocultos, correrías que liberan, cercas con estrepes que hieren a quien las ataca.",
@@ -433,5 +433,37 @@
  ],
  "ia_expansion": "mocambo", "_doc_ia_expansion": "C-120 a (proceso/69): la expansión de la IA (dificultades con expansion) levanta mocambos: con casas alrededor crecen y el grande recibe gente como un centro chico.",
  "alias_campana": {"deposito": ["mocambo", "deposito", "almacen_alimento", "almacen_mina"]},
- "ia_incursiones": true
+ "ia_incursiones": true,
+ "seleccion": {
+   "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
+   "nombre_original": "Angola Janga",
+   "nombre_castellano": "Quilombo dos Palmares, en la Serra da Barriga",
+   "descripcion": "Mocambos libres en la sierra de Pernambuco, contra los ingenios y las entradas coloniales. No entrena aldeanos: la gente llega por la fama, huyendo de los ingenios, y trabaja en los oficios del mocambo. Lo defienden cercas con estrepes, que hieren a quien las ataca, y emboscadas desde el monte.",
+   "dificultad": "dificil",
+   "dificultad_motivo": "La gente no se entrena: llega por la fama y la población. Siete reglas propias, la mayor cantidad de los seis.",
+   "bonos": [
+     "Acogida: cada {modulos.acogida.costo} de fama llega una persona, si hay lugar en la población. La fama la dan el centro, los mocambos y las casas.",
+     "Mocambo que crece: cada casa a {modulos.mocambo_crece.radio} casillas o menos suma {modulos.mocambo_crece.fama_por_casa} de fama por minuto; con {modulos.mocambo_crece.grande_casas} o más, llega una persona cada {modulos.mocambo_crece.gente_cada_ms|/1000} s sin gastar fama.",
+     "Liberación: los ingenios y los invasores derribados suman {modulos.liberacion.aldeanos} personas a tu pueblo.",
+     "Saqueo: pegarle a edificios rivales da fama."
+   ],
+   "pico_iii": {
+     "tecnologia": "sanguar"
+   },
+   "como_jugar": [
+     "Casas antes de llenarte: sin lugar de población no llega nadie. Ponelas junto al mocambo, así crece y da más fama.",
+     "Para la II, Macaco o Mocambo de guerra. Mocambos nuevos con sus oficios, y correrías contra los ingenios del mapa para liberar gente.",
+     "En la III, el sanguar y la guarnição da cerca; Cerca real en anillos o Ferraria grande. En la IV, el Pacto de Cucaú (todo se junta {edificios.pacto_cucau.efectos.0.pct} % más rápido, pero llega menos gente) o la Guerra de Zumbi."
+   ],
+   "fondo": "cerca_real",
+   "emblema": {
+     "motivo": "Palmera (pindoba)",
+     "arte": "",
+     "campo": "8a4a26",
+     "carga": "e0c48e",
+     "forma": "recto",
+     "fuente": "Las palmeras nativas (pindoba, catolé) que dieron el nombre a Palmares: Blaer, diario (1645); Relação das guerras feitas aos Palmares (1678); Carneiro, O Quilombo dos Palmares (1947). Dibujada en código (tools/emblemas.py).",
+     "por_que": "El nombre mismo del lugar, de uso diario (fibra, techo, fruto). Nada religioso (calundu, nganga) ni el cosmograma kongo. Campo de óxido y rafia, como la faja."
+   }
+ }
 }

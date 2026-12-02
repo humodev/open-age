@@ -114,6 +114,10 @@ func _ready() -> void:
 	box.add_child(_civ.get_parent())
 	_rival = _civ_picker(data, "Rival")
 	box.add_child(_rival.get_parent())
+	# --- elección de pueblo --- (proceso/74) el estandarte junto a cada desplegable abre la pantalla
+	_civ.get_parent().add_child(SeleccionPueblo.boton_para(_civ, _keys, "Elegí tu pueblo", 38.0, func(_k: String) -> void: play.emit(_seed(), _pick(_civ), _pick(_rival)), "Ver pueblos"))
+	_rival.get_parent().add_child(SeleccionPueblo.boton_para(_rival, _keys, "Elegí el pueblo del rival", 38.0, Callable(), "Ver"))
+	# --- fin elección de pueblo ---
 	var drow := HBoxContainer.new()
 	drow.add_theme_constant_override("separation", 12)
 	var dl := Label.new()
@@ -320,6 +324,16 @@ var _red: SalaRed
 
 
 ## Abre la sala «Red» encima del menú (también --abrir=red). Arranca como la partida a medida.
+## Pantalla de pueblos para tu pueblo (también --abrir=pueblos, con --pueblo=clave preelegido).
+func open_pueblos(inicial := "") -> void:
+	if _keys.has(inicial):
+		_civ.select(_keys.find(inicial) + 1)
+		_civ.item_selected.emit(_civ.selected)
+	var b := _civ.get_parent().find_child("BotonPueblos", false, false) as Button
+	if b != null:
+		b.pressed.emit()
+
+
 func open_red() -> void:
 	if _red != null and is_instance_valid(_red):
 		return
@@ -527,6 +541,8 @@ func _fill_slots() -> void:
 			dif.visible = false
 			sty.visible = false
 		r.add_child(civ)
+		if i > 0: # --- elección de pueblo --- (proceso/74)
+			r.add_child(SeleccionPueblo.boton_para(civ, _keys, "Elegí el pueblo de la IA %d" % i, 32.0))
 		r.add_child(tm)
 		r.add_child(dif)
 		r.add_child(sty)

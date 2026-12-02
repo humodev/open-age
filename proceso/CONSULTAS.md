@@ -819,3 +819,11 @@ Para C-119 hacía falta una unidad religiosa y ningún pueblo tenía una. Sumé 
 a) Así, y se confirma con cada comunidad *(por defecto)* · b) Religiosos en los seis (karai, ngenpin o machi, y un religioso de Palmares), después de consultar · c) Una sola figura común para todos («peregrino»), sin nombre propio
 
 **Respuesta:**
+
+## Selección de pueblo (2026-12-02, `proceso/74`)
+
+### C-125 · Estandartes, dificultad y el puesto de vigía en la casilla de Volver
+La pantalla de elección de pueblo tiene un estandarte por pueblo hecho con su faja y una carga sacada de nuestro arte: llama (Tawantinsuyu), jinete (mapuches), remos de canoa (guaraníes), mula de las caravanas de sal (Etiopía), palmera (Palmares) y elefante de guerra (Ayutthaya); fuentes y motivos en `proceso/74-seleccion-de-pueblo`. Dificultad: guaraníes fácil; Etiopía, mapuches y Ayutthaya media; Tawantinsuyu y Palmares difícil. Aparte, `tests/grilla.gd` falla desde `proceso/69`: el puesto de vigía está en la casilla 11 de la grilla militar, la de Volver.
+a) Estandartes y dificultad así; el puesto pasa a otra casilla libre de la grilla militar *(por defecto)* · b) Cambiar alguna carga o dificultad (decir cuál) · c) Dejar el puesto donde está y cambiar la prueba
+
+**Respuesta:**

@@ -405,5 +405,37 @@
  "debilidad": "Campo abierto: unidades frágiles y sin torres de piedra.",
  "ia_edificios": [],
  "alias_campana": {"deposito": ["deposito", "almacen_madera", "almacen_mina"]},
- "animales": {"inicial": 0, "sueltos_cerca": 0, "venados_manadas": 4, "_doc": "Pueblo de roza (maíz, mandioca, porotos, zapallo) que completaba la dieta con caza y pesca: sin rebaño propio, el doble de manadas de venados."}
+ "animales": {"inicial": 0, "sueltos_cerca": 0, "venados_manadas": 4, "_doc": "Pueblo de roza (maíz, mandioca, porotos, zapallo) que completaba la dieta con caza y pesca: sin rebaño propio, el doble de manadas de venados."},
+ "seleccion": {
+   "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
+   "nombre_original": "Guarani [verificar la grafía]",
+   "nombre_castellano": "Guaraníes del Paraná y el Paraguay",
+   "descripcion": "Pueblos de roza y de río entre el Paraná y el Paraguay. Construyen juntos (el potirõ: más gente en la obra, más rápido), emboscan desde el monte y en la III eligen su camino: la misión, fija y con armas de fuego, o el monte libre.",
+   "dificultad": "facil",
+   "dificultad_motivo": "Economía cercana a la común; lo propio (obra colectiva, sigilo y la elección de la III) se aprende jugando.",
+   "bonos": [
+     "Potirõ: cada aldeano de más en una obra suma {modulos.obra_colectiva.pct_por_constructor} %; en los demás pueblos, cada uno suma menos.",
+     "Sigilo: junto al monte no se los ve de lejos (a menos de {modulos.sigilo.radio_deteccion|/1000} casillas sí), y el primer golpe pega {modulos.sigilo.emboscada_pct} % más.",
+     "Roza: la chacra da alimento y al agotarse deja capuera; con la misión, un yerbal plantado."
+   ],
+   "pico_iii": {
+     "tecnologia": "uy_hata"
+   },
+   "como_jugar": [
+     "Ava a la caza y al monte, y rozas junto a un tapyi. Mandá a varios juntos a cada obra: con el potirõ todo se levanta antes. La yerba silvestre del monte es tu riqueza.",
+     "Para la II, Casa del karai o Aty guasu. Arqueros en el borde del monte: esperá al rival ahí, no en el campo abierto.",
+     "La III es la gran elección: Pueblo de misión (yerbales, ganado y arcabuces) o Monte libre (tropa más rápida y resistente), con la flecha dura. En la IV, caballería de las misiones o ka'aguygua, según la vía."
+   ],
+   "fondo": "aty_guasu",
+   "emblema": {
+     "motivo": "Remos de canoa (ygá)",
+     "arte": "canoas_rio",
+     "quitar_claro_pct": 62,
+     "campo": "c2a066",
+     "carga": "3b2618",
+     "forma": "cola",
+     "fuente": "Remos de las canoas del Paraná y el Uruguay: cartas anuas de la Compañía de Jesús; Furlong, Misiones y sus pueblos de guaraníes (1962); la flota de Mbororé (1641). Arte: la mejora Ygá (canoas) del juego (proceso/49).",
+     "por_que": "Una herramienta de uso diario del pueblo de río. Sin el karai, el mbaraka (sonajero ritual), el opy ni la cruz de las misiones. Campo de fibra natural, como la sarga de la faja."
+   }
+ }
 }
