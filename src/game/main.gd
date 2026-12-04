@@ -160,6 +160,8 @@ func _opciones_al_arrancar() -> void:
 	# --- rendimiento 70 --- gráficos: --graficos=bajo|medio|alto|ultra pisa lo guardado
 	if _args.has("graficos"):
 		Graficos.usar_preset(str(_args["graficos"]))
+	if _args.has("sin-tope"): # --- realismo 2 (proceso/78) --- medir fps sin sincronización ni tope
+		Graficos.sin_tope = true
 	if _args.has("lod_personas"):
 		AldeanoAnimado.lod_cfg()["activo"] = _args["lod_personas"] == "1"
 	Graficos.aplicar(self)
@@ -1578,7 +1580,8 @@ func _process(delta: float) -> void:
 		_perf_t += delta
 		if _perf_t >= 5.0:
 			_perf_t = 0.0
-			print("perf: %d fps · tick %d · %d entidades activas · %d objetos dibujados" % [Engine.get_frames_per_second(), sim.tick, sim.actives.size(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+			print("perf: %d fps · tick %d · %d entidades activas · %d objetos dibujados · %d mil triángulos · texturas %d MB · video %d MB" % [Engine.get_frames_per_second(), sim.tick, sim.actives.size(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576])
 
 
 ## --- ronda 8 --- --contar-avisos=MIN (con --aivai): cuenta los avisos que vería el jugador 0
@@ -1619,6 +1622,30 @@ func _maybe_serie() -> void:
 	print("captura: ", path)
 
 
+## --- realismo 2 (proceso/78) --- Punto para las capturas de vegetación: el árbol más cercano a
+## la base propia que tenga al menos 10 árboles a 4 casillas, corrido 3 casillas hacia la base.
+func _borde_del_monte() -> Vector2:
+	var b := Vector2(sim.bases[local].x, sim.bases[local].y)
+	var arboles: Array[Vector2] = []
+	for e in sim.entities:
+		if e.type == "arbol":
+			arboles.append(Vector2(e.tx, e.ty))
+	var best := b
+	var best_d := INF
+	for t in arboles:
+		var d := t.distance_squared_to(b)
+		if d >= best_d:
+			continue
+		var cerca := 0
+		for u in arboles:
+			if t.distance_squared_to(u) <= 16.0:
+				cerca += 1
+		if cerca >= 10:
+			best = t
+			best_d = d
+	return best + (b - best).normalized() * 3.0 if best != b else b
+
+
 func _maybe_shot() -> void:
 	_maybe_serie()
 	if not _args.has("shot") or _shot_done:
@@ -1630,6 +1657,9 @@ func _maybe_shot() -> void:
 	if _args.has("cam"):
 		var c: PackedStringArray = (_args["cam"] as String).split(",")
 		var at_base := Vector3.ZERO
+		if c[0] == "monte": # --- realismo 2 (proceso/78) --- --cam=monte,zoom: borde del monte más cercano a la base propia
+			var mp := _borde_del_monte()
+			c = PackedStringArray([str(mp.x), str(mp.y)] + Array(c.slice(1)))
 		if c[0].begins_with("b"): # --cam=b3,b-2,…: relativo a la base propia (cambia con la semilla)
 			at_base = Vector3(sim.bases[local].x, 0, sim.bases[local].y)
 		cam.look_at_point(at_base + Vector3(float(c[0].trim_prefix("b")), 0, float(c[1].trim_prefix("b"))))

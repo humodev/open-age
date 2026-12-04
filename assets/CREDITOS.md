@@ -147,6 +147,26 @@ Generado con Meshy (`tools/meshy_api.py`, modelo de imagen `nano-banana-2`) a pa
 | `texturas/suelo/barro_*` | https://ambientcg.com/view?id=Ground049C | CC0 |
 | `texturas/suelo/roca_*` | https://ambientcg.com/view?id=Rock030 | CC0 |
 
+## Realismo 2: suelo PBR, cortezas y rocas (CC0, Poly Haven; `proceso/78-realismo-2`)
+
+Licencia de Poly Haven: CC0 (https://polyhaven.com/license). Se bajaron en 2K (suelo) y 1K (cortezas y rocas) a `/home/humodev/_01_Projects/raices_realismo2/` (fuera del repositorio) y en el juego van empaquetados y reducidos.
+
+| Archivo | Fuente | Autor | Licencia |
+|---|---|---|---|
+| `texturas/suelo2/suelo_color.webp`, `suelo_normal.webp` (capas 0 a 7, `tools/suelo_pbr.py`) | https://polyhaven.com/a/forrest_ground_01 (pasto), https://polyhaven.com/a/withered_grass (pasto seco), https://polyhaven.com/a/rocky_trail (tierra), https://polyhaven.com/a/dirt_floor (tierra pisada), https://polyhaven.com/a/aerial_rocks_02 (roca), https://polyhaven.com/a/coast_sand_01 (arena), https://polyhaven.com/a/brown_mud_02 (barro), https://polyhaven.com/a/river_small_rocks (orilla) | Poly Haven (Rob Tuytel y otros, ver cada página) | CC0 |
+| `generados/vegetacion/corteza.jpg`, `corteza_n.jpg` (`tools/vegetacion_texturas.py corteza`) | https://polyhaven.com/a/bark_brown_02, https://polyhaven.com/a/pine_bark, https://polyhaven.com/a/palm_tree_bark, https://polyhaven.com/a/bark_platanus | Poly Haven | CC0 |
+| `generados/naturaleza/realista/piedra_grande.glb` | https://polyhaven.com/a/namaqualand_boulder_05 (diezmada a 1.500 triángulos, `tools/rocas_blender.py`) | Poly Haven | CC0 |
+| `generados/naturaleza/realista/piedras.glb` | https://polyhaven.com/a/rock_moss_set_02 (3.000 triángulos) | Poly Haven | CC0 |
+| `generados/naturaleza/realista/barreal.glb` | https://polyhaven.com/a/namaqualand_boulder_03 (1.500 triángulos) | Poly Haven | CC0 |
+| `generados/naturaleza/realista/penasco.glb` | https://polyhaven.com/a/boulder_01 (1.800 triángulos) | Poly Haven | CC0 |
+
+## Realismo 2: hojas de la vegetación (generadas con IA, local)
+
+| Archivo | Uso |
+|---|---|
+| `generados/vegetacion/<clave>.webp` (queñua, molle, coigüe, araucaria2, mata atlántica, enebro, acacia, tropical, bambú, palma pinada, palma en abanico, ichu, helecho, arbusto) | Atlas de 2 × 2 ramitas por especie, pintadas con FLUX schnell en local (ComfyUI) sobre negro y recortadas (`tools/vegetacion_texturas.py`; prompts en `data/arte_vegetacion.json → texturas`). Material generado por IA, se marca como tal |
+| `generados/modelos/**/*_Image_0_n.jpg` | Normales derivadas del color de los edificios (`tools/normales_modelos.py`): obra propia a partir de las texturas generadas |
+
 ## Relieve y agua de lugares reales (`data/relieve/`)
 
 Los mapas de las misiones con nombre se arman con `tools/relieve_real.py` a partir de dos fuentes:

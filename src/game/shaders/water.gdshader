@@ -32,10 +32,44 @@ uniform float borde_salto = 0.35;
 // Unidades en el agua: xy posición, z fase. Las actualiza OndasAgua.
 uniform vec4 units[24];
 uniform int unit_count = 0;
+// --- realismo 2 (proceso/78) --- reflejos en pantalla (SSR propio: el de Godot no anda en lo
+// transparente): la orilla, los árboles y los edificios se reflejan donde el rayo los encuentra en
+// la imagen ya dibujada; donde no, queda el cielo. Solo en los efectos altos (data/graficos.json).
+uniform sampler2D pantalla : hint_screen_texture, filter_linear_mipmap;
+uniform bool ssr_on = false;
+uniform int ssr_pasos = 24;
+uniform float ssr_largo = 12.0;
+uniform float ssr_fuerza = 0.85;
 varying vec3 wpos;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// Rayo reflejado en el mundo: color de lo que encuentra en la imagen (a = cuánto vale).
+vec4 reflejo_pantalla(vec3 o, vec3 r, mat4 view, mat4 proj, mat4 inv_proj) {
+	float paso = ssr_largo / float(ssr_pasos);
+	float t = paso * 0.5;
+	for (int i = 0; i < ssr_pasos; i++) {
+		vec3 q = o + r * t;
+		vec4 qv = view * vec4(q, 1.0);
+		vec4 c = proj * qv;
+		vec2 suv = c.xy / c.w * 0.5 + 0.5;
+		if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0 || c.w <= 0.0) {
+			break;
+		}
+		float zs = texture(depth_tex, suv).r;
+		vec4 sv = inv_proj * vec4(suv * 2.0 - 1.0, zs, 1.0);
+		float esc = sv.z / sv.w; // profundidad de lo dibujado (negativa)
+		float dif = esc - qv.z; // > 0: el rayo pasó detrás de lo dibujado
+		if (dif > 0.0 && dif < paso * 2.5) {
+			vec2 borde = smoothstep(vec2(0.0), vec2(0.08), suv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - suv);
+			float k = borde.x * borde.y * (1.0 - float(i) / float(ssr_pasos));
+			return vec4(textureLod(pantalla, suv, 1.0).rgb, k);
+		}
+		t += paso;
+	}
+	return vec4(0.0);
 }
 
 void fragment() {
@@ -111,6 +145,10 @@ void fragment() {
 	vec3 vdir = normalize(wpos - CAMERA_POSITION_WORLD);
 	vec3 r = reflect(vdir, wn);
 	vec3 sky = mix(sky_hor, sky_top, smoothstep(0.05, 0.8, r.y));
+	if (ssr_on) {
+		vec4 rp = reflejo_pantalla(wpos, normalize(vec3(r.x, abs(r.y), r.z)), VIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
+		sky = mix(sky, rp.rgb, rp.a * ssr_fuerza);
+	}
 	float fres = 0.06 + 0.94 * pow(1.0 - clamp(dot(-vdir, wn), 0.0, 1.0), 4.0);
 	float refl = reflect_k * clamp(0.3 + fres, 0.0, 1.0) * (1.0 - foam);
 	// Brillo suave del sol y destellos sueltos (más en los lagos, que están quietos).

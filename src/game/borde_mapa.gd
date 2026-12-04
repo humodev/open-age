@@ -210,6 +210,12 @@ func _arboles_y_piedras() -> void:
 		var lista: Array = listas[key]
 		var k := key.x
 		var mesh: Mesh = Meshes.tree_mesh(int(kinds[k])) if k < kinds.size() else Meshes.rock_mesh("penasco")
+		if k < kinds.size() and Vegetacion.lista(): # --- realismo 2 (proceso/78) --- la especie de la región, de lejos
+			var nm := view.sim.map.n
+			var rg := view.region_en(clampi(int((key.y + 0.5) * ta), 0, nm - 1), clampi(int((key.z + 0.5) * ta), 0, nm - 1))
+			var vm := Vegetacion.arbol(Vegetacion.especie(rg, int(kinds[k])), (key.y + key.z) & 1, true)
+			if vm != null:
+				mesh = vm
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true

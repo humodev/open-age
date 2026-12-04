@@ -8,13 +8,13 @@
     "ultra": { "sombras": "ultra", "escala_pct": 100, "lod": "lejos",  "animacion": "alta",  "efectos": "ultra",  "vsync": true, "tope_fps": 0 }
   },
   "nombres_preset": { "bajo": "Bajo", "medio": "Medio", "alto": "Alto", "ultra": "Ultra", "personalizado": "Personalizado" },
-  "_doc_sombras": "Sol: tamano, lado del mapa de sombras en píxeles; divisiones, cascadas (1, 2 o 4); distancia, hasta dónde hay sombra (casillas); filtro, suavizado (0 a 5, el 3 es el de antes); personas: si la gente proyecta sombra; personas_lejos: si también la gente con el detalle más bajo.",
+  "_doc_sombras": "Sol: tamano, lado del mapa de sombras en píxeles; divisiones, cascadas (1, 2 o 4); distancia, hasta dónde hay sombra (casillas); filtro, suavizado (0 a 5, el 3 es el de antes); personas: si la gente proyecta sombra; personas_lejos: si también la gente con el detalle más bajo; angulo: tamaño aparente del sol en grados (sombra más blanda lejos del pie, como PCSS; 0 dura); mezcla: fundido entre cascadas; cortes: dónde termina cada cascada (fracción de la distancia; proceso/78).",
   "sombras": {
     "no":    { "nombre": "Sin sombras", "activo": false, "tamano": 1024, "divisiones": 1, "distancia": 0,   "filtro": 0, "personas": false, "personas_lejos": false },
-    "baja":  { "nombre": "Bajas",       "activo": true,  "tamano": 2048, "divisiones": 2, "distancia": 70,  "filtro": 1, "personas": true,  "personas_lejos": false },
-    "media": { "nombre": "Medias",      "activo": true,  "tamano": 4096, "divisiones": 2, "distancia": 90,  "filtro": 2, "personas": true,  "personas_lejos": false },
-    "alta":  { "nombre": "Altas",       "activo": true,  "tamano": 8192, "divisiones": 4, "distancia": 110, "filtro": 3, "personas": true,  "personas_lejos": false },
-    "ultra": { "nombre": "Ultra",       "activo": true,  "tamano": 8192, "divisiones": 4, "distancia": 140, "filtro": 3, "personas": true,  "personas_lejos": true }
+    "baja":  { "nombre": "Bajas",       "activo": true,  "tamano": 2048, "divisiones": 2, "distancia": 70,  "filtro": 1, "personas": true,  "personas_lejos": false, "angulo": 0, "mezcla": false },
+    "media": { "nombre": "Medias",      "activo": true,  "tamano": 4096, "divisiones": 2, "distancia": 90,  "filtro": 2, "personas": true,  "personas_lejos": false, "angulo": 0, "mezcla": false },
+    "alta":  { "nombre": "Altas",       "activo": true,  "tamano": 8192, "divisiones": 4, "distancia": 110, "filtro": 3, "personas": true,  "personas_lejos": false, "angulo": 0.5, "mezcla": true, "cortes": [0.08, 0.2, 0.45] },
+    "ultra": { "nombre": "Ultra",       "activo": true,  "tamano": 8192, "divisiones": 4, "distancia": 140, "filtro": 4, "personas": true,  "personas_lejos": true, "angulo": 0.8, "mezcla": true, "cortes": [0.07, 0.18, 0.42] }
   },
   "_doc_escala": "Escala de la resolución del 3D (la interfaz siempre a la resolución real). Por debajo de 100 se usa FSR 1 para reescalar. Los pasos del menú.",
   "escalas_pct": [50, 60, 67, 75, 85, 90, 100],
@@ -32,12 +32,12 @@
     "media": { "nombre": "Media", "k": 0.75 },
     "alta":  { "nombre": "Alta",  "k": 1.0 }
   },
-  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), iluminación indirecta en pantalla (ssil; proceso/76, solo en ultra), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA. Los valores de cada efecto están en data/ambiente.json → realismo.post.",
+  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), iluminación indirecta en pantalla (ssil; proceso/76, solo en ultra), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA; aa: antialias de pantalla (fxaa, msaa, smaa o fsr2: el temporal de FSR 2 a resolución completa, con nitidez); ssr_agua: reflejos de pantalla en el agua; suelo: calidad del sombreador del suelo (0 una muestra por capa, 1 mezcla por altura y roca triplanar, 2 más la normal de detalle de cerca; proceso/78). Los valores de cada efecto están en data/ambiente.json → realismo.post.",
   "efectos": {
-    "bajos":  { "nombre": "Bajos",  "ssao": false, "glow": false, "msaa": 0, "fxaa": true },
-    "medios": { "nombre": "Medios", "ssao": false, "glow": true,  "msaa": 2, "fxaa": false },
-    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true },
-    "ultra":  { "nombre": "Ultra",  "ssao": true,  "ssil": true, "glow": true,  "msaa": 2, "fxaa": true }
+    "bajos":  { "nombre": "Bajos",  "ssao": false, "glow": false, "msaa": 0, "fxaa": true, "suelo": 0, "aa": "fxaa", "ssr_agua": false },
+    "medios": { "nombre": "Medios", "ssao": false, "glow": true,  "msaa": 2, "fxaa": false, "suelo": 1, "aa": "msaa", "ssr_agua": false },
+    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "smaa", "ssr_agua": true },
+    "ultra":  { "nombre": "Ultra",  "ssao": true,  "ssil": true, "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "fsr2", "nitidez": 0.25, "ssr_agua": true }
   },
   "_doc_tope": "Tope de cuadros por segundo (0: sin tope).",
   "topes_fps": [0, 30, 60, 75, 90, 120, 144, 165, 240]

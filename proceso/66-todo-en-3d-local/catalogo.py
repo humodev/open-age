@@ -332,6 +332,22 @@ def todo():
     items += carpeta("paisaje", "assets/generados/naturaleza", "meshy", None,
                      {"codigo": "tools/generar_naturaleza.py"}, "mallas livianas para MultiMesh (600–3000 triángulos, 256–512 px)",
                      "baja", "ya es de Meshy", "sin color")
+    # --- realismo 2 (proceso/78) --- rocas escaneadas y vegetación de tarjetas por región
+    items += carpeta("paisaje", "assets/generados/naturaleza/realista", "poly_haven", None,
+                     {"origen": "Poly Haven (CC0): ver assets/CREDITOS.md", "codigo": "tools/rocas_blender.py",
+                      "datos": "data/arte_vegetacion.json → rocas"},
+                     "escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K",
+                     "baja", "escaneo real: Meshy no lo mejora", "sin color (la piedra gris, la arcilla rojiza)")
+    V = J("data/arte_vegetacion.json")
+    for k, e in V.get("especies", {}).items():
+        items.append({"grupo": "paisaje", "modelo": "vegetacion:" + k, "fuente": "procedural", "usos": [],
+                      "glb": None,
+                      "receta": {"codigo": "src/game/vegetacion.gd", "datos": f"data/arte_vegetacion.json → especies.{k}",
+                                 "hojas": f"assets/generados/vegetacion/{e['hojas'][0]}.webp (FLUX, tools/vegetacion_texturas.py)",
+                                 "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"},
+                      "rig": None, "color_equipo": {"metodo": "sin color", "cobertura_pct": None},
+                      "debilidades": f"{e.get('nombre', k)}: tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+                      "rehacer_meshy": {"prioridad": "baja", "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"}})
     items.append({"grupo": "kaykit", "modelo": "personas_kaykit", "fuente": "kaykit", "usos": [],
                   "glb": "assets/animaciones/kaykit/personas_kaykit.glb",
                   "receta": {"origen": "KayKit (Kay Lousberg), licencia CC0: ver assets/CREDITOS.md",
@@ -405,7 +421,7 @@ def md(items):
     out.append(COMO)
     titulos = {"edificio": "Edificios (modelo suelto)", "recinto": "Recintos (armados por partes)", "pieza": "Piezas por casillas",
                "aldeano": "Aldeanos", "soldado": "Soldados", "montado": "Montados", "animal": "Animales",
-               "paisaje": "Paisaje", "kaykit": "KayKit", "sin_uso": "GLB sin uso (versiones viejas e intentos)"}
+               "paisaje": "Paisaje", "poly_haven": "Poly Haven", "kaykit": "KayKit", "sin_uso": "GLB sin uso (versiones viejas e intentos)"}
     for g, t in titulos.items():
         sel = [i for i in items if i["grupo"] == g]
         if not sel:

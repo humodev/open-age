@@ -117,6 +117,14 @@ static func aplicar(main: Node) -> void:
 		s.directional_shadow_max_distance = float(so.get("distancia", 110))
 		var div := int(so.get("divisiones", 4))
 		s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if div >= 4 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if div == 2 else DirectionalLight3D.SHADOW_ORTHOGONAL)
+		# --- realismo 2 (proceso/78) --- sombra blanda lejos del pie (PCSS) y cascadas para la cámara del RTS
+		s.light_angular_distance = float(so.get("angulo", 0.0))
+		s.directional_shadow_blend_splits = bool(so.get("mezcla", false))
+		var cortes: Array = so.get("cortes", [])
+		if cortes.size() >= 3:
+			s.directional_shadow_split_1 = float(cortes[0])
+			s.directional_shadow_split_2 = float(cortes[1])
+			s.directional_shadow_split_3 = float(cortes[2])
 	RenderingServer.directional_shadow_atlas_set_size(int(so.get("tamano", 8192)), true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(clampi(int(so.get("filtro", 3)), 0, 5) as RenderingServer.ShadowQuality)
 	AldeanoAnimado.sombra_personas = bool(so.get("personas", true)) and bool(so.get("activo", true))
@@ -137,9 +145,31 @@ static func aplicar(main: Node) -> void:
 		(env as Environment).ssao_enabled = bool(ef.get("ssao", true))
 		(env as Environment).glow_enabled = bool(ef.get("glow", true))
 		(env as Environment).ssil_enabled = bool(ef.get("ssil", false)) # --- realismo (proceso/76) ---
+	WorldView.calidad_suelo = int(ef.get("suelo", 2)) # --- realismo 2 (proceso/78) ---
+	WorldView.ssr_agua = bool(ef.get("ssr_agua", false))
+	var wv: Variant = main.get("view")
+	if wv is WorldView and (wv as WorldView).ground_mat != null:
+		(wv as WorldView).ground_mat.set_shader_parameter("calidad", WorldView.calidad_suelo)
 	var ms := int(ef.get("msaa", 2))
 	vp.msaa_3d = Viewport.MSAA_4X if ms >= 4 else (Viewport.MSAA_2X if ms >= 2 else Viewport.MSAA_DISABLED)
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if bool(ef.get("fxaa", true)) else Viewport.SCREEN_SPACE_AA_DISABLED
+	# --- realismo 2 (proceso/78) --- antialias: SMAA (más nítido que FXAA) o el temporal de FSR 2 a
+	# resolución completa, con nitidez; el temporal calma el titilar de las hojas recortadas.
+	match str(ef.get("aa", "")):
+		"smaa":
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+		"fsr2":
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+			vp.msaa_3d = Viewport.MSAA_DISABLED
+			if escala_pct >= 100:
+				vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+				vp.scaling_3d_scale = 1.0
+			vp.fsr_sharpness = float(ef.get("nitidez", 0.2))
+	if str(ef.get("aa", "")) != "fsr2" and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if escala_pct < 100 else Viewport.SCALING_3D_MODE_BILINEAR
+	var agua: Variant = (wv as WorldView).get("_water_mat") if wv is WorldView else null
+	if agua is ShaderMaterial:
+		(agua as ShaderMaterial).set_shader_parameter("ssr_on", bool(ef.get("ssr_agua", false)))
 	# Cuadros.
 	if sin_tope:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)

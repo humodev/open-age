@@ -835,3 +835,9 @@ El AoE4 responde con una palabra en la lengua de cada pueblo. Hoy Raíces respon
 a) Seguir sin voz: golpes y notas, como ahora *(por defecto)* · b) Grabar palabras breves y cotidianas («vamos», «sí», «a trabajar») con hablantes de cada lengua, con consentimiento y crédito, después de las consultas a comunidades (C-74) · c) Solo en los pueblos con hablantes que ya colaboran, y los demás sin voz
 
 **Respuesta:**
+
+### C-127 · (arte) ¿Cómo seguir con el realismo de árboles y suelo? (`proceso/78-realismo-2`)
+Los árboles ya son de tarjetas con hojas pintadas por FLUX, por especie y región, con viento; el suelo, texturas PBR de Poly Haven. Lo que más falta contra el AoE4 es grano fino en el suelo (piedritas, matas secas y helechos sueltos en todo el mapa, no solo junto al monte) y bajar la saturación del verde.
+a) Seguir con lo mismo: más detalle suelto en el suelo y verde más apagado *(por defecto)* · b) Rehacer los árboles con modelos de alta (Meshy o el pipeline local) y hornear tarjetas desde ellos · c) Está bien así; pasar a otra cosa
+
+**Respuesta:**

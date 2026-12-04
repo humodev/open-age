@@ -11,6 +11,8 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 | montado | meshy | 2 |
 | montado | pipeline_local | 10 |
 | paisaje | meshy | 10 |
+| paisaje | poly_haven | 4 |
+| paisaje | procedural | 13 |
 | pieza | procedural | 19 |
 | recinto | recinto | 112 |
 | sin_uso | meshy | 24 |
@@ -3620,6 +3622,180 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** sin color
 - **Debilidades:** mallas livianas para MultiMesh (600–3000 triángulos, 256–512 px)
 - **Rehacer en Meshy:** baja — ya es de Meshy
+
+### `barreal`
+
+- **Usos:** —
+- **Fuente:** poly_haven
+- **GLB:** `assets/generados/naturaleza/realista/barreal.glb`
+- **Receta:** `data/arte_vegetacion.json → rocas`
+- **Código:** `tools/rocas_blender.py`
+- **Color del equipo:** sin color (la piedra gris, la arcilla rojiza)
+- **Debilidades:** escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K
+- **Rehacer en Meshy:** baja — escaneo real: Meshy no lo mejora
+
+### `penasco`
+
+- **Usos:** —
+- **Fuente:** poly_haven
+- **GLB:** `assets/generados/naturaleza/realista/penasco.glb`
+- **Receta:** `data/arte_vegetacion.json → rocas`
+- **Código:** `tools/rocas_blender.py`
+- **Color del equipo:** sin color (la piedra gris, la arcilla rojiza)
+- **Debilidades:** escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K
+- **Rehacer en Meshy:** baja — escaneo real: Meshy no lo mejora
+
+### `piedra_grande`
+
+- **Usos:** —
+- **Fuente:** poly_haven
+- **GLB:** `assets/generados/naturaleza/realista/piedra_grande.glb`
+- **Receta:** `data/arte_vegetacion.json → rocas`
+- **Código:** `tools/rocas_blender.py`
+- **Color del equipo:** sin color (la piedra gris, la arcilla rojiza)
+- **Debilidades:** escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K
+- **Rehacer en Meshy:** baja — escaneo real: Meshy no lo mejora
+
+### `piedras`
+
+- **Usos:** —
+- **Fuente:** poly_haven
+- **GLB:** `assets/generados/naturaleza/realista/piedras.glb`
+- **Receta:** `data/arte_vegetacion.json → rocas`
+- **Código:** `tools/rocas_blender.py`
+- **Color del equipo:** sin color (la piedra gris, la arcilla rojiza)
+- **Debilidades:** escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K
+- **Rehacer en Meshy:** baja — escaneo real: Meshy no lo mejora
+
+### `vegetacion:queñua`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.queñua`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Queñua (Polylepis): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:molle`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.molle`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Molle (Schinus molle): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:coigüe`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.coigüe`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Coigüe (Nothofagus dombeyi): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:pewen`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.pewen`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Pewen (Araucaria araucana): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:kuri`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.kuri`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Kuri'y (Araucaria angustifolia): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:mata_atlantica`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.mata_atlantica`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Árbol de la mata atlántica: tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:pindo`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.pindo`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Pindó (Syagrus romanzoffiana): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:babacu`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.babacu`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Babaçu (Attalea speciosa): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:tsid`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.tsid`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Tsid, enebro africano (Juniperus procera): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:grar`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.grar`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Grar, acacia de copa plana (Vachellia abyssinica): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:yang`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.yang`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Yang (Dipterocarpus alatus): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:bambu`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.bambu`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Bambú (Bambusa): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
+
+### `vegetacion:tan`
+
+- **Usos:** —
+- **Fuente:** procedural
+- **Receta:** `data/arte_vegetacion.json → especies.tan`
+- **Código:** `src/game/vegetacion.gd`
+- **Color del equipo:** sin color
+- **Debilidades:** Tan, palma de azúcar (Borassus flabellifer): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle
+- **Rehacer en Meshy:** baja — las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy
 
 ## KayKit
 

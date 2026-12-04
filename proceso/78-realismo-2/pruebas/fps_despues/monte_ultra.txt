@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+perf: 114 fps · tick 50 · 29 entidades activas · 1058 objetos dibujados · 1237 mil triángulos · texturas 764 MB · video 866 MB
+perf: 115 fps · tick 100 · 30 entidades activas · 1067 objetos dibujados · 1237 mil triángulos · texturas 765 MB · video 867 MB
+perf: 112 fps · tick 150 · 30 entidades activas · 1067 objetos dibujados · 1237 mil triángulos · texturas 765 MB · video 867 MB
+perf: 115 fps · tick 200 · 31 entidades activas · 1069 objetos dibujados · 1267 mil triángulos · texturas 765 MB · video 867 MB
+perf: 112 fps · tick 250 · 31 entidades activas · 1050 objetos dibujados · 1266 mil triángulos · texturas 765 MB · video 867 MB
+perf: 114 fps · tick 300 · 31 entidades activas · 1050 objetos dibujados · 1266 mil triángulos · texturas 765 MB · video 867 MB

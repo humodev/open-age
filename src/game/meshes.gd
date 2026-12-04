@@ -845,6 +845,10 @@ static func bush_mesh() -> ArrayMesh:
 static func rock_mesh(kind: String) -> ArrayMesh:
 	if _cache.has(kind):
 		return _cache[kind]
+	var real := _roca_realista(kind) # --- realismo 2 (proceso/78) ---
+	if real != null:
+		_cache[kind] = real
+		return real
 	if RESOURCE_MODELS.has(kind):
 		var model := nature_mesh(RESOURCE_MODELS[kind])
 		if model != null:
@@ -891,6 +895,83 @@ static func rock_mesh(kind: String) -> ArrayMesh:
 	var mesh := merge(p)
 	_cache[kind] = mesh
 	return mesh
+
+
+## --- realismo 2 (proceso/78) --- Rocas escaneadas de Poly Haven (CC0), diezmadas con
+## tools/rocas_blender.py, con su color y su normal de 1K. data/arte_vegetacion.json → rocas:
+## por recurso, las piezas [modelo, alto, ancho, x, z, giro en grados, aplastado] y el tinte
+## (la piedra gris y clara, la arcilla rojiza: se leen por el color, como en el AoE4).
+const REALISTA := "res://assets/generados/naturaleza/realista/%s.glb"
+
+
+static func _roca_realista(kind: String) -> ArrayMesh:
+	var rc: Dictionary = Vegetacion.cfg().get("rocas", {}).get(kind, {})
+	if rc.is_empty() or not Ambiente.realismo_on:
+		return null
+	var im := ImporterMesh.new()
+	var tinte := Color(str(rc.get("tinte", "ffffff")))
+	for pz: Array in rc.get("piezas", []):
+		var path := REALISTA % str(pz[0])
+		if not ResourceLoader.exists(path):
+			return null
+		var root: Node = (load(path) as PackedScene).instantiate()
+		var parts: Array = []
+		_collect_meshes(root, Transform3D.IDENTITY, parts)
+		root.free()
+		var box := AABB()
+		for i in parts.size():
+			var b: AABB = parts[i][1] * (parts[i][0] as Mesh).get_aabb()
+			box = b if i == 0 else box.merge(b)
+		var k := minf(float(pz[1]) / maxf(box.size.y, 0.001), float(pz[2]) / maxf(maxf(box.size.x, box.size.z), 0.001))
+		var ky := k * (float(pz[6]) if pz.size() > 6 else 1.0)
+		var c := box.get_center()
+		var norm := Transform3D(Basis().scaled(Vector3(k, ky, k)), Vector3(-c.x * k, -box.position.y * ky - 0.06, -c.z * k))
+		var lugar := Transform3D(Basis(Vector3.UP, deg_to_rad(float(pz[5]))), Vector3(float(pz[3]), 0, float(pz[4])))
+		for part in parts:
+			var m: Mesh = part[0]
+			for si in m.get_surface_count():
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				st.append_from(m, si, lugar * norm * (part[1] as Transform3D))
+				st.generate_tangents()
+				im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, _roca_mat(m.surface_get_material(si), tinte))
+	if kind == "riqueza":
+		_vasijas(im, rc)
+	im.generate_lods(25.0, 60.0, [])
+	return im.get_mesh()
+
+
+static func _roca_mat(src: Material, tinte: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	if src is BaseMaterial3D:
+		var b := src as BaseMaterial3D
+		m.albedo_texture = b.albedo_texture
+		if b.normal_texture != null:
+			m.normal_enabled = true
+			m.normal_texture = b.normal_texture
+			m.normal_scale = 1.2
+	m.albedo_color = tinte
+	m.metallic = 0.0
+	m.roughness = 0.9
+	m.metallic_specular = 0.25
+	m.vertex_color_use_as_albedo = true
+	return m
+
+
+## Vasijas de barro sobre el barreal de arcilla (se lee como arcilla y no como piedra).
+static func _vasijas(im: ImporterMesh, rc: Dictionary) -> void:
+	var p: Array = []
+	var pot := Color(str(rc.get("vasija", "b8714a")))
+	var pots: Array = rc.get("vasijas", [])
+	for i in pots.size():
+		var v: Array = pots[i]
+		var at := Vector3(float(v[0]), float(v[2]), float(v[1]))
+		var r := float(v[3])
+		p.append([sphere(r, 9), xf(at + Vector3(0, r * 0.9, 0), Vector3(0, 0, float(v[4]) if v.size() > 4 else 0.0), Vector3(1, 1.1, 1)), pot.darkened((i % 3) * 0.08)])
+		p.append([cyl(r * 0.45, r * 0.55, r * 0.45, 9), xf(at + Vector3(0, r * 2.0, 0)), pot.darkened(0.15)])
+	var bm := merge(p)
+	for si in bm.get_surface_count():
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, bm.surface_get_arrays(si), [], {}, bm.surface_get_material(si))
 
 
 # ---------------------------------------------------------------- Efectos

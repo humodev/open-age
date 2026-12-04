@@ -6,14 +6,19 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // orilla húmeda, lecho bajo el agua y roca triplanar en laderas y al pie de los
 // peñascos. Los tintes por bioma vienen de data/ambiente.json. Texturas CC0
 // (assets/CREDITOS.md).
-uniform sampler2D t_grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D t_dry : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D t_dirt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D t_mud : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D t_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D n_grass : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform sampler2D n_dirt : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform sampler2D n_rock : hint_normal, filter_linear_mipmap, repeat_enable;
+// --- realismo 2 (proceso/78) --- PBR del suelo en dos Texture2DArray (tools/suelo_pbr.py, Poly
+// Haven CC0): capas 0 pasto, 1 pasto seco, 2 tierra (calvas), 3 tierra pisada, 4 roca, 5 arena,
+// 6 barro, 7 orilla de canto rodado. suelo_c: RGB color, A altura; suelo_n: RG normal, B
+// rugosidad, A oclusión. calidad: 0 bajo (una muestra por capa, roca plana, sin detalle cercano),
+// 1 medio (mezcla por altura, roca triplanar en laderas), 2 alto (más la normal de detalle de cerca).
+uniform sampler2DArray suelo_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray suelo_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform int calidad = 2;
+uniform float tex_pbr = 0.45; // repeticiones por casilla (una cada 2,2 casillas)
+uniform float detalle_k = 3.7; // escala de la normal de detalle de cerca
+uniform float detalle_hasta = 26.0; // metros de cámara hasta donde se ve la normal de detalle
+uniform float altura_k = 1.4; // cuánto manda la altura de cada capa en los bordes de la mezcla
+uniform float macro_k = 0.16; // variación grande de valor (rompe la repetición de lejos)
 // Mezcla por casilla: R tierra pisada, G barro (cerca del agua), B pasto seco.
 uniform sampler2D splat : filter_linear;
 // R manchas de pasto alto, G pedregal al pie de los peñascos.
@@ -29,7 +34,6 @@ uniform vec3 dirt_tint : source_color = vec3(1.0);
 uniform vec3 rock_tint : source_color = vec3(1.0);
 uniform vec3 lush_col : source_color = vec3(0.56, 0.66, 0.38);
 uniform float wet_k = 0.55;
-uniform float tex_scale = 0.22;
 // Caminos pintados (proceso/64; WorldView._pintar_caminos): R losas del empedrado, G huella de
 // tierra; cada píxel, 0,5 en el borde y más hacia el eje.
 uniform sampler2D road_tex : filter_linear;
@@ -62,13 +66,29 @@ void vertex() {
 	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-// Muestra a dos escalas mezcladas por ruido para disimular la repetición; de
-// lejos pasa a una escala más grande, que es donde más se nota el mosaico.
-vec3 detiled(sampler2D t, vec2 uv, float n, float far) {
-	vec3 b = texture(t, uv * 0.43 + vec2(0.31, 0.77)).rgb;
-	vec3 near_c = far < 0.99 ? mix(texture(t, uv).rgb, b, smoothstep(0.3, 0.7, n)) : b;
-	vec3 far_c = far > 0.01 ? mix(b, texture(t, uv * 0.17 + vec2(0.61, 0.23)).rgb, 0.5) : b;
+// Muestra de una capa a dos escalas mezcladas por ruido para disimular la repetición; de lejos
+// pasa a una escala más grande, que es donde más se nota el mosaico. En calidad 0, una sola.
+vec4 capa(float l, vec2 uv, float n, float far) {
+	vec4 b = texture(suelo_c, vec3(uv * 0.43 + vec2(0.31, 0.77), l));
+	if (calidad == 0) {
+		return b;
+	}
+	vec4 near_c = far < 0.99 ? mix(texture(suelo_c, vec3(uv, l)), b, smoothstep(0.3, 0.7, n)) : b;
+	vec4 far_c = far > 0.01 ? mix(b, texture(suelo_c, vec3(uv * 0.17 + vec2(0.61, 0.23), l)), 0.5) : b;
 	return mix(near_c, far_c, far);
+}
+
+vec4 capa_n(float l, vec2 uv) {
+	return texture(suelo_n, vec3(calidad == 0 ? uv * 0.43 + vec2(0.31, 0.77) : uv, l));
+}
+
+// Peso de la capa de encima con la altura de las dos: en el borde de la mezcla asoma lo más alto
+// (las piedritas del pedregal por encima del pasto, el pasto en las juntas de la tierra).
+float por_altura(float w, float h_abajo, float h_arriba) {
+	if (calidad == 0 || w <= 0.0 || w >= 1.0) {
+		return w;
+	}
+	return clamp((w - 0.5 + (h_arriba - h_abajo) * altura_k * w * (1.0 - w)) * 2.2 + 0.5, 0.0, 1.0);
 }
 
 float luma(vec3 c) {
@@ -105,7 +125,7 @@ vec2 losas(vec2 p) {
 
 void fragment() {
 	vec2 p = wpos.xz;
-	vec2 uv = p * tex_scale;
+	vec2 uv = p * tex_pbr;
 	float far = smoothstep(28.0, 75.0, length(VERTEX));
 	float n_big = texture(noise_tex, p * 0.008).r;
 	float n_mac = texture(noise_tex, p * 0.023 + vec2(0.13, 0.71)).r;
@@ -121,8 +141,10 @@ void fragment() {
 	sp.rg *= 1.0 - k_out;
 	sp2 *= 1.0 - k_out;
 
-	vec3 col = detiled(t_grass, uv, n_mid, far);
-	vec3 nrm = texture(n_grass, uv).rgb;
+	vec4 c0 = capa(0.0, uv, n_mid, far);
+	vec3 col = c0.rgb;
+	float hgt = c0.a; // altura de lo que está arriba, para la mezcla por altura
+	vec4 nr = capa_n(0.0, uv);
 	// Manchas de pasto alto: más verde y más oscuro, con borde irregular.
 	float lush = smoothstep(0.2, 0.75, sp2.r + (n_fine - 0.5) * 0.35);
 	col = mix(col, col * lush_col * 1.75, lush * 0.65);
@@ -130,24 +152,36 @@ void fragment() {
 	float dry = clamp(sp.b + (n_big - 0.5) * 0.8 + wpos.y * 0.06 - lush * 0.3, 0.0, 1.0);
 	float dw = smoothstep(0.35, 0.8, dry);
 	if (dw > 0.001) {
-		col = mix(col, detiled(t_dry, uv * 0.9, n_mid, far) * dry_tint, dw);
+		vec4 c1 = capa(1.0, uv * 0.9, n_mid, far);
+		dw = por_altura(dw, hgt, c1.a);
+		col = mix(col, c1.rgb * dry_tint, dw);
+		nr = mix(nr, capa_n(1.0, uv * 0.9), dw);
+		hgt = mix(hgt, c1.a, dw);
 	}
-	// Variación grande de tono, para que el llano no sea un solo verde.
+	// Variación grande de tono, para que el llano no sea un solo verde, y de valor (macro).
 	col *= mix(vec3(0.86, 0.9, 0.86), vec3(1.08, 1.06, 0.98), n_mac);
+	col *= 1.0 + (n_big - 0.5) * 2.0 * macro_k;
 	// --- realismo (proceso/76) --- calvas de tierra entre el pasto, como el AoE4: manchas grandes
 	// de borde roto donde el pasto ralea y asoma la tierra (suelo_calvas, data/ambiente.json).
 	if (suelo_calvas > 0.001) {
 		float nb2 = texture(noise_tex, p * 0.031 + vec2(0.77, 0.19)).r;
 		float calva = smoothstep(0.56, 0.74, nb2 + (n_fine - 0.5) * 0.3 + (n_mid - 0.5) * 0.15) * (1.0 - lush);
 		if (calva > 0.001) {
-			vec3 tierra = detiled(t_dirt, uv * 0.95, n_mid, far) * dirt_tint * vec3(0.92, 0.9, 0.86);
-			col = mix(col, mix(col, tierra, 0.75), calva * suelo_calvas);
+			vec4 c2 = capa(2.0, uv * 0.95, n_mid, far);
+			float w = por_altura(calva * suelo_calvas, hgt, c2.a);
+			col = mix(col, mix(col, c2.rgb * dirt_tint * vec3(0.92, 0.9, 0.86), 0.8), w);
+			nr = mix(nr, capa_n(2.0, uv * 0.95), w);
+			hgt = mix(hgt, c2.a, w);
 		}
 	}
 	// Barro en las orillas.
 	float mud = smoothstep(0.25, 0.7, sp.g + (n_fine - 0.5) * 0.5);
 	if (mud > 0.001) {
-		col = mix(col, detiled(t_mud, uv * 1.2, n_mid, far), mud);
+		vec4 c6 = capa(6.0, uv * 1.2, n_mid, far);
+		mud = por_altura(mud, hgt, c6.a);
+		col = mix(col, c6.rgb, mud);
+		nr = mix(nr, capa_n(6.0, uv * 1.2), mud);
+		hgt = mix(hgt, c6.a, mud);
 	}
 	// Tierra pisada alrededor de edificios, caminos y bases (rojiza en la selva).
 	float dirt = smoothstep(0.3, 0.62, sp.r + (n_fine - 0.5) * 0.45 + (n_mid - 0.5) * 0.2);
@@ -156,9 +190,12 @@ void fragment() {
 	// Franja húmeda: la casilla que toca el agua y lo que está a ras de ella.
 	float wet = smoothstep(0.5, 0.9, sp.g + (n_fine - 0.5) * 0.3) * smoothstep(0.38, -0.08, wpos.y);
 	if (dirt > 0.001 || under > 0.001 || wet > 0.001) {
-		dirt_c = detiled(t_dirt, uv * 1.1, n_mid, far) * dirt_tint;
+		vec4 c3 = capa(3.0, uv * 1.1, n_mid, far);
+		dirt_c = c3.rgb * dirt_tint;
+		dirt = por_altura(dirt, hgt, c3.a);
 		col = mix(col, dirt_c, dirt);
-		nrm = mix(nrm, texture(n_dirt, uv * 1.1).rgb, dirt);
+		nr = mix(nr, capa_n(3.0, uv * 1.1), dirt);
+		hgt = mix(hgt, c3.a, dirt);
 	}
 	// Roca triplanar en laderas y barrancos, mezclada por la altura de la piedra
 	// para que el borde siga las grietas; pedregal al pie de los peñascos.
@@ -167,25 +204,41 @@ void fragment() {
 	float scree = sp2.g * smoothstep(0.35, 0.65, n_fine + sp2.g * 0.3);
 	float rk = 0.0;
 	if (rk0 > 0.08 || scree > 0.001) {
-		vec3 w = pow(abs(wnorm), vec3(4.0));
-		w /= (w.x + w.y + w.z);
-		vec3 rock = texture(t_rock, wpos.zy * 0.25).rgb * w.x + texture(t_rock, p * 0.25).rgb * w.y + texture(t_rock, wpos.xy * 0.25).rgb * w.z;
-		rock *= rock_tint;
-		float rl = luma(rock);
-		rk = smoothstep(0.12, 0.3, rk0 + (rl - 0.4) * 0.25);
+		vec4 rock;
+		vec4 rn;
+		float rs = tex_pbr * 0.55;
+		if (calidad == 0) {
+			rock = texture(suelo_c, vec3(p * rs, 4.0));
+			rn = texture(suelo_n, vec3(p * rs, 4.0));
+		} else {
+			vec3 w = pow(abs(wnorm), vec3(4.0));
+			w /= (w.x + w.y + w.z);
+			rock = texture(suelo_c, vec3(wpos.zy * rs, 4.0)) * w.x + texture(suelo_c, vec3(p * rs, 4.0)) * w.y + texture(suelo_c, vec3(wpos.xy * rs, 4.0)) * w.z;
+			rn = texture(suelo_n, vec3(wpos.zy * rs, 4.0)) * w.x + texture(suelo_n, vec3(p * rs, 4.0)) * w.y + texture(suelo_n, vec3(wpos.xy * rs, 4.0)) * w.z;
+		}
+		rock.rgb *= rock_tint * vec3(1.12, 1.1, 1.06);
+		float rl = luma(rock.rgb);
+		rk = smoothstep(0.15, 0.34, rk0 + (rock.a - 0.5) * 0.2);
 		rk = max(rk, scree * 0.85);
-		col = mix(col, rock, rk);
+		rk = por_altura(rk, hgt, rock.a);
+		col = mix(col, rock.rgb, rk);
 		col *= 1.0 - 0.18 * rk * smoothstep(0.45, 0.2, rl); // grietas más oscuras
-		nrm = mix(nrm, texture(n_rock, p * 0.25).rgb, rk);
+		nr = mix(nr, rn, rk);
+		hgt = mix(hgt, rock.a, rk);
 	}
-	// Orilla húmeda: tierra oscura y brillante en la franja que toca el agua.
+	// Orilla húmeda: canto rodado y barro oscuro y brillante en la franja que toca el agua.
 	wet *= 1.0 - rk * 0.5;
-	col = mix(col, dirt_c * vec3(0.8, 0.74, 0.64), wet * 0.7); // barro
+	if (wet > 0.001) {
+		vec4 c7 = capa(7.0, uv * 1.3, n_mid, far);
+		float ww = por_altura(wet * 0.75, hgt, c7.a);
+		col = mix(col, c7.rgb * vec3(0.8, 0.76, 0.68), ww);
+		nr = mix(nr, capa_n(7.0, uv * 1.3), ww);
+	}
 	col *= mix(1.0, 1.0 - wet_k, wet);
 	// Lecho bajo el agua: arena y canto rodado en lo bajo, oscuro en lo hondo.
 	if (under > 0.001) {
-		vec3 sand = mix(dirt_c, vec3(luma(dirt_c)), 0.3) * vec3(1.05, 1.0, 0.86);
-		vec3 pebbles = texture(t_rock, p * 0.9 + vec2(0.37, 0.11)).rgb * vec3(1.0, 0.97, 0.9);
+		vec3 sand = capa(5.0, uv, n_mid, far).rgb * mix(vec3(1.0), dirt_tint, 0.5);
+		vec3 pebbles = capa(7.0, uv * 0.8, n_mid, far).rgb;
 		sand = mix(sand, pebbles, smoothstep(0.35, 0.65, n_mid) * 0.7 + 0.2);
 		col = mix(col, sand * lecho_valor, under * 0.7);
 		col *= mix(1.0, 0.5, smoothstep(-0.45, -0.85, wpos.y));
@@ -197,22 +250,31 @@ void fragment() {
 		vec2 rd = texture(road_tex, p / map_size).rg;
 		float tr = smoothstep(0.5, 0.64, rd.g + (n_fine - 0.5) * 0.22);
 		if (tr > 0.001) {
-			vec3 tc = detiled(t_dirt, uv * 1.3, n_mid, far) * road_earth * 1.55;
+			vec3 tc = capa(3.0, uv * 1.3, n_mid, far).rgb * road_earth * 1.55;
 			float rod = smoothstep(0.62, 0.7, rd.g) * smoothstep(0.86, 0.78, rd.g);
 			tc *= 1.0 - 0.18 * rod;
 			col = mix(col, tc, tr * 0.92);
-			nrm = mix(nrm, texture(n_dirt, uv * 1.3).rgb, tr);
+			nr = mix(nr, capa_n(3.0, uv * 1.3), tr);
 		}
 		float pv = smoothstep(0.5, 0.53, rd.r + (n_fine - 0.5) * 0.03);
 		if (pv > 0.001) {
 			float kerb = 1.0 - smoothstep(0.5 + road_kerb, 0.53 + road_kerb, rd.r);
 			vec2 l = losas(p * mix(7.5, 4.5, kerb));
 			float junta = 1.0 - smoothstep(0.05, 0.13, l.x);
-			vec3 st = road_stone * (0.78 + 0.38 * l.y) * (0.75 + 0.55 * luma(texture(t_rock, p * 0.6).rgb));
+			vec3 st = road_stone * (0.78 + 0.38 * l.y) * (0.75 + 0.55 * luma(texture(suelo_c, vec3(p * 0.6, 4.0)).rgb));
 			st *= mix(1.0, 0.8, kerb);
 			vec3 pc = mix(st, road_joint, junta * 0.85);
 			col = mix(col, pc, pv);
-			nrm = mix(nrm, mix(vec3(0.5, 0.5, 1.0), texture(n_rock, p * 0.6).rgb, 0.5), pv);
+			nr = mix(nr, mix(vec4(0.5, 0.5, 0.7, 1.0), texture(suelo_n, vec3(p * 0.6, 4.0)), 0.5), pv);
+		}
+	}
+	// Normal de detalle de cerca: la misma capa de arriba a otra escala, solo cerca de la cámara.
+	vec2 nxy = nr.rg;
+	if (calidad >= 2) {
+		float dk = 1.0 - smoothstep(detalle_hasta * 0.6, detalle_hasta, length(VERTEX));
+		if (dk > 0.001) {
+			vec2 dn = texture(suelo_n, vec3(uv * detalle_k + vec2(0.17, 0.53), 0.0)).rg - 0.5;
+			nxy += dn * 0.6 * dk * (1.0 - rk * 0.5);
 		}
 	}
 	// Grilla de construcción.
@@ -243,8 +305,10 @@ void fragment() {
 	}
 	col = mix(col, borde_linea.rgb * mix(0.6, 1.0, pres2) * line_light, stroke * borde_linea.a);
 	ALBEDO = col;
-	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = mix(0.7, 0.35, far);
-	ROUGHNESS = mix(0.93, 0.32, wet);
-	SPECULAR = mix(0.5, 0.65, wet);
+	NORMAL_MAP = vec3(clamp(nxy, 0.0, 1.0), 1.0);
+	NORMAL_MAP_DEPTH = mix(1.0, 0.45, far);
+	ROUGHNESS = mix(clamp(nr.b * 1.05, 0.55, 1.0), 0.32, wet);
+	SPECULAR = mix(0.45, 0.65, wet);
+	AO = mix(nr.a, 1.0, far * 0.5);
+	AO_LIGHT_AFFECT = 0.35;
 }

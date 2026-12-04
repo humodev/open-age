@@ -1,0 +1,75 @@
+{
+  "_doc": "Vegetación realista por región (proceso/78-realismo-2). Solo imagen: la simulación no sabe de especies (los árboles son 'arbol' y las bayas 'arbusto'). Cada árbol del mapa toma la región del terreno (por_terreno) o, si el terreno no tiene una propia, la del pueblo de la base más cercana (como los animales, data/arte_animales.json); después, la especie de su arquetipo (el índice de reglas.json → terrenos.*.arboles: 0 aguja, 1 hoja ancha, 2 de pisos, 3 palmera, 4 copa plana) en esa región. Las mallas las arma Vegetacion (src/game/vegetacion.gd) con tronco y ramas de corteza y racimos de tarjetas con la textura de hojas de la especie, con viento en el sombreador (follaje.gdshader) y dos niveles de detalle. Nada sagrado ni anacrónico: sin eucalipto en Etiopía (llegó en 1895), sin canelo (foye, sagrado mapuche) ni higuera de las pagodas en Ayutthaya.",
+  "regiones": {
+    "_doc": "Pueblo → región de su paisaje. Los rivales de campaña sin entrada toman la del terreno o 'comun'.",
+    "tawantinsuyu": "andino", "mapuches": "mapuche", "guaranies": "guarani", "etiopia": "etiopia", "palmares": "palmares", "ayutthaya": "ayutthaya",
+    "chankas": "andino", "caranquis": "andino", "canaris": "andino", "tupies": "guarani", "adal": "etiopia", "birmanos": "ayutthaya"
+  },
+  "por_terreno": {
+    "_doc": "Terrenos con paisaje propio: todos sus árboles son de esa región, sin importar los pueblos.",
+    "altiplano": "andino", "bosque_templado": "mapuche"
+  },
+  "arquetipos": {
+    "_doc": "Región → especie por arquetipo [aguja, hoja ancha, pisos, palmera, copa plana].",
+    "andino": ["queñua", "molle", "queñua", "molle", "queñua"],
+    "mapuche": ["coigüe", "coigüe", "pewen", "coigüe", "pewen"],
+    "guarani": ["mata_atlantica", "mata_atlantica", "kuri", "pindo", "mata_atlantica"],
+    "etiopia": ["tsid", "grar", "tsid", "grar", "grar"],
+    "palmares": ["mata_atlantica", "mata_atlantica", "mata_atlantica", "babacu", "mata_atlantica"],
+    "ayutthaya": ["yang", "yang", "bambu", "tan", "bambu"],
+    "comun": ["coigüe", "mata_atlantica", "pewen", "pindo", "grar"]
+  },
+  "sotobosque": {
+    "_doc": "Plantas bajas junto al monte (tarjetas con viento, sin sombra, se apagan de lejos como el pasto): por región, textura, cuántas por árbol en el borde del monte (pct), alto y ancho en casillas.",
+    "andino": { "textura": "ichu", "pct": 70, "alto": 0.42, "ancho": 0.55, "tinte": "e8dcc0" },
+    "mapuche": { "textura": "helecho", "pct": 55, "alto": 0.3, "ancho": 0.55, "tinte": "d8e0c8" },
+    "guarani": { "textura": "helecho", "pct": 65, "alto": 0.32, "ancho": 0.6, "tinte": "d0dcc0" },
+    "etiopia": { "textura": "ichu", "pct": 50, "alto": 0.36, "ancho": 0.5, "tinte": "f0e2c4" },
+    "palmares": { "textura": "helecho", "pct": 65, "alto": 0.32, "ancho": 0.6, "tinte": "d0dcc0" },
+    "ayutthaya": { "textura": "helecho", "pct": 50, "alto": 0.3, "ancho": 0.55, "tinte": "d4dcc4" },
+    "comun": { "textura": "helecho", "pct": 40, "alto": 0.3, "ancho": 0.55, "tinte": "d8dcc8" }
+  },
+  "_doc_especies": "forma: copa (hoja ancha con ramas), pisos (araucaria: verticilos arriba), paraguas (acacia: copa plana y ancha), conica (enebro), llorona (molle: racimos colgantes), torcida (queñua: varios troncos torcidos, copa baja), palma (pinada), abanico (palma de hojas en abanico), bambu (mata de cañas), mata (arbusto). alto y ancho en casillas antes de reglas.escala_visual (los mismos topes de proceso/64: 3,8 a 4,8 aldeanos con la escala del juego). tronco: radio en la base (casillas) y corteza (0 rugosa, 1 escamosa, 2 palma, 3 lisa) con su tinte; hojas: textura, tinte, racimos y tamaño del racimo (casillas); lejos: racimos del nivel de lejos (el mismo tamaño × 1,5).",
+  "especies": {
+    "queñua":         { "nombre": "Queñua (Polylepis)",              "forma": "torcida",  "alto": 1.55, "ancho": 1.9, "tronco": [0.06, 3, "b07858"], "hojas": ["quenua", "c8d0b8"], "racimos": 34, "racimo": 0.42, "lejos": 14 },
+    "molle":          { "nombre": "Molle (Schinus molle)",           "forma": "llorona",  "alto": 1.75, "ancho": 1.85, "tronco": [0.075, 0, "8a7a66"], "hojas": ["molle", "d8dcc8"], "racimos": 40, "racimo": 0.46, "lejos": 16 },
+    "coigüe":         { "nombre": "Coigüe (Nothofagus dombeyi)",     "forma": "copa",     "alto": 2.05, "ancho": 1.6, "tronco": [0.075, 1, "9a9088"], "hojas": ["coigue", "c4ccb8"], "racimos": 44, "racimo": 0.44, "lejos": 16, "pisos_copa": 3 },
+    "pewen":          { "nombre": "Pewen (Araucaria araucana)",      "forma": "pisos",    "alto": 2.3, "ancho": 1.6, "tronco": [0.07, 1, "8a8278"], "hojas": ["araucaria2", "8e9c84"], "racimos": 30, "racimo": 0.5, "lejos": 12 },
+    "kuri":           { "nombre": "Kuri'y (Araucaria angustifolia)", "forma": "pisos",    "alto": 2.3, "ancho": 1.75, "tronco": [0.07, 1, "86786a"], "hojas": ["araucaria2", "98a088"], "racimos": 30, "racimo": 0.5, "lejos": 12, "candelabro": true },
+    "mata_atlantica": { "nombre": "Árbol de la mata atlántica",      "forma": "copa",     "alto": 2.05, "ancho": 1.75, "tronco": [0.08, 3, "a49a8a"], "hojas": ["mata_atlantica", "c8d0bc"], "racimos": 48, "racimo": 0.48, "lejos": 16 },
+    "pindo":          { "nombre": "Pindó (Syagrus romanzoffiana)",   "forma": "palma",    "alto": 2.25, "ancho": 1.6, "tronco": [0.05, 2, "a09888"], "hojas": ["palma_pinada", "d4dcc4"], "frondas": 13, "fronda": 0.85, "lejos": 9 },
+    "babacu":         { "nombre": "Babaçu (Attalea speciosa)",       "forma": "palma",    "alto": 2.1, "ancho": 1.9, "tronco": [0.075, 2, "8c8070"], "hojas": ["palma_pinada", "c8d4b4"], "frondas": 15, "fronda": 1.05, "lejos": 10, "erguida": true },
+    "tsid":           { "nombre": "Tsid, enebro africano (Juniperus procera)", "forma": "conica", "alto": 2.1, "ancho": 1.25, "tronco": [0.065, 1, "8a7462"], "hojas": ["enebro", "c4ccc4"], "racimos": 40, "racimo": 0.4, "lejos": 14 },
+    "grar":           { "nombre": "Grar, acacia de copa plana (Vachellia abyssinica)", "forma": "paraguas", "alto": 1.7, "ancho": 2.1, "tronco": [0.06, 0, "7a6a5a"], "hojas": ["acacia", "d0d4bc"], "racimos": 38, "racimo": 0.46, "lejos": 14 },
+    "yang":           { "nombre": "Yang (Dipterocarpus alatus)",     "forma": "copa",     "alto": 2.3, "ancho": 1.7, "tronco": [0.075, 3, "b0a898"], "hojas": ["tropical", "c8d0b8"], "racimos": 40, "racimo": 0.5, "lejos": 14, "copa_alta": true },
+    "bambu":          { "nombre": "Bambú (Bambusa)",                 "forma": "bambu",    "alto": 2.0, "ancho": 1.4, "tronco": [0.022, 3, "9aa070"], "hojas": ["bambu", "c8d4b4"], "racimos": 46, "racimo": 0.4, "lejos": 16, "canas": 11 },
+    "tan":            { "nombre": "Tan, palma de azúcar (Borassus flabellifer)", "forma": "abanico", "alto": 2.3, "ancho": 1.5, "tronco": [0.06, 2, "6a6258"], "hojas": ["palma_abanico", "c8d0c0"], "frondas": 16, "fronda": 0.55, "lejos": 10 }
+  },
+  "arbusto": { "_doc": "Arbusto de bayas (recurso de comida): tarjetas de hojas con frutos y, encima, bayas grandes en rojo para que se lea como comida.", "forma": "mata", "alto": 0.62, "ancho": 1.0, "hojas": ["arbusto", "d0d8c4"], "racimos": 16, "racimo": 0.4, "lejos": 7, "bayas": 13, "baya_cm": 5 },
+  "lod": { "_doc": "Distancia de la cámara (en la escala del zoom, como lod_personas) desde la que cada trozo del monte pasa al nivel de lejos; la multiplica la «distancia del detalle» del menú (graficos.json → lod.k). margen: fundido entre los dos.", "lejos_desde": 34, "margen": 4 },
+  "viento": { "_doc": "Balanceo de los árboles: tronco (cuánto se dobla la copa, casillas), hojas (aleteo de cada racimo) y velocidad.", "tronco": 0.035, "hojas": 0.05, "velocidad": 1.0 },
+  "rocas": {
+    "_doc": "Recursos de roca con escaneos de Poly Haven (CC0; tools/rocas_blender.py → assets/generados/naturaleza/realista/). piezas: [modelo, alto, ancho, x, z, giro°, aplastado] en casillas, antes de la escala del recurso; tinte: multiplica el color (la piedra gris y fría, la arcilla rojiza); vasijas: [x, z, y, radio, inclinación°] sobre el barreal.",
+    "roca": { "tinte": "d8dce2", "piezas": [["piedra_grande", 0.9, 1.45, -0.25, -0.2, 0, 1.55], ["piedras", 0.9, 2.3, 0.2, 0.25, 35, 1.7], ["piedras", 0.6, 1.3, -0.6, 0.6, 160, 1.6], ["piedra_grande", 0.5, 0.75, 0.75, -0.55, 70, 1.3]] },
+    "riqueza": { "tinte": "c88a6a", "vasija": "b5683f", "piezas": [["barreal", 0.5, 2.2, 0.0, 0.0, 0, 0.5], ["barreal", 0.35, 1.2, 0.6, -0.45, 120, 0.6]], "vasijas": [[0.55, 0.5, 0.1, 0.2], [0.85, 0.05, 0.06, 0.17], [0.35, 0.8, 0.04, 0.15, 70], [-0.6, 0.65, 0.05, 0.16], [-0.2, 0.85, 0.02, 0.13]] },
+    "penasco": { "tinte": "c4bcb2", "piezas": [["penasco", 1.3, 1.35, 0.0, 0.0, 0, 1.7]] }
+  },
+  "prompt_comun": "botanical specimen photograph, {planta}, isolated and centered, flat lay seen from above, on a pure black background, soft even studio light, sharp detailed natural colors, no shadow, no text",
+  "texturas": {
+    "_doc": "Hojas de cada especie: cuatro ramitas de FLUX schnell sobre negro (tools/vegetacion_texturas.py; la primera araucaria salió con hojas pinadas y se rehízo como araucaria2), recortadas a un atlas de 2 × 2 en assets/generados/vegetacion/<clave>.webp. umbral y suave: el recorte contra el negro.",
+    "quenua":         { "prompt": "a twig of the Andean queñua tree (Polylepis) with small dark green leathery compound leaves crowded at the branch tips and reddish peeling papery bark" },
+    "molle":          { "prompt": "a drooping branch of the Peruvian pepper tree (Schinus molle) with long hanging pinnate leaves of narrow light green leaflets and small clusters of pink berries" },
+    "coigue":         { "prompt": "a branch of the Chilean coigüe beech (Nothofagus dombeyi) densely covered with many small glossy dark green serrated leaves on thin dark twigs" },
+    "araucaria2":     { "prompt": "three thick curved green rope-like shoots of a monkey puzzle tree, each shoot densely covered all around with overlapping stiff sharp triangular dark green scales like a reptile tail, no flat leaves, no leaflets" },
+    "mata_atlantica": { "prompt": "a dense leafy branch of a tropical Atlantic rainforest tree with many glossy elliptical dark green leaves of different sizes" },
+    "enebro":         { "prompt": "a branch of the African pencil cedar (Juniperus procera) with dense sprays of scale-like bluish dark green juniper foliage" },
+    "acacia":         { "prompt": "a branch of the umbrella thorn acacia tree (Vachellia abyssinica) with fine feathery bipinnate foliage of tiny olive green leaflets on thin twigs with small white thorns" },
+    "tropical":       { "prompt": "a leafy branch of a tall Southeast Asian dipterocarp tree with large broad oval leathery glossy green leaves" },
+    "bambu":          { "prompt": "a bamboo twig with many narrow lanceolate green bamboo leaves fanning out" },
+    "palma_pinada":   { "prompt": "one single long pinnate palm frond with many narrow green leaflets along a straight central rib, whole leaf laid horizontally from left to right", "umbral": 0.08, "alinear": true },
+    "palma_abanico":  { "prompt": "one single round fan-shaped palmate leaf of the palmyra palm with many stiff green segments radiating from the stem", "umbral": 0.08 },
+    "ichu":           { "prompt": "a tussock of Andean ichu bunch grass with tall thin straw-colored golden and pale green blades, seen from the side", "umbral": 0.09 },
+    "helecho":        { "prompt": "a single green fern frond with many small leaflets, fresh and natural" },
+    "arbusto":        { "prompt": "a leafy twig of a wild berry shrub with small green leaves and clusters of ripe red berries" }
+  }
+}

@@ -22,6 +22,10 @@ var visuals := {} # id -> Dictionary
 var selected := {} # id -> true
 var hovered := -1
 var ground_mat: ShaderMaterial
+## --- realismo 2 (proceso/78) --- calidad del suelo (data/graficos.json → efectos.*.suelo): 0 una
+## muestra por capa, 1 mezcla por altura y roca triplanar, 2 más la normal de detalle de cerca.
+static var calidad_suelo := 2
+static var ssr_agua := false # reflejos de pantalla en el agua (efectos altos)
 
 var _trees: Array[MultiMeshInstance3D] = []
 var _bushes: Array = [] # MultiMeshInstance3D por trozo
@@ -59,6 +63,7 @@ var pulido := Pulido.new() # --- animación pulida (proceso/71) --- giro, cuerpo
 var _arboles := {} # id -> true (los que dejan tocón)
 # --- proceso 64 --- piezas por casillas, suelo pisado y caminos pintados
 const CAPA_SUELO := 2 # capa visual del terreno (bit 2): solo ahí pintan las calcomanías
+const CAPA_CIMIENTO := 4 # --- realismo 2 (proceso/78) --- capa del cimiento (bit 3): sin la mugre de las paredes
 var _pieza_en := {} # casilla -> id de la pieza de muro o camino que la ocupa
 var _pieza_de := {} # id -> [casilla, clase]
 var _bloqueado := PackedByteArray() # vértices del terreno ya aplanados por un edificio
@@ -101,6 +106,11 @@ func setup(s: Sim, local_player: int) -> void:
 	_niebla_params(ground_mat)
 	if _water_mat != null:
 		_niebla_params(_water_mat)
+	for m: ShaderMaterial in Vegetacion.materiales(): # --- realismo 2 (proceso/78) ---
+		m.set_shader_parameter("fog_tex", _fog_tex)
+		m.set_shader_parameter("fog_on", fog_on)
+		m.set_shader_parameter("map_size", float(n))
+		_niebla_params(m)
 	# --- fin proceso 72 ---
 	base_linda.setup(self) # --- fluidez 7 ---
 	on_tick([])
@@ -183,9 +193,16 @@ func _build_ground() -> void:
 	tex.generate_mipmaps = true
 	tex.noise = noise
 	ground_mat.set_shader_parameter("noise_tex", tex)
-	var T := "res://assets/texturas/suelo/%s.jpg"
-	for pair in [["t_grass", "pasto_color"], ["t_dry", "pasto_seco_color"], ["t_dirt", "tierra_color"], ["t_mud", "barro_color"], ["t_rock", "roca_color"], ["n_grass", "pasto_normal"], ["n_dirt", "tierra_normal"], ["n_rock", "roca_normal"]]:
-		ground_mat.set_shader_parameter(pair[0], load(T % pair[1]))
+	# --- realismo 2 (proceso/78) --- PBR del suelo en dos Texture2DArray (tools/suelo_pbr.py)
+	ground_mat.set_shader_parameter("suelo_c", load("res://assets/texturas/suelo2/suelo_color.webp"))
+	ground_mat.set_shader_parameter("suelo_n", load("res://assets/texturas/suelo2/suelo_normal.webp"))
+	var pb: Dictionary = Ambiente.of(sim.terrain).get("suelo_pbr", {})
+	ground_mat.set_shader_parameter("tex_pbr", float(pb.get("repeticion_pct", 45)) / 100.0)
+	ground_mat.set_shader_parameter("detalle_k", float(pb.get("detalle_escala_pct", 370)) / 100.0)
+	ground_mat.set_shader_parameter("detalle_hasta", float(pb.get("detalle_hasta_cm", 2600)) / 100.0)
+	ground_mat.set_shader_parameter("altura_k", float(pb.get("altura_pct", 140)) / 100.0)
+	ground_mat.set_shader_parameter("macro_k", float(pb.get("macro_pct", 16)) / 100.0)
+	ground_mat.set_shader_parameter("calidad", calidad_suelo)
 	var tn: Array = sim.terrain_def().get("tinte", [100, 100, 100]) # porcentajes
 	ground_mat.set_shader_parameter("tint", Color(tn[0] / 100.0, tn[1] / 100.0, tn[2] / 100.0))
 	# Tintes del suelo por bioma (data/ambiente.json → suelo).
@@ -346,6 +363,7 @@ func _build_terrain() -> void:
 		_water_mat = ShaderMaterial.new()
 		_water_mat.shader = preload("res://src/game/shaders/water.gdshader")
 		_water_mat.set_shader_parameter("map_size", float(n))
+		_water_mat.set_shader_parameter("ssr_on", ssr_agua) # --- realismo 2 (proceso/78) ---
 		_water_mat.set_shader_parameter("borde_desde", float(borde.cfg.get("oscuro_desde_cm", 0)) / 100.0)
 		_water_mat.set_shader_parameter("borde_hasta", float(borde.cfg.get("oscuro_hasta_cm", 2200)) / 100.0)
 		_water_mat.set_shader_parameter("borde_salto", Ambiente.pct(borde.cfg.get("salto", 35)))
@@ -490,7 +508,7 @@ func _suelo_cambio(r: Rect2i, salvo: int) -> void:
 		t.origin.y = height_at(t.origin.x, t.origin.z)
 		slot[2] = t
 		if int(slot[5]) != 0:
-			(slot[0] as MultiMesh).set_instance_transform(slot[1], t)
+			_slot_xf(slot, t)
 	var vistos := {}
 	for j in range(r.position.y, r.end.y):
 		for i in range(r.position.x, r.end.x):
@@ -667,7 +685,53 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 		root.add_child(pis)
 		var cim := MeshInstance3D.new()
 		cim.mesh = Piezas.cimiento(e, civ)
+		cim.layers = CAPA_CIMIENTO # --- realismo 2 --- la mugre de las paredes no pinta el cimiento
 		root.add_child(cim)
+		_mugre(e, root) # --- realismo 2 (proceso/78) ---
+
+
+## --- realismo 2 (proceso/78) --- Mugre al pie del edificio: una calcomanía que pinta las paredes
+## (no el suelo) con tierra y salpicaduras, fuerte abajo y que se apaga hacia arriba
+## (data/ambiente.json → modelos.mugre). Funciona con cualquier material del modelo.
+func _mugre(e: SimEntity, root: Node3D) -> void:
+	var mg: Dictionary = Ambiente.of(sim.terrain).get("modelos", {}).get("mugre", {})
+	if mg.is_empty() or not Ambiente.realismo_on:
+		return
+	var alto := float(mg.get("alto_cm", 35)) / 100.0
+	var dec := Decal.new()
+	dec.texture_albedo = _mugre_tex()
+	dec.size = Vector3(e.w * 1.04, alto * 2.0, e.h * 1.04)
+	var c := Ambiente.col(mg.get("color", "3a2c20"))
+	c.a = Ambiente.pct(mg.get("alfa", 45))
+	dec.modulate = c
+	dec.upper_fade = 1.0
+	dec.lower_fade = 0.3
+	dec.normal_fade = 0.0
+	dec.cull_mask = 0xFFFFF & ~CAPA_SUELO & ~CAPA_CIMIENTO
+	dec.position.y = float(mg.get("bajo_cm", 4)) / 100.0
+	root.add_child(dec)
+
+
+static var _mugre_t: Texture2D
+
+
+static func _mugre_tex() -> Texture2D:
+	if _mugre_t == null:
+		var nz := FastNoiseLite.new()
+		nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		nz.frequency = 0.06
+		nz.fractal_octaves = 4
+		var t := NoiseTexture2D.new()
+		t.width = 256
+		t.height = 256
+		t.seamless = true
+		t.noise = nz
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0.35))
+		g.set_color(1, Color(1, 1, 1, 1.0))
+		t.color_ramp = g
+		_mugre_t = t
+	return _mugre_t
 
 
 static var _contact: Texture2D
@@ -893,16 +957,90 @@ func _build_resources() -> void:
 	# Árboles más altos que la gente, como en AoE4 (proceso/24, 4p; reglas.escala_visual).
 	var ev: Dictionary = sim.data.reglas.get("escala_visual", {})
 	var tk := Vector2(float(ev.get("arbol_ancho_pct", 100)), float(ev.get("arbol_alto_pct", 100))) / 100.0
+	var bk := Vector2(float(ev.get("arbusto_ancho_pct", 100)), float(ev.get("arbusto_alto_pct", 100))) / 100.0
+	if Vegetacion.lista():
+		# --- realismo 2 (proceso/78) --- especie de la región de cada árbol, dos variantes, cerca y lejos
+		var por_esp := {}
+		for k in kinds.size():
+			for e: SimEntity in trees[k]:
+				var esp := Vegetacion.especie(region_en(e.tx, e.ty), int(kinds[k]))
+				var key := "%s|%d" % [esp, _hash(e.id * 3 + 1) % Vegetacion.VARIANTES]
+				if not por_esp.has(key):
+					por_esp[key] = []
+				por_esp[key].append(e)
+		for key: String in por_esp:
+			var pk := key.split("|")
+			_trees.append_array(_make_mm(Vegetacion.arbol(pk[0], int(pk[1]), false), por_esp[key], tk, Vegetacion.arbol(pk[0], int(pk[1]), true)))
+		_bushes = _make_mm(Vegetacion.arbusto(false), bushes, bk, Vegetacion.arbusto(true))
+		_sotobosque(trees)
+		return
 	for k in kinds.size():
 		_trees.append_array(_make_mm(Meshes.tree_mesh(int(kinds[k])), trees[k], tk))
-	_bushes = _make_mm(Meshes.bush_mesh(), bushes, Vector2(float(ev.get("arbusto_ancho_pct", 100)), float(ev.get("arbusto_alto_pct", 100))) / 100.0) # --- proceso 64 ---
+	_bushes = _make_mm(Meshes.bush_mesh(), bushes, bk) # --- proceso 64 ---
+
+
+## --- realismo 2 (proceso/78) --- Región del paisaje en una casilla: la del terreno, si tiene una
+## propia, o la del pueblo de la base más cercana (como la fauna; data/arte_vegetacion.json).
+func region_en(tx: int, ty: int) -> String:
+	var civ := ""
+	var best := -1
+	for i in mini(sim.players.size(), sim.bases.size()):
+		var b: Vector2i = sim.bases[i]
+		var dx := tx - b.x
+		var dy := ty - b.y
+		if best < 0 or dx * dx + dy * dy < best:
+			best = dx * dx + dy * dy
+			civ = str(sim.players[i].get("civ", ""))
+	return Vegetacion.region(civ, str(sim.terrain))
+
+
+## Plantas bajas en el borde del monte (ichu, helechos): una o ninguna por árbol que tenga
+## casillas libres alrededor, en MultiMesh por trozo y región, sin sombra; de lejos no se dibujan.
+func _sotobosque(trees: Array) -> void:
+	var sb: Dictionary = Vegetacion.cfg().get("sotobosque", {})
+	var listas := {}
+	for grupo: Array in trees:
+		for e: SimEntity in grupo:
+			var reg := region_en(e.tx, e.ty)
+			var d: Dictionary = sb.get(reg, sb.get("comun", {}))
+			var hsh := _hash(e.id * 7 + 3)
+			if hsh % 100 >= int(d.get("pct", 50)):
+				continue
+			var ang := float(hsh % 628) / 100.0
+			var r := 0.45 + float((hsh / 628) % 40) / 100.0
+			var p := to_world(e.x, e.y) + Vector3(cos(ang) * r, 0, sin(ang) * r)
+			var tx := int(floor(p.x))
+			var tz := int(floor(p.z))
+			if not sim.map.in_bounds(tx, tz) or sim.map.is_water(tx, tz):
+				continue
+			p.y = height_at(p.x, p.z)
+			var s := 0.75 + float((hsh / 7) % 50) / 100.0
+			var key := "%s|%d|%d" % [reg, tx / CHUNK, tz / CHUNK]
+			if not listas.has(key):
+				listas[key] = []
+			listas[key].append(Transform3D(Basis(Vector3.UP, ang * 3.0).scaled(Vector3(s, s * (0.85 + float(hsh % 30) / 100.0), s)), p))
+	for key: String in listas:
+		var lista: Array = listas[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = Vegetacion.sotobosque(key.split("|")[0])
+		mm.instance_count = lista.size()
+		for i in lista.size():
+			mm.set_instance_transform(i, lista[i])
+			mm.set_instance_color(i, Color.WHITE)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = 70.0
+		add_child(mmi)
 
 
 ## Árboles y arbustos en MultiMesh partidos en trozos de CHUNK casillas: con los modelos
 ## generados (más polígonos que los procedurales) así se descarta lo que queda fuera de
 ## cámara y cada trozo elige su nivel de detalle.
 ## `tk`: escala del ancho (x) y del alto (y).
-func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE) -> Array:
+func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE, lejos: Mesh = null) -> Array:
 	var groups := {}
 	for e in list:
 		var key := Vector2i(e.tx / CHUNK, e.ty / CHUNK)
@@ -910,6 +1048,11 @@ func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE) -> Array:
 			groups[key] = []
 		groups[key].append(e)
 	var out: Array = []
+	# --- realismo 2 (proceso/78) --- con malla de lejos: dos MultiMesh por trozo que se turnan por
+	# la distancia a la cámara (data/arte_vegetacion.json → lod, por la distancia del detalle).
+	var lod: Dictionary = Vegetacion.cfg().get("lod", {})
+	var desde := float(lod.get("lejos_desde", 34)) * AldeanoAnimado.lod_k
+	var margen := float(lod.get("margen", 4))
 	for key in groups:
 		var part: Array = groups[key]
 		var mm := MultiMesh.new()
@@ -917,6 +1060,13 @@ func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE) -> Array:
 		mm.use_colors = true
 		mm.mesh = mesh
 		mm.instance_count = part.size()
+		var mm2: MultiMesh = null
+		if lejos != null:
+			mm2 = MultiMesh.new()
+			mm2.transform_format = MultiMesh.TRANSFORM_3D
+			mm2.use_colors = true
+			mm2.mesh = lejos
+			mm2.instance_count = part.size()
 		for i in part.size():
 			var e: SimEntity = part[i]
 			var hsh := _hash(e.id)
@@ -932,14 +1082,34 @@ func _make_mm(mesh: Mesh, list: Array, tk := Vector2.ONE) -> Array:
 			mm.set_instance_transform(i, t)
 			var tono := _tono_arbol(hsh)
 			mm.set_instance_color(i, tono)
-			_res_slot[e.id] = [mm, i, t, e.tx, e.ty, -1, tono]
+			_res_slot[e.id] = [mm, i, t, e.tx, e.ty, -1, tono, mm2]
+			if mm2 != null:
+				mm2.set_instance_transform(i, t)
+				mm2.set_instance_color(i, tono)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		mmi.lod_bias = 0.2
 		add_child(mmi)
 		out.append(mmi)
+		if mm2 != null:
+			mmi.visibility_range_end = desde
+			mmi.visibility_range_end_margin = margen
+			var mmi2 := MultiMeshInstance3D.new()
+			mmi2.multimesh = mm2
+			mmi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			mmi2.visibility_range_begin = desde
+			mmi2.visibility_range_begin_margin = margen
+			add_child(mmi2)
+			out.append(mmi2)
 	return out
+
+
+## --- realismo 2 (proceso/78) --- Transformación de un árbol o arbusto en sus dos MultiMesh.
+static func _slot_xf(slot: Array, t: Transform3D) -> void:
+	(slot[0] as MultiMesh).set_instance_transform(slot[1], t)
+	if slot.size() > 7 and slot[7] != null:
+		(slot[7] as MultiMesh).set_instance_transform(slot[1], t)
 
 
 ## --- realismo (proceso/76) --- Valor y tibieza un poco distintos de un árbol a otro, para que
@@ -1369,8 +1539,29 @@ static func _matte(g: GeometryInstance3D) -> void:
 			c.metallic_specular = 0.2
 			c.albedo_color = Color(1.18, 1.15, 1.1)
 			c.cull_mode = BaseMaterial3D.CULL_DISABLED # las mallas generadas son de una sola cara
+			_normal_derivada(c) # --- realismo 2 (proceso/78) ---
 			_matte_cache[m] = c
 		mi.set_surface_override_material(i, _matte_cache[m])
+
+
+## --- realismo 2 (proceso/78) --- Normal derivada del color (tools/normales_modelos.py): si la
+## textura de un edificio tiene su <textura>_n.jpg al lado, relieve de juntas, tejas y vetas.
+static var normal_modelos := true
+static var _normal_k := -1.0
+
+
+static func _normal_derivada(c: StandardMaterial3D) -> void:
+	if not normal_modelos or c.albedo_texture == null or c.albedo_texture.resource_path.is_empty():
+		return
+	var np := c.albedo_texture.resource_path.get_basename() + "_n.jpg"
+	if not ResourceLoader.exists(np):
+		return
+	if _normal_k < 0.0:
+		var md: Dictionary = Ambiente.of("").get("modelos", {})
+		_normal_k = float(md.get("normal_pct", 60)) / 100.0
+	c.normal_enabled = true
+	c.normal_texture = load(np)
+	c.normal_scale = _normal_k
 
 
 static func _aabb(n: Node, xf: Transform3D) -> AABB:
@@ -1932,8 +2123,7 @@ func on_tick(events: Array) -> void:
 func _on_died(id: int, ev: Dictionary = {}) -> void:
 	if _res_slot.has(id):
 		var slot: Array = _res_slot[id]
-		var mm: MultiMesh = slot[0]
-		mm.set_instance_transform(slot[1], Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+		_slot_xf(slot, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 		_res_slot.erase(id)
 		if _arboles.has(id): # --- fluidez 7 --- el árbol talado deja el tocón
 			_arboles.erase(id)
@@ -2435,6 +2625,9 @@ func _render_fog(delta: float) -> void:
 		todos.append_array(_trees)
 		todos.append_array(_bushes)
 		for mmi: MultiMeshInstance3D in todos:
+			# --- realismo 2 (proceso/78) --- la vegetación de tarjetas hace su niebla en su sombreador
+			if mmi.multimesh.mesh.has_meta("tarjetas"):
+				continue
 			mmi.material_overlay = om
 	_fog_img.set_data(sim.map.n, sim.map.n, false, Image.FORMAT_R8, sim.fog.grids[local])
 	_fog_tex.update(_fog_img)
@@ -2455,9 +2648,9 @@ func _render_fog(delta: float) -> void:
 		slot[5] = st
 		var mm: MultiMesh = slot[0]
 		if st == 0:
-			mm.set_instance_transform(slot[1], Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+			_slot_xf(slot, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 		else:
-			mm.set_instance_transform(slot[1], slot[2])
+			_slot_xf(slot, slot[2])
 			mm.set_instance_color(slot[1], slot[6]) # --- realismo --- la variación de cada árbol; la niebla la pone niebla_objeto.gdshader (proceso 72)
 
 

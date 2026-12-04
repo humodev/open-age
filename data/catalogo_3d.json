@@ -12153,6 +12153,410 @@
    "en_uso": true
   },
   {
+   "grupo": "paisaje",
+   "modelo": "barreal",
+   "fuente": "poly_haven",
+   "usos": [],
+   "glb": "assets/generados/naturaleza/realista/barreal.glb",
+   "receta": {
+    "origen": "Poly Haven (CC0): ver assets/CREDITOS.md",
+    "codigo": "tools/rocas_blender.py",
+    "datos": "data/arte_vegetacion.json → rocas"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color (la piedra gris, la arcilla rojiza)",
+    "cobertura_pct": null
+   },
+   "debilidades": "escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "escaneo real: Meshy no lo mejora"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "penasco",
+   "fuente": "poly_haven",
+   "usos": [],
+   "glb": "assets/generados/naturaleza/realista/penasco.glb",
+   "receta": {
+    "origen": "Poly Haven (CC0): ver assets/CREDITOS.md",
+    "codigo": "tools/rocas_blender.py",
+    "datos": "data/arte_vegetacion.json → rocas"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color (la piedra gris, la arcilla rojiza)",
+    "cobertura_pct": null
+   },
+   "debilidades": "escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "escaneo real: Meshy no lo mejora"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "piedra_grande",
+   "fuente": "poly_haven",
+   "usos": [],
+   "glb": "assets/generados/naturaleza/realista/piedra_grande.glb",
+   "receta": {
+    "origen": "Poly Haven (CC0): ver assets/CREDITOS.md",
+    "codigo": "tools/rocas_blender.py",
+    "datos": "data/arte_vegetacion.json → rocas"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color (la piedra gris, la arcilla rojiza)",
+    "cobertura_pct": null
+   },
+   "debilidades": "escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "escaneo real: Meshy no lo mejora"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "piedras",
+   "fuente": "poly_haven",
+   "usos": [],
+   "glb": "assets/generados/naturaleza/realista/piedras.glb",
+   "receta": {
+    "origen": "Poly Haven (CC0): ver assets/CREDITOS.md",
+    "codigo": "tools/rocas_blender.py",
+    "datos": "data/arte_vegetacion.json → rocas"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color (la piedra gris, la arcilla rojiza)",
+    "cobertura_pct": null
+   },
+   "debilidades": "escaneo diezmado a 1.500–3.000 triángulos con su color y su normal de 1K",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "escaneo real: Meshy no lo mejora"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:queñua",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.queñua",
+    "hojas": "assets/generados/vegetacion/quenua.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Queñua (Polylepis): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:molle",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.molle",
+    "hojas": "assets/generados/vegetacion/molle.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Molle (Schinus molle): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:coigüe",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.coigüe",
+    "hojas": "assets/generados/vegetacion/coigue.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Coigüe (Nothofagus dombeyi): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:pewen",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.pewen",
+    "hojas": "assets/generados/vegetacion/araucaria2.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Pewen (Araucaria araucana): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:kuri",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.kuri",
+    "hojas": "assets/generados/vegetacion/araucaria2.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Kuri'y (Araucaria angustifolia): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:mata_atlantica",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.mata_atlantica",
+    "hojas": "assets/generados/vegetacion/mata_atlantica.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Árbol de la mata atlántica: tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:pindo",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.pindo",
+    "hojas": "assets/generados/vegetacion/palma_pinada.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Pindó (Syagrus romanzoffiana): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:babacu",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.babacu",
+    "hojas": "assets/generados/vegetacion/palma_pinada.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Babaçu (Attalea speciosa): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:tsid",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.tsid",
+    "hojas": "assets/generados/vegetacion/enebro.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Tsid, enebro africano (Juniperus procera): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:grar",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.grar",
+    "hojas": "assets/generados/vegetacion/acacia.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Grar, acacia de copa plana (Vachellia abyssinica): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:yang",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.yang",
+    "hojas": "assets/generados/vegetacion/tropical.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Yang (Dipterocarpus alatus): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:bambu",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.bambu",
+    "hojas": "assets/generados/vegetacion/bambu.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Bambú (Bambusa): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "paisaje",
+   "modelo": "vegetacion:tan",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/vegetacion.gd",
+    "datos": "data/arte_vegetacion.json → especies.tan",
+    "hojas": "assets/generados/vegetacion/palma_abanico.webp (FLUX, tools/vegetacion_texturas.py)",
+    "shader": "src/game/shaders/follaje.gdshader, corteza.gdshader"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "Tan, palma de azúcar (Borassus flabellifer): tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"
+   },
+   "en_uso": true
+  },
+  {
    "grupo": "kaykit",
    "modelo": "personas_kaykit",
    "fuente": "kaykit",
