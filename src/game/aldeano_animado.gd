@@ -1880,7 +1880,8 @@ static func _propio(st: Estado) -> void:
 
 
 ## Qué hace la figura ahora (solo lectura de la simulación).
-static func accion(e: SimEntity, sim: Sim, moving: bool, st: Estado = null) -> String:
+## --- simulación en hilo (proceso/79) --- `sim`: la Sim o la VistaFoto de WorldView (by_id, groups, tick_ms).
+static func accion(e: SimEntity, sim: Variant, moving: bool, st: Estado = null) -> String:
 	if st != null and st.montado:
 		return st.golpe_act if e.order == O.ATTACK and st.tropa else st.quieto_act
 	if moving:
@@ -1898,7 +1899,7 @@ static func accion(e: SimEntity, sim: Sim, moving: bool, st: Estado = null) -> S
 
 ## El trabajo de una recolección: por el tipo de recurso, o por su clase; un edificio (granja,
 ## corral) es cosechar.
-static func _trabajo(e: SimEntity, sim: Sim) -> String:
+static func _trabajo(e: SimEntity, sim: Variant) -> String:
 	var t: SimEntity = sim.by_id.get(e.target)
 	if t != null and t.is_building():
 		return "cosechar"
@@ -1911,7 +1912,7 @@ static func _trabajo(e: SimEntity, sim: Sim) -> String:
 ## `walked`: distancia recorrida desde la última vez (mundo); `dt`: tiempo de juego desde la
 ## última vez (real × velocidad del juego; 0 en pausa); `golpe`: pegó o tiró en el medio;
 ## `recibe`: le pegaron; `lejos`: puede usar un esqueleto compartido.
-static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked: float, dt: float, golpe: bool, recibe := false, lejos := false) -> void:
+static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, walked: float, dt: float, golpe: bool, recibe := false, lejos := false) -> void:
 	var act := accion(e, sim, moving, st)
 	if not st.tropa and not st.montado:
 		_herramienta_y_carga(st, e, sim, act)
@@ -2033,7 +2034,7 @@ static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked:
 ## sincronia.desfase_ms por tipo (o por golpe): cuánto antes del golpe de la simulación cae el
 ## de la animación. El primer golpe al llegar no tiene preparación (la simulación pega al
 ## llegar), así que ese salta al impacto, como antes.
-static func _sincronizar(st: Estado, e: SimEntity, sim: Sim, act: String, alen: float, rate: float, dt: float, golpe: bool) -> void:
+static func _sincronizar(st: Estado, e: SimEntity, sim: Variant, act: String, alen: float, rate: float, dt: float, golpe: bool) -> void:
 	var imp := _imp(act)
 	if golpe and medir_sincronia:
 		# Error en el golpe: cuánto le faltaba a la animación para el impacto en el momento en que
@@ -2099,7 +2100,7 @@ static func anim_de(act: String, res := "", variante := -1) -> String:
 ## La velocidad a la que camina la figura, para elegir el esqueleto compartido: si la medida
 ## está cerca de la que manda la simulación (la del grupo en marcha, o la propia), esa; así una
 ## tropa en marcha comparte uno solo. Si no (empujado, arrancando), la medida.
-static func _paso_esperado(e: SimEntity, sim: Sim, vel: float) -> float:
+static func _paso_esperado(e: SimEntity, sim: Variant, vel: float) -> float:
 	var spd := e.speed
 	if e.group >= 0 and sim.groups.groups.has(e.group):
 		spd = int(sim.groups.groups[e.group].get("spd", spd))
@@ -2125,7 +2126,7 @@ static func _puede_reaccionar(st: Estado, act: String, ataque: bool, rate: float
 
 ## Herramienta del aldeano: la del trabajo; caminando o quieto, la del trabajo al que va o del
 ## que vuelve. Y el atado a la espalda del color del recurso que carga.
-static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Sim, act: String) -> void:
+static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Variant, act: String) -> void:
 	var tool: String = _tool_of.get(act, "")
 	if act == "caminar" or act == "quieto":
 		if e.order != st.work_order or e.target != st.work_target:

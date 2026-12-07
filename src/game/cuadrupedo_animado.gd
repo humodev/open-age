@@ -266,7 +266,7 @@ static func montar(st: Estado, j: AldeanoAnimado.Estado, hueso: String, k: float
 
 ## Avanza la animación (WorldView la llama cuando le toca). `walked`: distancia recorrida en el
 ## mundo desde la última vez; `dt`: tiempo de juego; `golpe`: pegó; `recibe`: le pegaron.
-static func actualizar(st: Estado, e: SimEntity, sim: Sim, moving: bool, walked: float, dt: float, golpe: bool, recibe: bool, lejos: bool) -> void:
+static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, walked: float, dt: float, golpe: bool, recibe: bool, lejos: bool) -> void:
 	if st.muerto:
 		return
 	var t0 := Time.get_ticks_usec()

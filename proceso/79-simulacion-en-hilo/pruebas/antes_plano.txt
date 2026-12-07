@@ -1,0 +1,9 @@
+Running as unit: run-p1600207-i1613835.scope; invocation ID: 629b3b033c6e42918ee7e4887be52da4
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+
+=== 4v4 · semilla 42 · 24000 ticks (40.0 min de juego) en 830 s de reloj · PLANO ===
+hash final 3106520773 · unidades vivas 1074 · fin: sigue (ganador equipo -1)
+TICK      promedio  34.57 ms · p95  72.21 · peor  122.39 (tick 13804, min 23.0) · >25 ms: 15207 · >40: 9296 · >100: 47
+por minuto (prom/peor ms): m5 7.7/17 m10 17.5/36 m15 25.9/60 m20 36.8/73 m25 44.0/95 m30 50.6/88 m35 51.8/88 m40 65.8/119
+×4 alcanza (promedio del minuto < 25 ms) hasta el minuto 13 de 40

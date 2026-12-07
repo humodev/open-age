@@ -16,6 +16,8 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 
 
 func push_command(cmd: Dictionary, delay: int = 0) -> void:
+	if buzon != null and buzon.desviar(cmd, delay): # --- simulación en hilo (proceso/79) ---
+		return
 	if red == null or not red.es_de_red(int(cmd.get("player", -1))):
 		super.push_command(cmd, delay)
 		return

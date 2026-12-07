@@ -1,0 +1,27 @@
+Running as unit: run-p1668823-i1680439.scope; invocation ID: 1aa1e6e22a0f447cb4294083c2075d39
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 9000 en 1065 ms
+SIMULACION: en hilo
+CARGA: hash 818097874 · esperado 818097874 · igual
+ronda 1: 20.4 fps · cuadro 49.12 ms (peor 273) · vista 9.15 · simulación 16.28 · render CPU 2.66 · GPU 18.42 ms · 1718 llamadas · 2944 mil triángulos
+    CPU: 2.32 núcleos en total · hilo principal 0.59
+    velocidad lograda: ×0.98 (4 s de juego en 4.08 s de reloj; pedida ×1.0)
+    hilo: espera 13.20 ms · publicar 4.64 ms · proceso del árbol 208.30 ms por cuadro (proceso/79)
+    publicar: unidades 1.52 · edificios 0.97 · recursos 0.14 · nuevas 1.73 ms por cuadro
+    vista: unidades 4.87 ms (animación 2.30, actualizar 1.77, coros 0.53) · edificios 0.26 ms por cuadro
+ronda 2: 21.5 fps · cuadro 46.44 ms (peor 258) · vista 8.08 · simulación 15.82 · render CPU 2.78 · GPU 18.14 ms · 1704 llamadas · 2744 mil triángulos
+    CPU: 1.73 núcleos en total · hilo principal 0.62
+    velocidad lograda: ×0.97 (4 s de juego en 4.13 s de reloj; pedida ×1.0)
+    hilo: espera 12.87 ms · publicar 5.27 ms · proceso del árbol 134.78 ms por cuadro (proceso/79)
+    publicar: unidades 1.47 · edificios 1.34 · recursos 0.13 · nuevas 0.04 ms por cuadro
+    vista: unidades 4.58 ms (animación 2.00, actualizar 1.48, coros 0.53) · edificios 0.27 ms por cuadro
+ronda 3: 18.5 fps · cuadro 53.94 ms (peor 412) · vista 8.55 · simulación 18.95 · render CPU 2.92 · GPU 9.03 ms · 1716 llamadas · 2743 mil triángulos
+    CPU: 2.26 núcleos en total · hilo principal 0.60
+    velocidad lograda: ×0.94 (4 s de juego en 4.26 s de reloj; pedida ×1.0)
+    hilo: espera 14.65 ms · publicar 9.09 ms · proceso del árbol 157.95 ms por cuadro (proceso/79)
+    publicar: unidades 1.66 · edificios 4.21 · recursos 0.15 · nuevas 1.28 ms por cuadro
+    vista: unidades 5.67 ms (animación 2.97, actualizar 2.41, coros 0.60) · edificios 0.27 ms por cuadro
+niebla: false · local 0
+FPS_PARTIDA minuto 15.3 · 511 unidades activas · 53 en pantalla · graficos alto · lod true · mediana 20.4 · min 18.5 · max 21.5

@@ -29,8 +29,11 @@ src/sim/         Simulación determinista (sin nodos)
   sim_fog.gd     Visión y niebla por jugador
   sim_mods.gd    Módulos de civilización (recurso propio, caminos, saqueo, liberación, acogida, sigilo, relevo, obra colectiva, defensa en altura)
   sim_ai.gd      IA de escaramuza (emite comandos como un jugador)
+  sim_buzon.gd   Comandos del hilo principal mientras la simulación corre en su hilo (proceso/79)
 src/game/        Presentación
   main.gd        Arranque, bucle de ticks, argumentos de línea de comandos
+  sim_hilo.gd    La simulación en un hilo del WorkerThreadPool (proceso/79)
+  vista_foto.gd  Lo que el dibujo lee de la simulación mientras el hilo corre
   world_view.gd  Mallas de entidades, interpolación, efectos
   meshes.gd      Construcción procedural de las piezas de maqueta
   rts_camera.gd  Cámara
@@ -65,6 +68,26 @@ main._process(delta):
         acumulador -= tick
     world_view.render(acumulador / tick)
 ```
+
+### Simulación en su propio hilo (proceso/79, C-122 a)
+
+Por defecto los ticks corren en un hilo del `WorkerThreadPool` (`src/game/sim_hilo.gd`); `--sim-hilo=0` o `data/rendimiento.json → simulacion_en_hilo` los devuelven al hilo principal (el mismo bucle de arriba), para depurar y comparar. El cuadro en hilo:
+
+```
+entrada, interfaz, control, main._process     # leen la simulación quieta; main cuenta los ticks que tocan
+Lanzador (process_priority 1000, el último):
+    world_view.preparar()                     # lo del cuadro que lee la simulación (bandera, aros, niebla)
+    SimHilo.lanzar(n)                         # n pasos en el hilo, con el lockstep antes y después de cada uno
+    world_view.dibujar(alfa)                  # mientras tanto: interpolar, girar y animar con la foto, sin leer `sim`
+    SimHilo.esperar()                         # el hilo termina; se abre el buzón de comandos
+    world_view.on_tick(eventos, …)            # publicar: la foto nueva y los eventos de cada tick (hud, audio, cine)
+llamadas diferidas, temporizadores, _draw, dibujo del motor   # la simulación ya está quieta
+```
+
+- **Doble búfer de la vista:** `on_tick` copia lo que dibuja cada cuadro (posiciones previa y actual, y una sombra `SimEntity` por unidad con orden, blanco, carga, enfriamiento; `VistaFoto` para los blancos y el `tick_ms`); `dibujar` solo lee eso. Se dibuja con la foto del cuadro anterior: un cuadro de demora, la misma interpolación.
+- **Comandos:** lo que manda el hilo principal mientras el hilo corre queda en `Sim.buzon` (`SimBuzon`, con cerrojo) y entra al terminar, con el tick que tendría en un solo hilo; lo que ordena la IA o el lockstep desde adentro del paso va directo. Lo que el lockstep manda por la red sale al terminar (`SesionRed.diferir_envio`). El buzón no es estado (no va al hash ni a las fotos).
+- **Por qué se espera dentro del cuadro:** la interfaz lee la simulación viva desde unos treinta lugares (procesos, `_draw`, temporizadores, llamadas diferidas, la entrada). Mientras eso no lea una foto, el hilo no puede seguir de un cuadro al siguiente: corre a la par del dibujo de la vista y se espera antes de la interfaz.
+- **Solo lo que se mueve o se ve:** por cuadro, `dibujar` recorre las unidades (las de fuera de la pantalla se ubican una vez por tick, sin girar ni animar), los edificios que se están asentando y los anillos de lo elegido. Los edificios y los recursos se redibujan en el tick solo si cambió algo (vida, obra, dueño del sitio, niebla, edad). El minimapa dibuja en tandas y toma la niebla de la vista con un sombreador.
 
 Orden de sistemas dentro de `step()`: comandos → IA → producción → edificios que atacan → unidades (máquina de estados) → separación → limpieza de muertos → victoria. El orden es parte del contrato de determinismo; cambiarlo cambia los hashes.
 

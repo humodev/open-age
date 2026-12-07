@@ -78,8 +78,27 @@ static var piezas_on := true # --piezas=0: muros, caminos y campos con la maquet
 # --- fin fluidez 7 ---
 
 
+# --- simulación en hilo (proceso/79, C-122 a) --- lo que `dibujar` lee en lugar de `sim`
+var foto := VistaFoto.new()
+var _unidades: Array[Dictionary] = [] # visuales de las unidades vivas (se rehace en cada tick)
+var _animando := {} # id -> visual: edificios que se asientan (escala) cuadro a cuadro
+var _rocas := {} # id -> visual: recursos con malla propia (rocas, vetas, caza)
+var _fauna_viva := {} # id -> visual: caza con esqueleto (pasta cuadro a cuadro)
+var _anillos := {} # id -> true: anillos prendidos en el cuadro anterior
+var _focos: Array = [] # [nodo del blanco, radio]
+var _rally_en: Variant = null # Vector3 de la bandera de reunión, o null
+var _planos: Array[Plane] = [] # la cámara del cuadro
+var _margen_pantalla := 2.5 # data/rendimiento.json → vista.margen_pantalla
+var _tick_nuevo := false # hubo tick desde el último cuadro (lo de fuera de la pantalla se mueve)
+var _revisar_tick := 0 # tick del próximo recorrido completo de `actives` (seguro de `_nuevas`)
+var _planos_pub: Array[Plane] = [] # la cámara al publicar el tick
+var _edades := PackedInt32Array() # edad de cada jugador en el tick publicado
+var us_pub := [0, 0, 0, 0] # µs de publicar: unidades, edificios, recursos, nuevas (tools/fps_partida.gd)
+
+
 func setup(s: Sim, local_player: int) -> void:
 	sim = s
+	_margen_pantalla = float(SimHilo.cfg().get("vista", {}).get("margen_pantalla", 2.5))
 	local = local_player
 	_unit_k = float(sim.data.reglas.get("escala_visual", {}).get("unidad_pct", 100)) / 100.0
 	_build_ground()
@@ -954,6 +973,7 @@ func _build_resources() -> void:
 				add_child(mi)
 				visuals[e.id] = {"node": mi, "kind": "rock", "max": e.amount, "cur": mi.position, "prev": mi.position, "k0": _res_k(e)}
 				_fauna(e, mi, visuals[e.id]) # --- montados (proceso/63) ---
+				_rocas[e.id] = visuals[e.id] # --- proceso 79 ---
 	# Árboles más altos que la gente, como en AoE4 (proceso/24, 4p; reglas.escala_visual).
 	var ev: Dictionary = sim.data.reglas.get("escala_visual", {})
 	var tk := Vector2(float(ev.get("arbol_ancho_pct", 100)), float(ev.get("arbol_alto_pct", 100))) / 100.0
@@ -2062,19 +2082,16 @@ func _make_flag() -> Node3D:
 
 # ---------------------------------------------------------------- Ticks
 
-func on_tick(events: Array) -> void:
-	for e in sim.actives:
-		var v: Dictionary = visuals.get(e.id, {})
-		if v.is_empty():
-			v = _make_visual(e)
-			visuals[e.id] = v
-			v["owner"] = e.owner # --- proceso 72 --- (el recuerdo de lo que cae en la niebla)
-			if e.is_building():
-				v["rect"] = Rect2i(e.tx, e.ty, maxi(1, e.w), maxi(1, e.h))
-			if e.is_unit():
-				v["spawn"] = 1.0
-		v["prev"] = v["cur"]
-		v["cur"] = to_world(e.x, e.y)
+## Con la simulación quieta, después de cada tick (o de cada lote de ticks del hilo de la
+## simulación, proceso/79): visuales nuevas, la foto de lo que dibuja `dibujar` y los eventos.
+## `posiciones`: falso en los ticks del medio de un lote (solo sus eventos); `pre`: id -> posición
+## antes del último paso del lote (para interpolar ese último paso, como en un solo hilo).
+func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
+	if posiciones:
+		var tn := Time.get_ticks_usec()
+		_nuevas()
+		us_pub[3] += Time.get_ticks_usec() - tn
+		_publicar(pre)
 	for ev in events:
 		match ev["t"]:
 			"recurso_nuevo":
@@ -2089,6 +2106,8 @@ func on_tick(events: Array) -> void:
 					add_child(mi)
 					visuals[re.id] = {"node": mi, "kind": "rock", "max": re.amount, "cur": mi.position, "prev": mi.position, "k0": _res_k(re)}
 					_fauna(re, mi, visuals[re.id]) # --- montados (proceso/63) ---
+					_rocas[re.id] = visuals[re.id] # --- proceso 79 ---
+					_tick_roca(re, visuals[re.id])
 			"died":
 				_on_died(ev["id"], ev) # --- proceso 72 --- (con quién lo tiró)
 			"absorbed":
@@ -2096,6 +2115,7 @@ func on_tick(events: Array) -> void:
 				var av: Dictionary = visuals.get(ev["id"], {})
 				_quitar_pieza(ev["id"]) # --- proceso 64 ---
 				if not av.is_empty():
+					av["fuera"] = true # --- proceso 79 ---
 					(av["node"] as Node3D).queue_free()
 					visuals.erase(ev["id"])
 					selected.erase(ev["id"])
@@ -2116,8 +2136,202 @@ func on_tick(events: Array) -> void:
 				var v: Dictionary = visuals.get(ev["id"], {})
 				if not v.is_empty():
 					v["pop"] = 1.0
+					v["sig"] = -1 # --- proceso 79 --- se redibuja en el próximo tick
 			"deposit":
 				base_linda.deposito(ev) # --- fluidez 7 ---
+
+
+# --- simulación en hilo (proceso/79, C-122 a) ---
+## Visuales de lo que nació: `Sim._new_entity` agrega al final de `actives` y la limpieza
+## conserva el orden, así que basta mirar desde el final hasta la primera que ya tiene visual.
+## Cada 50 ticks, el recorrido completo de antes, por las dudas.
+func _nuevas() -> void:
+	var act := sim.actives
+	var nuevas: Array[SimEntity] = []
+	if sim.tick >= _revisar_tick:
+		_revisar_tick = sim.tick + 50
+		for e in act:
+			if e.alive and not visuals.has(e.id):
+				nuevas.append(e)
+	else:
+		var i := act.size() - 1
+		while i >= 0 and not visuals.has(act[i].id):
+			if act[i].alive:
+				nuevas.push_front(act[i])
+			i -= 1
+	for e in nuevas:
+		var v := _make_visual(e)
+		visuals[e.id] = v
+		v["owner"] = e.owner # --- proceso 72 --- (el recuerdo de lo que cae en la niebla)
+		if e.is_building():
+			v["rect"] = Rect2i(e.tx, e.ty, maxi(1, e.w), maxi(1, e.h))
+		if e.is_unit():
+			v["spawn"] = 1.0
+
+
+## La foto del tick: posiciones y estado de las unidades (lo que lee `dibujar`), y los edificios
+## y recursos que cambiaron. Una vez por tick, no por cuadro.
+func _publicar(pre: Dictionary) -> void:
+	_tick_nuevo = true
+	foto.tick_ms = sim.tick_ms
+	_unidades.clear()
+	var t0 := Time.get_ticks_usec()
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	_planos_pub.clear()
+	if cam != null:
+		_planos_pub.assign(cam.get_frustum())
+	_edades.resize(sim.players.size())
+	for i in sim.players.size():
+		_edades[i] = int(sim.players[i].get("age", 1))
+	for e in sim.all_units():
+		if not e.alive:
+			continue
+		var v: Dictionary = visuals.get(e.id, {})
+		if v.is_empty() or v["kind"] != "unit":
+			continue
+		if pre.has(e.id):
+			var p: Vector2i = pre[e.id]
+			v["prev"] = to_world(p.x, p.y)
+		else:
+			v["prev"] = v["cur"]
+		if e.x != int(v.get("sx", -1)) or e.y != int(v.get("sy", -1)): # quieta: la misma posición, sin volver a medir el suelo
+			v["sx"] = e.x
+			v["sy"] = e.y
+			v["cur"] = to_world(e.x, e.y)
+		_foto_unidad(e, v)
+		_unidades.append(v)
+	var t1 := Time.get_ticks_usec()
+	us_pub[0] += t1 - t0
+	for e in sim.all_buildings():
+		if not e.alive:
+			continue
+		var v: Dictionary = visuals.get(e.id, {})
+		if v.is_empty() or v["kind"] != "building":
+			continue
+		if e.x != int(v.get("sx", e.x)) or e.y != int(v.get("sy", e.y)):
+			v["cur"] = to_world(e.x, e.y)
+			v["prev"] = v["cur"]
+			(v["node"] as Node3D).position = v["cur"]
+		v["sx"] = e.x
+		v["sy"] = e.y
+		_tick_edificio(e, v)
+	var t2 := Time.get_ticks_usec()
+	us_pub[1] += t2 - t1
+	for id: int in _rocas.keys():
+		var e: SimEntity = sim.by_id.get(id)
+		var v: Dictionary = _rocas[id]
+		if e == null or not visuals.has(id):
+			_rocas.erase(id)
+			_fauna_viva.erase(id)
+			continue
+		_tick_roca(e, v)
+	us_pub[2] += Time.get_ticks_usec() - t2
+
+
+## La foto de una unidad: la sombra `v["e"]` (una SimEntity aparte con lo que leen las figuras),
+## lo que se ve y hacia dónde mira. Lo que cambia el cuerpo (edad, sigilo) se aplica acá.
+func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
+	var node: Node3D = v["node"]
+	var vis := e.inside < 0 and fog_state(e) == 2
+	if node.visible != vis:
+		node.visible = vis
+	if not vis:
+		v["prev"] = v["cur"]
+		return
+	# --- lejos de la pantalla: solo la posición y la niebla (lo demás, al acercarse) ---
+	if v.has("e") and not _cerca_de_pantalla(v["cur"]):
+		return
+	var body: Node3D = v["body"]
+	var edad: int = _edades[e.owner] if e.owner >= 0 and e.owner < _edades.size() else 1
+	if v.has("anim_age") and int(v["anim_age"]) != edad:
+		v["anim_age"] = edad
+		if v.has("sexo"): # --- aldeanos por retrato ---
+			AldeanoAnimado.vestir(v["anim"], v["civ"], v["sexo"], edad)
+		else:
+			AldeanoAnimado.equipar(v["anim"], _age_cfg(e.owner, edad).get("tropa", {}))
+	if v.has("age") and int(v["age"]) != edad:
+		v["age"] = edad
+		(body as MeshInstance3D).mesh = unit_mesh_for(e)
+	# Sigilo: las unidades propias escondidas en el monte se ven translúcidas.
+	if e.owner == local and (sim.tick + e.id) % 5 == 0:
+		v["hidden"] = sim.mods.is_hidden_now(e)
+	if v.get("hidden", false) != v.get("hidden_drawn", false):
+		v["hidden_drawn"] = v.get("hidden", false)
+		_each_geo(body, func(g: GeometryInstance3D) -> void: g.transparency = 0.45 if v["hidden_drawn"] else 0.0)
+	var s: SimEntity = v.get("e")
+	if s == null:
+		s = SimEntity.new()
+		s.id = e.id
+		s.owner = e.owner
+		s.cat = e.cat
+		s.type = e.type
+		s.radius = e.radius
+		v["e"] = s
+	s.def = e.def
+	s.x = e.x
+	s.y = e.y
+	s.inside = e.inside
+	s.order = e.order
+	s.target = e.target
+	s.anchored = e.anchored
+	s.cooldown = e.cooldown
+	s.carry = e.carry
+	s.carry_res = e.carry_res
+	s.gather_kind = e.gather_kind
+	s.trade_gain = e.trade_gain
+	s.hp = e.hp
+	s.hp_max = e.hp_max
+	# La velocidad de su grupo ya puesta (AldeanoAnimado._paso_esperado la buscaba en sim.groups).
+	s.speed = e.speed
+	s.group = -1
+	if e.group >= 0 and sim.groups.groups.has(e.group):
+		s.speed = int(sim.groups.groups[e.group].get("spd", e.speed))
+	v.erase("mira")
+	if e.target >= 0:
+		var t: SimEntity = sim.by_id.get(e.target)
+		if t != null:
+			if not foto.by_id.has(t.id):
+				var st := SimEntity.new()
+				st.id = t.id
+				st.cat = t.cat
+				st.type = t.type
+				st.owner = t.owner
+				foto.by_id[t.id] = st
+			if e.order == O.ATTACK or e.anchored:
+				v["mira"] = to_world(t.x, t.y)
+
+
+## ¿Cerca de lo que ve la cámara? (con margen de sobra: la cámara se mueve entre tick y tick)
+func _cerca_de_pantalla(p: Vector3) -> bool:
+	for pl: Plane in _planos_pub:
+		if pl.distance_to(p) > _margen_pantalla + 6.0:
+			return false
+	return true
+
+
+## Recurso con malla propia: tamaño según lo que queda y niebla, solo si cambió.
+func _tick_roca(e: SimEntity, v: Dictionary) -> void:
+	var fs := fog_state(e)
+	var sig := e.amount * 4 + fs
+	if v.get("sig", -1) == sig:
+		return
+	v["sig"] = sig
+	var k := 0.45 + 0.55 * float(e.amount) / float(v["max"])
+	var rock: MeshInstance3D = v["node"]
+	var k0: float = v.get("k0", 1.0)
+	var rs := Vector3(k0, k * k0, k0)
+	if rock.scale != rs: # --- rendimiento 70 --- solo si cambió
+		rock.scale = rs
+	rock.visible = fs > 0
+	if fs != int(v.get("fog_drawn", -1)):
+		v["fog_drawn"] = fs
+		rock.material_overlay = Meshes.fog_overlay() if fs == 1 else null
+	if v.has("cuad"): # --- montados --- la caza pasta hasta que la carnean
+		_fauna_viva[e.id] = v
+		var st: CuadrupedoAnimado.Estado = v["cuad"]
+		if e.amount < int(v["max"]) and not st.muerto:
+			CuadrupedoAnimado.morir(st)
+# --- fin proceso 79 ---
 
 
 func _on_died(id: int, ev: Dictionary = {}) -> void:
@@ -2131,9 +2345,11 @@ func _on_died(id: int, ev: Dictionary = {}) -> void:
 		return
 	base_linda.olvidar(id) # --- fluidez 7 ---
 	_quitar_pieza(id) # --- proceso 64 ---
+	foto.by_id.erase(id) # --- proceso 79 ---
 	var v: Dictionary = visuals.get(id, {})
 	if v.is_empty():
 		return
+	v["fuera"] = true # --- proceso 79 --- `dibujar` ya no la toca (la lista se rehace en el tick)
 	visuals.erase(id)
 	selected.erase(id)
 	var node: Node3D = v["node"]
@@ -2457,7 +2673,36 @@ var us_edificios := 0
 var us_anim := 0
 
 
+## Cada cuadro, en un hilo o en dos: `preparar` (con la simulación quieta) y `dibujar`.
 func render(alpha: float, delta: float) -> void:
+	preparar(delta)
+	dibujar(alpha, delta)
+
+
+## --- simulación en hilo (proceso/79) --- Lo del cuadro que lee la simulación: corre con la
+## simulación quieta, antes de lanzar los ticks del cuadro. Lo que solo cambia con los ticks
+## (posiciones, edificios, recursos) se copia en `on_tick`; esto es lo que depende del cuadro.
+func preparar(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_preparar_rally()
+	_preparar_focos() # --- proceso 72 ---
+	_render_fog(delta)
+	base_linda.render(delta) # --- fluidez 7 ---
+	if _road_sucio: # --- proceso 64 --- caminos nuevos: se sube la textura (a lo sumo 4 veces por segundo)
+		_road_t -= delta
+		if _road_t <= 0.0:
+			_road_t = 0.25
+			_road_sucio = false
+			_road_tex.update(_road_img)
+	render_us += Time.get_ticks_usec() - t0
+
+
+## --- simulación en hilo (proceso/79) --- El dibujo del cuadro. No lee `sim`: el hilo de la
+## simulación puede estar avanzando. Lee la foto de cada unidad (`v["e"]`, `v["prev"]`,
+## `v["cur"]`, `v["mira"]`) y `foto`, copiadas en `on_tick`. Solo recorre las unidades que se
+## ven (las de fuera de la pantalla se ponen en su lugar una vez por tick, sin animar), los
+## edificios que se están asentando y los anillos de lo elegido.
+func dibujar(alpha: float, delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_time += delta
 	AldeanoAnimado.alfa = alpha # --- animación pulida --- el golpe se espera dentro del tick
@@ -2473,53 +2718,44 @@ func render(alpha: float, delta: float) -> void:
 	_anim_total = 0
 	_anim_cam = get_viewport().get_camera_3d()
 	_anim_k = RtsCamera.k_dist() if _anim_cam != null and _anim_cam.get_parent() is RtsCamera else 1.0
+	_planos.clear()
+	if _anim_cam != null:
+		_planos.assign(_anim_cam.get_frustum())
 	# Esqueletos compartidos entre las figuras que hacen lo mismo (rendimiento.compartir).
 	_cuad_div = maxi(1, ceili(float(_cuad_vis) / float(CuadrupedoAnimado.max_por_cuadro))) # --- montados ---
 	_cuad_vis = 0
 	AldeanoAnimado.preparar_coros(self)
 	AldeanoAnimado.avanzar_coros(delta * velocidad)
-	for id in visuals:
-		var v: Dictionary = visuals[id]
-		var e: SimEntity = sim.by_id.get(id)
-		if e == null:
-			continue
-		match v["kind"]:
-			"unit":
-				var tu := Time.get_ticks_usec() # --- rendimiento 70 --- medición
-				_render_unit(e, v, alpha, delta)
-				us_unidades += Time.get_ticks_usec() - tu
-			"building":
-				var tb := Time.get_ticks_usec()
-				_render_building(e, v, delta)
-				us_edificios += Time.get_ticks_usec() - tb
-			"rock":
-				var k := 0.45 + 0.55 * float(e.amount) / float(v["max"])
-				var rock: MeshInstance3D = v["node"]
-				var k0: float = v.get("k0", 1.0)
-				var rs := Vector3(k0, k * k0, k0)
-				if rock.scale != rs: # --- rendimiento 70 --- solo si cambió
-					rock.scale = rs
-				var fs := fog_state(e)
-				rock.visible = fs > 0
-				if fs != int(v.get("fog_drawn", -1)):
-					v["fog_drawn"] = fs
-					rock.material_overlay = Meshes.fog_overlay() if fs == 1 else null
-				if v.has("cuad"): # --- montados --- la caza pasta hasta que la carnean
-					_render_fauna(e, v, rock, delta)
-	if _road_sucio: # --- proceso 64 --- caminos nuevos: se sube la textura (a lo sumo 4 veces por segundo)
-		_road_t -= delta
-		if _road_t <= 0.0:
-			_road_t = 0.25
-			_road_sucio = false
-			_road_tex.update(_road_img)
+	var tu := Time.get_ticks_usec() # --- rendimiento 70 --- medición
+	for v: Dictionary in _unidades:
+		if (v["node"] as Node3D).visible and v.has("e") and not v.has("fuera"):
+			_render_unit(v["e"], v, alpha, delta)
+	_tick_nuevo = false
+	us_unidades += Time.get_ticks_usec() - tu
+	var tb := Time.get_ticks_usec()
+	for id: int in _animando.keys():
+		_asentar(id, _animando[id], delta)
+	for v: Dictionary in _fauna_viva.values():
+		var rock: MeshInstance3D = v["node"]
+		if rock.visible:
+			_render_fauna(v, rock, delta)
+	_render_anillos()
+	us_edificios += Time.get_ticks_usec() - tb
 	_render_rally()
 	_render_fx(delta)
 	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_focos() # --- proceso 72 ---
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
-	_render_fog(delta)
-	base_linda.render(delta) # --- fluidez 7 ---
 	render_us += Time.get_ticks_usec() - t0
+
+
+## --- simulación en hilo (proceso/79) --- ¿Se ve el punto, con un margen? (los planos de la
+## cámara del cuadro; sin cámara, sí).
+func _en_pantalla(p: Vector3) -> bool:
+	for pl: Plane in _planos:
+		if pl.distance_to(p) > _margen_pantalla:
+			return false
+	return true
 
 
 # --- fluidez 7 --- Modo foto: la tecla de Opciones → Teclas («modo_foto», O de fábrica).
@@ -2659,8 +2895,8 @@ var _paisaje_niebla := false
 
 
 ## Aro rojo sobre el blanco de lo que tenés elegido (la orden de atacar en curso), como AoE4.
-func _render_focos() -> void:
-	var blancos := []
+func _preparar_focos() -> void:
+	_focos.clear()
 	var ya := {}
 	if not base_linda.foto():
 		for id in selected:
@@ -2675,38 +2911,40 @@ func _render_focos() -> void:
 			if vt.is_empty():
 				continue
 			var r := maxf(0.95, t.radius / 500.0 + 0.45) if t.is_unit() else maxf(1.2, float(maxi(t.w, t.h)) + 0.4)
-			blancos.append([(vt["node"] as Node3D).position, r])
+			_focos.append([vt["node"], r])
+
+
+## --- simulación en hilo (proceso/79) --- Los aros de `_preparar_focos`, en la posición del cuadro.
+func _render_focos() -> void:
+	var blancos := []
+	for f: Array in _focos:
+		if is_instance_valid(f[0]):
+			blancos.append([(f[0] as Node3D).position, f[1]])
 	efectos.focos(blancos)
 # --- fin proceso 72 ---
 
 
+## `e`: la foto de la unidad (proceso/79), no la entidad de la simulación.
 func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> void:
 	var node: Node3D = v["node"]
-	node.visible = e.inside < 0 and fog_state(e) == 2
-	if not node.visible:
-		v["prev"] = v["cur"]
-		return
 	var body: Node3D = v["body"]
-	if v.has("anim_age") and int(v["anim_age"]) != _age_of(e.owner):
-		v["anim_age"] = _age_of(e.owner)
-		if v.has("sexo"): # --- aldeanos por retrato ---
-			AldeanoAnimado.vestir(v["anim"], v["civ"], v["sexo"], _age_of(e.owner))
-		else:
-			AldeanoAnimado.equipar(v["anim"], _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {}))
-	if v.has("age") and int(v["age"]) != _age_of(e.owner):
-		v["age"] = _age_of(e.owner)
-		(body as MeshInstance3D).mesh = unit_mesh_for(e)
-	# Sigilo: las unidades propias escondidas en el monte se ven translúcidas.
-	if e.owner == local and (tick_counter() + e.id) % 5 == 0:
-		v["hidden"] = sim.mods.is_hidden_now(e)
-	if v.get("hidden", false) != v.get("hidden_drawn", false):
-		v["hidden_drawn"] = v.get("hidden", false)
-		_each_geo(body, func(g: GeometryInstance3D) -> void: g.transparency = 0.45 if v["hidden_drawn"] else 0.0)
 	var prev: Vector3 = v["prev"]
 	var cur: Vector3 = v["cur"]
 	var before := node.position
 	var np := prev.lerp(cur, alpha)
-	if np != before: # --- rendimiento 70 --- escribir la posición avisa a todos los hijos: solo si cambió
+	# --- simulación en hilo (proceso/79) --- fuera de la pantalla: a su lugar una vez por tick,
+	# sin girar ni animar; al volver, sigue desde ahí sin contar el salto como paso.
+	if not _en_pantalla(np):
+		if _tick_nuevo and np != before:
+			node.position = np
+		if float(v["spawn"]) > 0.0: # la que nace fuera de la pantalla ya está crecida al verla
+			_escala_cuerpo(v, body, 1.0 if v.has("cuad") else float(v.get("k", _unit_k)), 10.0)
+		v["afuera"] = true
+		return
+	if v.has("afuera"):
+		v.erase("afuera")
+		before = np
+	if np != node.position: # --- rendimiento 70 --- escribir la posición avisa a todos los hijos: solo si cambió
 		node.position = np
 	# El paso sigue a la distancia recorrida: no patina a ninguna velocidad de juego.
 	v["walk"] = float(v.get("walk", 0.0)) + Vector2(node.position.x - before.x, node.position.z - before.z).length()
@@ -2715,12 +2953,10 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 	var want: float = v["yaw"]
 	if moving:
 		want = atan2(move.x, move.z)
-	elif e.order == O.ATTACK or e.anchored:
-		var t: SimEntity = sim.by_id.get(e.target)
-		if t != null:
-			var d := to_world(t.x, t.y) - node.position
-			if d.length_squared() > 0.0001:
-				want = atan2(d.x, d.z)
+	elif v.has("mira"): # --- simulación en hilo (proceso/79) --- el blanco, de la foto
+		var d: Vector3 = v["mira"] - node.position
+		if d.length_squared() > 0.0001:
+			want = atan2(d.x, d.z)
 	var yaw := Pulido.girar(float(v["yaw"]), want, delta, "elefante" if e.def.get("elefante", false) else ("montado" if e.def.get("montado", false) else "")) # --- animación pulida ---
 	if yaw != float(v["yaw"]) or v.get("yaw_drawn", 99.0) != yaw: # --- rendimiento 70 --- solo si cambió
 		v["yaw"] = yaw
@@ -2729,14 +2965,12 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 	if v.has("cuad"): # --- montados (proceso/63) ---
 		_render_cuad(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
 		_escala_cuerpo(v, body, 1.0, delta)
-		_update_ring(e, v)
 		return
 	if v.has("anim"):
 		var ta := Time.get_ticks_usec() # --- rendimiento 70 --- medición
 		_render_anim(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
 		us_anim += Time.get_ticks_usec() - ta
 		_escala_cuerpo(v, body, float(v.get("k", _unit_k)), delta)
-		_update_ring(e, v)
 		return
 	# Animaciones de maqueta: paso, trabajo y golpe.
 	var phase: float = v["phase"]
@@ -2768,7 +3002,6 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 	carry.visible = e.carry > 0
 	if carry.visible:
 		carry.material_override = Meshes.mat(Palette.RES.get(e.carry_res, Color.WHITE))
-	_update_ring(e, v)
 
 
 ## Figura animada (AldeanoAnimado): fuera de la pantalla no se anima; lejos de la cámara, a la
@@ -2804,7 +3037,7 @@ func _render_anim(e: SimEntity, v: Dictionary, moving: bool, walked: float, delt
 	if (e.id + _anim_frame) % div != 0 and not av.sin_pose():
 		return
 	var t0 := Time.get_ticks_usec()
-	AldeanoAnimado.actualizar(av, e, sim, moving, av.walk_acc, av.dt_acc, av.golpe, av.recibe, lejos)
+	AldeanoAnimado.actualizar(av, e, foto, moving, av.walk_acc, av.dt_acc, av.golpe, av.recibe, lejos)
 	av.walk_acc = 0.0
 	av.dt_acc = 0.0
 	av.golpe = false
@@ -2844,19 +3077,15 @@ func _render_cuad(e: SimEntity, v: Dictionary, moving: bool, walked: float, delt
 	if (e.id + _anim_frame) % div != 0:
 		return
 	var lejos := dist > AldeanoAnimado.compartir_desde_m or (_anim_total_prev > AldeanoAnimado.compartir_con_mas_de and dist > AldeanoAnimado.cerca_m)
-	CuadrupedoAnimado.actualizar(st, e, sim, moving, st.walk_acc, st.dt_acc, st.golpe, st.recibe, lejos)
+	CuadrupedoAnimado.actualizar(st, e, foto, moving, st.walk_acc, st.dt_acc, st.golpe, st.recibe, lejos)
 	st.walk_acc = 0.0
 	st.dt_acc = 0.0
 	st.golpe = false
 	st.recibe = false
 
 
-func _render_fauna(e: SimEntity, v: Dictionary, rock: MeshInstance3D, delta: float) -> void:
-	var st: CuadrupedoAnimado.Estado = v["cuad"]
-	if e.amount < int(v["max"]) and not st.muerto:
-		CuadrupedoAnimado.morir(st)
-	if not rock.visible:
-		return
+func _render_fauna(v: Dictionary, rock: MeshInstance3D, delta: float) -> void:
+	var st: CuadrupedoAnimado.Estado = v["cuad"] # (lo mata _tick_roca cuando la carnean)
 	st.dt_acc += delta * velocidad
 	if _anim_cam != null and not _anim_cam.is_position_in_frustum(rock.position + Vector3(0, 0.3, 0)):
 		return
@@ -2864,12 +3093,24 @@ func _render_fauna(e: SimEntity, v: Dictionary, rock: MeshInstance3D, delta: flo
 	st.dt_acc = 0.0
 
 
-func _render_building(e: SimEntity, v: Dictionary, delta: float) -> void:
+## --- simulación en hilo (proceso/79) --- Con la simulación quieta, en el tick: solo cuando cambia
+## algo de lo que se dibuja (vida, obra, dueño del sitio, niebla, edad o el estandarte); el
+## asentarse al terminar (la escala) va en `dibujar`, solo mientras dura.
+func _tick_edificio(e: SimEntity, v: Dictionary) -> void:
+	var fs := fog_state(e)
+	var edad: int = _edades[e.owner] if e.owner >= 0 and e.owner < _edades.size() else 1
+	var sig := (((((e.hp * 4194304 + e.progress) * 2 + int(e.built)) * 64 + e.holder + 1) * 4 + fs) * 8) + edad
+	if v.get("sig", -1) == sig and v["look"] != "":
+		return
+	v["sig"] = sig
+	_render_building(e, v, fs)
+
+
+func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 	var found: MeshInstance3D = v["found"]
 	if v.has("flag") and v.get("flag_de", -2) != e.holder: # --- rendimiento 70 --- solo si cambió de dueño
 		v["flag_de"] = e.holder
 		(v["flag"] as MeshInstance3D).material_override = Meshes.mat(Palette.team(e.holder) if e.holder >= 0 else Color("e8e2d4"), 0.6, 0.25)
-	var fs := fog_state(e)
 	(v["node"] as Node3D).visible = fs > 0
 	# Etapa de obra o edad nueva: se rehace el cuerpo (lo ajeno, solo si se ve).
 	var look := _look(e)
@@ -2889,19 +3130,27 @@ func _render_building(e: SimEntity, v: Dictionary, delta: float) -> void:
 		Pulido.danio(v, e, struct) # --- animación pulida --- humo y fuego
 	# --- rendimiento 70 --- la escala se escribe solo si cambia: cada escritura avisa a todas las
 	# piezas del edificio (un recinto tiene decenas) y con cientos de edificios era lo más caro.
-	var sc := Vector3.ONE
-	if e.built:
-		found.visible = false
-		var pop: float = v["pop"]
-		if pop > 0.0:
-			pop = maxf(0.0, pop - delta * 2.5)
-			v["pop"] = pop
-		sc = Vector3(1.0 + pop * 0.06, 1.0 + pop * 0.1, 1.0 + pop * 0.06)
-	else:
-		found.visible = true
+	found.visible = not e.built
+	v["built"] = e.built
+	if e.built and float(v["pop"]) > 0.0:
+		_animando[e.id] = v
+	elif struct.scale != Vector3.ONE:
+		struct.scale = Vector3.ONE
+
+
+## El edificio que se termina o cambia de edad se asienta (crece un poco y vuelve) cuadro a cuadro.
+func _asentar(id: int, v: Dictionary, delta: float) -> void:
+	var struct: Node3D = v.get("struct")
+	if not bool(v.get("built", false)) or v.has("fuera") or struct == null or not is_instance_valid(struct):
+		_animando.erase(id)
+		return
+	var pop := maxf(0.0, float(v["pop"]) - delta * 2.5)
+	v["pop"] = pop
+	var sc := Vector3(1.0 + pop * 0.06, 1.0 + pop * 0.1, 1.0 + pop * 0.06)
 	if struct.scale != sc:
 		struct.scale = sc
-	_update_ring(e, v)
+	if pop <= 0.0:
+		_animando.erase(id)
 
 
 ## --- rendimiento 70 --- El cuerpo crece al aparecer; después la escala queda quieta y no se
@@ -2916,16 +3165,37 @@ func _escala_cuerpo(v: Dictionary, body: Node3D, k: float, delta: float) -> void
 	v["k_drawn"] = k if sp <= 0.0 else -1.0
 
 
-func _update_ring(e: SimEntity, v: Dictionary) -> void:
+## --- simulación en hilo (proceso/79) --- Los anillos, solo de lo elegido y lo que está bajo el
+## mouse (y los que había que apagar), no de todas las unidades en cada cuadro.
+func _render_anillos() -> void:
+	var ahora := {}
+	if not base_linda.foto(): # --- fluidez 7 --- (modo foto: sin anillos)
+		for id: int in selected:
+			ahora[id] = true
+		if hovered >= 0:
+			ahora[hovered] = true
+	for id: int in _anillos:
+		if not ahora.has(id):
+			var vo: Dictionary = visuals.get(id, {})
+			if vo.has("ring") and vo["ring"] != null:
+				(vo["ring"] as MeshInstance3D).visible = false
+	for id: int in ahora:
+		var v: Dictionary = visuals.get(id, {})
+		if v.has("ring") and v["ring"] != null and not v.has("fuera"):
+			_update_ring(id, v)
+	_anillos = ahora
+
+
+func _update_ring(id: int, v: Dictionary) -> void:
 	var ring: MeshInstance3D = v["ring"]
-	var sel := selected.has(e.id)
-	var hov := hovered == e.id
+	var sel := selected.has(id)
+	var hov := hovered == id
 	ring.visible = (sel or hov) and not base_linda.foto() # --- fluidez 7 --- (modo foto: sin anillos)
-	if ring.visible:
+	if ring.visible and (v["node"] as Node3D).visible:
 		# --- realismo (proceso/76) --- aro fino y sutil (data/interfaz.json → mundo.anillo)
 		var an: Dictionary = Overlay.mundo().get("anillo", {})
 		var c := Color(String(an.get("propio", "ffffff")))
-		if e.owner != local:
+		if int(v.get("owner", -1)) != local:
 			c = Color(String(an["rival"])) if String(an.get("rival", "")) != "" else Palette.UI_BAD
 		c.a = float(an.get("alfa_elegido", 95)) / 100.0
 		if hov and not sel:
@@ -2933,15 +3203,22 @@ func _update_ring(e: SimEntity, v: Dictionary) -> void:
 		(ring.material_override as ShaderMaterial).set_shader_parameter("color", c)
 
 
-func _render_rally() -> void:
-	_rally_flag.visible = false
+func _preparar_rally() -> void:
+	_rally_en = null
 	if selected.size() != 1:
 		return
 	var b: SimEntity = sim.by_id.get(selected.keys()[0])
 	if b == null or not b.is_building() or b.owner != local or not b.rally_set:
 		return
-	_rally_flag.visible = true
-	_rally_flag.position = to_world(b.rally_x, b.rally_y)
+	_rally_en = to_world(b.rally_x, b.rally_y)
+
+
+func _render_rally() -> void:
+	_rally_flag.visible = _rally_en != null
+	if _rally_en == null:
+		return
+	if _rally_flag.position != _rally_en:
+		_rally_flag.position = _rally_en
 	_rally_flag.rotation.y = sin(_time * 2.0) * 0.15
 
 
@@ -2982,13 +3259,10 @@ func _render_fx(delta: float) -> void:
 				node.position.y = -k * k * 3.2
 				node.rotation.z = sin(f["t"] * 30.0) * 0.015 * (1.0 - k)
 			# --- fluidez 3 ---
-			"destello":
-				var e: SimEntity = sim.by_id.get(f["id"])
+			"destello": # (sin la simulación: proceso/79; si no hay visual, queda donde nació)
 				var vd: Dictionary = visuals.get(f["id"], {})
 				if not vd.is_empty() and is_instance_valid(vd["node"]):
 					node.position = (vd["node"] as Node3D).position + Vector3(0, 0.06, 0)
-				elif e != null:
-					node.position = to_world(e.x, e.y, 0.06)
 				var on := fmod(k * float(f["n"]) * 2.0, 2.0) < 1.2
 				var cd: Color = f["color"]
 				(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(cd, (1.0 - k * 0.5) if on else 0.15))

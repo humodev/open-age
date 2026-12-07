@@ -803,6 +803,8 @@ a) Llevar la simulación a otro hilo (es pura, sin nodos) con un doble búfer de
 
 **Respuesta:** a) Llevar la simulación a otro hilo con doble búfer, y que la vista y la interfaz solo recorran lo que se mueve o está en pantalla (2026-11-29, página de consultas).
 
+**Aplicado** (2026-12-06, `proceso/79-simulacion-en-hilo`): los ticks corren en un hilo mientras la vista dibuja con una foto del tick anterior; la vista, el minimapa, el control y las barras recorren solo lo que se ve o cambia. El 4 contra 4 tardío pasa de 7,7 a 13,3 fps; hash igual. `--sim-hilo=0` vuelve a un solo hilo. Lo que falta para pasar de ahí está en la etapa: que la interfaz lea una foto y el hilo siga de un cuadro al otro.
+
 ### C-123 · (red) El relevo por TCP con pérdida de paquetes
 Directo por ENet, la ráfaga sin reenvío dejó el juego parejo hasta 300 ms y 5 % de pérdida. Por el relevo (TCP) un paquete perdido frena todo lo de atrás: con 300 ms y 5 % hay tirones de hasta 2,7 s.
 a) Pasar el relevo a UDP (ENet en el servidor) con la misma ráfaga *(por defecto)* · b) Dejar TCP: con pérdidas normales (menos de 1 %) no se nota

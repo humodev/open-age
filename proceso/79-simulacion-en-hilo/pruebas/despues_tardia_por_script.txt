@@ -1,0 +1,24 @@
+Running as unit: run-p1638733-i1636087.scope; invocation ID: 8f6bb767ce824ab28a56cef73cb8c0f1
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1136 ms
+SIMULACION: en hilo
+CARGA: hash 2119048597 · esperado 2119048597 · igual
+ronda 1: 14.3 fps · cuadro 69.70 ms (peor 116) · vista 7.32 · simulación 36.88 · render CPU 2.61 · GPU 10.63 ms · 1640 llamadas · 7543 mil triángulos
+    interfaz (_process, ms por cuadro): ficha.gd 0.98 · controller.gd 0.83 · cola_global.gd 0.77 · alertas.gd 0.58 · panel_puntaje.gd 0.53 · minimap.gd 0.46 · ondas_agua.gd 0.38 · audio.gd 0.26 · hud.gd 0.17 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · ordenes_capa.gd 0.01
+    hilo: espera 31.97 ms · publicar 5.97 ms · proceso del árbol 105.61 ms por cuadro (proceso/79)
+    publicar: unidades 3.14 · edificios 2.36 · recursos 0.06 · nuevas 0.08 ms por cuadro
+    vista: unidades 4.67 ms (animación 1.22, actualizar 0.87, coros 0.19) · edificios 0.01 ms por cuadro
+ronda 2: 12.6 fps · cuadro 79.16 ms (peor 124) · vista 8.18 · simulación 42.89 · render CPU 2.66 · GPU 13.25 ms · 1721 llamadas · 7580 mil triángulos
+    interfaz (_process, ms por cuadro): ficha.gd 1.14 · cola_global.gd 0.91 · controller.gd 0.84 · alertas.gd 0.71 · panel_puntaje.gd 0.55 · minimap.gd 0.52 · ondas_agua.gd 0.45 · audio.gd 0.26 · hud.gd 0.19 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · ordenes_capa.gd 0.01
+    hilo: espera 36.75 ms · publicar 7.19 ms · proceso del árbol 110.79 ms por cuadro (proceso/79)
+    publicar: unidades 3.58 · edificios 2.55 · recursos 0.06 · nuevas 0.12 ms por cuadro
+    vista: unidades 5.18 ms (animación 1.26, actualizar 0.87, coros 0.17) · edificios 0.02 ms por cuadro
+ronda 3: 13.3 fps · cuadro 75.33 ms (peor 136) · vista 8.16 · simulación 40.05 · render CPU 2.64 · GPU 14.47 ms · 1698 llamadas · 7571 mil triángulos
+    interfaz (_process, ms por cuadro): ficha.gd 1.29 · controller.gd 0.85 · cola_global.gd 0.84 · panel_puntaje.gd 0.61 · minimap.gd 0.50 · alertas.gd 0.49 · ondas_agua.gd 0.43 · audio.gd 0.27 · hud.gd 0.18 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · mundo_capa.gd 0.01
+    hilo: espera 34.11 ms · publicar 7.42 ms · proceso del árbol 121.54 ms por cuadro (proceso/79)
+    publicar: unidades 3.44 · edificios 2.54 · recursos 0.06 · nuevas 0.17 ms por cuadro
+    vista: unidades 4.91 ms (animación 1.30, actualizar 1.03, coros 0.24) · edificios 0.02 ms por cuadro
+niebla: false · local 0
+FPS_PARTIDA minuto 40.3 · 784 unidades activas · 34 en pantalla · graficos alto · lod true · mediana 13.3 · min 12.6 · max 14.3

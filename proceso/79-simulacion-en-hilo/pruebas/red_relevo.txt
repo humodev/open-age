@@ -1,0 +1,44 @@
+Running as unit: run-p1650426-i1637094.scope; invocation ID: 71060a2bc71b4fbbbb4f6ca2cbb5f9d0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:59:37,101 relevo en 127.0.0.1:47990 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47990
+2026-12-06 23:59:37,859 ('127.0.0.1', 55692) en la sala ZCYMQJ como 0 (1 salas)
+2026-12-06 23:59:37,873 ('127.0.0.1', 55694) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+2026-12-06 23:59:37,873 ('127.0.0.1', 55700) rechazado: no hay ninguna sala ZZZZZZ
+RED: Entrando a la sala ZCYMQJ…
+2026-12-06 23:59:37,888 ('127.0.0.1', 55710) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+RED: Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+relevo: sala ZCYMQJ · otra versión: «versión distinta de la del anfitrión: actualicen los dos a la última versión» · código falso: «no hay ninguna sala ZZZZZZ» · mensaje gigante cortado: true · otra versión no se cuela: true
+2026-12-06 23:59:37,908 ('127.0.0.1', 55692) dejó la sala ZCYMQJ
+RED: Pidiendo sala al relevo…
+2026-12-06 23:59:37,908 ('127.0.0.1', 55728) en la sala URZHFG como 0 (2 salas)
+RED: Sala URZHFG: pasale el código al rival
+anfitrión: sala URZHFG en el relevo
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala URZHFG…
+2026-12-06 23:59:42,852 ('127.0.0.1', 55738) en la sala URZHFG como 1 (2 salas)
+RED: Se unió un rival
+RED: ping 35 ms · retardo de entrada 3 → 2 turnos
+RED: ping 13 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:59:46,029 ('127.0.0.1', 55738) dejó la sala URZHFG
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala URZHFG…
+2026-12-06 23:59:47,554 ('127.0.0.1', 42284) en la sala URZHFG como 1 (2 salas)
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 190 ms)
+RED: ping 193 ms · retardo de entrada 3 → 2 turnos
+anfitrión: tick 1200 hash 479931312 · cliente 479931312 · comandos por el relevo [26, 40] · retardo 2 turnos (ping 16 ms)
+cliente: tick 1200 hash 479931312 · anfitrión 479931312 · recuperada por foto en el tick 402
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:59:51,862 ('127.0.0.1', 42284) dejó la sala URZHFG
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:59:51,976 ('127.0.0.1', 55728) dejó la sala URZHFG
+RELEVO: partida de 1200 ticks en 14.1 s
+RED RELEVO: OK

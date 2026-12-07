@@ -25,16 +25,13 @@ func _process(delta: float) -> void:
 		_t = 0.2
 		_ids.clear()
 		var map := view.sim.map
-		for id in view.visuals:
-			var v: Dictionary = view.visuals[id]
-			if v.get("kind", "") != "unit":
-				continue
+		for v: Dictionary in view._unidades: # --- proceso 79 --- solo las unidades (antes, todas las visuales)
 			var node: Node3D = v["node"]
-			if not node.visible:
+			if not node.visible or v.has("fuera") or not v.has("e"):
 				continue
 			var p := node.position
 			if map.is_water(int(p.x), int(p.z)):
-				_ids.append(id)
+				_ids.append((v["e"] as SimEntity).id)
 				if _ids.size() >= MAX:
 					break
 	var n := 0
