@@ -167,7 +167,9 @@ static func soltar() -> void:
 	_tpl = {}
 	for md: Dictionary in _modelos.values(): # --- aldeanos de Meshy ---
 		var msk: Variant = md.get("sk")
-		if msk is Skeleton3D and is_instance_valid(msk) and not (msk as Skeleton3D).is_inside_tree():
+		if "@" in str(md.get("id", "")): # --- proceso 81 --- el alias comparte el esqueleto de su modelo
+			continue
+		if is_instance_valid(msk) and msk is Skeleton3D and not (msk as Skeleton3D).is_inside_tree():
 			(msk as Skeleton3D).free()
 	_modelos = {}
 
@@ -1147,6 +1149,22 @@ static func _modelo_id(id: String) -> Dictionary:
 		return {}
 	if _modelos.has(id):
 		return _modelos[id]
+	# --- arte y detalle (proceso/81) --- «modelo@tipo»: el mismo modelo de Meshy de otra unidad
+	# del pueblo (malla, esqueleto y animaciones compartidos), con su propia legibilidad (la
+	# tela, la armadura pintada, la parte del equipo y las piezas de ese tipo). Así las figuras
+	# de KayKit pasan a la gente de su pueblo sin gastar créditos.
+	if "@" in id:
+		var base := _modelo_id(id.get_slice("@", 0))
+		if base.is_empty():
+			_modelos[id] = {}
+			return {}
+		var md := base.duplicate()
+		md["id"] = id + ":"
+		md["mats"] = {}
+		md["mallas"] = {}
+		md["leg"] = _leg_modelo(id)
+		_modelos[id] = md
+		return md
 	var t0 := Time.get_ticks_usec()
 	var md := _armar_modelo(id, (mc.get("lista", {}) as Dictionary).get(id, {}))
 	us_retarget += Time.get_ticks_usec() - t0
@@ -1294,6 +1312,11 @@ static func _leg_modelo(id: String) -> Dictionary:
 	var sol: Dictionary = mc.get("soldados", {})
 	for civ: String in sol:
 		for tipo: String in sol[civ]:
+			if str(sol[civ][tipo]) == id and tipo == "guia" and l.has("guias"): # --- proceso 81 ---
+				var gg: Dictionary = l["guias"]
+				var rg := mezclar(gg.get("_", {}), gg.get("por_civ", {}).get(civ, {}))
+				rg["_clase"] = "guia"
+				return rg
 			if str(sol[civ][tipo]) == id:
 				var s: Dictionary = l.get("soldados", {})
 				var pc: Dictionary = s.get("por_civ", {}).get(civ, {})

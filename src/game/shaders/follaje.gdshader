@@ -13,6 +13,7 @@ uniform sampler2D hojas : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform vec3 tinte : source_color = vec3(1.0);
 uniform float translucidez = 0.45;
 uniform float brillo = 1.4; // las hojas de FLUX salen oscuras sobre negro
+uniform float saturacion = 1.0; // --- proceso 81 --- el verde apagado como el del AoE4 (arte_vegetacion.json → hojas_saturacion_pct)
 uniform float map_size = 128.0;
 varying float ao_v;
 varying float fogl;
@@ -38,6 +39,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(hojas, UV);
 	vec3 c = t.rgb * COLOR.rgb * tinte * brillo * mix(0.62, 1.0, ao_v);
+	c = mix(vec3(niebla_luma(c)), c, saturacion);
 	c = mix(mix(vec3(niebla_luma(c)), c, niebla_sat) * niebla_tinte, c, fogvis);
 	ALBEDO = c * fogl;
 	ALPHA = t.a;

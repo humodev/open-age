@@ -820,6 +820,8 @@ Para C-119 hacía falta una unidad religiosa y ningún pueblo tenía una. Sumé 
 
 a) Así, y se confirma con cada comunidad *(por defecto)* · b) Religiosos en los seis (karai, ngenpin o machi, y un religioso de Palmares), después de consultar · c) Una sola figura común para todos («peregrino»), sin nombre propio
 
+*Nota (2026-12-06, `proceso/81-arte-y-detalle`):* ya tienen retrato, ícono y figura 3D (sobre el aldeano de su pueblo, con bastón, sin nada sagrado en la mano). Se suman a la consulta: la faja del color del equipo sobre el hábito del *phra* y del *mänäkos*, el bastón del tujá (que no se lea como *yvyra'i*) y el retrato del umu con barba (a rehacer).
+
 **Respuesta:**
 
 ## Selección de pueblo (2026-12-02, `proceso/74`)
@@ -842,7 +844,7 @@ a) Seguir sin voz: golpes y notas, como ahora *(por defecto)* · b) Grabar palab
 Los árboles ya son de tarjetas con hojas pintadas por FLUX, por especie y región, con viento; el suelo, texturas PBR de Poly Haven. Lo que más falta contra el AoE4 es grano fino en el suelo (piedritas, matas secas y helechos sueltos en todo el mapa, no solo junto al monte) y bajar la saturación del verde.
 a) Seguir con lo mismo: más detalle suelto en el suelo y verde más apagado *(por defecto)* · b) Rehacer los árboles con modelos de alta (Meshy o el pipeline local) y hornear tarjetas desde ellos · c) Está bien así; pasar a otra cosa
 
-**Respuesta:**
+**Respuesta:** a) por defecto (sin respuesta del autor). **Aplicado** (2026-12-06, `proceso/81-arte-y-detalle`): grano suelto en todo el mapa (piedritas, matas secas, pastitos, helechos chicos, florcitas y hojarasca por bioma, con MultiMesh y densidad por preset; `data/arte_vegetacion.json → grano`), verde apagado (hojas 72 %, pasto 74 %, suelo 64 %: el llano pasó de 0,35 a 0,29 de saturación, dentro del AoE4; la selva, de 0,52 a 0,45), sin la mancha negra bajo los edificios (sombra de contacto y suelo pisado en degradé) y +7–15 % de detalle fino. Falta el contraste (caminos y campos) y el verde de la selva.
 
 ## Mecánicas tipo AoE4 (2026-12-06, `proceso/83`, `docs/diseno/30`)
 

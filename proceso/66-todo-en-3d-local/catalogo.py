@@ -245,7 +245,8 @@ def personas():
             usados[idm].append({"civ": civ, "tipo": "aldeano", "nombre": f"aldeano ({sexo})"})
     for civ, tt in soldados.items():
         for t, idm in (tt.items() if isinstance(tt, dict) else []):
-            usados[idm].append({"civ": civ, "tipo": t, "nombre": t})
+            # proceso 81: «modelo@tipo» usa el mismo modelo con otra legibilidad
+            usados[idm.split("@")[0]].append({"civ": civ, "tipo": t, "nombre": t + (" (mismo modelo)" if "@" in idm else "")})
     for idm, d in sorted(lista.items()):
         g = d["glb"].removeprefix("res://")
         sold = idm.startswith("sol_")
@@ -348,13 +349,14 @@ def todo():
                       "rig": None, "color_equipo": {"metodo": "sin color", "cobertura_pct": None},
                       "debilidades": f"{e.get('nombre', k)}: tronco y ramas de corteza y racimos de tarjetas con viento; dos niveles de detalle",
                       "rehacer_meshy": {"prioridad": "baja", "motivo": "las tarjetas con hojas de FLUX ya son más realistas que una malla de Meshy"}})
-    items.append({"grupo": "kaykit", "modelo": "personas_kaykit", "fuente": "kaykit", "usos": [],
+    kk = [{"civ": c, "tipo": t, "nombre": t} for c, tt in ANIM.get("legibilidad", {}).get("kaykit", {}).get("por_civ", {}).items() for t in tt]
+    items.append({"grupo": "kaykit", "modelo": "personas_kaykit", "fuente": "kaykit", "usos": kk,
                   "glb": "assets/animaciones/kaykit/personas_kaykit.glb",
                   "receta": {"origen": "KayKit (Kay Lousberg), licencia CC0: ver assets/CREDITOS.md",
                              "extraer": "tools/kaykit_extraer.py"},
                   "rig": "esqueleto de KayKit (el de referencia de los nuestros)",
                   "color_equipo": {"metodo": "figura de respaldo con la ropa del equipo (CivMeshes)", "cobertura_pct": None},
-                  "debilidades": "estilo genérico: solo se ve en pueblos sin modelo propio", "rehacer_meshy": {"prioridad": "baja",
+                  "debilidades": "estilo genérico: desde el proceso 81 solo lo usan las tropas extranjeras (compañías portuguesa y japonesa, defensores chinos de Suan Phlu; con armadura, tabardo y piezas de legibilidad.kaykit) y los rivales de campaña sin modelo propio", "rehacer_meshy": {"prioridad": "baja",
                   "motivo": "es la biblioteca de animaciones; no se reemplaza"}})
     # GLB del repo que nadie usa (versiones viejas, intentos): para no perderles el rastro.
     vistos = {i["glb"] for i in items if i.get("glb")}

@@ -12,6 +12,7 @@ var _splat_img: Image
 var _chunks := {} # Vector2i -> MeshInstance3D
 var _unit_k := 1.0 # escala de las unidades (reglas.json, escala_visual)
 var _clutter_at := {} # casilla -> [multimesh, índice] del detalle del suelo
+var grano: GranoSuelo # --- arte y detalle (proceso/81) ---
 var _splat_tex: ImageTexture
 static var _vn := 0
 const O := SimEntity.Order
@@ -104,6 +105,8 @@ func setup(s: Sim, local_player: int) -> void:
 	_build_ground()
 	_build_resources()
 	_build_clutter()
+	grano = GranoSuelo.new() # --- arte y detalle (proceso/81) --- grano suelto en todo el mapa
+	grano.armar(self, sim, DetalleSuelo.material())
 	_build_crags()
 	_precalentar_recintos()
 	var n := sim.map.n
@@ -507,6 +510,8 @@ func _flatten_footprint(e: SimEntity) -> void:
 			t.origin.y = height_at(t.origin.x, t.origin.z) - 0.02
 			cl[2] = t
 			(cl[0] as MultiMesh).set_instance_transform(cl[1], t)
+	if grano != null: # --- arte y detalle (proceso/81) ---
+		grano.reasentar(e.tx - m - 1, e.ty - m - 1, e.tx + e.w + m + 1, e.ty + e.h + m + 1)
 	var c0 := Vector2i(maxi(0, e.tx - m - 1) / CHUNK, maxi(0, e.ty - m - 1) / CHUNK)
 	var c1 := Vector2i(mini(vn - 2, e.tx + e.w + m + 1) / CHUNK, mini(vn - 2, e.ty + e.h + m + 1) / CHUNK)
 	for cz in range(c0.y, c1.y + 1):
@@ -673,6 +678,8 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 			var cl: Array = _clutter_at.get(Vector2i(i, j), [])
 			if not cl.is_empty():
 				(cl[0] as MultiMesh).set_instance_transform(cl[1], Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+	if grano != null: # --- arte y detalle (proceso/81) ---
+		grano.ocultar(e.tx, e.ty, e.w, e.h)
 	# Muros, puertas, caminos y campos siguen el suelo: no lo aplanan (proceso/64).
 	if not e.def.get("transitable", false) and Piezas.clase(e.def) == Piezas.Clase.NADA:
 		_flatten_footprint(e)
@@ -681,8 +688,16 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 			_splat_tex.update(_splat_img)
 		var dec := Decal.new()
 		dec.texture_albedo = _contact_tex()
-		dec.size = Vector3(e.w * 1.25, 2.0, e.h * 1.25)
-		dec.modulate = Color(0, 0, 0, 0.55)
+		# --- arte y detalle (proceso/81) --- la sombra de contacto era negra al 55 % y salía un
+		# cuarto de la huella: bajo los modelos más chicos que su huella (el lof) se veía como
+		# una mancha negra. Ahora es tierra oscura, suave y pegada al pie (ambiente.json →
+		# modelos.contacto).
+		var ct: Dictionary = Ambiente.of(sim.terrain).get("modelos", {}).get("contacto", {})
+		var ck := float(ct.get("escala_pct", 125)) / 100.0
+		dec.size = Vector3(e.w * ck, 2.0, e.h * ck)
+		var cc := Ambiente.col(ct.get("color", "000000"))
+		cc.a = Ambiente.pct(ct.get("alfa", 55))
+		dec.modulate = cc
 		dec.position.y = 0.2
 		dec.cull_mask = CAPA_SUELO
 		root.add_child(dec)
@@ -777,8 +792,12 @@ static func _pisada() -> Texture2D:
 				# Rectángulo de esquinas redondas que se desvanece al borde, roto por el ruido.
 				var q := Vector2(maxf(absf(u) - 0.55, 0.0), maxf(absf(v) - 0.55, 0.0)).length() / 0.45
 				var n := nz.get_noise_2d(x, y)
-				var a := clampf(1.0 - smoothstep(0.55, 1.0, q + n * 0.35), 0.0, 1.0)
-				var l := 0.82 + 0.3 * nz.get_noise_2d(x * 3.1 + 40.0, y * 3.1)
+				# --- arte y detalle (proceso/81) --- tierra pisada que se va abriendo hacia afuera
+				# (no un parche parejo): fuerte al pie, en gradiente y rota por el ruido, con grano
+				# fino de huellas y terrones.
+				var a := clampf(1.0 - smoothstep(0.2, 1.0, q + n * 0.4), 0.0, 1.0)
+				a *= 0.8 + 0.2 * clampf(1.0 - q, 0.0, 1.0)
+				var l := 0.86 + 0.22 * nz.get_noise_2d(x * 3.1 + 40.0, y * 3.1) + 0.1 * nz.get_noise_2d(x * 9.0 - 70.0, y * 9.0)
 				img.set_pixel(x, y, Color(l, l, l, a))
 		img.generate_mipmaps()
 		_pisada_tex = ImageTexture.create_from_image(img)
@@ -1260,7 +1279,7 @@ func _cuadrupedo(e: SimEntity, team: Color) -> CuadrupedoAnimado.Estado:
 	if m.is_empty():
 		return null
 	var md := CuadrupedoAnimado._modelo(str(m["montura"]))
-	var st := CuadrupedoAnimado.crear(md, float(md["alto_persona"]) * k, team)
+	var st := CuadrupedoAnimado.crear(md, float(md["alto_persona"]) * k, team, CuadrupedoAnimado.pelaje(str(m["montura"]), e.id)) # --- proceso 81 --- pelajes
 	var style: Dictionary = sim.dp(e.owner).civ.get("estilo", {})
 	if AldeanoAnimado.usa({"funcion": "civil"}):
 		var tropa: Dictionary = _age_cfg(e.owner, _age_of(e.owner)).get("tropa", {})

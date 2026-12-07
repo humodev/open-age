@@ -13,6 +13,7 @@ static func material() -> ShaderMaterial:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = preload("res://src/game/shaders/grass.gdshader")
+		_mat.set_shader_parameter("saturacion", float(Vegetacion.cfg().get("pasto_saturacion_pct", 100)) / 100.0) # --- proceso 81 ---
 	return _mat
 
 

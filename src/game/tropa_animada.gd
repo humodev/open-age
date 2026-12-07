@@ -18,6 +18,8 @@ static func equipo(civ: String, forma: String, type: String, fn: String) -> Dict
 	var eq: Dictionary = (tipos.get(type, tipos.get("_" + fn, {})) as Dictionary).duplicate()
 	eq.merge(tr.get("por_forma", {}).get(forma, {}).get(type, {}), true)
 	eq.merge(tr.get("por_civ", {}).get(civ, {}).get(type, {}), true)
+	eq["_civ"] = civ # --- proceso 81 --- para la ropa de las figuras de KayKit (legibilidad.kaykit)
+	eq["_tipo"] = type
 	return eq
 
 
@@ -53,9 +55,49 @@ static func malla(style: Dictionary, team: Color, eq: Dictionary, tropa: Diction
 	if eq.has("tocado") and not casco: # --- paso 6, par 3 --- el tocado propio de la unidad en su pueblo
 		_tocado(parts, str(eq["tocado"]), Color(eq.get("tocado_color", "#a63a2a")), head, hb)
 	_armas(parts, eq, sk, c, team, Color(tropa.get("escudo_borde", (c["cuero"] as Color).to_html())))
+	_ropa_kaykit(parts, sk, team, str(eq.get("_civ", "")), str(eq.get("_tipo", "")))
 	var mesh := AldeanoAnimado._skinned(parts)
 	_meshes[key] = mesh
 	return mesh
+
+
+## --- arte y detalle (proceso/81) --- Las figuras de KayKit que quedan (las tropas extranjeras:
+## la compañía portuguesa, la japonesa, los defensores chinos de Suan Phlu) con lo mismo que los
+## soldados de Meshy del proceso 77: armadura de pecho del color de su material, tabardo del
+## color del equipo adelante y atrás (no todo el cuerpo) y piezas que cambian la silueta.
+## data/arte_animaciones.json → legibilidad.kaykit («_» y por_civ[pueblo][tipo]).
+static func _ropa_kaykit(parts: Array, sk: Skeleton3D, team: Color, civ: String, tipo: String) -> void:
+	var kk: Dictionary = AldeanoAnimado.leg().get("kaykit", {})
+	if kk.is_empty() or civ == "" or tipo == "":
+		return
+	var pc: Dictionary = kk.get("por_civ", {}).get(civ, {}).get(tipo, {})
+	if pc.is_empty():
+		return
+	var lg := AldeanoAnimado.mezclar(kk.get("_", {}), pc)
+	var A := AldeanoAnimado
+	var ch: Vector3 = A._P(sk, "chest")
+	var sp: Vector3 = A._P(sk, "spine")
+	var cb := sk.find_bone("chest")
+	var sb := sk.find_bone("spine")
+	if lg.has("armadura"):
+		var ar := Color(str(lg["armadura"]))
+		parts.append([A._cyl(0.119, 0.101, 0.15, 12), Transform3D(Basis.from_scale(Vector3(1, 1, 0.68)), ch + Vector3(0, 0.07, 0)), ar, cb, A.Pieza.METAL if bool(lg.get("armadura_metal", false)) else A.Pieza.MADERA])
+		parts.append([A._cyl(0.101, 0.094, 0.1, 12), Transform3D(Basis.from_scale(Vector3(1, 1, 0.7)), sp + Vector3(0, 0.05, 0)), ar.darkened(0.12), sb, A.Pieza.METAL if bool(lg.get("armadura_metal", false)) else A.Pieza.MADERA])
+	if bool(lg.get("tabardo", false)):
+		var tc := team.darkened(0.08)
+		for lado in [1.0, -1.0]:
+			parts.append([A._box(Vector3(0.1, 0.17, 0.01)), Transform3D(Basis.IDENTITY, ch + Vector3(0, 0.06, 0.085 * lado)), tc, cb])
+			parts.append([A._box(Vector3(0.09, 0.14, 0.01)), Transform3D(Basis.IDENTITY, sp + Vector3(0, -0.02, 0.075 * lado)), tc, sb])
+	var piezas: Array = lg.get("piezas", [])
+	if piezas.is_empty():
+		return
+	# Las medidas de la plantilla, como las de un modelo (tools/regiones_equipo.py): la cabeza
+	# de la figura (AldeanoAnimado.cuerpo) está 7,8 cm sobre el hueso y mide 6,8 cm de radio.
+	var head: Vector3 = A._P(sk, "head") + Vector3(0, 0.078, 0.005)
+	var H := head.y + 0.072
+	var md := {"leg": {"piezas": piezas}, "sk": sk, "aabb": AABB(Vector3.ZERO, Vector3(0.3, H, 0.3)),
+		"medidas": {"cabeza": [head.x / H, head.y / H, head.z / H], "cabeza_r": 0.068 / H, "coronilla": 1.0, "cintura": [0.095 / H, 0.07 / H, 0.0]}}
+	parts.append_array(_piezas_modelo(md, team))
 
 
 ## --- soldados de Meshy (proceso/62) --- Solo el arma, el escudo (centro del color del equipo) y
@@ -273,6 +315,13 @@ static func _arma(parts: Array, arma: String, sk: Skeleton3D, c: Dictionary, lar
 			parts.append([AldeanoAnimado._sphere(0.025, 6), X.call(Vector3(0, 0.34, 0)), Color("f2c14a"), slot, AldeanoAnimado.Pieza.PIEL])
 		"vara":
 			parts.append([AldeanoAnimado._cyl(0.01, 0.011, 0.95), X.call(Vector3(0, 0.15, 0)), wood, slot, M])
+		"facao": # --- arte y detalle (proceso/81) --- facão de Palmares: hoja ancha de un filo,
+			# que se ensancha hacia la punta, con mango de madera oscura (proceso/49-arte-palmares)
+			parts.append([AldeanoAnimado._cyl(0.013, 0.015, 0.12), X.call(Vector3(0, 0.0, 0)), dark, slot, M])
+			parts.append([AldeanoAnimado._box(Vector3(0.05, 0.016, 0.022)), X.call(Vector3(0.0, 0.062, 0)), dark, slot, M])
+			parts.append([AldeanoAnimado._box(Vector3(0.04, 0.2, 0.006)), X.call(Vector3(0.006, 0.17, 0)), metal, slot, AldeanoAnimado.Pieza.METAL])
+			parts.append([AldeanoAnimado._box(Vector3(0.056, 0.16, 0.006)), X.call(Vector3(0.016, 0.33, 0), Basis(Vector3.FORWARD, -0.1)), metal, slot, AldeanoAnimado.Pieza.METAL])
+			parts.append([AldeanoAnimado._box(Vector3(0.012, 0.36, 0.008)), X.call(Vector3(-0.014, 0.25, 0)), metal.darkened(0.35), slot, AldeanoAnimado.Pieza.METAL]) # el lomo
 
 
 ## Arco en la mano izquierda (handslot.l). Con el arco tenso, el +z del hueso apunta arriba y
@@ -344,7 +393,24 @@ static func _escudo(parts: Array, kind: String, sk: Skeleton3D, team: Color, bor
 	var g := sk.get_bone_global_rest(slot)
 	var cara := Basis(Vector3.RIGHT, PI / 2) # el eje del cilindro, hacia +z
 	var z := float(AldeanoAnimado.cfg().get("tropas", {}).get("escudo_z", 0.06))
-	if kind == "cuadrado":
+	if kind == "palma": # --- arte y detalle (proceso/81) --- escudo largo de palma tejida (Palmares,
+		# proceso/49): tablillas horizontales en óvalo, de dos tonos de paja, con el borde oscuro
+		# y una franja del color del equipo de arriba abajo en las dos caras.
+		var pv: Variant = c.get("palma", "#b39a5e")
+		var paja: Color = pv if pv is Color else Color(str(pv))
+		var alto := 0.36
+		var ancho := 0.21
+		var n := 9
+		for i in n:
+			var t := (float(i) + 0.5) / n * 2.0 - 1.0
+			var w := ancho * sqrt(maxf(0.0, 1.0 - t * t)) + 0.03
+			var col := paja.darkened(0.12) if i % 2 == 0 else paja.lightened(0.06)
+			parts.append([AldeanoAnimado._box(Vector3(w, alto / n * 1.05, 0.016)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02 + t * alto * 0.5, z)), col, slot, AldeanoAnimado.Pieza.MADERA])
+		parts.append([AldeanoAnimado._box(Vector3(0.022, alto * 0.98, 0.024)), g * Transform3D(Basis.IDENTITY, Vector3(-ancho * 0.5 - 0.008, 0.02, z)), borde, slot, AldeanoAnimado.Pieza.MADERA])
+		parts.append([AldeanoAnimado._box(Vector3(0.022, alto * 0.98, 0.024)), g * Transform3D(Basis.IDENTITY, Vector3(ancho * 0.5 + 0.008, 0.02, z)), borde, slot, AldeanoAnimado.Pieza.MADERA])
+		parts.append([AldeanoAnimado._box(Vector3(0.07, alto * 0.92, 0.01)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z + 0.011)), team.darkened(0.12), slot])
+		parts.append([AldeanoAnimado._box(Vector3(0.07, alto * 0.92, 0.01)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z - 0.011)), team.darkened(0.12), slot])
+	elif kind == "cuadrado":
 		parts.append([AldeanoAnimado._box(Vector3(0.25, 0.25, 0.014)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z)), borde, slot, AldeanoAnimado.Pieza.MADERA])
 		parts.append([AldeanoAnimado._box(Vector3(0.2, 0.2, 0.01)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z + 0.008)), team.darkened(0.15), slot])
 		parts.append([AldeanoAnimado._box(Vector3(0.2, 0.2, 0.01)), g * Transform3D(Basis.IDENTITY, Vector3(0, 0.02, z - 0.008)), team.darkened(0.15), slot]) # --- legibilidad --- las dos caras

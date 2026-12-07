@@ -2795,7 +2795,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `ayutthaya_m`
 
-- **Usos:** ayutthaya · `aldeano` (aldeano (m))
+- **Usos:** ayutthaya · `aldeano` (aldeano (m)); ayutthaya · `guia` (guia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_aldeanos/ayutthaya_m.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2817,7 +2817,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `etiopia_m`
 
-- **Usos:** etiopia · `aldeano` (aldeano (m))
+- **Usos:** etiopia · `aldeano` (aldeano (m)); etiopia · `guia` (guia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_aldeanos/etiopia_m.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2839,7 +2839,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `guaranies_m`
 
-- **Usos:** guaranies · `aldeano` (aldeano (m))
+- **Usos:** guaranies · `aldeano` (aldeano (m)); guaranies · `guia` (guia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_aldeanos/guaranies_m.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2861,7 +2861,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `inca_m`
 
-- **Usos:** tawantinsuyu · `aldeano` (aldeano (m))
+- **Usos:** tawantinsuyu · `aldeano` (aldeano (m)); tawantinsuyu · `guia` (guia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_aldeanos/inca_m.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2872,7 +2872,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `mapuches_f`
 
-- **Usos:** mapuches · `aldeano` (aldeano (f))
+- **Usos:** mapuches · `aldeano` (aldeano (f)); mapuches · `guia` (guia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_aldeanos/mapuches_f.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2905,7 +2905,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `palmares_m`
 
-- **Usos:** palmares · `aldeano` (aldeano (m))
+- **Usos:** palmares · `aldeano` (aldeano (m)); palmares · `guia` (guia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_aldeanos/palmares_m.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2929,7 +2929,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_ayutthaya_hondero`
 
-- **Usos:** ayutthaya · `hondero` (hondero)
+- **Usos:** ayutthaya · `hondero` (hondero); ayutthaya · `explorador` (explorador (mismo modelo)); ayutthaya · `guardia_distancia` (guardia_distancia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/ayutthaya_hondero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2951,7 +2951,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_ayutthaya_ngao`
 
-- **Usos:** ayutthaya · `ngao` (ngao)
+- **Usos:** ayutthaya · `ngao` (ngao); ayutthaya · `guardia` (guardia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/ayutthaya_ngao.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2962,7 +2962,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_etiopia_guerrero_gasa`
 
-- **Usos:** etiopia · `guerrero_gasa` (guerrero_gasa)
+- **Usos:** etiopia · `guerrero_gasa` (guerrero_gasa); etiopia · `guardia` (guardia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2973,7 +2973,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_etiopia_hondero`
 
-- **Usos:** etiopia · `hondero` (hondero)
+- **Usos:** etiopia · `hondero` (hondero); etiopia · `explorador` (explorador (mismo modelo)); etiopia · `guardia_distancia` (guardia_distancia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/etiopia_hondero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2984,7 +2984,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_etiopia_lancero`
 
-- **Usos:** etiopia · `lancero` (lancero)
+- **Usos:** etiopia · `lancero` (lancero); etiopia · `arcabucero` (arcabucero (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/etiopia_lancero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -2995,7 +2995,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_guaranies_guerrero`
 
-- **Usos:** guaranies · `guerrero` (guerrero)
+- **Usos:** guaranies · `guerrero` (guerrero); guaranies · `kaaguygua` (kaaguygua (mismo modelo)); guaranies · `guardia` (guardia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/guaranies_guerrero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3006,7 +3006,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_guaranies_hondero`
 
-- **Usos:** guaranies · `hondero` (hondero)
+- **Usos:** guaranies · `hondero` (hondero); guaranies · `explorador` (explorador (mismo modelo)); guaranies · `guardia_distancia` (guardia_distancia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/guaranies_hondero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3017,7 +3017,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_guaranies_lancero`
 
-- **Usos:** guaranies · `lancero` (lancero)
+- **Usos:** guaranies · `lancero` (lancero); guaranies · `arcabucero` (arcabucero (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/guaranies_lancero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3028,7 +3028,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_mapuches_guerrero`
 
-- **Usos:** mapuches · `guerrero` (guerrero)
+- **Usos:** mapuches · `guerrero` (guerrero); mapuches · `infanteria_montada` (infanteria_montada (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/mapuches_guerrero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3039,7 +3039,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_mapuches_hondero`
 
-- **Usos:** mapuches · `hondero` (hondero)
+- **Usos:** mapuches · `hondero` (hondero); mapuches · `explorador` (explorador (mismo modelo)); mapuches · `guardia_distancia` (guardia_distancia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/mapuches_hondero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3061,7 +3061,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_mapuches_lancero`
 
-- **Usos:** mapuches · `lancero` (lancero)
+- **Usos:** mapuches · `lancero` (lancero); mapuches · `guardia` (guardia (mismo modelo)); mapuches · `arcabucero` (arcabucero (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/mapuches_lancero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3083,7 +3083,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_palmares_guerrero`
 
-- **Usos:** palmares · `guerrero` (guerrero)
+- **Usos:** palmares · `guerrero` (guerrero); palmares · `capitao_mocambo` (capitao_mocambo (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/palmares_guerrero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3094,7 +3094,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_palmares_hondero`
 
-- **Usos:** palmares · `hondero` (hondero)
+- **Usos:** palmares · `hondero` (hondero); palmares · `explorador` (explorador (mismo modelo)); palmares · `guardia_distancia` (guardia_distancia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/palmares_hondero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3105,7 +3105,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_palmares_lancero`
 
-- **Usos:** palmares · `lancero` (lancero)
+- **Usos:** palmares · `lancero` (lancero); palmares · `guarnicao_cerca` (guarnicao_cerca (mismo modelo)); palmares · `guardia` (guardia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/palmares_lancero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3149,7 +3149,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_tawantinsuyu_hondero`
 
-- **Usos:** tawantinsuyu · `hondero` (hondero)
+- **Usos:** tawantinsuyu · `hondero` (hondero); tawantinsuyu · `galgueros` (galgueros (mismo modelo)); tawantinsuyu · `explorador` (explorador (mismo modelo)); tawantinsuyu · `guardia_distancia` (guardia_distancia (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/tawantinsuyu_hondero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3160,7 +3160,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `sol_tawantinsuyu_lancero`
 
-- **Usos:** tawantinsuyu · `lancero` (lancero)
+- **Usos:** tawantinsuyu · `lancero` (lancero); tawantinsuyu · `awqa` (awqa (mismo modelo)); tawantinsuyu · `guardia` (guardia (mismo modelo)); tawantinsuyu · `arcabucero` (arcabucero (mismo modelo))
 - **Fuente:** meshy
 - **GLB:** `assets/generados/modelos/meshy_soldados/tawantinsuyu_lancero.glb`
 - **Referencia:** `hoja FLUX (proceso/57 o 62): comfyui/output/<pueblo>_gouache/hoja_*_31.png` (semilla None)
@@ -3801,12 +3801,12 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `personas_kaykit`
 
-- **Usos:** —
+- **Usos:** ayutthaya · `arcabucero` (arcabucero); ayutthaya · `compania_japonesa` (compania_japonesa); ayutthaya · `defensores_suan_phlu` (defensores_suan_phlu)
 - **Fuente:** kaykit
 - **GLB:** `assets/animaciones/kaykit/personas_kaykit.glb`
 - **Rig:** esqueleto de KayKit (el de referencia de los nuestros)
 - **Color del equipo:** figura de respaldo con la ropa del equipo (CivMeshes)
-- **Debilidades:** estilo genérico: solo se ve en pueblos sin modelo propio
+- **Debilidades:** estilo genérico: desde el proceso 81 solo lo usan las tropas extranjeras (compañías portuguesa y japonesa, defensores chinos de Suan Phlu; con armadura, tabardo y piezas de legibilidad.kaykit) y los rivales de campaña sin modelo propio
 - **Rehacer en Meshy:** baja — es la biblioteca de animaciones; no se reemplaza
 
 ## GLB sin uso (versiones viejas e intentos)
