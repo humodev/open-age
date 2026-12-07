@@ -3011,4 +3011,4 @@ func _render_fx(delta: float) -> void:
 
 
 func set_grid(on: bool) -> void:
-	ground_mat.set_shader_parameter("grid_alpha", 0.09 if on else 0.0)
+	ground_mat.set_shader_parameter("grid_alpha", Construccion.num("cuadricula_global_alfa", 0.09) if on else 0.0) # --- proceso 80 --- tenue: la fuerte va alrededor del cursor

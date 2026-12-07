@@ -201,10 +201,10 @@ func _dibujar_tarjeta(b: Button, i: int) -> void:
 		var c := Vector2(r.size.x * 0.5, 1.5)
 		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 0), c + Vector2(10, 0), c + Vector2(0, 10)]), Palette.UI_ACCENT)
 	elif b.is_hovered():
-		b.draw_rect(r, Color(1, 1, 1, 0.07))
-		b.draw_rect(r.grow(-1), Color(1, 1, 1, 0.35), false, 1.0)
+		b.draw_rect(r, Palette.velo(0.07))
+		b.draw_rect(r.grow(-1), Palette.velo(0.35), false, 1.0)
 	if b.has_focus() and not sel:
-		b.draw_rect(r.grow(-1), Color.WHITE, false, 2.0)
+		b.draw_rect(r.grow(-1), Palette.hover_texto(), false, 2.0)
 
 
 ## Tamaño de las tarjetas para que las siete entren en la columna sin barra (1366×768 a 4K).
@@ -311,8 +311,9 @@ func _dibujar_ficha() -> void:
 		var lado := minf(r.size.y * 0.95, r.size.x * 0.62)
 		var dst := Rect2(r.end - Vector2(lado, lado) - Vector2(16, 12), Vector2(lado, lado))
 		var alfa := float(FichaPueblo.cfg().get("fondo_alfa", 0.42))
-		_det.draw_texture_rect(a["tex"], dst, false, Color(0.5, 0.47, 0.43, alfa))
-		var fondo := Color("13110e")
+		# --- menú colorido --- (proceso/80) con el tema claro, el hito lavado sobre el algodón
+		_det.draw_texture_rect(a["tex"], dst, false, Color(1, 1, 1, alfa * 0.6) if Palette.claro() else Color(0.5, 0.47, 0.43, alfa))
+		var fondo := Color(Hud.MARCO.color("fondo_abajo", "13110e")) if Palette.claro() else Color("13110e")
 		var izq := dst.position.x
 		_det.draw_polygon(PackedVector2Array([Vector2(izq, dst.position.y), Vector2(izq + lado * 0.45, dst.position.y), Vector2(izq + lado * 0.45, dst.end.y), Vector2(izq, dst.end.y)]),
 			PackedColorArray([Color(fondo, 0.85), Color(fondo, 0.0), Color(fondo, 0.0), Color(fondo, 0.85)]))
@@ -471,7 +472,7 @@ func _icono(k: String, clave: String) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func() -> void:
 		var r := Rect2(Vector2.ZERO, c.size)
-		c.draw_rect(r, Color(0, 0, 0, 0.35))
+		c.draw_rect(r, Palette.velo(0.1) if Palette.claro() else Color(0, 0, 0, 0.35))
 		if not a.is_empty():
 			c.draw_texture_rect(a["tex"], r.grow(-2), false)
 		else: # sin arte pintado: el ícono de la grilla (data/iconos.json → tipos) o su glifo
@@ -557,7 +558,7 @@ func _boton(t: String, cb: Callable) -> Button:
 
 func _draw() -> void:
 	# Todo el fondo es el papel común: el menú queda tapado.
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.03, 0.96))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.UI_BG, 1.0) if Palette.claro() else Color(0.03, 0.03, 0.03, 0.96))
 	if Hud.MARCO.pintado():
 		var antes: String = Hud.MARCO.pueblo
 		Hud.MARCO.set_pueblo("")

@@ -113,6 +113,13 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	ctrl = c
 	cam = camera
 	local = local_player
+	# --- menú colorido --- (proceso/80) la partida va con el tema de hud_estilo.tema_hud («oscuro»
+	# por defecto; --tema_hud=claro para probar la variante clara). El menú pone el claro después.
+	var th := str(MARCO.cfg().get("tema_hud", "oscuro"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tema_hud="):
+			th = a.split("=")[1]
+	Palette.tema(th)
 	# --- interfaz pintada --- (proceso/68) la faja del HUD es la del pueblo del jugador
 	MARCO.set_pueblo(str(sim.players[local]["civ"]) if local >= 0 and local < sim.players.size() else "")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -995,14 +1002,14 @@ func _make_theme() -> Theme:
 	t.default_font = font
 	t.default_font_size = Hud.ts(16)
 	var btn := StyleBoxFlat.new()
-	btn.bg_color = Color(1, 1, 1, 0.06)
+	btn.bg_color = Palette.velo(0.06)
 	btn.set_corner_radius_all(6)
 	btn.content_margin_left = 18
 	btn.content_margin_right = 18
 	btn.content_margin_top = 10
 	btn.content_margin_bottom = 10
 	var hov := btn.duplicate() as StyleBoxFlat
-	hov.bg_color = Color(1, 1, 1, 0.12)
+	hov.bg_color = Palette.velo(0.12)
 	var prs := btn.duplicate() as StyleBoxFlat
 	prs.bg_color = Color(Palette.UI_ACCENT, 0.3)
 	t.set_stylebox("normal", "Button", btn)
@@ -1015,7 +1022,7 @@ func _make_theme() -> Theme:
 			t.set_stylebox(par[0], "Button", pin)
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	t.set_color("font_color", "Button", Palette.UI_TEXT)
-	t.set_color("font_hover_color", "Button", Color.WHITE)
+	t.set_color("font_hover_color", "Button", Palette.hover_texto())
 	t.set_font("font", "Button", font_b)
 	t.set_color("font_color", "Label", Palette.UI_TEXT)
 	return t

@@ -235,6 +235,7 @@ func _draw() -> void:
 	_tip_lines = []
 	_draw_sites()
 	_draw_ranges(info)
+	_draw_planeadas() # --- construcción como AoE4 --- (proceso/80)
 	if ctrl.mode == "place" and ctrl.place_type != "":
 		_draw_placement()
 	_draw_obras() # --- fluidez 2 ---
@@ -370,16 +371,124 @@ func _draw_placement() -> void:
 			if e.owner == local and e.type == type and _on_screen(WorldView.to_world(e.x, e.y)):
 				var ec := _gp(e.x / P, e.y / P)
 				_draw_area(_shape(e.tx - sep + 1, e.ty - sep + 1, e.tx + sep - 1 + e.w, e.ty + sep - 1 + e.h, 0.0), ec, Color(Palette.UI_BAD, 0.6), 0.06, 1.5)
+	# --- construcción como AoE4 --- (proceso/80) la cuadrícula alrededor del cursor mientras se coloca
+	_draw_cuadricula(Vector2(cx, cz), Vector2(tam[0], tam[1]))
 	if ctrl._line_drag:
 		_tip_lines = ctrl.linea_info # --- fluidez 2 --- tramos, costo, cuántos alcanzan y huecos
 		return
-	# Casillas de la huella: verdes, doradas (ladera que rinde) o rojas (bloquean).
+	# Casillas de la huella: azafrán (libre), turquesa (ladera que rinde) o bermellón (bloquean).
 	for c in Colocacion.casillas(sim, type, tile.x, tile.y, local):
-		var col: Color = [Color(0.45, 1.0, 0.55, 0.28), Color(Palette.UI_ACCENT, 0.45), Color(1.0, 0.3, 0.25, 0.55)][c[2]]
+		var col: Color = [Construccion.color("valido", "f2c14e", 0.2), Construccion.color("ladera", "6fd6c4", 0.45), Construccion.color("invalido", "e8432e", 0.5)][c[2]] # --- proceso 80 --- los colores del plano
 		var q := PackedVector2Array([_gp(c[0] + 0.06, c[1] + 0.06), _gp(c[0] + 0.94, c[1] + 0.06), _gp(c[0] + 0.94, c[1] + 0.94), _gp(c[0] + 0.06, c[1] + 0.94)])
 		draw_colored_polygon(q, col)
+	# --- construcción como AoE4 --- trazo de lápiz de la huella, del color del plano
+	var ok := Colocacion.motivo(sim, local, type, tile.x, tile.y) == ""
+	_boceto(float(tile.x), float(tile.y), float(tam[0]), float(tam[1]), Construccion.color("valido" if ok else "invalido", "f2c14e" if ok else "e8432e"), 1.0)
 	# Renglones junto al cursor: van en una capa encima de los paneles.
 	_tip_lines = Colocacion.detalles(sim, local, type, tile.x, tile.y)
+
+
+# --- construcción como AoE4 --- (proceso/80-menu-y-construccion; data/interfaz.json → construccion)
+## Cuadrícula de casillas alrededor de `centro` (en casillas) mientras se coloca: sigue el relieve y
+## se apaga hacia el borde del radio. Un solo lote de líneas por cuadro.
+func _draw_cuadricula(centro: Vector2, tam: Vector2) -> void:
+	var rad := int(Construccion.num("cuadricula_radio", 7))
+	var a0 := Construccion.num("cuadricula_alfa", 0.5)
+	var cc := Construccion.color("cuadricula_color", "fff2c4")
+	var x0 := int(floor(centro.x - tam.x * 0.5)) - rad
+	var z0 := int(floor(centro.y - tam.y * 0.5)) - rad
+	var x1 := int(ceil(centro.x + tam.x * 0.5)) + rad
+	var z1 := int(ceil(centro.y + tam.y * 0.5)) + rad
+	var n := float(sim.map.n)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var lejos := float(rad) + maxf(tam.x, tam.y) * 0.5
+	for x in range(x0, x1 + 1):
+		for z in range(z0, z1):
+			if x < 0 or z < 0 or x > n or z + 1 > n:
+				continue
+			var d := Vector2(x, z + 0.5).distance_to(centro) / lejos
+			if d >= 1.0:
+				continue
+			pts.append(_gp(x, z, 0.04))
+			pts.append(_gp(x, z + 1, 0.04))
+			cols.append(Color(cc, a0 * (1.0 - d * d)))
+	for z in range(z0, z1 + 1):
+		for x in range(x0, x1):
+			if x < 0 or z < 0 or x + 1 > n or z > n:
+				continue
+			var d := Vector2(x + 0.5, z).distance_to(centro) / lejos
+			if d >= 1.0:
+				continue
+			pts.append(_gp(x, z, 0.04))
+			pts.append(_gp(x + 1, z, 0.04))
+			cols.append(Color(cc, a0 * (1.0 - d * d)))
+	if not pts.is_empty():
+		draw_multiline_colors(pts, cols, 1.0)
+
+
+## Contorno de la huella como un boceto de lápiz: dos trazos corridos medio píxel y las líneas de
+## construcción que se pasan de las esquinas (como en un plano dibujado a mano).
+func _boceto(x: float, z: float, w: float, h: float, col: Color, alfa: float) -> void:
+	var esq := [_gp(x, z, 0.08), _gp(x + w, z, 0.08), _gp(x + w, z + h, 0.08), _gp(x, z + h, 0.08)]
+	var tr := Construccion.num("huella_trazo_px", 2.5)
+	var cerrado := PackedVector2Array(esq)
+	cerrado.append(esq[0])
+	draw_polyline(cerrado, Color(0, 0, 0, 0.35 * alfa), tr + 2.0, true)
+	draw_polyline(cerrado, Color(col, alfa), tr, true)
+	var corrido := PackedVector2Array()
+	for p: Vector2 in cerrado:
+		corrido.append(p + Vector2(1.2, -0.8))
+	draw_polyline(corrido, Color(col.lightened(0.35), 0.45 * alfa), 1.0, true)
+	# Líneas de construcción: cada lado se pasa un poco de la esquina.
+	for i in 4:
+		var a: Vector2 = esq[i]
+		var b: Vector2 = esq[(i + 1) % 4]
+		var u := (b - a).normalized() * 9.0
+		draw_line(a - u, a, Color(col, 0.7 * alfa), 1.0, true)
+		draw_line(b, b + u, Color(col, 0.7 * alfa), 1.0, true)
+
+
+## Obras propias sin terminar: las que todavía no empezó nadie (planeadas con Mayús) como planos
+## (rayado y contorno de lápiz que late) y todas con su barra de avance encima, como el AoE4.
+func _draw_planeadas() -> void:
+	var col := Construccion.color("planeada_color", "f2c14e")
+	var alfa := Construccion.num("planeada_alfa", 0.85)
+	var bw := Construccion.num("avance_ancho_px", 54)
+	var bh := Construccion.num("avance_alto_px", 6)
+	var bc := Construccion.color("avance_color", "f2c14e")
+	for e in sim.actives:
+		if not e.alive or e.owner != local or not e.is_building() or e.built:
+			continue
+		if e.def.get("linea", false) or e.def.get("camino", false):
+			continue
+		var wp := WorldView.to_world(e.x, e.y)
+		if not _on_screen(wp):
+			continue
+		var k := float(e.progress) / maxf(1.0, float(e.build_time))
+		if e.progress <= 0:
+			var pulso := 0.75 + 0.25 * sin(_time * 3.0 + e.id)
+			var q := PackedVector2Array([_gp(e.tx, e.ty), _gp(e.tx + e.w, e.ty), _gp(e.tx + e.w, e.ty + e.h), _gp(e.tx, e.ty + e.h)])
+			draw_colored_polygon(q, Color(col, 0.12 * alfa))
+			# rayado diagonal del plano
+			var rayas := PackedVector2Array()
+			var paso := 0.5
+			var t := paso
+			while t < float(e.w + e.h):
+				var a := Vector2(e.tx + minf(t, e.w), e.ty + maxf(0.0, t - e.w))
+				var b := Vector2(e.tx + maxf(0.0, t - e.h), e.ty + minf(t, e.h))
+				rayas.append(_gp(a.x, a.y, 0.08))
+				rayas.append(_gp(b.x, b.y, 0.08))
+				t += paso
+			draw_multiline(rayas, Color(col, 0.35 * alfa * pulso), 1.0)
+			_boceto(e.tx, e.ty, e.w, e.h, col, alfa * pulso)
+		# Barra de avance sobre la obra.
+		var top := cam.cam.unproject_position(wp + Vector3(0, 1.2 + e.h * 0.25, 0))
+		var r := Rect2(top - Vector2(bw * 0.5, bh * 0.5), Vector2(bw, bh))
+		draw_rect(r.grow(1.5), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0.0, 1.0), r.size.y)), bc)
+		draw_rect(r.grow(1.5), Color(bc.lightened(0.4), 0.8), false, 1.0)
+# --- fin construcción como AoE4 ---
 
 
 # --- comercio --- (proceso/33-comercio, §3 y §4)
@@ -564,7 +673,7 @@ func _draw_orders() -> void:
 				if e.order == O.RETURN:
 					t = sim.by_id.get(e.aux)
 			O.BUILD:
-				col = Palette.UI_ACCENT
+				col = Construccion.color("linea_obra_color", "f2c14e") # --- proceso 80 --- el color del plano
 			O.GARRISON:
 				col = Color(0.75, 0.85, 1.0)
 		# Con muchas unidades seleccionadas solo se marcan los destinos de movimiento:
@@ -574,7 +683,7 @@ func _draw_orders() -> void:
 		var last := from
 		var lc := Color(col, 0.8)
 		if end.x >= 0:
-			if few and e.order in [O.MOVE, O.ATTACK_MOVE] and e.path_i < e.path.size():
+			if few and e.order in [O.MOVE, O.ATTACK_MOVE, O.BUILD] and e.path_i < e.path.size(): # --- proceso 80 --- también a la obra
 				for i in range(e.path_i, e.path.size()):
 					var pt := _gp(e.path[i].x + 0.5, e.path[i].y + 0.5, 0.1)
 					_dash(dashes, last, pt, lc, 7.0)
@@ -582,7 +691,8 @@ func _draw_orders() -> void:
 			var pe := _gp(end.x / P, end.y / P, 0.1)
 			var am := e.order == O.ATTACK_MOVE # --- proceso 72 --- el ataque en movimiento corre hacia el destino y lleva cruz
 			var amd: Dictionary = EfectosCombate.cfg().get("legibilidad", {}).get("ataque_mover", {})
-			_dash(dashes, last, pe, lc, 7.0 if few else (7.0 if am else 0.0), float(amd.get("corre_px_s", 26.0)) if am else 0.0)
+			var ob := e.order == O.BUILD # --- proceso 80 --- la línea a la obra corre hacia el sitio
+			_dash(dashes, last, pe, lc, 7.0 if few else (7.0 if am else 0.0), float(amd.get("corre_px_s", 26.0)) if (am or ob) else 0.0)
 			dots[Vector2i(end / P)] = [pe, col, 3.0, "x" if am else ""]
 			last = pe
 		# Órdenes en cola (mayúsculas): siguen desde el destino actual, numeradas.
@@ -590,6 +700,8 @@ func _draw_orders() -> void:
 		for i in queued.size():
 			var q: Array = queued[i]
 			var qc := Color("ff8a5c") if q[2] else Palette.UI_GOOD
+			if q.size() > 3 and q[3]: # --- proceso 80 --- obra en cola: el color del plano
+				qc = Construccion.color("linea_obra_color", "f2c14e")
 			var pq := _gp(q[0] / P, q[1] / P, 0.1)
 			_dash(dashes, last, pq, Color(qc, 0.8), 5.0)
 			var key := Vector2i(int(q[0] / P), int(q[1] / P))

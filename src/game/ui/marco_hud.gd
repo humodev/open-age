@@ -15,7 +15,25 @@ static func cfg() -> Dictionary:
 		_cfg = (all as Dictionary).get("hud_estilo", {}) if all is Dictionary else {}
 		if _cfg.is_empty():
 			_cfg = {"_vacio": true}
+	# --- menú colorido --- (proceso/80) con el tema claro, hud_estilo.claro encima (también adentro de pintado)
+	if Palette.claro() and _cfg.has("claro"):
+		if _cfg_claro.is_empty():
+			_cfg_claro = _fundir(_cfg, _cfg["claro"])
+		return _cfg_claro
 	return _cfg
+
+
+static var _cfg_claro: Dictionary = {}
+
+
+static func _fundir(base: Dictionary, encima: Dictionary) -> Dictionary:
+	var out := base.duplicate()
+	for k in encima:
+		if k == "_doc":
+			continue
+		out[k] = _fundir(base[k], encima[k]) if base.get(k) is Dictionary and encima[k] is Dictionary else encima[k]
+	return out
+# --- fin menú colorido ---
 
 
 ## Valor numérico de hud_estilo (o de una sección: "banda", "seleccion"…).

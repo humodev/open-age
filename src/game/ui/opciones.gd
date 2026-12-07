@@ -257,7 +257,7 @@ static func _db(pct: float) -> float:
 static func dialogo(host: Control, main: Node) -> PanelContainer:
 	Hud.load_fonts()
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
+	dim.color = Color(0.3, 0.18, 0.06, 0.35) if Palette.claro() else Color(0, 0, 0, 0.5) # --- menú colorido ---
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dim.theme = tema()
@@ -606,7 +606,7 @@ static func _panel_teclas() -> VBoxContainer:
 		b.custom_minimum_size = Vector2(96, 0)
 		b.add_theme_font_size_override("font_size", Hud.ts(15))
 		var compacto := StyleBoxFlat.new()
-		compacto.bg_color = Color(1, 1, 1, 0.08)
+		compacto.bg_color = Palette.velo(0.08)
 		compacto.set_corner_radius_all(5)
 		compacto.content_margin_top = 2
 		compacto.content_margin_bottom = 2
@@ -734,14 +734,17 @@ static var _toggle_cache := {}
 ## acento y la perilla va a la derecha; apagado, la píldora es gris claro (antes no se veía
 ## sobre el fondo oscuro y quedaba solo un punto suelto: "Sitios sagrados ●", ronda 3).
 static func interruptor(on: bool, disabled := false) -> Texture2D:
-	var key := "%s%s" % [on, disabled]
+	var key := "%s%s%s" % [on, disabled, Palette.tema_actual] # --- menú colorido --- uno por tema
 	if _toggle_cache.has(key):
 		return _toggle_cache[key]
 	var w := 40
 	var h := 22
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var track := Palette.UI_ACCENT if on else Color(1, 1, 1, 0.28)
+	var track := Palette.UI_ACCENT if on else Palette.velo(0.28)
 	var knob := Color(0.08, 0.08, 0.09) if on else Color(0.92, 0.92, 0.92)
+	if Palette.claro(): # --- menú colorido --- (proceso/80) apagado: pista de tinta suave y botón de algodón
+		track = Palette.UI_GOOD if on else Color(Palette.UI_DIM, 0.55)
+		knob = Color("fffaf0")
 	if disabled:
 		track.a *= 0.4
 		knob.a *= 0.5
@@ -788,16 +791,16 @@ static func tema() -> Theme:
 	t.set_icon("unchecked_disabled", "CheckButton", interruptor(false, true))
 	t.default_font_size = Hud.ts(17)
 	var btn := StyleBoxFlat.new()
-	btn.bg_color = Color(1, 1, 1, 0.08)
+	btn.bg_color = Palette.velo(0.08)
 	btn.set_corner_radius_all(6)
 	btn.content_margin_left = 16
 	btn.content_margin_right = 16
 	btn.content_margin_top = 8
 	btn.content_margin_bottom = 8
-	btn.border_color = Color(1, 1, 1, 0.12)
+	btn.border_color = Palette.velo(0.12)
 	btn.set_border_width_all(1)
 	var hov := btn.duplicate() as StyleBoxFlat
-	hov.bg_color = Color(1, 1, 1, 0.14)
+	hov.bg_color = Palette.velo(0.14)
 	var prs := btn.duplicate() as StyleBoxFlat
 	prs.bg_color = Color(Palette.UI_ACCENT, 0.3)
 	var foc := btn.duplicate() as StyleBoxFlat
@@ -815,12 +818,12 @@ static func tema() -> Theme:
 					t.set_stylebox(par[0], cls, pin)
 		t.set_stylebox("focus", cls, foc)
 		t.set_color("font_color", cls, Palette.UI_TEXT)
-		t.set_color("font_hover_color", cls, Color.WHITE)
-		t.set_color("font_pressed_color", cls, Color.WHITE)
+		t.set_color("font_hover_color", cls, Palette.hover_texto())
+		t.set_color("font_pressed_color", cls, Palette.hover_texto())
 		t.set_font("font", cls, Hud.font_b)
 	t.set_color("font_color", "Label", Palette.UI_TEXT)
 	var track := StyleBoxFlat.new()
-	track.bg_color = Color(1, 1, 1, 0.16)
+	track.bg_color = Palette.velo(0.16)
 	track.set_corner_radius_all(3)
 	track.content_margin_top = 3
 	track.content_margin_bottom = 3
@@ -833,7 +836,7 @@ static func tema() -> Theme:
 	t.set_font("font", "PopupMenu", Hud.font)
 	t.set_font_size("font_size", "PopupMenu", Hud.ts(17))
 	t.set_color("font_color", "PopupMenu", Palette.UI_TEXT)
-	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	t.set_color("font_hover_color", "PopupMenu", Palette.hover_texto())
 	return t
 
 

@@ -50,8 +50,11 @@ func _ready() -> void:
 		if a.begins_with("--preset="):
 			PartidaConfig.aplicar_preset(cfg, a.split("=")[1])
 
+	if Palette.claro(): # --- menú colorido --- (proceso/80) el cuadro del menú bajo el algodón
+		theme = MenuColorido.tema()
+		MenuColorido.fondo_pantalla(self)
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.025, 0.03, 0.82)
+	dim.color = Color(0, 0, 0, 0) if Palette.claro() else Color(0.02, 0.025, 0.03, 0.82)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
@@ -363,11 +366,11 @@ func _small_button(text: String, cb: Callable) -> Button:
 	b.add_theme_font_override("font", Hud.font)
 	b.add_theme_font_size_override("font_size", Hud.ts(14))
 	var n := StyleBoxFlat.new()
-	n.bg_color = Color(1, 1, 1, 0.07)
+	n.bg_color = Palette.velo(0.07)
 	n.set_corner_radius_all(5)
 	n.content_margin_left = 10
 	n.content_margin_right = 10
-	n.border_color = Color(1, 1, 1, 0.08)
+	n.border_color = Palette.velo(0.12)
 	n.set_border_width_all(1)
 	var h := n.duplicate() as StyleBoxFlat
 	h.bg_color = Color(Palette.UI_ACCENT, 0.22)

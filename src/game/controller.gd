@@ -70,7 +70,7 @@ var _ghost: MeshInstance3D
 var _line_drag := false
 var _line_start := Vector2i.ZERO
 var _line_ghosts: Array[MeshInstance3D] = []
-var _ghost_mat: StandardMaterial3D
+var _ghost_mat: ShaderMaterial # --- construcción como AoE4 --- (proceso/80) el plano en gouache
 # --- fluidez 2 --- muro: encadenar desde el extremo, puerta en el trazo, cifras y huecos
 var _line_chain := Vector2i(-1, -1) # extremo del último trazo puesto con Mayús
 var _line_skip := false # el trazo arranca en el extremo anterior: esa casilla ya tiene muro
@@ -110,9 +110,7 @@ func setup(s: Sim, v: WorldView, c: RtsCamera, local_player: int) -> void:
 	cam = c
 	local = local_player
 	_ghost = MeshInstance3D.new()
-	_ghost_mat = StandardMaterial3D.new()
-	_ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghost_mat = Construccion.material()
 	_ghost.material_override = _ghost_mat
 	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ghost.visible = false
@@ -1009,7 +1007,7 @@ func _process(_delta: float) -> void:
 		# --- fin fluidez 2 ---
 		_ghost.position = Vector3(tx + tam[0] / 2.0, 0.02, ty + tam[1] / 2.0)
 		var ok := sim.can_place(place_type, tx, ty, local) and sim.can_afford(local, sim.dp(local).cost_of(place_type, sim.players[local]["age"]))
-		_ghost_mat.albedo_color = Color(0.5, 1.0, 0.6, 0.55) if ok else Color(1.0, 0.35, 0.3, 0.55)
+		Construccion.pintar(_ghost_mat, "ok" if ok else "no")
 		_ghost.set_meta("tile", Vector2i(tx, ty))
 		if _line_drag:
 			_ghost.visible = false
@@ -1480,6 +1478,38 @@ func _place() -> void:
 		submenu = Grilla.RAIZ # --- grilla --- (colocado el edificio, la grilla vuelve a la raíz)
 
 
+## --- construcción como AoE4 --- (proceso/80) Para las capturas (--planeadas=N): pone N obras de
+## `tipo` con Mayús en lugares libres alrededor de (cx, cy), como si el jugador las encolara, con los
+## aldeanos seleccionados. Paga lo que falte. Devuelve cuántas puso.
+func planear_para_captura(tipo: String, n: int, cx: int, cy: int) -> int:
+	var dd := sim.dp(local)
+	if not dd.edificios.has(tipo) or cola == null:
+		return 0
+	var ids := []
+	for e in selected_entities():
+		if e.owner == local and e.fn == "civil":
+			ids.append(e.id)
+	var tam: Array = dd.edificios[tipo]["tam"]
+	var puestas := 0
+	var usadas: Array[Rect2i] = []
+	for r in range(3, 14):
+		for k in 16:
+			if puestas >= n:
+				return puestas
+			var v := Vector2(r, 0).rotated(TAU * k / 16.0)
+			var t := Vector2i(cx + int(v.x), cy + int(v.y))
+			var rr := Rect2i(t, Vector2i(int(tam[0]) + 1, int(tam[1]) + 1))
+			if usadas.any(func(u: Rect2i) -> bool: return u.intersects(rr)) or not sim.can_place(tipo, t.x, t.y, local):
+				continue
+			var cost := dd.cost_of(tipo, sim.players[local]["age"])
+			for c in cost:
+				sim.players[local]["res"][c] = int(sim.players[local]["res"].get(c, 0)) + int(cost[c])
+			cola.colocar(ids, tipo, t.x, t.y, puestas > 0)
+			usadas.append(rr)
+			puestas += 1
+	return puestas
+
+
 func _key(k: InputEventKey) -> void:
 	var code := k.physical_keycode
 	if code == KEY_ESCAPE:
@@ -1925,7 +1955,7 @@ func _show_line(tiles: Array) -> void:
 	while _line_ghosts.size() < tiles.size():
 		var g := MeshInstance3D.new()
 		g.mesh = view.building_mesh_for(local, place_type, sim.dp(local).edificios[place_type])
-		g.material_override = _ghost_mat.duplicate()
+		g.material_override = Construccion.material()
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		view.add_child(g)
 		_line_ghosts.append(g)
@@ -1939,12 +1969,7 @@ func _show_line(tiles: Array) -> void:
 			continue
 		var t: Array = tiles[i]
 		g.position = Vector3(t[0] + 0.5, 0.02, t[1] + 0.5)
-		var col := Color(0.5, 1.0, 0.6, 0.55)
-		if estados[i] == "puerta":
-			col = Color(Palette.UI_ACCENT, 0.7)
-		elif estados[i] != "ok":
-			col = Color(1.0, 0.35, 0.3, 0.55)
-		(g.material_override as StandardMaterial3D).albedo_color = col
+		Construccion.pintar(g.material_override, "ok" if estados[i] == "ok" else ("puerta" if estados[i] == "puerta" else "no"))
 	linea_info = plan["info"]
 	# --- fin fluidez 2 ---
 

@@ -33,8 +33,11 @@ func _ready() -> void:
 	_civ_keys = _data.civs.keys().filter(func(k: String) -> bool: return not _data.civs[k].civ.get("solo_ia", false))
 	_civ_keys.sort()
 	_map_keys = _data.reglas["terrenos"].keys()
+	if Palette.claro(): # --- menú colorido --- (proceso/80) el cuadro del menú bajo el algodón
+		theme = MenuColorido.tema()
+		MenuColorido.fondo_pantalla(self)
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.025, 0.03, 0.82)
+	dim.color = Color(0, 0, 0, 0) if Palette.claro() else Color(0.02, 0.025, 0.03, 0.82)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()

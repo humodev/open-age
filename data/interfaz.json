@@ -244,6 +244,31 @@
     "margen_borde": 4.0
   },
   "hud_estilo": {
+    "tema_hud": "oscuro",
+    "_doc_tema_hud": "--- menú colorido --- (proceso/80) «oscuro» (por defecto) o «claro»: la variante clara del HUD, con la paleta del menú. Para probarla: cambiar acá o pasar --tema_hud=claro.",
+    "claro": {
+      "_doc": "--- menú colorido --- (proceso/80) Lo que cambia del marco con el tema claro (Palette.tema): fondos y borde de los paneles, y del papel pintado la superficie de algodón, los botones claros y menos degradé. Las fajas de los pueblos quedan iguales.",
+      "fondo_arriba": "f6eedd",
+      "fondo_abajo": "ecdfc6",
+      "borde": "9a6a1e",
+      "borde_alfa": 0.7,
+      "brillo": "ffffff",
+      "sombra_alfa": 0.22,
+      "casilla_vacia": "e9dcc2",
+      "pintado": {
+        "superficie": "res://assets/ui/menu/superficie_clara.webp",
+        "degrade_alfa": 0.07,
+        "grano_alfa": 0.5,
+        "marca_alfa": 0.25,
+        "boton": {
+          "normal": "res://assets/ui/menu/boton_claro_normal.png",
+          "hover": "res://assets/ui/menu/boton_claro_hover.png",
+          "pressed": "res://assets/ui/menu/boton_claro_pressed.png",
+          "disabled": "res://assets/ui/menu/boton_claro_disabled.png",
+          "margen": 12
+        }
+      }
+    },
     "_doc": "--- interfaz como AoE4 --- (proceso/67; src/game/ui/marco_hud.gd y src/game/hud.gd) Un solo marco para los paneles del HUD. Colores en hex sin #. fondo_arriba/fondo_abajo: degradé del fondo (con alfa); borde, brillo (arista de arriba) y ornamento (rombos de las esquinas) con su alfa; sombra_px/sombra_alfa: sombra sobre el mundo; radio: esquinas en px. El fondo de las casillas (casilla_vacia) no puede ser más claro que el FONDO de tests/test_paleta.gd (contraste de los textos). cabecera_alfa/cabecera_fin: franja del color del dueño en la cabecera de la selección (fin: hasta qué fracción del ancho). pastilla_*: cantidades de aldeanos y ociosos. ocioso_pulso_s: período del pulso del botón de ociosos cuando hay alguno.",
     "fondo_arriba": "2a2520",
     "fondo_abajo": "13110e",
@@ -348,5 +373,261 @@
         "dificil": 3
       }
     }
+  },
+  "temas": {
+    "_doc": "--- menú colorido --- (proceso/80; Palette.tema) Colores de la interfaz por tema. «oscuro»: el de siempre (papel de tierra, letra clara), el del HUD. «claro»: algodón y tinta, el del menú principal y sus pantallas (campañas, a medida, red, opciones, créditos); el HUD lo usa solo si hud_estilo.tema_hud es «claro». Hex sin # (8 cifras: con alfa). tests/test_paleta.gd mide el contraste WCAG de texto, atenuado, acento, bueno, malo y neutro sobre el papel más oscuro del tema claro (menu_colorido.papel.papel_min), y el blanco de sobre_color sobre cada color de botón de menu_colorido.",
+    "oscuro": {
+      "ui": {
+        "bg": "131417e6",
+        "bg_2": "1c1d20f2",
+        "linea": "ffffff12",
+        "texto": "ece8e1",
+        "atenuado": "9a958c",
+        "acento": "e3b23c",
+        "neutro": "9fc3e6",
+        "malo": "ff5a26",
+        "bueno": "85f2c4",
+        "sobre_color": "fffaf0"
+      }
+    },
+    "claro": {
+      "ui": {
+        "bg": "f7efdfeb",
+        "bg_2": "efe3cbf2",
+        "linea": "3a2a1a24",
+        "texto": "2b2233",
+        "atenuado": "574c60",
+        "acento": "8a4b00",
+        "neutro": "2c4f96",
+        "malo": "b0241c",
+        "bueno": "006078",
+        "sobre_color": "fffaf0"
+      },
+      "paleta": [
+        {
+          "nombre": "Algodón",
+          "color": "f6eedd",
+          "fuente": "Blanco cálido de la shamma y la netela etíopes (algodón de Shewa y Gondar) y del algodón hilado guaraní (aó poí): el papel de todo el menú."
+        },
+        {
+          "nombre": "Tinta de añil y nogal",
+          "color": "2b2233",
+          "fuente": "Texto: tinta oscura con algo de añil, la del índigo de los tintes andinos y de Ayutthaya. No es fondo: los fondos no bajan del algodón."
+        },
+        {
+          "nombre": "Cochinilla",
+          "color": "b0204e",
+          "fuente": "Rojo-magenta de la cochinilla del aguayo y la lliklla andina (rojos y magentas del Cusco y Q'ero)."
+        },
+        {
+          "nombre": "Turquesa",
+          "color": "0b6f74",
+          "fuente": "Turquesa de las cuentas y de los tintes de cobre de los Andes y del Pacífico; aguas del Paraná."
+        },
+        {
+          "nombre": "Añil",
+          "color": "33429a",
+          "fuente": "Índigo (añil): tintes de Ayutthaya (pha khram) y de África occidental y central, llegado a Palmares; azul de los ponchos mapuches."
+        },
+        {
+          "nombre": "Verde selva",
+          "color": "1f6e45",
+          "fuente": "Verde de la selva paranaense y de la mata atlántica de Palmares; verde de los andenes en temporada de lluvias."
+        },
+        {
+          "nombre": "Verde andino",
+          "color": "5d8a2e",
+          "fuente": "Verde amarillento del ichu y de los andenes de maíz; el verde de la lana teñida con chilca."
+        },
+        {
+          "nombre": "Ocre",
+          "color": "c47a1c",
+          "fuente": "Tierras de ocre de la pintura mural y la cerámica de los seis pueblos; arcilla roja de Misiones."
+        },
+        {
+          "nombre": "Azafrán",
+          "color": "e2a41f",
+          "fuente": "Amarillo del azafrán y la cúrcuma de las telas de Ayutthaya; amarillo del qolle en los tintes andinos."
+        },
+        {
+          "nombre": "Oro siamés",
+          "color": "c9a04a",
+          "fuente": "Oro de la laca dorada (lai rot nam) y del benjarong de Ayutthaya, el mismo de su faja (proceso/68)."
+        },
+        {
+          "nombre": "Rojo de tibeb",
+          "color": "b8322a",
+          "fuente": "Rojo de las rayas del tibeb etíope y de la faja mapuche (trariwe)."
+        }
+      ]
+    }
+  },
+  "menu_colorido": {
+    "_doc": "--- menú colorido --- (proceso/80; src/game/menu.gd y src/game/ui/menu_colorido.gd) Menú principal claro como el del AoE4 pero de día: un cuadro en gouache de fondo (FLUX local, tools/menu_colorido.py; uno por pueblo y uno común, elegido al azar al abrir o con --fondo=clave), velo de algodón a la izquierda bajo los botones, botones grandes con la faja tejida de un pueblo (proceso/68) y un panel destacado (la próxima misión de campaña o un consejo). velo: alfa a la izquierda y fracción del ancho donde se apaga. primarios y secundarios: id, texto, subtítulo, color del botón y faja. papel: el algodón del tema claro (papel: color medio; papel_min: el más oscuro que puede quedar; grano: cuánto del grano de proceso/68 se guarda) y los botones claros.",
+    "fondo": "azar",
+    "fondos": {
+      "comun": {
+        "fuente": "comun_11",
+        "pie": "Un valle de muchos colores",
+        "luz": 1.04,
+        "color": 1.08
+      },
+      "tawantinsuyu": {
+        "fuente": "tawantinsuyu_11",
+        "pie": "Andenes y qollqa en un valle de los Andes",
+        "luz": 1.04,
+        "color": 1.08
+      },
+      "mapuches": {
+        "fuente": "mapuches_11",
+        "pie": "Pradera junto al río, bosque y volcán",
+        "luz": 1.04,
+        "color": 1.08
+      },
+      "guaranies": {
+        "fuente": "guaranies_11",
+        "pie": "Monte y río, canoas en la barranca roja",
+        "luz": 1.04,
+        "color": 1.08
+      },
+      "etiopia": {
+        "fuente": "etiopia_12",
+        "pie": "Ambas y campos de tef en el altiplano",
+        "luz": 1.04,
+        "color": 1.08
+      },
+      "palmares": {
+        "fuente": "palmares_11",
+        "pie": "Cerros de la mata atlántica, palmeras y roza",
+        "luz": 1.04,
+        "color": 1.08
+      },
+      "ayutthaya": {
+        "fuente": "ayutthaya_12",
+        "pie": "Río, casas sobre pilotes y arrozales",
+        "luz": 1.04,
+        "color": 1.08
+      }
+    },
+    "velo": {
+      "color": "f6eedd",
+      "alfa": 0.9,
+      "hasta": 0.56
+    },
+    "titulo_px": 92,
+    "subtitulo_px": 22,
+    "primario_px": [
+      460,
+      84
+    ],
+    "primario_texto_px": 30,
+    "primario_sub_px": 16,
+    "secundario_px": [
+      148,
+      52
+    ],
+    "secundario_texto_px": 19,
+    "faja_px": 22,
+    "primarios": [
+      {
+        "id": "jugar",
+        "texto": "Jugar",
+        "sub": "Escaramuza, partida a medida, cargar y repeticiones",
+        "color": "b0204e",
+        "faja": "tawantinsuyu"
+      },
+      {
+        "id": "campanas",
+        "texto": "Campañas",
+        "sub": "Seis historias contadas desde adentro",
+        "color": "0b6f74",
+        "faja": "etiopia"
+      },
+      {
+        "id": "arte_guerra",
+        "texto": "Arte de la guerra",
+        "sub": "Cinco misiones cortas, una idea cada una",
+        "color": "33429a",
+        "faja": "mapuches"
+      },
+      {
+        "id": "multijugador",
+        "texto": "Multijugador",
+        "sub": "1 contra 1 en red local o por IP",
+        "color": "1f6e45",
+        "faja": "ayutthaya"
+      }
+    ],
+    "secundarios": [
+      {
+        "id": "opciones",
+        "texto": "Opciones",
+        "faja": "guaranies"
+      },
+      {
+        "id": "creditos",
+        "texto": "Créditos",
+        "faja": "palmares"
+      },
+      {
+        "id": "salir",
+        "texto": "Salir",
+        "faja": "neutro"
+      }
+    ],
+    "destacado": {
+      "consejos": ["Con Mayús podés poner varias obras seguidas: quedan como planos dorados y los aldeanos las levantan en orden.", "Cada pueblo tiene su propia riqueza y su forma de ganarla: mirá «Su motor» en la ficha del pueblo, al elegirlo.", "Los sitios sagrados los toma solo la unidad religiosa de cada pueblo. Tenerlos todos un rato largo también gana la partida.", "F1 a F4 vuelven a las cámaras guardadas con Ctrl + F1…F4, como en el AoE4.", "El Arte de la guerra enseña una idea por misión, con medallas por tiempo: economía, defensa, contadores, sitios y asedio."],
+      "ancho_px": 440,
+      "titulo": "Próxima misión",
+      "sin_campana": "Consejo",
+      "faja": "guaranies",
+      "color": "8f4f0e"
+    },
+    "papel": {
+      "papel": "f4ead6",
+      "papel_min": "e2d3b6",
+      "grano": 0.4,
+      "boton": {
+        "normal": {
+          "luz": 1.03,
+          "filete": "b07a2c"
+        },
+        "hover": {
+          "luz": 1.06,
+          "filete": "c9861a",
+          "tinte": "ffe6a8",
+          "tinte_alfa": 0.25
+        },
+        "pressed": {"luz": 1.01, "filete": "8a4b00", "tinte": "f2c14e", "tinte_alfa": 0.1},
+        "disabled": {"luz": 1.04, "filete": "a89c88"}
+      }
+    },
+    "pantalla": {
+      "_doc": "Pantallas de adentro (campañas, a medida, red, créditos): el cuadro del fondo y encima el algodón a este alfa; tira de colores arriba (la paleta).",
+      "papel_alfa": 0.84,
+      "tira_px": 8
+    }
+  },
+  "construccion": {
+    "_doc": "--- construcción como AoE4 --- (proceso/80; src/game/controller.gd, src/game/ui/mundo_capa.gd y src/game/shaders/plano.gdshader) Modo de construir: el edificio fantasma como un plano en gouache (color del plano, filo de luz y rayado que corre), válido o no; la cuadrícula solo alrededor del cursor mientras se coloca (radio en casillas, alfa al centro); la huella con su trazo de lápiz; las obras planeadas con Mayús como planos que quedan hasta que se terminan, con su número de orden; la barra de avance de las obras propias y la línea del aldeano a su obra.",
+    "valido": "f2c14e",
+    "invalido": "e8432e",
+    "ladera": "6fd6c4",
+    "filo": "fff2c4",
+    "alfa_relleno": 0.22,
+    "alfa_filo": 0.95,
+    "rayas_por_casilla": 2.5,
+    "rayas_vel": 0.35,
+    "cuadricula_global_alfa": 0.035,
+    "cuadricula_radio": 7,
+    "cuadricula_alfa": 0.5,
+    "cuadricula_color": "fff2c4",
+    "huella_trazo_px": 2.5,
+    "planeada_color": "f2c14e",
+    "planeada_alfa": 0.85,
+    "avance_ancho_px": 54,
+    "avance_alto_px": 6,
+    "avance_color": "f2c14e",
+    "linea_obra_color": "f2c14e"
   }
 }

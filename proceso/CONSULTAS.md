@@ -865,5 +865,22 @@ a) **Adarve visible**: clic derecho en un tramo para subir, la gente se ve de pi
 ### C-131 · Ingenieros de asedio: ¿qué arma la infantería en el campo?
 Mejora de la II que deja a la infantería armar el asedio en el campo con madera, sin taller (en el AoE4, la base de los ataques contra torres y murallas). Es el contrajuego a la tortuga y a las torres más fuertes de C-118. Los incas no tienen ariete documentado y el cañón de tacuara guaraní no es una obra de campo.
 a) La infantería de todos arma **el ariete común**; incas y guaraníes, en lugar del ariete, arman un **mantelete** (escudo grande de madera y tacuara que cubre de las flechas a los que van detrás) *(por defecto)* · b) Solo los pueblos con ariete propio o común (Etiopía, Ayutthaya, mapuches, Palmares); incas y guaraníes sin la mejora · c) Todos arman el ariete común, sin excepción
+## Menú colorido y construcción (2026-12-06, `proceso/80`)
+
+### C-132 · (teclas) ¿Paneles de construcción por edad con Q/W/E/R, como el AoE4?
+El AoE4 agrupa lo que el aldeano construye por edad (I, II, III, IV) y elige el grupo con Q/W/E/R. Nuestra grilla (`proceso/52`) los agrupa por función: Q economía, W militar y defensa, y cada edificio tiene su casilla fija (Q W E R / A S D F / Z X C V), con lo que todavía no se puede en gris. Por edad se aprende rápido qué sale en cada una; por función, la tecla de un edificio no cambia en toda la partida.
+a) Dejarla por función, como ahora *(por defecto)* · b) Por edad como el AoE4 (Q = edad I, W = II, E = III, R = IV), con una opción en Teclas para volver a la de ahora · c) Las dos: una pestaña arriba de la grilla elige por función o por edad
+
+**Respuesta:**
+
+### C-133 · (interfaz) ¿HUD claro en la partida?
+El menú y sus pantallas pasaron al tema claro (algodón y tinta, `proceso/80`). Hay una variante clara del HUD detrás de `data/interfaz.json → hud_estilo.tema_hud` (o `--tema_hud=claro`), apagada; la captura está en el README. Si se elige, falta pulir las letras de las teclas en las casillas, la ayuda «¿Cómo se usa?», el minimapa y algunos fondos fijos.
+a) HUD oscuro como ahora; claro solo el menú *(por defecto)* · b) HUD claro por defecto, después de pulirlo · c) Las dos, elegibles en Opciones
+
+**Respuesta:**
+
+### C-134 · (arte) Fondo del menú de Palmares
+En el fondo pintado de Palmares las casas salieron de madera con techo a dos aguas; las de los mocambos eran de *pau-a-pique* con techo de palma. Se eligió la versión con las casas chicas y lejos.
+a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda *(por defecto)* · b) Sacarlo de la rotación hasta tenerlo · c) Está bien así
 
 **Respuesta:**

@@ -31,18 +31,25 @@ static var TEAM: Array[Color] = [Color("336ccb"), Color("ff0000"), Color("7f00ff
 static var TEAM_NAMES: Array[String] = ["Azul", "Rojo", "Violeta", "Ciruela", "Rosa", "Oliva", "Celeste", "Magenta"]
 # --- fin paleta ---
 
-const UI_BG := Color(0.075, 0.08, 0.09, 0.9)
-const UI_BG_2 := Color(0.11, 0.115, 0.125, 0.95)
-const UI_LINE := Color(1, 1, 1, 0.07)
-const UI_TEXT := Color("ece8e1")
-const UI_DIM := Color("9a958c")
-const UI_ACCENT := Color("e3b23c")
+# --- menú colorido --- (proceso/80) Los colores de la interfaz son variables: el tema «oscuro»
+# (el de siempre, papel de tierra y letra clara) o el «claro» (algodón y tinta, el del menú; y el
+# HUD si hud_estilo.tema_hud lo pide). Los valores salen de data/interfaz.json → temas.
+static var UI_BG := Color(0.075, 0.08, 0.09, 0.9)
+static var UI_BG_2 := Color(0.11, 0.115, 0.125, 0.95)
+static var UI_LINE := Color(1, 1, 1, 0.07)
+static var UI_TEXT := Color("ece8e1")
+static var UI_DIM := Color("9a958c")
+static var UI_ACCENT := Color("e3b23c")
 ## Ni ganar ni perder: "Empate" y "Fin de la partida" (jugador nuevo, ronda 3: el empate en el
 ## naranja de la derrota parecía una derrota). Frío, lejos del dorado y del naranja (tests/test_paleta.gd).
-const UI_NEUTRAL := Color("9fc3e6")
+static var UI_NEUTRAL := Color("9fc3e6")
 # --- paleta ---
 static var UI_BAD := Color("ff5a26")
 static var UI_GOOD := Color("85f2c4")
+## Tema de la interfaz en uso: "oscuro" o "claro" (proceso/80).
+static var tema_actual := "oscuro"
+## Texto sobre un color fuerte (botón primario, cinta): blanco en los dos temas.
+static var UI_SOBRE := Color("fffaf0")
 
 static var RES: Dictionary = {
 	"alimento": Color("bf4a6c"),
@@ -155,3 +162,53 @@ static func team_name(pid: int) -> String:
 		return "Vos" if pid == local else ("Aliado" if es_aliado.is_valid() and es_aliado.call(local, pid) else "Rival")
 	return TEAM_NAMES[color_idx(pid) % TEAM_NAMES.size()] # --- partida a medida ---
 # --- fin paleta ---
+
+
+# --- menú colorido --- (proceso/80)
+static var _temas: Dictionary = {}
+
+
+## Los temas de data/interfaz.json → temas ({"oscuro": {...}, "claro": {...}}).
+static func temas() -> Dictionary:
+	if _temas.is_empty():
+		var all: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/interfaz.json"))
+		_temas = (all as Dictionary).get("temas", {}) if all is Dictionary else {}
+		if _temas.is_empty():
+			_temas = {"_vacio": true}
+	return _temas
+
+
+## Colores de la interfaz del tema `nombre` (los de la paleta: texto, atenuado, acento, bueno,
+## malo, neutro, fondos y línea). Un nombre que no existe deja el oscuro.
+static func tema(nombre: String) -> void:
+	var t: Dictionary = temas().get(nombre, temas().get("oscuro", {}))
+	if t.is_empty():
+		return
+	tema_actual = nombre if temas().has(nombre) else "oscuro"
+	var ui: Dictionary = t.get("ui", {})
+	UI_BG = Color(str(ui.get("bg", "131417e6")))
+	UI_BG_2 = Color(str(ui.get("bg_2", "1c1d20f2")))
+	UI_LINE = Color(str(ui.get("linea", "ffffff12")))
+	UI_TEXT = Color(str(ui.get("texto", "ece8e1")))
+	UI_DIM = Color(str(ui.get("atenuado", "9a958c")))
+	UI_ACCENT = Color(str(ui.get("acento", "e3b23c")))
+	UI_NEUTRAL = Color(str(ui.get("neutro", "9fc3e6")))
+	UI_BAD = Color(str(ui.get("malo", "ff5a26")))
+	UI_GOOD = Color(str(ui.get("bueno", "85f2c4")))
+	UI_SOBRE = Color(str(ui.get("sobre_color", "fffaf0")))
+
+
+static func claro() -> bool:
+	return tema_actual == "claro"
+
+
+## Velo de luz sobre un fondo: blanco con alfa en el tema oscuro, tinta con alfa en el claro
+## (los botones y pistas que antes eran Color(1, 1, 1, a)).
+static func velo(a: float) -> Color:
+	return Color(UI_TEXT, a * 1.3) if claro() else Color(1, 1, 1, a)
+
+
+## Texto de un botón bajo el ratón: blanco en el oscuro, la tinta en el claro.
+static func hover_texto() -> Color:
+	return Color("140f1c") if claro() else Color.WHITE
+# --- fin menú colorido ---
