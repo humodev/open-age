@@ -1,0 +1,8 @@
+{
+	"_nota": "Proceso 79 (C-122 a): la simulación en su propio hilo. --sim-hilo=0|1 lo cambia sin tocar este archivo.",
+	"simulacion_en_hilo": true,
+	"vista": {
+		"_nota": "WorldView: las unidades fuera de la pantalla se mueven una vez por tick y no se animan; el margen (en casillas) es cuánto fuera del borde se sigue dibujando cada cuadro.",
+		"margen_pantalla": 2.5
+	}
+}

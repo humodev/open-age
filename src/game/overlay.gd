@@ -103,7 +103,11 @@ func _draw() -> void:
 		if not Overlay.barra_visible(sim, e, sel, hov, all_bars, combat_ticks):
 			continue
 		var v: Dictionary = view.visuals.get(e.id, {})
-		if v.is_empty() or e.inside >= 0 or view.fog_state(e) < 2:
+		if v.is_empty() or e.inside >= 0 or v.has("afuera"): # --- proceso 79 --- (afuera: la unidad está fuera de la pantalla)
+			continue
+		if e.is_building() and not cam.cam.is_position_in_frustum((v["node"] as Node3D).position):
+			continue
+		if view.fog_state(e) < 2:
 			continue
 		var wp: Vector3 = (v["node"] as Node3D).position
 		wp.y += _alto_barra(e, v) if e.is_unit() else HEIGHTS.get(e.type, 2.0)

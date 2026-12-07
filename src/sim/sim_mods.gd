@@ -1122,8 +1122,10 @@ func detected_by(e: SimEntity, viewer: int) -> bool:
 	var ws := wonder_fx(e.owner, "sigilo_monte") # --- paso 7 --- la aldea grande del monte en pie
 	if not ws.is_empty():
 		r = r * int(ws["deteccion_pct"]) / 100
-	for o in sim.actives:
-		if o.alive and o.owner == viewer and (o.is_unit() or o.is_building()) and o.inside < 0:
+	# --- simulación en hilo (proceso/79) --- solo lo del que mira: `owned` es `actives` filtrado
+	# por dueño, en el mismo orden (el dueño no cambia), así que da lo mismo sin recorrer todo.
+	for o in sim.owned(viewer):
+		if o.alive and (o.is_unit() or o.is_building()) and o.inside < 0:
 			if absi(o.x - e.x) <= r + 2000 and absi(o.y - e.y) <= r + 2000 and sim.dist_to(o, e) <= r:
 				return true
 	return false

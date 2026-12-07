@@ -193,7 +193,11 @@ func dp(pid: int) -> SimData:
 # ---------------------------------------------------------------- Comandos
 
 ## Programa un comando. Desde la IA (dentro de un tick) entra en el tick siguiente.
+var buzon: SimBuzon = null # --- simulación en hilo (proceso/79) --- null: un solo hilo
+
 func push_command(cmd: Dictionary, delay: int = 0) -> void:
+	if buzon != null and buzon.desviar(cmd, delay):
+		return
 	var at := tick + delay
 	if _in_step:
 		at = maxi(at, tick + 1)

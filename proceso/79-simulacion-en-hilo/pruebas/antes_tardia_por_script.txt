@@ -1,0 +1,17 @@
+Running as unit: run-p1617677-i1619607.scope; invocation ID: a85b7acfb3184a8d9996a74886bf689b
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1107 ms
+CARGA: hash 2119048597 · esperado 2119048597 · igual
+ronda 1: 8.7 fps · cuadro 114.60 ms (peor 173) · vista 24.57 · simulación 52.56 · render CPU 2.61 · GPU 16.50 ms · 1835 llamadas · 7760 mil triángulos
+    interfaz (_process, ms por cuadro): minimap.gd 3.95 · controller.gd 1.93 · ondas_agua.gd 1.08 · alertas.gd 0.90 · panel_puntaje.gd 0.84 · cola_global.gd 0.74 · ficha.gd 0.72 · audio.gd 0.30 · hud.gd 0.15 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · ordenes_capa.gd 0.01
+    vista: unidades 12.17 ms (animación 2.42, actualizar 0.76, coros 0.12) · edificios 7.14 ms por cuadro
+ronda 2: 8.3 fps · cuadro 120.76 ms (peor 197) · vista 24.40 · simulación 56.26 · render CPU 2.52 · GPU 40.56 ms · 1834 llamadas · 7466 mil triángulos
+    interfaz (_process, ms por cuadro): minimap.gd 4.11 · controller.gd 1.92 · ficha.gd 1.33 · ondas_agua.gd 0.96 · alertas.gd 0.94 · cola_global.gd 0.77 · panel_puntaje.gd 0.73 · audio.gd 0.33 · hud.gd 0.16 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · ordenes_capa.gd 0.01
+    vista: unidades 12.02 ms (animación 2.36, actualizar 0.75, coros 0.11) · edificios 6.75 ms por cuadro
+ronda 3: 8.0 fps · cuadro 125.52 ms (peor 279) · vista 26.62 · simulación 57.39 · render CPU 2.79 · GPU 35.68 ms · 1876 llamadas · 7740 mil triángulos
+    interfaz (_process, ms por cuadro): minimap.gd 4.36 · controller.gd 2.06 · ondas_agua.gd 1.14 · alertas.gd 0.96 · cola_global.gd 0.78 · panel_puntaje.gd 0.76 · ficha.gd 0.75 · audio.gd 0.33 · hud.gd 0.18 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · mundo_capa.gd 0.01
+    vista: unidades 13.20 ms (animación 3.00, actualizar 1.33, coros 0.25) · edificios 7.37 ms por cuadro
+niebla: false · local 0
+FPS_PARTIDA minuto 40.3 · 783 unidades activas · 37 en pantalla · graficos alto · lod true · mediana 8.3 · min 8.0 · max 8.7

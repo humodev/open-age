@@ -503,6 +503,7 @@ func _build_scene(aivai: bool) -> void:
 	view.fog_on = not (aivai or _args.has("nofog") or _args.get("demo", "") == "batalla")
 	add_child(view)
 	view.setup(sim, local)
+	_armar_hilo() # --- proceso 79 ---
 	_apply_ambiente(sim.terrain) # --- ambiente por bioma ---
 	if _args.get("demo", "") == "animales":
 		_vitrina_animales()
@@ -1182,7 +1183,7 @@ func _cargar() -> void:
 	_replay_meta = Guardado.meta_de(d)
 	# Los argumentos de la partida original: «Nueva partida», revancha y fin de misión.
 	var keep := {}
-	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a"]:
+	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a", "sim-hilo"]: # (sim-hilo: proceso 79)
 		if _args.has(k):
 			keep[k] = _args[k]
 	_args = (d.get("args", {}) as Dictionary).duplicate(true)
@@ -1523,13 +1524,105 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 var sim_us := 0 # --- rendimiento 70 --- µs de simulación acumulados (para medir)
+var espera_us := 0 # --- proceso 79 --- µs que el hilo principal esperó al de la simulación (para medir)
+var publicar_us := 0 # --- proceso 79 --- µs de publicar los ticks del hilo (on_tick y eventos; para medir)
+
+
+# --- simulación en hilo (proceso/79, C-122 a) ---
+var _hilo: SimHilo = null # null: un solo hilo (--sim-hilo=0 o data/rendimiento.json)
+var _pasos_hilo := 0 # ticks que tocan en este cuadro (los lanza el Lanzador)
+var _alfa_hilo := 0.0 # interpolación del cuadro: la foto es la del cuadro anterior
+var _lanzador: Lanzador = null
+
+
+## El último nodo en procesarse del cuadro: lo que lee la simulación (la interfaz, el control,
+## main) ya corrió; acá se lanzan los ticks y se dibuja mientras tanto (SimHilo).
+class Lanzador extends Node:
+	var main: Node
+	func _process(delta: float) -> void:
+		main._cuadro_en_hilo(delta)
+
+
+## ¿La simulación de esta partida va en hilo? (al armar la escena)
+func _armar_hilo() -> void:
+	_hilo = SimHilo.new(sim) if SimHilo.activo_por_defecto(_args) else null
+	if _hilo != null and _lanzador == null:
+		_lanzador = Lanzador.new()
+		_lanzador.name = "LanzadorSimulacion"
+		_lanzador.main = self
+		_lanzador.process_priority = 1000 # después de todos los demás nodos
+		add_child(_lanzador)
+	if _hilo == null and sim != null:
+		sim.buzon = null
+	print("SIMULACION: %s" % ("en hilo" if _hilo != null else "en el hilo principal"))
+
+
+## Lanza los ticks del cuadro, dibuja con la foto del anterior mientras tanto, espera y publica.
+func _cuadro_en_hilo(delta: float) -> void:
+	if _hilo == null or _cargando or view == null or sim == null or _hilo.sim != sim:
+		return
+	if paused:
+		view.render(1.0, 0.0)
+		return
+	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null
+	view.preparar(delta)
+	_hilo.velocidad = speed
+	_hilo.lanzar(_pasos_hilo, red)
+	view.dibujar(_alfa_hilo, delta)
+	_hilo.esperar()
+	sim_us += _hilo.us
+	espera_us += _hilo.us_espera
+	var tick_s := sim.tick_ms / 1000.0
+	if _hilo.frenado and red != null:
+		_acc += (_hilo.pedidos - _hilo.hechos) * tick_s
+		_acc = red.acumulado_al_frenar(_acc, tick_s, MAX_STEPS_PER_FRAME) # --- red 70 ---
+	var evs := _hilo.eventos
+	var tp := Time.get_ticks_usec()
+	for i in evs.size():
+		var ultimo := i == evs.size() - 1
+		view.on_tick(evs[i], ultimo, _hilo.pre if ultimo else {})
+		if _cine != null: # --- trailer (proceso/75) --- la cámara que sigue la pelea
+			_cine.on_events(evs[i])
+		hud.on_events(evs[i])
+		audio.on_events(evs[i])
+	publicar_us += Time.get_ticks_usec() - tp
+
+
+## Cuántos ticks tocan en este cuadro (como el bucle de un solo hilo, sin darlos).
+func _planear_hilo(delta: float) -> void:
+	_pasos_hilo = 0
+	var tick_s := sim.tick_ms / 1000.0
+	_alfa_hilo = clampf(_acc / tick_s, 0.0, 1.0)
+	_acc += delta * speed
+	var tope := MAX_STEPS_PER_FRAME
+	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null # --- red ---
+	if red != null:
+		red.volcar_foto() # --- instantaneas --- (antes_del_paso la vuelca; acá, en el hilo principal)
+		tope = red.pasos_por_cuadro(MAX_STEPS_PER_FRAME)
+		if tope > MAX_STEPS_PER_FRAME:
+			_acc = tick_s * tope
+	while _acc >= tick_s and _pasos_hilo < tope:
+		_acc -= tick_s
+		_pasos_hilo += 1
+	if _pasos_hilo >= tope:
+		_acc = 0.0
+# --- fin proceso 79 ---
 
 
 func _process(delta: float) -> void:
 	if _cargando or view == null: # --- fluidez 6 --- (y --explorar, que sale sin armar la vista)
 		return
 	_errores.flush(sim)
-	if not paused:
+	if _hilo != null and _hilo.sim == sim: # --- proceso 79 --- los ticks y el dibujo, en el Lanzador
+		_pasos_hilo = 0
+		if not paused:
+			_planear_hilo(delta)
+			view.velocidad = speed
+			if _menu_mode:
+				_drift += delta * 0.035
+				var c0 := sim.map.n / 2.0
+				cam.look_at_point(Vector3(c0 + cos(_drift) * 30.0, 0, c0 + sin(_drift * 1.3) * 30.0))
+	elif not paused:
 		_acc += delta * speed
 		var tick_s := sim.tick_ms / 1000.0
 		var steps := 0

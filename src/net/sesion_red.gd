@@ -284,7 +284,7 @@ func adjuntar(s: Sim) -> void:
 	lock = Lockstep.new(s, local, [0, 1], cfg)
 	lock.desincronizado.connect(func(t: int) -> void:
 		push_error("Desincronización en el tick %d" % t)
-		_decir("Desincronización en el tick %d" % t))
+		_decir("Desincronización en el tick %d" % t), CONNECT_DEFERRED) # --- simulación en hilo (proceso/79) --- el aviso, en el hilo principal
 	(s as SimRed).red = lock
 	lock.reanudado_hasta = _reanudado
 	if not _foto.is_empty():
@@ -395,8 +395,17 @@ func pausa_local(p: bool) -> void:
 		_enviar_salida()
 
 
+## --- simulación en hilo (proceso/79) --- Mientras los pasos corren en el hilo de la simulación,
+## lo que hay que mandar queda en `lock.salida` y sale al terminar (SimHilo.esperar).
+var diferir_envio := false
+
+
+func enviar_salida() -> void:
+	_enviar_salida()
+
+
 func _enviar_salida() -> void:
-	if lock == null:
+	if lock == null or diferir_envio:
 		return
 	var turnos_nuevos := false
 	for m in lock.salida:

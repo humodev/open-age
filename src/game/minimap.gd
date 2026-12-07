@@ -53,6 +53,27 @@ func setup(s: Sim, c: RtsCamera, controller: Controller, local_player: int) -> v
 	# → minimapa): en un 4 contra 4 tardío recorrer y dibujar 5.000 entidades en cada cuadro se
 	# llevaba unos 35 ms.
 	_redibujo_s = float(mc.get("redibujo_s", 0.1))
+	# --- proceso 79 --- el marco y el suelo, y la niebla, en capas de atrás que no se redibujan:
+	# la textura del suelo y la de la niebla (la de la vista, con un sombreador) se actualizan solas.
+	if _fondo == null:
+		_fondo = Control.new()
+		_fondo.name = "Fondo"
+		_fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fondo.show_behind_parent = true
+		_fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fondo.draw.connect(_draw_fondo)
+		add_child(_fondo)
+		_niebla = Control.new()
+		_niebla.name = "Niebla"
+		_niebla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_niebla.show_behind_parent = true
+		_niebla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var sm := ShaderMaterial.new()
+		sm.shader = _SHADER_NIEBLA
+		_niebla.material = sm
+		_niebla.draw.connect(_draw_niebla)
+		add_child(_niebla)
+	_suelo = PackedByteArray()
 	if _vivo == null:
 		_vivo = Control.new()
 		_vivo.name = "Vivo"
@@ -63,47 +84,86 @@ func setup(s: Sim, c: RtsCamera, controller: Controller, local_player: int) -> v
 	_rebuild()
 
 
+# --- proceso 79 --- (C-122 a) capas de atrás del minimapa
+const _SHADER_NIEBLA := preload("res://src/game/shaders/minimapa_niebla.gdshader")
+var _fondo: Control
+var _niebla: Control
+var _xf_capas := Transform2D()
+var _suelo := PackedByteArray() # el suelo sin recursos (RGBA8), armado una vez
+var _suelo_ver := -1
+
+
+func _draw_fondo() -> void:
+	# --- interfaz como AoE4 --- (proceso/67) el marco de la banda de abajo; pegado a la esquina
+	var m := Hud.MARCO.num("minimapa_margen", 12, "banda")
+	Hud.MARCO.panel(_fondo, Rect2(Vector2.ZERO, size), ["abajo", "izq"] if m <= 0.0 else [])
+	_fondo.draw_set_transform_matrix(_xf())
+	var n := float(sim.map.n)
+	_fondo.draw_texture_rect(_tex, Rect2(0, 0, n, n), false)
+
+
+## La niebla del jugador: la textura de la vista (R8: 0 sin explorar, 1 explorado, 2 a la vista),
+## pasada a transparencia en el sombreador (235, 120 y 0 de 255, como antes).
+func _draw_niebla() -> void:
+	var view: WorldView = ctrl.view if ctrl != null else null
+	if view == null or not view.fog_on or view._fog_tex == null:
+		return
+	_niebla.draw_set_transform_matrix(_xf())
+	var n := float(sim.map.n)
+	_niebla.draw_texture_rect(view._fog_tex, Rect2(0, 0, n, n), false)
+
+
 func _rebuild_fog() -> void:
-	var g: PackedByteArray = sim.fog.grids[local]
-	var la := PackedByteArray()
-	la.resize(g.size() * 2)
-	var alpha := [235, 120, 0]
-	for i in g.size():
-		la[i * 2 + 1] = alpha[g[i]]
-	_fog_img.set_data(sim.map.n, sim.map.n, false, Image.FORMAT_LA8, la)
-	_fog_mini.update(_fog_img)
+	pass # --- proceso 79 --- (la niebla es la textura de la vista: _draw_niebla)
 
 
 func _rebuild() -> void:
 	var n := sim.map.n
-	for y in n:
-		for x in n:
-			var k := float((x * 7 + y * 13) % 5) / 40.0
-			var c := Palette.GROUND_A.lerp(Palette.GROUND_B, 0.35 + k).lightened(sim.map.h_at(x, y) * 0.09)
-			var w := sim.map.water[y * sim.map.n + x]
-			if sim.map.rock[y * n + x] != 0:
-				c = Color("5d5853")
-			elif w == 1:
-				c = Color("2b4d5e")
-			elif w == 2:
-				c = Color("4f7478")
-			_img.set_pixel(x, y, c)
+	# --- proceso 79 --- el suelo se arma una vez (y otra si cambia el agua); cada 2 s solo se le
+	# pintan encima los recursos que quedan, en bytes.
+	if _suelo.is_empty() or _suelo_ver != sim.map.water_ver:
+		_suelo_ver = sim.map.water_ver
+		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		for y in n:
+			for x in n:
+				var k := float((x * 7 + y * 13) % 5) / 40.0
+				var c := Palette.GROUND_A.lerp(Palette.GROUND_B, 0.35 + k).lightened(sim.map.h_at(x, y) * 0.09)
+				var w := sim.map.water[y * sim.map.n + x]
+				if sim.map.rock[y * n + x] != 0:
+					c = Color("5d5853")
+				elif w == 1:
+					c = Color("2b4d5e")
+				elif w == 2:
+					c = Color("4f7478")
+				img.set_pixel(x, y, c)
+		_suelo = img.get_data()
+	var buf := _suelo.duplicate()
+	var cols := {}
 	for e in sim.entities:
 		if not e.alive or not e.is_resource() or not filtros.get("recursos", true): # --- fluidez 4 ---
 			continue
-		var col: Color
-		match e.res_kind:
-			"madera":
-				col = Palette.FOLIAGE.darkened(0.25)
-			"alimento":
-				col = Palette.BERRY
-			"piedra":
-				col = Palette.STONE.lightened(0.2)
-			_:
-				col = Palette.WEALTH
-		for yy in range(e.ty, e.ty + e.h):
-			for xx in range(e.tx, e.tx + e.w):
-				_img.set_pixel(xx, yy, col)
+		var rgba: PackedByteArray = cols.get(e.res_kind, PackedByteArray())
+		if rgba.is_empty():
+			var col: Color
+			match e.res_kind:
+				"madera":
+					col = Palette.FOLIAGE.darkened(0.25)
+				"alimento":
+					col = Palette.BERRY
+				"piedra":
+					col = Palette.STONE.lightened(0.2)
+				_:
+					col = Palette.WEALTH
+			rgba = PackedByteArray([col.r8, col.g8, col.b8, col.a8])
+			cols[e.res_kind] = rgba
+		for yy in range(maxi(0, e.ty), mini(n, e.ty + e.h)):
+			for xx in range(maxi(0, e.tx), mini(n, e.tx + e.w)):
+				var i := (yy * n + xx) * 4
+				buf[i] = rgba[0]
+				buf[i + 1] = rgba[1]
+				buf[i + 2] = rgba[2]
+				buf[i + 3] = rgba[3]
+	_img.set_data(n, n, false, Image.FORMAT_RGBA8, buf)
 	_tex.update(_img)
 
 
@@ -147,10 +207,13 @@ func _process(delta: float) -> void:
 	if _refresh <= 0.0:
 		_refresh = 2.0
 		_rebuild()
-	_fog_t -= delta
-	if _fog_t <= 0.0 and ctrl.view != null and ctrl.view.fog_on:
-		_fog_t = 0.5
-		_rebuild_fog()
+	# --- proceso 79 --- la niebla es la textura de la vista (se sube cada 0,1 s): solo se
+	# redibujan las capas de atrás si el minimapa giró o cambió de tamaño.
+	var xf := _xf()
+	if xf != _xf_capas:
+		_xf_capas = xf
+		_fondo.queue_redraw()
+		_niebla.queue_redraw()
 	for p in _pings:
 		p["t"] += delta
 	_pings = _pings.filter(func(p: Dictionary) -> bool: return p["t"] < 3.0)
@@ -173,32 +236,49 @@ var _redibujo_t := 0.0
 
 
 func _draw() -> void:
-	# --- interfaz como AoE4 --- (proceso/67) el marco de la banda de abajo; pegado a la esquina
-	var m := Hud.MARCO.num("minimapa_margen", 12, "banda")
-	Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), ["abajo", "izq"] if m <= 0.0 else [])
+	# (el marco, el suelo y la niebla van en las capas de atrás: _draw_fondo y _draw_niebla)
 	var xf := _xf()
 	var n := float(sim.map.n)
 	draw_set_transform_matrix(xf)
-	draw_texture_rect(_tex, Rect2(0, 0, n, n), false)
-	if ctrl.view.fog_on:
-		draw_texture_rect(_fog_mini, Rect2(0, 0, n, n), false)
-	for e in sim.actives:
-		if ctrl.view.fog_state(e) == 0 or (e.is_unit() and ctrl.view.fog_state(e) < 2) or e.inside >= 0:
-			continue
-		var col := Palette.team(e.owner)
-		if e.is_building() and filtros.get("edificios", true): # --- fluidez 4 ---
-			draw_rect(Rect2(e.tx, e.ty, e.w, e.h), col if e.built else Color(col, 0.55))
+	# --- proceso 79 --- (C-122 a) en tandas: cada edificio es un trazo grueso (uno por alto, con
+	# el color de cada uno) y cada unidad un trazo corto; un dibujo por tanda en lugar de uno por
+	# entidad, y la niebla se mira una vez por entidad.
+	var view := ctrl.view
+	if filtros.get("edificios", true): # --- fluidez 4 ---
+		var tandas := {} # alto -> [puntos, colores]
+		for e in sim.all_buildings():
+			if not e.alive or e.inside >= 0 or view.fog_state(e) == 0:
+				continue
+			var col := Palette.team(e.owner)
+			var t: Array = tandas.get(e.h, [])
+			if t.is_empty():
+				t = [[], []] # (arreglos comunes: los empaquetados se copian al sacarlos de otro arreglo)
+				tandas[e.h] = t
+			var yc := e.ty + e.h * 0.5
+			(t[0] as Array).append(Vector2(e.tx, yc))
+			(t[0] as Array).append(Vector2(e.tx + e.w, yc))
+			(t[1] as Array).append(col if e.built else Color(col, 0.55))
 			# Aliados (docs/11): sus edificios llevan borde claro, así se separan de los rivales.
 			if e.owner >= 0 and e.owner != local and not sim.enemies(local, e.owner):
 				draw_rect(Rect2(e.tx - 0.6, e.ty - 0.6, e.w + 1.2, e.h + 1.2), Color(1, 1, 1, 0.8), false, 0.8)
+		for h: int in tandas:
+			draw_multiline_colors(PackedVector2Array(tandas[h][0]), PackedColorArray(tandas[h][1]), float(maxi(1, h)))
 	# --- proceso 72 --- edificios que cayeron en la niebla y todavía se recuerdan
 	if filtros.get("edificios", true):
-		for g: Array in ctrl.view.fantasmas():
+		for g: Array in view.fantasmas():
 			var gr: Rect2i = g[0]
 			draw_rect(Rect2(gr.position, gr.size), Color(Palette.team(int(g[1])), 0.45))
-	for e in sim.actives:
-		if e.is_unit() and e.inside < 0 and ctrl.view.fog_state(e) == 2 and (filtros.get("militares", true) or not e.is_military()): # --- fluidez 4 ---
-			draw_rect(Rect2(e.x / 1000.0 - 0.9, e.y / 1000.0 - 0.9, 1.8, 1.8), Palette.team(e.owner).lightened(0.15))
+	var pts := PackedVector2Array()
+	var cs := PackedColorArray()
+	var mil: bool = filtros.get("militares", true)
+	for e in sim.all_units():
+		if e.alive and e.inside < 0 and (mil or not e.is_military()) and view.fog_state(e) == 2: # --- fluidez 4 ---
+			var y := e.y / 1000.0
+			pts.append(Vector2(e.x / 1000.0 - 0.9, y))
+			pts.append(Vector2(e.x / 1000.0 + 0.9, y))
+			cs.append(Palette.team(e.owner).lightened(0.15))
+	if not pts.is_empty():
+		draw_multiline_colors(pts, cs, 1.8)
 	_extra.draw(self, ctrl.view, 1.0 / xf.x.length()) # --- mundo ---
 	_draw_rutas(1.0 / xf.x.length()) # --- comercio ---
 	draw_set_transform_matrix(Transform2D.IDENTITY)

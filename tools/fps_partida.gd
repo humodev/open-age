@@ -47,6 +47,17 @@ func _medir() -> void:
 				(p as CanvasLayer).visible = false
 			elif p is CanvasItem:
 				(p as CanvasItem).visible = false
+	# --- simulación en hilo (proceso/79) --- --por_script: el _process y el _draw de cada nodo de
+	# la interfaz, medidos aparte (se los llama desde acá con reloj; el orden del cuadro cambia).
+	var por_script := {} # ruta del script -> µs
+	var medidos: Array[Node] = []
+	if args.has("por_script"):
+		for n in main.find_children("*", "", true, false):
+			var sc: Script = n.get_script()
+			if sc == null or sc.resource_path == "" or n == main.view or not n.has_method("_process") or not n.is_processing(): # (no el lanzador de la simulación: proceso/79)
+				continue
+			n.set_process(false)
+			medidos.append(n)
 	# Donde hay más gente: la celda de 24 casillas con más unidades fuera de los edificios.
 	var celdas := {}
 	for e: SimEntity in sim.actives:
@@ -74,19 +85,33 @@ func _medir() -> void:
 		AldeanoAnimado.us_actualizar = 0
 		AldeanoAnimado.us_coros = 0
 		main.sim_us = 0
+		main.set("espera_us", 0) # (set/get: la herramienta mide también el código de antes)
+		main.set("publicar_us", 0)
+		main.view.set("us_pub", [0, 0, 0, 0])
+		por_script.clear()
 		var cpu_r := 0.0
 		var dc := 0.0
+		var proc := 0.0
 		var prim := 0.0
 		var peor := 0
 		var tc := Time.get_ticks_usec()
+		var cpu0 := _cpu_s("/proc/self/stat")
+		var cpu0_main := _cpu_s("/proc/self/task/%d/stat" % OS.get_process_id())
 		var until: int = sim.tick + int(4000.0 / sim.tick_ms)
 		while sim.tick < until:
 			await process_frame
+			for n in medidos:
+				if is_instance_valid(n) and n.is_inside_tree() and n.can_process():
+					var tn := Time.get_ticks_usec()
+					n._process(root.get_process_delta_time())
+					var k: String = n.get_script().resource_path.get_file()
+					por_script[k] = int(por_script.get(k, 0)) + Time.get_ticks_usec() - tn
 			var ahora := Time.get_ticks_usec()
 			peor = maxi(peor, ahora - tc)
 			tc = ahora
 			cpu_r += RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu()
 			dc += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			proc += Performance.get_monitor(Performance.TIME_PROCESS) # --- proceso 79 --- todo el _process del cuadro
 			prim += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		var fr := Engine.get_frames_drawn() - f0
 		var secs := (Time.get_ticks_usec() - t0) / 1000000.0
@@ -97,6 +122,23 @@ func _medir() -> void:
 		lineas.append("ronda %d: %.1f fps · cuadro %.2f ms (peor %.0f) · vista %.2f · simulación %.2f · render CPU %.2f · GPU %.2f ms · %d llamadas · %.0f mil triángulos" % [
 			ronda, fr / secs, secs * 1000.0 / fr, peor / 1000.0, main.view.render_us / 1000.0 / fr, main.sim_us / 1000.0 / fr, cpu_r / fr, gpu, roundi(dc / fr), prim / fr / 1000.0])
 		print(lineas[-1])
+		var cpu1 := _cpu_s("/proc/self/stat")
+		if cpu1 >= 0.0: # --- proceso 79 --- núcleos usados (Linux): todo el proceso y el hilo principal
+			print("    CPU: %.2f núcleos en total · hilo principal %.2f" % [(cpu1 - cpu0) / secs, (_cpu_s("/proc/self/task/%d/stat" % OS.get_process_id()) - cpu0_main) / secs])
+		print("    velocidad lograda: ×%.2f (4 s de juego en %.2f s de reloj; pedida ×%s)" % [4.0 / secs, secs, str(main.get("speed"))]) # --- proceso 79 ---
+		if not por_script.is_empty():
+			var filas: Array = []
+			for k: String in por_script:
+				filas.append([por_script[k], k])
+			filas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+			var txt: Array[String] = []
+			for f in filas.slice(0, 12):
+				txt.append("%s %.2f" % [f[1], f[0] / 1000.0 / fr])
+			print("    interfaz (_process, ms por cuadro): ", " · ".join(txt))
+			por_script.clear()
+		print("    hilo: espera %.2f ms · publicar %.2f ms · proceso del árbol %.2f ms por cuadro (proceso/79)" % [int(main.get("espera_us") if main.get("espera_us") != null else 0) / 1000.0 / fr, int(main.get("publicar_us") if main.get("publicar_us") != null else 0) / 1000.0 / fr, proc * 1000.0 / fr])
+		var up: Array = main.view.get("us_pub") if main.view.get("us_pub") != null else [0, 0, 0, 0]
+		print("    publicar: unidades %.2f · edificios %.2f · recursos %.2f · nuevas %.2f ms por cuadro" % [up[0] / 1000.0 / fr, up[1] / 1000.0 / fr, up[2] / 1000.0 / fr, up[3] / 1000.0 / fr])
 		print("    vista: unidades %.2f ms (animación %.2f, actualizar %.2f, coros %.2f) · edificios %.2f ms por cuadro" % [main.view.us_unidades / 1000.0 / fr, main.view.us_anim / 1000.0 / fr, AldeanoAnimado.us_actualizar / 1000.0 / fr, AldeanoAnimado.us_coros / 1000.0 / fr, main.view.us_edificios / 1000.0 / fr])
 	var vis := 0
 	var cam := root.get_viewport().get_camera_3d()
@@ -112,3 +154,15 @@ func _medir() -> void:
 		sim.tick * sim.tick_ms / 60000.0, sim.actives.filter(func(e: SimEntity) -> bool: return e.is_unit()).size(), vis,
 		Graficos.preset_actual(), str(AldeanoAnimado.lod_cfg().get("activo", false)), fps[fps.size() / 2], fps[0], fps[-1]])
 	quit(0)
+
+
+## --- proceso 79 --- Segundos de CPU (usuario + sistema) de /proc/.../stat; -1 si no hay /proc.
+func _cpu_s(ruta: String) -> float:
+	var f := FileAccess.open(ruta, FileAccess.READ)
+	if f == null:
+		return -1.0
+	var t := f.get_line()
+	var campos := t.substr(t.rfind(")") + 2).split(" ")
+	if campos.size() < 13:
+		return -1.0
+	return (float(campos[11]) + float(campos[12])) / 100.0 # utime y stime, en tics de 1/100 s

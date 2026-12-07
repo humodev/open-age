@@ -190,7 +190,8 @@ static func _nombres(o: Object, ruta: String) -> PackedStringArray:
 					_j_compuestos.append(k)
 		else:
 			for p in o.get_property_list():
-				if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				# --- proceso 79 --- `buzon` (Sim.buzon) es de la ejecución en hilo, no de la partida.
+				if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and str(p["name"]) != "buzon":
 					out.append(str(p["name"]))
 		_props[ruta] = out
 	return _props[ruta]

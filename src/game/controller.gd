@@ -233,20 +233,21 @@ func _own_unit_ids() -> Array:
 func pick(screen: Vector2, para_orden: bool = false) -> int:
 	var best := -1
 	var best_d := 26.0 * 40.0 / cam.zoom
-	for e in sim.actives:
-		if not e.is_unit() or e.inside >= 0:
+	# --- proceso 79 --- solo las unidades que la vista dibuja en pantalla (las mismas, en el mismo
+	# orden: visibles, fuera de los edificios y a la vista del jugador), no todas las entidades.
+	for v: Dictionary in view._unidades:
+		var node: Node3D = v["node"]
+		if not node.visible or v.has("afuera") or v.has("fuera") or not v.has("e"):
 			continue
-		var v: Dictionary = view.visuals.get(e.id, {})
-		if v.is_empty() or view.fog_state(e) < 2:
-			continue
-		var wp: Vector3 = (v["node"] as Node3D).position + Vector3(0, 0.45, 0)
+		var id: int = (v["e"] as SimEntity).id
+		var wp: Vector3 = node.position + Vector3(0, 0.45, 0)
 		if cam.cam.is_position_behind(wp):
 			continue
 		var d := cam.cam.unproject_position(wp).distance_to(screen)
-		if para_orden and view.selected.has(e.id):
+		if para_orden and view.selected.has(id):
 			d += 13.0 * 40.0 / cam.zoom
 		if d < best_d:
-			best = e.id
+			best = id
 			best_d = d
 	if best >= 0:
 		return best

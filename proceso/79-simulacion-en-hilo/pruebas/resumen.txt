@@ -1,0 +1,15 @@
+test_determinism (): código 0 en 65 s
+bench (): código 0 en 8 s
+guardado (): código 1 en 109 s
+cierre (): código 0 en 12 s
+arte_guerra (): código 0 en 16 s
+movimiento_qol (): código 0 en 7 s
+tutorial_letra@letra (--modo=letra): código 0 en 8 s
+tutorial_letra@indefenso (--modo=indefenso): código 0 en 6 s
+red (): código 0 en 143 s
+red_relevo (): código 0 en 20 s
+red_condiciones (): código 0 en 103 s
+civ_smoke (): código 0 en 48 s
+campaign_smoke (): código 0 en 80 s
+salud_ia (): código 0 en 65 s
+FIN
