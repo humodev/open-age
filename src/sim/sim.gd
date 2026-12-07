@@ -77,6 +77,15 @@ var _arr_min := 150
 var _arr_radio := 1500
 var _arr_repath := 2
 var _work_slack := 250
+# --- batalla (proceso/84, A2) --- puestos alrededor del blanco (reglas.movimiento.rodear, leído una vez)
+var _rodear_on := false
+var _rod := {}
+var _puestos := {} # id del blanco -> PackedInt32Array: id de quien ocupa cada puesto (-1: libre)
+var _suelta_on := false
+var _ranged_min := 1500 # reglas.alcance_distancia: más que esto es distancia (no rodea)
+var _caminos_max := 1 << 30 # reglas.movimiento.rodear.caminos_por_tick: caminos nuevos hacia un blanco por tick
+var _caminos_tick := 0
+var _recta_dist := 0 # reglas.movimiento.rodear.recta_dist: hasta esa distancia, con la línea despejada, va derecho al blanco
 var _retarget_every := 3 # reglas.blancos.rebusca_cada_ticks (se lee una vez: corre por cada unidad que ataca)
 const _NONE: Array = [] # celda vacía de las grillas: sin crear un arreglo por consulta
 const RC := 8
@@ -96,6 +105,12 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	_arr_radio = int(ll["radio"])
 	_arr_repath = int(ll["recalcula_max"])
 	_work_slack = int(ll["trabajo_holgura"])
+	_rod = data.reglas["movimiento"].get("rodear", {}) # --- batalla (proceso/84) ---
+	_rodear_on = bool(_rod.get("activo", false))
+	_suelta_on = bool(data.reglas["grupo"].get("suelta", {}).get("activo", false))
+	_ranged_min = int(data.reglas.get("alcance_distancia", 1500))
+	_recta_dist = int(_rod.get("recta_dist", 0))
+	_caminos_max = int(_rod.get("caminos_por_tick", 1 << 30))
 	rng = SimRng.new(seed_value)
 	# Escaramuza de 3 o más jugadores: mapa más grande y bases en círculo (docs/11).
 	var size: int = data.reglas["mapa_tam"]
@@ -1470,6 +1485,7 @@ func step() -> void:
 	for c in cmds:
 		_apply(c)
 	_cur_cmd = "en_marcha" # lo que se rechace después no viene de una orden de este tick
+	_caminos_tick = 0 # --- batalla (proceso/84) ---
 	if not flares.is_empty() or not requests.is_empty():
 		_expire_calls()
 	if _ai_of != ais:
@@ -1498,6 +1514,8 @@ func step() -> void:
 		elif e.is_building():
 			_update_building(e)
 	_separate()
+	if _rodear_on and tick % int(_rod["limpia_cada_ticks"]) == 0: # --- batalla (proceso/84, A2) ---
+		_clean_slots()
 	if not mods.traps.is_empty(): # --- paso 6 --- hoyos con estacas
 		mods.tick_traps()
 	if tick % 10 == 0:
@@ -1854,6 +1872,8 @@ func _update_unit(e: SimEntity) -> void:
 					e.resume_amove = true
 					e.auto_tgt = true
 					e.path_target = -1
+					if _suelta_on and e.group >= 0: # --- batalla (proceso/84, A3) --- se suelta el grupo entero
+						groups.soltar_contacto(e.group, t)
 					return
 			if e.group >= 0:
 				if groups.member_step(e):
@@ -1992,11 +2012,15 @@ func _do_attack(e: SimEntity) -> void:
 			e.path_target = -1
 			t = better
 	var reach := reach_of(e)
-	if _approach(e, t, reach):
-		# --- paso 6 --- el weichafe montado tarda en bajarse del caballo cuando llega a pelear (no
-		# entre un blanco y el siguiente: solo si venía de `desmonta_tras_ms` sin combate)
-		if not e.anchored and e.def.has("desmonta_ms") and tick - e.last_combat >= int(e.def.get("desmonta_tras_ms", 0)) / tick_ms:
-			e.cooldown = maxi(e.cooldown, int(e.def["desmonta_ms"]))
+	# --- batalla (proceso/84, A2) --- el cuerpo a cuerpo contra una unidad va a un puesto alrededor
+	var in_reach: bool
+	if _rodear_on and t.is_unit() and reach <= _ranged_min and t.inside < 0:
+		in_reach = _approach_slot(e, t, reach)
+	else:
+		in_reach = _approach(e, t, reach)
+	if in_reach:
+		if not e.anchored:
+			_al_contacto(e, t)
 		e.anchored = true
 		if e.cooldown <= 0:
 			_hit(e, t)
@@ -2004,6 +2028,202 @@ func _do_attack(e: SimEntity) -> void:
 	elif e.stuck > 25:
 		_tele_stuck(e)
 		_set_idle(e)
+
+
+## --- batalla (proceso/84) --- Gancho: la unidad llega al alcance de su blanco (antes no estaba
+## anclada). Hoy, el weichafe montado que se baja del caballo; acá entra la carga de caballería
+## (A4, C-128): la distancia recorrida en línea recta y el golpe de más.
+func _al_contacto(e: SimEntity, _t: SimEntity) -> void:
+	# --- paso 6 --- el weichafe montado tarda en bajarse del caballo cuando llega a pelear (no
+	# entre un blanco y el siguiente: solo si venía de `desmonta_tras_ms` sin combate)
+	if e.def.has("desmonta_ms") and tick - e.last_combat >= int(e.def.get("desmonta_tras_ms", 0)) / tick_ms:
+		e.cooldown = maxi(e.cooldown, int(e.def["desmonta_ms"]))
+
+
+## --- batalla (proceso/84) --- Gancho del estado de movimiento: la velocidad de un paso propio. Hoy
+## es la de la unidad; la aceleración y el frenado de montados y elefantes (A5, C-129) y la carrera
+## de la carga (A4) entran acá, sin tocar a quien camina.
+func paso_vel(e: SimEntity) -> int:
+	return mods.speed(e)
+
+
+# --- batalla (proceso/84, A2) --- El cuerpo a cuerpo rodea al blanco (reglas.movimiento.rodear).
+## 12 rumbos (cada 30°), vectores × 1000: constante geométrica. Los 6 son los pares; los 8, los
+## pares de SimGroups.DIRS.
+const DIRS12: Array[Vector2i] = [Vector2i(1000, 0), Vector2i(866, 500), Vector2i(500, 866), Vector2i(0, 1000),
+	Vector2i(-500, 866), Vector2i(-866, 500), Vector2i(-1000, 0), Vector2i(-866, -500), Vector2i(-500, -866),
+	Vector2i(0, -1000), Vector2i(500, -866), Vector2i(866, -500)]
+## Cuerda entre dos puestos vecinos por cada mil de radio (2·sen(180°/n)): constante geométrica.
+const CUERDA := {12: 518, 8: 765, 6: 1000}
+
+
+## Cuántos puestos tiene el anillo de `t`: la cantidad más grande cuya cuerda deja pasar a dos del
+## radio de referencia.
+func _slots_n(t: SimEntity) -> int:
+	var ref := int(_rod["radio_ref"])
+	var ring := t.radius + ref + int(_rod["hueco"])
+	var need := 2 * ref - int(_rod["tolerancia"])
+	var cs: Array = _rod["cantidades"]
+	for n in cs:
+		if ring * int(CUERDA.get(int(n), 1000)) / 1000 >= need:
+			return int(n)
+	return int(cs[cs.size() - 1])
+
+
+func _slot_dir(n: int, i: int, wide: bool) -> Vector2i:
+	var a := _slot_dir1(n, i)
+	if not wide:
+		return a
+	var b := _slot_dir1(n, (i + 1) % n)
+	var v := a + b
+	var l := maxi(1, isqrt(v.x * v.x + v.y * v.y))
+	return Vector2i(v.x * 1000 / l, v.y * 1000 / l)
+
+
+func _slot_dir1(n: int, i: int) -> Vector2i:
+	if n == 12:
+		return DIRS12[i]
+	if n == 6:
+		return DIRS12[i * 2]
+	return SimGroups.DIRS[(i * 16 / n) % 16]
+
+
+## Lugar del puesto `i` de `e` alrededor de `t`: al radio de los dos más el hueco, sin pasar el alcance.
+func _slot_pos(e: SimEntity, t: SimEntity, n: int, i: int, wide: bool, reach: int) -> Vector2i:
+	var r := mini(t.radius + e.radius + int(_rod["hueco"]), t.radius + reach - int(_rod["margen_alcance"]))
+	var u := _slot_dir(n, i, wide)
+	return Vector2i(t.x + u.x * r / 1000, t.y + u.y * r / 1000)
+
+
+## ¿El puesto `i` de `occ` está libre para `e`? (quien lo tenía ya no le pega a `t`: se libera solo)
+func _slot_free(occ: PackedInt32Array, i: int, t: SimEntity, e: SimEntity) -> bool:
+	var id := occ[i]
+	if id < 0 or id == e.id:
+		return true
+	var o: SimEntity = by_id.get(id)
+	return o == null or not o.alive or o.order != O.ATTACK or o.target != t.id or o.slot_t != t.id
+
+
+## Reserva (o conserva) el puesto de `e` alrededor de `t`: el libre más cercano a ella. -1: no hay.
+func _claim_slot(e: SimEntity, t: SimEntity, reach: int, wide: bool) -> int:
+	var occ: PackedInt32Array = _puestos.get(t.id, PackedInt32Array())
+	if occ.is_empty():
+		occ.resize(_slots_n(t))
+		occ.fill(-1)
+	var n := occ.size()
+	if e.slot_t == t.id and e.slot_i >= 0 and e.slot_i < n and occ[e.slot_i] == e.id and (not wide or occ[(e.slot_i + 1) % n] == e.id):
+		return e.slot_i
+	_release_slot(e)
+	var best := -1
+	var bd := 1 << 60
+	for i in n:
+		if not _slot_free(occ, i, t, e) or (wide and not _slot_free(occ, (i + 1) % n, t, e)):
+			continue
+		var q := _slot_pos(e, t, n, i, wide, reach)
+		if map.is_solid(q.x / P, q.y / P, e.owner):
+			continue
+		var d := dist(e.x, e.y, q.x, q.y)
+		if d < bd:
+			bd = d
+			best = i
+	if best >= 0:
+		occ[best] = e.id
+		if wide:
+			occ[(best + 1) % n] = e.id
+		e.slot_t = t.id
+		e.slot_i = best
+	_puestos[t.id] = occ
+	return best
+
+
+func _release_slot(e: SimEntity) -> void:
+	if e.slot_t < 0:
+		return
+	var occ: PackedInt32Array = _puestos.get(e.slot_t, PackedInt32Array())
+	var changed := false
+	for i in occ.size():
+		if occ[i] == e.id:
+			occ[i] = -1
+			changed = true
+	if changed:
+		_puestos[e.slot_t] = occ
+	e.slot_t = -1
+	e.slot_i = -1
+
+
+## ¿`t` tiene algún puesto libre para `e`?
+func _has_free_slot(t: SimEntity, e: SimEntity) -> bool:
+	var occ: PackedInt32Array = _puestos.get(t.id, PackedInt32Array())
+	for i in occ.size():
+		if _slot_free(occ, i, t, e):
+			return true
+	return occ.is_empty()
+
+
+## Otro enemigo a `cambia_radio` del mismo tipo que `t` (militar o no) con un puesto libre: el más cercano.
+func _foe_with_room(e: SimEntity, t: SimEntity) -> SimEntity:
+	var r := int(_rod["cambia_radio"])
+	var mil := t.is_military()
+	var best: SimEntity = null
+	var bd := r + 1
+	for gx in range(maxi(0, (e.x - r) / EC), (e.x + r) / EC + 1):
+		for gy in range(maxi(0, (e.y - r) / EC), (e.y + r) / EC + 1):
+			var cell: Array = _ehash.get(gx * 1024 + gy, _NONE)
+			for o: SimEntity in cell:
+				if o == t or not o.alive or not o.is_unit() or o.inside >= 0 or o.is_military() != mil or not hostile(e.owner, o):
+					continue
+				var d := dist_to(e, o)
+				if d < bd and _has_free_slot(o, e):
+					bd = d
+					best = o
+	return best
+
+
+## Acercarse a `t` por su puesto. Devuelve true si ya pega: al alcance y en su puesto (o cerca), o
+## ya peleaba, o no tiene puesto, o no puede avanzar.
+func _approach_slot(e: SimEntity, t: SimEntity, reach: int) -> bool:
+	var d := dist_to(e, t)
+	if d > int(_rod["busca_dist"]):
+		_release_slot(e)
+		return _approach(e, t, reach)
+	var wide: bool = e.def.get("montado", false) or e.def.get("elefante", false)
+	var i := _claim_slot(e, t, reach, wide)
+	var q := Vector2i(t.x, t.y)
+	if i >= 0:
+		q = _slot_pos(e, t, (_puestos[t.id] as PackedInt32Array).size(), i, wide, reach)
+	if d <= reach and (e.anchored or i < 0 or e.stuck > 3 or dist(e.x, e.y, q.x, q.y) <= int(_rod["llega"])):
+		e.path.clear()
+		e.path_i = 0
+		e.stuck = 0
+		return true
+	e.anchored = false
+	if i < 0:
+		# Sin puesto libre: el blanco que eligió ella se cambia por otro con lugar; si no, espera
+		# en el segundo anillo, del lado por donde viene.
+		if e.auto_tgt and (tick + e.id) % int(_rod["cambia_cada_ticks"]) == 0:
+			var alt := _foe_with_room(e, t)
+			if alt != null:
+				e.target = alt.id
+				e.path_target = -1
+				return false
+		var vx := e.x - t.x
+		var vy := e.y - t.y
+		var l := maxi(1, isqrt(vx * vx + vy * vy))
+		var r2 := t.radius + 3 * e.radius + int(_rod["hueco"]) + int(_rod["anillo2_hueco"])
+		q = Vector2i(t.x + vx * r2 / l, t.y + vy * r2 / l)
+		if dist(e.x, e.y, q.x, q.y) <= int(_rod["llega"]):
+			return false
+	_step_toward(e, q.x, q.y)
+	return false
+
+
+## Se borran los anillos de los blancos que ya no están (cada limpia_cada_ticks).
+func _clean_slots() -> void:
+	for id: int in _puestos.keys():
+		var t: SimEntity = by_id.get(id)
+		if t == null or not t.alive:
+			_puestos.erase(id)
+# --- fin batalla A2 ---
 
 
 func _do_gather(e: SimEntity) -> void:
@@ -2787,6 +3007,14 @@ func _hit(a: SimEntity, t: SimEntity) -> void:
 	if t.owner >= 0:
 		if t.is_unit() and t.is_military() and t.order == O.IDLE:
 			_order_attack(t, a, true)
+		elif _suelta_on and t.is_unit() and t.group >= 0 and t.order == O.ATTACK_MOVE and a.is_unit() and a.alive: # --- batalla (proceso/84, A3) ---
+			var gid := t.group
+			t.order = O.ATTACK
+			t.target = a.id
+			t.resume_amove = true
+			t.auto_tgt = true
+			t.path_target = -1
+			groups.soltar_contacto(gid, a)
 		elif t.is_unit() and t.order == O.ATTACK and t.auto_tgt and a.is_unit() and a.is_military() \
 				and a.alive and not t.def.get("solo_edificios", false):
 			# Le pega un militar mientras ella, por su cuenta, le pegaba a un aldeano o a un
@@ -3400,7 +3628,7 @@ func _follow(e: SimEntity) -> bool:
 
 ## Avanza en línea recta. Devuelve true si llegó al punto.
 func _step_toward(e: SimEntity, px: int, py: int) -> bool:
-	return step_toward_speed(e, px, py, mods.speed(e))
+	return step_toward_speed(e, px, py, paso_vel(e))
 
 
 ## Como `_step_toward`, con una velocidad dada (los grupos: corrida de rezagados).
@@ -3506,8 +3734,18 @@ func _approach(e: SimEntity, t: SimEntity, reach: int) -> bool:
 		if d < 2500:
 			_step_toward(e, t.x, t.y)
 			return false
+		# --- batalla (proceso/84, A3) --- Con la línea despejada hasta el blanco, derecho y sin A*:
+		# un grupo que se suelta al contacto pedía un camino por miembro en el mismo tick (bench).
+		if d < _recta_dist and e.path_target != t.id and map._clear_line(Vector2i(e.x / P, e.y / P), Vector2i(t.x / P, t.y / P), e.owner):
+			_step_toward(e, t.x, t.y)
+			return false
 		var ttile := Vector2i(t.x / P, t.y / P)
+		if e.path_target != t.id and d < _recta_dist and _caminos_tick >= _caminos_max:
+			_step_toward(e, t.x, t.y) # sin turno de A* en este tick: derecho, y pide camino en el próximo
+			return false
 		if e.path_target != t.id or (tick - e.path_tick >= 8 and ttile != Vector2i(e.goal_x / P, e.goal_y / P)):
+			if e.path_target != t.id:
+				_caminos_tick += 1
 			_set_goal(e, t.x, t.y, t.id)
 		_follow(e)
 		return false
@@ -3552,17 +3790,29 @@ func _separate() -> void:
 	# la misma velocidad de separación por la mitad del trabajo (docs/11, paso 6).
 	# --- movimiento 60 --- Choques suaves (reglas.movimiento.separacion): se tolera un poco de
 	# superposición (sin temblor de los que ya llegaron), se corrige una parte por pasada, el que
-	# está quieto le abre paso al que camina (y se corre de costado, no para adelante) y dos que se
-	# cruzan de frente se esquivan cada uno por su derecha.
+	# está quieto le abre paso al que camina (y se corre de costado, no para adelante).
+	# --- batalla (proceso/84, A1) --- El baile de izquierda a derecha entre enemigos:
+	#  - el esquive de costado vale solo entre aliados; entre enemigos, solo el empuje de centro a
+	#    centro y con una tolerancia más ancha (`tolerancia_enemigo`): los que se pegan no se empujan;
+	#  - dos aliados que se cruzan de frente se corren cada uno a un lado fijo del par (el de id menor
+	#    a un lado de la recta que los une, el otro al otro): el signo ya no cambia de una pasada a
+	#    otra (antes era «su derecha», que giraba con cada paso recalculado);
+	#  - el que pelea (orden de ataque, al alcance) se lleva `peleando_pct` del empujón: no lo corren;
+	#  - la separación corre en cada tick con su parte del empujón (antes, de a dos ticks con el
+	#    doble: tirones a 5 por segundo que la vista no alcanzaba a suavizar).
 	var every := maxi(1, int(data.reglas.get("separacion_cada_ticks", 1)))
 	var sc: Dictionary = data.reglas["movimiento"]["separacion"]
 	var cap := int(sc["tope"]) * every
 	var tol := int(sc["tolerancia"])
+	var tol_foe := int(sc.get("tolerancia_enemigo", tol))
 	var frac := int(sc["empuje_pct"])
 	var cede := int(sc["cede_pct"])
 	var lado := int(sc["lado_pct"])
+	var fight_pct := int(sc.get("peleando_pct", 15))
 	var recent := tick - 1
 	var nn := map.n
+	var teams := _teams
+	var nt := teams.size()
 	for e in all_units():
 		if not e.alive or not e.is_unit() or e.inside >= 0:
 			continue
@@ -3571,6 +3821,8 @@ func _separate() -> void:
 		var cx := e.x / P
 		var cy := e.y / P
 		var e_mv := e.mv_tick >= recent and not e.anchored
+		var e_fight := e.anchored and e.order == O.ATTACK
+		var e_team := teams[e.owner] if e.owner >= 0 and e.owner < nt else -1 # la naturaleza no es enemiga de nadie al moverse
 		for ox in range(cx - 1, cx + 2):
 			if ox < 0 or ox >= nn:
 				continue
@@ -3592,17 +3844,22 @@ func _separate() -> void:
 					var d2 := dx * dx + dy * dy
 					if d2 >= rr * rr:
 						continue
+					var ally := e_team < 0 or o.owner < 0 or o.owner >= nt or teams[o.owner] == e_team
+					var t_use := tol if ally else tol_foe
 					var d := isqrt(d2)
+					if rr - d <= t_use:
+						continue
 					if d == 0:
 						dx = 1 if (e.id & 1) == 0 else -1
 						dy = 0
 						d = 1
-					if rr - d <= tol:
-						continue
-					var push := mini((rr - d - tol) * frac / 100 + 1, cap)
+					var push := mini((rr - d - t_use) * frac / 100 + 1, cap)
 					var o_mv := o.mv_tick >= recent and not o.anchored
+					var o_fight := o.anchored and o.order == O.ATTACK
 					var we := 50
-					if e.anchored and not o.anchored:
+					if e_fight != o_fight:
+						we = fight_pct if e_fight else 100 - fight_pct
+					elif e.anchored and not o.anchored:
 						we = 15
 					elif o.anchored and not e.anchored:
 						we = 85
@@ -3612,22 +3869,22 @@ func _separate() -> void:
 						we = cede
 					var pe := push * we / 100
 					var po := push - pe
-					# Desvío de costado (perpendicular al paso de quien camina).
+					# Desvío de costado: solo entre aliados (entre enemigos hacía girar a los dos).
 					var lex := 0
 					var ley := 0
 					var lox := 0
 					var loy := 0
 					# Solo abre paso la quieta sin orden (la que pelea o trabaja no se corre de costado:
 					# en una pelea corrían los blancos de casilla y los perseguidores recalculaban).
-					if lado > 0 and ((e_mv and o_mv) or (e_mv and o.order == O.IDLE) or (o_mv and e.order == O.IDLE)):
+					if ally and lado > 0 and ((e_mv and o_mv) or (e_mv and o.order == O.IDLE) or (o_mv and e.order == O.IDLE)):
 						if e_mv and o_mv:
-							if e.mv_x * o.mv_x + e.mv_y * o.mv_y < 0: # de frente: cada uno por su derecha
-								var me := maxi(1, isqrt(e.mv_x * e.mv_x + e.mv_y * e.mv_y))
-								var mo := maxi(1, isqrt(o.mv_x * o.mv_x + o.mv_y * o.mv_y))
-								lex = -e.mv_y * pe * lado / 100 / me
-								ley = e.mv_x * pe * lado / 100 / me
-								lox = -o.mv_y * po * lado / 100 / mo
-								loy = o.mv_x * po * lado / 100 / mo
+							if e.mv_x * o.mv_x + e.mv_y * o.mv_y < 0:
+								# De frente: lado fijo del par, perpendicular a la recta que los une
+								# (e, el de id menor, hacia un lado; o hacia el otro).
+								lex = dy * pe * lado / 100 / d
+								ley = -dx * pe * lado / 100 / d
+								lox = -dy * po * lado / 100 / d
+								loy = dx * po * lado / 100 / d
 						else:
 							var w := e if e_mv else o
 							var hx := w.mv_x

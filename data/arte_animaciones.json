@@ -27,11 +27,21 @@
     "estocada_2m": { "anim": "Melee_2H_Attack_Stab" },
     "dos_armas": { "anim": "Melee_Dualwield_Attack_Slice" },
     "arco":      { "anims": ["Ranged_Bow_Release", "Ranged_Bow_Draw"], "impacto_pct": 5 },
-    "lanzar":    { "anim": "Throw" },
+    "lanzar":    { "anims": ["Throw", "Recarga_tiro"] },
     "fuego":     { "anims": ["Ranged_2H_Shoot", "Ranged_2H_Reload", "Ranged_2H_Aiming"], "impacto_pct": 4 },
     "quieto_2m": { "anim": "Melee_2H_Idle" },
     "quieto_arco": { "anim": "Ranged_Bow_Idle" },
-    "quieto_fuego": { "anim": "Ranged_2H_Aiming" }
+    "quieto_fuego": { "anim": "Ranged_2H_Aiming" },
+    "golpe_1m_alto": { "anim": "Golpe_1m_alto" },
+    "golpe_2m_barrido": { "anim": "Golpe_2m_barrido" },
+    "estocada_baja": { "anim": "Estocada_baja" },
+    "estocada_alta": { "anim": "Estocada_alta" },
+    "estocada_2m_baja": { "anim": "Estocada_2m_baja" },
+    "lanzar_alto": { "anims": ["Lanzar_alto", "Recarga_tiro"] },
+    "arco_alto": { "anims": ["Bow_Release_alto", "Bow_Draw_alto"], "impacto_pct": 5 },
+    "golpeado_b": { "anim": "Hit_B" },
+    "retroceso": { "anim": "Retroceso" },
+    "firme": { "anim": "Lanza_firme" }
   },
   "por_recurso": { "arbol": "talar", "capuera": "talar", "roca": "picar", "riqueza": "picar", "arbusto": "juntar", "yerbal": "juntar", "carne": "carnear", "venado": "carnear", "rebano_salvaje": "carnear" },
   "por_clase": { "madera": "talar", "piedra": "picar", "riqueza": "picar", "alimento": "juntar" },
@@ -41,7 +51,7 @@
   "mezclas": {
     "_doc": "Animación pulida (proceso/71): segundos de mezcla entre dos estados, «de>a», «de>*» o «*>a» (golpe: cualquier ataque; quieto>quieto: el paso de una variante del quieto a otra). Sin entrada, mezcla_s.",
     "quieto>caminar": 0.16, "caminar>quieto": 0.28, "caminar>correr": 0.3, "correr>caminar": 0.3, "quieto>quieto": 0.5,
-    "*>golpe": 0.1, "golpe>*": 0.25, "caminar>talar": 0.25, "caminar>picar": 0.25, "caminar>construir": 0.25, "caminar>cosechar": 0.25, "caminar>juntar": 0.3
+    "*>golpe": 0.1, "golpe>*": 0.25, "guardia>golpe": 0.12, "golpe>guardia": 0.25, "golpe>golpe": 0.12, "caminar>talar": 0.25, "caminar>picar": 0.25, "caminar>construir": 0.25, "caminar>cosechar": 0.25, "caminar>juntar": 0.3
   },
   "sincronia": {
     "_doc": "Animación pulida (proceso/71): el golpe y el tiro de la animación caen cuando la simulación pega o tira. La simulación pega cuando su cooldown llega a cero (sin preparación; el primer golpe al llegar sale enseguida) y vuelve a la cadencia; la animación lee cuánto falta y se adelanta para que su momento de impacto (acciones.<golpe>.impacto_pct, o medido) caiga justo. correccion_s: en cuánto corrige una diferencia chica; salto_pct: con una diferencia mayor que este % del ciclo, salta. desfase_ms: por tipo de unidad, o por golpe (lanzar, arco, golpe_1m…), o «_»: cuántos ms antes del golpe de la simulación cae el de la animación (positivo: antes). activo: false vuelve a llevar la animación al impacto en cada golpe, como antes.",
@@ -85,11 +95,57 @@
       "upperarm.r": [[0, [0, 0, 0]], [0.3, [28, 0, 0]], [0.6, [-6, 0, 0]], [0.9, [24, 0, 0]], [1.2, [0, 0, 0]]],
       "upperarm.l": [[0, [-10, 0, 0]], [0.6, [-14, 0, 0]], [1.2, [-10, 0, 0]]],
       "head": [[0, [14, 0, 0]]] } },
+    "_doc_batalla": "--- batalla (proceso/84) --- Variantes del golpe sobre las de KayKit (el torso gira y se inclina, la cadera baja en la estocada), la recarga de la honda (la mano a la bolsa y de nuevo arriba), el paso atrás al recibir un golpe y el lancero plantado (inclinado, la lanza baja hacia adelante).",
+    "Golpe_1m_alto": { "base": "Melee_1H_Attack_Chop", "huesos": {
+      "spine": [[0, [-6, 0, 0]], [0.45, [-12, -14, 0]], [0.6, [16, 10, 0]], [1.04, [0, 0, 0]]] },
+      "cadera": [[0, [0, 0, 0]], [0.6, [0, -0.035, 0.03]], [1.04, [0, 0, 0]]] },
+    "Golpe_2m_barrido": { "base": "Melee_2H_Attack_Chop", "huesos": {
+      "chest": [[0, [0, 28, 0]], [0.55, [-4, 34, 0]], [0.75, [8, -32, 0]], [1.625, [0, 0, 0]]] } },
+    "Estocada_baja": { "base": "Melee_1H_Attack_Stab", "huesos": {
+      "spine": [[0, [0, 0, 0]], [0.25, [10, 0, 0]], [0.42, [22, 0, 0]], [1.0, [6, 0, 0]], [1.58, [0, 0, 0]]] },
+      "cadera": [[0, [0, 0, 0]], [0.4, [0, -0.06, 0.06]], [1.0, [0, -0.02, 0.02]], [1.58, [0, 0, 0]]] },
+    "Estocada_alta": { "base": "Melee_1H_Attack_Stab", "huesos": {
+      "chest": [[0, [0, 0, 0]], [0.25, [-8, -18, 0]], [0.42, [6, 14, 0]], [1.0, [0, 4, 0]], [1.58, [0, 0, 0]]] } },
+    "Estocada_2m_baja": { "base": "Melee_2H_Attack_Stab", "huesos": {
+      "spine": [[0, [0, 0, 0]], [0.25, [10, 0, 0]], [0.42, [22, 0, 0]], [1.0, [6, 0, 0]], [1.58, [0, 0, 0]]] },
+      "cadera": [[0, [0, 0, 0]], [0.4, [0, -0.06, 0.06]], [1.0, [0, -0.02, 0.02]], [1.58, [0, 0, 0]]] },
+    "Lanzar_alto": { "base": "Throw", "huesos": {
+      "chest": [[0, [0, 0, 0]], [0.5, [-8, -30, 0]], [0.7, [8, 24, 0]], [1.33, [0, 0, 0]]] } },
+    "Recarga_tiro": { "base": "Idle_A", "largo_s": 0.9, "huesos": {
+      "upperarm.r": [[0, [-10, 0, -55]], [0.32, [10, 0, -6]], [0.55, [10, 0, -6]], [0.9, [-10, 0, -55]]],
+      "lowerarm.r": [[0, [70, 0, 0]], [0.32, [35, 0, 0]], [0.55, [35, 0, 0]], [0.9, [70, 0, 0]]],
+      "head": [[0, [0, 0, 0]], [0.32, [16, 0, 0]], [0.6, [0, 0, 0]], [0.9, [0, 0, 0]]] } },
+    "Bow_Release_alto": { "base": "Ranged_Bow_Release", "huesos": { "spine": [[0, [-10, 0, 0]]] } },
+    "Bow_Draw_alto": { "base": "Ranged_Bow_Draw", "huesos": { "spine": [[0, [-4, 0, 0]], [1.33, [-10, 0, 0]]] } },
+    "Retroceso": { "base": "Hit_B", "bucle": false, "huesos": { "spine": [[0, [0, 0, 0]], [0.25, [-10, 0, 0]], [0.83, [0, 0, 0]]] },
+      "cadera": [[0, [0, 0, 0]], [0.25, [0, -0.02, -0.1]], [0.6, [0, 0, -0.05]], [0.83, [0, 0, 0]]] },
+    "Lanza_firme": { "base": "Idle_A", "huesos": {
+      "spine": [[0, [16, 0, 0]]], "head": [[0, [-12, 0, 0]]],
+      "upperarm.r": [[0, [-20, 0, 0]]], "lowerarm.r": [[0, [70, 0, 0]]], "wrist.r": [[0, [245, 0, 0]]],
+      "upperarm.l": [[0, [-30, 0, 0]]], "lowerarm.l": [[0, [60, 0, 0]]] },
+      "cadera": [[0, [0, -0.05, 0]]] },
     "Walking_carga": { "base": "Walking_A", "huesos": {
       "spine": [[0, [9, 0, 0]]], "head": [[0, [-7, 0, 0]]],
       "upperarm.l": [[0, [-10, 0, 8]]], "upperarm.r": [[0, [-10, 0, -8]]] } }
   },
   "reaccion": { "bloquear_pct": 60 },
+  "combate": { "_doc": "--- batalla (proceso/84-batalla-sensacion) --- El combate de cerca (AldeanoAnimado._combate), sincronizado con la simulación (pega cuando su cooldown llega a cero): después del golpe, el resto de la animación (en la distancia, la recarga); después, la guardia; y antes del golpe, la preparación de la variante que sigue a vel (por golpe, o vel_golpe), apurada si la cadencia no alcanza. golpes.<golpe>.variantes: acciones entre las que se elige cada golpe con el id y la cuenta de golpes (sin azar); guardia: animación de la guardia (sin entrada, el quieto con el arma lista; «fin»: se queda apuntando en el último cuadro del ciclo). reacciones: al recibir un golpe en la guardia con al menos reaccion_min_s antes de su golpe (o quieto), bloquea con escudo en bloquear_pct de los golpes o hace una de las variantes; sin azar. lanza: golpes de los lanceros que se plantan (firme) si un montado enemigo avanza a firme_radio milésimas o menos. correr_al_atacar: el cuerpo a cuerpo que va a pegar corre (no los de tiro). De lejos (esqueleto compartido), el ciclo de antes.",
+    "activo": true, "vel_golpe": 1.3, "reaccion_min_s": 0.3, "correr_al_atacar": true,
+    "tiro": ["arco", "fuego", "lanzar"],
+    "lanza": ["estocada", "estocada_2m"], "firme": "firme", "firme_radio": 5000,
+    "golpes": {
+      "golpe_1m": { "variantes": ["golpe_1m", "golpe_1m_alto", "estocada"] },
+      "golpe_2m": { "variantes": ["golpe_2m", "golpe_2m_barrido", "estocada_2m"] },
+      "estocada": { "variantes": ["estocada", "estocada_baja", "estocada_alta"] },
+      "estocada_2m": { "variantes": ["estocada_2m", "estocada_2m_baja", "golpe_2m"] },
+      "dos_armas": { "variantes": ["dos_armas", "golpe_1m", "golpe_1m_alto"] },
+      "pegar": { "variantes": ["pegar", "golpe_1m_alto"] },
+      "lanzar": { "variantes": ["lanzar", "lanzar_alto"], "guardia": "Idle_tiro", "vel": 1.6 },
+      "arco": { "variantes": ["arco", "arco_alto"], "guardia": "fin", "vel": 1.8 },
+      "fuego": { "variantes": ["fuego"], "guardia": "fin", "vel": 1.6 }
+    },
+    "reacciones": { "variantes": ["golpeado", "golpeado_b", "retroceso"], "escudo": "bloquear", "bloquear_pct": 60 }
+  },
   "rendimiento": { "max_por_cuadro": 80, "lejos_m": 46, "compartir": true, "compartir_desde_m": 34, "compartir_con_mas_de": 90, "cerca_m": 18, "fases": 3, "fases_ataque": 6, "paso_pct": 8, "paso_caminar_pct": 15, "ajuste_paso_pct": 12, "paso_min_pct": 50 },
   "aspecto": { "textura_pct": 55, "sombra_pies_pct": 26, "variacion_pct": 7, "tela_tropa_pct": 18 },
   "vestimenta": {
@@ -197,7 +253,7 @@
     "_doc": "Montados y animales animados (proceso/63-montados-y-animales). Solo imagen. activo: false vuelve a la maqueta o al modelo fijo de antes (también --montados=0). unidades: una línea por unidad montada («civ:tipo» pisa a «tipo»): montura, el modelo de data/arte_cuadrupedos.json → modelos; jinete, el tipo de soldado que va arriba (su arma, su golpe y su modelo de Meshy salen de tropas y de modelos.soldados como si fuera a pie; sin jinete, nadie); mahout: true, un aldeano del pueblo sentado en el cuello (elefantes). Sin la línea, la figura de antes. jinete: las animaciones que se arman sentadas («<animación>@m», en acciones), cuánto va el muslo hacia adelante (muslo_grados), cuánto se abren las piernas (piernas_abiertas_grados) y la canilla hacia atrás (canilla_grados). animales: rebaños y caza con su esqueleto (data/arte_cuadrupedos.json → especies); pastar_pct: de cada 100 segundos quietos, cuántos pasta. rendimiento: lejos_m, a más de esta distancia de la cámara (casillas, como la gente) el animal se anima a la mitad de cuadros; max_por_cuadro, con más animales en pantalla cada uno se actualiza cada 2 o 3 cuadros (lo recorrido se junta: el paso no patina); fuera de la pantalla, no se anima.",
     "activo": true,
     "jinete": { "muslo_grados": 72, "piernas_abiertas_grados": 30, "canilla_grados": 14,
-      "acciones": ["quieto", "golpeado", "bloquear", "morir", "morir_b", "golpe_1m", "golpe_2m", "estocada", "estocada_2m", "dos_armas", "arco", "lanzar", "fuego", "quieto_2m", "quieto_arco", "quieto_fuego"] },
+      "acciones": ["quieto", "golpeado", "bloquear", "morir", "morir_b", "golpe_1m", "golpe_2m", "estocada", "estocada_2m", "dos_armas", "arco", "lanzar", "fuego", "quieto_2m", "quieto_arco", "quieto_fuego", "golpe_1m_alto", "golpe_2m_barrido", "estocada_alta", "lanzar_alto", "golpeado_b"] },
     "unidades": {
       "jinete":            { "montura": "caballo_criollo", "jinete": "lancero" },
       "kona_waiki":        { "montura": "caballo_criollo", "jinete": "lancero" },

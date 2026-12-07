@@ -1,0 +1,19 @@
+Running as unit: run-p1711243-i1713461.scope; invocation ID: bddc404aeb3e4d4f9f29464936078b14
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+== A. 10 honderos contra 10 guerreros, los dos con ataque en movimiento
+   13.0 s · quedan hondero 0/10 (vida 0%) · guerrero 9/10 (vida 74%)
+== B. Lo mismo, pero los honderos retroceden cuando un guerrero se acerca (kiteo)
+   57.1 s · quedan hondero 0/10 (vida 0%) · guerrero 10/10 (vida 93%)
+== C. 10 honderos contra 10 lanceros (distancia contra línea)
+   25.9 s · quedan hondero 7/10 (vida 43%) · lancero 0/10 (vida 0%)
+== D. 10 guerreros contra 10 lanceros (choque contra línea)
+   26.6 s · quedan guerrero 0/10 (vida 0%) · lancero 6/10 (vida 46%)
+== E. 8 jinetes contra 10 honderos (choque contra distancia)
+   13.1 s · quedan jinete 8/8 (vida 90%) · hondero 0/10 (vida 0%)
+== F. 10 honderos con todo el fuego a un blanco por vez (foco) contra 10 guerreros
+   13.5 s · quedan hondero 0/10 (vida 0%) · guerrero 8/10 (vida 75%)
+== G. Retirada: 6 jinetes + 6 lanceros pasan junto a 8 honderos con orden de mover (sin ataque)
+   llegan 10/12 (jinetes 5, lanceros 5); primero a los 21.3 s, todos a los 22.7 s; vida de los jinetes 682
+== H. La misma retirada, suelta (Alt)
+   llegan 10/12 (jinetes 5, lanceros 5); primero a los 9.7 s, todos a los -0.1 s; vida de los jinetes 850

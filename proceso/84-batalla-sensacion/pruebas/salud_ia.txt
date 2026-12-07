@@ -1,0 +1,10 @@
+Running as unit: run-p1714237-i1710236.scope; invocation ID: bddced9aae394931bfffedcc2edb96a4
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+tawantinsuyu  edad II 5:35 · ejército 14 · producción 6 · mercado no · parados 1 · ociosa 11 · viajes a/m/r/p 2/1/0/0  ⚠ sin mercado al minuto 15
+mapuches      edad II 7:20 · ejército 11 · producción 7 · mercado sí · parados 0 · ociosa 10 · viajes a/m/r/p 4/3/5/3  OK
+guaranies     edad II 7:19 · ejército 5 · producción 2 · mercado no · parados 1 · ociosa 3 · viajes a/m/r/p 2/3/2/1  ⚠ solo ["distancia"] al minuto 12, ejército de 5, sin mercado al minuto 15
+etiopia       edad II 5:14 · ejército 18 · producción 4 · mercado sí · parados 0 · ociosa 9 · viajes a/m/r/p 2/1/0/1  OK
+palmares      edad II 9:31 · ejército 17 · producción 2 · mercado no · parados 7 · ociosa 4 · viajes a/m/r/p 0/2/2/1  ⚠ sin mercado al minuto 15, 7 veces con recursos parados
+ayutthaya     edad II 7:48 · ejército 1 · producción 7 · mercado no · parados 1 · ociosa 6 · viajes a/m/r/p 5/1/2/3  ⚠ ejército de 1, sin mercado al minuto 15
+SALUD IA: 4 civs con problemas

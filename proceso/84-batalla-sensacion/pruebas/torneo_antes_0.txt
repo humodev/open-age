@@ -1,0 +1,17 @@
+Running as unit: run-p1724395-i1726554.scope; invocation ID: daff086e15d142438a04012a83e0bd6b
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ayutthaya    vs guaranies    terreno=bosque_templado 30:00  ganador: (guaranies por puntos)  edades 3-4
+ayutthaya    vs palmares     terreno=sierra  30:00  ganador: (palmares por puntos)  edades 3-4
+etiopia      vs guaranies    terreno=delta   30:00  ganador: (guaranies por puntos)  edades 3-4
+etiopia      vs palmares     terreno=fortines 25:00  ganador: etiopia  edades 4-2
+guaranies    vs palmares     terreno=selva   30:00  ganador: (guaranies por puntos)  edades 4-3
+mapuches     vs palmares     terreno=delta   30:00  ganador: (mapuches por puntos)  edades 4-3
+
+Victorias por destrucción de hitos:
+  ayutthaya    0 / 2
+  etiopia      1 / 2
+  guaranies    0 / 3
+  mapuches     0 / 1
+  palmares     0 / 4
+  tawantinsuyu 0 / 0

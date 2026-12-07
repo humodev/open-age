@@ -259,11 +259,18 @@ static func _template() -> Dictionary:
 	var acts: Dictionary = cfg().get("acciones", {})
 	for act: String in acts:
 		var names: Array = acts[act].get("anims", [])
-		if names.size() > 1:
+		if names.size() > 1 and names.all(func(nm: Variant) -> bool: return lib.has_animation(str(nm))): # --- batalla --- las que usan clips propios, después
 			var joined := "+".join(PackedStringArray(names))
 			if not lib.has_animation(joined):
 				lib.add_animation(joined, _encadenar(lib, names))
 	_clips_propios(sk, lib) # --- animación pulida (proceso/71) ---
+	# --- batalla (proceso/84) --- y los ciclos que usan clips propios (tirar y recargar la honda)
+	for act: String in acts:
+		var names2: Array = acts[act].get("anims", [])
+		if names2.size() > 1:
+			var joined2 := "+".join(PackedStringArray(names2))
+			if not lib.has_animation(joined2):
+				lib.add_animation(joined2, _encadenar(lib, names2))
 	_variantes_montado(sk, lib) # --- montados (proceso/63) ---
 	var skin := sk.create_skin_from_rest_transforms()
 	_tpl = {"sk": sk, "lib": lib, "skin": skin}
@@ -1714,6 +1721,13 @@ class Estado:
 	var work_order := -1 # orden y blanco de los que salió la herramienta guardada
 	var work_target := -2
 	var work_tool := ""
+	# --- batalla (proceso/84) --- combate: golpes dados y recibidos (eligen la variante y la
+	# reacción sin azar, con el id), la variante en curso, lancero y si está plantado ante montados
+	var n_golpe := 0
+	var n_recibe := 0
+	var var_act := ""
+	var lanza := false
+	var firme := false
 
 	func sin_pose() -> bool:
 		return not en_propio and coro == null
@@ -1739,6 +1753,13 @@ static var _sincro := {} # sincronia: desfase por tipo y corrección
 static var alfa := 0.0 # fracción del tick que ya pasó (WorldView.render): el golpe se espera sin saltos
 static var medir_sincronia := false # tools/animacion_pulida.gd --modo=ataque
 static var sincronia_err: Array = [] # [tipo, segundos que le faltaban a la animación al pegar]
+# --- batalla (proceso/84) --- arte_animaciones.json → combate
+static var _comb_on := false
+static var _correr_al_atacar := false
+static var _tiro: Array = []
+static var _firme_anim := ""
+static var _vel_golpe := 1.0
+static var _vars_de := {} # golpe -> variantes (acciones) que tiene
 const LOOPS := ["quieto", "caminar", "correr", "talar", "picar", "juntar", "cosechar", "carnear", "construir", "quieto_2m", "quieto_arco", "quieto_fuego", "quieto_guardia", "quieto_lanza", "quieto_tiro"]
 
 
@@ -1777,6 +1798,12 @@ static func _prep() -> void:
 		_con_carga = ""
 	_mezclas = c.get("mezclas", {})
 	_sincro = c.get("sincronia", {})
+	var cb := combate_cfg() # --- batalla (proceso/84) ---
+	_comb_on = bool(cb.get("activo", false))
+	_correr_al_atacar = bool(cb.get("correr_al_atacar", false))
+	_tiro = cb.get("tiro", [])
+	_firme_anim = str(_anim_of.get(str(cb.get("firme", "")), ""))
+	_vel_golpe = float(cb.get("vel_golpe", 1.0))
 
 
 ## Momento del golpe de una acción de ataque (en segundos de su animación).
@@ -1786,6 +1813,9 @@ static func _imp(act: String) -> float:
 		var an: String = _anim_of.get(act, "")
 		if a.has("impacto_pct"):
 			_imp_of[act] = float(a["impacto_pct"]) / 100.0 * float(_len.get(an, 1.0))
+		elif (a.get("anims", []) as Array).size() > 1: # --- batalla (proceso/84) --- el golpe cae en la primera del ciclo
+			var first := str(a["anims"][0])
+			_imp_of[act] = _impacto(first + "@m" if act.ends_with("@m") and _len.has(first + "@m") else first)
 		else:
 			_imp_of[act] = _impacto(an)
 	return _imp_of[act]
@@ -1815,6 +1845,7 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 		st.eq = TropaAnimada.equipo(civ, str(style.get("forma", "")), type, fn)
 		st.golpe_act = str(st.eq.get("golpe", "golpe_1m"))
 		st.quieto_act = str(st.eq.get("quieto", "quieto"))
+		st.lanza = (combate_cfg().get("lanza", []) as Array).has(st.golpe_act) # --- batalla (proceso/84) ---
 		_pose_lista(st)
 		var md := modelo_tropa(civ, type) # --- soldados de Meshy ---
 		if md.is_empty():
@@ -1957,6 +1988,18 @@ static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, wal
 			st.pend = ""
 	if dt > 0.0:
 		st.vel = lerpf(st.vel, walked / dt, clampf(dt * 4.0, 0.0, 1.0))
+	# --- batalla (proceso/84) --- De cerca, el combate con guardia, variantes, recarga y reacciones.
+	if _comb_on and st.tropa and not (lejos and compartir):
+		if golpe:
+			st.n_golpe += 1
+		if recibe:
+			st.n_recibe += 1
+		if ataque and not moving:
+			_combate(st, e, sim, act, dt, golpe, recibe)
+			return
+		if recibe and st.hit_left <= 0.0 and not moving and (act == st.quieto_act or act == st.golpe_act):
+			if _reaccion(st, act, 9.0):
+				return
 	# Reloj del ataque: el ciclo dura la cadencia y cada golpe lo lleva al momento del impacto,
 	# así el siguiente cae justo cuando la simulación pega.
 	var rate := 1.0
@@ -1993,6 +2036,11 @@ static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, wal
 		name = _quieto_de(st, cur, dt)
 	if act == "caminar" and st.caminar_anim != "": # --- legibilidad --- el arma lista al caminar
 		name = st.caminar_anim
+	if st.firme and act == st.quieto_act and _len.has(_firme_anim): # --- batalla (proceso/84) --- plantado ante montados
+		name = _firme_anim
+	# --- batalla (proceso/84) --- a la carga: el cuerpo a cuerpo que va a pegar corre (el paso
+	# sigue a la distancia, como siempre)
+	var a_la_carga: bool = act == "caminar" and _comb_on and st.tropa and not st.montado and e.order == O.ATTACK and _correr_al_atacar and not _tiro.has(st.golpe_act)
 	if act == "caminar":
 		# El paso sigue a la distancia: tiempo de animación = distancia / velocidad de la animación.
 		var paso: Dictionary = _tpl["paso"]
@@ -2001,7 +2049,7 @@ static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, wal
 			# Pasos por segundo (dos por ciclo), suavizados; trote por encima del umbral, con margen.
 			var sps := (walked / dt) / v * 2.0 / float(paso["largo"])
 			st.sps = lerpf(st.sps, sps, clampf(dt * 4.0, 0.0, 1.0))
-		if st.sps > (_correr * 0.85 if cur == "correr" else _correr) and _anim_of.has("correr") and not (e.carry > 0 and not st.tropa and _con_carga != ""):
+		if (a_la_carga or st.sps > (_correr * 0.85 if cur == "correr" else _correr)) and _anim_of.has("correr") and not (e.carry > 0 and not st.tropa and _con_carga != ""):
 			act = "correr"
 			name = _anim_of["correr"]
 			paso = _tpl["paso_correr"]
@@ -2046,6 +2094,144 @@ static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, wal
 	st.acc_t += anim_dt
 	_avanzar(st, st.acc_t)
 	st.acc_t = 0.0
+
+
+# --- batalla (proceso/84-batalla-sensacion) ---
+## data/arte_animaciones.json → combate.
+static func combate_cfg() -> Dictionary:
+	return cfg().get("combate", {})
+
+
+## Las variantes (acciones) de un golpe: combate.golpes.<golpe>.variantes, las que tienen
+## animación (montado: la «@m»). Sin entrada, el golpe solo.
+static func _variantes(st: Estado, act: String) -> Array:
+	if _vars_de.has(act):
+		return _vars_de[act]
+	var base := act.trim_suffix("@m")
+	var g: Dictionary = (combate_cfg().get("golpes", {}) as Dictionary).get(base, {})
+	var out := []
+	for v: String in g.get("variantes", []):
+		var k := v + ("@m" if st.montado else "")
+		if _anim_of.has(k) and _len.has(str(_anim_of[k])) and not out.has(k):
+			out.append(k)
+	if out.is_empty():
+		out.append(act)
+	_vars_de[act] = out
+	return out
+
+
+## El combate de cerca (con la figura quieta, al alcance): la simulación pega cuando su cooldown
+## llega a cero (sin preparación) y vuelve a la cadencia. La figura arma el ciclo desde lo que le
+## falta al cooldown, sin reloj propio que corregir:
+##   1. después del golpe, el resto de la animación que pegó (el remate; en la distancia, la
+##      recarga: tensar el arco, cargar el arcabuz, buscar otra piedra);
+##   2. la guardia (combate.golpes.<golpe>.guardia: una animación, «fin» = quedarse apuntando en
+##      el último cuadro del ciclo; sin entrada, el quieto con el arma lista del soldado);
+##   3. la preparación de la variante que sigue, a combate.vel_golpe (o más rápido si la cadencia
+##      no alcanza), de modo que su momento de impacto cae justo cuando la simulación pega.
+## La variante sale del id y de cuántos golpes lleva (sin azar: la repetición se ve igual).
+static func _combate(st: Estado, e: SimEntity, sim: Variant, act: String, dt: float, golpe: bool, recibe: bool) -> void:
+	st.accion = act
+	if st.hit_left > 0.0:
+		st.hit_left -= dt
+		if st.hit_left > 0.0:
+			_avanzar(st, dt)
+			return
+	var vars := _variantes(st, act)
+	var cad := maxf(0.2, float(e.def.get("cadencia_ms", 1000)) / 1000.0)
+	var tick_s := float(sim.tick_ms) / 1000.0
+	var falta := maxf(0.0, float(e.cooldown) / 1000.0 - clampf(alfa, 0.0, 1.0) * tick_s)
+	if e.cooldown <= 0 and not e.anchored:
+		falta = cad # quieto sin alcance (trabado): en guardia
+	var cur_act: String = st.var_act if st.var_act != "" and vars.has(st.var_act) else str(vars[0])
+	var nxt_act: String = vars[_h(st.id, st.n_golpe * 7 + 3) % vars.size()]
+	var cur_an: String = _anim_of.get(cur_act, "")
+	var nxt_an: String = _anim_of.get(nxt_act, "")
+	var a_cur := float(_len.get(cur_an, 1.0))
+	var a_nxt := float(_len.get(nxt_an, 1.0))
+	var gcfg: Dictionary = (combate_cfg().get("golpes", {}) as Dictionary).get(act.trim_suffix("@m"), {})
+	var vg := float(gcfg.get("vel", _vel_golpe))
+	var vc := maxf(vg, a_cur / cad)
+	var vn := maxf(vg, a_nxt / cad)
+	var imp_c := _imp(cur_act)
+	var imp_n := _imp(nxt_act)
+	var since := cad - falta # desde el último golpe
+	var remate := (a_cur - imp_c) / vc
+	var prepara := imp_n / vn
+	if medir_sincronia and golpe:
+		sincronia_err.append([e.type, since - clampf(alfa, 0.0, 1.0) * tick_s])
+	var name := ""
+	var t := 0.0
+	var spd := vc
+	var fase := "golpe"
+	if st.var_act != "" and since < remate:
+		name = cur_an
+		t = imp_c + since * vc
+	elif falta > prepara:
+		fase = "guardia"
+		var gd := str(gcfg.get("guardia", ""))
+		if gd == "fin":
+			name = cur_an
+			t = a_cur - 0.001
+			fase = "apunta"
+		elif st.firme and _len.has(_firme_anim):
+			name = _firme_anim
+		elif gd != "" and _len.has(gd) and not st.montado:
+			name = gd
+		else:
+			name = _anim_of.get(st.quieto_act, "Idle_A")
+		# Le pegan en guardia, con tiempo antes de su golpe: la reacción (corta, la corta su golpe).
+		if recibe and falta - prepara > float(combate_cfg().get("reaccion_min_s", 0.3)):
+			if _reaccion(st, act, falta - prepara - 0.05):
+				return
+	else:
+		st.var_act = nxt_act
+		name = nxt_an
+		spd = vn
+		t = clampf(imp_n - falta * vn, 0.0, a_nxt)
+	if not _len.has(name):
+		name = "Idle_A"
+	_propio(st)
+	if name != st.anim:
+		var de := "guardia" if st.anim != cur_an and st.anim != nxt_an else "golpe"
+		var a := "guardia" if fase == "guardia" else "golpe"
+		st.ap.play(name, float(_mezclas.get("%s>%s" % [de, a], _mezcla)))
+		n_play += 1
+		st.anim = name
+	if fase == "guardia":
+		_avanzar(st, dt)
+		return
+	# El momento del ciclo manda: se va a t - dt y se avanza dt (así la mezcla también avanza).
+	var adv := minf(dt * (spd if fase == "golpe" else 1.0), t)
+	st.ap.seek(t - adv, false)
+	_avanzar(st, adv)
+
+
+## Reacción a un golpe recibido (combate.reacciones): con escudo, bloquea en bloquear_pct de los
+## golpes; si no, una de las variantes (sacudirse, retroceder un paso). Sin azar: del id y de
+## cuántos golpes recibió. `max_s`: cuánto puede durar antes de su propio golpe.
+static func _reaccion(st: Estado, act: String, max_s: float) -> bool:
+	var rc: Dictionary = combate_cfg().get("reacciones", {})
+	var h := _h(st.id, st.n_recibe * 13 + 5)
+	var r := ""
+	if str(st.eq.get("escudo", "ninguno")) != "ninguno" and h % 100 < int(rc.get("bloquear_pct", 60)):
+		r = str(rc.get("escudo", "bloquear"))
+	else:
+		var vs: Array = rc.get("variantes", ["golpeado"])
+		r = str(vs[(h / 100) % vs.size()])
+	var rn: String = _anim_of.get(r + "@m", "") if st.montado else _anim_of.get(r, "")
+	if st.montado and rn == "":
+		rn = _anim_of.get("golpeado@m", "")
+	if not _len.has(rn):
+		return false
+	_propio(st)
+	st.ap.play(rn, 0.06)
+	n_play += 1
+	st.anim = rn
+	st.hit_left = minf(float(_len[rn]), max_s)
+	st.accion = act
+	return true
+# --- fin batalla ---
 
 
 # --- animación pulida (proceso/71-animacion-pulida) ---

@@ -1,0 +1,21 @@
+Running as unit: run-p1689268-i1697133.scope; invocation ID: ce5235d18c0647cab5187a2c40c19314
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+caso                  trabada    racha   vaivén  temblor cumplidas   asentar extra
+deposito_40              0.0s     0.0s     8.91    0.00c      100%     -1.0s madera 2290 en 3 min
+hueco_60               116.2s     6.0s    13.19    6.32c      100%      0.1s todas en 36.4 s
+multitud_40              0.0s     0.0s     1.07    3.86c      100%      0.1s fin 31.3 s
+multitud_suelta_40       0.0s     0.0s     2.13   17.12c      100%      0.1s fin 34.8 s
+bosque_centro            0.0s     0.0s     8.16   10.00c      100%     -1.0s última en 8.3 s
+puerta_30                0.0s     0.0s     3.71    3.42c      100%      0.1s todas en 19.6 s
+reunion_izq              0.0s     0.0s     4.30    4.99c      100%      0.5s salen del lado de la reunión 12/12 · recorrido/recta 1.08
+
+combate               vaivénL temblorL   deriva 1.er golpe a la vez   suelta extra
+choque_frontal_40       72.56     11.8     10.9       9.0s       10    -1.0s vivos 9 contra 0 · tick 491
+rodear_12               25.55      3.2      1.0       9.2s        2    -1.0s pegaron 5/12 · lanceros vivos 3 · tick 301
+formacion_suelta         1.96      2.6      1.8      12.1s        3    99.0s 1.er golpe jinete 12.1s, guerrero 36.7s · vivos 9 contra 6
+MOVIMIENTO: OK
+WARNING: 26642 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 10 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

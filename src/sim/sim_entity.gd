@@ -100,6 +100,9 @@ var trade_px: int = 0 # esperando: punto donde espera (milésimas)
 var trade_py: int = 0
 var trade_since: int = 0 # esperando: tick en que empezó
 # --- fin comercio ---
+# --- batalla (proceso/84, A2) --- puesto alrededor del blanco (Sim._claim_slot): blanco e índice
+var slot_t: int = -1
+var slot_i: int = -1
 var aura_bits: int = 0 # --- paso 4 --- hitos militares de su dueño en cuya aura está (Sim._aura_combat)
 
 # --- Edificios ---
