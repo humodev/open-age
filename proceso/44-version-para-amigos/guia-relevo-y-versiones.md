@@ -49,15 +49,15 @@ Alternativa, sin implementar: una GitHub Action que exporte y suba a GitHub Rele
 
 ## 3. Dónde poner el relevo
 
-El relevo (`server/relevo.py`) es Python 3 sin dependencias. Usa unos 15 MB de memoria y un 1v1 mueve unos pocos KB/s. Escucha en el puerto **47900/TCP**. Los jugadores solo salen hacia él, así que en sus casas no hay que abrir nada.
+El relevo (`server/relevo.py`) es Python 3 sin dependencias. Usa unos 15 MB de memoria y un 1v1 mueve unos pocos KB/s. Escucha en el puerto **47900, por TCP y por UDP** (el UDP lleva la ráfaga de turnos sin reenvío desde `proceso/82-relevo-udp`; si no pasa, el juego sigue solo por TCP, con más tirones cuando se pierden paquetes). Los jugadores solo salen hacia él, así que en sus casas no hay que abrir nada.
 
 ### Opción A: en tu PC, con el puerto abierto
 
 Sirve para probar ya, gratis. El relevo solo anda mientras tu PC esté prendida.
 
 1. Fijate si tenés CGNAT: compará la IP «WAN» que muestra el router con la de https://ifconfig.me. Si son distintas (o la del router empieza con 100.64 a 100.127), el puerto no se puede abrir y hay que ir a la opción B.
-2. En el router: *Port forwarding* (o *Virtual server*) del **TCP 47900** a la IP local de tu PC (`ip -4 addr`). Conviene fijar esa IP con una reserva DHCP.
-3. Si usás firewall en la PC: `sudo ufw allow 47900/tcp` (o el equivalente de firewalld).
+2. En el router: *Port forwarding* (o *Virtual server*) del **47900 TCP y UDP** («TCP/UDP» o «Both»; si pide una regla por protocolo, dos reglas) a la IP local de tu PC (`ip -4 addr`). Conviene fijar esa IP con una reserva DHCP.
+3. Si usás firewall en la PC: `sudo ufw allow 47900/tcp && sudo ufw allow 47900/udp` (o el equivalente de firewalld).
 4. Arrancar el relevo: `python3 server/relevo.py` o, para que quede siempre andando, la unidad de systemd (ver abajo).
 5. La dirección es tu IP pública: `RELEVO=<ip-pública>:47900`. Las IP de casa suelen cambiar. Un nombre gratis de DuckDNS (`raices.duckdns.org`) lo resuelve, con su script de actualización cada 5 minutos.
 6. Para probarlo desde afuera: con el celular sin wifi, `nc -vz <ip-pública> 47900` desde una app de terminal, o pedile a un amigo que cree una sala.
@@ -67,8 +67,8 @@ Sirve para probar ya, gratis. El relevo solo anda mientras tu PC esté prendida.
 Queda prendido siempre y no expone tu IP.
 
 - **Oracle Cloud Always Free** (gratis): una VM *VM.Standard.E2.1.Micro* (1 GB) o *Ampere A1*, con Ubuntu. Hay que abrir el puerto en **dos** lugares:
-  - en la consola: *VCN → Security List → Add Ingress Rule*, TCP, origen `0.0.0.0/0`, puerto 47900;
-  - en la VM, porque la imagen de Oracle trae iptables cerrado: `sudo iptables -I INPUT 6 -p tcp --dport 47900 -m state --state NEW -j ACCEPT && sudo netfilter-persistent save`.
+  - en la consola: *VCN → Security List → Add Ingress Rule*, origen `0.0.0.0/0`, puerto 47900, **dos reglas: una TCP y otra UDP**;
+  - en la VM, porque la imagen de Oracle trae iptables cerrado: `sudo iptables -I INPUT 6 -p tcp --dport 47900 -m state --state NEW -j ACCEPT && sudo iptables -I INPUT 6 -p udp --dport 47900 -j ACCEPT && sudo netfilter-persistent save`.
 
   Oracle a veces recupera las VM gratis que no se usan y a veces no hay capacidad en la región. Si molesta, la opción de pago más simple es la de abajo.
 - **De pago**: Hetzner CX22 (unos 4 € por mes), DigitalOcean o Vultr (de 4 a 6 USD por mes). Con 512 MB alcanza.
@@ -88,8 +88,8 @@ Queda prendido siempre y no expone tu IP.
    systemctl daemon-reload && systemctl enable --now raices-relevo
    systemctl status raices-relevo      # tiene que decir active (running)
    ```
-7. **Abrir el puerto 47900/TCP**. En Hetzner, si le pusiste un *Firewall* al servidor, sumale la regla de entrada TCP 47900 (y la 22 para SSH). En la VM, si usás ufw: `ufw allow 22/tcp && ufw allow 47900/tcp && ufw enable`.
-8. **Probar desde tu PC**: `nc -vz <ip> 47900` tiene que decir *succeeded*; después crear una sala en el juego con `Relevo = <ip>:47900`.
+7. **Abrir el puerto 47900, TCP y UDP**. En Hetzner, si le pusiste un *Firewall* al servidor, sumale dos reglas de entrada: TCP 47900 y UDP 47900 (y la TCP 22 para SSH). En la VM, si usás ufw: `ufw allow 22/tcp && ufw allow 47900/tcp && ufw allow 47900/udp && ufw enable`.
+8. **Probar desde tu PC**: `nc -vz <ip> 47900` tiene que decir *succeeded* (TCP); después crear una sala en el juego con `Relevo = <ip>:47900`. Para el UDP: arrancar el juego desde una terminal; al crear la sala tiene que imprimir `relevo: canal UDP andando`. Si dice `relevo: sin respuesta por UDP: todo por TCP`, falta abrir el UDP (en el firewall del proveedor o en la VM).
 9. **Dejarlo fijo para los amigos**: `RELEVO=<ip>:47900` en `~/.config/raices/publicar.env` y una versión nueva con `tools/publicar.sh --subir`. El relevo queda dentro del zip (`relevo.txt`) y los amigos solo escriben el código de la sala.
 10. **Mantenimiento**: para actualizar el relevo, repetir 5 y `systemctl restart raices-relevo`; para ver qué pasa, `journalctl -u raices-relevo -f`. Hetzner cobra por hora hasta que borrás el servidor.
 
@@ -107,14 +107,17 @@ journalctl -u raices-relevo -f      # salas que se abren y rechazos
 
 ```
 docker build -t raices-relevo server/
-docker run -d --name raices-relevo --restart unless-stopped -p 47900:47900 raices-relevo
+docker run -d --name raices-relevo --restart unless-stopped -p 47900:47900/tcp -p 47900:47900/udp raices-relevo
 ```
+
+(Sin el `-p 47900:47900/udp` anda, pero solo por TCP.)
 
 Para actualizar el relevo alcanza con copiar `relevo.py` de nuevo y reiniciar. No depende de la versión del juego.
 
 ## 4. En el juego
 
 - Menú → **Red** → fila **Relevo**. La dirección sale, en este orden, de lo último que escribió ese jugador (`user://red.cfg`), de `relevo.txt` al lado del ejecutable y de `relevo.servidor` en `data/red.json` (vacío en el repositorio). Si no hay ninguna, el jugador la escribe; el campo muestra `dirección:47900` de ejemplo.
+- **Solo TCP** (redes que bloquean UDP): el juego lo detecta solo a los 3 s y sigue por TCP. Para forzarlo, en `user://red.cfg` (en Linux `~/.local/share/godot/app_userdata/Raíces/red.cfg`) agregar `udp=false` en la sección `[relevo]`. El relevo también puede correr sin UDP con `--sin-udp`.
 - Uno toca **Crear sala** y pasa el código de 6 letras. El otro lo escribe y toca **Unirse**.
 - Versiones distintas: el relevo no las junta. El que llega ve «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es …». Con la app de itch alcanza con abrirla para actualizar.
 - Si jugás desde el editor contra un amigo que tiene la versión publicada, no van a coincidir, porque el editor no lleva el sello de versión. Para jugar con amigos, usá la versión publicada.

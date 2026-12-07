@@ -28,6 +28,7 @@
   "atraso_al_frenar_ticks": 1,
   "rafaga_turnos": 4,
   "ping_sin_reenvio": true,
-  "relevo": { "servidor": "", "puerto": 47900, "latido_ms": 5000, "reintento_ms": 2000 },
+  "_doc_relevo_udp": "proceso/82-relevo-udp. El relevo abre también UDP en el mismo puerto: la ráfaga y los ping van por ahí sin reenvío (como enviar_rapido en ENet directo) y lo confiable sigue por TCP. relevo.udp: false = solo TCP (el jugador también puede forzarlo con [relevo] udp=false en user://red.cfg). Si el relevo no contesta por UDP en udp_espera_ms, todo va por TCP solo. udp_latido_ms: cada cuánto se reasocia el puerto (latido y NAT). udp_max_bytes: lo más grande va por TCP.",
+  "relevo": { "servidor": "", "puerto": 47900, "latido_ms": 5000, "reintento_ms": 2000, "udp": true, "udp_espera_ms": 3000, "udp_latido_ms": 1000, "udp_max_bytes": 1200 },
   "validacion": { "max_bytes": 16777216, "max_comandos_por_turno": 100, "max_claves_comando": 24, "max_texto": 64, "max_lista": 2000, "max_rafaga": 16 }
 }

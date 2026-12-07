@@ -8,7 +8,8 @@ extends SceneTree
 ##   - el cliente se cae en el tick 400, vuelve de cero con el código y sigue desde la foto;
 ##   - un cliente con otra versión (otro data/) no entra a la sala;
 ##   - un mensaje más grande que el tope corta la conexión;
-##   - un código que no existe se rechaza.
+##   - un código que no existe se rechaza;
+##   - (proceso/82) la ráfaga llega por el canal UDP, y si el UDP no contesta todo va por TCP.
 ##
 ##   godot --headless --path . -s tests/red_relevo.gd [-- --ticks=1200 --python=python3]
 
@@ -108,6 +109,21 @@ func _rechazos() -> bool:
 	var aviso_version: String = avisos.back() if not avisos.is_empty() else ""
 	sd.cerrar()
 	RedRelevo._version = buena
+	# --- relevo udp --- Un UDP que no contesta (otro puerto, como una red que lo bloquea): queda
+	# «bloqueado» y sigue por TCP. El anfitrión de arriba, con el UDP del relevo, queda «ok».
+	var u := RedRelevo.new()
+	u.puerto = PUERTO
+	u.udp_puerto = PUERTO + 7
+	u.udp_espera_ms = 1500
+	u.crear(0)
+	t = Time.get_ticks_msec()
+	while (u.udp_estado != "bloqueado" or a.udp_estado != "ok") and Time.get_ticks_msec() - t < 5000:
+		a.poll()
+		u.poll()
+		await process_frame
+	var udp_ok := a.udp_estado == "ok" and u.udp_estado == "bloqueado" and u.codigo != "" and not u.enviar_rapido({"tipo": "ping"})
+	print("relevo: UDP del anfitrión %s · UDP sin respuesta: %s (sala %s por TCP)" % [a.udp_estado, u.udp_estado, u.codigo])
+	u.cerrar()
 	# Un marco de 64 MB (más que --max-bytes): el relevo corta sin leerlo.
 	var g := StreamPeerTCP.new()
 	g.connect_to_host("127.0.0.1", PUERTO)
@@ -128,7 +144,7 @@ func _rechazos() -> bool:
 		await process_frame
 	print("relevo: aviso en la sala: «%s»" % aviso_version)
 	print("relevo: sala %s · otra versión: «%s» · código falso: «%s» · mensaje gigante cortado: %s · otra versión no se cuela: %s" % [a.codigo, b.error_relevo, c.error_relevo, cortado, not a.conectado_ahora()])
-	var ok := a.codigo.length() == 6 and b.error_relevo.contains("versión") and aviso_version.begins_with("Tu amigo tiene otra versión") and c.error_relevo != "" and cortado and not a.conectado_ahora()
+	var ok := udp_ok and a.codigo.length() == 6 and b.error_relevo.contains("versión") and aviso_version.begins_with("Tu amigo tiene otra versión") and c.error_relevo != "" and cortado and not a.conectado_ahora()
 	a.cerrar()
 	b.cerrar()
 	c.cerrar()
@@ -175,8 +191,9 @@ func _anfitrion(fin: int) -> bool:
 			var por := [0, 0]
 			for cm: Dictionary in sim.recording:
 				por[int(cm["player"])] += 1
-			print("anfitrión: tick %d hash %d · cliente %d · comandos por el relevo %s · retardo %d turnos (ping %d ms)" % [fin, hs[0][fin], hs[1][fin], por, s.lock.D, s.ping_ms])
-			ok = hs[0][fin] == hs[1][fin] and por[0] > 0 and por[1] > 0
+			var rr := s.transporte as RedRelevo
+			print("anfitrión: tick %d hash %d · cliente %d · comandos por el relevo %s · retardo %d turnos (ping %d ms) · UDP %s: %d recibidos, %d mandados" % [fin, hs[0][fin], hs[1][fin], por, s.lock.D, s.ping_ms, rr.udp_estado, rr.udp_recibidos, rr.udp_mandados])
+			ok = hs[0][fin] == hs[1][fin] and por[0] > 0 and por[1] > 0 and rr.udp_recibidos > 0 and rr.udp_mandados > 0
 			break
 	var t1 := Time.get_ticks_msec()
 	while OS.is_process_running(pid) and Time.get_ticks_msec() - t1 < 15000:

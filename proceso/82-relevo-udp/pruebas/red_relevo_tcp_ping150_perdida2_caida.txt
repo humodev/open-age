@@ -1,0 +1,35 @@
+netem: qdisc netem 8007: root refcnt 2 limit 1000 delay 38ms  5ms loss 1% seed 8256084740310822143
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:24:26,897 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995 (TCP; UDP también)
+RED: Pidiendo sala al relevo…
+2026-12-06 23:24:29,017 ('127.0.0.1', 47024) en la sala SNRSCZ como 0 (1 salas)
+RED: Sala SNRSCZ: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala SNRSCZ…
+2026-12-06 23:24:41,002 ('127.0.0.1', 54352) en la sala SNRSCZ como 1 (1 salas)
+RED: Se unió un rival
+RED: ping 159 ms · retardo de entrada 3 → 2 turnos
+RED: ping 138 ms · retardo de entrada 3 → 2 turnos
+RED: ping 297 ms · retardo de entrada 2 → 3 turnos
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:25:23,376 ('127.0.0.1', 54352) dejó la sala SNRSCZ
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala SNRSCZ…
+2026-12-06 23:25:24,988 ('127.0.0.1', 51562) en la sala SNRSCZ como 1 (1 salas)
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 203 ms)
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+RED: ping 311 ms · retardo de entrada 2 → 3 turnos
+RED: ping 187 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 479931312 · anfitrión 479931312 · retardo 2 · recuperada por foto en el tick 402 · frenado 2.6 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:26:48,787 ('127.0.0.1', 51562) dejó la sala SNRSCZ
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_tcp_ping150_perdida2_caida: OK · hash igual · 1200 ticks en 124.6 s (ideal 120.0, velocidad 96 %) · frenado 4.6 s en 30 tramos (peor 2331 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 249 ms · relevo TCP (UDP apagado, 0 recibidos, 0 mandados)
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

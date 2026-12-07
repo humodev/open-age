@@ -8,6 +8,11 @@ extends RedTransporte
 ## Marco: [u32 big endian: largo][u8 tipo][carga]. Tipos en server/relevo.py.
 ## Si se corta la conexión con el relevo, se reintenta solo con el código y la llave del lugar
 ## (anfitrión y en sala); el invitado en partida reintenta desde la sesión, como con ENet.
+##
+## --- relevo udp --- (proceso/82) Además, un canal UDP al mismo puerto para lo que va sin reenvío
+## (la ráfaga de los últimos turnos y los ping), como enviar_rapido() en ENet directo: un paquete
+## perdido ya no frena lo de atrás. Lo confiable sigue por TCP. Si el relevo no contesta por UDP en
+## udp_espera_ms (red que bloquea UDP) o el otro no lo tiene, todo va por TCP, como antes.
 
 signal codigo_listo(codigo: String)
 signal fallo(texto: String)
@@ -18,6 +23,10 @@ const DATOS := 3
 const DENTRO := 4
 const FUERA := 5
 const VIVO := 6
+const UDP := 7 # --- relevo udp --- relevo → cliente: el otro tiene canal UDP (1) o no (0)
+const U_UNIR := 1
+const U_UNIDO := 2
+const U_DATOS := 3
 
 var servidor := "127.0.0.1"
 var puerto := 47900
@@ -34,6 +43,21 @@ var _buf := PackedByteArray()
 var _prox_latido := 0
 var _prox_reintento := 0
 var _hola_mandado := false
+# --- relevo udp --- (proceso/82)
+var usar_udp := true # falso: solo TCP (lo elige el jugador o data/red.json)
+var udp_puerto := 0 # 0: el mismo que el TCP
+var udp_espera_ms := 3000 # sin respuesta en este tiempo: UDP bloqueado, todo por TCP
+var udp_latido_ms := 1000
+var udp_max_bytes := 1200
+var udp_estado := "" # "" · probando · ok · bloqueado · apagado
+var udp_recibidos := 0
+var udp_mandados := 0
+var _udp: PacketPeerUDP = null
+var _udp_ok := false # el relevo contesta por UDP
+var _udp_par := false # el otro también tiene UDP
+var _udp_desde := 0
+var _udp_prox := 0
+var _udp_ultimo := 0
 
 static var _version := ""
 
@@ -113,6 +137,7 @@ func _cortar() -> void:
 	_buf.clear()
 	_admitido = false
 	_hola_mandado = false
+	_udp_cerrar()
 	if _par:
 		_par = false
 		desconectado.emit(1 if not anfitrion else 2)
@@ -165,6 +190,7 @@ func poll() -> Array:
 		var carga := _buf.slice(5, 4 + largo)
 		_buf = _buf.slice(4 + largo)
 		_atender(tipo, carga, out)
+	_udp_poll(out)
 	return out
 
 
@@ -184,11 +210,15 @@ func _atender(tipo: int, carga: PackedByteArray, out: Array) -> void:
 			llave = str(d.get("llave", ""))
 			if nuevo or anfitrion:
 				codigo_listo.emit(codigo)
+			_udp_abrir()
+		UDP:
+			_udp_par = carga.size() > 0 and carga[0] == 1
 		DENTRO:
 			if not _par:
 				_par = true
 				conectado.emit(2 if anfitrion else 1)
 		FUERA:
+			_udp_par = false
 			if _par:
 				_par = false
 				desconectado.emit(2 if anfitrion else 1)
@@ -209,9 +239,90 @@ func _perdido() -> void:
 	_prox_reintento = Time.get_ticks_msec() + reintento_ms
 
 
-## --- red 70 --- El relevo va por TCP: no hay envío sin reenvío (lo manda confiable quien llama).
-func enviar_rapido(_msg: Dictionary) -> bool:
-	return false
+## --- red 70 / relevo udp --- Sin reenvío por el canal UDP, si los dos lo tienen. Si no, devuelve
+## falso y quien llama lo manda confiable por TCP (la ráfaga no hace falta: el turno ya fue por TCP).
+func enviar_rapido(msg: Dictionary) -> bool:
+	if latencia_ms > 0 or vaiven_ms > 0 or not udp_activo() or not conectado_ahora():
+		return false
+	var b := var_to_bytes(msg)
+	if b.size() + 1 > udp_max_bytes:
+		return false
+	var m := PackedByteArray([U_DATOS])
+	m.append_array(b)
+	if _udp.put_packet(m) != OK:
+		return false
+	udp_mandados += 1
+	return true
+
+
+## --- relevo udp --- Los dos lados tienen el canal UDP andando.
+func udp_activo() -> bool:
+	return _udp != null and _udp_ok and _udp_par
+
+
+func _udp_abrir() -> void:
+	_udp_cerrar()
+	if not usar_udp:
+		udp_estado = "apagado"
+		return
+	_udp = PacketPeerUDP.new()
+	var ip := servidor if servidor.is_valid_ip_address() else IP.resolve_hostname(servidor)
+	if ip == "" or _udp.connect_to_host(ip, udp_puerto if udp_puerto > 0 else puerto) != OK:
+		_udp = null
+		udp_estado = "bloqueado"
+		return
+	udp_estado = "probando"
+	_udp_desde = Time.get_ticks_msec()
+	_udp_prox = 0
+
+
+func _udp_cerrar() -> void:
+	if _udp != null:
+		_udp.close()
+	_udp = null
+	_udp_ok = false
+	_udp_par = false
+
+
+func _udp_poll(out: Array) -> void:
+	if _udp == null:
+		return
+	var ahora := Time.get_ticks_msec()
+	if ahora >= _udp_prox: # UNIR: asocia este puerto al lugar y sirve de latido (y para el NAT)
+		_udp_prox = ahora + (udp_latido_ms if _udp_ok else 250)
+		var u := PackedByteArray([U_UNIR])
+		u.append_array(JSON.stringify({"codigo": codigo, "llave": llave}).to_utf8_buffer())
+		_udp.put_packet(u)
+	while _udp != null and _udp.get_available_packet_count() > 0:
+		var pk := _udp.get_packet()
+		if pk.size() < 1:
+			continue
+		if pk[0] == U_UNIDO:
+			if not _udp_ok:
+				print("relevo: canal UDP andando")
+			_udp_ok = true
+			udp_estado = "ok"
+			_udp_ultimo = ahora
+		elif pk[0] == U_DATOS:
+			if pk.size() < 5 or pk.size() > udp_max_bytes:
+				rechazados += 1
+				continue
+			var v = bytes_to_var(pk.slice(1)) # sin objetos: no se decodifican
+			if v is Dictionary:
+				udp_recibidos += 1
+				out.append(v)
+			else:
+				rechazados += 1
+	if _udp == null:
+		return
+	if _udp_ok and ahora - _udp_ultimo > udp_espera_ms * 3: # dejó de contestar: se vuelve a probar
+		_udp_ok = false
+		udp_estado = "probando"
+		_udp_desde = ahora
+	if not _udp_ok and ahora - _udp_desde > udp_espera_ms:
+		print("relevo: sin respuesta por UDP: todo por TCP")
+		_udp_cerrar()
+		udp_estado = "bloqueado"
 
 
 func enviar(msg: Dictionary) -> void:

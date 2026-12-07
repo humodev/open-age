@@ -106,6 +106,12 @@ func usar_relevo(servidor: String, puerto: int, codigo := "") -> RedRelevo:
 	r.codigo = codigo.strip_edges().to_upper()
 	r.latido_ms = int(c.get("latido_ms", 5000))
 	r.reintento_ms = int(c.get("reintento_ms", 2000))
+	# --- relevo udp --- (proceso/82) data/red.json → relevo.udp, y el jugador puede forzar solo TCP
+	# en user://red.cfg ([relevo] udp=false) para redes que bloquean UDP.
+	r.usar_udp = bool(c.get("udp", true)) and bool(_cfg_usuario("relevo", "udp", true))
+	r.udp_espera_ms = int(c.get("udp_espera_ms", 3000))
+	r.udp_latido_ms = int(c.get("udp_latido_ms", 1000))
+	r.udp_max_bytes = int(c.get("udp_max_bytes", 1200))
 	r.max_bytes = transporte.max_bytes
 	r.latencia_ms = transporte.latencia_ms
 	r.vaiven_ms = transporte.vaiven_ms
@@ -128,6 +134,13 @@ func usar_relevo(servidor: String, puerto: int, codigo := "") -> RedRelevo:
 			_decir("El relevo no dejó entrar: %s" % t)
 		sala_cambio.emit())
 	return r
+
+
+static func _cfg_usuario(seccion: String, clave: String, defecto: Variant) -> Variant:
+	var cf := ConfigFile.new()
+	if cf.load("user://red.cfg") != OK:
+		return defecto
+	return cf.get_value(seccion, clave, defecto)
 
 
 ## El código de la sala del relevo ("" si no hay relevo o todavía no llegó).

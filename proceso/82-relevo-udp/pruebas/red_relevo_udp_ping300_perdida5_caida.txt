@@ -1,0 +1,33 @@
+netem: qdisc netem 800c: root refcnt 2 limit 1000 delay 75ms  10ms loss 2.5% seed 7972370217956069169
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:36:12,786 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995 (TCP; UDP también)
+RED: Pidiendo sala al relevo…
+2026-12-06 23:36:15,523 ('127.0.0.1', 37232) en la sala TQBXUG como 0 (1 salas)
+RED: Sala TQBXUG: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+2026-12-06 23:36:15,686 ('127.0.0.1', 38685): UDP de la sala TQBXUG, lado 0
+relevo: canal UDP andando
+
+RED: Entrando a la sala TQBXUG…
+2026-12-06 23:36:20,226 ('127.0.0.1', 59864) en la sala TQBXUG como 1 (1 salas)
+2026-12-06 23:36:20,386 ('127.0.0.1', 56870): UDP de la sala TQBXUG, lado 1
+relevo: canal UDP andando
+RED: Se unió un rival
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:37:02,017 ('127.0.0.1', 59864) dejó la sala TQBXUG
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala TQBXUG…
+2026-12-06 23:37:03,714 ('127.0.0.1', 41064) en la sala TQBXUG como 1 (1 salas)
+2026-12-06 23:37:03,869 ('127.0.0.1', 55495): UDP de la sala TQBXUG, lado 1
+relevo: canal UDP andando
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 403 (foto en 181 ms)
+cliente: tick 1200 hash 1187948714 · anfitrión 1187948714 · retardo 3 · recuperada por foto en el tick 403 · frenado 0.3 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:38:26,163 ('127.0.0.1', 41064) dejó la sala TQBXUG
+CONDICIONES relevo_udp_ping300_perdida5_caida: OK · hash igual · 1200 ticks en 122.7 s (ideal 120.0, velocidad 98 %) · frenado 2.7 s en 15 tramos (peor 2508 ms) · retardo de entrada 3..3 turnos, al final 3 (300 ms) · ping 311 ms · relevo UDP (UDP ok, 1581 recibidos, 1663 mandados)
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
