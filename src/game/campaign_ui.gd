@@ -51,10 +51,14 @@ func _ready() -> void:
 	Hud.load_fonts()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color(0.035, 0.04, 0.05, 0.93)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	if Palette.claro(): # --- menú colorido --- (proceso/80) el cuadro del menú bajo el algodón
+		theme = MenuColorido.tema()
+		MenuColorido.fondo_pantalla(self)
+	else:
+		var bg := ColorRect.new()
+		bg.color = Color(0.035, 0.04, 0.05, 0.93)
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(bg)
 	_campaigns = load_campaigns()
 	var root := HBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -172,6 +176,12 @@ func _label(t: String, size: int, col: Color, bold: bool = false) -> Label:
 
 
 static func _button(text: String, cb: Callable, width: int) -> Button:
+	if Palette.claro(): # --- menú colorido --- (proceso/80) papel claro con la faja común
+		var bc := MenuColorido.boton(text, cb, "", "neutro", width)
+		bc.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bc.custom_minimum_size.y = 46
+		bc.add_theme_font_size_override("font_size", Hud.ts(17))
+		return bc
 	var b := Button.new()
 	b.text = text
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -203,9 +213,11 @@ static func story(m: Dictionary, epilogue: bool, buttons: Array, civ: String = "
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := ColorRect.new()
-	bg.color = Color(0.03, 0.035, 0.045, 1.0)
+	bg.color = Color(Palette.UI_BG, 1.0) if Palette.claro() else Color(0.03, 0.035, 0.045, 1.0) # --- menú colorido ---
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(bg)
+	if Palette.claro():
+		root.theme = MenuColorido.tema()
 	var tex := plate(civ)
 	if tex != null:
 		var art := TextureRect.new()
@@ -213,10 +225,10 @@ static func story(m: Dictionary, epilogue: bool, buttons: Array, civ: String = "
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		art.modulate = Color(0.32, 0.32, 0.34)
+		art.modulate = Color.WHITE if Palette.claro() else Color(0.32, 0.32, 0.34)
 		root.add_child(art)
 		var veil := ColorRect.new()
-		veil.color = Color(0.02, 0.025, 0.03, 0.45)
+		veil.color = Color(Palette.UI_BG, 0.86) if Palette.claro() else Color(0.02, 0.025, 0.03, 0.45)
 		veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		root.add_child(veil)
 	var center := CenterContainer.new()

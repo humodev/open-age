@@ -60,50 +60,52 @@ const UBICACION := [["juntos", "Aliados juntos"], ["mezclados", "Aliados mezclad
 
 func _ready() -> void:
 	Hud.load_fonts()
-	Hud.MARCO.set_pueblo("") # --- interfaz pintada --- en el menú, la faja común
+	MenuColorido.entrar() # --- menú colorido --- (proceso/80) tema claro y la faja común
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0.03, 0.035, 0.045, 0.92))
-	grad.set_color(1, Color(0.03, 0.035, 0.045, 0.0))
-	var gt := GradientTexture2D.new()
-	gt.gradient = grad
-	gt.fill_from = Vector2(0, 0)
-	gt.fill_to = Vector2(0.75, 0)
-	var tr := TextureRect.new()
-	tr.texture = gt
-	tr.stretch_mode = TextureRect.STRETCH_SCALE
-	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(tr)
+	theme = MenuColorido.tema()
+	# --- menú colorido --- el cuadro en gouache de fondo y el velo de algodón; dos páginas: el
+	# inicio (botones grandes como el AoE4) y «Jugar» (la escaramuza de siempre).
+	MenuColorido.fondo(self)
+	_inicio = Control.new()
+	_inicio.name = "Inicio"
+	_inicio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_inicio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_inicio)
+	_pagina_jugar = Control.new()
+	_pagina_jugar.name = "Jugar"
+	_pagina_jugar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pagina_jugar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pagina_jugar.visible = false
+	add_child(_pagina_jugar)
+	# --- fin menú colorido ---
 
 	var box := VBoxContainer.new()
 	box.anchor_top = 0.5
 	box.anchor_bottom = 0.5
 	box.offset_left = 110
-	box.offset_top = -420
+	box.offset_top = -430
 	box.offset_right = 640
 	box.offset_bottom = 260
 	box.add_theme_constant_override("separation", 14)
-	add_child(box)
+	_pagina_jugar.add_child(box)
 
 	var title := Label.new()
-	title.text = "Raíces"
+	title.text = "Jugar"
 	title.add_theme_font_override("font", load("res://assets/fonts/FiraSans-Bold.ttf"))
-	title.add_theme_font_size_override("font_size", Hud.ts(76))
+	title.add_theme_font_size_override("font_size", Hud.ts(52))
 	title.add_theme_color_override("font_color", Palette.UI_TEXT)
 	box.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "Seis pueblos del sur global, 1400–1800"
+	sub.text = "Escaramuza contra la IA, a tu medida"
 	sub.add_theme_font_override("font", Hud.font)
 	sub.add_theme_font_size_override("font_size", Hud.ts(20))
 	sub.add_theme_color_override("font_color", Palette.UI_ACCENT)
 	box.add_child(sub)
 
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 26)
+	gap.custom_minimum_size = Vector2(0, 6)
 	box.add_child(gap)
 
 	var data := Textos.datos(SimData.load_default()) # --- ronda 7 --- sin «[verificar]»
@@ -200,13 +202,12 @@ func _ready() -> void:
 	var crow := HBoxContainer.new()
 	crow.add_theme_constant_override("separation", 10)
 	box.add_child(crow)
-	var cb := _button("Campañas", func() -> void: campaigns.emit())
-	cb.custom_minimum_size.x = 185
-	crow.add_child(cb)
-	# --- C-38 --- Arte de la guerra junto a las campañas; «Red» baja al renglón de Cargar (el menú no crece).
-	var ag := _button("Arte de la guerra", func() -> void: arte_guerra.emit())
-	ag.tooltip_text = "Cinco misiones cortas, una idea cada una: economía, defensa, contadores, sitios y asedio. Medallas por tiempo."
-	crow.add_child(ag)
+	# --- menú colorido --- Campañas, Arte de la guerra (C-38) y Red son botones grandes del inicio;
+	# acá quedan Volver y A medida.
+	var vb := _button("◀  Volver", mostrar_inicio)
+	vb.name = "BotonVolver"
+	vb.tooltip_text = "Volver al inicio (Esc)."
+	crow.add_child(vb)
 	var pb := _button("A medida", open_custom)
 	pb.custom_minimum_size.x = 185
 	pb.tooltip_text = "Partida personalizada: mapa, jugadores, equipos, colores y opciones (1 contra 3, 1 contra 6…)."
@@ -214,7 +215,9 @@ func _ready() -> void:
 	# --- fin partida a medida ---
 	for b: Control in crow.get_children():
 		b.custom_minimum_size.x = 120
-	box.add_child(_button("Escaramuza contra la IA", func() -> void: play.emit(_seed(), _pick(_civ), _pick(_rival))))
+	var esc := _button("Escaramuza contra la IA", func() -> void: play.emit(_seed(), _pick(_civ), _pick(_rival)), "b0204e", "tawantinsuyu")
+	esc.name = "BotonEscaramuza"
+	box.add_child(esc)
 	box.add_child(_button("Mirar IA contra IA", func() -> void: watch.emit(_seed(), _pick(_civ), _pick(_rival))))
 
 	var row := HBoxContainer.new()
@@ -251,35 +254,19 @@ func _ready() -> void:
 		b.custom_minimum_size.x = 120
 	# --- fin red ---
 	# --- fin fluidez 6 ---
-	var gap2 := Control.new()
-	gap2.custom_minimum_size = Vector2(0, 10)
-	box.add_child(gap2)
-	# --- opciones --- (src/game/ui/opciones.gd, el mismo diálogo de la pausa)
-	# "Opciones" y "Salir" comparten renglón: el menú no crece y entra a 1366×768.
-	var orow := HBoxContainer.new()
-	orow.add_theme_constant_override("separation", 10)
-	box.add_child(orow)
-	# Proceso 51: «Créditos» en el mismo renglón (la música CC BY-SA pide atribución; data/creditos.json).
-	var ob := _button("Opciones", func() -> void: open_options())
-	ob.custom_minimum_size.x = 140
-	orow.add_child(ob)
-	var crb := _button("Créditos", func() -> void: open_credits())
-	crb.custom_minimum_size.x = 130
-	crb.tooltip_text = "Autores y licencias de la música, los íconos y los mapas."
-	orow.add_child(crb)
-	var qb := _button("Salir", _salir)
-	qb.custom_minimum_size.x = 90
-	orow.add_child(qb)
+	# --- opciones --- (src/game/ui/opciones.gd, el mismo diálogo de la pausa). Opciones, Créditos
+	# (proceso 51: la música CC BY-SA pide atribución) y Salir son los botones chicos del inicio.
 	_options = Opciones.dialogo(self, get_parent().get_parent() if get_parent() != null else null)
 	_credits = Creditos.dialogo(self)
 	# --- fin opciones ---
+	_armar_inicio() # --- menú colorido ---
 
 	var hint := Label.new()
 	hint.text = "Clic izquierdo: seleccionar · Clic derecho: ordenar · Q W E R / A S D F / Z X C V: grilla de comandos\nH: centro · . : aldeano inactivo · Ctrl+1…9: grupos · F1…F4: cámaras (Ctrl guarda) · Esc: pausa"
 	# Abajo a la derecha, fuera de la columna: a 1366×768 (escala 120 %) debajo de "Salir" no entraba.
 	hint.add_theme_font_override("font", Hud.font)
 	hint.add_theme_font_size_override("font_size", Hud.ts(14))
-	hint.add_theme_color_override("font_color", Color(Palette.UI_DIM, 0.85))
+	hint.add_theme_color_override("font_color", Palette.UI_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.anchor_left = 1.0
 	hint.anchor_right = 1.0
@@ -290,7 +277,7 @@ func _ready() -> void:
 	hint.offset_top = -56
 	hint.offset_bottom = -12
 	var hb := StyleBoxFlat.new()
-	hb.bg_color = Color(Palette.UI_BG, 0.82)
+	hb.bg_color = Color(Palette.UI_BG, 0.9)
 	hb.set_corner_radius_all(6)
 	hb.content_margin_left = 12
 	hb.content_margin_right = 12
@@ -301,7 +288,252 @@ func _ready() -> void:
 	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hint.offset_left = -24
 	hint.offset_top = -12
-	add_child(hint)
+	_pagina_jugar.add_child(hint)
+	_abrir_pagina_por_argumento()
+
+
+# --- menú colorido --- (proceso/80-menu-y-construccion)
+var _inicio: Control
+var _pagina_jugar: Control
+var _primarios: Array[Button] = []
+
+
+## Inicio como el del AoE4, de día: título, cuatro botones grandes (Jugar, Campañas, Arte de la
+## guerra, Multijugador), tres chicos (Opciones, Créditos, Salir) y el panel destacado.
+func _armar_inicio() -> void:
+	var cfg := MenuColorido.cfg()
+	var col := VBoxContainer.new()
+	col.name = "Columna"
+	col.anchor_top = 0.5
+	col.anchor_bottom = 0.5
+	col.offset_left = 110
+	col.offset_top = -400
+	col.offset_right = 110 + MenuColorido.par("primario_px", Vector2(460, 84)).x
+	col.offset_bottom = 400
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 14)
+	_inicio.add_child(col)
+	var title := Label.new()
+	title.text = "Raíces"
+	title.add_theme_font_override("font", load("res://assets/fonts/FiraSans-Bold.ttf"))
+	title.add_theme_font_size_override("font_size", Hud.ts(int(MenuColorido.num("titulo_px", 92))))
+	title.add_theme_color_override("font_color", Palette.UI_TEXT)
+	col.add_child(title)
+	var sub := Label.new()
+	sub.text = "Seis pueblos del sur global, 1400–1800"
+	sub.add_theme_font_override("font", Hud.font_b)
+	sub.add_theme_font_size_override("font_size", Hud.ts(int(MenuColorido.num("subtitulo_px", 22))))
+	sub.add_theme_color_override("font_color", Palette.UI_ACCENT)
+	col.add_child(sub)
+	var cinta := Cinta.new()
+	cinta.custom_minimum_size = Vector2(0, 14)
+	col.add_child(cinta)
+	var acciones := {
+		"jugar": mostrar_jugar,
+		"campanas": func() -> void: campaigns.emit(),
+		"arte_guerra": func() -> void: arte_guerra.emit(),
+		"multijugador": open_red,
+		"opciones": open_options,
+		"creditos": open_credits,
+		"salir": _salir,
+	}
+	for d: Dictionary in cfg.get("primarios", []):
+		var b := MenuColorido.boton_primario(d, acciones.get(str(d["id"]), func() -> void: pass))
+		col.add_child(b)
+		_primarios.append(b)
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 8)
+	col.add_child(srow)
+	for d: Dictionary in cfg.get("secundarios", []):
+		var b := MenuColorido.boton_secundario(d, acciones.get(str(d["id"]), func() -> void: pass))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		srow.add_child(b)
+		_primarios.append(b)
+	(srow.get_child(1) as Button).tooltip_text = "Autores y licencias de la música, los íconos y los mapas."
+	# Teclado: arriba y abajo recorren los botones; Intro elige (el foco se ve: filo de azafrán).
+	for i in _primarios.size():
+		var b := _primarios[i]
+		var prev := _primarios[maxi(0, i - 1)]
+		var next := _primarios[mini(_primarios.size() - 1, i + 1)]
+		b.focus_neighbor_top = b.get_path_to(prev)
+		b.focus_neighbor_bottom = b.get_path_to(next)
+	_inicio.add_child(_destacado())
+	var pie := Label.new()
+	pie.text = "%s · gouache" % MenuColorido.pie_fondo() if MenuColorido.pie_fondo() != "" else ""
+	pie.add_theme_font_override("font", Hud.font)
+	pie.add_theme_font_size_override("font_size", Hud.ts(14))
+	pie.add_theme_color_override("font_color", Color(Palette.UI_SOBRE, 0.95))
+	pie.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	pie.add_theme_constant_override("shadow_offset_y", 1)
+	pie.add_theme_constant_override("shadow_offset_x", 1)
+	pie.anchor_left = 1.0
+	pie.anchor_right = 1.0
+	pie.anchor_top = 1.0
+	pie.anchor_bottom = 1.0
+	pie.offset_left = -700
+	pie.offset_right = -24
+	pie.offset_top = -40
+	pie.offset_bottom = -14
+	pie.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_inicio.add_child(pie)
+	if not _primarios.is_empty():
+		_primarios[0].grab_focus.call_deferred()
+
+
+## Panel destacado (como las noticias del AoE4): la próxima misión de campaña que te toca, con su
+## lámina y un botón para seguir; si no hay campaña empezada ni pendiente, un consejo.
+func _destacado() -> Control:
+	var dc: Dictionary = MenuColorido.cfg().get("destacado", {})
+	var panel := PanelContainer.new()
+	panel.name = "Destacado"
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	var w := float(dc.get("ancho_px", 440))
+	panel.offset_left = -w - 70
+	panel.offset_right = -70
+	panel.offset_top = -120
+	panel.offset_bottom = -70
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var sb := Hud.panel_box(8)
+	sb.content_margin_left = 22
+	sb.content_margin_right = 22
+	sb.content_margin_top = 18
+	sb.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", sb)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(v)
+	var sig := proxima_mision()
+	var cab := Label.new()
+	cab.add_theme_font_override("font", Hud.font_b)
+	cab.add_theme_font_size_override("font_size", Hud.ts(15))
+	cab.add_theme_color_override("font_color", Palette.UI_ACCENT)
+	cab.uppercase = true
+	v.add_child(cab)
+	if sig.is_empty():
+		var consejos: Array = dc.get("consejos", [])
+		cab.text = str(dc.get("sin_campana", "Consejo"))
+		var t := Label.new()
+		t.text = str(consejos[randi() % consejos.size()]) if not consejos.is_empty() else ""
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size = Vector2(w - 44, 0)
+		t.add_theme_font_override("font", Hud.font)
+		t.add_theme_font_size_override("font_size", Hud.ts(18))
+		t.add_theme_color_override("font_color", Palette.UI_TEXT)
+		v.add_child(t)
+		return panel
+	cab.text = str(dc.get("titulo", "Próxima misión"))
+	var tex := CampaignUI.plate(str(sig["civ"]))
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.custom_minimum_size = Vector2(w - 44, 150)
+		v.add_child(tr)
+	var t1 := Label.new()
+	t1.text = str(sig["titulo"])
+	t1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t1.custom_minimum_size = Vector2(w - 44, 0)
+	t1.add_theme_font_override("font", load("res://assets/fonts/FiraSans-Bold.ttf"))
+	t1.add_theme_font_size_override("font_size", Hud.ts(24))
+	t1.add_theme_color_override("font_color", Palette.UI_TEXT)
+	v.add_child(t1)
+	var t2 := Label.new()
+	t2.text = str(sig["detalle"])
+	t2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t2.custom_minimum_size = Vector2(w - 44, 0)
+	t2.add_theme_font_override("font", Hud.font)
+	t2.add_theme_font_size_override("font_size", Hud.ts(16))
+	t2.add_theme_color_override("font_color", Palette.UI_DIM)
+	v.add_child(t2)
+	var b := MenuColorido.boton("Seguir la campaña  ▶", func() -> void: campaigns.emit(), str(dc.get("color", "c47a1c")), str(dc.get("faja", "guaranies")), 260)
+	b.name = "BotonSeguir"
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(b)
+	return panel
+
+
+## La misión que sigue: la de la campaña empezada y sin terminar (la primera en el orden de
+## campañas); si no hay ninguna empezada, la primera del tutorial o de la primera campaña.
+## {} si están todas ganadas. {civ, titulo, detalle}.
+static func proxima_mision() -> Dictionary:
+	var prog := CampaignUI.progress()
+	var cs := CampaignUI.load_campaigns()
+	var elegida: Dictionary = {}
+	for c in cs:
+		var won := int(prog.get(c["_clave"], 0))
+		if won > 0 and won < (c["misiones"] as Array).size():
+			elegida = c
+			break
+	if elegida.is_empty():
+		for c in cs:
+			if int(prog.get(c["_clave"], 0)) == 0:
+				elegida = c
+				break
+	if elegida.is_empty():
+		return {}
+	var i := int(prog.get(elegida["_clave"], 0))
+	var m: Dictionary = elegida["misiones"][i]
+	var n := (elegida["misiones"] as Array).size()
+	var det := "%s · misión %d de %d" % [str(elegida.get("titulo", "")), i + 1, n]
+	if str(m.get("lugar", "")) != "":
+		det += " · %s" % str(m["lugar"])
+	if str(m.get("anio", "")) != "":
+		det += ", %s" % str(m["anio"])
+	return {"civ": str(elegida["civ"]), "titulo": str(m.get("titulo", "")), "detalle": det}
+
+
+func mostrar_jugar() -> void:
+	_inicio.visible = false
+	_pagina_jugar.visible = true
+	var b := _pagina_jugar.find_child("BotonEscaramuza", true, false) as Button
+	if b != null:
+		b.grab_focus.call_deferred()
+
+
+func mostrar_inicio() -> void:
+	_pagina_jugar.visible = false
+	_inicio.visible = true
+	if not _primarios.is_empty():
+		_primarios[0].grab_focus.call_deferred()
+
+
+## Esc en la página Jugar vuelve al inicio (si no hay un diálogo o pantalla abierta encima).
+func _unhandled_input(ev: InputEvent) -> void:
+	if not visible or not (ev is InputEventKey) or not ev.pressed or ev.echo:
+		return
+	if (ev as InputEventKey).keycode == KEY_ESCAPE and _pagina_jugar.visible and not _encima_abierto():
+		mostrar_inicio()
+		get_viewport().set_input_as_handled()
+
+
+func _encima_abierto() -> bool:
+	return (_options != null and _options.visible) or (_credits != null and _credits.visible) \
+		or (_custom != null and is_instance_valid(_custom)) or (_red != null and is_instance_valid(_red))
+
+
+## --abrir=jugar abre la página Jugar (para las capturas); --partida=N también (los lugares).
+func _abrir_pagina_por_argumento() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a == "--abrir=jugar" or a.begins_with("--partida="):
+			mostrar_jugar()
+
+
+## Cinta con los colores de la paleta bajo el título (un hilo por color, como una faja).
+class Cinta:
+	extends Control
+
+	func _draw() -> void:
+		var cols := MenuColorido.colores_paleta()
+		if cols.is_empty():
+			return
+		var w := minf(size.x, 360.0) / cols.size()
+		for i in cols.size():
+			draw_rect(Rect2(i * w, size.y * 0.3, w - 2, size.y * 0.4), cols[i])
+# --- fin menú colorido ---
 
 
 # --- partida a medida ---
@@ -326,6 +558,7 @@ var _red: SalaRed
 ## Abre la sala «Red» encima del menú (también --abrir=red). Arranca como la partida a medida.
 ## Pantalla de pueblos para tu pueblo (también --abrir=pueblos, con --pueblo=clave preelegido).
 func open_pueblos(inicial := "") -> void:
+	mostrar_jugar() # --- menú colorido --- el estandarte vive en la página Jugar
 	if _keys.has(inicial):
 		_civ.select(_keys.find(inicial) + 1)
 		_civ.item_selected.emit(_civ.selected)
@@ -375,28 +608,12 @@ func _seed() -> int:
 	return int(t) if t.is_valid_int() else randi() % 100000
 
 
-func _button(text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
+## --- menú colorido --- Botón de papel claro con la faja común (o de color, con la faja de un pueblo).
+func _button(text: String, cb: Callable, color := "", pueblo := "neutro") -> Button:
+	var b := MenuColorido.boton(text, cb, color, pueblo)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(380, 54)
-	b.add_theme_font_override("font", Hud.font_b)
 	b.add_theme_font_size_override("font_size", Hud.ts(21))
-	var n := StyleBoxFlat.new()
-	n.bg_color = Color(1, 1, 1, 0.07)
-	n.set_corner_radius_all(6)
-	n.content_margin_left = 22
-	n.border_color = Color(1, 1, 1, 0.08)
-	n.set_border_width_all(1)
-	var h := n.duplicate() as StyleBoxFlat
-	h.bg_color = Color(Palette.UI_ACCENT, 0.22)
-	h.border_color = Color(Palette.UI_ACCENT, 0.6)
-	b.add_theme_stylebox_override("normal", n)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_color_override("font_color", Palette.UI_TEXT)
-	b.pressed.connect(cb)
 	return b
 
 
@@ -451,7 +668,7 @@ func _build_slots() -> void:
 	sb.content_margin_top = 10
 	sb.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", sb)
-	add_child(panel)
+	_pagina_jugar.add_child(panel) # --- menú colorido ---
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)

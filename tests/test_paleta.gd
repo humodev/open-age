@@ -46,6 +46,7 @@ func _init() -> void:
 	_medir_vida_y_contraste()
 	_medir_texturas()
 	_medir_legibilidad()
+	_medir_tema_claro() # --- menú colorido --- (proceso/80)
 	print("Peor caso de cada regla (ΔE, o contraste para los textos):")
 	var claves := _peor.keys()
 	claves.sort()
@@ -189,6 +190,56 @@ func _medir_texturas() -> void:
 		_peor[nombre] = [peor, "%.4f (tope %.4f)" % [peor, tope]]
 		if peor > tope:
 			_fallas.append("%s: %.4f > %.4f" % [nombre, peor, tope])
+
+
+## --- menú colorido --- (proceso/80) El tema claro: la tinta (texto, atenuado, acento, bueno, malo y
+## neutro) sobre el papel más oscuro que puede quedar (menu_colorido.papel.papel_min) y sobre el fondo
+## del tema; bueno contra malo y neutro contra malo y acento como en el oscuro; el blanco de los
+## botones de color sobre cada color (primarios, destacado); y ninguna textura clara (papel y botones)
+## más oscura que papel_min, salvo el 0,5 % más oscuro (motas y el filete del botón, sin texto encima).
+func _medir_tema_claro() -> void:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/interfaz.json"))
+	var mc: Dictionary = all.get("menu_colorido", {})
+	if mc.is_empty() or not (all.get("temas", {}) as Dictionary).has("claro"):
+		return
+	Palette.tema("claro")
+	var papel_min := Color(str(mc["papel"]["papel_min"]))
+	var fondos := [["papel más oscuro", papel_min], ["fondo del tema", Color(Palette.UI_BG, 1.0)]]
+	for f: Array in fondos:
+		for par in [["texto", Palette.UI_TEXT], ["texto atenuado", Palette.UI_DIM], ["no alcanza / malo", Palette.UI_BAD], ["bueno", Palette.UI_GOOD], ["acento", Palette.UI_ACCENT], ["neutro (empate)", Palette.UI_NEUTRAL]]:
+			var k := contraste(par[1], f[1])
+			var nombre := "claro: contraste WCAG de %s sobre el %s" % [par[0], f[0]]
+			_peor[nombre] = [k, "%.2f:1" % k]
+			if k < CONTRASTE_TEXTO:
+				_fallas.append("%s: %.2f:1 (mínimo %.1f)" % [nombre, k, CONTRASTE_TEXTO])
+	_exigir("claro: vida buena contra vida mala", Palette.UI_GOOD, Palette.UI_BAD, VISIONES.keys(), VIDA)
+	_exigir("claro: empate contra derrota", Palette.UI_NEUTRAL, Palette.UI_BAD, VISIONES.keys(), VIDA)
+	_exigir("claro: empate contra victoria", Palette.UI_NEUTRAL, Palette.UI_ACCENT, VISIONES.keys(), VIDA)
+	var colores: Array = []
+	for d: Dictionary in mc.get("primarios", []):
+		colores.append([str(d["texto"]), Color(str(d["color"]))])
+	colores.append(["destacado", Color(str(mc.get("destacado", {}).get("color", "c47a1c")))])
+	for c: Array in colores:
+		# El botón con el ratón encima se aclara un 10 % (MenuColorido.EstiloTejido): se mide ese.
+		var k := minf(contraste(Palette.UI_SOBRE, c[1]), contraste(Palette.UI_SOBRE, (c[1] as Color).lightened(0.1)))
+		var nombre := "claro: contraste del blanco sobre el botón «%s»" % c[0]
+		_peor[nombre] = [k, "%.2f:1" % k]
+		if k < CONTRASTE_TEXTO:
+			_fallas.append("%s: %.2f:1 (mínimo %.1f)" % [nombre, k, CONTRASTE_TEXTO])
+	var piso := luminancia(papel_min)
+	var rutas: Array = ["res://assets/ui/menu/superficie_clara.webp"]
+	for e in ["normal", "hover", "pressed", "disabled"]:
+		rutas.append("res://assets/ui/menu/boton_claro_%s.png" % e)
+	for r: String in rutas:
+		if not FileAccess.file_exists(r):
+			_fallas.append("falta %s" % r)
+			continue
+		var p := _percentil(r, 0.005, 0 if r.ends_with(".webp") else 12)
+		var nombre := "claro: luminancia de %s (p0,5) contra papel_min" % r.get_file()
+		_peor[nombre] = [p, "%.4f (piso %.4f)" % [p, piso]]
+		if p < piso * 0.97:
+			_fallas.append("%s: %.4f < %.4f" % [nombre, p, piso])
+	Palette.tema("oscuro")
 
 
 ## Luminancias de los píxeles opacos, sin los `borde` px de cada lado (el filete del botón: ahí no va texto).

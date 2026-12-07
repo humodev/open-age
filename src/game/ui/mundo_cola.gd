@@ -147,7 +147,7 @@ func puntos(id: int) -> Array:
 		# --- fluidez 2 --- cimiento en cola: su centro
 		if cmd["t"] == "obra":
 			var tam: Array = sim.dp(local).edificios[cmd["type"]]["tam"]
-			out.append([int(cmd["tx"]) * P + int(tam[0]) * P / 2, int(cmd["ty"]) * P + int(tam[1]) * P / 2, true])
+			out.append([int(cmd["tx"]) * P + int(tam[0]) * P / 2, int(cmd["ty"]) * P + int(tam[1]) * P / 2, true, true]) # --- proceso 80 --- 4.º: es obra
 			continue
 		# --- fin fluidez 2 ---
 		if cmd["t"] == "mantener": # --- fluidez 5 --- sin lugar propio: se queda donde termine

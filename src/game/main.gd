@@ -1711,6 +1711,11 @@ func _maybe_shot() -> void:
 		ctrl.run_command({"kind": "build", "id": ptype, "cost": pcost, "locked": ""})
 		ctrl.mouse_override = Vector2(960, 430)
 		ctrl.enabled = true # solo para que siga al cursor fijo; la entrada real sigue apagada
+		if _args.has("planeadas"): # --- proceso 80 --- obras encoladas con Mayús, como planos (capturas)
+			var g := cam.ground_at(Vector2(960, 430))
+			ctrl.planear_para_captura(str(_args.get("planear", "casa" if sim.dp(local).edificios.has("casa") else ptype)), int(_args["planeadas"]), int(g.x), int(g.z))
+			await get_tree().create_timer(3.0).timeout # que la simulación ponga los cimientos y los aldeanos arranquen
+			ctrl.mouse_override = Vector2(1300, 620) # el plano del cuartel, fuera de las obras
 	if _args.has("grilla"): # --- paso 6 --- antes que la ayuda: así la ayuda puede ser la de un submenú (--grilla=investigar)
 		ctrl.open_submenu(_args["grilla"])
 	if _args.has("ayuda"):

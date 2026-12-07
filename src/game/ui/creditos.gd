@@ -13,7 +13,7 @@ static func dialogo(host: Control) -> PanelContainer:
 	if FileAccess.file_exists(path):
 		cfg = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
+	dim.color = Color(0.3, 0.18, 0.06, 0.35) if Palette.claro() else Color(0, 0, 0, 0.5) # --- menú colorido ---
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	dim.theme = Opciones.tema()

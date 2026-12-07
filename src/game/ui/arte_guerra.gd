@@ -89,8 +89,11 @@ func _ready() -> void:
 	Hud.load_fonts()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	if Palette.claro(): # --- menú colorido --- (proceso/80)
+		theme = MenuColorido.tema()
+		MenuColorido.fondo_pantalla(self)
 	var bg := ColorRect.new()
-	bg.color = Color(0.035, 0.04, 0.05, 0.95)
+	bg.color = Color(0, 0, 0, 0) if Palette.claro() else Color(0.035, 0.04, 0.05, 0.95)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	_camp = campana()

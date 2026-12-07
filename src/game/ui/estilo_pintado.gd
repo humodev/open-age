@@ -66,6 +66,14 @@ func plano() -> StyleBoxFlat:
 ## Fondo oscuro y casi gris (el de los paneles): lo tapa el papel. Si no, es un fondo que dice algo.
 func _neutro() -> bool:
 	var c := bg_color
+	# --- menú colorido --- (proceso/80) con el tema claro, el fondo del tema (o uno oscuro de antes)
+	# también es «el de los paneles»: va el papel de algodón con la faja.
+	if Palette.claro() and draw_center:
+		for f: Color in [MARCO.fondo_plano(), Palette.UI_BG, Palette.UI_BG_2]:
+			if absf(c.r - f.r) + absf(c.g - f.g) + absf(c.b - f.b) < 0.12:
+				return true
+		if c.get_luminance() < 0.11:
+			return true
 	var sat := (maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))) / maxf(0.001, maxf(c.r, maxf(c.g, c.b)))
 	return c.get_luminance() < 0.16 and (sat < 0.3 or c.get_luminance() < 0.11) and draw_center
 
