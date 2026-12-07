@@ -841,3 +841,29 @@ Los árboles ya son de tarjetas con hojas pintadas por FLUX, por especie y regi�
 a) Seguir con lo mismo: más detalle suelto en el suelo y verde más apagado *(por defecto)* · b) Rehacer los árboles con modelos de alta (Meshy o el pipeline local) y hornear tarjetas desde ellos · c) Está bien así; pasar a otra cosa
 
 **Respuesta:**
+
+## Mecánicas tipo AoE4 (2026-12-06, `proceso/83`, `docs/diseno/30`)
+
+### C-128 · ¿Quiénes cargan y cómo?
+Carga de caballería como el AoE4: si el montado llega corriendo desde lejos y en línea casi recta, el primer golpe pega de más; se recarga a los pocos segundos sin pelear. El lancero que la recibe de frente la anula y devuelve un golpe. Palmares no tiene montados: su respuesta serían los estrepes (después).
+a) Cargan los montados de choque de mapuches, Etiopía, guaraníes (caballería de las misiones) y Tawantinsuyu (jinete de Manco); el elefante de guerra de Ayutthaya, en lugar de golpe de más, **pisotea** (reparte el daño en un radio chico); el elefante del rey, no *(por defecto)* · b) Igual, pero el elefante carga como un montado más, sin pisotón · c) Solo la caballería pesada, sin elefantes ni pisotón
+
+**Respuesta:**
+
+### C-129 · ¿Aceleración y frenado para quiénes?
+Que las unidades tarden en tomar velocidad y en girar. A pie, eso vuelve torpe el pegar-correr-pegar de la distancia; en los grandes da peso y le da espacio a la carga.
+a) Solo montados y elefantes (los elefantes más lentos para girar); a pie, como ahora *(por defecto)* · b) Todos, con la gente a pie casi inmediata · c) Ninguno: solo el giro en la vista
+
+**Respuesta:**
+
+### C-130 · Gente sobre la muralla: ¿de qué forma?
+Para los tres pueblos con muro de piedra (Tawantinsuyu, Etiopía, Ayutthaya). Arriba, la distancia tira más lejos, recibe menos daño y no la alcanza el cuerpo a cuerpo de abajo, como en el AoE4. Los de empalizada (mapuches, guaraníes, Palmares) no suben: tienen «tiro desde la cerca» (menos daño de la distancia pegados por dentro).
+a) **Adarve visible**: clic derecho en un tramo para subir, la gente se ve de pie en el muro, se camina de tramo en tramo por la cadena del muro, sin un segundo mapa de caminos *(por defecto)* · b) Un segundo plano pisable arriba de los muros, con sus caminos (más fiel, bastante más caro, abre las torres de asedio) · c) Solo un bono de cobertura a la distancia pegada al muro por dentro
+
+**Respuesta:**
+
+### C-131 · Ingenieros de asedio: ¿qué arma la infantería en el campo?
+Mejora de la II que deja a la infantería armar el asedio en el campo con madera, sin taller (en el AoE4, la base de los ataques contra torres y murallas). Es el contrajuego a la tortuga y a las torres más fuertes de C-118. Los incas no tienen ariete documentado y el cañón de tacuara guaraní no es una obra de campo.
+a) La infantería de todos arma **el ariete común**; incas y guaraníes, en lugar del ariete, arman un **mantelete** (escudo grande de madera y tacuara que cubre de las flechas a los que van detrás) *(por defecto)* · b) Solo los pueblos con ariete propio o común (Etiopía, Ayutthaya, mapuches, Palmares); incas y guaraníes sin la mejora · c) Todos arman el ariete común, sin excepción
+
+**Respuesta:**
