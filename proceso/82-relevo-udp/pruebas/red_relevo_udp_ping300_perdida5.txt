@@ -1,0 +1,23 @@
+netem: qdisc netem 800a: root refcnt 2 limit 1000 delay 75ms  10ms loss 2.5% seed 15834867206562792102
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:31:39,151 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995 (TCP; UDP también)
+RED: Pidiendo sala al relevo…
+2026-12-06 23:31:40,911 ('127.0.0.1', 44106) en la sala VQDXBC como 0 (1 salas)
+RED: Sala VQDXBC: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+2026-12-06 23:31:41,061 ('127.0.0.1', 40756): UDP de la sala VQDXBC, lado 0
+relevo: canal UDP andando
+
+RED: Entrando a la sala VQDXBC…
+2026-12-06 23:31:46,562 ('127.0.0.1', 47440) en la sala VQDXBC como 1 (1 salas)
+2026-12-06 23:31:46,732 ('127.0.0.1', 34502): UDP de la sala VQDXBC, lado 1
+RED: Se unió un rival
+relevo: canal UDP andando
+cliente: tick 1200 hash 1187948714 · anfitrión 1187948714 · retardo 3 · recuperada por foto en el tick -1 · frenado 0.0 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:33:50,311 ('127.0.0.1', 47440) dejó la sala VQDXBC
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_udp_ping300_perdida5: OK · hash igual · 1200 ticks en 120.3 s (ideal 120.0, velocidad 100 %) · frenado 0.1 s en 3 tramos (peor 55 ms) · retardo de entrada 3..3 turnos, al final 3 (300 ms) · ping 311 ms · relevo UDP (UDP ok, 1597 recibidos, 1661 mandados)
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

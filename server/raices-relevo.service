@@ -4,6 +4,8 @@
 #   sudo install -m 644 server/raices-relevo.service /etc/systemd/system/
 #   sudo systemctl daemon-reload && sudo systemctl enable --now raices-relevo
 #   journalctl -u raices-relevo -f
+# Escucha en el puerto 47900 por TCP y por UDP (proceso/82-relevo-udp): abrir los dos en el
+# firewall (ufw allow 47900/tcp && ufw allow 47900/udp). --sin-udp lo deja solo en TCP.
 [Unit]
 Description=Relevo y salas de Raíces
 After=network-online.target

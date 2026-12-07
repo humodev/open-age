@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47918
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47918…
+RED: Se unió un rival
+RED: ping 131 ms · retardo de entrada 3 → 2 turnos
+WARNING: Sending 1400 bytes unreliably which is above the MTU (1392), this will result in higher packet loss
+     at: put_packet (modules/enet/enet_multiplayer_peer.cpp:365)
+     GDScript backtrace (most recent call first):
+         [0] enviar_rapido (res://src/net/transporte.gd:97)
+         [1] _enviar_salida (res://src/net/sesion_red.gd:428)
+         [2] antes_del_paso (res://src/net/sesion_red.gd:368)
+         [3] _avanzar (res://tests/red.gd:87)
+         [4] _anfitrion (res://tests/red.gd:120)
+RED: ping 18 ms · retardo de entrada 3 → 2 turnos
+anfitrión: me caigo en el tick 300
+RED: jugador 0 · tick 300 · hashes iguales hasta el tick 250 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: El anfitrión no vuelve: seguí contra la IA o guardá y salí
+RED: Partida guardada: user://red_prueba_caida.json
+cliente: cargado tick 301/301 hash 373102981/373102981 ias [0.0, 1.0]
+cliente: anfitrión caído en el tick 301 · guardado user://red_prueba_caida.json · se carga igual true
+RED: jugador 1 · tick 301 · hashes iguales hasta el tick 250 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: la IA toma al jugador caído en el tick 301
+cliente: la IA tomó al anfitrión en el tick 301 · entrenó 3 unidades hasta el tick 900
+CASO anfitrion_no_vuelve: OK · 900 ticks · 14.2 s
+RED: OK

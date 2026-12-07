@@ -1,0 +1,65 @@
+netem: qdisc netem 8008: root refcnt 2 limit 1000 delay 75ms  10ms loss 2.5% seed 4400633274377306146
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:26:54,211 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995 (TCP; UDP también)
+RED: Pidiendo sala al relevo…
+2026-12-06 23:26:56,928 ('127.0.0.1', 55848) en la sala ZNCZAL como 0 (1 salas)
+RED: Sala ZNCZAL: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala ZNCZAL…
+2026-12-06 23:27:02,337 ('127.0.0.1', 55864) en la sala ZNCZAL como 1 (1 salas)
+RED: Se unió un rival
+RED: ping 524 ms · retardo de entrada 3 → 4 turnos
+RED: ping 449 ms · retardo de entrada 4 → 3 turnos
+RED: ping 599 ms · retardo de entrada 3 → 4 turnos
+RED: ping 373 ms · retardo de entrada 4 → 3 turnos
+RED: ping 503 ms · retardo de entrada 3 → 4 turnos
+RED: ping 352 ms · retardo de entrada 4 → 3 turnos
+RED: ping 545 ms · retardo de entrada 3 → 4 turnos
+RED: ping 503 ms · retardo de entrada 3 → 4 turnos
+RED: ping 466 ms · retardo de entrada 4 → 3 turnos
+RED: ping 456 ms · retardo de entrada 4 → 3 turnos
+RED: ping 525 ms · retardo de entrada 3 → 4 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:27:45,900 ('127.0.0.1', 55864) dejó la sala ZNCZAL
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala ZNCZAL…
+2026-12-06 23:27:47,559 ('127.0.0.1', 40054) en la sala ZNCZAL como 1 (1 salas)
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 404 (foto en 191 ms)
+RED: ping 487 ms · retardo de entrada 3 → 4 turnos
+RED: ping 580 ms · retardo de entrada 3 → 4 turnos
+RED: ping 359 ms · retardo de entrada 4 → 3 turnos
+RED: ping 414 ms · retardo de entrada 4 → 3 turnos
+RED: ping 497 ms · retardo de entrada 3 → 4 turnos
+RED: ping 442 ms · retardo de entrada 4 → 3 turnos
+RED: ping 497 ms · retardo de entrada 3 → 4 turnos
+RED: ping 704 ms · retardo de entrada 4 → 5 turnos
+RED: ping 498 ms · retardo de entrada 5 → 4 turnos
+RED: ping 468 ms · retardo de entrada 4 → 3 turnos
+RED: ping 593 ms · retardo de entrada 3 → 4 turnos
+RED: ping 463 ms · retardo de entrada 4 → 3 turnos
+RED: ping 504 ms · retardo de entrada 3 → 4 turnos
+RED: ping 483 ms · retardo de entrada 3 → 4 turnos
+RED: ping 435 ms · retardo de entrada 4 → 3 turnos
+RED: ping 441 ms · retardo de entrada 4 → 3 turnos
+RED: ping 503 ms · retardo de entrada 3 → 4 turnos
+RED: ping 510 ms · retardo de entrada 3 → 4 turnos
+RED: ping 710 ms · retardo de entrada 4 → 5 turnos
+RED: ping 600 ms · retardo de entrada 5 → 4 turnos
+RED: ping 345 ms · retardo de entrada 4 → 3 turnos
+RED: ping 552 ms · retardo de entrada 3 → 4 turnos
+RED: ping 394 ms · retardo de entrada 4 → 3 turnos
+RED: ping 323 ms · retardo de entrada 4 → 3 turnos
+RED: ping 490 ms · retardo de entrada 3 → 4 turnos
+RED: ping 359 ms · retardo de entrada 4 → 3 turnos
+RED: ping 504 ms · retardo de entrada 3 → 4 turnos
+cliente: tick 1200 hash 1372412531 · anfitrión 1372412531 · retardo 3 · recuperada por foto en el tick 404 · frenado 5.1 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:29:13,146 ('127.0.0.1', 40054) dejó la sala ZNCZAL
+CONDICIONES relevo_tcp_ping300_perdida5_caida: OK · hash igual · 1200 ticks en 127.5 s (ideal 120.0, velocidad 94 %) · frenado 7.5 s en 54 tramos (peor 2738 ms) · retardo de entrada 3..5 turnos, al final 4 (400 ms) · ping 483 ms · relevo TCP (UDP apagado, 0 recibidos, 0 mandados)
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

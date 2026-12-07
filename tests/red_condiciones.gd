@@ -10,7 +10,9 @@ extends SceneTree
 ##   tools/red_netem.sh 75 10 2 -- godot --headless --path . -s tests/red_condiciones.gd -- --ticks=900 [--caida=400] [--relevo=1] [--perfil=nombre]
 ##
 ## --caida=T: el cliente se cae en el tick T (pierde todo), vuelve a los 1,5 s y sigue desde la
-## foto del anfitrión. --relevo=1: por server/relevo.py en 127.0.0.1 en lugar de ENet directo.
+## foto del anfitrión. --relevo=1: por server/relevo.py en 127.0.0.1 en lugar de ENet directo
+## (con el canal UDP de proceso/82); --relevo=tcp: por el relevo, solo TCP (como antes de la 82);
+## --relevo=bloqueado: los clientes prueban UDP pero el relevo no lo abre (--sin-udp): siguen por TCP.
 ## --antes=1: con los valores de antes de la etapa 70 (sin tope al frenar, sin ráfaga, ping confiable).
 ## Imprime una línea «CONDICIONES …» con el resultado y sale con 0 si los hashes coinciden.
 
@@ -45,8 +47,11 @@ func _correr() -> void:
 		quit(0 if await _cliente(fin) else 1)
 		return
 	var relevo := -1
-	if _a.get("relevo", "0") == "1":
-		relevo = OS.create_process(str(_a.get("python", "python3")), [ProjectSettings.globalize_path("res://server/relevo.py"), "--ip", "127.0.0.1", "--puerto", str(PUERTO_RELEVO)])
+	if _a.get("relevo", "0") != "0":
+		var pargs := [ProjectSettings.globalize_path("res://server/relevo.py"), "--ip", "127.0.0.1", "--puerto", str(PUERTO_RELEVO)]
+		if _a.get("relevo", "0") == "bloqueado":
+			pargs.append("--sin-udp")
+		relevo = OS.create_process(str(_a.get("python", "python3")), pargs)
 		await _esperar(1500)
 	var ok := await _anfitrion(fin)
 	if relevo > 0:
@@ -108,8 +113,9 @@ func _cuadro(tope: int) -> void:
 
 func _sesion(rol: String) -> void:
 	s = SesionRed.nueva(self)
-	if _a.get("relevo", "0") == "1":
-		s.usar_relevo("127.0.0.1", PUERTO_RELEVO, str(_a.get("codigo", "")))
+	if _a.get("relevo", "0") != "0":
+		var r := s.usar_relevo("127.0.0.1", PUERTO_RELEVO, str(_a.get("codigo", "")))
+		r.usar_udp = _a.get("relevo", "0") != "tcp" # --- relevo udp ---
 	if _a.get("antes", "0") == "1": # como antes de la etapa 70: sin tope al frenar, sin ráfaga, ping confiable
 		s.cfg["atraso_al_frenar_ticks"] = MAX_PASOS
 		s.cfg["rafaga_turnos"] = 0
@@ -128,7 +134,7 @@ func _anfitrion(fin: int) -> bool:
 	s.opciones({"terreno": "llano", "semilla": 4321})
 	var t0 := Time.get_ticks_msec()
 	var codigo := ""
-	if _a.get("relevo", "0") == "1":
+	if _a.get("relevo", "0") != "0":
 		while s.codigo_relevo() == "":
 			await process_frame
 			if Time.get_ticks_msec() - t0 > 15000:
@@ -168,9 +174,13 @@ func _anfitrion(fin: int) -> bool:
 			for d in _ds:
 				dmin = mini(dmin, d)
 				dmax = maxi(dmax, d)
+			var canal := ""
+			if s.transporte is RedRelevo: # --- relevo udp ---
+				var rr := s.transporte as RedRelevo
+				canal = " · relevo %s (UDP %s, %d recibidos, %d mandados)" % ["UDP" if rr.usar_udp else "TCP", rr.udp_estado, rr.udp_recibidos, rr.udp_mandados]
 			linea = "hash %s · %d ticks en %.1f s (ideal %.1f, velocidad %.0f %%) · frenado %.1f s en %d tramos (peor %.0f ms) · retardo de entrada %d..%d turnos, al final %d (%d ms) · ping %d ms" % [
 				"igual" if ok else "DISTINTO", fin, seg, ideal, ideal / seg * 100.0, _espera_ms / 1000.0, _esperas, _peor_espera,
-				dmin, dmax, s.lock.D, s.lock.D * sim.tick_ms * int(s.cfg.get("ticks_por_turno", 1)), s.ping_ms]
+				dmin, dmax, s.lock.D, s.lock.D * sim.tick_ms * int(s.cfg.get("ticks_por_turno", 1)), s.ping_ms] + canal
 			break
 	var t1 := Time.get_ticks_msec()
 	while OS.is_process_running(pid) and Time.get_ticks_msec() - t1 < 30000:

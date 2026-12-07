@@ -1,0 +1,59 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:02:40,541 relevo en 127.0.0.1:47990 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47990 (TCP; UDP también)
+2026-12-06 23:02:41,251 ('127.0.0.1', 59138) en la sala FRBBDU como 0 (1 salas)
+2026-12-06 23:02:41,258 ('127.0.0.1', 38833): UDP de la sala FRBBDU, lado 0
+relevo: canal UDP andando
+2026-12-06 23:02:41,266 ('127.0.0.1', 59148) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+2026-12-06 23:02:41,266 ('127.0.0.1', 59152) rechazado: no hay ninguna sala ZZZZZZ
+RED: Entrando a la sala FRBBDU…
+2026-12-06 23:02:41,282 ('127.0.0.1', 59168) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+RED: Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.
+2026-12-06 23:02:41,293 ('127.0.0.1', 59170) en la sala VHGBAA como 0 (2 salas)
+relevo: sin respuesta por UDP: todo por TCP
+relevo: UDP del anfitrión ok · UDP sin respuesta: bloqueado (sala VHGBAA por TCP)
+2026-12-06 23:02:42,811 ('127.0.0.1', 59170) dejó la sala VHGBAA
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+relevo: sala FRBBDU · otra versión: «versión distinta de la del anfitrión: actualicen los dos a la última versión» · código falso: «no hay ninguna sala ZZZZZZ» · mensaje gigante cortado: true · otra versión no se cuela: true
+2026-12-06 23:02:42,818 ('127.0.0.1', 59138) dejó la sala FRBBDU
+RED: Pidiendo sala al relevo…
+2026-12-06 23:02:42,831 ('127.0.0.1', 59176) en la sala MUJCZB como 0 (3 salas)
+RED: Sala MUJCZB: pasale el código al rival
+2026-12-06 23:02:42,831 ('127.0.0.1', 56064): UDP de la sala MUJCZB, lado 0
+anfitrión: sala MUJCZB en el relevo
+relevo: canal UDP andando
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala MUJCZB…
+2026-12-06 23:03:05,520 ('127.0.0.1', 52302) en la sala MUJCZB como 1 (3 salas)
+2026-12-06 23:03:05,529 ('127.0.0.1', 39380): UDP de la sala MUJCZB, lado 1
+relevo: canal UDP andando
+RED: Se unió un rival
+2026-12-06 23:03:25,223 ('127.0.0.1', 56064): UDP de la sala MUJCZB, lado 0
+relevo: canal UDP andando
+2026-12-06 23:03:25,610 ('127.0.0.1', 39380): UDP de la sala MUJCZB, lado 1
+relevo: canal UDP andando
+RED: ping 8 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:03:27,149 ('127.0.0.1', 52302) dejó la sala MUJCZB
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala MUJCZB…
+2026-12-06 23:03:28,699 ('127.0.0.1', 34072) en la sala MUJCZB como 1 (3 salas)
+2026-12-06 23:03:28,706 ('127.0.0.1', 60583): UDP de la sala MUJCZB, lado 1
+relevo: canal UDP andando
+RED: El rival volvió
+RED: ping 149 ms · retardo de entrada 3 → 2 turnos
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 203 ms)
+RED: ping 211 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 3640118275 · anfitrión 3640118275 · recuperada por foto en el tick 402
+anfitrión: tick 1200 hash 3640118275 · cliente 3640118275 · comandos por el relevo [26, 28] · retardo 2 turnos (ping 14 ms) · UDP ok: 1208 recibidos, 1216 mandados
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:03:33,522 ('127.0.0.1', 34072) dejó la sala MUJCZB
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:03:33,708 ('127.0.0.1', 59176) dejó la sala MUJCZB
+RELEVO: partida de 1200 ticks en 50.9 s
+RED RELEVO: OK

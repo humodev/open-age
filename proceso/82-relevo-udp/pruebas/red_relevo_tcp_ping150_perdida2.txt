@@ -1,0 +1,30 @@
+netem: qdisc netem 8005: root refcnt 2 limit 1000 delay 38ms  5ms loss 1% seed 5173262193561552737
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:19:43,943 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995 (TCP; UDP también)
+RED: Pidiendo sala al relevo…
+2026-12-06 23:19:45,769 ('127.0.0.1', 41578) en la sala WBKUXT como 0 (1 salas)
+RED: Sala WBKUXT: pasale el código al rival
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala WBKUXT…
+2026-12-06 23:19:51,205 ('127.0.0.1', 41584) en la sala WBKUXT como 1 (1 salas)
+RED: Se unió un rival
+RED: ping 152 ms · retardo de entrada 3 → 2 turnos
+RED: ping 180 ms · retardo de entrada 3 → 2 turnos
+RED: ping 282 ms · retardo de entrada 2 → 3 turnos
+RED: ping 256 ms · retardo de entrada 3 → 2 turnos
+RED: ping 283 ms · retardo de entrada 2 → 3 turnos
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+RED: ping 290 ms · retardo de entrada 2 → 3 turnos
+RED: ping 214 ms · retardo de entrada 3 → 2 turnos
+RED: ping 297 ms · retardo de entrada 2 → 3 turnos
+RED: ping 251 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 3454403607 · anfitrión 3454403607 · retardo 2 · recuperada por foto en el tick -1 · frenado 1.6 s
+RED: ping 331 ms · retardo de entrada 2 → 3 turnos
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:21:56,517 ('127.0.0.1', 41584) dejó la sala WBKUXT
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_tcp_ping150_perdida2: OK · hash igual · 1200 ticks en 121.7 s (ideal 120.0, velocidad 99 %) · frenado 1.6 s en 29 tramos (peor 179 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 173 ms · relevo TCP (UDP apagado, 0 recibidos, 0 mandados)
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

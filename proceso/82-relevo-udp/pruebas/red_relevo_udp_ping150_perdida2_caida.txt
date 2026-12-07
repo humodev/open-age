@@ -1,0 +1,37 @@
+netem: qdisc netem 800b: root refcnt 2 limit 1000 delay 38ms  5ms loss 1% seed 3024614541644090600
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-06 23:33:55,749 relevo en 127.0.0.1:47995 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47995 (TCP; UDP también)
+RED: Pidiendo sala al relevo…
+2026-12-06 23:33:57,279 ('127.0.0.1', 56984) en la sala RTFUYQ como 0 (1 salas)
+RED: Sala RTFUYQ: pasale el código al rival
+2026-12-06 23:33:57,355 ('127.0.0.1', 60437): UDP de la sala RTFUYQ, lado 0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+relevo: canal UDP andando
+
+RED: Entrando a la sala RTFUYQ…
+2026-12-06 23:34:02,479 ('127.0.0.1', 56994) en la sala RTFUYQ como 1 (1 salas)
+2026-12-06 23:34:02,560 ('127.0.0.1', 43350): UDP de la sala RTFUYQ, lado 1
+RED: Se unió un rival
+relevo: canal UDP andando
+RED: ping 165 ms · retardo de entrada 3 → 2 turnos
+RED: ping 173 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:34:44,140 ('127.0.0.1', 56994) dejó la sala RTFUYQ
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala RTFUYQ…
+2026-12-06 23:34:45,760 ('127.0.0.1', 55352) en la sala RTFUYQ como 1 (1 salas)
+2026-12-06 23:34:45,839 ('127.0.0.1', 57189): UDP de la sala RTFUYQ, lado 1
+relevo: canal UDP andando
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 196 ms)
+RED: ping 158 ms · retardo de entrada 3 → 2 turnos
+cliente: tick 1200 hash 479931312 · anfitrión 479931312 · retardo 2 · recuperada por foto en el tick 402 · frenado 0.3 s
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-06 23:36:08,028 ('127.0.0.1', 55352) dejó la sala RTFUYQ
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES relevo_udp_ping150_perdida2_caida: OK · hash igual · 1200 ticks en 122.4 s (ideal 120.0, velocidad 98 %) · frenado 2.3 s en 1 tramos (peor 2292 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 172 ms · relevo UDP (UDP ok, 1638 recibidos, 1669 mandados)
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }

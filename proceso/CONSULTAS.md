@@ -807,7 +807,7 @@ a) Llevar la simulación a otro hilo (es pura, sin nodos) con un doble búfer de
 Directo por ENet, la ráfaga sin reenvío dejó el juego parejo hasta 300 ms y 5 % de pérdida. Por el relevo (TCP) un paquete perdido frena todo lo de atrás: con 300 ms y 5 % hay tirones de hasta 2,7 s.
 a) Pasar el relevo a UDP (ENet en el servidor) con la misma ráfaga *(por defecto)* · b) Dejar TCP: con pérdidas normales (menos de 1 %) no se nota
 
-**Respuesta:** pregunta del autor (2026-11-29): «Explicá más sobre esto». Explicación en el chat; queda pendiente.
+**Respuesta:** pregunta del autor (2026-11-29): «Explicá más sobre esto». Explicación en el chat. **Aplicada: a) (por defecto, tras la explicación)** (2026-12-06, `proceso/82-relevo-udp`): la ráfaga y los ping van por UDP en el mismo puerto y lo confiable sigue por TCP; si el UDP no pasa, todo va por TCP solo. A 300 ms y 5 % por el relevo, de 6,4 s frenado en 70 tirones a 0,1 s. Si preferías la b), se vuelve con `relevo.udp: false` en `data/red.json`.
 
 ## Unidades religiosas (2026-11-29, `proceso/69`)
 
