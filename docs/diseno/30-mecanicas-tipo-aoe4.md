@@ -60,6 +60,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Costo.** M. Simulación (`_separate`, el hash cambia) y vista (giro); sin IA ni arte.
 **Recomendación:** **hacer ya**, primero de todo. No necesita consulta: es una falla.
 
+> **Aplicada (2026-12-07, `proceso/84-batalla-sensacion`).** Como se propuso, con dos cambios: la mano fija del par no se guarda en ticks (`esquive_mantiene_ticks`), sale de la geometría (cada uno a un lado de la recta que los une, el de id menor siempre al mismo), así que no cambia de una pasada a otra; y la separación corre en cada tick con la mitad del empujón (+0,9 ms en el `bench`). En `choque_frontal_40` el vaivén de costado bajó de 72,6 a 9,2 cambios por unidad y minuto, y lo que se mueve el que ya pelea de 10,9 a 2,5 milésimas por tick, con el primer golpe a los 9,0 s como antes.
+
 ## A2. El cuerpo a cuerpo rodea al blanco en vez de hacer cola
 
 **Qué hace el AoE4.** Cada unidad de cuerpo a cuerpo busca un lugar libre alrededor de su blanco; si el blanco está rodeado, busca otro blanco cercano. Por eso un grupo chico de infantería es envuelto y una línea de lanceros no se puede atravesar de a uno.
@@ -73,6 +75,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Costo.** M. Simulación (ataque y separación; atención al `bench`: una reserva por blanco y sin A* nuevo); IA sin cambios; vista nada.
 **Recomendación:** **hacer ya**, con A1.
 
+> **Aplicada (2026-12-07, `proceso/84`).** Anillo de 6, 8 o 12 puestos según el radio del blanco (`reglas.movimiento.rodear`), reserva del más cercano en orden de turno, dos puestos para montados y elefantes, segundo anillo de espera y cambio de blanco a uno con lugar si el blanco lo eligió la unidad. En `rodear_12` (12 guerreros contra 3 lanceros quietos) pegan los 12 (antes 5) y hasta 4 a un mismo blanco (antes 2).
+
 ## A3. Formaciones que mantienen el paso y se sueltan al contacto
 
 **Qué hace el AoE4.** El grupo marcha a la velocidad del más lento y en orden (choque adelante, distancia atrás). Con orden de ataque en movimiento, al ver al enemigo **se suelta**: los rápidos salen a su velocidad, la distancia se para a su alcance; después del combate, vuelve a formar.
@@ -84,6 +88,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Valor.** Diversión: alto. Competencia: alto (la orden de mover sirve para retirarse y la de atacar para entrar; el que choca de flanco gana).
 **Costo.** S–M. Simulación (`SimGroups`); IA nada (ya usa ataque en movimiento).
 **Recomendación:** **hacer ya**.
+
+> **Aplicada (2026-12-07, `proceso/84`).** `SimGroups.soltar_contacto` (`reglas.grupo.suelta`): con ataque en movimiento, el primero que ve a un enemigo (o el que recibe un golpe) suelta a todo el grupo y cada uno toma su blanco y va a su velocidad; con orden de mover no se suelta. Después de la pelea cada uno sigue suelto hacia el destino; vuelve a formar con una orden nueva. En `formacion_suelta` todos pelean en el mismo tick del contacto (antes, nunca) y el primer golpe del guerrero llega a los 14,8 s (antes 36,7). Para la carga (A4) y la aceleración (A5) quedan los ganchos `Sim._al_contacto` y `Sim.paso_vel`.
 
 ## A4. Carga de caballería
 
@@ -286,9 +292,9 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 
 | Orden | Mecánica | Costo | Consulta |
 |---|---|---|---|
-| 1 | **A1** · Arreglar el baile entre enemigos (esquive solo entre aliados, mano fija, el que pelea no se corre, la vista mira al blanco) | M | — (es una falla) |
-| 2 | **A2** · El cuerpo a cuerpo rodea al blanco (puestos alrededor) | M | — |
-| 3 | **A3** · Formación que se suelta al contacto y vuelve a formar | S–M | — |
+| 1 | **A1** · ✔ aplicada (`proceso/84`) · Arreglar el baile entre enemigos (esquive solo entre aliados, mano fija, el que pelea no se corre, la vista mira al blanco) | M | — (es una falla) |
+| 2 | **A2** · ✔ aplicada (`proceso/84`) · El cuerpo a cuerpo rodea al blanco (puestos alrededor) | M | — |
+| 3 | **A3** · ✔ aplicada (`proceso/84`) · Formación que se suelta al contacto y vuelve a formar | S–M | — |
 | 4 | **A4** · Carga de caballería, con el lancero que la frena y el pisotón del elefante | M | **C-128** |
 | 5 | **A5** · Aceleración, frenado y giro (por defecto, solo montados y elefantes) | M | **C-129** |
 | 6 | **B1** · Gente sobre la muralla (adarve visible) y tiro desde la cerca | M | **C-130** |

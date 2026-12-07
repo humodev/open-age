@@ -362,6 +362,36 @@ func _advance(g: Dictionary, c: Dictionary) -> void:
 			budget = 0
 
 
+## --- batalla (proceso/84, A3) --- Contacto con ataque en movimiento: el grupo se suelta entero.
+## Cada miembro que todavía marcha toma su blanco (el más importante a su visión más
+## `suelta.radio_extra`; si no ve ninguno, `t`, el que vio el primero) y va a su propia velocidad.
+## Con orden de mover no se llama: la retirada no se suelta. Al terminar la pelea cada uno sigue
+## suelto (resume_amove); una orden nueva lo vuelve a formar.
+func soltar_contacto(gid: int, t: SimEntity) -> void:
+	var g: Dictionary = groups.get(gid, {})
+	if g.is_empty() or not g["amove"]:
+		return
+	var extra := int(cfg()["suelta"]["radio_extra"])
+	for id in g["members"]:
+		var e: SimEntity = sim.by_id.get(id)
+		if e == null or not e.alive or e.group != gid:
+			continue
+		e.group = -1
+		if e.order != O.ATTACK_MOVE:
+			continue
+		var tt := sim.find_enemy(e, int(e.def["vision"]) + extra, false)
+		if tt == null:
+			tt = t
+		e.order = O.ATTACK
+		e.target = tt.id
+		e.resume_amove = true
+		e.auto_tgt = true
+		e.path.clear()
+		e.path_i = 0
+		e.path_target = -1
+	groups.erase(gid)
+
+
 func _release_then(g: Dictionary) -> void:
 	var units: Array[SimEntity] = []
 	for id in g["members"]:

@@ -2171,6 +2171,18 @@ func _nuevas() -> void:
 
 ## La foto del tick: posiciones y estado de las unidades (lo que lee `dibujar`), y los edificios
 ## y recursos que cambiaron. Una vez por tick, no por cuadro.
+var _jinetes: Array[SimEntity] = [] # --- batalla (proceso/84) --- montados que avanzan en este tick
+
+
+## --- batalla (proceso/84) --- ¿Un montado enemigo avanza a `firme_radio` o menos de `e`?
+func _jinete_cerca(e: SimEntity) -> bool:
+	var r := int(AldeanoAnimado.combate_cfg().get("firme_radio", 5000))
+	for j in _jinetes:
+		if sim.enemies(e.owner, j.owner) and absi(j.x - e.x) <= r and absi(j.y - e.y) <= r and Sim.dist(e.x, e.y, j.x, j.y) <= r:
+			return true
+	return false
+
+
 func _publicar(pre: Dictionary) -> void:
 	_tick_nuevo = true
 	foto.tick_ms = sim.tick_ms
@@ -2183,6 +2195,11 @@ func _publicar(pre: Dictionary) -> void:
 	_edades.resize(sim.players.size())
 	for i in sim.players.size():
 		_edades[i] = int(sim.players[i].get("age", 1))
+	# --- batalla (proceso/84) --- montados que avanzan: el lancero cercano se planta (Lanza_firme)
+	_jinetes.clear()
+	for e in sim.all_units():
+		if e.alive and e.inside < 0 and e.mv_tick >= sim.tick - 1 and (e.def.get("montado", false) or e.def.get("elefante", false)):
+			_jinetes.append(e)
 	for e in sim.all_units():
 		if not e.alive:
 			continue
@@ -2286,6 +2303,14 @@ func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
 	s.group = -1
 	if e.group >= 0 and sim.groups.groups.has(e.group):
 		s.speed = int(sim.groups.groups[e.group].get("spd", e.speed))
+	# --- batalla (proceso/84, A1) --- ¿se movió con un paso propio en este tick? Un empujón (de la
+	# separación) desliza la figura sin girarla ni darle pasos de caminar.
+	v["propio"] = e.mv_tick >= sim.tick - 1
+	v["pelea"] = e.order == O.ATTACK and e.anchored
+	if v.has("anim"):
+		var av: AldeanoAnimado.Estado = v["anim"]
+		if av.lanza and (sim.tick + e.id) % 3 == 0:
+			av.firme = e.order != O.MOVE and _jinete_cerca(e)
 	v.erase("mira")
 	if e.target >= 0:
 		var t: SimEntity = sim.by_id.get(e.target)
@@ -2947,28 +2972,32 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 	if np != node.position: # --- rendimiento 70 --- escribir la posición avisa a todos los hijos: solo si cambió
 		node.position = np
 	# El paso sigue a la distancia recorrida: no patina a ninguna velocidad de juego.
-	v["walk"] = float(v.get("walk", 0.0)) + Vector2(node.position.x - before.x, node.position.z - before.z).length()
+	# --- batalla (proceso/84, A1) --- Solo con un paso propio: el empujón desliza sin pasos ni giro.
+	var propio: bool = v.get("propio", true)
+	var walked := Vector2(node.position.x - before.x, node.position.z - before.z).length() if propio else 0.0
+	v["walk"] = float(v.get("walk", 0.0)) + walked
 	var move := cur - prev
-	var moving := move.length_squared() > 0.00004
+	var moving := propio and move.length_squared() > 0.00004
 	var want: float = v["yaw"]
-	if moving:
-		want = atan2(move.x, move.z)
-	elif v.has("mira"): # --- simulación en hilo (proceso/79) --- el blanco, de la foto
+	# En combate (al alcance de su blanco) mira siempre al blanco, aunque lo corran.
+	if v.has("mira") and (not moving or v.get("pelea", false)): # --- simulación en hilo (proceso/79) --- el blanco, de la foto
 		var d: Vector3 = v["mira"] - node.position
 		if d.length_squared() > 0.0001:
 			want = atan2(d.x, d.z)
+	elif moving:
+		want = atan2(move.x, move.z)
 	var yaw := Pulido.girar(float(v["yaw"]), want, delta, "elefante" if e.def.get("elefante", false) else ("montado" if e.def.get("montado", false) else "")) # --- animación pulida ---
 	if yaw != float(v["yaw"]) or v.get("yaw_drawn", 99.0) != yaw: # --- rendimiento 70 --- solo si cambió
 		v["yaw"] = yaw
 		v["yaw_drawn"] = yaw
 		node.rotation.y = yaw
 	if v.has("cuad"): # --- montados (proceso/63) ---
-		_render_cuad(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
+		_render_cuad(e, v, moving, walked, delta)
 		_escala_cuerpo(v, body, 1.0, delta)
 		return
 	if v.has("anim"):
 		var ta := Time.get_ticks_usec() # --- rendimiento 70 --- medición
-		_render_anim(e, v, moving, Vector2(node.position.x - before.x, node.position.z - before.z).length(), delta)
+		_render_anim(e, v, moving, walked, delta)
 		us_anim += Time.get_ticks_usec() - ta
 		_escala_cuerpo(v, body, float(v.get("k", _unit_k)), delta)
 		return

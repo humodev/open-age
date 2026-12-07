@@ -1,0 +1,20 @@
+Running as unit: run-p1724397-i1749120.scope; invocation ID: be0764fdcdc245c4ba3ed8028ab6dde5
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ayutthaya    vs etiopia      terreno=montana 16:45  ganador: ayutthaya  edades 3-2
+ayutthaya    vs mapuches     terreno=rio     30:00  ganador: (mapuches por puntos)  edades 3-4
+ayutthaya    vs tawantinsuyu terreno=montana 30:00  ganador: (ayutthaya por puntos)  edades 4-3
+etiopia      vs mapuches     terreno=islas   28:58  ganador: mapuches  edades 3-4
+etiopia      vs tawantinsuyu terreno=sierra  29:52  ganador: etiopia  edades 4-3
+guaranies    vs mapuches     terreno=delta   30:00  ganador: (mapuches por puntos)  edades 2-4
+guaranies    vs tawantinsuyu terreno=rio     30:00  ganador: (tawantinsuyu por puntos)  edades 3-3
+mapuches     vs tawantinsuyu terreno=rio     25:00  ganador: mapuches  edades 4-2
+palmares     vs tawantinsuyu terreno=llano   30:00  ganador: (tawantinsuyu por puntos)  edades 3-4
+
+Victorias por destrucción de hitos:
+  ayutthaya    1 / 3
+  etiopia      1 / 3
+  guaranies    0 / 2
+  mapuches     2 / 4
+  palmares     0 / 1
+  tawantinsuyu 0 / 5

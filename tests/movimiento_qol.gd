@@ -31,6 +31,18 @@ const TOPES := {
 	"reunion_izq": [5.0, 8.0, 100.0],
 }
 
+## --- batalla (proceso/84) --- caso -> {medida: tope}; un tope negativo es un mínimo (-x: al menos x).
+## vaivén_lat: cambios de lado del paso de costado (respecto del blanco) por unidad y minuto peleando;
+## temblor_lat: milésimas de costado por tick; deriva: milésimas por tick que se mueve el que ya pelea;
+## a_la_vez: cuántos pegan a un mismo blanco a la vez (máximo); suelta_s: del primero del grupo que
+## entra en pelea a que todos pelean.
+const TOPES_COMBATE := {
+	"choque_frontal_40": {"vaiven_lat": 20.0, "deriva": 5.0}, # antes de proceso/84: 72,6 y 10,9
+	"rodear_12": {"a_la_vez": -3.0, "pegaron": -10.0}, # antes: 2 a la vez, pegaron 5 de 12
+	"formacion_suelta": {"suelta_s": 2.0}, # antes: no se soltaba (99)
+}
+const LAT_MIN := 10 # milésimas: menos que esto de costado no cuenta como paso a un lado
+
 var _only := ""
 
 
@@ -51,6 +63,27 @@ func _init() -> void:
 		var line := "%-20s %7.1fs %7.1fs %8.2f %7.2fc %8.0f%% %8.1fs %s" % [c, r["trabada_s"], r["racha_s"], r["vaiven"], r["temblor"], r["cumplidas"], r["asentar_s"], r.get("extra", "")]
 		var lim: Array = TOPES[c]
 		var bad: bool = r["trabada_s"] > lim[0] or r["vaiven"] > lim[1] or r["cumplidas"] < lim[2] or int(r.get("lado", 1)) < int(r.get("lado_de", 0))
+		if bad:
+			line += "  <- sobre el tope"
+			if strict:
+				fails += 1
+		print(line)
+	# --- batalla (proceso/84) --- choques entre enemigos: vaivén de costado, deriva del que pelea,
+	# rodear al blanco y soltar la formación al contacto.
+	print("")
+	print("%-20s %8s %8s %8s %8s %8s %8s %s" % ["combate", "vaivénL", "temblorL", "deriva", "1.er golpe", "a la vez", "suelta", "extra"])
+	for c in ["choque_frontal_40", "rodear_12", "formacion_suelta"]:
+		if _only != "" and c != _only:
+			continue
+		var r: Dictionary = call("_c_" + c)
+		var line := "%-20s %8.2f %8.1f %8.1f %9.1fs %8d %7.1fs %s" % [c, r["vaiven_lat"], r["temblor_lat"], r["deriva"], r["primer_golpe_s"], r["a_la_vez"], r["suelta_s"], r.get("extra", "")]
+		var lim: Dictionary = TOPES_COMBATE[c]
+		var bad := false
+		for k: String in lim:
+			var v := float(r[k])
+			var tope: float = lim[k]
+			if (tope >= 0.0 and v > tope) or (tope < 0.0 and v < -tope):
+				bad = true
 		if bad:
 			line += "  <- sobre el tope"
 			if strict:
@@ -367,4 +400,169 @@ func _c_reunion_izq() -> Dictionary:
 	var r := m.result(100.0 * arrived / all.size(), 0, "salen del lado de la reunión %d/%d · recorrido/recta %.2f" % [side_ok, all.size(), ratio_sum / ratio_n])
 	r["lado"] = side_ok
 	r["lado_de"] = all.size()
+	return r
+
+
+# ------------------------------------------------------------------ combate (proceso/84)
+
+class Combate:
+	var ids: Array = []
+	var last := {} # id -> [x, y]
+	var lat_sign := {} # id -> último signo del paso de costado
+	var flips := 0
+	var lat_sum := 0
+	var fight_ticks := 0 # ticks de unidad con blanco
+	var drift_sum := 0
+	var drift_ticks := 0
+	var first_hit := -1
+	var max_on_one := 0
+	var hits := {} # id -> golpes dados
+	var first_hit_of := {} # id -> tick de su primer golpe
+
+	func add(e: SimEntity) -> void:
+		ids.append(e.id)
+		last[e.id] = [e.x, e.y]
+
+	func sample(s: Sim) -> void:
+		var on_target := {}
+		for ev in s.events:
+			if ev.get("t", "") == "hit" and ids.has(int(ev["a"])):
+				var a := int(ev["a"])
+				hits[a] = int(hits.get(a, 0)) + 1
+				if not first_hit_of.has(a):
+					first_hit_of[a] = s.tick
+				if first_hit < 0:
+					first_hit = s.tick
+		for id in ids:
+			var e: SimEntity = s.by_id.get(id)
+			if e == null or not e.alive:
+				continue
+			var l: Array = last[id]
+			var dx: int = e.x - int(l[0])
+			var dy: int = e.y - int(l[1])
+			last[id] = [e.x, e.y]
+			var t: SimEntity = s.by_id.get(e.target) if e.order == SimEntity.Order.ATTACK else null
+			if t == null or not t.alive:
+				lat_sign.erase(id)
+				continue
+			fight_ticks += 1
+			var tx := t.x - e.x
+			var ty := t.y - e.y
+			var tl := maxi(1, Sim.isqrt(tx * tx + ty * ty))
+			var lat := (dx * ty - dy * tx) / tl
+			lat_sum += absi(lat)
+			if absi(lat) >= LAT_MIN:
+				var sg := 1 if lat > 0 else -1
+				if lat_sign.has(id) and int(lat_sign[id]) != sg:
+					flips += 1
+				lat_sign[id] = sg
+			if e.anchored and s.dist_to(e, t) <= s.reach_of(e):
+				drift_sum += Sim.isqrt(dx * dx + dy * dy)
+				drift_ticks += 1
+				on_target[t.id] = int(on_target.get(t.id, 0)) + 1
+		for k in on_target:
+			max_on_one = maxi(max_on_one, int(on_target[k]))
+
+	func result(extra := "") -> Dictionary:
+		var minutes := maxf(fight_ticks / 600.0, 0.05)
+		return {"vaiven_lat": flips / minutes, "temblor_lat": float(lat_sum) / maxi(1, fight_ticks), "deriva": float(drift_sum) / maxi(1, drift_ticks),
+			"primer_golpe_s": first_hit / 10.0, "a_la_vez": max_on_one, "suelta_s": -1.0, "extra": extra}
+
+
+func _alive(s: Sim, list: Array) -> int:
+	var n := 0
+	for e: SimEntity in list:
+		if e.alive:
+			n += 1
+	return n
+
+
+## 20 contra 20 de cuerpo a cuerpo (guerreros y lanceros) que se cruzan de frente con ataque en movimiento.
+func _c_choque_frontal_40() -> Dictionary:
+	var s := _clear_sim()
+	var c := s.map.n / 2
+	var a := _units(s, ["guerrero", "lancero"], 20, c - 12, c - 2, 5, 0)
+	var b := _units(s, ["guerrero", "lancero"], 20, c + 8, c - 2, 5, 1)
+	var m := Combate.new()
+	for e in a + b:
+		m.add(e)
+	s.push_command({"t": "move", "player": 0, "ids": _ids(a), "x": (c + 14) * P, "y": c * P, "amove": true})
+	s.push_command({"t": "move", "player": 1, "ids": _ids(b), "x": (c - 14) * P, "y": c * P, "amove": true})
+	for t in 600:
+		s.step()
+		m.sample(s)
+		if _alive(s, a) == 0 or _alive(s, b) == 0:
+			break
+	return m.result("vivos %d contra %d · tick %d" % [_alive(s, a), _alive(s, b), s.tick])
+
+
+## 12 guerreros contra 3 lanceros que mantienen posición: cuántos pegan a la vez a un mismo blanco.
+func _c_rodear_12() -> Dictionary:
+	var s := _clear_sim()
+	var c := s.map.n / 2
+	var a := _units(s, ["guerrero"], 12, c - 10, c - 1, 4, 0)
+	var b := _units(s, ["lancero"], 3, c + 4, c - 1, 1, 1)
+	for e: SimEntity in b:
+		e.hp = e.hp * 4
+		e.hp_max = e.hp
+	s.push_command({"t": "mantener", "player": 1, "ids": _ids(b)})
+	var m := Combate.new()
+	for e in a:
+		m.add(e)
+	s.push_command({"t": "move", "player": 0, "ids": _ids(a), "x": (c + 10) * P, "y": c * P, "amove": true})
+	for t in 300:
+		s.step()
+		m.sample(s)
+		if _alive(s, b) == 0:
+			break
+	var pegaron := 0
+	for e: SimEntity in a:
+		if m.hits.has(e.id):
+			pegaron += 1
+	var r := m.result("pegaron %d/12 · lanceros vivos %d · tick %d" % [pegaron, _alive(s, b), s.tick])
+	r["pegaron"] = pegaron
+	return r
+
+
+## 16 en formación (guerreros, jinetes y honderos) con ataque en movimiento contra 12 lanceros
+## quietos: del primero que entra en pelea a que pelean todos, y si los jinetes llegan antes.
+func _c_formacion_suelta() -> Dictionary:
+	var s := _clear_sim()
+	var c := s.map.n / 2
+	var a := _units(s, ["guerrero", "guerrero", "jinete", "hondero"], 16, c - 14, c - 2, 4, 0)
+	var b := _units(s, ["lancero"], 12, c + 6, c - 3, 2, 1)
+	s.push_command({"t": "mantener", "player": 1, "ids": _ids(b)})
+	var m := Combate.new()
+	for e in a:
+		m.add(e)
+	s.push_command({"t": "move", "player": 0, "ids": _ids(a), "x": (c + 14) * P, "y": c * P, "amove": true})
+	var first := -1
+	var all_t := -1
+	for t in 600:
+		s.step()
+		m.sample(s)
+		var n_att := 0
+		var n_alive := 0
+		for e: SimEntity in a:
+			if e.alive:
+				n_alive += 1
+				if e.order == SimEntity.Order.ATTACK:
+					n_att += 1
+		if n_att > 0 and first < 0:
+			first = s.tick
+		if first >= 0 and n_att == n_alive and all_t < 0:
+			all_t = s.tick
+		if _alive(s, b) == 0 or n_alive == 0:
+			break
+	# Primer golpe de cada clase (los jinetes corren a su velocidad: llegan antes).
+	var fj := 1 << 30
+	var fg := 1 << 30
+	for e: SimEntity in a:
+		if m.first_hit_of.has(e.id):
+			if e.type == "jinete":
+				fj = mini(fj, int(m.first_hit_of[e.id]))
+			elif e.type == "guerrero":
+				fg = mini(fg, int(m.first_hit_of[e.id]))
+	var r := m.result("1.er golpe jinete %.1fs, guerrero %.1fs · vivos %d contra %d" % [fj / 10.0 if fj < (1 << 30) else -1.0, fg / 10.0 if fg < (1 << 30) else -1.0, _alive(s, a), _alive(s, b)])
+	r["suelta_s"] = (all_t - first) / 10.0 if all_t >= 0 else 99.0
 	return r
