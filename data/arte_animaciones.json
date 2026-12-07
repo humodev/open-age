@@ -183,13 +183,14 @@
     },
     "_doc_soldados": "Soldados de Meshy (proceso/62-soldados-meshy): misma receta que los aldeanos. soldados[pueblo][tipo] = id de la lista (una línea por unidad; sin la línea, la figura de KayKit con su equipo). El arma, el escudo y el carcaj siguen siendo las piezas de tropas (handslot.r / handslot.l). soldados_activo: false los apaga a todos. Solo imagen.",
     "soldados_activo": true,
+    "_doc_alias": "--- arte y detalle (proceso/81) --- «modelo@tipo»: el mismo modelo de Meshy de otra unidad del pueblo (o el aldeano, para la guía), con la legibilidad de ese tipo (legibilidad.soldados.por_civ[pueblo][tipo], o legibilidad.guias para la guía). Así las figuras de KayKit de cada pueblo pasan a su gente sin gastar créditos. Las tropas extranjeras (compañía portuguesa y japonesa, defensores chinos de Suan Phlu) siguen en KayKit con legibilidad.kaykit.",
     "soldados": {
-      "tawantinsuyu": { "guerrero": "sol_tawantinsuyu_guerrero", "lancero": "sol_tawantinsuyu_lancero", "hondero": "sol_tawantinsuyu_hondero", "boleador": "sol_tawantinsuyu_boleador" },
-      "mapuches": { "guerrero": "sol_mapuches_guerrero", "lancero": "sol_mapuches_lancero", "hondero": "sol_mapuches_hondero", "incendiarios": "sol_mapuches_incendiarios" },
-      "guaranies": { "guerrero": "sol_guaranies_guerrero", "lancero": "sol_guaranies_lancero", "hondero": "sol_guaranies_hondero" },
-      "etiopia": { "lancero": "sol_etiopia_lancero", "hondero": "sol_etiopia_hondero", "guerrero_gasa": "sol_etiopia_guerrero_gasa" },
-      "palmares": { "guerrero": "sol_palmares_guerrero", "lancero": "sol_palmares_lancero", "hondero": "sol_palmares_hondero", "zagaieiro": "sol_palmares_zagaieiro", "arcabucero": "sol_palmares_arcabucero" },
-      "ayutthaya": { "guerrero": "sol_ayutthaya_guerrero", "lancero": "sol_ayutthaya_lancero", "hondero": "sol_ayutthaya_hondero", "ngao": "sol_ayutthaya_ngao" }
+      "tawantinsuyu": { "guerrero": "sol_tawantinsuyu_guerrero", "lancero": "sol_tawantinsuyu_lancero", "hondero": "sol_tawantinsuyu_hondero", "boleador": "sol_tawantinsuyu_boleador", "awqa": "sol_tawantinsuyu_lancero@awqa", "galgueros": "sol_tawantinsuyu_hondero@galgueros", "guia": "inca_m@guia", "explorador": "sol_tawantinsuyu_hondero@explorador", "guardia": "sol_tawantinsuyu_lancero@guardia", "guardia_distancia": "sol_tawantinsuyu_hondero@guardia_distancia", "arcabucero": "sol_tawantinsuyu_lancero@arcabucero" },
+      "mapuches": { "guerrero": "sol_mapuches_guerrero", "lancero": "sol_mapuches_lancero", "hondero": "sol_mapuches_hondero", "incendiarios": "sol_mapuches_incendiarios", "guia": "mapuches_f@guia", "explorador": "sol_mapuches_hondero@explorador", "guardia": "sol_mapuches_lancero@guardia", "guardia_distancia": "sol_mapuches_hondero@guardia_distancia", "arcabucero": "sol_mapuches_lancero@arcabucero", "infanteria_montada": "sol_mapuches_guerrero@infanteria_montada" },
+      "guaranies": { "guerrero": "sol_guaranies_guerrero", "lancero": "sol_guaranies_lancero", "hondero": "sol_guaranies_hondero", "arcabucero": "sol_guaranies_lancero@arcabucero", "kaaguygua": "sol_guaranies_guerrero@kaaguygua", "guia": "guaranies_m@guia", "explorador": "sol_guaranies_hondero@explorador", "guardia": "sol_guaranies_guerrero@guardia", "guardia_distancia": "sol_guaranies_hondero@guardia_distancia" },
+      "etiopia": { "lancero": "sol_etiopia_lancero", "hondero": "sol_etiopia_hondero", "guerrero_gasa": "sol_etiopia_guerrero_gasa", "arcabucero": "sol_etiopia_lancero@arcabucero", "guia": "etiopia_m@guia", "explorador": "sol_etiopia_hondero@explorador", "guardia": "sol_etiopia_guerrero_gasa@guardia", "guardia_distancia": "sol_etiopia_hondero@guardia_distancia" },
+      "palmares": { "guerrero": "sol_palmares_guerrero", "lancero": "sol_palmares_lancero", "hondero": "sol_palmares_hondero", "zagaieiro": "sol_palmares_zagaieiro", "arcabucero": "sol_palmares_arcabucero", "guarnicao_cerca": "sol_palmares_lancero@guarnicao_cerca", "capitao_mocambo": "sol_palmares_guerrero@capitao_mocambo", "guia": "palmares_m@guia", "explorador": "sol_palmares_hondero@explorador", "guardia": "sol_palmares_lancero@guardia", "guardia_distancia": "sol_palmares_hondero@guardia_distancia" },
+      "ayutthaya": { "guerrero": "sol_ayutthaya_guerrero", "lancero": "sol_ayutthaya_lancero", "hondero": "sol_ayutthaya_hondero", "ngao": "sol_ayutthaya_ngao", "guia": "ayutthaya_m@guia", "explorador": "sol_ayutthaya_hondero@explorador", "guardia": "sol_ayutthaya_ngao@guardia", "guardia_distancia": "sol_ayutthaya_hondero@guardia_distancia" }
     }
   },
   "montados": {
@@ -216,7 +217,7 @@
     "activo": true,
     "arco_curva": 0.07,
     "escudo_z": 0.06,
-    "funciones": ["choque", "linea", "distancia", "explorador", "asedio"],
+    "funciones": ["choque", "linea", "distancia", "explorador", "asedio", "religioso"],
     "tipos": { "comerciante": {"carga": "fardo", "_doc": "--- comercio --- (proceso/33-comercio, §8) la figura del aldeano con la carga a la espalda, solo a la vuelta: fardo, cantaro, barras, cesto o vara (por_civ.<civ>.comerciante)."},
       "guerrero":   { "arma": "maza", "golpe": "golpe_1m" },
       "lancero":    { "arma": "lanza", "escudo": "redondo", "golpe": "estocada" },
@@ -225,6 +226,7 @@
       "boleador":   { "arma": "boleadoras", "golpe": "lanzar" },
       "arcabucero": { "arma": "arcabuz", "golpe": "fuego", "quieto": "quieto_fuego" },
       "explorador": { "arma": "vara", "golpe": "estocada" },
+      "guia":       { "arma": "vara", "golpe": "estocada", "_doc": "--- proceso 81 --- la unidad religiosa o la persona mayor que toma los sitios (C-119): no pelea; el bastón alto, parado en la mano al estar quieta y al caminar (las poses del arma lista, legibilidad.poses)." },
       "incendiarios": { "arma": "antorcha", "golpe": "golpe_1m" },
       "compania_japonesa": { "arma": "katana", "golpe": "golpe_2m", "quieto": "quieto_2m" },
       "_choque":    { "arma": "maza", "golpe": "golpe_1m" },
@@ -240,7 +242,7 @@
       "etiopia":   { "hondero": { "arma": "jabalina", "golpe": "lanzar" } },
       "fuerte":    { "guerrero": { "arma": "espada", "escudo": "redondo" }, "lancero": { "escudo": "ninguno", "golpe": "estocada_2m", "largo_pct": 170 }, "hondero": { "arma": "ballesta", "golpe": "fuego", "quieto": "quieto_fuego" } }
     },
-    "por_civ": { "palmares": { "zagaieiro": {"arma": "jabalina", "golpe": "lanzar"}, "comerciante": {"carga": "cesto"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#4a5a2a"},"guardia": {"arma": "lanza", "escudo": "redondo", "tela": "#4a5a2a"}}, "etiopia": { "guerrero_gasa": {"arma": "lanza", "escudo": "redondo", "golpe": "estocada"}, "comerciante": {"carga": "barras"}, "guardia_distancia": {"arma": "jabalina", "golpe": "lanzar", "escudo": "redondo", "tela": "#e8e0c8"},"guardia": {"arma": "espada", "golpe": "golpe_1m", "escudo": "redondo", "tela": "#e8e0c8"}}, "guaranies": { "comerciante": {"carga": "fardo"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#6a4a2a"},"guardia": {"arma": "macana", "golpe": "golpe_2m", "quieto": "quieto_2m", "escudo": "ninguno", "tela": "#6a4a2a"}}, "mapuches": { "comerciante": {"carga": "fardo"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#2a3a5a"},"guardia": {"arma": "lanza", "golpe": "estocada_2m", "largo_pct": 140, "escudo": "ninguno", "tela": "#2a3a5a"}},
+    "por_civ": { "palmares": { "_doc_81": "--- proceso 81 --- facão y escudo de palma tejida (proceso/49-arte-palmares) para la gente de guerra y el capitão; la guarnição, con su lanza y el escudo de palma.", "guerrero": {"arma": "facao", "escudo": "palma"}, "capitao_mocambo": {"arma": "facao", "escudo": "palma"}, "guarnicao_cerca": {"arma": "lanza", "escudo": "palma", "golpe": "estocada"}, "zagaieiro": {"arma": "jabalina", "golpe": "lanzar"}, "comerciante": {"carga": "cesto"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#4a5a2a"},"guardia": {"arma": "lanza", "escudo": "redondo", "tela": "#4a5a2a"}}, "etiopia": { "guerrero_gasa": {"arma": "lanza", "escudo": "redondo", "golpe": "estocada"}, "comerciante": {"carga": "barras"}, "guardia_distancia": {"arma": "jabalina", "golpe": "lanzar", "escudo": "redondo", "tela": "#e8e0c8"},"guardia": {"arma": "espada", "golpe": "golpe_1m", "escudo": "redondo", "tela": "#e8e0c8"}}, "guaranies": { "kaaguygua": {"arma": "macana", "golpe": "golpe_2m", "quieto": "quieto_2m"}, "comerciante": {"carga": "fardo"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#6a4a2a"},"guardia": {"arma": "macana", "golpe": "golpe_2m", "quieto": "quieto_2m", "escudo": "ninguno", "tela": "#6a4a2a"}}, "mapuches": { "comerciante": {"carga": "fardo"}, "guardia_distancia": {"arma": "arco", "golpe": "arco", "quieto": "quieto_arco", "carcaj": true, "tela": "#2a3a5a"},"guardia": {"arma": "lanza", "golpe": "estocada_2m", "largo_pct": 140, "escudo": "ninguno", "tela": "#2a3a5a"}},
       "canaris":   { "guerrero": { "arma": "hacha" } },
       "caranquis": { "hondero": { "arma": "estolica", "golpe": "lanzar" } },
       "tupies":    { "guerrero": { "arma": "macana", "golpe": "golpe_2m", "quieto": "quieto_2m" } },
@@ -269,13 +271,24 @@
       "_": {"equipo": {"alto": [0.4, 0.83], "lado": 0.07, "tronco": 0.0, "suave": 0.008, "sat": 1.0, "fuerza": 1.0}, "equipo2": {"alto": [0.535, 0.585], "lado": 1.0, "tronco": 0.3}, "tela_fuerza": 1.0, "tela": "#6e5a44", "piezas": []},
       "por_civ": {
         "tawantinsuyu": {
+          "explorador": {"armadura": {"alto": [0, 0]}, "equipo": {"lado": 0.05}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "guardia": {"armadura": {"alto": [0.5, 0.83], "lado": 1.0, "tronco": 0.45, "color": "#d6c8a2", "patron": "laminas", "rayas": 18}, "piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "penacho", "color": "equipo", "n": 3, "alto": 0.12, "sobre": 0.03}, {"tipo": "hombreras", "color": "#d6c8a2", "escala": 1.15}]},
+          "guardia_distancia": {"piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "bolsa", "color": "#5a3e28"}]},
+          "arcabucero": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#3e2e22"}]},
           "_": {"tela": "#6f5640", "armadura": {"alto": [0.5, 0.83], "lado": 1.0, "tronco": 0.45, "color": "#d6c8a2", "patron": "acolchado", "rayas": 26}},
           "guerrero": {"piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "penacho", "color": "equipo", "n": 3, "alto": 0.1, "sobre": 0.03}, {"tipo": "hombreras", "color": "#d6c8a2"}]},
           "lancero": {"piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "hombreras", "color": "#d6c8a2"}]},
           "hondero": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#5a3e28"}]},
-          "boleador": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#5a3e28"}]}
+          "boleador": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#5a3e28"}]},
+          "awqa": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "hombreras", "color": "#d6c8a2", "escala": 0.9}]},
+          "galgueros": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "hombreras", "color": "#d6c8a2", "escala": 1.15}]}
         },
         "mapuches": {
+          "explorador": {"armadura": {"alto": [0, 0]}, "equipo": {"lado": 0.05}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "guardia": {"armadura": {"alto": [0.5, 0.83], "lado": 1.0, "tronco": 0.45, "color": "#6b4529", "patron": "cuero", "rayas": 28}, "piezas": [{"tipo": "casco_cuero", "color": "#4e3220", "ala": 1.3}, {"tipo": "hombreras", "color": "#6b4529", "escala": 1.2}]},
+          "guardia_distancia": {"piezas": [{"tipo": "casco_cuero", "color": "#6b4529", "ala": 1.15}]},
+          "arcabucero": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#3e2e22"}]},
+          "infanteria_montada": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "hombreras", "color": "#7a5232"}]},
           "_": {"tela": "#45403c", "armadura": {"alto": [0.5, 0.83], "lado": 1.0, "tronco": 0.45, "color": "#7a5232", "patron": "cuero", "rayas": 22}},
           "guerrero": {"piezas": [{"tipo": "casco_cuero", "color": "#6b4529", "ala": 1.2}, {"tipo": "hombreras", "color": "#7a5232"}]},
           "lancero": {"piezas": [{"tipo": "casco_cuero", "color": "#6b4529", "ala": 1.2}, {"tipo": "penacho", "color": "equipo", "n": 2, "alto": 0.09, "sobre": 0.03}]},
@@ -283,23 +296,40 @@
           "incendiarios": {"armadura": {"alto": [0, 0]}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#4e3828"}]}
         },
         "guaranies": {
+          "explorador": {"equipo": {"lado": 0.05}, "piezas": [{"tipo": "plumas", "color": "equipo", "n": 1, "alto": 0.1}]},
+          "guardia": {"tela": "#6a4a2a", "armadura": {"alto": [0.5, 0.8], "lado": 1.0, "tronco": 0.45, "color": "#6e4e32", "patron": "cuero", "rayas": 22}, "piezas": [{"tipo": "plumas", "color": "equipo", "n": 5, "alto": 0.18}, {"tipo": "hombreras", "color": "#6e4e32", "escala": 1.15}]},
+          "guardia_distancia": {"tela": "#6a4a2a", "piezas": [{"tipo": "plumas", "color": "equipo", "n": 4, "alto": 0.15}]},
           "_": {"tela": "#c4b490", "piezas": [{"tipo": "plumas", "color": "equipo", "n": 3, "alto": 0.13}]},
-          "lancero": {"armadura": {"alto": [0.5, 0.8], "lado": 1.0, "tronco": 0.45, "color": "#7e5a3a", "patron": "cuero", "rayas": 18}}
+          "lancero": {"armadura": {"alto": [0.5, 0.8], "lado": 1.0, "tronco": 0.45, "color": "#7e5a3a", "patron": "cuero", "rayas": 18}},
+          "arcabucero": {"piezas": [{"tipo": "plumas", "color": "equipo", "n": 2, "alto": 0.1}, {"tipo": "bolsa", "color": "#4a3624"}]},
+          "kaaguygua": {"tela": "#8e7c58", "piezas": [{"tipo": "plumas", "color": "equipo", "n": 5, "alto": 0.17}, {"tipo": "hombreras", "color": "#5a4430"}]}
         },
         "etiopia": {
+          "explorador": {"equipo": {"lado": 0.05}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "guardia": {"tela": "#e8e0c8", "piezas": [{"tipo": "hombreras", "color": "#2a2622", "escala": 1.3}, {"tipo": "vincha", "color": "equipo"}]},
+          "guardia_distancia": {"tela": "#e8e0c8", "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "hombreras", "color": "#2a2622"}]},
           "_": {"tela": "#e0d9c6", "equipo2": {"alto": [0.3, 0.36], "lado": 1.0, "tronco": 0.0}},
           "lancero": {"piezas": [{"tipo": "vincha", "color": "#e0d9c6"}]},
           "hondero": {"piezas": [{"tipo": "vincha", "color": "equipo"}]},
-          "guerrero_gasa": {"piezas": [{"tipo": "hombreras", "color": "#2a2622", "escala": 1.2}]}
+          "guerrero_gasa": {"piezas": [{"tipo": "hombreras", "color": "#2a2622", "escala": 1.2}]},
+          "arcabucero": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#3e2e22"}]}
         },
         "palmares": {
+          "explorador": {"equipo": {"lado": 0.05}},
+          "guardia": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#5a4430", "patron": "cuero", "rayas": 26}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "hombreras", "color": "#5a4430", "escala": 1.2}]},
+          "guardia_distancia": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#3e2e22"}]},
           "_": {"tela": "#9a8460", "piezas": [{"tipo": "vincha", "color": "equipo"}]},
           "guerrero": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#6e4c30", "patron": "cuero", "rayas": 20}},
           "lancero": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#6e4c30", "patron": "cuero", "rayas": 20}},
           "hondero": {"piezas": [{"tipo": "vincha", "color": "equipo"}]},
-          "arcabucero": {"piezas": [{"tipo": "bolsa", "color": "#3e2e22"}]}
+          "arcabucero": {"piezas": [{"tipo": "bolsa", "color": "#3e2e22"}]},
+          "guarnicao_cerca": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#5a4632", "patron": "acolchado", "rayas": 22}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "hombreras", "color": "#5a4632"}]},
+          "capitao_mocambo": {"armadura": {"alto": [0.5, 0.82], "lado": 1.0, "tronco": 0.45, "color": "#6e4c30", "patron": "cuero", "rayas": 20}, "piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "penacho", "color": "equipo", "n": 3, "alto": 0.09, "sobre": 0.02}, {"tipo": "hombreras", "color": "#6e4c30"}]}
         },
         "ayutthaya": {
+          "explorador": {"equipo": {"alto": [0.5, 0.84], "lado": 0.05, "tronco": 0.0}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
+          "guardia": {"piezas": [{"tipo": "casco_punta", "color": "#2a201c", "borde": "#c9a24a", "punta": 2.6}, {"tipo": "hombreras", "color": "#2a201c"}]},
+          "guardia_distancia": {"piezas": [{"tipo": "casco_punta", "color": "#2a201c", "borde": "#c9a24a"}]},
           "_": {"tela": "#5a4632", "equipo": {"alto": [0.5, 0.84], "lado": 1.0, "tronco": 0.35}, "equipo2": {"alto": [0, 0]}},
           "guerrero": {"equipo": {"alto": [0.4, 0.84], "lado": 0.055, "tronco": 0.0}, "piezas": [{"tipo": "vincha", "color": "equipo"}]},
           "lancero": {"piezas": [{"tipo": "casco_punta", "color": "#2a201c", "borde": "#c9a24a"}]},
@@ -308,13 +338,36 @@
         }
       }
     },
+    "_doc_guias": "--- proceso 81 --- La unidad que toma los sitios (C-119, D-034; nombres en consulta, C-124 y Q-29), sobre el aldeano de Meshy de su pueblo («aldeano@guia»): el color del equipo solo en una faja apagada como la del aldeano, sin armadura ni tabardo (no pelea), la tela de su ropa y piezas sobrias: canas (gorro gris del color del pelo canoso) para las personas mayores (tujá, kimche, mais-velho); nada sagrado como objeto (sin cruces, kultrun, maraca, rewe, cuentas rituales ni imágenes). Fuentes y reglas en proceso/81-arte-y-detalle.",
+    "guias": {
+      "_": {"equipo": {"alto": [0.5, 0.56], "lado": 1.0, "tronco": 0.25, "suave": 0.01, "sat": 0.75, "fuerza": 1.0}, "equipo2": {"alto": [0, 0]}, "tela_fuerza": 1.0, "tela": "#a8987a", "piezas": []},
+      "por_civ": {
+        "tawantinsuyu": {"tela": "#d6cbb2"},
+        "mapuches": {"tela": "#3e3a38", "piezas": [{"tipo": "casco", "color": "#a9a59d", "alto": 0.55, "ala": 0.9, "escala": 0.96}]},
+        "guaranies": {"tela": "#d2c6a6", "piezas": [{"tipo": "casco", "color": "#aaa69e", "alto": 0.55, "ala": 0.9, "escala": 0.96}]},
+        "etiopia": {"tela": "#b8913e", "piezas": [{"tipo": "casco", "color": "#b8913e", "alto": 0.62, "ala": 1.02, "escala": 1.0}]},
+        "palmares": {"tela": "#b3a27c", "piezas": [{"tipo": "casco", "color": "#aca89f", "alto": 0.55, "ala": 0.9, "escala": 0.96}]},
+        "ayutthaya": {"tela": "#b8692a", "equipo": {"alto": [0.5, 0.55]}}
+      }
+    },
+    "_doc_kaykit": "--- proceso 81 --- Las figuras de KayKit que quedan (tropas extranjeras al servicio de Ayutthaya) con lo del proceso 77 (TropaAnimada._ropa_kaykit): armadura de pecho (color; armadura_metal: brilla como metal), tabardo del color del equipo adelante y atrás y piezas (mismos tipos que en los modelos de Meshy). Por pueblo y tipo; sin entrada, como antes.",
+    "kaykit": {
+      "_": {"tabardo": true},
+      "por_civ": {
+        "ayutthaya": {
+          "arcabucero": {"armadura": "#8d9096", "armadura_metal": true, "piezas": [{"tipo": "casco", "color": "#a3a6ab", "alto": 0.75, "ala": 1.55}, {"tipo": "bolsa", "color": "#4a3624"}]},
+          "compania_japonesa": {"armadura": "#3a2620", "piezas": [{"tipo": "casco", "color": "#2a1e1a", "alto": 0.8, "ala": 1.45}, {"tipo": "hombreras", "color": "#3a2620", "escala": 1.3}]},
+          "defensores_suan_phlu": {"armadura": "#2c3442", "piezas": [{"tipo": "hombreras", "color": "#2c3442", "escala": 1.1}]}
+        }
+      }
+    },
     "daltonismo": {"_doc": "En los modos de color para daltonismo (Palette.modo), la tela natural y la armadura van más grises (tela_sat: 0 gris, 1 como en los datos; tela_luz multiplica la luz; tela_fija: un solo gris claro para toda la tela; por_modo pisa lo común. En tritanopía la mostaza y el oliva de ese modo caen justo en los pardos y grises medios: la tela va gris claro), para que ningún pardo se confunda con un equipo de ese modo (tests/test_paleta.gd).", "tela_sat": 0.3, "por_modo": {"tritanopia": {"tela_fija": "#bcbab4"}}},
     "armas": {
-      "escala": {"_": 1.45, "lanza": 1.2, "guja": 1.25, "arco": 1.35, "honda": 1.6, "boleadoras": 1.6, "jabalina": 1.3, "arcabuz": 1.25, "ballesta": 1.25, "dap": 1.4},
+      "escala": {"_": 1.45, "facao": 1.35, "lanza": 1.2, "guja": 1.25, "arco": 1.35, "honda": 1.6, "boleadoras": 1.6, "jabalina": 1.3, "arcabuz": 1.25, "ballesta": 1.25, "dap": 1.4},
       "escudo_escala": 1.5,
       "carcaj_escala": 1.4,
       "lanza_largo_pct": 135,
-      "colores": {"madera": "#3b2918", "metal": "#dcdee2", "piedra": "#c2bbae", "cuerda": "#d9c9a0"},
+      "colores": {"madera": "#3b2918", "metal": "#dcdee2", "piedra": "#c2bbae", "cuerda": "#d9c9a0", "palma": "#b39a5e"},
       "borde_escudo": "#2e2016"
     },
     "poses": {

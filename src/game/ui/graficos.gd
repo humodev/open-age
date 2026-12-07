@@ -147,6 +147,7 @@ static func aplicar(main: Node) -> void:
 		(env as Environment).ssil_enabled = bool(ef.get("ssil", false)) # --- realismo (proceso/76) ---
 	WorldView.calidad_suelo = int(ef.get("suelo", 2)) # --- realismo 2 (proceso/78) ---
 	WorldView.ssr_agua = bool(ef.get("ssr_agua", false))
+	GranoSuelo.calidad(int(ef.get("grano", 3))) # --- arte y detalle (proceso/81) ---
 	var wv: Variant = main.get("view")
 	if wv is WorldView and (wv as WorldView).ground_mat != null:
 		(wv as WorldView).ground_mat.set_shader_parameter("calidad", WorldView.calidad_suelo)

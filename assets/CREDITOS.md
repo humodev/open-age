@@ -165,6 +165,7 @@ Licencia de Poly Haven: CC0 (https://polyhaven.com/license). Se bajaron en 2K (s
 | Archivo | Uso |
 |---|---|
 | `generados/vegetacion/<clave>.webp` (queñua, molle, coigüe, araucaria2, mata atlántica, enebro, acacia, tropical, bambú, palma pinada, palma en abanico, ichu, helecho, arbusto) | Atlas de 2 × 2 ramitas por especie, pintadas con FLUX schnell en local (ComfyUI) sobre negro y recortadas (`tools/vegetacion_texturas.py`; prompts en `data/arte_vegetacion.json → texturas`). Material generado por IA, se marca como tal |
+| `ui/arte/<pueblo>/gouache/guia*.webp` (umu, kimche, tujá, mänäkos, mais-velho, phra) | Retratos e íconos en gouache de la unidad que toma los sitios, pintados con FLUX schnell en local (ComfyUI; `proceso/81-arte-y-detalle/guias`). Material generado por IA, se marca como tal |
 | `generados/modelos/**/*_Image_0_n.jpg` | Normales derivadas del color de los edificios (`tools/normales_modelos.py`): obra propia a partir de las texturas generadas |
 
 ## Relieve y agua de lugares reales (`data/relieve/`)

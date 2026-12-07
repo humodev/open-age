@@ -1,0 +1,32 @@
+{
+"guia_tawantinsuyu": {
+"s": 28.9,
+"intento": 1,
+"semilla": 11
+},
+"guia_mapuches": {
+"s": 39.9,
+"intento": 1,
+"semilla": 13
+},
+"guia_guaranies": {
+"s": 26.0,
+"intento": 1,
+"semilla": 17
+},
+"guia_etiopia": {
+"s": 23.2,
+"intento": 1,
+"semilla": 19
+},
+"guia_palmares": {
+"s": 21.9,
+"intento": 1,
+"semilla": 23
+},
+"guia_ayutthaya": {
+"s": 24.8,
+"intento": 1,
+"semilla": 29
+}
+}

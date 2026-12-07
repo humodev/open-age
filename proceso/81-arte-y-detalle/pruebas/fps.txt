@@ -1,0 +1,43 @@
+v1 antes   llano bajo: perf: 146 fps · 483 obj · 371 kTri · texturas 410 MB · video 498 MB perf: 150 fps · 489 obj · 371 kTri · texturas 429 MB · video 517 MB perf: 146 fps · 490 obj · 371 kTri · texturas 429 MB · video 517 MB 
+v1 despues llano bajo: perf: 174 fps · 502 obj · 417 kTri · texturas 448 MB · video 541 MB perf: 139 fps · 508 obj · 417 kTri · texturas 467 MB · video 560 MB perf: 173 fps · 509 obj · 417 kTri · texturas 467 MB · video 560 MB 
+v1 antes   llano medio: perf: 114 fps · 525 obj · 455 kTri · texturas 507 MB · video 600 MB perf: 111 fps · 531 obj · 455 kTri · texturas 526 MB · video 620 MB perf: 115 fps · 532 obj · 455 kTri · texturas 526 MB · video 620 MB 
+v1 despues llano medio: perf: 116 fps · 544 obj · 520 kTri · texturas 545 MB · video 643 MB perf: 112 fps · 550 obj · 520 kTri · texturas 564 MB · video 662 MB perf: 122 fps · 551 obj · 520 kTri · texturas 564 MB · video 662 MB 
+v1 antes   llano alto: perf: 65 fps · 685 obj · 706 kTri · texturas 652 MB · video 749 MB perf: 56 fps · 691 obj · 706 kTri · texturas 671 MB · video 768 MB perf: 88 fps · 692 obj · 706 kTri · texturas 671 MB · video 768 MB 
+v1 despues llano alto: perf: 72 fps · 704 obj · 792 kTri · texturas 689 MB · video 791 MB perf: 65 fps · 710 obj · 792 kTri · texturas 708 MB · video 810 MB perf: 72 fps · 711 obj · 792 kTri · texturas 708 MB · video 810 MB 
+v1 antes   llano ultra: perf: 49 fps · 960 obj · 1282 kTri · texturas 765 MB · video 864 MB perf: 43 fps · 976 obj · 1315 kTri · texturas 784 MB · video 884 MB perf: 41 fps · 977 obj · 1315 kTri · texturas 784 MB · video 884 MB 
+v1 despues llano ultra: perf: 47 fps · 999 obj · 1423 kTri · texturas 803 MB · video 909 MB perf: 42 fps · 1015 obj · 1456 kTri · texturas 822 MB · video 929 MB perf: 60 fps · 1016 obj · 1456 kTri · texturas 822 MB · video 929 MB 
+v1 antes   bosque bajo: perf: 137 fps · 600 obj · 361 kTri · texturas 410 MB · video 499 MB perf: 141 fps · 606 obj · 371 kTri · texturas 410 MB · video 500 MB perf: 134 fps · 610 obj · 384 kTri · texturas 410 MB · video 500 MB 
+v1 despues bosque bajo: perf: 141 fps · 665 obj · 429 kTri · texturas 448 MB · video 542 MB perf: 139 fps · 671 obj · 439 kTri · texturas 448 MB · video 542 MB perf: 138 fps · 675 obj · 452 kTri · texturas 448 MB · video 542 MB 
+v1 antes   bosque medio: perf: 92 fps · 588 obj · 461 kTri · texturas 507 MB · video 602 MB perf: 94 fps · 594 obj · 471 kTri · texturas 507 MB · video 602 MB perf: 97 fps · 598 obj · 484 kTri · texturas 507 MB · video 602 MB 
+v1 despues bosque medio: perf: 83 fps · 656 obj · 603 kTri · texturas 545 MB · video 644 MB perf: 98 fps · 662 obj · 613 kTri · texturas 545 MB · video 644 MB perf: 87 fps · 664 obj · 627 kTri · texturas 545 MB · video 644 MB 
+v1 antes   bosque alto: perf: 52 fps · 713 obj · 667 kTri · texturas 652 MB · video 750 MB perf: 105 fps · 717 obj · 677 kTri · texturas 652 MB · video 750 MB perf: 140 fps · 719 obj · 690 kTri · texturas 652 MB · video 750 MB 
+v1 despues bosque alto: perf: 131 fps · 775 obj · 894 kTri · texturas 689 MB · video 792 MB perf: 135 fps · 781 obj · 904 kTri · texturas 689 MB · video 792 MB perf: 65 fps · 785 obj · 918 kTri · texturas 689 MB · video 792 MB 
+v1 antes   bosque ultra: perf: 102 fps · 790 obj · 1106 kTri · texturas 765 MB · video 867 MB perf: 105 fps · 802 obj · 1136 kTri · texturas 765 MB · video 867 MB perf: 100 fps · 812 obj · 1177 kTri · texturas 765 MB · video 867 MB 
+v1 despues bosque ultra: perf: 76 fps · 904 obj · 1334 kTri · texturas 803 MB · video 912 MB perf: 101 fps · 916 obj · 1365 kTri · texturas 803 MB · video 912 MB perf: 98 fps · 921 obj · 1405 kTri · texturas 803 MB · video 912 MB 
+v2 antes   llano bajo: perf: 142 fps · 483 obj · 371 kTri · texturas 410 MB · video 498 MB perf: 145 fps · 489 obj · 371 kTri · texturas 429 MB · video 517 MB perf: 143 fps · 490 obj · 371 kTri · texturas 429 MB · video 517 MB 
+v2 despues llano bajo: perf: 143 fps · 502 obj · 417 kTri · texturas 448 MB · video 541 MB perf: 138 fps · 508 obj · 417 kTri · texturas 467 MB · video 560 MB perf: 143 fps · 509 obj · 417 kTri · texturas 467 MB · video 560 MB 
+v2 antes   llano medio: perf: 145 fps · 525 obj · 455 kTri · texturas 507 MB · video 600 MB perf: 142 fps · 531 obj · 455 kTri · texturas 526 MB · video 620 MB perf: 145 fps · 532 obj · 455 kTri · texturas 526 MB · video 620 MB 
+v2 despues llano medio: perf: 143 fps · 544 obj · 520 kTri · texturas 545 MB · video 643 MB perf: 139 fps · 550 obj · 520 kTri · texturas 564 MB · video 662 MB perf: 143 fps · 551 obj · 520 kTri · texturas 564 MB · video 662 MB 
+v2 antes   llano alto: perf: 89 fps · 685 obj · 706 kTri · texturas 652 MB · video 748 MB perf: 141 fps · 691 obj · 706 kTri · texturas 671 MB · video 768 MB perf: 131 fps · 692 obj · 706 kTri · texturas 671 MB · video 768 MB 
+v2 despues llano alto: perf: 120 fps · 704 obj · 792 kTri · texturas 689 MB · video 791 MB perf: 145 fps · 710 obj · 792 kTri · texturas 708 MB · video 810 MB perf: 143 fps · 711 obj · 792 kTri · texturas 708 MB · video 810 MB 
+v2 antes   llano ultra: perf: 112 fps · 960 obj · 1282 kTri · texturas 765 MB · video 864 MB perf: 113 fps · 976 obj · 1315 kTri · texturas 784 MB · video 884 MB perf: 114 fps · 977 obj · 1315 kTri · texturas 784 MB · video 884 MB 
+v2 despues llano ultra: perf: 82 fps · 999 obj · 1423 kTri · texturas 803 MB · video 909 MB perf: 90 fps · 1015 obj · 1456 kTri · texturas 822 MB · video 929 MB perf: 55 fps · 1016 obj · 1456 kTri · texturas 822 MB · video 929 MB 
+v2 antes   bosque bajo: perf: 145 fps · 600 obj · 361 kTri · texturas 410 MB · video 499 MB perf: 142 fps · 606 obj · 371 kTri · texturas 410 MB · video 500 MB perf: 145 fps · 610 obj · 384 kTri · texturas 410 MB · video 500 MB 
+v2 despues bosque bajo: perf: 145 fps · 665 obj · 429 kTri · texturas 448 MB · video 542 MB perf: 143 fps · 671 obj · 439 kTri · texturas 448 MB · video 542 MB perf: 145 fps · 675 obj · 452 kTri · texturas 448 MB · video 542 MB 
+v2 antes   bosque medio: perf: 142 fps · 588 obj · 461 kTri · texturas 507 MB · video 602 MB perf: 143 fps · 594 obj · 471 kTri · texturas 507 MB · video 602 MB perf: 123 fps · 598 obj · 484 kTri · texturas 507 MB · video 602 MB 
+v2 despues bosque medio: perf: 143 fps · 654 obj · 603 kTri · texturas 545 MB · video 644 MB perf: 144 fps · 660 obj · 613 kTri · texturas 545 MB · video 644 MB perf: 142 fps · 664 obj · 627 kTri · texturas 545 MB · video 644 MB 
+v2 antes   bosque alto: perf: 139 fps · 709 obj · 666 kTri · texturas 652 MB · video 750 MB perf: 145 fps · 715 obj · 676 kTri · texturas 652 MB · video 750 MB perf: 136 fps · 719 obj · 690 kTri · texturas 652 MB · video 750 MB 
+v2 despues bosque alto: perf: 128 fps · 775 obj · 894 kTri · texturas 689 MB · video 792 MB perf: 135 fps · 781 obj · 904 kTri · texturas 689 MB · video 792 MB perf: 133 fps · 785 obj · 918 kTri · texturas 689 MB · video 792 MB 
+v2 antes   bosque ultra: perf: 86 fps · 795 obj · 1107 kTri · texturas 765 MB · video 867 MB perf: 101 fps · 807 obj · 1137 kTri · texturas 765 MB · video 867 MB perf: 92 fps · 812 obj · 1177 kTri · texturas 765 MB · video 867 MB 
+v2 despues bosque ultra: perf: 98 fps · 899 obj · 1334 kTri · texturas 803 MB · video 912 MB perf: 98 fps · 911 obj · 1364 kTri · texturas 803 MB · video 912 MB perf: 98 fps · 921 obj · 1405 kTri · texturas 803 MB · video 912 MB 
+
+| Escena · preset | fps antes → después (mediana) | Triángulos (miles) antes → después |
+|---|---|---|
+| Llano (base, zoom 34) · bajo | 145 → **145** | 371 → 417 |
+| Llano (base, zoom 34) · medio | 134 → **130** | 455 → 520 |
+| Llano (base, zoom 34) · alto | 88 → **96** | 706 → 792 |
+| Llano (base, zoom 34) · ultra | 73 → **58** | 1282 → 1423 |
+| Bosque (monte, zoom 60) · bajo | 144 → **142** | 362 → 477 |
+| Bosque (monte, zoom 60) · medio | 114 → **120** | 462 → 653 |
+| Bosque (monte, zoom 60) · alto | 138 → **133** | 668 → 918 |
+| Bosque (monte, zoom 60) · ultra | 103 → **98** | 1109 → 1393 |

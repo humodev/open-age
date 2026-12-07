@@ -479,6 +479,7 @@ static func _hojas_mat(tex: String, tinte: Color) -> ShaderMaterial:
 	if ResourceLoader.exists(p):
 		m.set_shader_parameter("hojas", load(p))
 	m.set_shader_parameter("tinte", tinte)
+	m.set_shader_parameter("saturacion", float(cfg().get("hojas_saturacion_pct", 100)) / 100.0) # --- proceso 81 ---
 	_viento(m)
 	_mat_hojas[key] = m
 	return m

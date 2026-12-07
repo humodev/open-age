@@ -56,8 +56,8 @@
   }
  },
  "pisada": {
-  "_doc": "Suelo pisado bajo cada edificio (proceso/59, nota de arte 1): una calcomanía que sigue el terreno y sale sale_cm de la huella, del color de cada pueblo (piedra asentada y tierra apisonada en los incas, tierra negra en los mapuches, roja en guaraníes y Palmares, parda en Etiopía, ladrillo y barro en Ayutthaya). opacidad_pct.",
-  "sale_cm": 55, "opacidad_pct": 80,
-  "por_pueblo": {"tawantinsuyu": "a38f6e", "mapuches": "4e4234", "guaranies": "9a5a3a", "palmares": "93583a", "etiopia": "7e6650", "ayutthaya": "8e6248", "_defecto": "86745a"}
+  "_doc": "Suelo pisado bajo cada edificio (proceso/59, nota de arte 1): una calcomanía que sigue el terreno y sale sale_cm de la huella, del color de cada pueblo (piedra asentada y tierra apisonada en los incas, tierra negra en los mapuches, roja en guaraníes y Palmares, parda en Etiopía, ladrillo y barro en Ayutthaya). opacidad_pct. Proceso 81: la tierra negra mapuche a 80 % se veía como una mancha negra bajo el lof; pasó a una tierra pisada oscura pero de suelo (6e5e4a) al 62 %, en gradiente.",
+  "sale_cm": 55, "opacidad_pct": 62,
+  "por_pueblo": {"tawantinsuyu": "a38f6e", "mapuches": "6e5e4a", "guaranies": "9a5a3a", "palmares": "93583a", "etiopia": "7e6650", "ayutthaya": "8e6248", "_defecto": "86745a"}
  }
 }

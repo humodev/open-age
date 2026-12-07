@@ -9,6 +9,7 @@ render_mode diffuse_burley, cull_disabled, specular_disabled;
 uniform float map_size = 128.0;
 uniform float wind = 1.0;
 uniform vec2 wind_dir = vec2(0.8, 0.6);
+uniform float saturacion = 1.0; // --- proceso 81 --- (arte_vegetacion.json → pasto_saturacion_pct)
 varying float fogl;
 varying float fogvis; // --- proceso 72 --- 1 a la vista, 0 recuerdo (desaturado)
 
@@ -39,7 +40,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = mix(mix(vec3(niebla_luma(COLOR.rgb)), COLOR.rgb, niebla_sat) * niebla_tinte, COLOR.rgb, fogvis);
+	vec3 c0 = mix(vec3(niebla_luma(COLOR.rgb)), COLOR.rgb, saturacion);
+	vec3 c = mix(mix(vec3(niebla_luma(c0)), c0, niebla_sat) * niebla_tinte, c0, fogvis);
 	ALBEDO = c * fogl;
 	ROUGHNESS = 0.9;
 	BACKLIGHT = vec3(0.18, 0.2, 0.1) * fogl * step(0.5, COLOR.a);

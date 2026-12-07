@@ -25,6 +25,26 @@ const SIN_BUCLE := ["ataque", "golpeado", "morir"]
 static var _cfg := {}
 static var _mods := {} # clave del modelo -> {ps, h0, paso, len, tipo, silla, cuello}
 static var _mats := {} # color -> material de la manta
+static var _tintes := {} # --- proceso 81 --- material del modelo con un tinte (pelajes, especies)
+
+
+## --- arte y detalle (proceso/81) --- El pelaje de un animal montado: uno de los de su modelo
+## (data/arte_cuadrupedos.json → modelos.<id>.pelajes: [nombre, tinte, peso]), elegido por el
+## id de la unidad (sin azar: la repetición se ve igual). Sin pelajes, el color del modelo.
+static func pelaje(id_modelo: String, id: int) -> Color:
+	var d: Dictionary = (cfg().get("modelos", {}) as Dictionary).get(id_modelo, {})
+	var pl: Array = d.get("pelajes", [])
+	if pl.is_empty() or id < 0:
+		return Color.WHITE
+	var total := 0
+	for p: Array in pl:
+		total += int(p[2])
+	var x := (((id + 7) * 2654435761) & 0xffffffff) % maxi(total, 1)
+	for p: Array in pl:
+		x -= int(p[2])
+		if x < 0:
+			return Color(str(p[1]))
+	return Color.WHITE
 static var forzar := -1 # --montados=0|1 (main.gd)
 static var lejos_m := 46.0
 static var max_por_cuadro := 40 # montados.rendimiento.max_por_cuadro
@@ -226,9 +246,12 @@ static func crear(md: Dictionary, alto: float, team: Color, tinte := Color.WHITE
 			if nm.begins_with("equipo"):
 				mi.set_surface_override_material(i, _manta(team))
 			elif tinte != Color.WHITE and m is StandardMaterial3D:
-				var t := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
-				t.albedo_color = t.albedo_color * tinte
-				mi.set_surface_override_material(i, t)
+				var tk := "%d_%s" % [m.get_instance_id(), tinte.to_html()] # --- proceso 81 --- uno por tinte, no por animal
+				if not _tintes.has(tk):
+					var t := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+					t.albedo_color = t.albedo_color * tinte
+					_tintes[tk] = t
+				mi.set_surface_override_material(i, _tintes[tk])
 	st.ap.play("quieto")
 	st.ap.seek(randf() * float(md["len"].get("quieto", 1.0)), true)
 	st.quieto_t = randf() * 20.0

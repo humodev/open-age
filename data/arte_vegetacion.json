@@ -46,6 +46,9 @@
     "tan":            { "nombre": "Tan, palma de azúcar (Borassus flabellifer)", "forma": "abanico", "alto": 2.3, "ancho": 1.5, "tronco": [0.06, 2, "6a6258"], "hojas": ["palma_abanico", "c8d0c0"], "frondas": 16, "fronda": 0.55, "lejos": 10 }
   },
   "arbusto": { "_doc": "Arbusto de bayas (recurso de comida): tarjetas de hojas con frutos y, encima, bayas grandes en rojo para que se lea como comida.", "forma": "mata", "alto": 0.62, "ancho": 1.0, "hojas": ["arbusto", "d0d8c4"], "racimos": 16, "racimo": 0.4, "lejos": 7, "bayas": 13, "baya_cm": 5 },
+  "_doc_saturacion": "Proceso 81 (C-127 a): el verde de las hojas (hojas_saturacion_pct) y del pasto del detalle del suelo (pasto_saturacion_pct), apagado hacia el del AoE4 (saturación media 0,22–0,29 en sus capturas, medida con tools/medir_imagen.py). 100 deja el color de la textura.",
+  "hojas_saturacion_pct": 72,
+  "pasto_saturacion_pct": 74,
   "lod": { "_doc": "Distancia de la cámara (en la escala del zoom, como lod_personas) desde la que cada trozo del monte pasa al nivel de lejos; la multiplica la «distancia del detalle» del menú (graficos.json → lod.k). margen: fundido entre los dos.", "lejos_desde": 34, "margen": 4 },
   "viento": { "_doc": "Balanceo de los árboles: tronco (cuánto se dobla la copa, casillas), hojas (aleteo de cada racimo) y velocidad.", "tronco": 0.035, "hojas": 0.05, "velocidad": 1.0 },
   "rocas": {
@@ -71,5 +74,26 @@
     "ichu":           { "prompt": "a tussock of Andean ichu bunch grass with tall thin straw-colored golden and pale green blades, seen from the side", "umbral": 0.09 },
     "helecho":        { "prompt": "a single green fern frond with many small leaflets, fresh and natural" },
     "arbusto":        { "prompt": "a leafy twig of a wild berry shrub with small green leaves and clusters of ripe red berries" }
+  },
+  "_doc_grano": "Grano suelto en todo el mapa (proceso/81-arte-y-detalle, C-127 a; src/game/grano_suelo.gd): piedritas, matas secas, pastitos, helechos chicos, florcitas y hojarasca con ramitas, más chicos que el detalle del suelo de la etapa 16. por_casilla: cuántas cosas por casilla hasta cada nivel de densidad (1, 2, 3; el preset elige el nivel con graficos.json → efectos.*.grano, 0 lo apaga). pesos_humedo y pesos_seco: qué cosa sale, mezclados por lo seco del terreno (reglas.json → terrenos.*.seco); terrenos pisa los pesos de un bioma. ladera_piedritas_pct: en laderas y roca, cuánto más salen piedritas. escala: tamaño ([mín, máx] del tamaño base). saturacion_pct: los colores del bioma (ambiente.json → detalle), apagados. hasta: distancia de la cámara a la que se dejan de dibujar. helecho y flores: colores por terreno («_» el común). Solo imagen.",
+  "grano": {
+    "activo": true,
+    "por_casilla": [1.0, 2.0, 3.2],
+    "pesos_humedo": { "piedritas": 18, "seca": 8, "pastito": 34, "helecho": 12, "florcitas": 8, "hojarasca": 20 },
+    "pesos_seco":   { "piedritas": 36, "seca": 40, "pastito": 12, "helecho": 0, "florcitas": 5, "hojarasca": 7 },
+    "terrenos": {
+      "selva":           { "piedritas": 10, "seca": 2,  "pastito": 26, "helecho": 32, "florcitas": 6,  "hojarasca": 24 },
+      "bosque":          { "piedritas": 14, "seca": 6,  "pastito": 24, "helecho": 26, "florcitas": 6,  "hojarasca": 24 },
+      "bosque_templado": { "piedritas": 16, "seca": 6,  "pastito": 22, "helecho": 28, "florcitas": 6,  "hojarasca": 22 },
+      "delta":           { "piedritas": 8,  "seca": 10, "pastito": 46, "helecho": 10, "florcitas": 10, "hojarasca": 16 },
+      "altiplano":       { "piedritas": 44, "seca": 44, "pastito": 6,  "helecho": 0,  "florcitas": 4,  "hojarasca": 2 }
+    },
+    "ladera_piedritas_pct": 250,
+    "escala": [1.1, 1.8],
+    "saturacion_pct": 68,
+    "hasta": 50,
+    "piedra": "8c867c",
+    "helecho": { "_": "4e6a34", "selva": "3e5e2e", "bosque_templado": "48633a", "bosque": "4a6634" },
+    "hojarasca": ["8a6c48", "9c7e52", "75603f", "a39466"]
   }
 }

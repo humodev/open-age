@@ -10089,6 +10089,11 @@
      "civ": "ayutthaya",
      "tipo": "aldeano",
      "nombre": "aldeano (m)"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "guia",
+     "nombre": "guia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_aldeanos/ayutthaya_m.glb",
@@ -10147,6 +10152,11 @@
      "civ": "etiopia",
      "tipo": "aldeano",
      "nombre": "aldeano (m)"
+    },
+    {
+     "civ": "etiopia",
+     "tipo": "guia",
+     "nombre": "guia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_aldeanos/etiopia_m.glb",
@@ -10205,6 +10215,11 @@
      "civ": "guaranies",
      "tipo": "aldeano",
      "nombre": "aldeano (m)"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "guia",
+     "nombre": "guia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_aldeanos/guaranies_m.glb",
@@ -10263,6 +10278,11 @@
      "civ": "tawantinsuyu",
      "tipo": "aldeano",
      "nombre": "aldeano (m)"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "guia",
+     "nombre": "guia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_aldeanos/inca_m.glb",
@@ -10292,6 +10312,11 @@
      "civ": "mapuches",
      "tipo": "aldeano",
      "nombre": "aldeano (f)"
+    },
+    {
+     "civ": "mapuches",
+     "tipo": "guia",
+     "nombre": "guia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_aldeanos/mapuches_f.glb",
@@ -10379,6 +10404,11 @@
      "civ": "palmares",
      "tipo": "aldeano",
      "nombre": "aldeano (m)"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "guia",
+     "nombre": "guia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_aldeanos/palmares_m.glb",
@@ -10437,6 +10467,16 @@
      "civ": "ayutthaya",
      "tipo": "hondero",
      "nombre": "hondero"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "explorador",
+     "nombre": "explorador (mismo modelo)"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "guardia_distancia",
+     "nombre": "guardia_distancia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/ayutthaya_hondero.glb",
@@ -10495,6 +10535,11 @@
      "civ": "ayutthaya",
      "tipo": "ngao",
      "nombre": "ngao"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "guardia",
+     "nombre": "guardia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/ayutthaya_ngao.glb",
@@ -10524,6 +10569,11 @@
      "civ": "etiopia",
      "tipo": "guerrero_gasa",
      "nombre": "guerrero_gasa"
+    },
+    {
+     "civ": "etiopia",
+     "tipo": "guardia",
+     "nombre": "guardia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/etiopia_guerrero_gasa.glb",
@@ -10553,6 +10603,16 @@
      "civ": "etiopia",
      "tipo": "hondero",
      "nombre": "hondero"
+    },
+    {
+     "civ": "etiopia",
+     "tipo": "explorador",
+     "nombre": "explorador (mismo modelo)"
+    },
+    {
+     "civ": "etiopia",
+     "tipo": "guardia_distancia",
+     "nombre": "guardia_distancia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/etiopia_hondero.glb",
@@ -10582,6 +10642,11 @@
      "civ": "etiopia",
      "tipo": "lancero",
      "nombre": "lancero"
+    },
+    {
+     "civ": "etiopia",
+     "tipo": "arcabucero",
+     "nombre": "arcabucero (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/etiopia_lancero.glb",
@@ -10611,6 +10676,16 @@
      "civ": "guaranies",
      "tipo": "guerrero",
      "nombre": "guerrero"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "kaaguygua",
+     "nombre": "kaaguygua (mismo modelo)"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "guardia",
+     "nombre": "guardia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/guaranies_guerrero.glb",
@@ -10640,6 +10715,16 @@
      "civ": "guaranies",
      "tipo": "hondero",
      "nombre": "hondero"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "explorador",
+     "nombre": "explorador (mismo modelo)"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "guardia_distancia",
+     "nombre": "guardia_distancia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/guaranies_hondero.glb",
@@ -10669,6 +10754,11 @@
      "civ": "guaranies",
      "tipo": "lancero",
      "nombre": "lancero"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "arcabucero",
+     "nombre": "arcabucero (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/guaranies_lancero.glb",
@@ -10698,6 +10788,11 @@
      "civ": "mapuches",
      "tipo": "guerrero",
      "nombre": "guerrero"
+    },
+    {
+     "civ": "mapuches",
+     "tipo": "infanteria_montada",
+     "nombre": "infanteria_montada (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/mapuches_guerrero.glb",
@@ -10727,6 +10822,16 @@
      "civ": "mapuches",
      "tipo": "hondero",
      "nombre": "hondero"
+    },
+    {
+     "civ": "mapuches",
+     "tipo": "explorador",
+     "nombre": "explorador (mismo modelo)"
+    },
+    {
+     "civ": "mapuches",
+     "tipo": "guardia_distancia",
+     "nombre": "guardia_distancia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/mapuches_hondero.glb",
@@ -10785,6 +10890,16 @@
      "civ": "mapuches",
      "tipo": "lancero",
      "nombre": "lancero"
+    },
+    {
+     "civ": "mapuches",
+     "tipo": "guardia",
+     "nombre": "guardia (mismo modelo)"
+    },
+    {
+     "civ": "mapuches",
+     "tipo": "arcabucero",
+     "nombre": "arcabucero (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/mapuches_lancero.glb",
@@ -10843,6 +10958,11 @@
      "civ": "palmares",
      "tipo": "guerrero",
      "nombre": "guerrero"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "capitao_mocambo",
+     "nombre": "capitao_mocambo (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/palmares_guerrero.glb",
@@ -10872,6 +10992,16 @@
      "civ": "palmares",
      "tipo": "hondero",
      "nombre": "hondero"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "explorador",
+     "nombre": "explorador (mismo modelo)"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "guardia_distancia",
+     "nombre": "guardia_distancia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/palmares_hondero.glb",
@@ -10901,6 +11031,16 @@
      "civ": "palmares",
      "tipo": "lancero",
      "nombre": "lancero"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "guarnicao_cerca",
+     "nombre": "guarnicao_cerca (mismo modelo)"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "guardia",
+     "nombre": "guardia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/palmares_lancero.glb",
@@ -11017,6 +11157,21 @@
      "civ": "tawantinsuyu",
      "tipo": "hondero",
      "nombre": "hondero"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "galgueros",
+     "nombre": "galgueros (mismo modelo)"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "explorador",
+     "nombre": "explorador (mismo modelo)"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "guardia_distancia",
+     "nombre": "guardia_distancia (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/tawantinsuyu_hondero.glb",
@@ -11046,6 +11201,21 @@
      "civ": "tawantinsuyu",
      "tipo": "lancero",
      "nombre": "lancero"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "awqa",
+     "nombre": "awqa (mismo modelo)"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "guardia",
+     "nombre": "guardia (mismo modelo)"
+    },
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "arcabucero",
+     "nombre": "arcabucero (mismo modelo)"
     }
    ],
    "glb": "assets/generados/modelos/meshy_soldados/tawantinsuyu_lancero.glb",
@@ -12560,7 +12730,23 @@
    "grupo": "kaykit",
    "modelo": "personas_kaykit",
    "fuente": "kaykit",
-   "usos": [],
+   "usos": [
+    {
+     "civ": "ayutthaya",
+     "tipo": "arcabucero",
+     "nombre": "arcabucero"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "compania_japonesa",
+     "nombre": "compania_japonesa"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "defensores_suan_phlu",
+     "nombre": "defensores_suan_phlu"
+    }
+   ],
    "glb": "assets/animaciones/kaykit/personas_kaykit.glb",
    "receta": {
     "origen": "KayKit (Kay Lousberg), licencia CC0: ver assets/CREDITOS.md",
@@ -12571,7 +12757,7 @@
     "metodo": "figura de respaldo con la ropa del equipo (CivMeshes)",
     "cobertura_pct": null
    },
-   "debilidades": "estilo genérico: solo se ve en pueblos sin modelo propio",
+   "debilidades": "estilo genérico: desde el proceso 81 solo lo usan las tropas extranjeras (compañías portuguesa y japonesa, defensores chinos de Suan Phlu; con armadura, tabardo y piezas de legibilidad.kaykit) y los rivales de campaña sin modelo propio",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "es la biblioteca de animaciones; no se reemplaza"

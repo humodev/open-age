@@ -434,7 +434,9 @@
   "caballo_criollo": {
    "glb": "res://assets/generados/modelos/local/caballo_criollo.glb",
    "tipo": "caballo",
-   "alto_persona": 1.3
+   "alto_persona": 1.3,
+   "_doc_pelajes": "Proceso 81: pelajes del criollo (tinte que multiplica la textura alazana; peso de cada uno), elegidos por el id de la unidad: alazán (el del modelo), zaino (castaño oscuro) y tostado (casi negro), nombres rioplatenses de los pelajes del criollo.",
+   "pelajes": [["alazán", "#ffffff", 40], ["zaino", "#94786a", 35], ["tostado", "#5a4c46", 25]]
   },
   "elefante_guerra": {
    "glb": "res://assets/generados/modelos/montados/elefante_guerra.glb",

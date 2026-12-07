@@ -225,10 +225,21 @@ func _tropas() -> void:
 				tipos = []
 				for x in tiempos:
 					tipos.append(one)
+		# --- proceso 81 --- --tipos=a,b,c: solo esos (en ese orden); --paso: separación en la fila
+		if args.has("tipos"):
+			var quiero: Array = str(args["tipos"]).split(",")
+			var por: Dictionary = {}
+			for x: Array in tipos:
+				por[x[0]] = x
+			tipos = []
+			for q in quiero:
+				if por.has(q):
+					tipos.append(por[q])
+		var paso := float(args.get("paso", "0.9"))
 		maxcol = maxi(maxcol, tipos.size())
 		for j in tipos.size():
 			var av := AldeanoAnimado.crear(st, team[i % team.size()], 1.0, civs[i], tipos[j][0], tipos[j][1], tropa)
-			av.node.position = Vector3((j - 3.0) * 0.9, 0, -i * 1.2)
+			av.node.position = Vector3((j - 3.0) * 0.9, 0, -i * 1.2) if not args.has("paso") else Vector3((j - (tipos.size() - 1) * 0.5) * paso, 0, -i * 1.4)
 			av.node.rotation.y = float(args.get("giro", "0.5")) if not args.has("lado") else -PI / 2
 			w.add_child(av.node)
 			var act := act0
@@ -245,6 +256,10 @@ func _tropas() -> void:
 	cam.fov = 20
 	cam.position = Vector3(0.0, 1.5, 4.2)
 	cam.look_at(Vector3(0, 0.5, 0))
+	if args.has("paso"): # --- proceso 81 --- la fila entera, de cerca
+		cam.fov = 28
+		cam.position = Vector3(0.0, 1.2 + civs.size() * 0.5, 1.0 + maxcol * float(args["paso"]) * 0.62)
+		cam.look_at(Vector3(0, 0.45, -(civs.size() - 1) * 0.7))
 	await _shot("tropas_%s_cerca" % act0)
 	quit(0)
 
