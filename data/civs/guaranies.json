@@ -169,7 +169,9 @@
   "almacen_madera": {"nombre": "Tapyi", "deposito": ["alimento", "madera"], "costo": {"madera": 60}, "desc": "Rancho al borde del monte: guarda la comida (caza, frutos y roza) y la madera. Levantalo junto a la caza o el monte, así no vuelven hasta el Oga guasu."},
   "almacen_mina": {"nombre": "Ñai'ũ renda"},
   "centro": {
-   "nombre": "Oga guasu"
+   "nombre": "Oga guasu",
+   "guarnicion": 20,
+   "_doc_p86": "proceso/86 (D-037): la casa grande del linaje (tey'y), donde vivían decenas de familias bajo un techo, con empalizada alrededor (Montoya, Tesoro de la lengua guaraní, 1639; Melià, El guaraní conquistado y reducido, 1986 [verificar los pasajes]). Refugia a 20 (el común, 15); las flechas de los alojados, con el tope común (10)."
   },
   "casa": {
    "nombre": "Oga"

@@ -103,7 +103,9 @@
   "campo_tiro": {"nombre": "Sanam ying thanu"},
   "almacen_mina": {"nombre": "Khlang din", "deposito": ["riqueza"], "desc": "Almacén de tierra: solo arcilla. El elefante del rey no la carga."},
   "centro": {
-   "nombre": "Wang (palacio)"
+   "nombre": "Wang (palacio)",
+   "flechas": 3,
+   "_doc_p86": "proceso/86 (D-037): el palacio real (Wang Luang) dentro de la ciudad isla, con muros de ladrillo almenados y baluartes (pom) (Baker y Phongpaichit, A History of Ayutthaya, 2017 [verificar el pasaje]). Una flecha propia más que el centro común (3 de 8)."
   },
   "casa": {
    "nombre": "Ruean"

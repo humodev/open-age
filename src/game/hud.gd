@@ -694,7 +694,7 @@ func on_events(events: Array) -> void:
 					notify("Investigación terminada: %s" % sim.dp(pid).tecnologias[ev["tech"]]["nombre"], -1.0, "hito")
 			"alarm":
 				if pid == local and not _local_is_ai(): # --- veterano ronda 4 ---
-					notify("¡Campana! Los aldeanos se refugian", -1.0, "decision")
+					notify(_campana_texto(), -1.0, "decision")
 			"alert":
 				if alertas.cubre_alert(ev): # --- fluidez 4 --- ya avisó la alerta por zona y tipo
 					pass
@@ -777,6 +777,16 @@ func _aprendizaje_auto() -> bool:
 	return rivales > 0
 
 
+## --- proceso/86 --- El aviso de la campana dice cuántos van a refugiarse, que cada uno suma una
+## flecha y cómo se llama a calma (la misma tecla).
+func _campana_texto() -> String:
+	var going := 0
+	for e in sim.owned(local):
+		if e.alive and e.is_unit() and e.fn == "civil" and (e.order == SimEntity.Order.GARRISON or e.inside >= 0):
+			going += 1
+	return "¡Campana! %d aldeanos se refugian: cada uno suma una flecha al centro\n%s otra vez: toque de calma" % [going, Teclas.texto("campana")]
+
+
 func _local_is_ai() -> bool:
 	if contar_avisos:
 		return false
@@ -828,7 +838,7 @@ func _build_help() -> void:
 		if dd.has_mod("recurso_propio"):
 			civ_txt += "\nRecurso propio: %s." % dd.mod("recurso_propio")["nombre"]
 		civ_txt += "\nEdades: %s.\nDebilidad: %s" % [", ".join(c.get("edades", [])), c.get("debilidad", "")]
-	var controls := "Clic izquierdo: seleccionar (arrastrar para un grupo; doble clic: todos los del tipo)\nClic derecho: mover, atacar, recolectar, construir, reparar o alojar\nGrilla Q W E R / A S D F / Z X C V: construir, entrenar, investigar\nAldeanos: Q economía y W militar (submenús; Esc o V vuelve) · Z hito de economía · X hito militar\nLos grupos marchan en formación; Alt + clic derecho: suelto, para retirarse\nA y clic: atacar en movimiento · S: detener · F: refugiarse · Supr: eliminar\nCtrl + 0…9: asignar grupo · Mayús + 0…9: sumar al grupo · H: recorre los centros (dos veces: centra) · . : aldeano inactivo · Z en el centro: campana\nEspacio: ir al último ataque o suceso · Inicio: recorrer los avisos anteriores\n. y , : aldeano y militar ocioso (Mayús: todos) · M: militares · T: todos del tipo · Tab: producción · D: mantener · E: patrullar · Alt + clic: bengala\n%s…%s: ir a la cámara guardada (Ctrl + %s…%s la guarda, como AoE4; también Alt + 1…8)\nFlechas, bordes o botón del medio: cámara · %s: velocidad · Esc: pausa\nLas teclas se cambian en Opciones → Teclas" % [Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("velocidad")]
+	var controls := "Clic izquierdo: seleccionar (arrastrar para un grupo; doble clic: todos los del tipo)\nClic derecho: mover, atacar, recolectar, construir, reparar o alojar\nGrilla Q W E R / A S D F / Z X C V: construir, entrenar, investigar\nAldeanos: Q economía y W militar (submenús; Esc o V vuelve) · Z hito de economía · X hito militar\nLos grupos marchan en formación; Alt + clic derecho: suelto, para retirarse\nA y clic: atacar en movimiento · S: detener · F: refugiarse · Supr: eliminar\nCtrl + 0…9: asignar grupo · Mayús + 0…9: sumar al grupo · H: recorre los centros (dos veces: centra) · . : aldeano inactivo · Z en el centro o %s: campana (otra vez: calma)\nEspacio: ir al último ataque o suceso · Inicio: recorrer los avisos anteriores\n. y , : aldeano y militar ocioso (Mayús: todos) · M: militares · T: todos del tipo · Tab: producción · D: mantener · E: patrullar · Alt + clic: bengala\n%s…%s: ir a la cámara guardada (Ctrl + %s…%s la guarda, como AoE4; también Alt + 1…8)\nFlechas, bordes o botón del medio: cámara · %s: velocidad · Esc: pausa\nLas teclas se cambian en Opciones → Teclas" % [Teclas.texto("campana"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("velocidad")]
 	_help = _make_dialog("Cómo se juega", civ_txt + "\n\n" + controls, [["Cerrar", func() -> void: _help.visible = false]])
 	(_help.get_meta("body") as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	(_help.get_meta("body") as Label).custom_minimum_size = Vector2(760, 0)

@@ -130,7 +130,9 @@
   "almacen_alimento": {"nombre": "Paiol"},
   "almacen_mina": {"nombre": "Olaria"},
   "centro": {
-   "nombre": "Cerca real"
+   "nombre": "Cerca real",
+   "pv": 2800,
+   "_doc_p86": "proceso/86 (D-037): la cerca del Macaco, de palos con portones y fosos con estrepes, que resistió las entradas (Blaer, 1645; relación de 1694 [verificar]). Más vida que el centro común (2800); las flechas, las comunes: sus aldeanos vienen por la fama y no se entrenan en ella."
   },
   "casa": {
    "nombre": "Casa de palha"

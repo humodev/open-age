@@ -890,3 +890,23 @@ En el fondo pintado de Palmares las casas salieron de madera con techo a dos agu
 a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda *(por defecto)* · b) Sacarlo de la rotación hasta tenerlo · c) Está bien así
 
 **Respuesta:**
+
+## Defensa del centro (2026-12-08, `proceso/86`)
+
+### C-135 · (balance) ¿El jinete le pega menos a los edificios?
+Sin aldeanos adentro, 6 jinetes le sacan a un centro 1500 de vida en 90 s (el choque pega 45 % a los edificios). En el AoE4 el jinete casi no le hace nada a un centro y lo que quema edificios es la infantería y el asedio.
+a) Bajar el choque montado contra edificios (por ejemplo, al 20 %), medido en un torneo *(por defecto)* · b) Dejarlo: la campana y las flechas nuevas ya lo castigan · c) Otra
+
+**Respuesta:**
+
+### C-136 · (mapuches) ¿El lof se desarma y se muda?
+El pedido decía «el lof, un centro más flojo pero móvil». Hoy es móvil porque hay varios, son baratos de reponer y la ruka refugia; desarmarlo como la kätäma etíope pide una unidad nueva que lo lleve.
+a) Dejarlo así *(por defecto)* · b) Que se desarme y se arme en otro lado, como la kätäma (otra etapa)
+
+**Respuesta:**
+
+### C-137 · (tutorial) ¿El que no se defiende tiene que perder?
+Desde `proceso/84` el principiante que no se defiende en el tutorial gana igual con 3 aldeanos (la prueba acepta las dos salidas). La incursión le mata casi a todos.
+a) Dejarlo: gana muy justo y aprende igual *(por defecto)* · b) Incursión más grande para que pierda
+
+**Respuesta:**

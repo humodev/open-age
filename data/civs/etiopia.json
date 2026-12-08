@@ -169,7 +169,9 @@
   "almacen_madera": {"nombre": "Inchet bet"},
   "centro": {
    "nombre": "Kätäma (corte)",
-   "empaca_en": "carpa_real"
+   "empaca_en": "carpa_real",
+   "ataque_alojados": 7, "flechas_alojados_max": 12,
+   "_doc_p86": "proceso/86 (D-037): la corte que se muda es un campamento sin muralla, con los regimientos (chewa) acampados alrededor de la tienda real en orden fijo (Pankhurst, The Ethiopian Royal Chronicles, 1967; Pankhurst, History of Ethiopian Towns, 1982 [verificar los pasajes]). Sin más vida que el centro común: lo fuerte es la gente adentro, 7 por alojado y hasta 12 (el común, 6 y 10)."
   },
   "casa": {
    "nombre": "Gojjo bet"

@@ -1,0 +1,43 @@
+Incursión: 8 × hondero (palmares), 90 s
+== ayutthaya · Wang (palacio): pv 2400, 3×8 + 6 por alojado (hasta 10), alcance 7000, cada 2000 ms, guarnición 15
+  A ·  0 adentro: 8 de 8 muertos en 51 s, centro -120 pv, andanada 3
+  A ·  5 adentro: 8 de 8 muertos en 23 s, centro -44 pv, andanada 8
+  A · 10 adentro: 8 de 8 muertos en 15 s, centro -22 pv, andanada 13
+  A · 15 adentro: 8 de 8 muertos en 15 s, centro -21 pv, andanada 13
+  B · sin campana: aldeanos perdidos 18 de 20, incursores muertos 8 de 8, adentro hasta 0
+  B · con campana: aldeanos perdidos  5 de 20, incursores muertos 8 de 8, adentro hasta 15
+== etiopia · Kätäma (corte): pv 2400, 2×8 + 7 por alojado (hasta 12), alcance 7000, cada 2000 ms, guarnición 15
+  A ·  0 adentro: 8 de 8 muertos en 76 s, centro -185 pv, andanada 2
+  A ·  5 adentro: 8 de 8 muertos en 23 s, centro -44 pv, andanada 7
+  A · 10 adentro: 8 de 8 muertos en 15 s, centro -22 pv, andanada 12
+  A · 15 adentro: 8 de 8 muertos en 13 s, centro -16 pv, andanada 14
+  B · sin campana: aldeanos perdidos 20 de 20, incursores muertos 8 de 8, adentro hasta 0
+  B · con campana: aldeanos perdidos  5 de 20, incursores muertos 8 de 8, adentro hasta 15
+== guaranies · Oga guasu: pv 2400, 2×8 + 6 por alojado (hasta 10), alcance 7000, cada 2000 ms, guarnición 20
+  A ·  0 adentro: 8 de 8 muertos en 76 s, centro -178 pv, andanada 2
+  A ·  5 adentro: 8 de 8 muertos en 25 s, centro -47 pv, andanada 7
+  A · 10 adentro: 8 de 8 muertos en 17 s, centro -23 pv, andanada 12
+  A · 15 adentro: 8 de 8 muertos en 17 s, centro -25 pv, andanada 12
+  B · sin campana: aldeanos perdidos 20 de 20, incursores muertos 7 de 8, adentro hasta 0
+  B · con campana: aldeanos perdidos  2 de 20, incursores muertos 8 de 8, adentro hasta 19
+== mapuches · Lof: pv 1600, 2×7 + 6 por alojado (hasta 8), alcance 6000, cada 2000 ms, guarnición 10
+  A ·  0 adentro: 8 de 8 muertos en 85 s, centro -207 pv, andanada 2
+  A ·  5 adentro: 8 de 8 muertos en 28 s, centro -59 pv, andanada 7
+  A · 10 adentro: 8 de 8 muertos en 20 s, centro -43 pv, andanada 10
+  A · 10 adentro: 8 de 8 muertos en 20 s, centro -43 pv, andanada 10
+  B · sin campana: aldeanos perdidos 20 de 20, incursores muertos 5 de 8, adentro hasta 0
+  B · con campana: aldeanos perdidos 10 de 20, incursores muertos 8 de 8, adentro hasta 10
+== palmares · Cerca real: pv 2800, 2×8 + 6 por alojado (hasta 10), alcance 7000, cada 2000 ms, guarnición 15
+  A ·  0 adentro: 8 de 8 muertos en 76 s, centro -179 pv, andanada 2
+  A ·  5 adentro: 8 de 8 muertos en 25 s, centro -55 pv, andanada 7
+  A · 10 adentro: 8 de 8 muertos en 17 s, centro -25 pv, andanada 12
+  A · 15 adentro: 8 de 8 muertos en 17 s, centro -25 pv, andanada 12
+  B · sin campana: aldeanos perdidos 20 de 20, incursores muertos 8 de 8, adentro hasta 0
+  B · con campana: aldeanos perdidos  5 de 20, incursores muertos 8 de 8, adentro hasta 15
+== tawantinsuyu · Llaqta: pv 2400, 2×8 + 6 por alojado (hasta 10), alcance 7000, cada 2000 ms, guarnición 15
+  A ·  0 adentro: 8 de 8 muertos en 76 s, centro -185 pv, andanada 2
+  A ·  5 adentro: 8 de 8 muertos en 25 s, centro -49 pv, andanada 7
+  A · 10 adentro: 8 de 8 muertos en 17 s, centro -24 pv, andanada 12
+  A · 15 adentro: 8 de 8 muertos en 17 s, centro -24 pv, andanada 12
+  B · sin campana: aldeanos perdidos 20 de 20, incursores muertos 8 de 8, adentro hasta 0
+  B · con campana: aldeanos perdidos  5 de 20, incursores muertos 8 de 8, adentro hasta 15

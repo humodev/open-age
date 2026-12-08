@@ -43,6 +43,7 @@ var _said := {} # frase -> tick en que se dijo (para no repetir: reglas.equipos.
 var focus := -1 # jugador enemigo al que apunta el ataque; los aliados se suman (docs/11)
 var rally := Vector2i(-1, -1)
 var calm_since := 0
+var threat_since := -1 # --- proceso/86 --- desde cuándo hay amenaza sin campana (reacción por dificultad)
 var personality := "normal" # estilo: pacifica, normal, acosadora, agresiva (reglas.json → estilos_ia); pasiva en campañas
 var level: Dictionary = {} # dificultad (reglas.json → dificultades)
 # --- proceso/35 --- estilo de jugador (data/estilos_ia.json; `set_style`). Vacíos: juega como siempre.
@@ -751,8 +752,11 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 		for c in centers:
 			if c != centro:
 				watch.append(c)
+	# --- proceso/86 --- y los depósitos (`campana_en_depositos`): la incursión que caza aldeanos en
+	# el recurso lejano, lejos de los centros, también hace sonar la campana.
+	var at_depots: bool = level.get("campana_en_depositos", bell.get("en_depositos", false))
 	for q in sim.buildings_of(player): # --- C-115 a --- y los puestos de vigía (sus aldeanos se refugian ahí)
-		if q.alive and q.built and q.def.get("vigia", false):
+		if q.alive and q.built and (q.def.get("vigia", false) or (at_depots and q.def.has("deposito") and not centers.has(q))):
 			watch.append(q)
 	for c in watch:
 		var en := 0
@@ -768,7 +772,15 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 			defenders = de
 	if enemies > 0:
 		calm_since = sim.tick
-	if not p["alarm"] and enemies >= 2 and enemies > defenders:
+	# --- proceso/86 --- La campana suena `campana_reaccion_ticks` después de ver la amenaza (la
+	# fácil tarda, la experta casi no): como el jugador que mira el minimapa y aprieta B.
+	var threat: bool = enemies >= 2 and enemies > defenders
+	if not threat:
+		threat_since = -1
+	elif threat_since < 0:
+		threat_since = sim.tick
+	var react := int(level.get("campana_reaccion_ticks", bell.get("reaccion_ticks", 0)))
+	if not p["alarm"] and threat and sim.tick - threat_since >= react:
 		sim.push_command({"t": "alarm", "player": player, "on": true, "max": enemies * int(level.get("campana_por_enemigo", sim.data.reglas.get("ia_campana_por_enemigo", 3)))})
 	elif p["alarm"] and enemies == 0 and sim.tick - calm_since > int(sim.data.reglas.get("ia_campana_calma_ticks", 50)):
 		sim.push_command({"t": "alarm", "player": player, "on": false})

@@ -2831,9 +2831,11 @@ func _move_court(b: SimEntity) -> void:
 
 ## Ataque con mejoras y porcentaje, antes del contador y la armadura. Lo usa también el
 ## panel de la unidad, así muestra lo mismo que pega (jugadores de prueba, proceso/22).
-func effective_attack(a: SimEntity) -> int:
+func effective_attack(a: SimEntity, alojada: bool = false) -> int:
 	var atk: int = a.def.get("ataque", 0)
 	if a.is_building():
+		if alojada: # --- proceso/86 --- la flecha de un alojado
+			atk = int(a.def.get("ataque_alojados", atk))
 		atk += mod(a.owner, "b_ataque")
 		return atk * (100 + attack_pct(a.owner, a.def, true)) / 100
 	atk += mod(a.owner, "ataque:" + a.fn) + aura_mod(a, "ataque:" + a.fn) # --- paso 4 --- aura
@@ -2946,7 +2948,7 @@ func attack_bonus(a: SimEntity, t: SimEntity) -> int:
 	return b
 
 
-func _hit(a: SimEntity, t: SimEntity) -> void:
+func _hit(a: SimEntity, t: SimEntity, alojada: bool = false) -> void:
 	if t.def.get("indestructible", false): # --- comercio --- el mercado neutral no se rompe
 		return
 	# --- esport 1a --- El asedio de área contra tropa tira al punto donde está el blanco y pega al
@@ -2955,7 +2957,7 @@ func _hit(a: SimEntity, t: SimEntity) -> void:
 		_fire_shell(a, t.x, t.y)
 		return
 	# --- fin esport 1a ---
-	var atk := effective_attack(a) + attack_bonus(a, t)
+	var atk := effective_attack(a, alojada) + attack_bonus(a, t)
 	# --- paso 6 --- Carga (kona de waiki): el primer golpe después de un rato sin pelear pega más y derriba.
 	if a.def.has("carga_golpe") and t.is_unit() and tick - a.last_combat >= int(a.def["carga_golpe"]["espera_ms"]) / tick_ms:
 		atk += int(a.def["carga_golpe"]["extra"])
@@ -3214,9 +3216,23 @@ func _do_ground(e: SimEntity) -> void:
 # --- fin esport 1a ---
 
 
-## Flechas de una andanada: las propias, las de las mejoras (aspilleras) y una por unidad adentro.
+## Flechas de una andanada: las propias, las de las mejoras (aspilleras) y las de la guarnición.
 func volley_shots(b: SimEntity) -> int:
-	return int(b.def.get("flechas", 1)) + mod(b.owner, "b_flechas") + mod(b.owner, "b_flechas_t:" + b.type) + b.garrison.size()
+	return volley_own(b) + volley_garrison(b)
+
+
+## --- proceso/86 --- Las flechas propias del edificio (y las de las mejoras).
+func volley_own(b: SimEntity) -> int:
+	return int(b.def.get("flechas", 1)) + mod(b.owner, "b_flechas") + mod(b.owner, "b_flechas_t:" + b.type)
+
+
+## --- proceso/86 --- Una flecha por unidad alojada, como en AoE4, hasta `flechas_alojados_max`
+## (sin la clave, sin tope); pegan `ataque_alojados` (sin la clave, lo mismo que las propias).
+func volley_garrison(b: SimEntity) -> int:
+	var n := b.garrison.size()
+	if b.def.has("flechas_alojados_max"):
+		n = mini(n, int(b.def["flechas_alojados_max"]))
+	return n
 # --- fin paso 4 ---
 
 
@@ -3331,7 +3347,8 @@ func _update_building(b: SimEntity) -> void:
 		else:
 			# Andanada: flechas propias más una por unidad alojada.
 			var reach: int = int(b.def["alcance"]) + mod(b.owner, "b_alcance")
-			var shots: int = volley_shots(b) # --- paso 4 --- aspilleras
+			var own: int = volley_own(b) # --- paso 4 --- aspilleras
+			var shots: int = own + volley_garrison(b) # --- proceso/86 --- con tope
 			var t := find_enemy(b, reach, true)
 			if t != null:
 				for i in shots:
@@ -3339,7 +3356,7 @@ func _update_building(b: SimEntity) -> void:
 						t = find_enemy(b, reach, true)
 						if t == null:
 							break
-					_hit(b, t)
+					_hit(b, t, i >= own)
 				b.cooldown = b.def["cadencia_ms"]
 
 
@@ -3951,15 +3968,19 @@ func _building_class(e: SimEntity, o: SimEntity, d: int) -> int:
 ## El enemigo más importante a `radius` de `e`. Una unidad elige por `target_class` y nunca
 ## elige sola un edificio con `sin_blanco_automatico` (los caminos: solo con orden directa); un
 ## edificio que dispara mantiene su criterio (distancia, con los aldeanos y los edificios más lejos).
+## --- proceso/86 --- El edificio mide el alcance desde su borde, como lo dibuja la interfaz
+## (mundo_capa._draw_reach) y como en AoE4; antes medía desde el medio y el centro de 4×4 tiraba
+## 2 casillas menos de lo que mostraba: el hondero (5,5) le ganaba en alcance.
 func find_enemy(e: SimEntity, radius: int, units_only: bool) -> SimEntity:
 	var by_unit := e.is_unit()
 	var buildings_only: bool = by_unit and e.def.get("solo_edificios", false)
 	var best: SimEntity = null
 	var best_score := 1 << 60
-	var x0 := maxi(0, (e.x - radius) / EC)
-	var x1 := (e.x + radius) / EC
-	var y0 := maxi(0, (e.y - radius) / EC)
-	var y1 := (e.y + radius) / EC
+	var ext := 0 if by_unit else maxi(e.w, e.h) * P / 2 + P
+	var x0 := maxi(0, (e.x - radius - ext) / EC)
+	var x1 := (e.x + radius + ext) / EC
+	var y0 := maxi(0, (e.y - radius - ext) / EC)
+	var y1 := (e.y + radius + ext) / EC
 	var foes := _foe_bits[e.owner] if e.owner >= 0 and e.owner < _foe_bits.size() else -1
 	for cx in range(x0, x1 + 1):
 		for cy in range(y0, y1 + 1):
@@ -3985,7 +4006,7 @@ func find_enemy(e: SimEntity, radius: int, units_only: bool) -> SimEntity:
 					continue
 				if mods.is_hidden_now(o) and not mods.detected_by(o, e.owner):
 					continue
-				var d := dist_to(e, o)
+				var d := dist_to(e, o) if by_unit else maxi(0, dist_to(o, e) - (o.radius if o.is_unit() else 0))
 				if d > radius:
 					continue
 				var score := d

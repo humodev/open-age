@@ -21,7 +21,7 @@ const DESCS := {
 	"torre": "Defensa a distancia.",
 	"centro": "Nuevo centro: aldeanos, depósito, población y defensa. Cuenta como hito.",
 	"refugio": "Las unidades entran al edificio propio más cercano con lugar. Cada una suma una flecha.",
-	"campana": "Todos los aldeanos cercanos se refugian en centros y torres.",
+	"campana": "Los aldeanos cercanos se refugian en centros, torres y lo que dé refugio; cada alojado suma una flecha a la andanada.",
 	"calma": "Los aldeanos salen y vuelven a su trabajo.",
 	"expulsar": "Saca a todas las unidades alojadas.",
 	"empalizada": "Cerco barato de troncos. Arrastrá para trazar una línea.",

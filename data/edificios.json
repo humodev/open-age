@@ -6,7 +6,9 @@
     "pob": 10, "deposito": ["alimento", "madera", "piedra", "riqueza"],
     "produce": ["aldeano", "explorador"],
     "guarnicion": 15, "flechas": 2,
-    "ataque": 5, "alcance": 7000, "cadencia_ms": 2000
+    "ataque": 8, "alcance": 7000, "cadencia_ms": 2000,
+    "ataque_alojados": 6, "flechas_alojados_max": 10,
+    "_doc_p86": "proceso/86 (D-037), como el AoE4: dos flechas propias de 8 (antes 5; el arco del centro del AoE4 pega 8) y una flecha de 6 por cada unidad alojada (ataque_alojados; la flecha de guarnición del AoE4 pega 6), hasta flechas_alojados_max (10). El alcance se mide desde el borde, como lo dibuja la interfaz (antes desde el medio: el hondero, 5,5, le ganaba en alcance). Con 0 aldeanos adentro espanta, con 5 a 10 mata la incursión y con 15 no es una fortaleza (12 flechas, antes 17)."
   },
   "casa": {
     "nombre": "Casa", "edad_min": 1, "tam": [2, 2], "pv": 450, "armadura": 1,
