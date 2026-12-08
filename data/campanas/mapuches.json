@@ -28,7 +28,7 @@
       "mapa": { "semilla": 1553, "terreno": "bosque_templado" },
       "jugador": {
         "edad": 1,
-        "recursos": { "alimento": 250, "madera": 400, "piedra": 0, "riqueza": 150 },
+        "recursos": { "alimento": 400, "madera": 550, "piedra": 0, "riqueza": 150 }, "_doc_d036": "D-036 (proceso/85): el lof cuesta madera y alimento y sube por cada uno; los recursos de arranque suben para que fundar los dos lof siga siendo el primer paso.",
         "aldeanos": 8,
         "tropas": [ { "tipo": "guerrero", "n": 6 }, { "tipo": "hondero", "n": 6 } ]
       },
@@ -36,7 +36,7 @@
         { "nombre": "Fuerte de Tucapel y hueste de Valdivia", "corto": "Hueste de Valdivia", "faccion": "castilla", "ia": "normal", "edad": 2 }
       ],
       "objetivos": [
-        { "id": "o1", "texto": "Fundá 3 lof lejos uno de otro (depósitos separados): no hay capital que tomar.", "tipo": "construir", "params": { "tipo": "deposito", "n": 3 }, "secundario": false },
+        { "id": "o1", "texto": "Fundá 3 lof lejos uno de otro: no hay capital que tomar. Lo que juntes, llevalo a las rukas.", "tipo": "construir", "params": { "tipo": "deposito", "n": 3 }, "secundario": false },
         { "id": "o2", "texto": "Juntá 400 de alimento para recibir a los delegados de cada lof.", "tipo": "recolectar", "params": { "recurso": "alimento", "n": 400 }, "secundario": false },
         { "id": "o3", "texto": "Convocá el koyagtun: que cada lof mande su delegado y se elija toqui (avanzá a la edad II).", "tipo": "edad", "params": { "n": 2 }, "secundario": false },
         { "id": "o4", "texto": "Quemá el fuerte de Tucapel.", "tipo": "destruir_hitos", "params": { "jugador": 1 }, "secundario": false },

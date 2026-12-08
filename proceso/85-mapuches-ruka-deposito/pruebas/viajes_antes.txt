@@ -1,0 +1,8 @@
+ 5 min  tawantinsuyu   alim 0 (193, máx 3)  made 1 (68, máx 6)  riqu 2 (29, máx 7)  pied 0 (6, máx 0)  depósitos { "centro": 1, "almacen_madera": 1, "qollqa": 1, "almacen_mina": 1 }
+ 5 min  mapuches       alim 2 (134, máx 10)  made 1 (69, máx 7)  riqu 7 (15, máx 7)  pied -  depósitos { "lof": 2 }
+10 min  tawantinsuyu   alim 3 (120, máx 58)  made 1 (134, máx 6)  riqu 0 (72, máx 14)  pied 0 (19, máx 3)  depósitos { "centro": 1, "almacen_madera": 1, "qollqa": 3, "almacen_mina": 2 }
+10 min  mapuches       alim 9 (99, máx 12)  made 3 (158, máx 7)  riqu 1 (79, máx 15)  pied 3 (19, máx 4)  depósitos { "lof": 3 }
+15 min  tawantinsuyu   alim 3 (216, máx 58)  made 2 (175, máx 11)  riqu 0 (84, máx 14)  pied 0 (48, máx 3)  depósitos { "centro": 1, "almacen_madera": 4, "qollqa": 3, "almacen_mina": 2 }
+15 min  mapuches       alim 2 (217, máx 12)  made 3 (228, máx 8)  riqu 14 (31, máx 15)  pied 3 (42, máx 4)  depósitos { "lof": 3 }
+20 min  tawantinsuyu   alim 2 (284, máx 58)  made 2 (185, máx 11)  riqu 1 (28, máx 29)  pied 2 (18, máx 3)  depósitos { "centro": 1, "almacen_madera": 6, "qollqa": 3, "almacen_mina": 3 }
+20 min  mapuches       alim 2 (315, máx 12)  made 4 (195, máx 8)  riqu 14 (68, máx 15)  pied 3 (39, máx 5)  depósitos { "lof": 3 }

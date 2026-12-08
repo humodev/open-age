@@ -1,0 +1,99 @@
+OK    seis pueblos para elegir (6)
+OK    emblema de «al azar»
+OK    ayutthaya: todos los {datos} se llenan
+OK    ayutthaya: nombre original y en castellano
+OK    ayutthaya: descripción de 2 a 3 oraciones (3)
+OK    ayutthaya: dificultad válida (media)
+OK    ayutthaya: de 2 a 4 bonos
+OK    ayutthaya: cómo jugarla en 3 pasos
+OK    ayutthaya: motor propio
+OK    ayutthaya: unidades propias (5)
+OK    ayutthaya: hitos de la II, III y IV con dos opciones
+OK    ayutthaya: pico de la III de la III (Ngao)
+OK    ayutthaya: unidad de los sitios (Monje (phra))
+OK    ayutthaya: emblema
+OK    ayutthaya: arte del fondo (fortaleza_rio)
+OK    ayutthaya: retratos del aldeano y la aldeana
+      ayutthaya: sin ícono pintado (va el glifo): barrio_chinos
+      ayutthaya: dificultad «media», cuenta de mecánicas 9 (por la cuenta: «media»)
+OK    etiopia: todos los {datos} se llenan
+OK    etiopia: nombre original y en castellano
+OK    etiopia: descripción de 2 a 3 oraciones (3)
+OK    etiopia: dificultad válida (media)
+OK    etiopia: de 2 a 4 bonos
+OK    etiopia: cómo jugarla en 3 pasos
+OK    etiopia: motor propio
+OK    etiopia: unidades propias (4)
+OK    etiopia: hitos de la II, III y IV con dos opciones
+OK    etiopia: pico de la III de la III (Cota de malla)
+OK    etiopia: unidad de los sitios (Monje (mänäkos))
+OK    etiopia: emblema
+OK    etiopia: arte del fondo (gondar)
+OK    etiopia: retratos del aldeano y la aldeana
+      etiopia: sin ícono pintado (va el glifo): ninguno
+      etiopia: dificultad «media», cuenta de mecánicas 7 (por la cuenta: «media»)
+OK    guaranies: todos los {datos} se llenan
+OK    guaranies: nombre original y en castellano
+OK    guaranies: descripción de 2 a 3 oraciones (2)
+OK    guaranies: dificultad válida (facil)
+OK    guaranies: de 2 a 4 bonos
+OK    guaranies: cómo jugarla en 3 pasos
+OK    guaranies: motor propio
+OK    guaranies: unidades propias (3)
+OK    guaranies: hitos de la II, III y IV con dos opciones
+OK    guaranies: pico de la III de la III (U'y hatã (flecha dura))
+OK    guaranies: unidad de los sitios (Tujá (anciano))
+OK    guaranies: emblema
+OK    guaranies: arte del fondo (aty_guasu)
+OK    guaranies: retratos del aldeano y la aldeana
+      guaranies: sin ícono pintado (va el glifo): ninguno
+      guaranies: dificultad «facil», cuenta de mecánicas 3 (por la cuenta: «facil»)
+OK    mapuches: todos los {datos} se llenan
+OK    mapuches: nombre original y en castellano
+OK    mapuches: descripción de 2 a 3 oraciones (2)
+OK    mapuches: dificultad válida (media)
+OK    mapuches: de 2 a 4 bonos
+OK    mapuches: cómo jugarla en 3 pasos
+OK    mapuches: motor propio
+OK    mapuches: unidades propias (4)
+OK    mapuches: hitos de la II, III y IV con dos opciones
+OK    mapuches: pico de la III de la III (Kawellu (remonta propia))
+OK    mapuches: unidad de los sitios (Kimche (sabio))
+OK    mapuches: emblema
+OK    mapuches: arte del fondo (parlamento)
+OK    mapuches: retratos del aldeano y la aldeana
+      mapuches: sin ícono pintado (va el glifo): ninguno
+      mapuches: dificultad «media», cuenta de mecánicas 9 (por la cuenta: «media»)
+OK    palmares: todos los {datos} se llenan
+OK    palmares: nombre original y en castellano
+OK    palmares: descripción de 2 a 3 oraciones (3)
+OK    palmares: dificultad válida (dificil)
+OK    palmares: de 2 a 4 bonos
+OK    palmares: cómo jugarla en 3 pasos
+OK    palmares: motor propio
+OK    palmares: unidades propias (3)
+OK    palmares: hitos de la II, III y IV con dos opciones
+OK    palmares: pico de la III de la III (Sanguar)
+OK    palmares: unidad de los sitios (Mais-velho (ancião))
+OK    palmares: emblema
+OK    palmares: arte del fondo (cerca_real)
+OK    palmares: retratos del aldeano y la aldeana
+      palmares: sin ícono pintado (va el glifo): ninguno
+      palmares: dificultad «dificil», cuenta de mecánicas 11 (por la cuenta: «dificil»)
+OK    tawantinsuyu: todos los {datos} se llenan
+OK    tawantinsuyu: nombre original y en castellano
+OK    tawantinsuyu: descripción de 2 a 3 oraciones (3)
+OK    tawantinsuyu: dificultad válida (dificil)
+OK    tawantinsuyu: de 2 a 4 bonos
+OK    tawantinsuyu: cómo jugarla en 3 pasos
+OK    tawantinsuyu: motor propio
+OK    tawantinsuyu: unidades propias (4)
+OK    tawantinsuyu: hitos de la II, III y IV con dos opciones
+OK    tawantinsuyu: pico de la III de la III (Champi, la porra de metal)
+OK    tawantinsuyu: unidad de los sitios (Umu (sacerdote))
+OK    tawantinsuyu: emblema
+OK    tawantinsuyu: arte del fondo (pukara_mayor)
+OK    tawantinsuyu: retratos del aldeano y la aldeana
+      tawantinsuyu: sin ícono pintado (va el glifo): ninguno
+      tawantinsuyu: dificultad «dificil», cuenta de mecánicas 11 (por la cuenta: «dificil»)
+SELECCION: OK

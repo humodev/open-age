@@ -121,8 +121,11 @@
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
   "maravilla": {"nombre": "El gran koyagtun", "arte": "maravilla_koyagtun", "desc": "Campo de parlamento (koyagtun; Febrés registra coyagh [verificar]) con ramadas y la gente de los ayllarewe. Mientras está en pie y sin enemigos dentro, los rivales no pueden tomar los sitios sagrados cercanos: es lo que lograron Quilín (1641) y los parlamentos siguientes, una frontera reconocida por tratado. Documentado (Zavala, 2008; Zavala, ed., 2015 [verificar el título]). El parlamento era bilateral y tenía rito: el juego no muestra el rito, y la consulta es imprescindible.", "efectos_maravilla": [{"tipo": "sitios_protegidos", "radio": 15, "libre_radio": 4}]},
   "fortaleza": {"nombre": "Pukara", "material": "madera", "pv": 3500, "costo": {"madera": 300, "piedra": 200}, "desc": "Pukara de frontera: fuerte de madera y tierra en un cerro, con fosos y empalizada, sin cantería (la piedra del costo es el relleno de tierra y piedra suelta). Las crónicas llaman pucaraes a los fuertes mapuches y la arqueología los confirma (Dillehay, 2007). La defensa que aguanta de la edad III; arde más que la piedra."},
-  "casa": {
-   "nombre": "Ruka"
+  "casa": {"nombre": "Ruka", "_doc_d036": "D-036 (proceso/85): camino mongol, el autor cambió C-26 a. La ruka recibe todos los recursos, como el ger del AoE4, y sigue dando población. Cuesta más que la casa común para que no sea un almacén gratis: costo y tiempo medidos en el torneo dirigido.",
+   "costo": {"madera": 50, "alimento": 50}, "tiempo_ms": 22000,
+   "deposito": ["alimento", "madera", "piedra", "riqueza"],
+   "nombre_comun": "Casa y depósito",
+   "desc": "La casa de la familia extensa, de madera, quincha y paja. La economía era de cada familia y no había almacén del cacique: lo que se cosechaba y juntaba se guardaba en la ruka (Bengoa, Historia de los antiguos mapuches del sur, 2003 [verificar el pasaje]). Recibe todos los recursos y da población."
   },
   "cuartel": {
    "nombre": "Junta de guerra"
@@ -140,7 +143,7 @@
  "sin_unidades": ["catapulta"],
  "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
-  "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 45, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta): 110, 159, 209… de madera (en el torneo normal: con 30 %, mapuches 80 %; con 60 %, 35 %).",
+  "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 45, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta). D-036 (proceso/85): el lof ya no es el almacén (lo es la ruka) y cuesta 150 de madera y 100 de alimento: el segundo 217 y 145, el tercero 285 y 190.",
    "nombre": "Lof",
    "edad_min": 1,
    "tam": [
@@ -150,7 +153,8 @@
    "pv": 1600,
    "armadura": 1,
    "costo": {
-    "madera": 110
+    "madera": 150,
+    "alimento": 100
    },
    "tiempo_ms": 40000,
    "vision": 9000,
@@ -172,7 +176,7 @@
    "cadencia_ms": 2000,
    "cuenta_victoria": true,
    "ranura": 6,
-   "desc": "Asentamiento familiar. No hay capital: cada lof es un centro chico."
+   "desc": "La comunidad de parentesco en su territorio. No hay capital: cada lof es un centro chico que entrena gente, da población y marca tierra. Lo que se junta va a la ruka más cercana."
   },
   "corral": { "nombre": "Corral", "edad_min": 1, "tam": [3, 3], "pv": 600, "armadura": 0, "costo": { "madera": 120 }, "tiempo_ms": 20000, "vision": 3000, "transitable": true, "ranura": 7, "maximo_por_edad": [2, 3, 4, 5], "separacion": 8, "motor": true,
    "ganado": { "inicial": 1, "max": 5, "max_pradera": 6, "riqueza_por_cabeza": 4, "cria_ms": 50000, "fiesta_alimento": 30, "fiesta_pausa_ms": 120000 },
@@ -405,11 +409,12 @@
    "_doc": "Pantalla de elección de pueblo (proceso/74). Textos a mano: descripción, cómo jugarla, bonos y el emblema. Los {a.b.c} se llenan con los datos fusionados del pueblo (modulos, edificios, unidades, tecnologias o la raíz del JSON); «|/N» divide. Lo demás de la pantalla (motor, unidades, edificios, hitos, pico de la III, unidad de los sitios) sale de los datos.",
    "nombre_original": "Mapuche",
    "nombre_castellano": "«Gente de la tierra» (mapu, tierra; che, gente)",
-   "descripcion": "Un pueblo sin capital que tomar: cada lof es un centro chico y la riqueza camina en los corrales. El malón trae ganado del rival, los weichafe se relevan para curarse lejos del golpe y el caballo propio cambia la guerra desde la III.",
+   "descripcion": "Un pueblo sin capital que tomar: cada lof es un centro chico, cada ruka recibe lo que se junta y la riqueza camina en los corrales. El malón trae ganado del rival, los weichafe se relevan para curarse lejos del golpe y el caballo propio cambia la guerra desde la III.",
    "dificultad": "media",
-   "dificultad_motivo": "Ganado que crece solo y lof repartidos; pide malones y relevos, pero la economía es simple.",
+   "dificultad_motivo": "Ganado que crece solo, rukas que son casa y depósito y lof repartidos; pide malones y relevos, pero la economía es simple.",
    "bonos": [
      "Kulliñ: cada cabeza de los corrales da {edificios.corral.ganado.riqueza_por_cabeza} de riqueza por minuto y nace una cada {edificios.corral.ganado.cria_ms|/1000} s, hasta {edificios.corral.ganado.max}. El malón arrea las del rival: caminan solas a tu corral.",
+     "Ruka: la casa recibe todos los recursos (no hay almacenes) y da población. Cuesta {edificios.casa.costo.madera} de madera y {edificios.casa.costo.alimento} de alimento.",
      "Relevo: la tropa que sale del combate se cura {modulos.relevo.pct_por_seg} % por segundo tras {modulos.relevo.espera_ms|/1000} s.",
      "Sigilo: junto a los árboles no se los ve de lejos (a menos de {modulos.sigilo.radio_deteccion|/1000} casillas sí), y el primer golpe pega {modulos.sigilo.emboscada_pct} % más."
    ],
@@ -417,7 +422,7 @@
      "tecnologia": "kawellu"
    },
    "como_jugar": [
-     "Lof y corrales temprano: el ganado se cría solo y es tu riqueza. Repartí los lof; ninguno es una capital que el rival pueda tomar.",
+     "Rukas junto al bosque y la comida: son casa y depósito. Corrales temprano: el ganado se cría solo y es tu riqueza. El lof es caro y cada uno cuesta más: fundalo para más gente y más tierra; ninguno es una capital que el rival pueda tomar.",
      "Para la II, Malón del toqui o Nguillatuwe del rewe. Weichafe montados para golpear y salir, y malones a los corrales del rival.",
      "En la III, el kawellu abarata la gente a caballo; incendiarios contra la madera y hoyos con estacas en los pasos. En la IV, la kona de waiki carga contra los montados. Evitá la batalla frontal: no tenés piedra ni torres."
    ],

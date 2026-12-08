@@ -1,0 +1,4 @@
+ 5 min  mapuches       alim 1 (144, máx 5)  made 1 (72, máx 7)  riqu 2 (21, máx 4)  pied -  depósitos { "lof": 1, "casa": 4 }
+10 min  mapuches       alim 1 (163, máx 10)  made 2 (149, máx 7)  riqu 1 (99, máx 8)  pied 2 (15, máx 2)  depósitos { "lof": 2, "casa": 7 }
+15 min  mapuches       alim 0 (380, máx 10)  made 1 (250, máx 7)  riqu 0 (43, máx 8)  pied 2 (49, máx 2)  depósitos { "lof": 2, "casa": 8 }
+20 min  mapuches       alim 1 (355, máx 14)  made 2 (240, máx 11)  riqu 0 (112, máx 8)  pied 2 (27, máx 4)  depósitos { "lof": 2, "casa": 11 }

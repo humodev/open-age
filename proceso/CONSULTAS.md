@@ -153,6 +153,8 @@ a) El lof como único almacén *(por defecto)* · b) Darles almacenes como al re
 
 **Respuesta:** a) El lof como único almacén (2026-11-21, página de consultas). **Aplicado:** ya estaba.
 
+**Cambiada por el autor (2026-12-08): camino mongol, la ruka recibe los recursos.** «Prefiero el camino mongol, donde la casa recibe los recursos. Y ajustar los precios: el lof es probablemente demasiado barato (solo madera y poca), hace que expandirse sea muy fácil.» **Aplicado** (D-036, `proceso/85-mapuches-ruka-deposito`): la ruka recibe alimento, madera, piedra y riqueza y sigue dando población; cuesta 50 de madera y 50 de alimento (era 50 de madera) y tarda 22 s (era 18). El lof cuesta 150 de madera y 100 de alimento (era 110 de madera) y sigue subiendo 45 % por lof (`costo_sube_pct`). La IA levanta rukas junto a los recursos lejanos. Torneo dirigido: mapuches 60 % antes y después (sin cambio de tasa de recolección); torneo del hito: mapuches de 70 a 50 %, Palmares sube a 70 %.
+
 ### C-27 · (jugabilidad) Orden de la formación
 AoE4 pone la caballería adelante. La propuesta pone adelante la línea (lanceros), después el choque, la distancia y el asedio, y a los montados en las alas, siguiendo nuestro triángulo de contadores (D-007).
 a) Nuestro orden *(por defecto)* · b) Como AoE4

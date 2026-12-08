@@ -1269,7 +1269,10 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 		# Un lof o un mocambo como almacén también es un edificio que entrena tropa: tope más bajo.
 		var alt: bool = sim.dp(player).edificios.get(dtype, {}).has("produce")
 		var all_n: int = (by_type.get(dtype, []) as Array).size()
-		if alt and all_n >= int(eco["almacen_alternativo_cantidad"]) or all_n >= int(eco["almacen_max"]):
+		# --- D-036 --- La ruka mapuche (casa que recibe, como el ger): las casas de población
+		# no cuentan para el tope de almacenes; solo las útiles, abajo.
+		var pop_house: bool = sim.dp(player).edificios.get(dtype, {}).has("pob")
+		if alt and all_n >= int(eco["almacen_alternativo_cantidad"]) or not pop_house and all_n >= int(eco["almacen_max"]):
 			continue
 		if not alt and _useful_stores(by_type.get(dtype, []), kind) >= int(eco["almacen_utiles"]):
 			continue
@@ -1552,9 +1555,35 @@ func _try_build(type: String, p: Dictionary, vill: Array[SimEntity], centro: Sim
 			var s2 := _site_near("casa", Vector2i(mb.tx + mb.w / 2, mb.ty + mb.h / 2), 0, 3)
 			if s2.x >= 0:
 				site = s2
+	# --- D-036 --- Si la casa recibe recursos (la ruka mapuche), va junto al recurso con más
+	# aldeanos lejos de todo depósito, como un almacén; si no hay, junto al centro.
+	if type == "casa" and not (sim.dp(player).edificios.get("casa", {}).get("deposito", []) as Array).is_empty():
+		var s3 := _site_far_gatherers(vill)
+		if s3.x >= 0:
+			site = s3
 	if site.x < 0:
 		return
 	_build_at(type, site, vill, workers)
+
+
+## --- D-036 --- Lugar para una casa que recibe recursos: junto al recurso con más aldeanos
+## lejos de todo depósito (mismo orden que los almacenes de `_buildings`), o (-1, -1).
+func _site_far_gatherers(vill: Array[SimEntity]) -> Vector2i:
+	var best: Array = []
+	var best_kind := ""
+	var min_n := int(sim.data.reglas["ia_economia"]["casa_deposito_lejos"])
+	for kind in ["alimento", "madera", "riqueza", "piedra"]:
+		var far := _far_gatherers(vill, kind)
+		if far.size() >= min_n and far.size() > best.size():
+			best = far
+			best_kind = kind
+	if best_kind == "":
+		return Vector2i(-1, -1)
+	var t: SimEntity = best[best.size() / 2]
+	var site := _site_near("casa", Vector2i(t.x / P, t.y / P), 1)
+	if site.x < 0 or _store_lost_near(site, sim.data.reglas["ia_economia"]):
+		return Vector2i(-1, -1)
+	return site
 
 
 ## Manda a construir `type` en `site` a los `workers` aldeanos libres más cercanos.
