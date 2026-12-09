@@ -92,3 +92,41 @@ Solo documentos; no se corrieron pruebas de la simulación. La partida de 8 term
 ## Commits
 
 - Proceso 88: análisis de un FFA de AoE4 a 400 de población contra una partida nuestra de 8.
+
+---
+
+# Segunda parte · Once videos 1v1 y dos pueblos nuevos (2026-12-09)
+
+> **Pedido:** con el mismo panel (expertos de AoE, equipo de arte, historiadores para el diseño de pueblos y un jugador nuevo), mirar los demás videos que bajó el autor: siete partidas 1v1 relatadas por Aussie_Drongo, dos de Beastyqt (una relatada y un stream con los pueblos nuevos) y las presentaciones de los Vikingos y los Escoceses. Foco: el 1v1 competitivo, relatar y mirar (requisitos de un modo observador), cómo se diseña un pueblo nuevo y el ritmo. Sin repetir el FFA.
+>
+> **Análisis completo:** [`docs/analisis/aoe4-videos-1v1-y-civs.md`](../../docs/analisis/aoe4-videos-1v1-y-civs.md). Contenido ajeno: **ningún cuadro en el repositorio**; todo descrito con palabras. Solo documentos.
+
+## Resultado
+
+- **El 1v1 del AoE4, en números:** II a las 4:18–4:40 (5:50 con segundo centro), III de 8:40 a 17, IV de 13 a 33; primera escaramuza entre 1:20 y 4:50, primera pelea grande entre el 12 y el 25, la que decide entre el 25 y el 35; partidas de 27 a 62 minutos (mediana ~37). **Los sitios sagrados deciden o fuerzan el final en cinco de ocho partidas**, y casi todas terminan por rendición.
+- **Lo que más nos sirve: una capa de observador.** El relator vive de la barra comparada (recursos, ingreso, aldeanos por recurso, aldeanos y militares contra, barra de tira y afloja), las colas del rival, las estadísticas que se alternan (ocioso, destruido, aldeanos muertos, valor del ejército), los relojes de victoria, el contador de la mecánica propia de cada pueblo y el chat. Tenemos las piezas (repeticiones, IA contra IA, `--cine`); falta la capa.
+- **Diseño de pueblos nuevos:** un giro de la economía que saca una tarea (aldeanos automáticos vikingos, ganado escocés con tope), un edificio propio que se personaliza (casa larga, casa torre), misiones visibles (sagas), hitos que son edificios y **convocatorias** de tropa instantánea, que son lo que le da premio al castillo rápido. Nuestro estilo de castillo rápido gana el 31 % (`proceso/35`): le falta un premio al llegar, y no puede ser sagrado.
+- **Diez próximos pasos** en el §6 del análisis; el primero es medir nuestro ritmo 1v1 con `tools/experta_edades.gd` para ponerlo al lado del de ellos.
+
+## Paso a paso
+
+1. Esperar a que terminaran de bajar seis de los videos (vigilancia cada 5 minutos) y procesar cada uno al completarse.
+2. Por video: cuadros cada 30 s (20 s en el corto, 40–45 s en las presentaciones) a 1280 px y hojas de contacto de 4×3 con la hora; cuadros sueltos a tamaño completo para leer la interfaz del observador y los paneles de diseño (sagas, hitos).
+3. Transcripción local del audio con Whisper (`small.en`, en la GPU con `faster-whisper`, ~1 minuto por partida) para leer lo que dicen los relatores y cuándo. Nada se subió a ningún servicio.
+4. Una sección por video con tiempos, la síntesis por foco (1v1, observador, diseño de pueblos, ritmo), las brechas con gravedad y esfuerzo, las oportunidades y los diez pasos.
+
+## Tropiezos
+
+- La carpeta de trabajo compartida con el análisis del FFA (`aoe-video-analisis/`) se borró al terminar ese análisis, con las transcripciones y cuadros de esta parte adentro; se rehízo todo en una carpeta propia (`/home/humodev/_01_Projects/aoe-1v1-analisis/`).
+- Whisper en el procesador iba a 0,5× el tiempo real (cuatro torneos de otro agente ocupaban la máquina); en la GPU, ~40× más rápido.
+- `faster-whisper` con la versión de PyAV instalada no abre audio (`metadata_errors`); se lee el WAV con `wave` y se le pasa el arreglo.
+- El video «You Forced Him to Trade» está roto: imagen hasta 3:57 y audio hasta 3:20; solo se analizó la apertura.
+- El stream de 82 minutos casi no tiene relato (1 700 palabras); se leyó por las hojas y las pocas frases.
+
+## Pruebas
+
+Solo documentos; no se corrió el juego ni las pruebas. Cuadros y transcripciones (160 MB) quedan fuera de git en `/home/humodev/_01_Projects/aoe-1v1-analisis/` para consulta interna; el entorno de Whisper se borró.
+
+## Commits
+
+- Proceso 88, segunda parte: once videos 1v1 de AoE4 y las presentaciones de Vikingos y Escoceses (observador, diseño de pueblos, ritmo).
