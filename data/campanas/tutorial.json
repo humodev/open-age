@@ -68,7 +68,7 @@
     },
     {
      "id": "o2",
-     "texto": "Construí una casa, la Kancha (aldeanos seleccionados: Q abre Economía, Q otra vez elige la casa; después, clic en el suelo).",
+     "texto": "Construí una casa, la Kancha (aldeanos seleccionados: {construir:casa} la casa; después, clic en el suelo).",
      "tipo": "construir",
      "params": {
       "tipo": "casa",
@@ -79,7 +79,7 @@
     },
     {
      "id": "o15",
-     "texto": "Construí un almacén de madera, la Llant'a wasi, al lado de los árboles (aldeanos seleccionados: Q abre Economía y E elige el almacén). Con el viaje corto, juntan más rápido.",
+     "texto": "Construí un almacén de madera, la Llant'a wasi, al lado de los árboles (aldeanos seleccionados: {construir:almacen_madera} el almacén). Con el viaje corto, juntan más rápido.",
      "tipo": "construir",
      "params": {
       "tipo": "almacen_madera",
@@ -133,7 +133,7 @@
     },
     {
      "id": "o7",
-     "texto": "Construí un cuartel, la Kallanka (aldeanos seleccionados: W abre Militar y Q elige el cuartel).",
+     "texto": "Construí un cuartel, la Kallanka (aldeanos seleccionados: {construir:cuartel} el cuartel).",
      "tipo": "construir",
      "params": {
       "tipo": "cuartel",
@@ -188,7 +188,7 @@
     },
     {
      "id": "o12",
-     "texto": "Se acaban los frutos: construí una granja junto al centro (aldeanos seleccionados: Q abre Economía y W elige la Chacra). Es alimento que no se acaba: un aldeano trabaja en cada una.",
+     "texto": "Se acaban los frutos: construí una granja junto al centro (aldeanos seleccionados: {construir:granja} la Chacra). Es alimento que no se acaba: un aldeano trabaja en cada una.",
      "tipo": "construir",
      "params": {
       "tipo": "granja",
@@ -724,7 +724,7 @@
       "tipo": "dialogo",
       "params": {
        "quien": "Guía",
-       "texto": "Los frutos de cerca se terminan. El alimento sale de los frutos, de la caza y de las granjas, y la granja es la que dura toda la partida. Con aldeanos seleccionados, Q abre Economía y W elige la Chacra: ponela junto al centro y el aldeano que la levanta se queda a trabajarla."
+       "texto": "Los frutos de cerca se terminan. El alimento sale de los frutos, de la caza y de las granjas, y la granja es la que dura toda la partida. Con aldeanos seleccionados, {construir:granja} la Chacra: ponela junto al centro y el aldeano que la levanta se queda a trabajarla."
       }
      }
     },

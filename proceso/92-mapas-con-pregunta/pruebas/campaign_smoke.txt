@@ -1,0 +1,8 @@
+palmares-2       La cerca real                 3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:oculto o5:activo o6:activo
+palmares-3       El papel de Cucaú             3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:oculto o5:oculto o6:activo
+palmares-4       Tres cercas                   3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:activo o5:oculto o6:oculto
+tawantinsuyu-1   Los que se quedaron           3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:activo o5:oculto o6:activo
+tawantinsuyu-2   La frontera de piedra         3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:activo o5:activo o6:activo
+tawantinsuyu-3   El agua de Ollantaytambo      3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:oculto o5:activo o6:activo
+tawantinsuyu-4   Tinta                         3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:activo o5:activo o6:oculto
+tutorial-1       Primeros pasos                3:00 resultado=(abierta) o1:activo o2:oculto o15:oculto o3:oculto o4:oculto o5:oculto o6:oculto o7:oculto o8:oculto o9:oculto o10:oculto o11:oculto o12:oculto o13:oculto o14:oculto pr:activo

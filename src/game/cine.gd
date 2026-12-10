@@ -262,7 +262,13 @@ func _seguir(dt: float, rapido: bool) -> void:
 						n += 1
 				obj = suma / n
 	var tau := 0.3 if rapido else float(sg.get("suave", 1.2))
-	_seguido += (obj - _seguido) * (1.0 - exp(-dt / tau))
+	_seguido = suave(_seguido, obj, dt, tau)
+
+
+## El suavizado de la cámara: va hacia `obj` con constante de tiempo `tau` (segundos). Lo usa
+## también la cámara del relator del modo observador (proceso/94).
+static func suave(desde: Vector2, obj: Vector2, dt: float, tau: float) -> Vector2:
+	return desde + (obj - desde) * (1.0 - exp(-dt / maxf(0.01, tau)))
 
 
 ## --vista=ruta.png (sin --write-movie): tres capturas, al principio, al medio y al final de la

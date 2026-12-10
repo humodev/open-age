@@ -208,6 +208,49 @@ static func velo(a: float) -> Color:
 	return Color(UI_TEXT, a * 1.3) if claro() else Color(1, 1, 1, a)
 
 
+## --- proceso 91 --- (C-133 b) Fondos del HUD que eran fijos y oscuros. Con el tema claro pasan al
+## papel: `fondo_hud` (paneles chicos, ayudas, la Guía), `pastilla` (la letra de la tecla, cuántos
+## en la cola, lo que falta: un papel más claro con tinta encima), `sombra` (oscurecer: bloqueado,
+## contorno de un ícono sobre el mapa) y `tinta_sobre` para escribir sobre `pastilla`.
+const PAPEL_PASTILLA := Color("fffaf0")
+const FONDO_OSCURO := Color(0.06, 0.065, 0.075)
+
+
+static func fondo_hud(a: float) -> Color:
+	return Color(Color("f8f0df"), minf(1.0, a + 0.02)) if claro() else Color(FONDO_OSCURO, a)
+
+
+static func pastilla(a: float) -> Color:
+	return Color(PAPEL_PASTILLA, minf(1.0, a + 0.32)) if claro() else Color(0, 0, 0, a)
+
+
+static func sombra(a: float) -> Color:
+	return Color(Color("3a2a1a"), a * 0.42) if claro() else Color(0, 0, 0, a)
+
+
+## Un color (de recurso, de estado) para escribir sobre el papel: en el claro, oscurecido hasta
+## 4,5:1 sobre el algodón; en el oscuro, tal cual.
+static func legible(c: Color) -> Color:
+	if not claro():
+		return c
+	var t := Color(c, 1.0)
+	for i in 10:
+		var l := 0.2126 * _lin(t.r) + 0.7152 * _lin(t.g) + 0.0722 * _lin(t.b)
+		if l <= 0.1:
+			break
+		t = t.darkened(0.15)
+	return Color(t, c.a)
+
+
+static func _lin(v: float) -> float:
+	return v / 12.92 if v <= 0.04045 else pow((v + 0.055) / 1.055, 2.4)
+
+
+## Borde fino de un recuadro (antes, blanco con alfa): tinta con alfa en el claro.
+static func filete(a: float) -> Color:
+	return Color(Color("3a2a1a"), minf(1.0, a * 2.6)) if claro() else Color(1, 1, 1, a)
+
+
 ## Texto de un botón bajo el ratón: blanco en el oscuro, la tinta en el claro.
 static func hover_texto() -> Color:
 	return Color("140f1c") if claro() else Color.WHITE

@@ -160,6 +160,66 @@ Licencia de Poly Haven: CC0 (https://polyhaven.com/license). Se bajaron en 2K (s
 | `generados/naturaleza/realista/barreal.glb` | https://polyhaven.com/a/namaqualand_boulder_03 (1.500 triángulos) | Poly Haven | CC0 |
 | `generados/naturaleza/realista/penasco.glb` | https://polyhaven.com/a/boulder_01 (1.800 triángulos) | Poly Haven | CC0 |
 
+## Materiales de los edificios y utilería (CC0, Poly Haven y ambientCG; `proceso/93-materiales-y-sonido`)
+
+Licencias: Poly Haven CC0 (https://polyhaven.com/license), ambientCG CC0 (https://docs.ambientcg.com/license/). Bajadas en 1K a `/home/humodev/_01_Projects/raices_assets/` (fuera del repositorio) con `tools/materiales/bajar.py`; autores leídos de la API de Poly Haven. La lista legible por máquina es `data/fuentes_assets.json`.
+
+| Archivo | Fuente | Autor | Licencia |
+|---|---|---|---|
+| `generados/materiales/piedra_ajustada.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/japanese_stone_wall | Rico Cilliers, Charlotte Baglioni, Dario Barresi | CC0 |
+| `generados/materiales/piedra_tosca.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/stone_wall | Dario Barresi, Charlotte Baglioni | CC0 |
+| `generados/materiales/adobe.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_block_wall | Amal Kumar | CC0 |
+| `generados/materiales/barro.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_plaster | Amal Kumar | CC0 |
+| `generados/materiales/revoque.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/white_plaster_rough_01 | Rob Tuytel | CC0 |
+| `generados/materiales/paja.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/reed_roof_04 | Rob Tuytel | CC0 |
+| `generados/materiales/palma.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/thatch_roof_angled | Rob Tuytel, Dimitrios Savva | CC0 |
+| `generados/materiales/madera.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/rough_wood | Rob Tuytel | CC0 |
+| `generados/materiales/troncos.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/wood_trunk_wall | Amal Kumar | CC0 |
+| `generados/materiales/cana.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/bamboo_wall | Amal Kumar | CC0 |
+| `generados/materiales/bambu.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/bamboo_wall_02 | Amal Kumar | CC0 |
+| `generados/materiales/teja.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_roof_tiles_02 | Amal Kumar | CC0 |
+| `generados/materiales/tela.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://ambientcg.com/view?id=Fabric030 | Lennart Demes (ambientCG) | CC0 |
+| `generados/utileria/utileria.json` (pieza «cesto») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/wicker_basket_02 | Kuutti Siitonen | CC0 |
+| `generados/utileria/utileria.json` (pieza «canasto») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/wicker_basket_01 | Kuutti Siitonen | CC0 |
+| `generados/utileria/utileria.json` (pieza «vasija») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/planter_pot_clay | Amal Kumar | CC0 |
+| `generados/utileria/utileria.json` (pieza «cuenco») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/wooden_bowl_01 | Oliver Harries | CC0 |
+| `generados/utileria/utileria.json` (pieza «batea») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/carved_wooden_plate | Jan Martens | CC0 |
+| `generados/utileria/utileria.json` (pieza «tronco») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/dead_tree_trunk_02 | Jenelle van Heerden, Rico Cilliers | CC0 |
+| `generados/utileria/utileria.json` (pieza «toconcillo») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/tree_stump_01 | Rob Tuytel | CC0 |
+| `generados/utileria/utileria.json` (pieza «ramas») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/dry_branches_medium_01 | Rico Cilliers | CC0 |
+| `generados/utileria/utileria.json` (pieza «astillas») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/bark_debris_01 | Greg Zaal, Jenelle van Heerden | CC0 |
+| `generados/utileria/utileria.json` (pieza «fogon») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/stone_fire_pit | Sebastian Platen | CC0 |
+| `generados/utileria/utileria.json` (pieza «batata») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/sweet_potato | Jan Martens | CC0 |
+| `generados/utileria/utileria.json` (pieza «bananas») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/bananas | Alexander Shulha | CC0 |
+| `generados/utileria/utileria.json` (pieza «losa») y su casilla de `atlas.jpg` (`tools/materiales/utileria_blender.py`, `utileria.py`) | https://polyhaven.com/a/rock_07 | Jenelle van Heerden | CC0 |
+
+Las piezas «sacos», «troncos_pila», «mortero», «batan», «piedras», «cerco_palos», «cerco_cana» y «carreta» son obra propia (primitivas de Blender) con las texturas de tela, madera, piedra tosca y caña de arriba.
+
+## Sonidos grabados (`audio/grabado/`; `proceso/93-materiales-y-sonido`)
+
+Bajados con `tools/audio/oga_bajar.py` (verifica que la página de OpenGameArt ofrezca CC0) y `tools/audio/commons_bajar.py` (licencia leída de la API de Wikimedia Commons; solo CC0, dominio público o CC BY). Recortados, superpuestos, en bucle y llevados a la sonoridad de su categoría con `tools/audio/grabados.py`. Nada de gritos de guerra de un pueblo: solo esfuerzo y gentío sin palabras (regla de los historiadores).
+
+| Archivos | Fuente | Autor | Licencia |
+|---|---|---|---|
+| `grabado/golpe_metal_1..4.ogg`, `grabado/pelea_bucle.ogg` | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | StarNinjas | CC0 |
+| `grabado/golpe_madera_1..3.ogg`, `grabado/pelea_bucle.ogg` | https://opengameart.org/content/medieval-sound-effects-weapon-impacts | MedicineStorm | CC0 |
+| `grabado/golpe_cuerpo_1.ogg` | https://opengameart.org/content/3-melee-sounds | remaxim | CC0 |
+| `grabado/golpe_cuerpo_2.ogg`, `grabado/golpe_cuerpo_3.ogg` | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `grabado/derrumbe_1.ogg`, `grabado/derrumbe_2.ogg`, `grabado/trabajo_martillo_bucle.ogg` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `grabado/tiro_flecha_1..3.ogg` | https://opengameart.org/content/swishes-sound-pack | artisticdude | CC0 |
+| `grabado/esfuerzo_1..6.ogg`, `grabado/carga_1.ogg`, `grabado/carga_2.ogg`, `grabado/pelea_bucle.ogg` | https://opengameart.org/content/male-gruntyelling-sounds | HaelDB | CC0 — doble licencia en OpenGameArt (CC0 u OGA-BY 3.0): se usa la CC0 |
+| `grabado/derrumbe_1.ogg`, `grabado/derrumbe_2.ogg` | https://opengameart.org/content/35-wooden-crackshitsdestructions | qubodup (de Independent Nu Ljudbank) | CC0 |
+| `grabado/derrumbe_1.ogg`, `grabado/derrumbe_2.ogg` | https://opengameart.org/content/fire-crackling | AntumDeluge | CC0 |
+| `grabado/galope_bucle.ogg` | https://opengameart.org/content/horse-trotting | EZduzziteh | CC0 |
+| `grabado/trabajo_hacha_bucle.ogg` | https://opengameart.org/content/tree-chop-fall-thud | kheetor | CC0 |
+| `grabado/trabajo_martillo_bucle.ogg` | https://opengameart.org/content/saw-or-wood-impact | StarNinjas | CC0 |
+| `grabado/trabajo_azada_bucle.ogg` | https://opengameart.org/content/shovel-sound | themightyglider | CC0 |
+| `grabado/trabajo_pico_bucle.ogg` | https://opengameart.org/content/breaking-rock | themightyglider | CC0 |
+| `grabado/ambiente_monte_loop.ogg` | https://opengameart.org/content/ambient-bird-sounds | isaiah658 | CC0 |
+| `grabado/ambiente_sabana_loop.ogg` | https://opengameart.org/content/crickets-ambient-noise-loopable | Wolfgang_ | CC0 |
+| `grabado/barrito_1.ogg`, `grabado/barrito_2.ogg` | https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg | தகவலுழவன் (Wikimedia Commons) | CC0 |
+| `grabado/ambiente_ranas_loop.ogg` | https://commons.wikimedia.org/wiki/File:Night_Chorus_of_Frogs_and_Toads_in_Niger_Delta.ogg | ElemePodcast (Wikimedia Commons) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+
 ## Realismo 2: hojas de la vegetación (generadas con IA, local)
 
 | Archivo | Uso |

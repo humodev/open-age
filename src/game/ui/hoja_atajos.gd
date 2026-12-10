@@ -79,6 +79,9 @@ static func secciones() -> Array:
 			["Clic izquierdo", "elegir (arrastrá para un grupo; doble clic o Ctrl + clic: todos los del tipo en pantalla)"], # --- fluidez 5 ---
 			["Clic derecho", "mover, atacar, juntar, construir, reparar o alojar; sobre una unidad propia, seguirla y escoltarla"], # --- fluidez 5 ---
 			[grilla, "la grilla de órdenes: construir, entrenar, investigar"],
+			# --- proceso 91 --- (C-132 b) construir por edad, como el AoE4 (o por función, en Opciones)
+			["%s %s %s %s" % [_k("grilla_0"), _k("grilla_1"), _k("grilla_2"), _k("grilla_3")], "con aldeanos: los edificios de la edad I, II, III y IV (las que no llegaron, en gris); Esc vuelve"] if Teclas.construir_por_edad else ["%s · %s" % [_k("grilla_0"), _k("grilla_1")], "con aldeanos: edificios de economía · militares y defensas; Esc vuelve"],
+			["%s · %s" % [_k("grilla_8"), _k("grilla_9")], "con aldeanos: el hito de economía · el hito militar (avanzan de edad)"],
 			# --- ronda 6 --- la elección de blancos (proceso/24, 5d): ya no «lo primero que ven»
 			["%s y clic" % _k("grilla_4"), "atacar en movimiento: primero a los soldados, después a los aldeanos y a lo que tira flechas. Para tirar edificios: asedio y clic derecho sobre el edificio"],
 			# --- fin ronda 6 ---

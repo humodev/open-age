@@ -113,9 +113,10 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	ctrl = c
 	cam = camera
 	local = local_player
-	# --- menú colorido --- (proceso/80) la partida va con el tema de hud_estilo.tema_hud («oscuro»
-	# por defecto; --tema_hud=claro para probar la variante clara). El menú pone el claro después.
-	var th := str(MARCO.cfg().get("tema_hud", "oscuro"))
+	Hud.REGISTRO_GUIA.pueblo = s.dp(local_player) # --- proceso 91 --- {construir:tipo} en los textos
+	# --- menú colorido --- (proceso/80) la partida va con el tema de hud_estilo.tema_hud («claro»
+	# por defecto desde proceso/91; --tema_hud=oscuro para probar el de antes). El menú pone el claro después.
+	var th := Opciones.tema_hud_efectivo() # --- proceso 91 --- (C-133 b) claro por defecto; Opciones → Interfaz
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tema_hud="):
 			th = a.split("=")[1]
@@ -299,7 +300,7 @@ static func _anchor(c: Control, at: Vector2, r: Rect2) -> void:
 func _build_dialog() -> void:
 	_dialog = PanelContainer.new()
 	var sb := panel_box(10)
-	sb.bg_color = Color(0.06, 0.065, 0.075, 0.94)
+	sb.bg_color = Palette.fondo_hud(0.94) # --- proceso 91 ---
 	sb.border_color = Color(Palette.UI_ACCENT, 0.35)
 	sb.content_margin_left = 22
 	sb.content_margin_right = 22
@@ -665,7 +666,11 @@ func on_events(events: Array) -> void:
 		consejos.on_events(events)
 	ordenes_capa.on_events(events) # --- órdenes ---
 	alertas.on_events(events) # --- fluidez 4 ---
-	for ev in events:
+	for ev0 in events:
+		var ev: Dictionary = ev0
+		if ev.has("texto") and String(ev["texto"]).contains("{"): # --- proceso 91 --- {construir:…} y {panel:…}
+			ev = ev.duplicate()
+			ev["texto"] = Hud.REGISTRO_GUIA.texto(String(ev["texto"]), sim.data.reglas)
 		var pid: int = ev.get("player", -2)
 		match ev["t"]:
 			# --- avisos --- (cada suceso con su tipo; los que tienen lugar se pueden saltar con Espacio)
@@ -838,7 +843,7 @@ func _build_help() -> void:
 		if dd.has_mod("recurso_propio"):
 			civ_txt += "\nRecurso propio: %s." % dd.mod("recurso_propio")["nombre"]
 		civ_txt += "\nEdades: %s.\nDebilidad: %s" % [", ".join(c.get("edades", [])), c.get("debilidad", "")]
-	var controls := "Clic izquierdo: seleccionar (arrastrar para un grupo; doble clic: todos los del tipo)\nClic derecho: mover, atacar, recolectar, construir, reparar o alojar\nGrilla Q W E R / A S D F / Z X C V: construir, entrenar, investigar\nAldeanos: Q economía y W militar (submenús; Esc o V vuelve) · Z hito de economía · X hito militar\nLos grupos marchan en formación; Alt + clic derecho: suelto, para retirarse\nA y clic: atacar en movimiento · S: detener · F: refugiarse · Supr: eliminar\nCtrl + 0…9: asignar grupo · Mayús + 0…9: sumar al grupo · H: recorre los centros (dos veces: centra) · . : aldeano inactivo · Z en el centro o %s: campana (otra vez: calma)\nEspacio: ir al último ataque o suceso · Inicio: recorrer los avisos anteriores\n. y , : aldeano y militar ocioso (Mayús: todos) · M: militares · T: todos del tipo · Tab: producción · D: mantener · E: patrullar · Alt + clic: bengala\n%s…%s: ir a la cámara guardada (Ctrl + %s…%s la guarda, como AoE4; también Alt + 1…8)\nFlechas, bordes o botón del medio: cámara · %s: velocidad · Esc: pausa\nLas teclas se cambian en Opciones → Teclas" % [Teclas.texto("campana"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("velocidad")]
+	var controls := "Clic izquierdo: seleccionar (arrastrar para un grupo; doble clic: todos los del tipo)\nClic derecho: mover, atacar, recolectar, construir, reparar o alojar\nGrilla Q W E R / A S D F / Z X C V: construir, entrenar, investigar\n%s\nLos grupos marchan en formación; Alt + clic derecho: suelto, para retirarse\nA y clic: atacar en movimiento · S: detener · F: refugiarse · Supr: eliminar\nCtrl + 0…9: asignar grupo · Mayús + 0…9: sumar al grupo · H: recorre los centros (dos veces: centra) · . : aldeano inactivo · Z en el centro o %s: campana (otra vez: calma)\nEspacio: ir al último ataque o suceso · Inicio: recorrer los avisos anteriores\n. y , : aldeano y militar ocioso (Mayús: todos) · M: militares · T: todos del tipo · Tab: producción · D: mantener · E: patrullar · Alt + clic: bengala\n%s…%s: ir a la cámara guardada (Ctrl + %s…%s la guarda, como AoE4; también Alt + 1…8)\nFlechas, bordes o botón del medio: cámara · %s: velocidad · Esc: pausa\nLas teclas se cambian en Opciones → Teclas" % [Grilla.ayuda_construir(), Teclas.texto("campana"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("marcador_1"), Teclas.texto("marcador_4"), Teclas.texto("velocidad")]
 	_help = _make_dialog("Cómo se juega", civ_txt + "\n\n" + controls, [["Cerrar", func() -> void: _help.visible = false]])
 	(_help.get_meta("body") as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	(_help.get_meta("body") as Label).custom_minimum_size = Vector2(760, 0)
@@ -1154,7 +1159,9 @@ class ObjectivesPanel:
 		# --- fin aprender ---
 		var y := 34.0
 		var lines: Array = []
-		for o in list:
+		for o0 in list:
+			var o: Dictionary = o0.duplicate() # --- proceso 91 --- textos con {construir:…}
+			o["texto"] = Hud.REGISTRO_GUIA.texto(String(o["texto"]), hud.sim.data.reglas)
 			var txt: String = o["texto"]
 			var h := Hud.font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, size.x - 50, Hud.ts(14)).y
 			if o["estado"] == "hecho": # --- aprender ---
@@ -1294,7 +1301,7 @@ class TopBar:
 			var col := Color(rp.get("color", "#cccccc"))
 			Glyphs.draw(self, rp.get("icono", "riqueza"), Rect2(x, 13, 28, 28), col)
 			var cap: int = p.get("tope_" + rp["clave"], 0)
-			draw_string(Hud.font_b, Vector2(x + 34, 34), str(p["res"].get(rp["clave"], 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(19), col.lightened(0.3))
+			draw_string(Hud.font_b, Vector2(x + 34, 34), str(p["res"].get(rp["clave"], 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(19), Palette.legible(col) if Palette.claro() else col.lightened(0.3)) # --- proceso 91 ---
 			draw_string(Hud.font, Vector2(x + 34 + 44, 34), "/%d" % cap if cap > 0 else "", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13), Palette.UI_DIM)
 			x += 130
 		Hud.MARCO.divisor(self, Vector2(x - 6, 10), Vector2(x - 6, size.y - 10)) # --- interfaz como AoE4 ---
@@ -1443,6 +1450,27 @@ class CommandCard:
 			accept_event()
 		# --- fin grilla ---
 
+	## --- proceso 91 --- (C-132 b) Pestañas «I Q · II W · III E · IV R» junto al título del panel de
+	## edad: la abierta resaltada, las que no llegaron en gris. Las teclas, las de la grilla.
+	func _pestanas_edad(x0: float) -> void:
+		var age := int(hud.sim.players[hud.local]["age"])
+		var abierta := Grilla.edad_de(hud.ctrl.submenu)
+		var x := x0
+		for a in range(1, 5):
+			var txt := "%s %s" % [Grilla.ROMANOS[a], Controller.etiqueta(a - 1)]
+			var w := Hud.font_b.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + 14
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(Iconos.color_edad(a), 0.9) if a == abierta else Hud.MARCO.fondo_plano()
+			sb.border_color = Color(Palette.UI_ACCENT, 0.6) if a == abierta else Color(Palette.UI_DIM, 0.35)
+			sb.set_border_width_all(1)
+			sb.border_width_bottom = 0
+			sb.corner_radius_top_left = 5
+			sb.corner_radius_top_right = 5
+			draw_style_box(sb, Rect2(x, -21, w, 21))
+			var tc := Iconos.texto_sobre(Iconos.color_edad(a)) if a == abierta else (Palette.UI_TEXT if a <= age else Palette.UI_DIM)
+			draw_string(Hud.font_b, Vector2(x, -6), txt, HORIZONTAL_ALIGNMENT_CENTER, w, Hud.ts(12), tc)
+			x += w + 3
+
 	func _draw() -> void:
 		# --- interfaz como AoE4 --- (proceso/67) parte de la banda de abajo: pegada al borde
 		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), Hud.pegado_banda(false), true, not Hud.pegado_banda(false).has("izq"))
@@ -1452,8 +1480,8 @@ class CommandCard:
 		var cmds := hud.ctrl.commands()
 		# --- grilla --- (pestaña con el submenú abierto, encima de la grilla)
 		if hud.ctrl.submenu != Grilla.RAIZ and (hud.ctrl.grilla_aldeano() or hud.ctrl.submenu == Controller.INVESTIGAR or hud.ctrl.submenu == Controller.ESCUELA or hud.ctrl.submenu == Controller.HERRERIA): # --- ronda 6 --- (herrería: ronda 7)
-			var title := "ECONOMÍA" if hud.ctrl.submenu == Grilla.ECONOMIA else "INVESTIGACIONES" if hud.ctrl.submenu == Controller.INVESTIGAR else "HERRERÍA" if hud.ctrl.submenu == Controller.HERRERIA else String(hud.ctrl.escuela_info()["nombre"]).to_upper() if hud.ctrl.submenu == Controller.ESCUELA else "MILITAR Y DEFENSA"
-			var tw := Hud.font_b.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + 92
+			var title: String = ("EDAD " + Grilla.ROMANOS[Grilla.edad_de(hud.ctrl.submenu)]) if Grilla.es_edad(hud.ctrl.submenu) else "ECONOMÍA" if hud.ctrl.submenu == Grilla.ECONOMIA else "INVESTIGACIONES" if hud.ctrl.submenu == Controller.INVESTIGAR else "HERRERÍA" if hud.ctrl.submenu == Controller.HERRERIA else String(hud.ctrl.escuela_info()["nombre"]).to_upper() if hud.ctrl.submenu == Controller.ESCUELA else "MILITAR Y DEFENSA"
+			var tw := maxf(Hud.font_b.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + 92, Hud.font_b.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + Hud.font.get_string_size("Esc vuelve", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + 34) # --- proceso 91 --- con texto grande no se pisan
 			var tab := StyleBoxFlat.new()
 			tab.bg_color = Hud.MARCO.fondo_plano() # --- interfaz como AoE4 ---
 			tab.border_color = Color(Palette.UI_ACCENT, 0.6)
@@ -1464,6 +1492,8 @@ class CommandCard:
 			draw_style_box(tab, Rect2(0, -24, tw, 24))
 			draw_string(Hud.font_b, Vector2(10, -7), title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12), Palette.UI_ACCENT)
 			draw_string(Hud.font, Vector2(0, -7), "Esc vuelve", HORIZONTAL_ALIGNMENT_RIGHT, tw - 10, Hud.ts(12), Palette.UI_DIM)
+			if Grilla.es_edad(hud.ctrl.submenu): # --- proceso 91 --- las cuatro edades al lado, como el AoE4
+				_pestanas_edad(tw + 6)
 		# --- fin grilla ---
 		# --- ronda 6 --- con aldeanos y tropas elegidos, de quién es la grilla y que Tab cambia
 		elif hud.ctrl.seleccion_mixta():
@@ -1677,7 +1707,7 @@ class SelectionPanel:
 		var sb := StyleBoxFlat.new()
 		sb.set_corner_radius_all(8)
 		var team := Palette.team(e.owner)
-		sb.bg_color = Color(team, 0.22) if e.owner >= 0 else Color(1, 1, 1, 0.05)
+		sb.bg_color = Color(team, 0.22) if e.owner >= 0 else Palette.filete(0.05)
 		sb.border_color = Color(team, 0.7) if e.owner >= 0 else Palette.UI_LINE
 		sb.set_border_width_all(1)
 		draw_style_box(sb, r)
@@ -1693,7 +1723,7 @@ class SelectionPanel:
 			Retratos.dibujar(self, rt, r.grow(-2), "busto") # --- arte en la interfaz --- cabeza y torso
 		else:
 			var icon := Glyphs.resolve(e.def, e.type) if not e.is_resource() else e.res_kind
-			var col: Color = Palette.UI_TEXT if not e.is_resource() else Palette.RES[e.res_kind]
+			var col: Color = Palette.UI_TEXT if not e.is_resource() else Palette.legible(Palette.RES[e.res_kind])
 			Glyphs.draw(self, icon, r.grow(-18), col)
 		if pintado:
 			Hud.MARCO.medallon(self, r)
@@ -1707,7 +1737,7 @@ class SelectionPanel:
 		return sb
 
 	func _bar(r: Rect2, k: float, col: Color) -> void:
-		draw_rect(r, Color(0, 0, 0, 0.45))
+		draw_rect(r, Palette.sombra(0.45))
 		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0, 1), r.size.y)), col)
 
 	## --- interfaz como AoE4 --- (proceso/67) Cabecera con el nombre sobre el color del dueño y
@@ -1738,7 +1768,7 @@ class SelectionPanel:
 		var who := "Naturaleza" if e.owner < 0 else ("Tu pueblo" if e.owner == hud.local else "Rival · %s" % preload("res://src/game/ui/panel_comun.gd").player_name(sim, e.owner, hud.local))
 		draw_string(Hud.font, Vector2(x, 45), who, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(14), Palette.UI_TEXT.darkened(0.18)) # --- interfaz como AoE4 --- (sobre el color del dueño)
 		if e.is_resource():
-			draw_string(Hud.font_b, Vector2(x, 96 + dy), "%d %s restantes" % [e.amount, Palette.RES_NAMES[e.res_kind].to_lower()], HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(17), Palette.RES[e.res_kind])
+			draw_string(Hud.font_b, Vector2(x, 96 + dy), "%d %s restantes" % [e.amount, Palette.RES_NAMES[e.res_kind].to_lower()], HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(17), Palette.legible(Palette.RES[e.res_kind]))
 			return
 		var hp_col := Palette.UI_GOOD if e.hp * 3 > e.hp_max else Palette.UI_BAD
 		_bar(Rect2(14, 134 + dy, 112, 7), float(e.hp) / float(e.hp_max), hp_col)
@@ -1840,11 +1870,11 @@ class SelectionPanel:
 						var k := float(e.queue_progress) / qt
 						_bar(Rect2(r.position.x + 3, r.end.y - 6, r.size.x - 6, 4), k, Palette.UI_ACCENT)
 						# --- interfaz como AoE4 --- segundos que faltan, arriba a la derecha
-						var falta := ceili((qt - float(e.queue_progress)) * float(sim.tick_ms) / 1000.0)
+						var falta := ceili((qt - float(e.queue_progress)) / 1000.0) # --- proceso 91 --- los dos en ms (decía 1650 s)
 						if falta > 0:
 							var ft := "%d s" % falta
 							var fw := Hud.font_b.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(11)).x + 6
-							draw_rect(Rect2(r.end.x - fw - 1, r.position.y + 1, fw, 15), Color(0, 0, 0, 0.6))
+							draw_rect(Rect2(r.end.x - fw - 1, r.position.y + 1, fw, 15), Palette.pastilla(0.6))
 							draw_string(Hud.font_b, Vector2(r.end.x - fw - 1, r.position.y + 13), ft, HORIZONTAL_ALIGNMENT_CENTER, fw, Hud.ts(11), Palette.UI_TEXT)
 					var idx: int = i
 					var bid := e.id
@@ -1864,7 +1894,7 @@ class SelectionPanel:
 						var br := Rect2(size.x - 70 + j * 28, 133 + dy, 24, 20)
 						var bsb := StyleBoxFlat.new()
 						bsb.set_corner_radius_all(4)
-						bsb.bg_color = Color(1, 1, 1, 0.08)
+						bsb.bg_color = Palette.velo(0.08)
 						draw_style_box(bsb, br)
 						draw_string(Hud.font_b, br.position + Vector2(0, 15), "−" if j == 0 else "+", HORIZONTAL_ALIGNMENT_CENTER, br.size.x, Hud.ts(15), Palette.UI_TEXT)
 						var sg := -1 if j == 0 else 1
@@ -1921,7 +1951,7 @@ class SelectionPanel:
 
 	func _fondo_retrato(sb: StyleBoxFlat, def: Dictionary, owner: int) -> void:
 		sb.bg_color = Color(FONDO_FUNCION[clase_funcion(def)], 0.42)
-		sb.border_color = Color(Palette.team(owner), 0.55) if owner >= 0 else Color(1, 1, 1, 0.08)
+		sb.border_color = Color(Palette.team(owner), 0.55) if owner >= 0 else Palette.filete(0.08)
 	# --- fin fluidez 5 ---
 
 	func _multi(sel: Array[SimEntity]) -> void:
@@ -1957,8 +1987,8 @@ class SelectionPanel:
 					var r := Rect2(x, y, lado, lado)
 					var sb := StyleBoxFlat.new()
 					sb.set_corner_radius_all(5)
-					sb.bg_color = Color(Palette.team(e.owner), 0.18) if e.owner >= 0 else Color(1, 1, 1, 0.05)
-					sb.border_color = Color(1, 1, 1, 0.08)
+					sb.bg_color = Color(Palette.team(e.owner), 0.18) if e.owner >= 0 else Palette.filete(0.05)
+					sb.border_color = Palette.filete(0.08)
 					sb.set_border_width_all(1)
 					_fondo_retrato(sb, e.def, e.owner) # --- fluidez 5 ---
 					draw_style_box(sb, r)
@@ -1984,7 +2014,7 @@ class SelectionPanel:
 				var sb := StyleBoxFlat.new()
 				sb.set_corner_radius_all(7)
 				sb.bg_color = Color(Palette.team(hud.local), 0.18)
-				sb.border_color = Color(1, 1, 1, 0.08)
+				sb.border_color = Palette.filete(0.08)
 				sb.set_border_width_all(1)
 				_fondo_retrato(sb, (list[0] as SimEntity).def, (list[0] as SimEntity).owner) # --- fluidez 5 ---
 				draw_style_box(sb, r)
@@ -2040,7 +2070,10 @@ class SelectionPanel:
 		var out: Array[String] = []
 		if civil:
 			out.append("Clic derecho en un árbol, arbusto, veta o animal: juntan. En una obra: construyen.")
-			out.append("%s Economía · %s Militar · %s Detener · %s Refugio" % [k.call("economia", 0), k.call("militar", 1), k.call("detener", 5), k.call("refugio", 7)])
+			if Teclas.construir_por_edad: # --- proceso 91 ---
+				out.append("%s %s %s %s Edades I–IV · %s Detener · %s Refugio" % [Controller.etiqueta(0), Controller.etiqueta(1), Controller.etiqueta(2), Controller.etiqueta(3), k.call("detener", 5), k.call("refugio", 7)])
+			else:
+				out.append("%s Economía · %s Militar · %s Detener · %s Refugio" % [k.call("economia", 0), k.call("militar", 1), k.call("detener", 5), k.call("refugio", 7)])
 		elif mil:
 			out.append("Clic derecho: mover o atacar. %s y clic: avanzan peleando con lo que encuentren." % k.call("atacar", 4))
 			out.append("Ctrl + número: grupo · %s Detener · %s Refugio" % [k.call("detener", 5), k.call("refugio", 7)])

@@ -50,13 +50,13 @@ func armar(padre: Node3D, sim: Sim, material: Material) -> void:
 	_vivos = []
 	var map := sim.map
 	var n := map.n
-	var det: Dictionary = Ambiente.of(sim.terrain)["detalle"]
+	var det: Dictionary = Ambiente.of(sim.skin)["detalle"]
 	var seco := clampf(float(sim.terrain_def().get("seco", 10)) / 100.0, 0.0, 1.0)
 	# Pesos de cada cosa: los del terreno húmedo y los del seco, mezclados por lo seco del
 	# terreno; el bioma pisa lo que quiera (grano.terrenos).
 	var ph: Dictionary = g.get("pesos_humedo", {})
 	var ps: Dictionary = g.get("pesos_seco", {})
-	var pt: Dictionary = g.get("terrenos", {}).get(sim.terrain, {})
+	var pt: Dictionary = g.get("terrenos", {}).get(sim.skin, g.get("terrenos", {}).get(Ambiente.como(sim.skin), {}))
 	var pesos: Array[float] = []
 	var total := 0.0
 	for k: String in NOMBRES:
@@ -69,7 +69,7 @@ func armar(padre: Node3D, sim: Sim, material: Material) -> void:
 	var maximo := float(por_casilla[por_casilla.size() - 1])
 	var lad_k := float(g.get("ladera_piedritas_pct", 250)) / 100.0
 	var esc: Array = g.get("escala", [0.8, 1.3])
-	var mallas := _mallas(det, g, sim.terrain)
+	var mallas := _mallas(det, g, sim.skin)
 	var nb := ceili(n / float(BLOQUE))
 	var listas := [] # bloque * tipos + tipo -> [[nivel, transform, tx, ty, brillo]]
 	listas.resize(nb * nb * NOMBRES.size())

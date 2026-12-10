@@ -70,6 +70,8 @@ func setup(s: Sim, c: RtsCamera, controller: Controller, local_player: int) -> v
 		_niebla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var sm := ShaderMaterial.new()
 		sm.shader = _SHADER_NIEBLA
+		if Palette.claro(): # --- proceso 91 --- la niebla en sepia sobre el papel (hud_estilo.claro.minimapa_niebla)
+			sm.set_shader_parameter("color_niebla", Color(str(Hud.MARCO.cfg().get("claro", {}).get("minimapa_niebla", "000000"))))
 		_niebla.material = sm
 		_niebla.draw.connect(_draw_niebla)
 		add_child(_niebla)
@@ -284,7 +286,7 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Borde del mapa.
 	var corners := PackedVector2Array([xf * Vector2(0, 0), xf * Vector2(n, 0), xf * Vector2(n, n), xf * Vector2(0, n), xf * Vector2(0, 0)])
-	draw_polyline(corners, Color(1, 1, 1, 0.12), 1.0, true)
+	draw_polyline(corners, Palette.filete(0.12), 1.0, true)
 	_draw_chips() # --- fluidez 4 ---
 
 

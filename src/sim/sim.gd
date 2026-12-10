@@ -42,6 +42,12 @@ var winner_team := -1
 var end_reason := ""
 var _time_limit_tick := 0 # tick del tiempo límite (opts.tiempo_limite_min); 0 = sin límite
 var terrain := ""
+# --- mapas con pregunta --- (proceso/92) bioma de los mapas con forma (reglas.biomas) y piel: la
+# clave de la imagen (ambiente, vegetación, suelo). En los terrenos de antes, la piel es el terreno.
+var biome := ""
+var skin := ""
+var _tdef := {} # terrain_def() ya mezclado con lo del bioma
+var _formas: SimFormas = null # mientras se arma el mapa
 var water_form := "" # forma del agua elegida (cruce, lago, costados, anillo, brazos)
 var rivers: Array = [] # trazos de río para la imagen; no son estado
 var _fort_gaps: Array = [] # [jugador, casillas, puerta] de las salidas de cada fortín
@@ -165,8 +171,10 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	_time_limit_tick = int(opts.get("tiempo_limite_min", 0)) * 60000 / tick_ms
 	terrain = opts.get("terreno", "")
 	if terrain == "":
-		var kinds: Array = data.reglas["terrenos"].keys()
+		# --- mapas con pregunta --- al azar, uno de los cinco (reglas.mapas_azar)
+		var kinds: Array = data.reglas.get("mapas_azar", data.reglas["terrenos"].keys())
 		terrain = kinds[rng.range_i(0, kinds.size() - 1)]
+	_pick_biome(str(opts.get("bioma", "")))
 	# Equipos fijos durante la partida; las puertas dejan pasar a todo el equipo (docs/11, paso 4).
 	for pid in players.size():
 		_teams.append(int(players[pid].get("equipo", pid)))
@@ -5470,7 +5478,9 @@ func _generate_map() -> void:
 					_seed_by_forest(pid, bases[pid % 4], String(sem["tipo"]), int(sem.get("cantidad", -1)), int(sem.get("dist_min", 7)), int(sem.get("dist_max", 22)))
 
 	# Sitios sagrados: uno al centro y pares simétricos (docs/05, "Victoria").
-	if players.size() == 2 and not _opts.get("sin_sitios", false):
+	if _formas != null and players.size() == 2 and not _opts.get("sin_sitios", false):
+		_formas.place_sites() # --- mapas con pregunta ---
+	elif players.size() == 2 and not _opts.get("sin_sitios", false):
 		var sites: int = data.reglas["sitios"]["cantidad"]
 		var spots: Array[Vector2i] = [Vector2i(n / 2 - 1, n / 2 - 1), Vector2i(n / 2 - 18, n / 2 + 14), Vector2i(n / 2 + 16, n / 2 - 16)]
 		for i in mini(sites, spots.size()):
@@ -5495,11 +5505,15 @@ func _generate_map() -> void:
 	# Recursos disputados en el centro.
 	var mid := n / 2
 	# Arcilla del centro (disputada) y de flanco (propia).
-	_res_sym_near("riqueza", Vector2i(mid - 9, mid + 5), _min_amt("riqueza", int(cl.get("centro_por_jugador", -1))), false)
+	if _formas == null:
+		_res_sym_near("riqueza", Vector2i(mid - 9, mid + 5), _min_amt("riqueza", int(cl.get("centro_por_jugador", -1))), false)
 	_res_sym("riqueza", c0 + _scale_dir(picks[5], int(cl.get("flanco_dist", 18))), _min_amt("riqueza", int(cl.get("flanco", -1))), true)
 	# Lejos y disputado: escala con las casillas por jugador (proceso/32-ronda-8/02).
-	_res_sym_near("roca", Vector2i(mid + 8, mid - 16), _far_amt("roca", "roca_lejos"), false)
-	_res_sym_near("riqueza", Vector2i(mid + 14, mid + 6), _far_amt("riqueza", "riqueza_lejos"), false)
+	if _formas != null:
+		_formas.place_contested() # --- mapas con pregunta --- sobre las costuras y en la hoya
+	else:
+		_res_sym_near("roca", Vector2i(mid + 8, mid - 16), _far_amt("roca", "roca_lejos"), false)
+		_res_sym_near("riqueza", Vector2i(mid + 14, mid + 6), _far_amt("riqueza", "riqueza_lejos"), false)
 	_cluster_sym("arbusto", Vector2i(mid - 18, mid + 2), 6)
 
 	# Bosques.
@@ -5514,6 +5528,12 @@ func _generate_map() -> void:
 			continue
 		_blob_sym(c, rng.range_i(3, 6), 78)
 		made += 1
+	if _formas != null:
+		# --- mapas con pregunta --- el monte de la forma, con los mercados ya puestos: el monte los
+		# rodea y las picadas llegan a ellos (puestos después quedaban encerrados en Monte cerrado).
+		if players.size() == 2 and not _opts.get("sin_sitios", false) and not _opts.get("sin_mercados", false):
+			comercio.place_1v1()
+		_formas.plant()
 	# Matorral suelto en mapas secos.
 	for k in int(td.get("arbustos_extra", 0)):
 		var c := Vector2i(rng.range_i(8, n - 9), rng.range_i(8, n - 9))
@@ -5530,8 +5550,9 @@ func _generate_map() -> void:
 	# --- comercio --- dos mercados neutrales sobre la mediatriz (proceso/33-comercio, §1). Al final,
 	# talando alrededor: los bosques y el resto del mapa quedan como sin ellos (la primera victoria
 	# del principiante bajaba de 2 de 3 a 0 de 3 con los bosques corridos).
-	if players.size() == 2 and not _opts.get("sin_sitios", false) and not _opts.get("sin_mercados", false):
+	if _formas == null and players.size() == 2 and not _opts.get("sin_sitios", false) and not _opts.get("sin_mercados", false):
 		comercio.place_1v1()
+	_formas = null
 
 
 ## ¿Mapa para muchos jugadores? Escaramuza de 3 o más (las campañas usan sus bases fijas).
@@ -5649,6 +5670,9 @@ func _generate_map_n() -> void:
 	# Si el lugar cae en el agua o está ocupado, se acerca al centro hasta que entre: antes se
 	# perdía en silencio (islas quedaba con 1 sitio; jugadores de prueba, proceso/22).
 	var mid := Vector2i(n / 2, n / 2)
+	if _formas != null: # --- mapas con pregunta --- los pone la forma (claros, islas, la cima)
+		_formas.place_sites()
+		spots = []
 	for sp in spots:
 		var placed := false
 		for k in 9:
@@ -5667,18 +5691,20 @@ func _generate_map_n() -> void:
 			if placed:
 				break
 	# Arcilla del centro: 1000 por jugador, en anillo.
-	for i in np:
+	for i in (0 if _formas != null else np):
 		var d: Vector2i = _base_dirs[i]
 		_res_at("riqueza", Vector2i(n / 2, n / 2) - Vector2i(d.x * 9 / 1000, d.y * 9 / 1000), _min_amt("riqueza", int(cl.get("centro_por_jugador", 1000))), -1)
 	# Lejos y disputado (proceso/32-ronda-8/02): entre cada par de bases vecinas, una veta de
 	# piedra un poco hacia afuera y una de riqueza un poco hacia el centro (el sitio queda a 1/3).
 	# Cada par la comparte: por jugador toca lo de una veta de cada una; escala con las casillas.
-	for i in np:
+	for i in (0 if _formas != null else np):
 		var a: Vector2i = ring_bases[i] + Vector2i(2, 2)
 		var b: Vector2i = ring_bases[(i + 1) % np] + Vector2i(2, 2)
 		var mb := (a + b) / 2
 		_res_at("roca", mb - (mid - mb) / 8, _far_amt("roca", "roca_lejos"), -1)
 		_res_at("riqueza", mb + (mid - mb) / 6, _far_amt("riqueza", "riqueza_lejos"), -1)
+	if _formas != null:
+		_formas.place_contested() # --- mapas con pregunta ---
 	# --- comercio --- mercados neutrales entre equipos o entre bases vecinas (proceso/33, §1),
 	# antes de los bosques: los bosques no se les ponen encima.
 	if not _opts.get("sin_mercados", false):
@@ -5694,6 +5720,9 @@ func _generate_map_n() -> void:
 			continue
 		_blob_at(fc, rng.range_i(3, 6), 78)
 		made += 1
+	if _formas != null:
+		_formas.plant() # --- mapas con pregunta --- el monte de la forma
+		_formas = null
 	for i in n:
 		for depth in int(terrain_def().get("borde", 3)):
 			var chance := 70 - depth * 25
@@ -6180,9 +6209,43 @@ func _cluster_sym(type: String, c: Vector2i, count: int) -> void:
 			spawn_resource(type, m.x, m.y)
 
 
-## Parámetros del tipo de mapa (reglas.json, "terrenos").
+## Parámetros del tipo de mapa (reglas.json, "terrenos"). En los mapas con forma, con la piel del
+## bioma encima (seco, tinte, arboles, suavizado, neutral: lo que lee la imagen y la feria).
 func terrain_def() -> Dictionary:
-	return data.reglas["terrenos"].get(terrain, data.reglas["terrenos"]["llano"])
+	if _tdef.is_empty() or _tdef.get("_clave", "") != terrain + "/" + biome:
+		var td: Dictionary = data.reglas["terrenos"].get(terrain, data.reglas["terrenos"]["llano"])
+		_tdef = td.duplicate()
+		if biome != "":
+			var b: Dictionary = data.reglas.get("biomas", {}).get(biome, {})
+			for k in ["seco", "tinte", "arboles", "suavizado", "neutral"]:
+				if b.has(k):
+					_tdef[k] = b[k]
+		_tdef["_clave"] = terrain + "/" + biome
+	return _tdef
+
+
+## --- mapas con pregunta --- (proceso/92; C-141 a) El bioma va aparte del mapa: el pedido si existe;
+## si no, el de alguno de los pueblos de la partida (con la semilla). Solo en los mapas con forma.
+func _pick_biome(want: String) -> void:
+	biome = ""
+	skin = terrain
+	var td: Dictionary = data.reglas["terrenos"].get(terrain, {})
+	if not td.has("forma"):
+		return
+	var bm: Dictionary = data.reglas.get("biomas", {})
+	var keys: Array = bm.keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
+	if bm.has(want) and not want.begins_with("_"):
+		biome = want
+	else:
+		var cands: Array = []
+		for p in players:
+			for k in keys:
+				if (bm[k].get("pueblos", []) as Array).has(str(p["civ"])) and not cands.has(k):
+					cands.append(k)
+		if cands.is_empty():
+			cands = keys
+		biome = cands[rng.range_i(0, cands.size() - 1)]
+	skin = biome
 
 
 ## Relieve y agua con simetría puntual; las bases quedan llanas (D-027, docs/10).
@@ -6190,6 +6253,12 @@ func _generate_terrain() -> void:
 	var td := terrain_def()
 	if _opts.has("relieve"):
 		_relief_real(_opts["relieve"], td.get("relieve", {}).get("umbrales", [72, 90]))
+		return
+	if td.has("forma"): # --- mapas con pregunta --- (proceso/92)
+		_formas = SimFormas.new(self, td["forma"], data.reglas.get("biomas", {}).get(biome, {}))
+		_formas.carve()
+		water_form = str(td["forma"].get("tipo", ""))
+		_ensure_crossings()
 		return
 	if td.has("relieve"):
 		_relief_noise(td["relieve"])

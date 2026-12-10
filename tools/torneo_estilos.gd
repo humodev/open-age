@@ -7,7 +7,9 @@ extends SceneTree
 ## ganador y cómo, minuto, edades y tiempos, el plan de cada estilo (lo que dice `verifica`),
 ## puntaje al minuto 15 (remontadas), qué decidió la partida y, en el día a día, las trabas.
 ##   godot --headless --path . -s tools/torneo_estilos.gd -- --nivel=experto --minutes=45 --por=24 \
-##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N]
+##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=pampa] [--bioma=andino]
+## --- mapas con pregunta --- (proceso/92; docs/diseno/32, N1) --terreno= juega todo en ese mapa (sin él,
+## el de la semilla) y --bioma= fija la piel; la línea de cada partida dice el mapa y el bioma.
 ## En paralelo y con el resumen: tools/torneo_estilos.sh. Cada proceso juega `hilos` partidas a la
 ## vez (cada partida es una Sim propia; solo se protege la creación y la salida).
 
@@ -19,6 +21,8 @@ var _next := 0
 var _games: Array = []
 var _minutes := 45
 var _data: SimData
+var _terreno := "" # --- mapas con pregunta ---
+var _bioma := ""
 
 
 func _init() -> void:
@@ -27,6 +31,8 @@ func _init() -> void:
 		var kv := x.trim_prefix("--").split("=")
 		a[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_minutes = int(a["minutes"])
+	_terreno = str(a.get("terreno", ""))
+	_bioma = str(a.get("bioma", ""))
 	_data = SimData.load_default()
 	var all := _schedule(str(a["nivel"]), int(a["por"]), str(a["solo"]))
 	var part := int(str(a["parte"]).split("/")[0])
@@ -112,7 +118,12 @@ func _name(p: Dictionary) -> String:
 
 func _play(g: Dictionary) -> Dictionary:
 	_mutex.lock()
-	var s := Sim.new(int(g["semilla"]), 2, null, {"civs": g["civs"]})
+	var opts := {"civs": g["civs"]}
+	if _terreno != "":
+		opts["terreno"] = _terreno
+	if _bioma != "":
+		opts["bioma"] = _bioma
+	var s := Sim.new(int(g["semilla"]), 2, null, opts)
 	_mutex.unlock()
 	var ais := []
 	for pid in 2:
@@ -159,7 +170,7 @@ func _play(g: Dictionary) -> Dictionary:
 		score15 = [s.score(0), s.score(1)]
 	var final_sc := [s.score(0), s.score(1)]
 	var comeback: bool = winner >= 0 and score15[winner] < score15[1 - winner]
-	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"],
+	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"], "terreno": s.terrain, "bioma": s.biome,
 		"ganador": winner, "estilo_ganador": names[winner] if winner >= 0 else "", "civ_ganadora": g["civs"][winner] if winner >= 0 else "",
 		"como": how, "min": s.tick / 600, "edades": [s.players[0]["age"], s.players[1]["age"]],
 		"puntaje": final_sc, "puntaje_15": score15, "remontada": comeback, "decidio": _decided(s, winner, how),

@@ -47,6 +47,7 @@ func _init() -> void:
 	_medir_texturas()
 	_medir_legibilidad()
 	_medir_tema_claro() # --- menú colorido --- (proceso/80)
+	_medir_hud_claro() # --- proceso 91 --- (C-133 b) el HUD claro, de fábrica
 	print("Peor caso de cada regla (ΔE, o contraste para los textos):")
 	var claves := _peor.keys()
 	claves.sort()
@@ -240,6 +241,60 @@ func _medir_tema_claro() -> void:
 		if p < piso * 0.97:
 			_fallas.append("%s: %.4f < %.4f" % [nombre, p, piso])
 	Palette.tema("oscuro")
+
+
+## --- proceso 91 --- (C-133 b) El HUD claro, ahora el de fábrica, en los cinco modos de color: los
+## estados de las casillas (data/iconos.json → estados_claro), el texto de las edades (texto_claro),
+## los recursos escritos (Palette.legible) y la tinta sobre las pastillas, todos a 4,5:1 sobre el
+## papel más oscuro; la letra de la tecla y lo bloqueado (glifo y nombre sobre el gris de tinta);
+## los estados que conviven en la grilla separados en las cuatro visiones; las edades vecinas
+## separadas entre sí; y los equipos 1 a 4 contra el papel.
+func _medir_hud_claro() -> void:
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/interfaz.json"))
+	var papel_min := Color(str(all.get("menu_colorido", {}).get("papel", {}).get("papel_min", "e2d3b6")))
+	var ic: Dictionary = Iconos.cfg()
+	for modo in Palette.MODOS_ORDEN:
+		Palette.aplicar(modo)
+		Palette.tema("claro")
+		var pre := "HUD claro (%s): " % modo
+		var textos: Array = []
+		for k: String in (ic.get("estados_claro", {}) as Dictionary):
+			if not k.begins_with("_"):
+				textos.append(["estado «%s»" % k, Iconos.color_estado(k, Color.BLACK)])
+		for a in range(1, 5):
+			textos.append(["texto de la edad %d" % a, Iconos.texto_edad(a)])
+		for k: String in Palette.RES:
+			textos.append(["recurso escrito «%s»" % k, Palette.legible(Palette.RES[k])])
+		var chip := papel_min.blend(Palette.pastilla(0.62))
+		var bloqueo := papel_min.blend(EstadoCasilla.fondo_bloqueo())
+		var pares: Array = []
+		for t: Array in textos:
+			pares.append([t[0] + " sobre el papel más oscuro", t[1], papel_min, CONTRASTE_TEXTO])
+		pares.append(["tinta sobre la pastilla (letra de la tecla, cola, lo que falta)", Palette.UI_TEXT, chip, CONTRASTE_TEXTO])
+		pares.append(["número del recurso que falta sobre la pastilla", EstadoCasilla._texto_recurso(Palette.RES["madera"]), chip, CONTRASTE_TEXTO])
+		pares.append(["nombre atenuado de lo bloqueado", EstadoCasilla._dim(), bloqueo, CONTRASTE_TEXTO])
+		pares.append(["glifo de lo bloqueado (no es texto: 3:1)", EstadoCasilla.glifo_bloqueo(), bloqueo, 3.0])
+		for p: Array in pares:
+			var k := contraste(p[1], p[2])
+			var nombre: String = "HUD claro: " + p[0]
+			if not _peor.has(nombre) or k < _peor[nombre][0]:
+				_peor[nombre] = [k, "%.2f:1 en %s" % [k, modo]]
+			if k < float(p[3]):
+				_fallas.append("%s%s: %.2f:1 (mínimo %.1f)" % [pre, p[0], k, p[3]])
+		var hecho := Iconos.color_estado("hecho", Palette.UI_GOOD)
+		var bloquea := Iconos.color_estado("bloquea", Palette.UI_BAD)
+		var falta := Iconos.color_estado("falta", Palette.UI_ACCENT)
+		var tope := Iconos.color_estado("tope", Palette.UI_NEUTRAL)
+		_exigir("HUD claro: hecho contra bloquea", hecho, bloquea, VISIONES.keys(), VIDA)
+		_exigir("HUD claro: tope contra bloquea", tope, bloquea, VISIONES.keys(), 25.0)
+		_exigir("HUD claro: falta contra hecho", falta, hecho, VISIONES.keys(), 25.0)
+		for a in range(1, 4):
+			_exigir("HUD claro: texto de edades vecinas", Iconos.texto_edad(a), Iconos.texto_edad(a + 1), VISIONES.keys(), 12.0)
+		if modo != "relativa":
+			for i in 4:
+				_exigir("HUD claro: equipos 1-4 contra el papel", Palette.TEAM[i], papel_min, VISIONES.keys(), 25.0)
+	Palette.tema("oscuro")
+	Palette.aplicar("normal")
 
 
 ## Luminancias de los píxeles opacos, sin los `borde` px de cada lado (el filete del botón: ahí no va texto).

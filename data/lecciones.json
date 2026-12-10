@@ -10,7 +10,7 @@
     "escuela": { "durante_s": 30, "leccion": "escuela", "texto": "Tu capital tiene la escuela de la IV (F)\nAdentro hay caminos: el primero que elegís cierra los otros." },
     "maravilla_rival": { "leccion": "maravilla", "texto": "Una maravilla se frena derribándola\nLlevá asedio con escolta; sin constructores, la obra se para." },
     "comercio": { "durante_s": 120, "leccion": "comercio", "texto": "El mercado también da riqueza que no se agota\nEntrená un comerciante y mandalo con clic derecho a un mercado lejano." },
-    "muralla": { "empalizadas_min": 6, "leccion": "muralla", "texto": "La empalizada se puede reforzar con piedra\nCon aldeanos, en Militar (W), arrastrá la muralla por encima." },
+    "muralla": { "empalizadas_min": 6, "leccion": "muralla", "texto": "La empalizada se puede reforzar con piedra\nCon aldeanos, en {panel:muralla}, arrastrá la muralla por encima." },
     "asedio_area": { "leccion": "asedio_area", "texto": "La catapulta pega en área\nCon R y clic en el suelo tira a ese punto. Llevala detrás de tu tropa." },
     "mercado": { "_doc": "Se suma al consejo de recurso sin gastar desde la edad del mercado.", "texto": "En el mercado lo cambiás por lo que te falte." }
   },
@@ -77,7 +77,7 @@
       "titulo": "Muralla de piedra",
       "que": "Desde la edad II, tramos de piedra que se arrastran como la empalizada, con su puerta y torres encima. Aguanta mucho más: solo el asedio la rompe bien.",
       "cuando": "Para cerrar el lado por donde viene el rival, sobre todo si te atacan seguido. Es cara: no amurallés todo.",
-      "consejo": "Con aldeanos, en Militar (W), elegí la muralla y arrastrala sobre tu empalizada: la refuerza. Mientras arrastrás, {tecla:puerta_muro} pone una puerta y Mayús encadena tramos.",
+      "consejo": "Con aldeanos, en {panel:muralla}, elegí la muralla y arrastrala sobre tu empalizada: la refuerza. Mientras arrastrás, {tecla:puerta_muro} pone una puerta y Mayús encadena tramos.",
       "para": ["muro", "aldeano_muro"]
     },
     "asedio_area": {

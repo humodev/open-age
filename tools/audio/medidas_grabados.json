@@ -1,0 +1,308 @@
+[
+ {
+  "archivo": "assets/audio/grabado/golpe_metal_1.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -18.4,
+  "pico_dbfs": -2.8,
+  "duracion_s": 0.58,
+  "bytes": 8464
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_metal_2.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -19.7,
+  "pico_dbfs": -4.0,
+  "duracion_s": 0.58,
+  "bytes": 8655
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_metal_3.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -19.7,
+  "pico_dbfs": -2.1,
+  "duracion_s": 0.58,
+  "bytes": 8504
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_metal_4.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -20.2,
+  "pico_dbfs": -3.2,
+  "duracion_s": 0.58,
+  "bytes": 8571
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_madera_1.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -22.3,
+  "pico_dbfs": -1.6,
+  "duracion_s": 0.58,
+  "bytes": 8167
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_madera_2.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -22.7,
+  "pico_dbfs": -1.5,
+  "duracion_s": 0.58,
+  "bytes": 8252
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_madera_3.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -22.8,
+  "pico_dbfs": -1.3,
+  "duracion_s": 0.58,
+  "bytes": 8073
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_cuerpo_1.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -21.4,
+  "pico_dbfs": -3.1,
+  "duracion_s": 0.61,
+  "bytes": 8340
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_cuerpo_2.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -20.5,
+  "pico_dbfs": -1.3,
+  "duracion_s": 0.28,
+  "bytes": 5667
+ },
+ {
+  "archivo": "assets/audio/grabado/golpe_cuerpo_3.ogg",
+  "categoria": "golpe",
+  "meta_lufs": -20.5,
+  "lufs": -20.7,
+  "pico_dbfs": -2.5,
+  "duracion_s": 0.36,
+  "bytes": 6250
+ },
+ {
+  "archivo": "assets/audio/grabado/tiro_flecha_1.ogg",
+  "categoria": "tiro",
+  "meta_lufs": -22.0,
+  "lufs": -21.4,
+  "pico_dbfs": -8.2,
+  "duracion_s": 0.17,
+  "bytes": 4782
+ },
+ {
+  "archivo": "assets/audio/grabado/tiro_flecha_2.ogg",
+  "categoria": "tiro",
+  "meta_lufs": -22.0,
+  "lufs": -21.3,
+  "pico_dbfs": -6.5,
+  "duracion_s": 0.17,
+  "bytes": 4780
+ },
+ {
+  "archivo": "assets/audio/grabado/tiro_flecha_3.ogg",
+  "categoria": "tiro",
+  "meta_lufs": -22.0,
+  "lufs": -21.5,
+  "pico_dbfs": -10.5,
+  "duracion_s": 0.12,
+  "bytes": 4529
+ },
+ {
+  "archivo": "assets/audio/grabado/esfuerzo_1.ogg",
+  "categoria": "esfuerzo",
+  "meta_lufs": -21.0,
+  "lufs": -21.0,
+  "pico_dbfs": -10.7,
+  "duracion_s": 0.42,
+  "bytes": 6869
+ },
+ {
+  "archivo": "assets/audio/grabado/esfuerzo_2.ogg",
+  "categoria": "esfuerzo",
+  "meta_lufs": -21.0,
+  "lufs": -21.5,
+  "pico_dbfs": -2.4,
+  "duracion_s": 0.68,
+  "bytes": 9968
+ },
+ {
+  "archivo": "assets/audio/grabado/esfuerzo_3.ogg",
+  "categoria": "esfuerzo",
+  "meta_lufs": -21.0,
+  "lufs": -21.1,
+  "pico_dbfs": -7.3,
+  "duracion_s": 0.5,
+  "bytes": 7902
+ },
+ {
+  "archivo": "assets/audio/grabado/esfuerzo_4.ogg",
+  "categoria": "esfuerzo",
+  "meta_lufs": -21.0,
+  "lufs": -21.1,
+  "pico_dbfs": -7.6,
+  "duracion_s": 0.25,
+  "bytes": 5663
+ },
+ {
+  "archivo": "assets/audio/grabado/esfuerzo_5.ogg",
+  "categoria": "esfuerzo",
+  "meta_lufs": -21.0,
+  "lufs": -21.1,
+  "pico_dbfs": -6.2,
+  "duracion_s": 0.36,
+  "bytes": 6645
+ },
+ {
+  "archivo": "assets/audio/grabado/esfuerzo_6.ogg",
+  "categoria": "esfuerzo",
+  "meta_lufs": -21.0,
+  "lufs": -21.1,
+  "pico_dbfs": -3.3,
+  "duracion_s": 1.12,
+  "bytes": 13393
+ },
+ {
+  "archivo": "assets/audio/grabado/carga_1.ogg",
+  "categoria": "carga",
+  "meta_lufs": -18.0,
+  "lufs": -18.3,
+  "pico_dbfs": -5.0,
+  "duracion_s": 2.4,
+  "bytes": 22949
+ },
+ {
+  "archivo": "assets/audio/grabado/carga_2.ogg",
+  "categoria": "carga",
+  "meta_lufs": -18.0,
+  "lufs": -18.3,
+  "pico_dbfs": -4.1,
+  "duracion_s": 2.4,
+  "bytes": 23134
+ },
+ {
+  "archivo": "assets/audio/grabado/pelea_bucle.ogg",
+  "categoria": "pelea",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -6.2,
+  "duracion_s": 16.0,
+  "bytes": 139782
+ },
+ {
+  "archivo": "assets/audio/grabado/derrumbe_1.ogg",
+  "categoria": "derrumbe",
+  "meta_lufs": -16.0,
+  "lufs": -17.1,
+  "pico_dbfs": -2.4,
+  "duracion_s": 3.6,
+  "bytes": 32619
+ },
+ {
+  "archivo": "assets/audio/grabado/derrumbe_2.ogg",
+  "categoria": "derrumbe",
+  "meta_lufs": -16.0,
+  "lufs": -17.3,
+  "pico_dbfs": -1.6,
+  "duracion_s": 3.6,
+  "bytes": 34944
+ },
+ {
+  "archivo": "assets/audio/grabado/galope_bucle.ogg",
+  "categoria": "galope",
+  "meta_lufs": -22.0,
+  "lufs": -22.9,
+  "pico_dbfs": -2.0,
+  "duracion_s": 9.28,
+  "bytes": 75468
+ },
+ {
+  "archivo": "assets/audio/grabado/barrito_1.ogg",
+  "categoria": "barrito",
+  "meta_lufs": -16.0,
+  "lufs": -16.2,
+  "pico_dbfs": -2.9,
+  "duracion_s": 1.3,
+  "bytes": 13509
+ },
+ {
+  "archivo": "assets/audio/grabado/barrito_2.ogg",
+  "categoria": "barrito",
+  "meta_lufs": -16.0,
+  "lufs": -16.2,
+  "pico_dbfs": -2.8,
+  "duracion_s": 1.45,
+  "bytes": 15456
+ },
+ {
+  "archivo": "assets/audio/grabado/trabajo_hacha_bucle.ogg",
+  "categoria": "trabajo",
+  "meta_lufs": -24.0,
+  "lufs": -21.6,
+  "pico_dbfs": -1.4,
+  "duracion_s": 6.0,
+  "bytes": 22448
+ },
+ {
+  "archivo": "assets/audio/grabado/trabajo_martillo_bucle.ogg",
+  "categoria": "trabajo",
+  "meta_lufs": -24.0,
+  "lufs": -24.8,
+  "pico_dbfs": -2.5,
+  "duracion_s": 6.0,
+  "bytes": 38523
+ },
+ {
+  "archivo": "assets/audio/grabado/trabajo_azada_bucle.ogg",
+  "categoria": "trabajo",
+  "meta_lufs": -24.0,
+  "lufs": -24.3,
+  "pico_dbfs": -5.1,
+  "duracion_s": 6.0,
+  "bytes": 39511
+ },
+ {
+  "archivo": "assets/audio/grabado/trabajo_pico_bucle.ogg",
+  "categoria": "trabajo",
+  "meta_lufs": -24.0,
+  "lufs": -23.5,
+  "pico_dbfs": -2.1,
+  "duracion_s": 6.0,
+  "bytes": 30550
+ },
+ {
+  "archivo": "assets/audio/grabado/ambiente_monte_loop.ogg",
+  "categoria": "ambiente",
+  "meta_lufs": -28.0,
+  "lufs": -28.4,
+  "pico_dbfs": -11.2,
+  "duracion_s": 28.69,
+  "bytes": 319207
+ },
+ {
+  "archivo": "assets/audio/grabado/ambiente_ranas_loop.ogg",
+  "categoria": "ambiente",
+  "meta_lufs": -28.0,
+  "lufs": -28.2,
+  "pico_dbfs": -14.7,
+  "duracion_s": 24.39,
+  "bytes": 299100
+ },
+ {
+  "archivo": "assets/audio/grabado/ambiente_sabana_loop.ogg",
+  "categoria": "ambiente",
+  "meta_lufs": -28.0,
+  "lufs": -28.6,
+  "pico_dbfs": -18.5,
+  "duracion_s": 9.45,
+  "bytes": 124568
+ }
+]

@@ -77,8 +77,8 @@
       ["modo_foto", "Modo foto: oculta la interfaz", "Paneles", "O"]
     ],
     "perfiles": {
-      "fabrica": { "nombre": "De fábrica", "teclas": {}, "grupos_exclusivos": false, "numeros_danio": true },
-      "aoe4": { "nombre": "AoE4", "teclas": {}, "grupos_exclusivos": true, "numeros_danio": false }
+      "fabrica": { "nombre": "De fábrica", "teclas": {}, "grupos_exclusivos": false, "numeros_danio": true, "construir_por_edad": true },
+      "aoe4": { "nombre": "AoE4", "teclas": {}, "grupos_exclusivos": true, "numeros_danio": false, "construir_por_edad": true }
     }
   },
   "guardado": { "_doc": "--- fluidez 6 --- Guardar, cargar y repeticiones (proceso/30-fluidez/07). autoguardado_min: cada cuántos minutos de juego se guarda solo (0 = nunca; también al salir); repeticiones_max y autoguardados: cuántos archivos se conservan; carga_ms_por_cuadro: cuánto re-simula la carga por cuadro antes de dibujar la barra; velocidades: las de la línea de tiempo. fotos_cada_min (proceso/37-red/02): cada cuántos minutos de juego se saca una foto del estado para saltar en la repetición (0 = nunca); conviene que coincida con autoguardado_min, así el autoguardado usa la misma.", "fotos_cada_min": 5, "autoguardado_min": 5, "autoguardados": 3, "repeticiones_max": 20, "carga_ms_por_cuadro": 40, "velocidades": [1, 2, 4, 8] },
@@ -116,6 +116,8 @@
     "fijas": { "economia": 0, "militar": 1, "atacar": 4, "detener": 5, "refugio": 7, "hito_economia": 8, "hito_militar": 9, "volver": 11, "patrullar": 2, "suelo": 3, "_doc_suelo": "--- esport 1a --- atacar el suelo (R), solo con asedio de área en la selección", "mantener": 6, "form_bloque": 8, "form_linea": 9, "form_abierta": 10, "form_columna": 11, "maravilla": 10, "_doc_maravilla": "--- paso 7 --- la maravilla de la IV, en la raíz del aldeano, junto a los hitos (C)", "escuela": 7, "_doc_escuela": "--- paso 3 --- botón de la escuela de la IV en la capital y en sus edificios (abre su submenú)" },
     "economia": { "casa": 0, "granja": 1, "deposito": 2, "almacen_madera": 2, "almacen_alimento": 8, "almacen_mina": 9, "centro": 3, "lof": 3, "mercado": 4, "anden": 5, "gult": 5, "taller_tejido": 6, "corral": 6, "corte_nueva": 7, "mocambo": 7, "barrio_chinos": 6, "puesto_vigia": 10 },
     "militar": { "cuartel": 0, "qollqa": 1, "kraal": 1, "barrio_japones": 2, "hoyo": 2, "barrio_portugues": 3, "torre": 4, "empalizada": 5, "puerta": 6, "camino": 7, "campo_tiro": 8, "establo": 9, "taller": 10, "fortaleza": [6, 7, 9, 5, 3, 2, 1], "muralla": [3, 5], "puerta_piedra": [2, 7], "torre_muralla": [1, 9] },
+    "_doc_por_edad": "proceso/91 (C-132 b): paneles por edad, como el AoE4. En la raíz del aldeano, Q W E R abren los edificios de la edad I, II, III y IV (edad_min de cada uno; la maravilla también en la IV); las edades que todavía no llegaron se ven en gris con la edad, y se pueden abrir para mirar. Dentro, los comunes tienen casilla fija (por_edad); el resto entra en orden (primero economía y después militar, por su casilla de la grilla por función) y Volver queda en V si hay lugar (si no, Esc o clic derecho). Opciones → Teclas → «Construir por edad» vuelve a Economía y Militar (Teclas.construir_por_edad, user://opciones.cfg).",
+    "por_edad": { "casa": 0, "granja": 1, "deposito": 2, "almacen_madera": 2, "almacen_mina": 3, "cuartel": 4, "campo_tiro": 5, "establo": 6, "torre": 7, "empalizada": 8, "puerta": 9, "puesto_vigia": 10, "centro": 0, "mercado": 1, "taller": 4, "muralla": 8, "puerta_piedra": 9, "torre_muralla": 10, "fortaleza": 4, "maravilla": 0 },
     "_doc_comunes": "Nombre común de la grilla con nombres y de la ficha (proceso/24, 4m). Un almacén se nombra por lo que recibe (comunes_deposito, recursos en el orden alimento, madera, piedra, riqueza): el tapyi guaraní, que recibe alimento y madera, no es una «Leñera». comunes: los propios de un pueblo que no tienen común en los datos.",
     "comunes_deposito": { "alimento": "Granero", "madera": "Leñera", "piedra+riqueza": "Depósito de piedra y riqueza", "riqueza": "Almacén de arcilla", "alimento+madera": "Granero y leñera", "alimento+madera+piedra": "Almacén que camina" },
     "comunes": { "lof": "Centro chico", "mocambo": "Aldea y depósito", "elefante_rey": "Almacén que camina" },
@@ -244,8 +246,8 @@
     "margen_borde": 4.0
   },
   "hud_estilo": {
-    "tema_hud": "oscuro",
-    "_doc_tema_hud": "--- menú colorido --- (proceso/80) «oscuro» (por defecto) o «claro»: la variante clara del HUD, con la paleta del menú. Para probarla: cambiar acá o pasar --tema_hud=claro.",
+    "tema_hud": "claro",
+    "_doc_tema_hud": "--- menú colorido --- (proceso/80) «claro» o «oscuro». proceso/91 (C-133 b): el claro (algodón y tinta, la paleta del menú) es el de fábrica; el jugador elige en Opciones → Interfaz → «HUD de la partida» (user://opciones.cfg, interfaz.tema_hud). Para probar: --tema_hud=oscuro.",
     "claro": {
       "_doc": "--- menú colorido --- (proceso/80) Lo que cambia del marco con el tema claro (Palette.tema): fondos y borde de los paneles, y del papel pintado la superficie de algodón, los botones claros y menos degradé. Las fajas de los pueblos quedan iguales.",
       "fondo_arriba": "f6eedd",
@@ -254,7 +256,7 @@
       "borde_alfa": 0.7,
       "brillo": "ffffff",
       "sombra_alfa": 0.22,
-      "casilla_vacia": "e9dcc2",
+      "casilla_vacia": "e9dcc2", "_doc_minimapa_niebla": "proceso/91: la niebla del minimapa en sepia (un mapa de papel), no en negro", "minimapa_niebla": "4a3a28",
       "pintado": {
         "superficie": "res://assets/ui/menu/superficie_clara.webp",
         "degrade_alfa": 0.07,
@@ -497,8 +499,10 @@
         "color": 1.08
       },
       "palmares": {
-        "fuente": "palmares_11",
-        "pie": "Cerros de la mata atlántica, palmeras y roza",
+        "fuente": "palmares_33",
+        "carpeta": "proceso/91-paneles-por-edad-y-hud-claro/fuentes",
+        "_doc": "proceso/91 (C-134 a): casas de pau-a-pique (barro sobre varas) con techo de palma, no de madera; FLUX schnell, semilla 33 de una tanda de cuatro",
+        "pie": "Mocambo de barro y palma entre los cerros de la mata atlántica",
         "luz": 1.04,
         "color": 1.08
       },

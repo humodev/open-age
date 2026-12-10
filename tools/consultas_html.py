@@ -26,11 +26,12 @@ NOTAS = {
     "C-41": (None, "Los historiadores proponen *Tekoha → Guára → Mbororé → Ñande retã* en C-70."),
     "C-42": (None, "Los historiadores proponen la b) «1678» o la d) en C-70."),
     "C-80": ("respondida", "Destrabada por la decisión del comercio (2026-11-19): las unidades nuevas entran con maqueta procedural. Desde el 2026-11-21 hay arte en gouache de los seis pueblos (`proceso/49`)."),
-    "C-98": (None, "Se hizo a + c: aldeanos animados con KayKit y tonos más terrosos. El rig propio ya existe en el pipeline 3D local (`proceso/47`): el aldeano inca anda con las animaciones de KayKit en el visor, falta pasarlo a `AldeanoAnimado`."),
     "C-99": (None, "Quedó así como está. Los modelos nuevos del pipeline (`proceso/49`, `50`) toman el tono de piel del arte 2D de cada pueblo."),
     "C-105": ("respondida", "Respondida en el chat (2026-11-20/21): instalar CUDA y seguir. Hecho: textura de Hunyuan3D-Paint, `tools/gen3d_pipeline.py`, 24 modelos de los seis pueblos y el arreglo de la piel oscura (`proceso/47`, `49`, `50`)."),
     "C-123": ("pendiente", "Aplicada la a) por defecto, tras la explicación del chat (2026-12-06, `proceso/82-relevo-udp`): la ráfaga va por UDP y lo confiable por TCP; a 300 ms y 5 % por el relevo, de 6,4 s frenado a 0,1 s. Queda en la página por si preferís la b): se vuelve con `relevo.udp: false` en `data/red.json`."),
-    "C-125": ("pendiente", "El puesto de vigía ya pasó a la casilla C de economía (2026-12-02). Falta tu opinión sobre los estandartes y la dificultad."),
+    "C-126": ("pendiente", "Pregunta del autor: ¿se pueden crear con IA? Respuesta en el chat (2026-12-10): se puede hacer de prueba, marcado como provisorio, pero no reemplaza a hablantes reales; queda para después de las consultas."),
+    "C-135": ("pendiente", "El autor pidió ver cómo es en el AoE4 (los caballeros queman edificios en masa con antorchas) y decidir qué tiene más sentido; lo estudia el equipo de batalla y vuelve con una propuesta."),
+    "C-140": ("pendiente", "Pregunta del autor: ¿tiene sentido histórico? Respuesta en el chat (2026-12-10). Ninguno por ahora hasta que decidas."),
     "C-47x": ("pendiente", "Seguimos con el empate. Tu pregunta (¿por qué hay tiempo límite?) está contestada en la línea de respuesta: es opcional y viene apagado."),
     "C-70": (None, "En la página elegiste C-40 b (Qorikancha a la III), C-41 a (Tekoha → Tovaja → Mbororé → Ñande retã) y C-42 b («1678»), y dejaste C-39 (el nombre de la IV inca) para esta. Ya se aplican; acá falta lo demás (Willkapampa, birmanos, Ayutthaya) o confirmar esas tres."),
     "C-106": (None, "Los modelos no se usan todavía en el juego. Desde que se escribió la pregunta, ya pasaron por el pipeline los seis pueblos (la condición de la c) se cumplió) y se arregló la piel oscura (`proceso/50`)."),
@@ -38,7 +39,7 @@ NOTAS = {
 
 # Consultas escritas como viñetas en las secciones de respuestas, sin el formato de las demás.
 EXTRA = {
-    "C-98": {"titulo": "(animaciones) Aspecto de los aldeanos animados",
+    "C-98": {"respuesta": "a) Dejarlos animados y riggear los modelos de Meshy (2026-12-10). Ya estaba hecho.", "titulo": "(animaciones) Aspecto de los aldeanos animados",
              "cuerpo": "De lejos, el aldeano animado se ve más claro y menos integrado que el modelo de Meshy: ganamos el movimiento y perdimos textura.",
              "opciones": [["a", "Dejarlos animados y riggear los modelos de Meshy cuando se pueda, para tener las dos cosas", True],
                           ["b", "Volver a Meshy quieto hasta riggear", False],

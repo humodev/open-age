@@ -1,0 +1,16 @@
+Running as unit: run-p3751206-i3772483.scope; invocation ID: 5d40184431ce47278c27bdfc51e854b0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+tawantinsuyu   eco[Q=casa W=granja E=almacen_madera R=centro A=mercado S=anden D=taller_tejido X=almacen_mina C=puesto_vigia]  mil[Q=cuartel W=qollqa E=puerta_piedra R=muralla A=torre D=fortaleza F=camino Z=campo_tiro X=torre_muralla]  e1[Z=ushnu X=pukara_mayor]  e2[Z=qorikancha X=kallanka_real]  e3[Z=aqllawasi X=vilcabamba]
+               e1[Q=casa W=granja E=almacen_madera R=almacen_mina A=cuartel S=campo_tiro D=anden F=torre Z=taller_tejido X=qollqa C=puesto_vigia V=camino]  e2[Q=centro W=mercado Z=muralla X=puerta_piedra C=torre_muralla]  e3[A=fortaleza]  e4[]
+mapuches       eco[Q=casa W=granja R=lof A=mercado D=corral C=puesto_vigia]  mil[Q=cuartel E=hoyo S=empalizada D=puerta F=fortaleza]  e1[Z=rewe_lonko X=rewe_malon]  e2[Z=rewe_monte X=rewe_caballeria]  e3[Z=parlamento X=weichan]
+               e1[Q=casa W=granja E=lof R=corral A=cuartel Z=empalizada X=puerta C=puesto_vigia]  e2[W=mercado]  e3[Q=hoyo A=fortaleza]  e4[]
+guaranies      eco[Q=casa W=granja E=almacen_madera R=centro A=mercado X=almacen_mina C=puesto_vigia]  mil[Q=cuartel S=empalizada D=puerta F=fortaleza Z=campo_tiro C=taller]  e1[Z=karai_palabra X=aty_guasu]  e2[Z=mision X=monte]  e3[Z=tava X=yvy_marane]
+               e1[Q=casa W=granja E=almacen_madera R=almacen_mina A=cuartel S=campo_tiro Z=empalizada X=puerta C=puesto_vigia]  e2[Q=centro W=mercado A=taller]  e3[A=fortaleza]  e4[]
+etiopia        eco[Q=casa W=granja E=almacen_madera R=centro A=mercado S=gult F=corte_nueva Z=almacen_alimento X=almacen_mina C=puesto_vigia]  mil[Q=cuartel W=torre_muralla E=puerta_piedra R=muralla A=torre S=empalizada D=puerta F=fortaleza X=establo C=taller]  e1[Z=iglesia X=remonta]  e2[Z=monasterio X=amba]  e3[Z=gondar X=alianza]
+               e1[Q=casa W=granja E=almacen_madera R=almacen_mina A=cuartel S=gult D=establo F=corte_nueva Z=empalizada X=puerta C=puesto_vigia V=almacen_alimento]  e2[Q=centro W=mercado A=taller F=torre Z=muralla X=puerta_piedra C=torre_muralla]  e3[A=fortaleza]  e4[]
+palmares       eco[Q=casa W=granja R=centro A=mercado F=mocambo Z=almacen_alimento X=almacen_mina C=puesto_vigia]  mil[Q=cuartel E=hoyo S=empalizada D=puerta F=fortaleza]  e1[Z=quilombo_central X=mocambo_guerra]  e2[Z=ferraria X=cerca_real]  e3[Z=pacto_cucau X=guerra_zumbi]
+               e1[Q=casa W=granja E=mocambo R=almacen_mina A=cuartel S=almacen_alimento Z=empalizada X=puerta C=puesto_vigia]  e2[Q=centro W=mercado]  e3[A=fortaleza]  e4[Q=hoyo]
+ayutthaya      eco[Q=casa W=granja R=centro A=mercado D=barrio_chinos X=almacen_mina C=puesto_vigia]  mil[Q=cuartel W=kraal E=barrio_japones R=barrio_portugues A=torre S=muralla D=fortaleza F=puerta_piedra Z=campo_tiro X=torre_muralla C=taller]  e1[Z=wat X=kraal_real]  e2[Z=puerto_real X=fortaleza_rio]  e3[Z=junco_tributo X=guardia_extranjera]
+               e1[Q=casa W=granja R=almacen_mina A=cuartel S=campo_tiro C=puesto_vigia]  e2[Q=centro W=mercado E=kraal R=barrio_japones A=taller S=barrio_portugues F=torre Z=muralla X=puerta_piedra C=torre_muralla]  e3[Q=barrio_chinos A=fortaleza]  e4[]
+GRILLA: OK

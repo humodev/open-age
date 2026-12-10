@@ -203,7 +203,7 @@ class ButtonBar:
 			sb.shadow_size = 4
 			var on: bool = paneles.is_open(b[0])
 			if on:
-				sb.bg_color = Color(0.2, 0.17, 0.08, 0.92)
+				sb.bg_color = Color("f2dfb0", 0.96) if Palette.claro() else Color(0.2, 0.17, 0.08, 0.92) # --- proceso 91 ---
 				sb.border_color = Color(Palette.UI_ACCENT, 0.5)
 			elif i == _hover:
 				sb.bg_color = Palette.UI_BG_2

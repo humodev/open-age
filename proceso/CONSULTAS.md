@@ -637,6 +637,9 @@ a) Así *(por defecto)* · b) Otra
 
   Por defecto: a + c. Preguntas del agente: ¿un tono de piel por pueblo? ¿Riggear los aldeanos de Meshy antes que los soldados?
   - **Para comparar (2026-11-26):** [`55-comparar-aldeanos/index.html`](55-comparar-aldeanos/index.html): KayKit, Meshy quieto, pipeline local y Meshy riggeado (inca) lado a lado, por pueblo.
+
+  **Respuesta:** a) dejarlos animados y riggear los modelos de Meshy (2026-12-10, página de consultas). **Aplicado:** ya estaba hecho (proceso/56, 57 y 62).
+
 - **C-99 · (animaciones) Tono y armas.**
   - ¿Alcanza el tono nuevo del aldeano (`27-animaciones/capturas/11`), o lo oscurecemos más? ¿Querés un tono de piel por pueblo?
   - ¿Están bien las armas de cada pueblo (`27-animaciones/02-soldados.md`)? Por ejemplo: macana a dos manos para guaraníes y mapuches, dos espadas para Ayutthaya, jabalina etíope y estólica caranqui.
@@ -824,7 +827,7 @@ a) Así, y se confirma con cada comunidad *(por defecto)* · b) Religiosos en lo
 
 *Nota (2026-12-06, `proceso/81-arte-y-detalle`):* ya tienen retrato, ícono y figura 3D (sobre el aldeano de su pueblo, con bastón, sin nada sagrado en la mano). Se suman a la consulta: la faja del color del equipo sobre el hábito del *phra* y del *mänäkos*, el bastón del tujá (que no se lea como *yvyra'i*) y el retrato del umu con barba (a rehacer).
 
-**Respuesta:**
+**Respuesta:** a) Así, y se confirma con cada comunidad (2026-12-10, página de consultas).
 
 ## Selección de pueblo (2026-12-02, `proceso/74`)
 
@@ -832,7 +835,7 @@ a) Así, y se confirma con cada comunidad *(por defecto)* · b) Religiosos en lo
 La pantalla de elección de pueblo tiene un estandarte por pueblo hecho con su faja y una carga sacada de nuestro arte: llama (Tawantinsuyu), jinete (mapuches), remos de canoa (guaraníes), mula de las caravanas de sal (Etiopía), palmera (Palmares) y elefante de guerra (Ayutthaya); fuentes y motivos en `proceso/74-seleccion-de-pueblo`. Dificultad: guaraníes fácil; Etiopía, mapuches y Ayutthaya media; Tawantinsuyu y Palmares difícil. Aparte, `tests/grilla.gd` falla desde `proceso/69`: el puesto de vigía está en la casilla 11 de la grilla militar, la de Volver.
 a) Estandartes y dificultad así; el puesto pasa a otra casilla libre de la grilla militar *(por defecto)* · b) Cambiar alguna carga o dificultad (decir cuál) · c) Dejar el puesto donde está y cambiar la prueba
 
-**Respuesta:** (pendiente para estandartes y dificultad). Aplicado ya (2026-12-02): el puesto de vigía pasó a la casilla 10 (C) de la grilla de economía, junto a los almacenes; la militar no tenía casillas libres. `tests/grilla.gd` vuelve a dar OK.
+**Respuesta:** a) Estandartes y dificultad así; el puesto pasa a otra casilla libre de la grilla militar (2026-12-10, página de consultas). **Aplicado:** el puesto ya está en la casilla C de economía (la militar no tenía libres).
 
 ## Combate y niebla (2026-11-28, `proceso/72`; fusionada el 2026-12-02)
 
@@ -840,7 +843,7 @@ a) Estandartes y dificultad así; el puesto pasa a otra casilla libre de la gril
 El AoE4 responde con una palabra en la lengua de cada pueblo. Hoy Raíces responde con golpes y notas de sus instrumentos, sin voz (`proceso/72-combate-y-niebla`). Una palabra necesita hablantes, permiso y cuidado para no usar fórmulas rituales.
 a) Seguir sin voz: golpes y notas, como ahora *(por defecto)* · b) Grabar palabras breves y cotidianas («vamos», «sí», «a trabajar») con hablantes de cada lengua, con consentimiento y crédito, después de las consultas a comunidades (C-74) · c) Solo en los pueblos con hablantes que ya colaboran, y los demás sin voz
 
-**Respuesta:**
+**Respuesta:** b) Grabar palabras breves y cotidianas («vamos», «sí», «a trabajar») con hablantes de cada lengua, con consentimiento y crédito, después de las consultas a comunidades (C-74) — «¿Podemos intentar crearlas con IA?» (2026-12-10, página de consultas).
 
 ### C-127 · (arte) ¿Cómo seguir con el realismo de árboles y suelo? (`proceso/78-realismo-2`)
 Los árboles ya son de tarjetas con hojas pintadas por FLUX, por especie y región, con viento; el suelo, texturas PBR de Poly Haven. Lo que más falta contra el AoE4 es grano fino en el suelo (piedritas, matas secas y helechos sueltos en todo el mapa, no solo junto al monte) y bajar la saturación del verde.
@@ -854,42 +857,45 @@ a) Seguir con lo mismo: más detalle suelto en el suelo y verde más apagado *(p
 Carga de caballería como el AoE4: si el montado llega corriendo desde lejos y en línea casi recta, el primer golpe pega de más; se recarga a los pocos segundos sin pelear. El lancero que la recibe de frente la anula y devuelve un golpe. Palmares no tiene montados: su respuesta serían los estrepes (después).
 a) Cargan los montados de choque de mapuches, Etiopía, guaraníes (caballería de las misiones) y Tawantinsuyu (jinete de Manco); el elefante de guerra de Ayutthaya, en lugar de golpe de más, **pisotea** (reparte el daño en un radio chico); el elefante del rey, no *(por defecto)* · b) Igual, pero el elefante carga como un montado más, sin pisotón · c) Solo la caballería pesada, sin elefantes ni pisotón
 
-**Respuesta:**
+**Respuesta:** a) Cargan los montados de choque de mapuches, Etiopía, guaraníes (caballería de las misiones) y Tawantinsuyu (jinete de Manco); el elefante de guerra de Ayutthaya, en lugar de golpe de más, **pisotea** (reparte el daño en un radio chico); el elefante del rey, no (2026-12-10, página de consultas).
 
 ### C-129 · ¿Aceleración y frenado para quiénes?
 Que las unidades tarden en tomar velocidad y en girar. A pie, eso vuelve torpe el pegar-correr-pegar de la distancia; en los grandes da peso y le da espacio a la carga.
 a) Solo montados y elefantes (los elefantes más lentos para girar); a pie, como ahora *(por defecto)* · b) Todos, con la gente a pie casi inmediata · c) Ninguno: solo el giro en la vista
 
-**Respuesta:**
+**Respuesta:** b) Todos, con la gente a pie casi inmediata (2026-12-10, página de consultas).
 
 ### C-130 · Gente sobre la muralla: ¿de qué forma?
 Para los tres pueblos con muro de piedra (Tawantinsuyu, Etiopía, Ayutthaya). Arriba, la distancia tira más lejos, recibe menos daño y no la alcanza el cuerpo a cuerpo de abajo, como en el AoE4. Los de empalizada (mapuches, guaraníes, Palmares) no suben: tienen «tiro desde la cerca» (menos daño de la distancia pegados por dentro).
 a) **Adarve visible**: clic derecho en un tramo para subir, la gente se ve de pie en el muro, se camina de tramo en tramo por la cadena del muro, sin un segundo mapa de caminos *(por defecto)* · b) Un segundo plano pisable arriba de los muros, con sus caminos (más fiel, bastante más caro, abre las torres de asedio) · c) Solo un bono de cobertura a la distancia pegada al muro por dentro
 
-**Respuesta:**
+**Respuesta:** a) **Adarve visible**: clic derecho en un tramo para subir, la gente se ve de pie en el muro, se camina de tramo en tramo por la cadena del muro, sin un segundo mapa de caminos (2026-12-10, página de consultas).
 
 ### C-131 · Ingenieros de asedio: ¿qué arma la infantería en el campo?
 Mejora de la II que deja a la infantería armar el asedio en el campo con madera, sin taller (en el AoE4, la base de los ataques contra torres y murallas). Es el contrajuego a la tortuga y a las torres más fuertes de C-118. Los incas no tienen ariete documentado y el cañón de tacuara guaraní no es una obra de campo.
 a) La infantería de todos arma **el ariete común**; incas y guaraníes, en lugar del ariete, arman un **mantelete** (escudo grande de madera y tacuara que cubre de las flechas a los que van detrás) *(por defecto)* · b) Solo los pueblos con ariete propio o común (Etiopía, Ayutthaya, mapuches, Palmares); incas y guaraníes sin la mejora · c) Todos arman el ariete común, sin excepción
+
+**Respuesta:** a) La infantería de todos arma **el ariete común**; incas y guaraníes, en lugar del ariete, arman un **mantelete** (escudo grande de madera y tacuara que cubre de las flechas a los que van detrás) (2026-12-10, página de consultas).
+
 ## Menú colorido y construcción (2026-12-06, `proceso/80`)
 
 ### C-132 · (teclas) ¿Paneles de construcción por edad con Q/W/E/R, como el AoE4?
 El AoE4 agrupa lo que el aldeano construye por edad (I, II, III, IV) y elige el grupo con Q/W/E/R. Nuestra grilla (`proceso/52`) los agrupa por función: Q economía, W militar y defensa, y cada edificio tiene su casilla fija (Q W E R / A S D F / Z X C V), con lo que todavía no se puede en gris. Por edad se aprende rápido qué sale en cada una; por función, la tecla de un edificio no cambia en toda la partida.
 a) Dejarla por función, como ahora *(por defecto)* · b) Por edad como el AoE4 (Q = edad I, W = II, E = III, R = IV), con una opción en Teclas para volver a la de ahora · c) Las dos: una pestaña arriba de la grilla elige por función o por edad
 
-**Respuesta:**
+**Respuesta:** b) Por edad como el AoE4 (Q = edad I, W = II, E = III, R = IV), con una opción en Teclas para volver a la de ahora (2026-12-10, página de consultas). **Aplicado** (proceso/91): Q W E R abren las edades I a IV (las que no llegaron, en gris y se abren para mirar), comunes en casilla fija; Opciones → Teclas → «Construir por edad» vuelve a la grilla por función. Textos, hoja de atajos, F9 y autotest al día.
 
 ### C-133 · (interfaz) ¿HUD claro en la partida?
 El menú y sus pantallas pasaron al tema claro (algodón y tinta, `proceso/80`). Hay una variante clara del HUD detrás de `data/interfaz.json → hud_estilo.tema_hud` (o `--tema_hud=claro`), apagada; la captura está en el README. Si se elige, falta pulir las letras de las teclas en las casillas, la ayuda «¿Cómo se usa?», el minimapa y algunos fondos fijos.
 a) HUD oscuro como ahora; claro solo el menú *(por defecto)* · b) HUD claro por defecto, después de pulirlo · c) Las dos, elegibles en Opciones
 
-**Respuesta:**
+**Respuesta:** b) HUD claro por defecto, después de pulirlo (2026-12-10, página de consultas). **Aplicado** (proceso/91): claro de fábrica (teclas, «¿Cómo se usa?», minimapa en sepia, avisos, ayudas, cola, pastillas y selección pulidos; `test_paleta` en los cinco modos); el oscuro, en Opciones → Interfaz → «HUD de la partida».
 
 ### C-134 · (arte) Fondo del menú de Palmares
 En el fondo pintado de Palmares las casas salieron de madera con techo a dos aguas; las de los mocambos eran de *pau-a-pique* con techo de palma. Se eligió la versión con las casas chicas y lejos.
 a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda *(por defecto)* · b) Sacarlo de la rotación hasta tenerlo · c) Está bien así
 
-**Respuesta:**
+**Respuesta:** a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda (2026-12-10, página de consultas). **Aplicado** (proceso/91): una tanda de cuatro; elegida la que muestra casas chicas de *pau-a-pique* con techo de palma y la roza.
 
 ## Defensa del centro (2026-12-08, `proceso/86`)
 
@@ -897,22 +903,52 @@ a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda *(po
 Sin aldeanos adentro, 6 jinetes le sacan a un centro 1500 de vida en 90 s (el choque pega 45 % a los edificios). En el AoE4 el jinete casi no le hace nada a un centro y lo que quema edificios es la infantería y el asedio.
 a) Bajar el choque montado contra edificios (por ejemplo, al 20 %), medido en un torneo *(por defecto)* · b) Dejarlo: la campana y las flechas nuevas ya lo castigan · c) Otra
 
-**Respuesta:**
+**Respuesta:** c) Otra — «Veamos cómo es en AoE, porque cierta caballería como los knights sí le pegan bastante a los edificios en masa, los queman. ¿Qué tendría más sentido para nosotros?» (2026-12-10, página de consultas).
 
 ### C-136 · (mapuches) ¿El lof se desarma y se muda?
 El pedido decía «el lof, un centro más flojo pero móvil». Hoy es móvil porque hay varios, son baratos de reponer y la ruka refugia; desarmarlo como la kätäma etíope pide una unidad nueva que lo lleve.
 a) Dejarlo así *(por defecto)* · b) Que se desarme y se arme en otro lado, como la kätäma (otra etapa)
 
-**Respuesta:**
+**Respuesta:** a) Dejarlo así (2026-12-10, página de consultas).
 
 ### C-137 · (tutorial) ¿El que no se defiende tiene que perder?
 Desde `proceso/84` el principiante que no se defiende en el tutorial gana igual con 3 aldeanos (la prueba acepta las dos salidas). La incursión le mata casi a todos.
 a) Dejarlo: gana muy justo y aprende igual *(por defecto)* · b) Incursión más grande para que pierda
 
-**Respuesta:**
+**Respuesta:** a) Dejarlo: gana muy justo y aprende igual (2026-12-10, página de consultas).
 
 ### C-138 · (Etiopía, hitos) La remonta en la II y el monasterio en la III
 Para que cada edad tenga un hito de guerra sin que el monasterio dé combate (C-69), la Remonta bajó de la III a la II y el Monasterio subió de la II a la III, como hito de economía (tierras y escribas: renta de riqueza y mejoras de la III más baratas). Nombres y arte quedan (`proceso/87`, D-038).
 a) Así *(por defecto)* · b) Volver al orden de antes y darle al monasterio de la II un efecto económico (la II quedaría con dos hitos económicos y sin tecla X)
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-10, página de consultas).
+
+## Mecánicas núcleo y diversidad (2026-12-09, `proceso/90`, `docs/diseno/32`)
+
+> Después de la corrección del autor («los 400 eran del modo; lo que importa es la diversidad»): consejo de expertos, historiadores y un jugador nuevo. Solo diseño. Las C-128 a C-131 siguen abiertas; el consejo recomienda las opciones por defecto, con B1 y B2 juntas.
+
+### C-139 · (modo) ¿Un modo «Mando», la versión respetuosa del regicidio?
+Un modo de partida (como la maravilla, se elige en el menú) en el que cada jugador pierde cuando cae todo su **mando**. Los historiadores no aceptan un «matá al rey» igual para todos: un «matá al Inca» repite el relato de Cajamarca, los mapuches elegían otro *toqui* cuando caía uno, y la muerte de Zumbi es una memoria viva. Por eso el mando es distinto por pueblo y **sin nombres de personas reales**: Etiopía, la corte (*kätäma*) que se muda; Ayutthaya, el jefe sobre un elefante de guerra; Tawantinsuyu, cuatro *apu* (uno por *suyu*); mapuches, un *lonko* por lof; guaraníes, el *mburuvicha* de cada aldea; Palmares, un *capitão* por mocambo. Los centralizados tienen un mando fuerte y único; los descentralizados, varios y más frágiles. Todo [verificar] y con la consulta a comunidades (`docs/diseno/29`).
+a) Sí, como modo de partida, con el mando por pueblo como arriba, después de la consulta a comunidades *(por defecto)* · b) Más simple: el mando es siempre un edificio (la capital o la corte), sin unidades · c) No hacer el modo
+
+**Respuesta:** c) No hacer el modo (2026-12-10, página de consultas).
+
+### C-140 · (pueblos) La convocatoria: ¿para qué pueblo?
+Un ejército que llega de una vez, con cargas limitadas (el «tema» de los pueblos nuevos del AoE4: le da al castillo rápido algo que cobrar y al relator un momento). Para **un** pueblo (D-003).
+a) **Ayutthaya**: la leva de los *phrai* por su *krom*, desde la III, pagada en alimento; es el pueblo más bajo entre expertos (26 %) *(por defecto)* · b) Etiopía: el *kitet*, el llamado de la corte a las armas · c) Mapuches: la junta del malón · d) Ninguno por ahora
+
+**Respuesta:** d) Ninguno por ahora — «¿Tiene sentido histórico?» (2026-12-10, página de consultas).
+
+### C-141 · (mapas) ¿Mapas por la pregunta que hacen?
+Hoy los 13 terrenos son biomas, y nunca medimos si un mapa cambia qué plan gana. Propuesta: cinco mapas por función, con el bioma como piel: **Pampa abierta** (¿atacás temprano?), **Cerro del medio** (un solo sitio en la cima, como el rey de la colina), **Río con vados** (¿por dónde se cruza?), **Monte cerrado** (¿dónde te esconden?) y **Riqueza al medio** (casa pobre en riqueza y piedra; vetas ricas y caza lejos y expuestas). En todos, la caza grande y una veta rica lejos rinden más que las de casa.
+a) Los cinco, con el bioma elegible aparte *(por defecto)* · b) Los cinco, pero sin la Riqueza al medio (la casa sigue igual en todos) · c) Solo el Cerro del medio, y el resto queda como está
+
+**Respuesta:** a) Los cinco, con el bioma elegible aparte (2026-12-10, página de consultas).
+
+**Aplicado** (`proceso/92-mapas-con-pregunta`): Pampa abierta, Cerro del medio, Río con vados, Monte cerrado y Riqueza al medio, cada uno esculpido en el marco de cada base (`src/sim/sim_formas.gd`, `reglas.json → terrenos.<t>.forma`), con 2 a 8 jugadores; el bioma va aparte (Andes, Wallmapu, Mata atlántica, Tierras altas etíopes, Llanura siamesa; al azar, el de alguno de los pueblos). «Al azar» elige entre los cinco; los trece de antes siguen como clásicos. Validador `tests/mapas_validos.gd` y torneo de estilos por mapa.
+
+### C-142 · (tempo) ¿Se anuncia a todos el cimiento del hito de la IV?
+Gana el de más edad 48 de 50 (`proceso/69`). En el AoE4 la regla es «no pelees mientras subís», y el hito en obra es el blanco que todos buscan. Avisar a todos cuando alguien pone el cimiento de la IV (aviso y un punto en el minimapa, sin revelar lo de alrededor) le da una ventana al que va atrás sin regalarle nada: tiene que ganar la pelea.
+a) Sí, aviso y punto en el minimapa para el hito de la IV *(por defecto)* · b) Para los hitos de la III y de la IV · c) No: solo se sabe si se ve
+
+**Respuesta:** c) No: solo se sabe si se ve (2026-12-10, página de consultas).

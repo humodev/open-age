@@ -42,7 +42,7 @@ static func color_edad(age: int) -> Color:
 
 ## Color de la edad para escribir sobre el fondo oscuro (el de la franja puede ser más oscuro).
 static func texto_edad(age: int) -> Color:
-	var cols: Array = (cfg().get("edades", {}) as Dictionary).get("texto", [])
+	var cols: Array = (cfg().get("edades", {}) as Dictionary).get("texto_claro" if Palette.claro() else "texto", []) # --- proceso 91 --- sobre el papel claro
 	if cols.is_empty():
 		return color_edad(age)
 	return Color(String(cols[clampi(age, 1, cols.size()) - 1]))
@@ -71,7 +71,7 @@ static func texto_sobre(fondo: Color) -> Color:
 
 ## Color de un estado de casilla (data/iconos.json → estados): falta, bloqueo, hecho, tope…
 static func color_estado(k: String, fallback: Color) -> Color:
-	var v: String = String((cfg().get("estados", {}) as Dictionary).get(k, ""))
+	var v: String = String((cfg().get("estados_claro" if Palette.claro() else "estados", {}) as Dictionary).get(k, "")) # --- proceso 91 --- tinta sobre el papel
 	return Color(v) if v != "" else fallback
 
 

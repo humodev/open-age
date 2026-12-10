@@ -26,7 +26,7 @@ func _init() -> void:
 			# El aldeano: raíz y los dos submenús.
 			var ald := s.spawn_unit("aldeano", 0, 20, 20)
 			ctl.selection = [ald.id] as Array[int]
-			for m in [Grilla.RAIZ, Grilla.ECONOMIA, Grilla.MILITAR]:
+			for m in [Grilla.RAIZ, Grilla.ECONOMIA, Grilla.MILITAR, "edad_1", "edad_2", "edad_3", "edad_4"]: # --- proceso 91 --- también los paneles por edad
 				ctl.submenu = m
 				listas.append(["%s e%d aldeano/%s" % [civ, age, m if m != "" else "raiz"], ctl.commands()])
 			ctl.submenu = ""

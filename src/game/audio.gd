@@ -217,6 +217,14 @@ func _ready() -> void:
 		w.volume_db = -80.0
 		add_child(w)
 		_bucles[k] = {"p": w, "db": -80.0, "meta": -80.0, "pos": Vector3.ZERO}
+	for k: String in ["pelea", "galope"]: # --- grabado (proceso/93) ---
+		var x := AudioStreamPlayer3D.new()
+		x.bus = _bus("Efectos")
+		x.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		x.panning_strength = float((mz.get("distancia", {}) as Dictionary).get("paneo", 0.55)) * 0.5
+		x.volume_db = -80.0
+		add_child(x)
+		_extra[k] = {"p": x, "db": -80.0, "meta": -80.0, "pos": Vector3.ZERO}
 	# --- fin proceso 72 ---
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = -12.0
@@ -248,6 +256,8 @@ func callar() -> void:
 	todos.append_array([_music, _ambient])
 	todos.append_array(_voces)
 	for b: Dictionary in _bucles.values():
+		todos.append(b["p"])
+	for b: Dictionary in _extra.values(): # --- grabado (proceso/93) ---
 		todos.append(b["p"])
 	for p: Node in todos:
 		if p != null and is_instance_valid(p):
@@ -329,6 +339,14 @@ var _pelea := 0.0 # golpes recientes a la vista (decae en un segundo)
 var _duck := 0.0 # dB que la música está bajada ahora
 ## Cuántos sonidos del mundo sonaron, se cortaron por falta de voces o por el tope de su clase (las pruebas lo leen).
 var voces_cuenta := {"sonaron": 0, "robadas": 0, "sin_voz": 0, "tope_clase": 0}
+# --- grabado (proceso/93) --- bucles de la pelea (gentío sin palabras) y del galope, y el pulso de
+# la pelea cerca de la cámara (data/vista_combate.json → sonido.pelea, galope, relincho, barrito).
+var _extra := {} # pelea, galope -> {p, db, meta, pos}
+var _pelea_cerca := 0.0
+var _pelea_k := 0.0
+var _carga_t := -999.0
+var _anim_t := 0.0
+var _anim_pos := {} # id -> Vector2i (para saber quién se mueve)
 
 
 static func _vc() -> Dictionary:
@@ -377,11 +395,13 @@ func combate(tipo: String, clase: String, pos: Vector3) -> void:
 				return
 			entry = (sd.get("golpe", {}) as Dictionary).get(clase, (sd.get("golpe", {}) as Dictionary).get("cuerpo", {}))
 			_pelea += 1.0
+			_cerca(pos, 1.0, sd) # --- grabado (proceso/93) ---
 		"tiro":
 			entry = (sd.get("tiro", {}) as Dictionary).get(clase, {})
 			if clase in ["bala", "asedio"]:
 				prio_k = clase
 			_pelea += 0.6
+			_cerca(pos, 0.5, null)
 		"impacto":
 			entry = (sd.get("impacto", {}) as Dictionary).get(clase, {})
 			if clase == "asedio":
@@ -576,6 +596,129 @@ func bucle_db(k: String) -> float:
 # --- fin proceso 72 ---
 
 
+## --- grabado (proceso/93-materiales-y-sonido) --- Sonidos grabados (CC0 y CC BY, assets/CREDITOS.md):
+## el esfuerzo de los que pelean (resoplidos y quejidos, sin palabras), el gentío de la pelea en bucle
+## y un grito de carga sin palabras cuando empieza, el galope de la caballería que se mueve, relinchos
+## y el barrito del elefante. Ningún grito de guerra de un pueblo: la identidad de cada pueblo está en
+## sus instrumentos (proceso/24, 4g y 4h) y, más adelante, en hablantes de verdad (C-126).
+## Un golpe o un tiro a la vista y cerca de la cámara: suma al pulso de la pelea y, a veces, esfuerzo.
+func _cerca(pos: Vector3, peso: float, sd: Variant) -> void:
+	if _atenuar(pos) == null:
+		return
+	_pelea_cerca += peso
+	if sd == null:
+		return
+	var es: Dictionary = (sd as Dictionary).get("esfuerzo", {})
+	var fs: Array = es.get("archivos", [])
+	if not fs.is_empty() and _rng.randf() < float(es.get("prob", 0.12)):
+		_mundo(fs[_rng.randi() % fs.size()], pos, float(es.get("db", -16.0)), "esfuerzo", _prio("esfuerzo"))
+
+
+func _grabado(delta: float) -> void:
+	var sd: Dictionary = _vc().get("sonido", {})
+	var pc: Dictionary = sd.get("pelea", {})
+	if cam == null or pc.is_empty():
+		return
+	var foco := Vector3(cam.focus.x, 0.0, cam.focus.z)
+	_pelea_cerca *= exp(-delta * float(pc.get("decae", 0.7)))
+	var k := clampf(_pelea_cerca / maxf(1.0, float(pc.get("lleno", 8.0))), 0.0, 1.0)
+	var pe: Dictionary = _extra.get("pelea", {})
+	if not pe.is_empty():
+		pe["pos"] = foco
+		pe["meta"] = float(pc.get("db", -14.0)) + linear_to_db(k) if k > 0.04 else -80.0
+	# El grito de carga: cuando la pelea a la vista arranca (sube de casi nada a fuerte).
+	var ca: Dictionary = sd.get("carga", {})
+	var cf: Array = ca.get("archivos", [])
+	if not cf.is_empty() and _pelea_k < 0.2 and k >= float(ca.get("umbral", 0.45)) and _clock - _carga_t > float(ca.get("cada_s", 25.0)):
+		_carga_t = _clock
+		_mundo(cf[_rng.randi() % cf.size()], foco, float(ca.get("db", -12.0)), "carga", _prio("carga"))
+	_pelea_k = lerpf(_pelea_k, k, clampf(delta * 0.5, 0.0, 1.0))
+	_animales(delta, sd)
+	# Los dos bucles: fundido hacia su meta, como los de trabajo.
+	for nombre: String in _extra:
+		var b: Dictionary = _extra[nombre]
+		var w: AudioStreamPlayer3D = b["p"]
+		var cfg_b: Dictionary = pc if nombre == "pelea" else sd.get("galope", {})
+		if w.stream == null:
+			var path := str(cfg_b.get("archivo", ""))
+			var st := _stream(path) if path != "" else null
+			if st == null:
+				continue
+			if st is AudioStreamOggVorbis:
+				(st as AudioStreamOggVorbis).loop = true
+			w.stream = st
+		var fund := maxf(0.05, float(cfg_b.get("fundido_s", 0.8)))
+		b["db"] = lerpf(float(b["db"]), float(b["meta"]), clampf(delta / fund, 0.0, 1.0))
+		w.volume_db = float(b["db"])
+		w.position = w.position.lerp(b["pos"], clampf(delta * 2.0, 0.0, 1.0))
+		if float(b["db"]) > -60.0 and not w.playing and not _mudo:
+			w.play(_rng.randf_range(0.0, 4.0))
+		elif float(b["db"]) <= -60.0 and float(b["meta"]) <= -60.0 and w.playing:
+			w.stop()
+
+
+## Caballería y elefantes que se mueven a la vista cerca de la cámara (los propios, o los ajenos que
+## se ven: nada detrás de la niebla): galope en bucle, relinchos y barritos sueltos.
+func _animales(delta: float, sd: Dictionary) -> void:
+	var ga: Dictionary = sd.get("galope", {})
+	if ga.is_empty() or sim == null:
+		return
+	_anim_t -= delta
+	if _anim_t > 0.0:
+		return
+	var cada := float(ga.get("cada_s", 0.3))
+	_anim_t = cada
+	var n := 0
+	var suma := Vector3.ZERO
+	var elefantes: Array[Vector3] = []
+	var caballos: Array[Vector3] = []
+	var vistos := {}
+	for e in sim.actives:
+		if e.cat != SimEntity.Cat.UNIT or not (e.def.get("montado", false) or e.def.get("elefante", false)):
+			continue
+		if e.owner != local and not sim.fog.is_visible(local, e):
+			continue
+		var p := WorldView.to_world(e.x, e.y)
+		if _atenuar(p) == null:
+			continue
+		var ahora := Vector2i(e.x, e.y)
+		var antes: Variant = _anim_pos.get(e.id)
+		vistos[e.id] = ahora
+		var se_mueve := antes != null and (antes as Vector2i).distance_to(ahora) > float(ga.get("umbral_mov", 60))
+		if e.def.get("elefante", false):
+			if se_mueve or e.order == SimEntity.Order.ATTACK:
+				elefantes.append(p)
+			continue
+		if se_mueve:
+			n += 1
+			suma += p
+			caballos.append(p)
+	_anim_pos = vistos
+	var g: Dictionary = _extra.get("galope", {})
+	if not g.is_empty():
+		if n == 0:
+			g["meta"] = -80.0
+		else:
+			var centro := suma / float(n)
+			g["pos"] = centro
+			var at: Variant = _atenuar(centro)
+			g["meta"] = float(ga.get("db", -14.0)) + linear_to_db(clampf(float(n) / maxf(1.0, float(ga.get("lleno_con", 6))), 0.25, 1.0)) + (float(at) if at != null else -40.0)
+	for par: Array in [["relincho", caballos], ["barrito", elefantes]]:
+		var rc: Dictionary = sd.get(par[0], {})
+		var fs: Array = rc.get("archivos", [])
+		var donde: Array = par[1]
+		if fs.is_empty() or donde.is_empty():
+			continue
+		if _rng.randf() < float(rc.get("prob_s", 0.05)) * cada * minf(float(donde.size()), 4.0):
+			_mundo(fs[_rng.randi() % fs.size()], donde[_rng.randi() % donde.size()], float(rc.get("db", -14.0)), par[0], _prio(par[0]))
+
+
+## Volumen de un bucle grabado ahora (pelea, galope), en dB (las pruebas lo leen).
+func extra_db(k: String) -> float:
+	return float(_extra.get(k, {}).get("db", -80.0))
+# --- fin grabado ---
+
+
 func music(mood: String) -> void:
 	if mood != _mood:
 		_mood = mood
@@ -603,7 +746,19 @@ func _play_music(mood: String, _again: bool) -> void:
 
 func ambient(on: bool) -> void:
 	if on and not _ambient.playing and not _mudo:
-		_ambient.stream = _stream("ambiente/ambiente_pajaros_loop.ogg")
+		# --- grabado (proceso/93) --- el ambiente del bioma (data/audio.json → ambiente): viento en los
+		# Andes, pájaros del monte, la sabana, las ranas del arrozal; si falta, los pájaros de siempre.
+		var am: Dictionary = cfg().get("ambiente", {})
+		var par: Array = (am.get("por_terreno", {}) as Dictionary).get(sim.terrain if sim != null else "", am.get("defecto", ["ambiente/ambiente_pajaros_loop.ogg", -20.0]))
+		var st := _stream(str(par[0]))
+		var db := float(par[1])
+		if st == null:
+			st = _stream("ambiente/ambiente_pajaros_loop.ogg")
+			db = -20.0
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = true
+		_ambient.stream = st
+		_ambient.volume_db = db
 		_ambient.play()
 	elif not on:
 		_ambient.stop()
@@ -706,6 +861,7 @@ func _process(delta: float) -> void:
 	# --- proceso 72 ---
 	_mover_oyente()
 	_mezclar(delta)
+	_grabado(delta) # --- grabado (proceso/93) ---
 	if _trabajo(delta):
 		return
 	# --- fin proceso 72 ---

@@ -1,0 +1,592 @@
+{
+ "_doc": "Fuentes de terceros que usa el juego (proceso/93-materiales-y-sonido), legibles por máquina. Cada entrada: id de la fuente, sitio, autor, licencia, url de la página, qué archivos del repositorio salen de ella (usa) y cómo se baja (bajar: lo que entiende tools/materiales/bajar.py; null = se baja a mano o no se baja). Las bajadas crudas quedan fuera de git, en /home/humodev/_01_Projects/raices_assets/. La pantalla de créditos lee data/creditos.json; la lista larga está en assets/CREDITOS.md.",
+ "licencias": {
+  "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "Poly Haven": "https://polyhaven.com/license (CC0)",
+  "ambientCG": "https://docs.ambientcg.com/license/ (CC0)",
+  "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "OpenGameArt": "https://opengameart.org (licencia de cada página, verificada al bajar)"
+ },
+ "fuentes": [
+  {
+   "tipo": "textura",
+   "id": "japanese_stone_wall",
+   "sitio": "Poly Haven",
+   "autor": "Rico Cilliers, Charlotte Baglioni, Dario Barresi",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/japanese_stone_wall",
+   "usa": [
+    "assets/generados/materiales/piedra_ajustada.jpg"
+   ],
+   "clase": "piedra_ajustada",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "stone_wall",
+   "sitio": "Poly Haven",
+   "autor": "Dario Barresi, Charlotte Baglioni",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/stone_wall",
+   "usa": [
+    "assets/generados/materiales/piedra_tosca.jpg"
+   ],
+   "clase": "piedra_tosca",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "clay_block_wall",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/clay_block_wall",
+   "usa": [
+    "assets/generados/materiales/adobe.jpg"
+   ],
+   "clase": "adobe",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "clay_plaster",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/clay_plaster",
+   "usa": [
+    "assets/generados/materiales/barro.jpg"
+   ],
+   "clase": "barro",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "white_plaster_rough_01",
+   "sitio": "Poly Haven",
+   "autor": "Rob Tuytel",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/white_plaster_rough_01",
+   "usa": [
+    "assets/generados/materiales/revoque.jpg"
+   ],
+   "clase": "revoque",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "reed_roof_04",
+   "sitio": "Poly Haven",
+   "autor": "Rob Tuytel",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/reed_roof_04",
+   "usa": [
+    "assets/generados/materiales/paja.jpg"
+   ],
+   "clase": "paja",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "thatch_roof_angled",
+   "sitio": "Poly Haven",
+   "autor": "Rob Tuytel, Dimitrios Savva",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/thatch_roof_angled",
+   "usa": [
+    "assets/generados/materiales/palma.jpg"
+   ],
+   "clase": "palma",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "rough_wood",
+   "sitio": "Poly Haven",
+   "autor": "Rob Tuytel",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/rough_wood",
+   "usa": [
+    "assets/generados/materiales/madera.jpg"
+   ],
+   "clase": "madera",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "wood_trunk_wall",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/wood_trunk_wall",
+   "usa": [
+    "assets/generados/materiales/troncos.jpg"
+   ],
+   "clase": "troncos",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "bamboo_wall",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/bamboo_wall",
+   "usa": [
+    "assets/generados/materiales/cana.jpg"
+   ],
+   "clase": "cana",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "bamboo_wall_02",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/bamboo_wall_02",
+   "usa": [
+    "assets/generados/materiales/bambu.jpg"
+   ],
+   "clase": "bambu",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "clay_roof_tiles_02",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "usa": [
+    "assets/generados/materiales/teja.jpg"
+   ],
+   "clase": "teja",
+   "bajar": "polyhaven_textura"
+  },
+  {
+   "tipo": "textura",
+   "id": "Fabric030",
+   "sitio": "ambientCG",
+   "autor": "Lennart Demes (ambientCG)",
+   "licencia": "CC0-1.0",
+   "url": "https://ambientcg.com/view?id=Fabric030",
+   "usa": [
+    "assets/generados/materiales/tela.jpg"
+   ],
+   "clase": "tela",
+   "bajar": "ambientcg"
+  },
+  {
+   "tipo": "modelo",
+   "id": "wicker_basket_02",
+   "sitio": "Poly Haven",
+   "autor": "Kuutti Siitonen",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/wicker_basket_02",
+   "usa": [
+    "assets/generados/utileria/utileria.json#cesto",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "cesto",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "wicker_basket_01",
+   "sitio": "Poly Haven",
+   "autor": "Kuutti Siitonen",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/wicker_basket_01",
+   "usa": [
+    "assets/generados/utileria/utileria.json#canasto",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "canasto",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "planter_pot_clay",
+   "sitio": "Poly Haven",
+   "autor": "Amal Kumar",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/planter_pot_clay",
+   "usa": [
+    "assets/generados/utileria/utileria.json#vasija",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "vasija",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "wooden_bowl_01",
+   "sitio": "Poly Haven",
+   "autor": "Oliver Harries",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/wooden_bowl_01",
+   "usa": [
+    "assets/generados/utileria/utileria.json#cuenco",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "cuenco",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "carved_wooden_plate",
+   "sitio": "Poly Haven",
+   "autor": "Jan Martens",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/carved_wooden_plate",
+   "usa": [
+    "assets/generados/utileria/utileria.json#batea",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "batea",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "dead_tree_trunk_02",
+   "sitio": "Poly Haven",
+   "autor": "Jenelle van Heerden, Rico Cilliers",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/dead_tree_trunk_02",
+   "usa": [
+    "assets/generados/utileria/utileria.json#tronco",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "tronco",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "tree_stump_01",
+   "sitio": "Poly Haven",
+   "autor": "Rob Tuytel",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/tree_stump_01",
+   "usa": [
+    "assets/generados/utileria/utileria.json#toconcillo",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "toconcillo",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "dry_branches_medium_01",
+   "sitio": "Poly Haven",
+   "autor": "Rico Cilliers",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/dry_branches_medium_01",
+   "usa": [
+    "assets/generados/utileria/utileria.json#ramas",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "ramas",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "bark_debris_01",
+   "sitio": "Poly Haven",
+   "autor": "Greg Zaal, Jenelle van Heerden",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/bark_debris_01",
+   "usa": [
+    "assets/generados/utileria/utileria.json#astillas",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "astillas",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "stone_fire_pit",
+   "sitio": "Poly Haven",
+   "autor": "Sebastian Platen",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/stone_fire_pit",
+   "usa": [
+    "assets/generados/utileria/utileria.json#fogon",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "fogon",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "sweet_potato",
+   "sitio": "Poly Haven",
+   "autor": "Jan Martens",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/sweet_potato",
+   "usa": [
+    "assets/generados/utileria/utileria.json#batata",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "batata",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "bananas",
+   "sitio": "Poly Haven",
+   "autor": "Alexander Shulha",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/bananas",
+   "usa": [
+    "assets/generados/utileria/utileria.json#bananas",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "bananas",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "modelo",
+   "id": "rock_07",
+   "sitio": "Poly Haven",
+   "autor": "Jenelle van Heerden",
+   "licencia": "CC0-1.0",
+   "url": "https://polyhaven.com/a/rock_07",
+   "usa": [
+    "assets/generados/utileria/utileria.json#losa",
+    "assets/generados/utileria/atlas.jpg"
+   ],
+   "utileria": "losa",
+   "bajar": "polyhaven_modelo"
+  },
+  {
+   "tipo": "audio",
+   "id": "20-sword-sound-effects-attacks-and-clashes",
+   "sitio": "OpenGameArt",
+   "autor": "StarNinjas",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+   "usa": [
+    "assets/audio/grabado/golpe_metal_1..4.ogg",
+    "assets/audio/grabado/pelea_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "medieval-sound-effects-weapon-impacts",
+   "sitio": "OpenGameArt",
+   "autor": "MedicineStorm",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+   "usa": [
+    "assets/audio/grabado/golpe_madera_1..3.ogg",
+    "assets/audio/grabado/pelea_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "3-melee-sounds",
+   "sitio": "OpenGameArt",
+   "autor": "remaxim",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/3-melee-sounds",
+   "usa": [
+    "assets/audio/grabado/golpe_cuerpo_1.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "100-cc0-sfx",
+   "sitio": "OpenGameArt",
+   "autor": "rubberduck",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/100-cc0-sfx",
+   "usa": [
+    "assets/audio/grabado/golpe_cuerpo_2.ogg",
+    "assets/audio/grabado/golpe_cuerpo_3.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "100-cc0-metal-and-wood-sfx",
+   "sitio": "OpenGameArt",
+   "autor": "rubberduck",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "usa": [
+    "assets/audio/grabado/derrumbe_1.ogg",
+    "assets/audio/grabado/derrumbe_2.ogg",
+    "assets/audio/grabado/trabajo_martillo_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "swishes-sound-pack",
+   "sitio": "OpenGameArt",
+   "autor": "artisticdude",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/swishes-sound-pack",
+   "usa": [
+    "assets/audio/grabado/tiro_flecha_1..3.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "male-gruntyelling-sounds",
+   "sitio": "OpenGameArt",
+   "autor": "HaelDB",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/male-gruntyelling-sounds",
+   "usa": [
+    "assets/audio/grabado/esfuerzo_1..6.ogg",
+    "assets/audio/grabado/carga_1.ogg",
+    "assets/audio/grabado/carga_2.ogg",
+    "assets/audio/grabado/pelea_bucle.ogg"
+   ],
+   "bajar": null,
+   "nota": "doble licencia en OpenGameArt (CC0 u OGA-BY 3.0): se usa la CC0"
+  },
+  {
+   "tipo": "audio",
+   "id": "35-wooden-crackshitsdestructions",
+   "sitio": "OpenGameArt",
+   "autor": "qubodup",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+   "usa": [
+    "assets/audio/grabado/derrumbe_1.ogg",
+    "assets/audio/grabado/derrumbe_2.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "fire-crackling",
+   "sitio": "OpenGameArt",
+   "autor": "AntumDeluge",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/fire-crackling",
+   "usa": [
+    "assets/audio/grabado/derrumbe_1.ogg",
+    "assets/audio/grabado/derrumbe_2.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "horse-trotting",
+   "sitio": "OpenGameArt",
+   "autor": "EZduzziteh",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/horse-trotting",
+   "usa": [
+    "assets/audio/grabado/galope_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "tree-chop-fall-thud",
+   "sitio": "OpenGameArt",
+   "autor": "kheetor",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/tree-chop-fall-thud",
+   "usa": [
+    "assets/audio/grabado/trabajo_hacha_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "saw-or-wood-impact",
+   "sitio": "OpenGameArt",
+   "autor": "StarNinjas",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/saw-or-wood-impact",
+   "usa": [
+    "assets/audio/grabado/trabajo_martillo_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "shovel-sound",
+   "sitio": "OpenGameArt",
+   "autor": "themightyglider",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/shovel-sound",
+   "usa": [
+    "assets/audio/grabado/trabajo_azada_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "breaking-rock",
+   "sitio": "OpenGameArt",
+   "autor": "themightyglider",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/breaking-rock",
+   "usa": [
+    "assets/audio/grabado/trabajo_pico_bucle.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "ambient-bird-sounds",
+   "sitio": "OpenGameArt",
+   "autor": "isaiah658",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/ambient-bird-sounds",
+   "usa": [
+    "assets/audio/grabado/ambiente_monte_loop.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "crickets-ambient-noise-loopable",
+   "sitio": "OpenGameArt",
+   "autor": "Wolfgang_",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+   "usa": [
+    "assets/audio/grabado/ambiente_sabana_loop.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "Elephant voice - trumpeting.ogg",
+   "sitio": "Wikimedia Commons",
+   "autor": "தகவலுழவன் (Wikimedia Commons)",
+   "licencia": "CC0-1.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg",
+   "usa": [
+    "assets/audio/grabado/barrito_1.ogg",
+    "assets/audio/grabado/barrito_2.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "Night Chorus of Frogs and Toads in Niger Delta.ogg",
+   "sitio": "Wikimedia Commons",
+   "autor": "ElemePodcast (Wikimedia Commons)",
+   "licencia": "CC-BY-4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Night_Chorus_of_Frogs_and_Toads_in_Niger_Delta.ogg",
+   "usa": [
+    "assets/audio/grabado/ambiente_ranas_loop.ogg"
+   ],
+   "bajar": null,
+   "atribucion": "«Night Chorus of Frogs and Toads in Niger Delta», ElemePodcast, Wikimedia Commons, CC BY 4.0. Recortada, en bucle y normalizada."
+  }
+ ]
+}

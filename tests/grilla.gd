@@ -57,6 +57,34 @@ func _init() -> void:
 				fallas.append("%s edad %d: los dos hitos tienen el mismo ícono (%s)" % [civ, age, iz])
 			linea += "  e%d[Z=%s X=%s]" % [age, z, x]
 		print(linea)
+		# --- proceso 91 --- (C-132 b) paneles por edad: cada edificio en el de su edad, una sola
+		# vez, sin pisarse; los comunes en la misma casilla en todos los pueblos.
+		var linea_e := "%-13s" % ""
+		var en_edad := {}
+		for age in range(1, 5):
+			var pe := Grilla.edificios_edad(dd, age)
+			var partes: Array[String] = []
+			for s in range(12):
+				if pe.has(s):
+					var t: String = pe[s]
+					partes.append("%s=%s" % [labels[s], t])
+					if en_edad.has(t):
+						fallas.append("%s: '%s' en dos paneles de edad" % [civ, t])
+					en_edad[t] = true
+					if Grilla.edad_edificio(dd, t) != age:
+						fallas.append("%s: '%s' en el panel de la edad %d y es de la %d" % [civ, t, age, Grilla.edad_edificio(dd, t)])
+					var fija_e: Variant = (Grilla.cfg().get("por_edad", {}) as Dictionary).get(t)
+					if t in ["casa", "granja", "cuartel", "empalizada", "puerta", "centro", "mercado", "fortaleza"] and fija_e != null and int(fija_e) != s:
+						fallas.append("%s: '%s' no está en su casilla de la edad (%s, pide %s)" % [civ, t, labels[s], labels[int(fija_e)]])
+			linea_e += "  e%d[%s]" % [age, " ".join(partes)]
+		for t: String in dd.unidades["aldeano"].get("construye", []):
+			if dd.edificios.has(t) and not dd.is_hito(t) and not dd.edificios[t].get("maravilla", false) and not en_edad.has(t):
+				fallas.append("%s: '%s' no aparece en ningún panel de edad" % [civ, t])
+			if dd.edificios.has(t) and not dd.is_hito(t) and not dd.edificios[t].get("maravilla", false):
+				var ru := Grilla.ruta(dd, t)
+				if Teclas.construir_por_edad and (int(ru[2]) < 0 or int(ru[0]) != Grilla.edad_edificio(dd, t) - 1):
+					fallas.append("%s: la ruta de '%s' no lleva a su panel (%s)" % [civ, t, ru])
+		print(linea_e)
 	for f in fallas:
 		print("FALLO ", f)
 	print("GRILLA: ", "OK" if fallas.is_empty() else "FALLO (%d)" % fallas.size())

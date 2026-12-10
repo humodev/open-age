@@ -278,15 +278,19 @@ func commands() -> Array[Dictionary]:
 		# --- grilla --- (raíz: submenús, detener, refugio e hitos; dentro: edificios en casillas fijas)
 		var slots := villager_slots()
 		if submenu == Grilla.RAIZ:
-			out.append({"slot": Grilla.fija("economia", 0), "id": "economia", "icon": "menu_economia", "kind": "submenu", "menu": Grilla.ECONOMIA, "name": "Construir: economía", "cost": {}, "desc": DESCS["menu_economia"], "locked": ""})
-			out.append({"slot": Grilla.fija("militar", 1), "id": "militar", "icon": "menu_militar", "kind": "submenu", "menu": Grilla.MILITAR, "name": "Construir: militar y defensa", "cost": {}, "desc": DESCS["menu_militar"], "locked": ""})
+			if Teclas.construir_por_edad: # --- proceso 91 --- (C-132 b) Q W E R: edades I a IV
+				for a in range(1, 5):
+					out.append(_cmd_panel_edad(a, age))
+			else:
+				out.append({"slot": Grilla.fija("economia", 0), "id": "economia", "icon": "menu_economia", "kind": "submenu", "menu": Grilla.ECONOMIA, "name": "Construir: economía", "cost": {}, "desc": DESCS["menu_economia"], "locked": ""})
+				out.append({"slot": Grilla.fija("militar", 1), "id": "militar", "icon": "menu_militar", "kind": "submenu", "menu": Grilla.MILITAR, "name": "Construir: militar y defensa", "cost": {}, "desc": DESCS["menu_militar"], "locked": ""})
 			out.append({"slot": Grilla.fija("detener", 5), "id": "detener", "icon": "detener", "kind": "stop", "name": "Detener", "cost": {}, "desc": DESCS["detener"], "locked": ""})
 			out.append({"slot": Grilla.fija("refugio", 7), "id": "refugio", "icon": "refugio", "kind": "garrison", "name": "Refugiarse", "cost": {}, "desc": DESCS["refugio"], "locked": ""})
 			# --- fluidez 2 --- reparar lo dañado de la zona, repartidos y en cadena
 			var rz := int(MundoColocacion.cfg().get("reparar_zona_radio", 12))
 			out.append({"slot": Grilla.fija("reparar_zona", 6), "id": "reparar_zona", "icon": "vida", "kind": "reparar_zona", "name": "Reparar (zona)", "cost": {}, "desc": "Los aldeanos elegidos se reparten entre los edificios propios dañados a %d casillas, del más cercano al más lejano, y siguen en cadena hasta que no quede nada." % rz, "locked": "" if _danados_zona() > 0 else "No hay edificios dañados a %d casillas" % rz})
 			# --- fin fluidez 2 ---
-		else:
+		elif not slots.has(Grilla.fija("volver", 11)): # --- proceso 91 --- un panel de edad lleno usa V (Esc vuelve)
 			out.append({"slot": Grilla.fija("volver", 11), "id": "volver", "icon": "volver", "kind": "back", "name": "Volver", "cost": {}, "desc": DESCS["volver"], "locked": ""})
 		# --- fin grilla ---
 		for slot in slots:
@@ -740,7 +744,16 @@ func villager_slots(menu: String = "?") -> Dictionary:
 		if wt != "" and int(sim.players[local]["age"]) >= int(sim.dp(local).edificios[wt].get("edad_min", 1)):
 			root[Grilla.fija("maravilla", 10)] = wt
 		return root
-	return Grilla.edificios(sim.dp(local), which)
+	var panel := Grilla.edificios_panel(sim.dp(local), which) # --- proceso 91 --- también los paneles de edad
+	if which == Grilla.EDAD + "4": # la maravilla que se puede levantar, también en el panel de la IV, como el AoE4
+		var wt4 := wonder_build_type()
+		var ms := int((Grilla.cfg().get("por_edad", {}) as Dictionary).get("maravilla", 0))
+		if wt4 != "":
+			for sl in [ms] + range(12):
+				if not panel.has(sl) and sl != Grilla.fija("volver", 11):
+					panel[sl] = wt4
+					break
+	return panel
 
 
 ## --- paso 7 --- La maravilla que muestra la grilla: la que se puede levantar (los guaraníes
@@ -755,6 +768,22 @@ func wonder_build_type() -> String:
 			if first == "":
 				first = t
 	return first
+
+
+## --- proceso 91 --- (C-132 b) Botón de la raíz que abre el panel de una edad, como el AoE4. Una
+## edad que no llegó se ve en gris con la edad que pide, pero se abre igual para mirar qué trae.
+func _cmd_panel_edad(a: int, age: int) -> Dictionary:
+	var m := Grilla.EDAD + str(a)
+	var dd := sim.dp(local)
+	var rom: String = Grilla.ROMANOS[a]
+	var tipos: Array = Grilla.edificios_edad(dd, a).values()
+	var nombres: Array = tipos.map(func(t: String) -> String: return String(dd.edificios[t].get("nombre", t)).get_slice(" (", 0))
+	var desc := ("Edificios de la edad %s: %s." % [rom, ", ".join(nombres)]) if not nombres.is_empty() else "En la edad %s no hay edificios nuevos: los hitos van en Z y X." % rom
+	var cmd := {"slot": a - 1, "id": m, "icon": "menu_" + m, "kind": "submenu", "menu": m, "name": "Construir: edad %s" % rom, "cost": {}, "desc": desc, "locked": "", "edad": a}
+	if a > age:
+		cmd["gris"] = "Requiere edad %s" % rom
+		cmd["desc"] += "\nTodavía no llegaste: se abre para mirar, en gris."
+	return cmd
 
 
 ## Abre un submenú del aldeano ("economia", "militar") o vuelve a la raíz ("").

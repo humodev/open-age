@@ -79,7 +79,7 @@ def boton(estado, papel, cfg, w=96, h=64):
 
 def fondo(clave, cfg):
     """Fondo pintado: la fuente de FLUX elegida, con algo más de luz y color, a 1920 de ancho."""
-    src = FUENTES / f"{cfg['fuente']}.jpg"
+    src = (REPO / cfg["carpeta"] if "carpeta" in cfg else FUENTES) / f"{cfg['fuente']}.jpg"  # proceso/91: fuentes de otra etapa
     if not src.exists():
         print("falta la fuente", src)
         return None

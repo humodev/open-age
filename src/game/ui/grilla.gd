@@ -11,6 +11,8 @@ extends RefCounted
 const RAIZ := ""
 const ECONOMIA := "economia"
 const MILITAR := "militar"
+const EDAD := "edad_" # --- proceso 91 --- paneles por edad: "edad_1" … "edad_4"
+const ROMANOS := ["", "I", "II", "III", "IV"]
 
 static var _cfg: Dictionary = {}
 
@@ -74,6 +76,111 @@ static func edificios(dd: SimData, menu: String) -> Dictionary:
 				out[slot] = type
 				break
 	return out
+
+
+# --- proceso 91 --- (C-132 b) Paneles por edad, como el AoE4.
+## True si `menu` es un panel de edad ("edad_2").
+static func es_edad(menu: String) -> bool:
+	return menu.begins_with(EDAD)
+
+
+## Edad de un panel ("edad_3" → 3); 0 si no es de edad.
+static func edad_de(menu: String) -> int:
+	return int(menu.trim_prefix(EDAD)) if es_edad(menu) else 0
+
+
+## Edad en la que se puede levantar un edificio (la maravilla, en la IV).
+static func edad_edificio(dd: SimData, type: String) -> int:
+	return clampi(int(dd.edificios.get(type, {}).get("edad_min", 4 if dd.edificios.get(type, {}).get("maravilla", false) else 1)), 1, 4)
+
+
+## Edificios del panel de una edad: {casilla: tipo}. Los comunes en su casilla fija
+## (grilla.por_edad); el resto, en orden (economía primero, por su casilla de la grilla por
+## función). Volver queda en V si sobra lugar. Los hitos siguen en la raíz (Z y X); la maravilla
+## también (C), y el controlador la suma al panel de la IV (la de la vía elegida: Controller).
+static func edificios_edad(dd: SimData, age: int) -> Dictionary:
+	var table: Dictionary = cfg().get("por_edad", {})
+	var mine: Array[String] = []
+	for type: String in dd.unidades["aldeano"].get("construye", []):
+		if dd.edificios.has(type) and not dd.is_hito(type) and not dd.edificios[type].get("maravilla", false) and edad_edificio(dd, type) == age and not mine.has(type):
+			mine.append(type)
+	var orden := func(t: String) -> int:
+		var m := menu_de(dd, t)
+		var fn: Variant = (cfg().get(m, {}) as Dictionary).get(t, 11)
+		return (0 if m == ECONOMIA else 100) + int((fn as Array)[0] if fn is Array else fn)
+	mine.sort_custom(func(a: String, b: String) -> bool: return orden.call(a) < orden.call(b))
+	var out := {}
+	var rest: Array[String] = []
+	for type in mine:
+		var want := int(table.get(type, -1))
+		if want >= 0 and not out.has(want):
+			out[want] = type
+		else:
+			rest.append(type)
+	var back := fija("volver", 11)
+	for type in rest:
+		for slot in 12:
+			if not out.has(slot) and slot != back:
+				out[slot] = type
+				break
+		if not out.values().has(type) and not out.has(back): # once llenas: la duodécima es V
+			out[back] = type
+		if not out.values().has(type):
+			push_warning("Grilla: '%s' no entra en el panel de la edad %d" % [type, age])
+	return out
+
+
+## Panel donde está un edificio en el modo actual: "edad_2", "economia" o "militar".
+static func panel_de(dd: SimData, type: String) -> String:
+	if Teclas.construir_por_edad:
+		return EDAD + str(edad_edificio(dd, type))
+	return menu_de(dd, type)
+
+
+## Edificios de un panel cualquiera (de edad o por función).
+static func edificios_panel(dd: SimData, menu: String) -> Dictionary:
+	return edificios_edad(dd, edad_de(menu)) if es_edad(menu) else edificios(dd, menu)
+
+
+## Casilla de la raíz que abre un panel: Q W E R para las edades; Q y W para economía y militar.
+static func casilla_panel(menu: String) -> int:
+	if es_edad(menu):
+		return edad_de(menu) - 1
+	return fija(menu, 0 if menu == ECONOMIA else 1)
+
+
+## Nombre corto de un panel: «Edad II», «Economía», «Militar».
+static func nombre_panel(menu: String) -> String:
+	if es_edad(menu):
+		return "Edad " + ROMANOS[edad_de(menu)]
+	return "Economía" if menu == ECONOMIA else "Militar"
+
+
+## [casilla del panel en la raíz, panel, casilla adentro] de un edificio (casilla -1 si no está).
+static func ruta(dd: SimData, type: String) -> Array:
+	var menu := panel_de(dd, type)
+	var slots := edificios_panel(dd, menu)
+	for s in slots:
+		if slots[s] == type:
+			return [casilla_panel(menu), menu, int(s)]
+	return [casilla_panel(menu), menu, -1]
+
+
+## «Q Edad I → E» (o «Q Economía → E» con la grilla por función).
+static func ruta_texto(dd: SimData, type: String) -> String:
+	var r := ruta(dd, type)
+	var m := "%s %s" % [Controller.etiqueta(int(r[0])), nombre_panel(r[1])]
+	return m if int(r[2]) < 0 else "%s → %s" % [m, Controller.etiqueta(int(r[2]))]
+
+
+## Renglón de ayuda del aldeano para la ayuda del HUD, Mi pueblo (F9) y la hoja de atajos.
+static func ayuda_construir() -> String:
+	var e := func(i: int) -> String: return Controller.etiqueta(i)
+	var hitos := "%s hito de economía · %s hito militar" % [e.call(fija("hito_economia", 8)), e.call(fija("hito_militar", 9))]
+	if Teclas.construir_por_edad:
+		return "Aldeanos: %s %s %s %s abren los edificios de la edad I, II, III y IV, como el AoE4 (las que no llegaron, en gris; Esc vuelve) · %s" % [e.call(0), e.call(1), e.call(2), e.call(3), hitos]
+	return "Aldeanos: %s economía y %s militar (submenús; Esc o %s vuelve) · %s" % [e.call(fija("economia", 0)), e.call(fija("militar", 1)), e.call(fija("volver", 11)), hitos]
+# --- fin proceso 91 ---
 
 
 ## Casilla de cada hito de la edad siguiente: Z para el de economía, X para el militar.

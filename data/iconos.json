@@ -3,7 +3,9 @@
   "edades": {
     "_doc": "Un color por edad (I, II, III, IV) para la franja de las casillas, la pastilla de la edad que falta y el texto «Edad III» de la ficha y de la ayuda. Se distinguen por luminosidad además de por tono (violeta, azul pizarra, verde, blanco celeste: luminancia relativa 0,13 · 0,21 · 0,51 · 0,79), así que se leen en escala de grises y con deuteranopía, protanopía y tritanopía (tests/iconos.gd mide ΔE ≥ 20 entre edades vecinas en las cuatro visiones). Ninguno es ámbar (falta recurso) ni rojo (bloquea). colores: franja y relleno de la pastilla; texto: para escribir sobre el fondo oscuro (contraste 4,5:1 o más).",
     "colores": ["#8a2ee6", "#607cbf", "#4bd683", "#d7e9f5"],
-    "texto": ["#b98af5", "#8fa8e0", "#4bd683", "#d7e9f5"]
+    "texto": ["#b98af5", "#8fa8e0", "#4bd683", "#d7e9f5"],
+    "_doc_texto_claro": "proceso/91: el texto «Edad III» sobre el papel claro del HUD (4,5:1 o más sobre papel_min; tests/test_paleta.gd).",
+    "texto_claro": ["#6a22b8", "#34508f", "#17663a", "#2a3442"]
   },
   "estados": {
     "_doc": "Colores de los estados de una casilla (src/game/ui/estado_casilla.gd). falta: le falta recurso (borde, tinte del glifo y la línea «Falta…» de la ayuda; ámbar, no rojo: no es un error). bloquea: lo que impide hacer clic por edad o requisito (solo en la ayuda; la casilla se oscurece y se raya). hecho: investigación en curso o tropa en la cola (borde y tilde). tope: máximo por edad o población llena (pastilla propia). puede: la primera línea «Podés hacerlo» de la ayuda. debil: el «Débil: …» de la ficha (informa contra qué sufre; antes iba en rojo y parecía un error).",
@@ -14,6 +16,8 @@
     "puede": "#85f2c4",
     "debil": "#d9c6b3"
   },
+  "_doc_estados_claro": "proceso/91 (C-133 b): los mismos estados con el HUD claro (Palette.claro()), en tinta para el papel de algodón: 4,5:1 o más sobre menu_colorido.papel.papel_min y bueno, malo, falta y tope separados en las cuatro visiones (tests/test_paleta.gd).",
+  "estados_claro": { "falta": "#8f4a00", "bloquea": "#b0241c", "hecho": "#006078", "tope": "#2c4f96", "puede": "#006078", "debil": "#5c4a38", "recomendado": "#744a00" },
   "tipos": {
     "_doc": "Ícono de un edificio o una unidad cuando el de la tabla de la grilla (data/interfaz.json → grilla.iconos) o el deducido por función se repite con otro comando (tests/iconos.gd). Gana sobre los dos.",
     "campo_tiro": "diana", "maravilla": "maravilla", "maravilla_monte": "maravilla",
