@@ -126,12 +126,16 @@ que las herramientas andan y que los números tienen sentido. Todo en [`validaci
   el registro. Para medir vale el registro.
 - `tools/torneo_estilos.gd` imprime `PARTIDA` como antes; el registro va aparte (`--registro`) para no
   romper `tools/torneo_estilos_resumen.py` ni `tools/hitos_resumen.py`.
-- El agente de mapas también corre `torneo_estilos --terreno=…` en su rama: si agrega su propia opción, al
-  juntar hay que quedarse con una (esta acepta varios terrenos separados por coma).
+- `proceso/92` (mapas con pregunta) agregó a la vez `--terreno=` y `--bioma=` a `tools/torneo_estilos.gd`. Al
+  juntar quedan las dos cosas: su `--bioma` (la piel, `s.biome`, que ahora va también al registro) y de esta
+  etapa los varios terrenos separados por coma y `--registro`. Después de juntar se repitió una corrida chica
+  (2 partidas, llano y río) y `tests/torneo.gd` en montaña: andan. **La validación de 20 partidas es de antes de
+  los mapas nuevos**; la línea de base se mide ya con ellos.
 
 ## Pruebas
 
-- `tests/test_determinism.gd`: hash igual (solo herramientas).
+- `tests/test_determinism.gd`: hash igual (solo herramientas): 960404 en la base de la etapa y 599034214
+  después de juntar con `main` (los mapas nuevos de `proceso/92` cambiaron el de fábrica).
 - `tests/civ_smoke.gd`: sin errores.
 - `tools/torneo_estilos.gd` con `--terreno` y `--registro` (la validación de arriba) y `tests/torneo.gd`
   chico con `--terreno=montana --registro=…`: ver [`validacion/torneo_chico.txt`](validacion/torneo_chico.txt).
