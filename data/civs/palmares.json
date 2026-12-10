@@ -221,7 +221,7 @@
    "color": "#d6a34a",
    "icono": "pob",
    "por_edificio": {
-    "centro": 24,
+    "centro": 30,
     "mocambo": 15,
     "casa": 2
    },
@@ -232,7 +232,7 @@
   },
   "acogida": {
    "recurso": "fama",
-   "costo": 34,
+   "costo": 28,
    "pacto_hito": "pacto_cucau", "pacto_costo_pct": 200,
    "_doc_pacto": "C-68 a: con el Pacto de Cucaú, cada persona que llega cuesta el doble de fama (la acogida, a la mitad)."
   },
@@ -270,7 +270,7 @@
    "dificultad": "dificil",
    "dificultad_motivo": "La gente no se entrena: llega por la fama y la población. Siete reglas propias, la mayor cantidad de los seis.",
    "bonos": [
-     "Acogida: cada {modulos.acogida.costo} de fama llega una persona, si hay lugar en la población. La fama la dan el centro, los mocambos y las casas.",
+     "Acogida: cada {modulos.acogida.costo} de fama llega una persona, si hay lugar en la población. La fama la dan el centro ({modulos.recurso_propio.por_edificio.centro} por minuto), cada mocambo ({modulos.recurso_propio.por_edificio.mocambo}) y cada casa ({modulos.recurso_propio.por_edificio.casa}).",
      "Mocambo que crece: cada casa a {modulos.mocambo_crece.radio} casillas o menos suma {modulos.mocambo_crece.fama_por_casa} de fama por minuto; con {modulos.mocambo_crece.grande_casas} o más, llega una persona cada {modulos.mocambo_crece.gente_cada_ms|/1000} s sin gastar fama.",
      "Liberación: los ingenios y los invasores derribados suman {modulos.liberacion.aldeanos} personas a tu pueblo.",
      "Saqueo: pegarle a edificios rivales da fama."

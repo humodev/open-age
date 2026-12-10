@@ -73,7 +73,7 @@
   },
   "hondero": {
    "nombre": "Hondero",
-   "alcance": 6000
+   "alcance": 5750
   },
   "lancero": {
    "nombre": "Lancero con escudo",
@@ -279,7 +279,7 @@
    "nombre": "Mit'a",
    "color": "#c98a3b",
    "icono": "carga",
-   "por_aldeano": 4, "por_aldeano_por_edad": [4, 4, 3, 3],
+   "por_aldeano": 4, "por_aldeano_por_edad": [4, 3, 3, 3],
    "inicial": 60,
    "tope": 200,
    "tope_por_edificio": {

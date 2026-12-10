@@ -396,8 +396,10 @@ func _new_game() -> void:
 			ai_ids.append(pid)
 			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
 	opts["terreno"] = sim.terrain
-	if sim.biome != "": # --- mapas con pregunta --- la repetición rearma el mismo bioma
-		opts["bioma"] = sim.biome
+	# --- mapas con pregunta --- La repetición rearma el mismo bioma sin anotarlo: el «al azar» sale de
+	# la semilla (Sim._pick_biome) y gasta un número del azar; anotarlo como elegido se lo saltea y la
+	# partida rearmada se desvía (proceso/99: «guardar y cargar llega al mismo hash» fallaba en los
+	# mapas con forma sin --bioma). Solo queda en las opciones si se eligió (arriba).
 	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
@@ -1550,8 +1552,8 @@ func args_revancha(dif: String) -> Dictionary:
 		a.erase(k)
 	a["seed"] = str(_seed)
 	a["terreno"] = sim.terrain
-	if sim.biome != "": # --- mapas con pregunta ---
-		a["bioma"] = sim.biome
+	# --- mapas con pregunta --- el bioma elegido ya viene en _args; el «al azar» sale igual de la
+	# semilla (anotarlo lo saltea en el azar y cambia el mapa: proceso/99)
 	a["dificultad"] = dif
 	var civs: Array = []
 	for p in sim.players:
