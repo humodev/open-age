@@ -17,6 +17,9 @@ extends SceneTree
 ##   godot --path . -s tools/aldeanos_animados.gd -- --modo=batalla --civ=mapuches --rival=tawantinsuyu --terreno=llano --nofog --mute [--edad=3] [--zoom=10] [--seguir=S]
 ##       Batalla de cerca: los soldados a pie de los dos pueblos, en línea, chocan; capturas y,
 ##       con --seguir, S segundos más (para grabar con --write-movie).
+##   godot --path . -s tools/aldeanos_animados.gd -- --modo=muralla --civ=etiopia --rival=guaranies --terreno=llano --nofog --mute [--zoom=9]
+##       Muralla y asedio de campo (proceso/97): un muro con su puerta, la distancia de pie en el
+##       adarve, la infantería rival armando el ariete (o el mantelete) y el asalto; capturas.
 ##   godot --path . -s tools/aldeanos_animados.gd -- --modo=base --civ=tawantinsuyu --rival=tawantinsuyu --terreno=llano --nofog --mute [--zoom=8]
 ##       La base con aldeanos de los dos equipos talando, picando, cosechando en la granja,
 ##       construyendo y llevando la carga (proceso/57-aldeanos-meshy); capturas de cada trabajo.
@@ -322,6 +325,10 @@ func _partida() -> void:
 		await _base(sim, b)
 		quit(0)
 		return
+	if args.get("modo") == "muralla": # --- proceso/97 ---
+		await _muralla(sim)
+		quit(0)
+		return
 	# Aldeanos a cada trabajo, cerca de la base.
 	var vill: Array[int] = []
 	for e in sim.actives:
@@ -452,6 +459,58 @@ func _batalla(sim: Sim) -> void:
 
 
 var _last_t := 0.0
+
+
+## --- proceso/97 --- Muralla con gente arriba, la obra del ariete o del mantelete y el asalto.
+func _muralla(sim: Sim) -> void:
+	sim.ais = []
+	for p in sim.players:
+		p["age"] = int(args.get("edad", "2"))
+		for k in p["res"]:
+			p["res"][k] = 5000
+		p["techs"]["ingenieria_asedio"] = true
+	var c := _campo(sim, 10, 7)
+	var pieces: Array = []
+	for dy in range(-4, 5):
+		var tp := "puerta_piedra" if dy == 0 else ("torre_muralla" if absi(dy) == 4 else "muralla")
+		pieces.append(sim.spawn_building(tp, 0, c.x, c.y + dy, true))
+	var arch := []
+	for i in 8:
+		var t := sim.map.nearest_free(c.x - 3 - i % 2, c.y - 3 + i, 4, 0)
+		var u := sim.spawn_unit("hondero" if i % 3 != 2 else "lancero", 0, t.x * 1000 + 500, t.y * 1000 + 500)
+		arch.append(u.id)
+		sim.push_command({"t": "target", "player": 0, "ids": [u.id], "target": (pieces[i % pieces.size()] as SimEntity).id, "suelto": true})
+	var eng := []
+	var tipo := "lancero" if sim.dp(1).unidades["guerrero"].get("montado", false) else "guerrero"
+	for i in 4:
+		var t := sim.map.nearest_free(c.x + 11 + i % 2, c.y - 1 + i / 2, 4, 1)
+		eng.append(sim.spawn_unit(tipo, 1, t.x * 1000 + 500, t.y * 1000 + 500).id)
+	sim.push_command({"t": "armar", "player": 1, "ids": eng, "tx": c.x + 9, "ty": c.y})
+	if args.has("sin_hud"):
+		(main.get_node("UI") as CanvasLayer).visible = false
+	_mirar(Vector3(c.x + 3.5, 0, c.y + 0.5))
+	var tag := "%s_%s" % [sim.players[0].get("civ", ""), sim.players[1].get("civ", "")]
+	var marks := [2.0, 6.0, 10.0]
+	for t in marks:
+		await _game_secs(sim, t - _last_t)
+		_last_t = t
+		_mirar(Vector3(c.x + 4.5, 0, c.y + 0.5))
+		await _shot("muralla_%s_%04.1f" % [tag, t])
+	# El asalto: lo armado y la infantería contra la puerta.
+	await _game_secs(sim, 12.0)
+	_last_t += 12.0
+	var att := []
+	for e in sim.owned(1):
+		if e.alive and e.is_unit():
+			att.append(e.id)
+	sim.push_command({"t": "target", "player": 1, "ids": att, "target": (pieces[4] as SimEntity).id})
+	for t in [4.0, 8.0, 14.0]:
+		await _game_secs(sim, t)
+		_mirar(Vector3(c.x + 2.5, 0, c.y + 0.5))
+		await _shot("muralla_%s_asalto_%04.1f" % [tag, t])
+	if args.has("seguir"):
+		print("video desde el cuadro ", Engine.get_frames_drawn())
+		await _game_secs(sim, float(args["seguir"]))
 
 
 ## --- proceso 72 --- La mitad de la tropa propia ataca a un enemigo (aro rojo que late sobre el blanco),

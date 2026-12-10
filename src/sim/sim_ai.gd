@@ -42,6 +42,8 @@ var _flare_march: Dictionary = {} # tropa en marcha a una bengala de ataque: {x,
 var _said := {} # frase -> tick en que se dijo (para no repetir: reglas.equipos.ia_frases_calma_ticks)
 var focus := -1 # jugador enemigo al que apunta el ataque; los aliados se suman (docs/11)
 var rally := Vector2i(-1, -1)
+var muro_ia: SimAIMuro = null # --- proceso/97 --- adarve, asedio de campo, campamentos, contra el ariete
+var _vill_now: Array[SimEntity] = []
 var calm_since := 0
 var threat_since := -1 # --- proceso/86 --- desde cuándo hay amenaza sin campana (reacción por dificultad)
 var personality := "normal" # estilo: pacifica, normal, acosadora, agresiva (reglas.json → estilos_ia); pasiva en campañas
@@ -90,6 +92,7 @@ var max_villagers := 42
 func _init(s: Sim, pid: int, difficulty: String = "normal") -> void:
 	sim = s
 	player = pid
+	muro_ia = SimAIMuro.new(self)
 	set_difficulty(difficulty)
 
 
@@ -245,6 +248,8 @@ func think() -> void:
 	_reserve(p, -1, held) # --- equipos ronda 3 ---
 	_animals(centro)
 	_alarm(p, vill, army, centro)
+	_vill_now = vill
+	muro_ia.contra_ariete(vill) # --- proceso/97 ---
 	_tribute(p, saving)
 	if _surrenders(by_type, centro):
 		return
@@ -2564,6 +2569,8 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	if not _squad.is_empty():
 		army = _without(army, _squad["ids"])
 	army = _garrison_step(army) # --- esport 3a --- la guarnición de los sitios no sale en oleadas
+	army = muro_ia.campamentos(army, _vill_now) # --- proceso/97 --- la tropa que cuida un campamento
+	army = muro_ia.adarve(army, threat) # --- proceso/97 --- la distancia sube al muro
 	if army.is_empty():
 		return
 	# Experta (`defensa_proporcional`): a la amenaza va lo que hace falta y el resto sigue con lo
@@ -2635,6 +2642,8 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	if attacks and _hit_hito(army):
 		return
 	var ready: bool = attacks and army.size() >= need and sim.tick - last_attack > gap
+	if ready and muro_ia.asedio_campo(army): # --- proceso/97 --- contra la base amurallada, arma el asedio antes
+		ready = false
 	if ready and ready_since < 0:
 		ready_since = sim.tick
 	if ready:

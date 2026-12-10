@@ -8,6 +8,8 @@ extends SceneTree
 ## 4. El hito militar de la III da su bono de combate solo en su aura.
 ## 5. Aspilleras y fortaleza reforzada suman flechas y vida a la fortaleza.
 ## 6. Los incendiarios mapuches pegan más contra la madera que contra la piedra.
+## 8. proceso/97: adarve (subir, caminar por la cadena, bonos, caer), ingenieros de asedio,
+##    mantelete y antorcha.
 ## 7. Muralla de piedra (proceso/32-ronda-8/06): reforzar la empalizada arrastrando encima, la
 ##    torre solo sobre un tramo, la puerta de piedra; la tropa le saca el mínimo y el asedio no.
 
@@ -172,6 +174,7 @@ func _init() -> void:
 	check("incendiarios: madera ×%d %%, piedra ×%d %%" % [m_wood, m_stone], m_wood > 3 * m_stone)
 
 	_muralla()
+	_etapa97()
 
 	print("ASEDIO: %s" % ("OK" if fails == 0 else "%d FALLAS" % fails))
 	quit(1 if fails > 0 else 0)
@@ -241,6 +244,72 @@ func _muralla() -> void:
 	check("Tawantinsuyu: la pirca es su muro, sin empalizada", s2.dp(0).edificios["muralla"]["nombre"] == "Pirca" and not s2.dp(0).edificios.has("empalizada") and (s2.dp(0).unidades["aldeano"]["construye"] as Array).has("muralla"))
 	check("Ayutthaya: el kamphaeng de ladrillo pide madera", int(s2.dp(1).cost_of("muralla", 2).get("madera", 0)) > 0 and (s2.dp(1).unidades["aldeano"]["construye"] as Array).has("muralla"))
 	check("mapuches, guaraníes y Palmares: sin muralla de piedra", not s.dp(1).edificios.has("muralla") and not s.data.for_civ("guaranies").edificios.has("muralla") and not s.data.for_civ("palmares").edificios.has("muralla"))
+
+
+## --- proceso/97 ---
+func _etapa97() -> void:
+	var s := _sim(["etiopia", "mapuches"])
+	var c := _free_spot(s)
+	s.players[0]["age"] = 2
+	s.players[1]["age"] = 2
+	for pid in 2: # una casa lejos: sin edificios que cuenten, el jugador pierde y no manda órdenes
+		var t := s.map.nearest_free(8 + pid * 100, 8, 20, pid)
+		s.spawn_building("casa", pid, t.x, t.y, true).capital = true
+	var pieces: Array[SimEntity] = []
+	for dy in range(0, 5):
+		pieces.append(s.spawn_building("muralla", 0, c.x, c.y + dy, true))
+	var arq := s.spawn_unit("hondero", 0, (c.x - 1) * P + P / 2, c.y * P + P / 2)
+	s.push_command({"t": "target", "player": 0, "ids": [arq.id], "target": pieces[0].id})
+	for k in 30:
+		s.step()
+	check("adarve: clic derecho en el tramo, sube", arq.muro == pieces[0].id and pieces[0].adarve.has(arq.id))
+	check("adarve: arriba tira más lejos", s.reach_of(arq) == int(arq.def["alcance"]) + int(s.data.reglas["adarve"]["alcance_extra"]))
+	s.push_command({"t": "move", "player": 0, "ids": [arq.id], "x": pieces[4].x, "y": pieces[4].y})
+	for k in 60:
+		s.step()
+	check("adarve: camina por la cadena hasta el otro tramo, sin bajar", arq.muro == pieces[4].id)
+	var foe := s.spawn_unit("hondero", 1, (c.x + 5) * P, (c.y + 4) * P)
+	var g := s.spawn_unit("guerrero", 1, (c.x + 1) * P + P / 2, (c.y + 4) * P + P / 2)
+	s._rebuild_hashes()
+	check("adarve: el cuerpo a cuerpo de abajo no la elige", s.find_enemy(g, 3000, false) != arq)
+	check("adarve: recibe menos de la distancia", s.muros.recibe_pct(foe, arq) == int(s.data.reglas["adarve"]["recibe_distancia_pct"]))
+	s._kill(pieces[4])
+	check("adarve: si el tramo cae, baja con daño", arq.muro < 0 and arq.hp < arq.hp_max and not s.map.is_solid(arq.x / P, arq.y / P, 0))
+	s.push_command({"t": "move", "player": 0, "ids": [arq.id], "x": arq.x, "y": arq.y})
+	# Ingenieros
+	var inf := s.spawn_unit("lancero", 0, (c.x - 4) * P, c.y * P)
+	var jin := s.spawn_unit("guerrero", 0, (c.x - 4) * P, (c.y + 1) * P)
+	check("ingenieros: el lancero arma, el jinete noble no", s.muros.ingeniero(inf) and not s.muros.ingeniero(jin))
+	check("ingenieros: sin la mejora no hay obra", s.muros.obra_de(0) == "")
+	s.players[0]["techs"]["ingenieria_asedio"] = true
+	check("ingenieros: con la mejora, el ariete común; incas y guaraníes, el mantelete", s.muros.obra_de(0) == "obra_ariete" and _sim(["tawantinsuyu", "guaranies"]).dp(1).civ.get("obra_campo", "") == "obra_mantelete")
+	s.push_command({"t": "build", "player": 0, "ids": [], "type": "obra_ariete", "tx": c.x - 6, "ty": c.y})
+	s.step()
+	var obras := 0
+	for b in s.buildings_of(0):
+		obras += 1 if b.alive and b.def.get("obra_campo", false) else 0
+	check("ingenieros: los aldeanos no la ponen", obras == 0)
+	# Mantelete
+	var s2 := _sim(["guaranies", "etiopia"])
+	var c2 := _free_spot(s2)
+	var tirador := s2.spawn_unit("hondero", 1, (c2.x + 6) * P, c2.y * P)
+	var gente := s2.spawn_unit("guerrero", 0, c2.x * P, c2.y * P)
+	var sin := s2.muros.recibe_pct(tirador, gente)
+	var m := s2.spawn_unit("mantelete", 0, (c2.x + 1) * P, c2.y * P)
+	s2.tick += 1
+	check("mantelete: cubre al que está detrás, del lado del tirador", s2.muros.recibe_pct(tirador, gente) < sin)
+	m.x = (c2.x - 1) * P
+	s2.tick += 1
+	check("mantelete: no cubre si queda del otro lado", s2.muros.recibe_pct(tirador, gente) == sin)
+	# Antorcha
+	var casa := s2.spawn_building("casa", 1, c2.x + 10, c2.y + 10, true)
+	var gu := s2.spawn_unit("guerrero", 0, (c2.x + 9) * P, (c2.y + 10) * P)
+	var ho := s2.spawn_unit("hondero", 0, (c2.x + 9) * P, (c2.y + 9) * P)
+	s2.players[0]["age"] = 2
+	check("antorcha: el cuerpo a cuerpo quema la casa con su antorcha", s2.muros.antorcha(gu, casa) == int(s2.data.reglas["antorcha"]["por_edad"][1]))
+	check("antorcha: la distancia no", s2.muros.antorcha(ho, casa) < 0)
+	var pirca := s2.spawn_building("muralla", 1, c2.x + 12, c2.y + 12, true)
+	check("antorcha: la muralla de piedra no arde", s2.muros.antorcha(gu, pirca) < 0)
 
 
 ## Al salir se sueltan las partidas creadas (ciclos de referencias; proceso/24, paso 6e).

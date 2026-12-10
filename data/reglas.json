@@ -163,5 +163,88 @@
   "asedio_area": { "_doc": "--- esport 1a --- Asedio de área esquivable (D-031; ronda 8, 04, propuesta 6): el tiro de la unidad con area_borde_pct contra tropa sale al punto donde está el blanco y pega ahí al llegar, vuelo_ticks después (una unidad puede traer su propio vuelo_ticks). Contra edificios, impacto inmediato como antes (D-021). Ataque al suelo: orden «suelo», tira a un punto hasta otra orden. Ronda 9 (proceso/34-hacia-esport/08): vuelo 8 → 12 ticks (1,2 s). Con 400 ms de reacción, esquivar salva un 57 % del daño de una catapulta contra 5 aldeanos (antes 33 %); el borde más chico no ayudaba (tools/micro_matriz.gd --esquive).", "vuelo_ticks": 12 },
   "alcance_distancia": 1500,
   "contadores_doc": "Multiplicadores que quedan: contra edificios y del asedio (como el bono de asedio de AoE4).",
-  "contadores": {"choque": {"edificio": 45, "asedio": 150}, "distancia": {"edificio": 20, "asedio": 15}, "linea": {"edificio": 40}, "civil": {"edificio": 30}, "asedio": {"edificio": 400, "choque": 0, "distancia": 0, "linea": 0, "civil": 0, "explorador": 0}, "edificio": {"asedio": 30}}
+  "contadores": {"choque": {"edificio": 45, "asedio": 150}, "distancia": {"edificio": 20, "asedio": 15}, "linea": {"edificio": 40}, "civil": {"edificio": 30}, "asedio": {"edificio": 400, "choque": 0, "distancia": 0, "linea": 0, "civil": 0, "explorador": 0}, "edificio": {"asedio": 30}},
+  "adarve": {
+    "_doc": "proceso/97 (B1, C-130 a): gente sobre la muralla de piedra, como el AoE4. Clic derecho en un tramo (muralla, puerta o torre de piedra con `adarve`: cuántos entran) para subir; arriba se ve, camina de tramo en tramo por la cadena del muro y no la alcanza el cuerpo a cuerpo de abajo (el que lo intenta le pega al muro). La distancia suma `alcance_extra` y recibe `recibe_distancia_pct` de la distancia y `recibe_asedio_pct` del asedio. El cuerpo a cuerpo de arriba defiende la puerta: pega a los que están al pie, a `cuerpo_alcance` del centro del tramo, con `cuerpo_pct` de su golpe. Si el tramo cae, bajan con `cae_pct` de su vida máxima de daño. `subir_alcance`: distancia extra al borde del tramo para subir. `busca_tramo`: casillas de la cadena que mira para encontrar lugar.",
+    "alcance_extra": 1000,
+    "recibe_distancia_pct": 75,
+    "recibe_asedio_pct": 50,
+    "cuerpo_alcance": 1400,
+    "cuerpo_pct": 60,
+    "cae_pct": 20,
+    "subir_alcance": 600,
+    "busca_tramo": 400
+  },
+  "tiro_cerca": {
+    "_doc": "proceso/97 (B1, C-130 a): los pueblos con empalizada (`tiro_cerca` en la civ: mapuches, guaraníes, Palmares) no suben al muro; su distancia, a `radio` casillas o menos de una empalizada o puerta propia que queda entre ella y quien le tira, recibe `recibe_distancia_pct` del daño de la distancia.",
+    "radio": 1,
+    "recibe_distancia_pct": 75
+  },
+  "ingenieros": {
+    "_doc": "proceso/97 (B2, C-131 a): con la mejora `ingenieria_asedio`, la infantería de a pie (funciones `funciones`, sin montados ni elefantes, cuerpo a cuerpo) arma en el campo la obra `obra` (la civ puede cambiarla con `obra_campo`: incas y guaraníes, el mantelete). Al terminarla, la obra se vuelve la unidad. Los aldeanos no la levantan.",
+    "funciones": [
+      "choque",
+      "linea"
+    ],
+    "obra": "obra_ariete"
+  },
+  "mantelete": {
+    "_doc": "proceso/97 (B2, C-131 a): la gente propia a `radio` o menos de un mantelete, con el mantelete del lado de quien le tira (la recta del tirador pasa por delante), recibe `recibe_pct` del daño de la distancia. El mantelete mismo usa su armadura de distancia.",
+    "radio": 1600,
+    "recibe_pct": 40
+  },
+  "antorcha": {
+    "_doc": "proceso/97 (C-135, propuesta para confirmar): como el AoE4, el cuerpo a cuerpo (funciones `funciones`, también montados) no usa su arma contra los edificios sino la antorcha: un daño parejo por edad (`por_edad`, I a IV) que no mira la armadura del edificio y depende de su material (`material_pct`: lo de madera arde, lo de piedra poco). El aldeano tiene la suya, fija (`aldeano`). Los tramos y puertas de piedra no arden (`no_arde`: siguen con el golpe y los contadores de siempre). El asedio, la distancia y quien tenga `bono_material` (los incendiarios) siguen como antes. En el AoE4 el caballero no quema más que el lancero: quema más porque llega primero y en masa (aoe4labs, Attack).",
+    "funciones": [
+      "choque",
+      "linea"
+    ],
+    "por_edad": [
+      8,
+      9,
+      11,
+      13
+    ],
+    "aldeano": 4,
+    "aldeano_asedio": 10,
+    "material_pct": {
+      "madera": 100,
+      "piedra": 55
+    },
+    "no_arde": [
+      "muralla",
+      "puerta_piedra",
+      "torre_muralla"
+    ]
+  },
+  "ia_adarve": {
+    "_doc": "proceso/97 (B1): la IA defiende desde el muro. Con una amenaza, la distancia propia a `ir_radio` o menos de un tramo con lugar a `radio` de la amenaza sube (hasta `max` por pensada); quien está arriba no sale a perseguir mientras dure la amenaza y baja con el ejército cuando pasan `baja_calma_ticks` sin amenaza (con la próxima oleada).",
+    "radio": 12000,
+    "ir_radio": 16000,
+    "max": 12,
+    "baja_calma_ticks": 600
+  },
+  "ia_asedio_campo": {
+    "_doc": "proceso/97 (B2): con un rival que tiene `muros_min` tramos, puertas o empalizadas, la IA compra Ingeniería de asedio y, antes de cada oleada, si tiene menos de `asedio` piezas de asedio, manda a `ingenieros` soldados de a pie a armar la obra junto al punto de reunión (una cada `cada_ticks`); la oleada espera hasta `espera_ticks`.",
+    "muros_min": 8,
+    "asedio": 2,
+    "ingenieros": 4,
+    "cada_ticks": 300,
+    "espera_ticks": 450
+  },
+  "ia_campamentos": {
+    "_doc": "proceso/97 (docs/diseno/32, N3): la IA cuida los campamentos con puesto de vigía. Con enemigos a `radio` del puesto, los aldeanos a `refugio_radio` entran al puesto (hasta su lugar) y va tropa: `por_enemigo_pct` de los enemigos, entre `tropa_min` y `tropa_max`, los más cercanos. Pasados `calma_ticks` sin enemigos, los aldeanos salen a trabajar y la tropa vuelve al punto de reunión.",
+    "radio": 9000,
+    "refugio_radio": 6000,
+    "por_enemigo_pct": 100,
+    "tropa_min": 3,
+    "tropa_max": 5,
+    "calma_ticks": 150
+  },
+  "ia_contra_ariete": {
+    "_doc": "proceso/97 (docs/diseno/32, N3, «salir a quemar el ariete»): un asedio de cuerpo a cuerpo enemigo que le pega a un edificio propio, sin tropa propia a `sin_tropa_radio`, recibe a los aldeanos a `radio` o menos (hasta `max`), con su antorcha (reglas.antorcha.aldeano_asedio).",
+    "radio": 10000,
+    "sin_tropa_radio": 6000,
+    "max": 8
+  }
 }

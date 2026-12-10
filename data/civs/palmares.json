@@ -151,6 +151,8 @@
   }
  },
  "sin_unidades": ["catapulta"],
+ "tiro_cerca": true,
+ "_doc_tiro_cerca": "proceso/97 (B1, C-130 a): sin muro de piedra no hay adarve; la distancia propia pegada a la empalizada, del lado de adentro, recibe menos daño de la distancia (reglas.tiro_cerca).",
  "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "almacen_madera", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "hoyo": { "nombre_comun": "Hoyo con estacas","nombre": "Fojo con estrepes", "edad_min": 4, "requiere_tec": "fojos_estrepes", "tam": [1, 1], "pv": 40, "armadura": 0, "costo": {"madera": 20}, "tiempo_ms": 6000, "vision": 1000, "transitable": true, "oculto": true, "deteccion": 2000, "sin_blanco_automatico": true, "no_cuenta": true,

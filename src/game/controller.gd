@@ -343,6 +343,14 @@ func commands() -> Array[Dictionary]:
 				if e.owner == local and Sim.can_ground(e):
 					out.append({"slot": Grilla.fija("suelo", 3), "id": "suelo", "icon": "suelo", "kind": "ground", "name": "Atacar el suelo", "cost": {}, "desc": DESCS["suelo"], "locked": ""})
 					break
+			# --- proceso/97 (B2, C-131 a) --- la infantería arma el ariete (o el mantelete) en el campo
+			var obra := _obra_campo()
+			if obra != "":
+				var odef: Dictionary = sim.dp(local).edificios[obra]
+				var oc := {"slot": Grilla.fija("armar_asedio", 11), "id": obra, "icon": Glyphs.resolve(odef, obra), "kind": "build", "name": "Armar: %s" % sim.dp(local).unidades[String(odef["se_arma"])].get("nombre", obra), "cost": sim.build_cost(local, obra), "desc": odef.get("desc", ""), "locked": ""}
+				if sim.muros.obra_de(local) == "":
+					oc["locked"] = "Requiere %s" % sim.dp(local).tecnologias.get(String(odef.get("requiere_tec", "")), {}).get("nombre", "Ingeniería de asedio")
+				out.append(oc)
 			for k in FORMAS:
 				out.append({"slot": Grilla.fija(k, 8), "id": k, "icon": k, "kind": "form", "form": FORMAS[k][0], "name": "Formación: %s%s" % [FORMAS[k][1], " (elegida)" if formacion == FORMAS[k][0] else ""], "cost": {}, "desc": DESCS[k] + " Arrastrá el clic derecho para elegir hacia dónde mira.", "locked": ""})
 		# --- fin órdenes ---
@@ -1108,6 +1116,8 @@ func cursor_action(m: Vector2) -> String:
 				return "depositar"
 		if sim.garrison_cap(t) > 0:
 			return "refugio" if t.garrison.size() < sim.garrison_cap(t) else "no"
+		if sim.muros.es_tramo(t, local) and units.any(func(e: SimEntity) -> bool: return sim.muros.puede_subir(e) or e.muro >= 0): # --- proceso/97 --- subir al adarve
+			return "refugio"
 	return "mover"
 # --- fin cursores ---
 
@@ -1480,6 +1490,18 @@ func _orden_ack() -> void:
 		Respuesta.orden(self)  # --- fluidez 3 ---
 
 
+## --- proceso/97 --- La obra de campo de este pueblo si hay infantería de a pie elegida ("" si no).
+func _obra_campo() -> String:
+	var ing: Dictionary = sim.data.reglas.get("ingenieros", {})
+	var obra := String(sim.dp(local).civ.get("obra_campo", ing.get("obra", "")))
+	if obra == "" or not sim.dp(local).edificios.has(obra) or int(sim.players[local]["age"]) < int(sim.dp(local).edificios[obra].get("edad_min", 1)):
+		return ""
+	for e in selected_entities():
+		if e.owner == local and sim.muros.ingeniero(e):
+			return obra
+	return ""
+
+
 func _place() -> void:
 	var tile: Vector2i = _ghost.get_meta("tile", Vector2i(-1, -1))
 	var cost := sim.dp(local).cost_of(place_type, sim.players[local]["age"])
@@ -1492,6 +1514,15 @@ func _place() -> void:
 		cancel_mode()
 		return
 	var ids := []
+	# --- proceso/97 (B2) --- la obra de campo la arman los soldados de a pie elegidos
+	if sim.dp(local).edificios[place_type].get("obra_campo", false):
+		for e in selected_entities():
+			if e.owner == local and sim.muros.ingeniero(e):
+				ids.append(e.id)
+		sim.push_command({"t": "armar", "player": local, "ids": ids, "tx": tile.x, "ty": tile.y})
+		view.add_marker(_ghost.position, Palette.UI_ACCENT)
+		cancel_mode()
+		return
 	for e in selected_entities():
 		if e.owner == local and e.fn == "civil":
 			ids.append(e.id)

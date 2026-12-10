@@ -103,6 +103,13 @@ var trade_since: int = 0 # esperando: tick en que empezó
 # --- batalla (proceso/84, A2) --- puesto alrededor del blanco (Sim._claim_slot): blanco e índice
 var slot_t: int = -1
 var slot_i: int = -1
+# --- muralla (proceso/97, B1) --- tramo de muralla propio sobre el que está parada (-1: en el suelo)
+var muro: int = -1
+# --- carga (proceso/97, A4) --- distancia recorrida en línea casi recta hacia el blanco (milésimas),
+# tick desde el que la carga está lista, y velocidad actual (A5, milésimas por tick)
+var carga_d: int = 0
+var carga_lista: int = 0
+var vel: int = 0
 var aura_bits: int = 0 # --- paso 4 --- hitos militares de su dueño en cuya aura está (Sim._aura_combat)
 
 # --- Edificios ---
@@ -121,6 +128,7 @@ var rally_res: String = "" # --- fluidez 2 --- tipo del recurso de la reunión (
 var rally_kind: String = "" # y su recurso ("madera"…)
 var farmer: int = -1
 var garrison: Array[int] = [] # unidades alojadas
+var adarve: Array[int] = [] # --- muralla (proceso/97) --- gente parada sobre este tramo
 var carry_src: String = "" # de dónde salió la carga: tipo de recurso, o "granja"
 var trib_min: int = -1 # elefante del rey: minuto del último cobro
 var trib_used: int = 0 # elefante del rey: riqueza cobrada en ese minuto

@@ -176,6 +176,8 @@
    }
   }
  },
+ "obra_campo": "obra_mantelete",
+ "_doc_obra_campo": "proceso/97 (C-131 a): con Ingeniería de asedio, la infantería arma un mantelete y no el ariete común (sin arietes documentados en los Andes; el cañón de tacuara no es obra de campo).",
  "sin_edificios": ["empalizada", "puerta", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "establo", "taller"],
  "edificios_nuevos": {
   "tambo": { "nombre_comun": "Posada del camino", "nombre": "Tambo", "edad_min": 3, "tam": [3, 3], "pv": 800, "armadura": 1, "costo": {}, "tiempo_ms": 0, "vision": 6000, "pob": 0, "desc": "Un señorío vecino que el Inka ganó con regalos de cumbi: ahora es un tambo del camino real. Si lo destruyen, el ingenio vuelve a los 6 minutos." },

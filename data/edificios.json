@@ -127,18 +127,18 @@
   "muralla": {
     "nombre": "Muralla de piedra", "edad_min": 2, "tam": [1, 1], "pv": 1800, "armadura": 6, "recibe": { "asedio": 400, "incendiarios": 150 },
     "costo": { "piedra": 20 }, "tiempo_ms": 12000, "vision": 1000, "linea": true,
-    "sobre": ["empalizada"], "su_puerta": "puerta_piedra", "arte": "sillar", "glifo": "muralla"
+    "sobre": ["empalizada"], "su_puerta": "puerta_piedra", "arte": "sillar", "glifo": "muralla", "adarve": 2
   },
   "puerta_piedra": {
     "nombre": "Puerta de piedra", "edad_min": 2, "tam": [1, 1], "pv": 2400, "armadura": 6, "recibe": { "asedio": 400, "incendiarios": 150 },
     "costo": { "piedra": 60 }, "tiempo_ms": 25000, "vision": 2000, "puerta": true,
-    "sobre": ["puerta"], "arte": "sillar", "glifo": "puerta_piedra"
+    "sobre": ["puerta"], "arte": "sillar", "glifo": "puerta_piedra", "adarve": 2
   },
   "torre_muralla": {
     "nombre": "Torre de muralla", "edad_min": 2, "tam": [1, 1], "pv": 1500, "armadura": 6, "recibe": { "asedio": 400, "incendiarios": 150 },
     "costo": { "piedra": 100 }, "tiempo_ms": 30000, "vision": 8000,
     "sobre": ["muralla"], "solo_sobre": true, "flechas": 1, "ataque": 8, "alcance": 7000, "cadencia_ms": 1500,
-    "arte": "sillar", "glifo": "torre_muralla"
+    "arte": "sillar", "glifo": "torre_muralla", "adarve": 3
   },
   "mercado": {
     "nombre": "Mercado", "edad_min": 2, "tam": [4, 4], "pv": 1500, "armadura": 1,
@@ -168,5 +168,51 @@
     "costo": {}, "tiempo_ms": 0, "vision": 0, "transitable": true, "sagrado": true,
     "_doc": "C-69 a: Lalibela es un sitio zagwe del siglo XIII con culto vivo: no se construye, es un sitio sagrado neutral del mapa (el del centro cuando juega Etiopía; reglas.sitios.centro_por_civ). Mismas reglas que cualquier sitio.",
     "desc": "Las iglesias talladas en la roca de Lalibela (siglo XIII), con culto vivo: un sitio sagrado neutral. Se controla con presencia exclusiva, rinde riqueza y cuenta para la victoria por sitios, para cualquier pueblo."
+  },
+  "obra_ariete": {
+    "_doc": "proceso/97 (B2, C-131 a): el ariete que arma la infantería en el campo con «Ingeniería de asedio» (reglas.ingenieros). Es una obra: la levantan los soldados de a pie y al terminarla se vuelve la unidad `se_arma`. No la levantan los aldeanos ni sale en su grilla.",
+    "nombre": "Ariete en obra",
+    "edad_min": 2,
+    "tam": [
+      1,
+      1
+    ],
+    "pv": 150,
+    "armadura": 0,
+    "costo": {
+      "madera": 150
+    },
+    "tiempo_ms": 25000,
+    "vision": 2000,
+    "material": "madera",
+    "obra_campo": true,
+    "se_arma": "ariete_campo",
+    "requiere_tec": "ingenieria_asedio",
+    "sin_blanco_automatico": true,
+    "glifo": "ariete",
+    "desc": "Ariete armado en el campo por la infantería, con madera y sin taller (Ingeniería de asedio)."
+  },
+  "obra_mantelete": {
+    "_doc": "proceso/97 (B2, C-131 a): incas y guaraníes no arman ariete (no está documentado en los Andes, y el cañón de tacuara no es obra de campo): arman un mantelete, un escudo grande de madera y tacuara que cubre de las flechas a los que van detrás (reglas.mantelete).",
+    "nombre": "Mantelete en obra",
+    "edad_min": 2,
+    "tam": [
+      1,
+      1
+    ],
+    "pv": 100,
+    "armadura": 0,
+    "costo": {
+      "madera": 80
+    },
+    "tiempo_ms": 15000,
+    "vision": 2000,
+    "material": "madera",
+    "obra_campo": true,
+    "se_arma": "mantelete",
+    "requiere_tec": "ingenieria_asedio",
+    "sin_blanco_automatico": true,
+    "glifo": "ariete",
+    "desc": "Mantelete armado en el campo por la infantería: escudo grande que cubre de las flechas a los que van detrás."
   }
 }

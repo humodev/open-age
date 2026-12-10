@@ -100,5 +100,50 @@
     "pv": 30, "armadura": 0, "armadura_distancia": 0, "ataque": 0, "alcance": 0, "cadencia_ms": 1500,
     "velocidad": 900, "vision": 3000, "radio": 280, "carne": 200, "animal": true, "color": "#c9b08a",
     "desc": "Se arrea con el explorador o con cualquier unidad, y un aldeano lo carnea: 200 de alimento que se juntan rápido."
+  },
+  "ariete_campo": {
+    "nombre": "Ariete de campo", "modelo": "ariete",
+    "funcion": "asedio",
+    "edad_min": 2,
+    "pob": 3,
+    "costo": {
+      "madera": 150
+    },
+    "tiempo_ms": 30000,
+    "pv": 340,
+    "armadura": 2,
+    "armadura_distancia": 6,
+    "ataque": 49,
+    "alcance": 450,
+    "cadencia_ms": 3000,
+    "velocidad": 750,
+    "vision": 5000,
+    "radio": 420,
+    "solo_edificios": true,
+    "_doc": "proceso/97 (B2, C-131 a): el ariete común que la infantería arma en el campo (obra_ariete). Los mismos números que el del taller, menos vida y sin riqueza; no sale de ningún edificio.",
+    "desc": "Ariete armado en el campo por la infantería. Rompe puertas, muros y edificios; no le hace nada a la tropa."
+  },
+  "mantelete": {
+    "_doc": "proceso/97 (B2, C-131 a): escudo grande de madera y tacuara (en los Andes, los escudos grandes de los asaltos a las pukaras [verificar]). No pega; la distancia enemiga que tira a la gente propia que está detrás (reglas.mantelete) pega menos. El cuerpo a cuerpo lo rompe rápido (función asedio).",
+    "nombre": "Mantelete",
+    "funcion": "asedio",
+    "edad_min": 2,
+    "pob": 1,
+    "costo": {
+      "madera": 80
+    },
+    "tiempo_ms": 15000,
+    "pv": 260,
+    "armadura": 1,
+    "armadura_distancia": 10,
+    "ataque": 0,
+    "alcance": 0,
+    "cadencia_ms": 2000,
+    "velocidad": 900,
+    "vision": 3000,
+    "radio": 420,
+    "mantelete": true,
+    "solo_edificios": true,
+    "desc": "Escudo grande que cubre de las flechas a la gente propia que va detrás. No pega."
   }
 }

@@ -1203,6 +1203,8 @@ func _make_visual(e: SimEntity) -> Dictionary:
 			bk = FIGURE_H * _unit_k
 		else:
 			body = _model_for(e.owner, e.type, msize, true, team)
+			if body == null and e.def.has("modelo"): # --- proceso/97 --- el ariete de campo usa el del taller
+				body = _model_for(e.owner, String(e.def["modelo"]), msize, true, team)
 		if body == null:
 			body = MeshInstance3D.new()
 			(body as MeshInstance3D).mesh = unit_mesh_for(e)
@@ -2044,6 +2046,12 @@ func building_mesh_for(owner: int, type: String, def: Dictionary, age: int = -1,
 		return Meshes.building_mesh("mercado_neutral_" + str((sim.terrain_def().get("neutral", {}) as Dictionary).get("estilo", "feria")), Palette.WEALTH.darkened(0.15))
 	var dd := sim.dp(owner)
 	var style: Dictionary = dd.civ.get("estilo", {})
+	if def.has("se_arma"): # --- proceso/97 (B2) --- la obra de campo es la máquina misma, que se levanta en la obra
+		var ut := String(def["se_arma"])
+		var ud: Dictionary = dd.unidades.get(ut, {})
+		if style.is_empty():
+			return Meshes.unit_mesh(String(ud.get("modelo", ut)), Palette.team(owner))
+		return CivMeshes.unit(ut, ud, Palette.team(owner), style, {}, str(sim.players[owner].get("civ", "")))
 	if style.is_empty():
 		return Meshes.building_mesh(type, Palette.team(owner))
 	var variant := 0
@@ -2233,10 +2241,11 @@ func _publicar(pre: Dictionary) -> void:
 			v["prev"] = to_world(p.x, p.y)
 		else:
 			v["prev"] = v["cur"]
-		if e.x != int(v.get("sx", -1)) or e.y != int(v.get("sy", -1)): # quieta: la misma posición, sin volver a medir el suelo
+		if e.x != int(v.get("sx", -1)) or e.y != int(v.get("sy", -1)) or (e.muro >= 0) != v.get("arriba", false): # quieta: la misma posición, sin volver a medir el suelo
 			v["sx"] = e.x
 			v["sy"] = e.y
-			v["cur"] = to_world(e.x, e.y)
+			v["arriba"] = e.muro >= 0
+			v["cur"] = to_world(e.x, e.y, _alto_adarve(e)) # --- proceso/97 --- de pie sobre el muro
 		_foto_unidad(e, v)
 		_unidades.append(v)
 	var t1 := Time.get_ticks_usec()
@@ -2265,6 +2274,33 @@ func _publicar(pre: Dictionary) -> void:
 			continue
 		_tick_roca(e, v)
 	us_pub[2] += Time.get_ticks_usec() - t2
+
+
+# --- proceso/97 (B1) ---
+static var _muros_alto := {}
+## Alto del paso de ronda del tramo donde está parada (0 en el suelo): el alto del muro de su
+## estilo (data/arte_edades.json → muros) menos `adarve_baja_cm` (data/vista_combate.json).
+func _alto_adarve(e: SimEntity) -> float:
+	if e.muro < 0:
+		return 0.0
+	var b: SimEntity = sim.by_id.get(e.muro)
+	if b == null:
+		return 0.0
+	if _muros_alto.is_empty():
+		var f := FileAccess.open("res://data/arte_edades.json", FileAccess.READ)
+		var muros: Dictionary = (JSON.parse_string(f.get_as_text()) as Dictionary).get("muros", {}) if f != null else {}
+		var f2 := FileAccess.open("res://data/vista_combate.json", FileAccess.READ)
+		var vc: Dictionary = JSON.parse_string(f2.get_as_text()) if f2 != null else {}
+		var baja := float(vc.get("adarve", {}).get("baja_cm", 25))
+		var torre := float(vc.get("adarve", {}).get("torre_extra_cm", 40))
+		for k in muros:
+			_muros_alto[k] = (float(muros[k].get("alto_cm", 150)) - baja) / 100.0
+		_muros_alto["_torre"] = torre / 100.0
+		_muros_alto["_def"] = (150.0 - baja) / 100.0
+	var h: float = _muros_alto.get(String(b.def.get("arte", "sillar")), _muros_alto["_def"])
+	if not b.def.has("linea") and not b.def.has("puerta"):
+		h += float(_muros_alto["_torre"])
+	return h
 
 
 ## La foto de una unidad: la sombra `v["e"]` (una SimEntity aparte con lo que leen las figuras),

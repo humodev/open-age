@@ -142,6 +142,8 @@
   }
  },
  "sin_unidades": ["catapulta"],
+ "tiro_cerca": true,
+ "_doc_tiro_cerca": "proceso/97 (B1, C-130 a): sin muro de piedra no hay adarve; la distancia propia pegada a la empalizada, del lado de adentro, recibe menos daño de la distancia (reglas.tiro_cerca).",
  "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 45, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta). D-036 (proceso/85): el lof ya no es el almacén (lo es la ruka) y cuesta 150 de madera y 100 de alimento: el segundo 217 y 145, el tercero 285 y 190.",

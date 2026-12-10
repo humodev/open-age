@@ -1026,6 +1026,8 @@ static func unit(type: String, def: Dictionary, team: Color, style: Dictionary, 
 	var key := "u_%s_%s_%s_%s_%s_%d" % [civ, forma, style.get("arcilla", ""), type, team.to_html(), str(tropa).hash()]
 	if _cache.has(key):
 		return _cache[key]
+	if def.has("modelo"): # --- proceso/97 --- el ariete de campo: la maqueta del ariete
+		return Meshes.unit_mesh(String(def["modelo"]), team)
 	var p: Array = []
 	var pal := _pal(style)
 	var fn: String = def.get("funcion", "civil")
@@ -1036,7 +1038,9 @@ static func unit(type: String, def: Dictionary, team: Color, style: Dictionary, 
 	elif def.get("montado", false) or def.get("a_caballo", false): # --- paso 6 --- el weichafe montado
 		_horse(p, team)
 		rider_y = 0.62
-	if def.get("navega", false): # --- paso 6 --- la canoa guaraní (ygá)
+	if def.get("mantelete", false): # --- proceso/97 --- mantelete: tablero de cañas sobre dos ruedas
+		_mantlet(p, team, pal, forma)
+	elif def.get("navega", false): # --- paso 6 --- la canoa guaraní (ygá)
 		_canoe(p, team, pal, forma, def)
 	elif def.has("despliega_en"):
 		_mobile_court(p, team, pal)
@@ -1151,6 +1155,23 @@ static func _person(p: Array, fn: String, at: Vector3, team: Color, pal: Array, 
 		"religioso": # --- C-119 --- la guía de maqueta: bastón alto y un manto claro, sin arma ni símbolo
 			p.append([Meshes.cyl(0.018, 0.022, 1.25, 6), Meshes.xf(at + Vector3(0.22, 0.62, 0.08)), wood])
 			p.append([Meshes.box(r * 2.4, 0.42, r * 1.7), Meshes.xf(at + Vector3(0, 0.5, -0.02)), Color("e6dcc4")])
+
+
+# --- proceso/97 (B2) ---
+## Mantelete de maqueta: un tablero alto de cañas atadas (tacuara o madera), inclinado hacia
+## adelante, con dos patas atrás y dos ruedas chicas; una franja del color del equipo arriba.
+static func _mantlet(p: Array, team: Color, pal: Array, forma: String) -> void:
+	var cane := Color("b9a46a") if forma != "inca" else Color("8a6e4b")
+	var tie := Palette.WOOD_BEAM
+	for i in 9:
+		var x := -0.64 + i * 0.16
+		p.append([Meshes.cyl(0.07, 0.07, 1.5, 6), Meshes.xf(Vector3(x, 0.8, 0.35), Vector3(-12, 0, 0)), cane.darkened(0.06 * (i % 3))])
+	for y in [0.45, 1.15]:
+		p.append([Meshes.box(1.42, 0.07, 0.06), Meshes.xf(Vector3(0, y, 0.38 - y * 0.2)), tie])
+	p.append([Meshes.box(1.44, 0.12, 0.08), Meshes.xf(Vector3(0, 1.5, 0.2)), team])
+	for x in [-0.5, 0.5]:
+		p.append([Meshes.cyl(0.04, 0.04, 1.1, 6), Meshes.xf(Vector3(x, 0.5, -0.1), Vector3(28, 0, 0)), tie])
+		p.append([Meshes.cyl(0.13, 0.13, 0.07, 10), Meshes.xf(Vector3(x, 0.13, 0.28), Vector3(0, 0, 90)), Palette.TRUNK])
 
 
 # --- paso 4 ---

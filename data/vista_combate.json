@@ -1,6 +1,7 @@
 {
   "_doc": "Combate y niebla que se ven y se oyen (proceso/72-combate-y-niebla). Solo la vista y el sonido: la simulación no lee este archivo y el hash no cambia. Lo leen src/game/efectos_combate.gd (partículas, tiros, destello del golpe, aviso de baja, aro del blanco), src/game/world_view.gd (niebla), src/game/audio.gd (sonido por material, buses, mezcla y bucles de trabajo), src/game/ui/mundo_capa.gd (tooltip rápido, líneas de ataque y reunión) y src/game/ui/mundo_minimapa.gd (peleas en el minimapa). Colores en hexadecimal; tiempos en segundos; tamaños en casillas.",
 
+  "adarve": { "_doc": "proceso/97 (B1): la gente sobre la muralla se dibuja al alto del muro de su estilo (data/arte_edades.json → muros) menos baja_cm (el paso de ronda, detrás del parapeto); sobre una torre, torre_extra_cm más.", "baja_cm": 25, "torre_extra_cm": 40 },
   "calidad": {
     "_doc": "Opciones → Pantalla → «Efectos de combate». max_particulas: tope de partículas vivas (las de más no salen); chispas y polvo: cuántas por golpe; destello: el blanco que se aclara al recibir; humo: la nube del arma de fuego; sombras: la sombra de la piedra del asedio; muerte_polvo: nubes al caer una unidad.",
     "alta": { "max_particulas": 700, "chispas": 4, "polvo": 2, "destello": true, "humo": true, "sombras": true, "muerte_polvo": 3, "max_destellos": 40 },

@@ -17,6 +17,7 @@ var fog: SimFog
 var mods: SimMods
 var groups: SimGroups # movimiento en grupo (proceso/21)
 var comercio: SimComercio # --- comercio --- mercados neutrales y rutas (proceso/33)
+var muros: SimMuro # --- muralla (proceso/97) --- adarve, asedio de campo, mantelete, antorcha
 var tele := SimTelemetry.new() # proceso/20: solo mira, no es estado
 var _cur_cmd := "" # orden que se está aplicando (solo para la telemetría)
 var rng: SimRng
@@ -137,6 +138,7 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	mods = SimMods.new(self)
 	groups = SimGroups.new(self)
 	comercio = SimComercio.new(self) # --- comercio ---
+	muros = SimMuro.new(self) # --- muralla (proceso/97) ---
 	for i in num_players:
 		players.append({
 			"id": i,
@@ -269,6 +271,17 @@ func _apply(c: Dictionary) -> void:
 	var oc: Dictionary = players[pid]["stats"].get_or_add("ordenes", {})
 	var okey: String = c["t"] + (":" + str(c["type"]) if c.has("type") else "")
 	oc[okey] = int(oc.get(okey, 0)) + 1
+	# --- muralla (proceso/97, B1) --- quien está sobre el muro camina por él, pega desde arriba o baja
+	if c.has("ids") and c["t"] in ["move", "target", "garrison", "patrullar", "escoltar", "suelo", "build", "build_line", "armar"]:
+		var arriba := false
+		for id in c["ids"]:
+			var mu: SimEntity = by_id.get(id)
+			if mu != null and mu.muro >= 0:
+				arriba = true
+				break
+		if arriba:
+			c = c.duplicate()
+			c["ids"] = muros.preparar(pid, c)
 	match c["t"]:
 		"move":
 			var mv := _own_units(pid, c.get("ids", []))
@@ -316,6 +329,8 @@ func _apply(c: Dictionary) -> void:
 				var fb: SimEntity = by_id.get(bu[0].target)
 				if fb != null and not c.get("suelto", false):
 					groups.form(pid, bu, fb.x, fb.y, false, {"target": fb.id})
+		"armar": # --- muralla (proceso/97, B2) --- la infantería arma el asedio en el campo
+			muros.armar(pid, _own_units(pid, c.get("ids", [])), int(c["tx"]), int(c["ty"]))
 		"build_line":
 			_cmd_build_line(pid, _own_units(pid, c.get("ids", [])), c["type"], c["tiles"])
 		"train":
@@ -693,6 +708,12 @@ func _cmd_target(pid: int, units: Array[SimEntity], target_id: int) -> void:
 			e.path_target = -1
 		elif e.fn == "civil" and can_repair_unit(pid, t):
 			_order_build(e, t) # --- paso 3 --- el asedio se repara en el campo (escuela)
+		elif t.is_building() and t.owner == pid and muros.es_tramo(t, pid) and muros.puede_subir(e): # --- muralla (proceso/97) ---
+			e.order = O.GARRISON
+			e.target = t.id
+			e.path_target = -1
+		elif t.is_building() and t.owner == pid and t.def.get("obra_campo", false) and not t.built and muros.ingeniero(e): # --- proceso/97 --- ayudar a armar
+			_order_build(e, t)
 		elif t.is_building() and t.owner == pid:
 			if e.fn == "civil" and (not t.built or t.hp < t.hp_max):
 				_order_build(e, t)
@@ -719,6 +740,8 @@ func _cmd_build(pid: int, units: Array[SimEntity], type: String, tx: int, ty: in
 	if not dp(pid).edificios.has(type):
 		return
 	var def: Dictionary = dp(pid).edificios[type]
+	if def.get("obra_campo", false): # --- proceso/97 --- la arma la infantería (orden «armar»)
+		return
 	if p["age"] < def.get("edad_min", 1):
 		_notify(pid, "Requiere edad %s" % _roman(def.get("edad_min", 1)))
 		return
@@ -1209,6 +1232,9 @@ func nearest_shelter(pid: int, x: int, y: int, exclude_walker: int = -1) -> SimE
 
 func _do_garrison(e: SimEntity) -> void:
 	var b: SimEntity = by_id.get(e.target)
+	if b != null and b.is_building() and b.def.has("adarve"): # --- muralla (proceso/97) --- subir al adarve
+		muros.do_subir(e, b)
+		return
 	if b != null and b.is_unit() and (not b.alive or b.owner != e.owner or b.garrison.size() >= garrison_cap(b)):
 		_set_idle(e) # --- paso 6 --- la canoa se fue o está llena
 		return
@@ -1867,6 +1893,9 @@ func _update_fog(pid: int) -> void:
 func _update_unit(e: SimEntity) -> void:
 	if e.cooldown > 0:
 		e.cooldown -= tick_ms
+	if e.muro >= 0: # --- muralla (proceso/97, B1) --- sobre el muro
+		muros.paso(e)
+		return
 	match e.order:
 		O.IDLE:
 			_do_idle(e)
@@ -2027,6 +2056,13 @@ func _do_attack(e: SimEntity) -> void:
 			e.target = better.id
 			e.path_target = -1
 			t = better
+	if t.muro >= 0 and e.muro < 0 and int(e.def.get("alcance", 0)) <= _ranged_min: # --- muralla (proceso/97) ---
+		var tramo: SimEntity = by_id.get(t.muro)
+		if tramo == null or not tramo.alive:
+			return
+		e.target = tramo.id
+		e.path_target = -1
+		t = tramo
 	var reach := reach_of(e)
 	# --- batalla (proceso/84, A2) --- el cuerpo a cuerpo contra una unidad va a un puesto alrededor
 	var in_reach: bool
@@ -2715,6 +2751,9 @@ func _do_build(e: SimEntity) -> void:
 			if best != null:
 				_order_gather(e, best)
 				return
+		if e.fn != "civil": # --- proceso/97 --- el ingeniero termina su obra y queda
+			_set_idle(e)
+			return
 		var next := _nearest_unbuilt(e.owner, e.x, e.y, int(data.reglas["grupo"]["ayuda_obra_radio"]))
 		if next != null:
 			_order_build(e, next)
@@ -2773,6 +2812,9 @@ func _complete(b: SimEntity) -> void:
 	b.progress = b.build_time
 	events.append({"t": "built", "id": b.id, "player": b.owner})
 	_apply_stats(b)
+	if b.def.has("se_arma"): # --- proceso/97 (B2) --- la obra de campo se vuelve el ariete o el mantelete
+		muros.completa(b)
+		return
 	if b.def.has("funda_corte"):
 		_move_court(b)
 		return
@@ -2923,6 +2965,8 @@ func effective_armor(t: SimEntity, ranged: bool = false) -> int:
 
 ## --- paso 6 --- Alcance de una unidad: el de los datos más el de las mejoras (Mbororé: el cañón de tacuara).
 func reach_of(e: SimEntity) -> int:
+	if e.muro >= 0: # --- muralla (proceso/97) ---
+		return muros.alcance(e)
 	return int(e.def.get("alcance", 0)) + (mod(e.owner, "alcance_u:" + e.type) if e.owner >= 0 else 0)
 
 
@@ -2988,6 +3032,16 @@ func _hit(a: SimEntity, t: SimEntity, alojada: bool = false) -> void:
 		if dh > 0:
 			atk = atk * (100 + dh * int(data.reglas["bono_altura_pct"])) / 100
 	var dmg := maxi(data.reglas["danio_minimo"], atk * mult / 100 - armor)
+	# --- proceso/97 (C-135) --- la antorcha: daño parejo por edad y material, sin la armadura
+	var torch := muros.antorcha(a, t) if t.is_building() or (a.fn == "civil" and t.fn == "asedio") else -1
+	if torch >= 0:
+		dmg = torch
+	if a.muro >= 0 and muros.cuerpo(a): # --- muralla (proceso/97) --- el cuerpo a cuerpo de arriba
+		dmg = maxi(1, dmg * int(data.reglas["adarve"].get("cuerpo_pct", 100)) / 100)
+	if t.is_unit():
+		var rp := muros.recibe_pct(a, t)
+		if rp != 100:
+			dmg = maxi(1, dmg * rp / 100)
 	dmg = mods.damage(a, t, dmg)
 	t.hp -= dmg
 	if t.hp <= 0 and t.is_unit() and t.owner >= 0 and players[t.owner].has("trepanacion"): # --- paso 6, par 3 --- cirugía de cráneo
@@ -3260,6 +3314,10 @@ func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 	_dirty = true
 	if e.is_unit() and e.def.get("comerciante", false):
 		comercio.on_died(e) # --- comercio --- (mediciones)
+	if e.is_unit() and e.muro >= 0: # --- muralla (proceso/97) ---
+		muros.murio(e)
+	if e.is_building() and not e.adarve.is_empty():
+		muros.caer(e)
 	if e.is_unit() and e.def.has("carne"):
 		_leave_meat(e) # un animal muerto (también uno robado al rival) deja su carne
 	if e.is_unit() and not e.garrison.is_empty(): # --- paso 6 --- la canoa se hunde: nadan a la orilla
@@ -3885,7 +3943,7 @@ func _separate() -> void:
 	var teams := _teams
 	var nt := teams.size()
 	for e in all_units():
-		if not e.alive or not e.is_unit() or e.inside >= 0:
+		if not e.alive or not e.is_unit() or e.inside >= 0 or e.muro >= 0:
 			continue
 		if (e.id + tick) % every != 0:
 			continue
@@ -4052,6 +4110,8 @@ func find_enemy(e: SimEntity, radius: int, units_only: bool) -> SimEntity:
 				if e.owner < 0 and o.type == "comerciante": # --- comercio --- el ingenio no le tira al comerciante
 					continue
 				if units_only and not o.is_unit():
+					continue
+				if o.muro >= 0 and by_unit and e.muro < 0 and int(e.def.get("alcance", 0)) <= _ranged_min: # --- muralla (proceso/97) ---
 					continue
 				if buildings_only and not o.is_building():
 					continue
@@ -6694,6 +6754,8 @@ func state_hash() -> int:
 			h = ((h ^ e.pat_i) * 16777619) & 0xffffffff
 		if e.esc >= 0:
 			h = ((h ^ e.esc) * 16777619) & 0xffffffff
+		if e.muro >= 0: # --- muralla (proceso/97) ---
+			h = ((h ^ (e.muro * 7 + 3)) * 16777619) & 0xffffffff
 	for f in flares:
 		for v in [f["id"], f["player"], f["x"], f["y"], f["tick"]]:
 			h = ((h ^ (int(v) & 0xffffffff)) * 16777619) & 0xffffffff
