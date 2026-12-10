@@ -1,0 +1,150 @@
+OK    fluidez 3: función de la orden de los aldeanos (civil)
+OK    fluidez 3: el arbusto destella al ordenar juntar (1)
+OK    fluidez 3: suena la orden (1)
+OK    fluidez 3: polvo del cimiento (7 nubes)
+OK    fluidez 3: el destello se va solo (99 ms)
+OK    fluidez 3: pulso al saltar con la cámara
+OK    fluidez 3: la flecha tiene estela
+OK    fluidez 3: el destello se apaga en data/respuesta.json
+OK    sin recursos, el aldeano está en «falta» (falta)
+OK    la ayuda empieza con «Falta: …» en ámbar, no en rojo (Falta: 50 de alimento)
+OK    una investigación de la edad 2 queda «bloqueado» (canteria)
+OK    su ayuda dice «Necesita la edad II» en rojo y la edad en su color (Necesita la edad II)
+OK    la grilla dibuja lo mismo que resuelve (aldeano en Q)
+OK    con recursos, la ficha de el aldeano dice «Podés entrenarlo» aunque el mouse entró sin recursos (Podés entrenarlo)
+OK    en la edad II la misma investigación se puede: «Podés investigarlo», sin rojo
+OK    la ficha que se abrió en la edad I ya no dice «Necesita…» (Podés investigarlo)
+OK    pedida, la investigación queda «en curso» (en_curso)
+OK    …y la ayuda no lo pinta de rojo (Ya está en investigación)
+OK    con la población llena, el aldeano está en «aviso» (aviso)
+OK    …la ayuda dice «Podés entrenarlo» y avisa en ámbar, sin rojo (Podés entrenarlo / Población llena (14/14): entra a la cola y sale cuando haya lugar)
+OK    en la grilla del centro ningún ícono se repite ([])
+OK    cada casilla dice a qué edad pertenece ([])
+OK    Ctrl + clic en la casilla prende la repetición de aldeano (comando grabado)
+OK    la casilla dice que se repite
+OK    con la cola vacía, la repetición encola sola
+OK    con todo el alimento apartado, la repetición se frena (recursos)
+OK    la repetición llega al tope y no lo pasa (10 de 10)
+OK    Ctrl + clic otra vez apaga la repetición
+OK    la cola llega a 10 y no pasa (10)
+OK    clic derecho en la casilla saca una de la cola (9)
+OK    Mayús + clic derecho saca 5 (4)
+OK    el clic derecho sobre una unidad no cambia de submenú
+OK    aviso anticipado de población: sin lugar en ~34 s (17/18, cola 4)
+OK    con la población llena, el centro queda trabado en la cola global («Trabada: población llena (18/18). Construí casas (Gojjo bet).»)
+OK    sin consejos de aprendizaje no sale «Población llena»
+OK    el centro parado aparece en la cola global (gris, parado_rojo en data)
+OK    el centro parado no suena (parado_rojo apagado)
+OK    el cuartel que repite está en la cola global con el bucle
+OK    el consejo de parados se apaga y se prende
+OK    la ayuda del recurso dice el ingreso por minuto
+OK    hay 2 mercados neutrales en el mapa
+OK    mercado propio puesto
+OK    Mayús + clic derecho en el suelo: punto de paso marcado ((23500, 87500))
+OK    cursor sobre el neutral: ganancia esperada junto al cursor (Ruta a mercado neutral · 79 casillas / ~105 de riqueza por viaje, ~53 por minuto cada uno / )
+OK    clic derecho en el neutral: ruta abierta (orden 10, destino 268435456)
+OK    la ruta pasa por el punto de paso (23500, 87500)
+OK    el minimapa tiene el botón «Rutas»
+OK    clic en «Rutas»: se ven todas las rutas
+OK    el comerciante carga en el neutral (105 de riqueza)
+OK    «Atacan a tus comerciantes»: avisa una vez por ruta (true, false)
+OK    fluidez 2: hay lugar para tres casas ([(32, 23), (24, 30), (13, 23)])
+OK    fluidez 2: los tres cimientos están puestos
+OK    fluidez 2: dos obras en la cola del aldeano (2)
+OK    fluidez 2: las tres casas se terminan en el orden puesto ([2574, 2575, 2576], puestas [2574, 2575, 2576])
+OK    fluidez 2: hay un árbol suelto para el muro
+OK    fluidez 2: el muro dice tramos, costo y cuántos alcanzan (6 tramos · 60 de madera · alcanzan 6)
+OK    fluidez 2: el trazo avisa el hueco antes de soltar (1 hueco: árboles)
+OK    fluidez 2: G marca la puerta en el trazo ((40, 21))
+OK    fluidez 2: el hueco queda marcado ([[38, 21]])
+OK    fluidez 2: aviso del hueco al soltar (Empalizada quedó con 1 hueco (árboles) / ¡Nos atacan! / )
+OK    fluidez 2: la puerta quedó en el trazo (puerta)
+OK    fluidez 2: el resto del muro quedó puesto
+OK    fluidez 2: hay un lugar para la granja junto a centro
+OK    fluidez 2: la granja se pega al depósito ((19, 19) → (20, 20))
+OK    fluidez 2: la granja dice los lugares libres (11 de 12 lugares libres junto a: Kätäma (corte) / Pegada al depósito de alimento / )
+OK    fluidez 2: el almacén dice qué hay cerca y el depósito (Hay recursos en el lugar / A 6 casillas: 26 árboles (≈3120 de madera) / El depósito más cercano está a 13 casillas / )
+OK    fluidez 2: queda la huella de la casa
+OK    fluidez 2: sobre la huella, el cursor es de construir (construir)
+OK    fluidez 2: la huella reconstruye el cimiento
+OK    fluidez 2: el aldeano va a levantarlo
+OK    fluidez 2: botón «Reparar (zona)» en la grilla ()
+OK    fluidez 2: reparar (zona) los manda a lo dañado (2576 en [2574, 2575, 2576])
+OK    muralla: hay una fila libre ((16, 16))
+OK    muralla: el trazo dice tramos, costo en piedra y cuántos alcanzan (9 tramos · 220 de piedra · alcanzan 9 / Refuerza 3 tramos / Puerta en el trazo (Y la mueve) / Mayús: seguir desde el extremo / )
+OK    muralla: avisa que refuerza la empalizada (9 tramos · 220 de piedra · alcanzan 9 / Refuerza 3 tramos / Puerta en el trazo (Y la mueve) / Mayús: seguir desde el extremo / )
+OK    muralla: G marca la puerta de piedra ((17, 16))
+OK    muralla: quedaron 8 tramos de piedra, también encima de la empalizada (8)
+OK    muralla: la puerta es la de piedra (puerta_piedra)
+OK    muralla: cobró la piedra de 8 tramos y la puerta (220 de 220)
+OK    muralla: la torre va sobre un tramo propio y no en el suelo
+OK    muralla: la torre quedó encima del tramo (torre_muralla)
+OK    fluidez 4: dos ataques en zonas distintas avisan los dos (2 avisos, 2 con lugar)
+OK    fluidez 4: la misma zona no repite enseguida
+OK    fluidez 4: golpe a un edificio avisa como edificio
+OK    fluidez 4: Espacio va al último ataque
+OK    fluidez 4: la veta chica avisa que se agota (1 de 1)
+OK    fluidez 4: cuando se acaba, avisa con lugar («Se acabó la veta de piedra acá: buscá otra», 1, agotada true)
+OK    fluidez 4: la granja vacía se marca (1) y aparece el botón
+OK    fluidez 4: «Llenar granjas» manda un aldeano (1)
+OK    fluidez 4: tributo ×5 con Mayús y ×10 con Ctrl
+OK    fluidez 4: el clic con Mayús manda 500
+OK    fluidez 4: el tributo periódico se prende y se apaga
+OK    fluidez 4: la rueda elige atacar, defender, juntarse, mirar o automática (["atacar", "defender", "juntarse", "mirar", ""])
+OK    fluidez 4: el filtro de recursos los saca del minimapa (0)
+OK    fluidez 4: el minimapa cambia de tamaño (250 → 320)
+OK    se puede guardar la escaramuza
+OK    guardar en el tick 19 (1 órdenes con clics) y cargar llega al mismo hash
+OK    cargar con la foto (.foto) llega al mismo tick y hash sin re-simular
+OK    la pausa ofrece «Guardar partida»
+OK    F11 abre el panel «Mi base»
+OK    «Mi base» cuenta los 17 edificios propios (17)
+OK    el clic en «Mi base» elige la capital
+OK    fluidez 5: Ctrl + clic elige a los 6 guerrero en pantalla
+OK    fluidez 5: patrulla de 3 puntos con Mayús (sigue en el modo: true, ronda de 4)
+OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 2620)
+OK    fluidez 5: el escolta va con la patrulla (a 388)
+OK    fluidez 5: Mayús + mantener entra en la cola (en cola: true, después mantiene: true)
+OK    fluidez 5: números de daño apagados en «aoe4» (false) y prendidos de fábrica (true)
+OK    fluidez 5: ficha compacta (estadísticas 9 → 0, con el aviso de Mayús o Alt)
+OK    fluidez 5: la hoja de atajos dice que el botón del medio arrastra
+OK    fluidez 5: retratos por función (["montado", "a_pie", "civil"])
+OK    aviso de aldeanos sin trabajo (11 de 11 quietos; Tenés 11 aldeanos sin trabajo / La empalizada se puede reforzar con piedra / Truco: Ctrl + clic en una unidad la entrena sola, sin parar)
+OK    con los avisos apagados en Opciones no avisa
+OK    cuenta grande de sitios del rival (jugador 1)
+OK    aviso «perdés en M:SS»
+OK    avisos de sitios a los 2 y al 1 minuto (¡Rojo gana por sitios sagrados en 2 minutos! / ¡Rojo gana por sitios sagrados en 1 minuto!)
+OK    aviso «atacá o subí de edad» con ejército en casa y recursos de sobra
+OK    el aviso dice hacia dónde está la base rival y la marca en el minimapa
+OK    el aviso dice que los edificios caen con asedio
+OK    aviso de viaje largo con la caza a 22 casillas: nombra «Gotära»
+OK    con Gotära en obra junto a la caza, el aviso se calla
+OK    aviso de la pelea perdida: «Perdiste 11 soldados…»
+OK    el aviso de la pelea nombra a los honderos y al centro con guarnición
+OK    el resumen de la pelea va en un título y tres renglones (3)
+OK    el aviso de la pelea dice qué llevar: asedio y la tropa que les gana
+OK    el aviso enseña que A y clic va primero a los soldados (no «lo primero que ven»)
+OK    renglones cortos (el más largo, 67 letras)
+OK    F12 abre la hoja de atajos
+OK    la hoja dice que el ataque en movimiento va primero a los soldados y que Alt muestra qué es cada cosa
+OK    Esc cierra la hoja de atajos
+OK    nombres en la grilla sin errores
+OK    en la grilla, almacen_alimento dice que recibe alimento (común «Granero», ícono +alimento, «Recibe alimento.»)
+OK    G abre el registro de la Guía
+OK    G lo cierra
+OK    la pantalla de fin explica por qué terminó (La partida sigue: esto es un resumen de lo jugado hasta ahora.)
+OK    la pantalla de fin tiene el gráfico de edad
+OK    la primera victoria contra la IA se festeja (¡Ganaste tu primera partida contra la IA!)
+OK    la victoria contra la Fácil queda anotada ({ "facil": 1 })
+OK    botón «Jugar contra Normal» (Jugar contra Normal)
+OK    «Jugar contra Normal» arma la misma partida: civ, semilla y terreno
+OK    la segunda victoria contra la Fácil no repite el festejo y sigue invitando
+OK    pueblos: siete estandartes (7)
+OK    pueblos: abre con el pueblo de la partida (Guaraníes)
+OK    pueblos: la flecha pasa al siguiente (guaranies → mapuches)
+OK    pueblos: clic en Etiopía muestra su ficha (Etiopía)
+OK    pueblos: la ficha cabe en la ventana
+OK    pueblos: Intro elige (etiopia)
+OK    pueblos: «al azar» al final
+OK    pueblos: Esc vuelve sin elegir
+AUTOTEST: OK

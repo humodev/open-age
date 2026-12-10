@@ -39,6 +39,8 @@
     "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "smaa", "ssr_agua": true, "grano": 3, "materiales": 2, "utileria": 3, "murallas_kit": true },
     "ultra":  { "nombre": "Ultra",  "ssao": true,  "ssil": true, "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "fsr2", "nitidez": 0.25, "ssr_agua": true, "grano": 3, "materiales": 2, "utileria": 3, "murallas_kit": true }
   },
+  "_doc_luz": "Luz (proceso/107-luz-por-bioma): con luz_suave en false (la de fábrica) cada mapa usa su luz viva (data/ambiente.json → viva: sol dorado y direccional, sombras frías, menos niebla, suelo y pasto con más color); en true, «Luz suave (la de antes)» en Opciones → Gráficos, la de proceso/76–93. No es parte de los presets: no cuesta cuadros. Se guarda en [graficos] luz_suave; --luz=suave|viva la pisa.",
+  "luz_suave_inicial": false,
   "_doc_tope": "Tope de cuadros por segundo (0: sin tope).",
   "topes_fps": [0, 30, 60, 75, 90, 120, 144, 165, 240]
 }
