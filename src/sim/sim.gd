@@ -908,6 +908,30 @@ func research_block(pid: int, tech: String) -> String:
 	return ""
 
 
+## --- proceso/89 --- `research_block(pid, tech) == ""` sin armar el texto del motivo (la IA lo
+## pregunta por cada tecnología en cada pensada) y mirando el camino de la escuela solo si hace falta.
+func can_research(pid: int, tech: String) -> bool:
+	var t: Dictionary = dp(pid).tecnologias.get(tech, _NO_MODS)
+	if t.is_empty():
+		return false
+	var p := players[pid]
+	if p["techs"].has(tech) or p["pending"].has(tech):
+		return false
+	if t.has("requiere") and not p["techs"].has(t["requiere"]):
+		return false
+	if p["age"] < t.get("edad_min", 1):
+		return false
+	if t.has("requiere_hito") and not has_done_hito(pid, t["requiere_hito"]):
+		return false
+	if t.has("camino_de") or t.has("camino"):
+		var chosen := school_path(pid)
+		if t.has("camino_de") and chosen != "":
+			return false
+		if t.has("camino") and chosen != String(t["camino"]):
+			return false
+	return true
+
+
 ## --- ronda 8, 05 --- Camino de la escuela que eligió `pid` ("guerra", "asedio", "defensa"),
 ## también si está en investigación; "" si ninguno.
 func school_path(pid: int) -> String:
@@ -3350,6 +3374,7 @@ func _cleanup() -> void:
 				_buildings.erase(e)
 				(_owned_b.get(e.owner, _no_ent) as Array).erase(e)
 				_sacred.erase(e)
+				_wonders_b.erase(e)
 			else:
 				_units.erase(e)
 				_military.erase(e)
@@ -3389,6 +3414,11 @@ func _cleanup() -> void:
 		if e.alive:
 			keep_s.append(e)
 	_sacred = keep_s
+	var keep_w: Array[SimEntity] = []
+	for e in _wonders_b:
+		if e.alive:
+			keep_w.append(e)
+	_wonders_b = keep_w
 	for d: Dictionary in [_owned, _owned_b, _fighters]:
 		for k in d:
 			var keep_o: Array[SimEntity] = []
@@ -4226,7 +4256,7 @@ func nearest_dropoff(owner: int, kind: String, x: int, y: int) -> SimEntity:
 			continue
 		# Depósitos que caminan (elefante del rey de Ayutthaya): unidades con "deposito".
 		if b.is_unit():
-			if not (b.def.get("deposito", []) as Array).has(kind) or b.inside >= 0:
+			if not (b.def.get("deposito", _NONE) as Array).has(kind) or b.inside >= 0:
 				continue
 		elif not b.is_building() or not b.built or not _accepts(b, kind):
 			continue
@@ -5173,6 +5203,8 @@ func _new_entity(cat: int, type: String, owner: int, def: Dictionary) -> SimEnti
 			_buildings.append(e)
 			if def.get("sagrado", false):
 				_sacred.append(e)
+			if def.get("maravilla", false): # --- proceso/89 ---
+				_wonders_b.append(e)
 		elif cat == SimEntity.Cat.UNIT:
 			_units.append(e)
 			if SimEntity.MILITARY_FNS.has(String(def.get("funcion", ""))):
@@ -5211,6 +5243,11 @@ func owned(pid: int) -> Array[SimEntity]:
 
 func buildings_of(pid: int) -> Array[SimEntity]:
 	return _owned_b.get(pid, _no_ent)
+
+
+var _wonders_b: Array[SimEntity] = [] # --- proceso/89 --- maravillas (en obra o terminadas), en orden de id
+func wonder_buildings() -> Array[SimEntity]:
+	return _wonders_b
 
 
 var _sacred: Array[SimEntity] = [] # sitios sagrados, en orden de id

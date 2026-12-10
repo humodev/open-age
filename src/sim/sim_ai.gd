@@ -371,7 +371,7 @@ func _levels(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving:
 				if techs[k].get("linea", "") == l and int(techs[k].get("nivel", 0)) == lvl:
 					want.append(k)
 	for tech in want:
-		if sim.research_block(player, tech) != "":
+		if not sim.can_research(player, tech):
 			continue
 		var cost: Dictionary = techs[tech]["costo"]
 		var ok := true
@@ -442,7 +442,7 @@ func _smith(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving: 
 	var techs: Dictionary = sim.dp(player).tecnologias
 	for g in groups:
 		for tech: String in techs:
-			if techs[tech].get("herreria", "") != g or sim.research_block(player, tech) != "":
+			if techs[tech].get("herreria", "") != g or not sim.can_research(player, tech):
 				continue
 			var cost: Dictionary = techs[tech]["costo"]
 			var ok := true
@@ -464,16 +464,21 @@ func _smith(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving: 
 	return {}
 
 
+var _techs_sorted: Array = [] # --- proceso/89 ---
 func _research(p: Dictionary, by_type: Dictionary, saving: bool) -> void:
 	if saving or not level["investiga"]:
 		return
 	var reserve := 150
-	var techs: Array = sim.dp(player).tecnologias.keys()
 	# La tecnología del motor va primero (crítica 03, regla 5).
-	techs.sort_custom(func(a: String, b: String) -> bool: return bool(sim.dp(player).tecnologias[a].get("motor", false)) and not bool(sim.dp(player).tecnologias[b].get("motor", false)))
+	# --- proceso/89 --- el orden se arma una vez: los datos no cambian y el orden de sort_custom,
+	# con la misma entrada, es siempre el mismo.
+	if _techs_sorted.is_empty():
+		_techs_sorted = sim.dp(player).tecnologias.keys()
+		_techs_sorted.sort_custom(func(a: String, b: String) -> bool: return bool(sim.dp(player).tecnologias[a].get("motor", false)) and not bool(sim.dp(player).tecnologias[b].get("motor", false)))
+	var techs: Array = _techs_sorted
 	for tech: String in techs:
 		var t: Dictionary = sim.dp(player).tecnologias[tech]
-		if sim.research_block(player, tech) != "" or t.get("propia", false): # --- paso 6 --- las propias, en _own_buys
+		if not sim.can_research(player, tech) or t.get("propia", false): # --- paso 6 --- las propias, en _own_buys
 			continue
 		if t.has("camino_de") or t.has("repite"): # --- ronda 8, 05 --- el camino y el sumidero, en _late_buys y _sink
 			continue
@@ -503,7 +508,7 @@ func _late_buys(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, savi
 	var reserve := int(cfg.get("reserva", 0))
 	for tech0: String in cfg.get("orden", []):
 		var tech := _pick_path() if tech0 == "@camino" else tech0 # --- ronda 8, 05 ---
-		if not techs.has(tech) or sim.research_block(player, tech) != "":
+		if not techs.has(tech) or not sim.can_research(player, tech):
 			continue
 		if not _late_useful(techs[tech], army):
 			continue
@@ -585,10 +590,10 @@ func _sink_buys(p: Dictionary, by_type: Dictionary, cfg: Dictionary, keep: Dicti
 		rep = _pick_path()
 	else:
 		for tech: String in techs:
-			if techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.research_block(player, tech) == "":
+			if techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.can_research(player, tech):
 				rep = tech
 				break
-	if rep != "" and sim.research_block(player, rep) != "":
+	if rep != "" and not sim.can_research(player, rep):
 		rep = ""
 	if rep != "" and _sink_affords(p, sim.tech_cost(player, rep), keep):
 		var where: SimEntity = null
@@ -668,7 +673,7 @@ func _own_buys(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, savin
 			for b: SimEntity in by_type[k]:
 				if b.built and b.queue.size() < 2 and sim.tech_here(techs[tech], b) and where == null:
 					where = b
-		if where == null or sim.research_block(player, tech) != "":
+		if where == null or not sim.can_research(player, tech):
 			continue
 		var cost := sim.tech_cost(player, tech)
 		if first.is_empty():
@@ -1591,35 +1596,35 @@ func _far_gatherers(vill: Array[SimEntity], kind: String) -> Array:
 
 func _far_gatherers_calc(vill: Array[SimEntity], kind: String) -> Array:
 	var far := []
-	var near_of := {} # id del recurso -> depósito más cercano (varios aldeanos en la misma fuente)
 	var lim := int(sim.data.reglas["ia_economia"]["almacen_lejos"])
 	# Los depósitos de `kind` se juntan una vez (con 100 aldeanos, `Sim.nearest_dropoff` por
-	# aldeano recorría todas las entidades cien veces por pensada). Mismo filtro, mismo orden y
-	# mismo desempate que `Sim.nearest_dropoff`: el resultado no cambia.
+	# aldeano recorría todas las entidades cien veces por pensada).
 	var drops: Array[SimEntity] = []
 	for b in sim.owned(player):
 		if not b.alive or b.owner != player:
 			continue
 		if b.is_unit():
-			if (b.def.get("deposito", []) as Array).has(kind) and b.inside < 0:
+			if (b.def.get("deposito", Sim._NONE) as Array).has(kind) and b.inside < 0:
 				drops.append(b)
-		elif b.is_building() and b.built and (b.def.get("deposito", []) as Array).has(kind):
+		elif b.is_building() and b.built and (b.def.get("deposito", Sim._NONE) as Array).has(kind):
 			drops.append(b)
+	# --- proceso/89 --- Lejos es «el depósito más cercano está a más de `lim`» (la distancia de la
+	# fuente a ese depósito es la misma con la que se lo eligió): alcanza con saber si alguno está a
+	# `lim` o menos, sin buscar el más cercano. Se descarta por la caja antes de medir. Mismo resultado.
 	var probe := SimEntity.new()
+	var near_of := {} # id del recurso -> ¿tiene un depósito cerca? (varios aldeanos en la misma fuente)
 	for v in vill:
 		if v.order == O.GATHER and v.gather_kind == kind:
 			var t: SimEntity = sim.by_id.get(v.target)
 			if t == null or t.is_building():
 				continue
-			var d: SimEntity = null
+			var near := false
 			if near_of.has(t.id):
-				d = near_of[t.id]
+				near = near_of[t.id]
 			else:
 				probe.x = t.x
 				probe.y = t.y
-				var best_d := 1 << 60
 				for b in drops:
-					# La distancia nunca es menor que la de un eje: si ya pasa la mejor, no se mide.
 					var ax := 0
 					var ay := 0
 					if b.is_unit():
@@ -1628,14 +1633,13 @@ func _far_gatherers_calc(vill: Array[SimEntity], kind: String) -> Array:
 					else:
 						ax = maxi(b.tx * P - t.x, t.x - (b.tx + b.w) * P)
 						ay = maxi(b.ty * P - t.y, t.y - (b.ty + b.h) * P)
-					if ax > best_d or ay > best_d:
+					if ax > lim or ay > lim:
 						continue
-					var dd := sim.dist_to(probe, b)
-					if dd < best_d or (dd == best_d and d != null and b.id < d.id):
-						d = b
-						best_d = dd
-				near_of[t.id] = d
-			if d == null or sim.dist_to(t, d) > lim:
+					if sim.dist_to(probe, b) <= lim:
+						near = true
+						break
+				near_of[t.id] = near
+			if not near:
 				far.append(t)
 	return far
 
@@ -1901,7 +1905,7 @@ func _watch_posts(p: Dictionary, vill: Array[SimEntity], by_type: Dictionary, un
 		return
 	var tec := str(cfg.get("tec", ""))
 	var reserve := int(cfg.get("reserva", 0))
-	if level.get("investiga", false) and dd.tecnologias.has(tec) and sim.research_block(player, tec) == "":
+	if level.get("investiga", false) and dd.tecnologias.has(tec) and sim.can_research(player, tec):
 		var t: Dictionary = dd.tecnologias[tec]
 		var ok := true
 		for k in t["costo"]:
@@ -3267,8 +3271,8 @@ func _goal_builders() -> int:
 func _rival_wonder() -> SimEntity:
 	var best: SimEntity = null
 	var best_d := 1 << 60
-	for e in sim.all_buildings():
-		if e.alive and e.is_building() and e.owner >= 0 and sim.enemies(player, e.owner) and e.def.get("maravilla", false):
+	for e in sim.wonder_buildings(): # --- proceso/89 --- las maravillas, no los ~1000 edificios
+		if e.alive and e.is_building() and e.owner >= 0 and sim.enemies(player, e.owner):
 			var d := Sim.dist(e.x, e.y, rally.x, rally.y)
 			if d < best_d:
 				best_d = d
@@ -3960,7 +3964,7 @@ func _trade(p: Dictionary, by_type: Dictionary) -> void:
 		var path := sim.school_path(player)
 		var techs: Dictionary = sim.dp(player).tecnologias
 		for tech: String in techs:
-			if path != "" and techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.research_block(player, tech) == "":
+			if path != "" and techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.can_research(player, tech):
 				rep_cost = sim.tech_cost(player, tech)
 				break
 		for k: String in over:
