@@ -1,4 +1,4 @@
-disponible=17G godot=2
+disponible=18G godot=2
 Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
 
 OK    restablecer vuelve a los valores de fábrica
@@ -32,6 +32,9 @@ OK    gráficos de fábrica: el preset inicial (alto)
 OK    cada preset se reconoce y sus niveles existen
 OK    se recuperan los gráficos (sombras baja, escala 67, tope 144)
 OK    cambiado a mano, el preset es «personalizado»
+OK    de fábrica, la luz viva (luz_suave false)
+OK    se recupera la luz suave y no cambia el preset (alto)
+OK    la luz suave es la de antes y la viva cambia el sol (ffdeab → ffe9bf)
 OK    un nivel que no existe no rompe (sombras baja)
 OK    de fábrica: B campana, N todos los aldeanos y P la producción militar
 OK    de fábrica: los atajos nuevos no chocan ({  })
