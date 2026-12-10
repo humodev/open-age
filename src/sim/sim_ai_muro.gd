@@ -127,7 +127,7 @@ func asedio_campo(army: Array[SimEntity]) -> bool:
 	var techs: Dictionary = sim.players[player]["techs"]
 	var tec := "ingenieria_asedio"
 	if not techs.has(tec):
-		if not (sim.players[player]["pending"] as Array).has(tec) and sim.can_afford(player, sim.tech_cost(player, tec)):
+		if not sim.players[player]["pending"].has(tec) and sim.can_afford(player, sim.tech_cost(player, tec)):
 			for b in sim.buildings_of(player):
 				if b.alive and b.built and b.queue.size() < 2 and sim.tech_here(sim.dp(player).tecnologias.get(tec, {}), b) and sim.research_block(player, tec) == "":
 					sim.push_command({"t": "research", "player": player, "building": b.id, "tech": tec})
