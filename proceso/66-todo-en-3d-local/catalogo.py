@@ -81,6 +81,19 @@ NOTAS = {
     "recinto/colonial_casa_portugal": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)", "baja"),
     "recinto/colonial_casa_francia": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)", "baja"),
     "recinto/colonial_casa_invasores": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)", "baja"),
+    # --- proceso 100, segunda tanda --- (tools/murallas/arquitectura_2.py)
+    "recinto/tawantinsuyu_maravilla_kit": ("Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): andenes, escalera, portada, los seis monolitos y salas de ichu; ancho y bajo para 4×4. Falta el pueblo de abajo (las kancha del llano) y los depósitos del cerro", "baja"),
+    "recinto/etiopia_maravilla_kit": ("castillo de Fasilädäs hecho a mano en Blender dentro del muro del kit (proceso/100, segunda tanda); falta el castillo de Iyasu I y los balcones de madera", "baja"),
+    "recinto/mapuches_rewe_malon_kit": ("ruka del toqui y caballetes de lanzas hechos a mano en Blender (proceso/100, segunda tanda); la paja es una superficie lisa con hileras, sin mechones", "baja"),
+    "recinto/mapuches_weichan_kit": ("ramada, ruedo y anillo de lanzas hechos a mano en Blender (proceso/100, segunda tanda)", "baja"),
+    "recinto/mapuches_kawellu_kit": ("corral de la caballada armado con utilería del juego y la ruka del pipeline (proceso/100, segunda tanda)", "baja"),
+    "recinto/adal_hito_economia_kit": ("barrio de Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda)", "baja"),
+    "recinto/adal_maravilla_kit": ("Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda); el alminar es uno solo y cuadrado [verificar la forma del siglo XVI]", "baja"),
+    "recinto/adal_casa_kit": ("casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): revoque ocre gastado, techo plano con pretil", "baja"),
+    "recinto/tawantinsuyu_kallanka_real": ("la kallanka de adentro es la hecha a mano en Blender (proceso/100, segunda tanda; reemplazo de local/tawantinsuyu_kallanka): pirca, puertas trapezoidales, sin ventanas, ichu a dos aguas", "baja"),
+    "recinto/ayutthaya_torre_kit": ("torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella", "baja"),
+    "recinto/birmanos_casa_kit": ("casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve", "baja"),
+    "recinto/tawantinsuyu_aqllawasi": ("kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline", "baja"),
 }
 KIT = J("data/arte_kit_murallas.json")
 KIT_MAT = KIT.get("recintos", {}).get("por_material", {})

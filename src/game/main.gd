@@ -2037,6 +2037,9 @@ func _maybe_shot() -> void:
 		if c[0] == "esquina" and sim.has_meta("demo_esquina"): # --- proceso 100 --- esquina del recinto de --demo=piezas
 			var ep: Vector2 = sim.get_meta("demo_esquina")
 			c = PackedStringArray([str(ep.x + float(c[1])), str(ep.y + float(c[2]))] + Array(c.slice(3)))
+		if c[0] == "demo" and sim.has_meta("demo_cam"): # --- proceso 100 (segunda tanda) --- --cam=demo,dx,dz,zoom[,inclinación]: relativa a la cámara de la demo
+			var dm: Vector2 = sim.get_meta("demo_cam")
+			c = PackedStringArray([str(dm.x + float(c[1])), str(dm.y + float(c[2]))] + Array(c.slice(3)))
 		if c[0].begins_with("b"): # --cam=b3,b-2,…: relativo a la base propia (cambia con la semilla)
 			at_base = Vector3(sim.bases[local].x, 0, sim.bases[local].y)
 		cam.look_at_point(at_base + Vector3(float(c[0].trim_prefix("b")), 0, float(c[1].trim_prefix("b"))))

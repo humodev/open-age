@@ -18,13 +18,13 @@
    "cuartel": "local/mapuches_cuartel",
    "fortaleza": "local/mapuches_fortaleza",
    "mercado": "local/mapuches_mercado",
-   "rewe_malon": "local/mapuches_rewe_malon",
+   "rewe_malon": "recinto/mapuches_rewe_malon_kit",
    "rewe_lonko": "local/mapuches_rewe_lonko",
    "rewe_monte": "local/mapuches_rewe_monte",
-   "weichan": "local/mapuches_weichan",
+   "weichan": "recinto/mapuches_weichan_kit",
    "parlamento": "recinto/mapuches_parlamento",
    "maravilla": "recinto/mapuches_maravilla",
-   "rewe_caballeria": "local/mapuches_rewe_caballeria_65b",
+   "rewe_caballeria": "recinto/mapuches_kawellu_kit",
    "corral": "recinto/mapuches_corral",
    "hoyo": "recinto/trampa_hoyo"
   }

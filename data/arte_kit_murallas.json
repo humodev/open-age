@@ -43,7 +43,16 @@
   "colonial_capilla": {"prop": "capilla", "colores": {"revoque": "#e8e1d2", "ladrillo": "#9c7b5c", "piedra": "#8c8476", "teja": "#74483a"}},
   "colonial_almacen": {"colores": {"revoque": "#ddd5c2", "ladrillo": "#9c7b5c", "piedra": "#8c8476", "teja": "#7a4a34"}},
   "lalibela": {"colores": {"piedra": "#9a5e46", "junta": "#5a3a2c"}},
-  "kancha_sala": {"colores": {"piedra": "#a89c86", "junta": "#5e574a", "paja": "#a48c58"}}
+  "kancha_sala": {"colores": {"piedra": "#a89c86", "junta": "#5e574a", "paja": "#a48c58"}},
+ "ollantaytambo": {"colores": {"piedra": "#a69a84", "junta": "#5e574a", "paja": "#a48c58", "tierra": "#6f6a46"}},
+ "fasil": {"colores": {"piedra": "#8a6e52", "junta": "#4e3e30", "revoque": "#9c8466", "tierra": "#7a6a52"}},
+ "toqui_ruka": {"colores": {"paja": "#a8905a", "cana": "#b8a676", "madera": "#6e5a42", "piedra": "#7c766a", "cuerda": "#6a4a32"}},
+ "weichan": {"colores": {"paja": "#a8905a", "cana": "#b8a676", "madera": "#6e5a42", "piedra": "#7c766a"}},
+ "harar_mezquita": {"colores": {"revoque": "#ece6d6", "piedra": "#8a7a62", "junta": "#5a4e40", "tierra": "#b8ab92"}},
+ "harar_casa": {"reemplaza": "local/adal_casa", "colores": {"revoque": "#d8c49e", "piedra": "#8a7a62", "junta": "#5a4e40", "tierra": "#a8997c"}},
+ "kallanka": {"reemplaza": "local/tawantinsuyu_kallanka", "colores": {"piedra": "#9c917c", "junta": "#5e574a", "paja": "#a48c58"}},
+ "pom_torre": {"colores": {"revoque": "#ddd5c3", "ladrillo": "#9a5a3e", "teja": "#3e3a36", "tablas": "#5a4030"}},
+ "birmana_casa": {"reemplaza": "local/birmanos_casa", "colores": {"paja": "#8e7650", "cana": "#b49a6a", "madera": "#5e4632", "tablas": "#6a4e36"}}
  },
  "recintos": {
   "_doc": "Materiales de data/arte_recintos.json que se arman con el kit (el resto sigue con las mallas de proceso/65): el estilo del GLB por material. Los tramos del kit se escalan al alto y al grueso del material y el contorno se parte en tramos del largo que conserva la proporción de las piedras (medio tramo × alto del material / alto del estilo); en las esquinas va un nudo. La puerta y las torres del kit se escalan al vano y al radio del recinto; sin banderas ni faja, van sin los paños del equipo (lo sagrado no lleva color). El color del material del recinto tiñe la piedra del kit.",
