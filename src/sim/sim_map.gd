@@ -236,7 +236,11 @@ func find_path(from: Vector2i, to: Vector2i, pid: int = -1) -> Array[Vector2i]:
 		if _pcache.size() >= int(path_cfg["max_entradas"]):
 			_pcache.clear()
 			_enclosed.clear()
-		_pcache[key] = [r, to, _ver_block, _ver_open, now, r[r.size() - 1] == to]
+		# --- proceso/89 --- Una copia: el camino devuelto pasa a ser `e.path` de quien lo pidió, y
+		# `e.path.clear()` vaciaba también el guardado. Una partida cargada de una foto (donde los dos
+		# ya son arreglos distintos) seguía con el camino entero y la continua con el vacío: el mismo
+		# hash, pero otro camino después (tests/guardado.gd, «foto 4v4», tools/foto_diff.gd).
+		_pcache[key] = [r.duplicate(), to, _ver_block, _ver_open, now, r[r.size() - 1] == to]
 	return r
 
 
