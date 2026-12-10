@@ -1,0 +1,21 @@
+Diagnóstico del Kraal real (antes del cambio, con el descuento del 40 % de la prueba): IA normal,
+semilla 1022, Ayutthaya contra guaraníes en Pampa abierta (una partida del torneo en la que Ayutthaya
+elige el Kraal real y pierde). Unidades militares vivas de Ayutthaya cada 2 minutos.
+Herramienta: .cache/exp/conteo_tipos.gd (fuera del repositorio).
+
+min 2 edad 1 recursos { "alimento": 430, "madera": 200, "piedra": 100, "riqueza": 146 } ejército {  }
+min 4 edad 1 recursos { "alimento": 592, "madera": 162, "piedra": 100, "riqueza": 168 } ejército { "guerrero": 2 }
+min 6 edad 1 recursos { "alimento": 324, "madera": 377, "piedra": 100, "riqueza": 44 } ejército { "guerrero": 3, "lancero": 3 }
+min 8 edad 2 recursos { "alimento": 245, "madera": 3, "piedra": 126, "riqueza": 20 } ejército { "hondero": 4, "lancero": 1, "guerrero": 2 }
+min 10 edad 2 recursos { "alimento": 41, "madera": 68, "piedra": 165, "riqueza": 176 } ejército { "guerrero": 1, "hondero": 1 }
+min 12 edad 2 recursos { "alimento": 58, "madera": 15, "piedra": 191, "riqueza": 229 } ejército { "guerrero": 5, "hondero": 4 }
+min 14 edad 2 recursos { "alimento": 47, "madera": 79, "piedra": 203, "riqueza": 517 } ejército { "guerrero": 3 }
+min 16 edad 2 recursos { "alimento": 33, "madera": 57, "piedra": 155, "riqueza": 563 } ejército { "guerrero": 5, "hondero": 1 }
+min 18 edad 2 recursos { "alimento": 14, "madera": 89, "piedra": 298, "riqueza": 565 } ejército { "hondero": 6, "guerrero": 6 }
+min 20 edad 2 recursos { "alimento": 21, "madera": 49, "piedra": 341, "riqueza": 256 } ejército { "guerrero": 1, "hondero": 5, "lancero": 3 }
+min 22 edad 3 recursos { "alimento": 44, "madera": 82, "piedra": 484, "riqueza": 27 } ejército { "guerrero": 3, "hondero": 3, "lancero": 4 }
+min 24 edad 3 recursos { "alimento": 805, "madera": 158, "piedra": 316, "riqueza": 38 } ejército { "guerrero": 7, "hondero": 2, "ngao": 1, "chang_suek": 1 }
+
+Lectura: con el corral levantado a los 6:30, el primer elefante sale a los 24 minutos. El alimento está
+en 14–58 de los minutos 10 a 22 (la riqueza llega a 565 sin uso): el descuento sobre un elefante que
+nunca se entrena no cambia nada. Por eso el corral pasa a traer uno domado (genera).

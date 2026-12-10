@@ -1,0 +1,48 @@
+=== exp5_normal · antes (90 partidas)
+pueblo | n | gana | II | III | IV% | ald m8 | ald m15 | ej m8 | ej m15 | ej max | ald muertos | sitios_s | puntaje fin
+ayutthaya | 30 | 36% | 406 | 1056 | 36% | 24.2 | 29.2 | 8.5 | 10.5 | 30.9 | 3.9 | 663 | 4680
+etiopia | 30 | 66% | 355 | 995 | 20% | 27.5 | 38.6 | 7.5 | 17.0 | 33.1 | 8.6 | 857 | 4981
+guaranies | 30 | 43% | 448 | 980 | 40% | 31.1 | 39.9 | 9.6 | 21.5 | 40.9 | 5.8 | 755 | 4944
+mapuches | 30 | 46% | 367 | 955 | 46% | 24.3 | 31.7 | 6.2 | 14.4 | 41.4 | 11.2 | 724 | 4806
+palmares | 30 | 30% | 408 | 1189 | 23% | 14.4 | 20.4 | 9.5 | 7.6 | 33.4 | 5.8 | 539 | 3673
+tawantinsuyu | 30 | 76% | 364 | 1049 | 33% | 28.2 | 40.4 | 10.0 | 24.8 | 45.1 | 8.7 | 827 | 5191
+| Gana el de más ejército máximo | 78 % (70/90) | ≤ 80 % (hoy 161/180) |
+| Gana el de más edad (terminan en edades distintas) | 94 % (59/63) | bajar de 48/50 |
+| Edad II | 6:16 (5:40–7:00) | 180 de 180 | 4:18–4:40 |
+| Primera escaramuza | 6:25 (4:30–6:52) | 90 de 90 | 1:20–4:50 |
+=== exp5_normal · todo (90 partidas)
+pueblo | n | gana | II | III | IV% | ald m8 | ald m15 | ej m8 | ej m15 | ej max | ald muertos | sitios_s | puntaje fin
+ayutthaya | 30 | 30% | 416 | 1075 | 23% | 21.2 | 30.3 | 8.9 | 11.6 | 28.6 | 5.1 | 608 | 4397
+etiopia | 30 | 60% | 327 | 1050 | 16% | 25.9 | 38.8 | 7.2 | 15.3 | 33.0 | 9.7 | 861 | 5522
+guaranies | 30 | 43% | 432 | 983 | 73% | 30.8 | 42.1 | 9.6 | 22.6 | 44.8 | 7.0 | 827 | 5332
+mapuches | 30 | 56% | 371 | 954 | 46% | 25.7 | 35.0 | 6.6 | 15.0 | 54.7 | 9.1 | 896 | 5446
+palmares | 30 | 40% | 310 | 1112 | 46% | 21.4 | 34.5 | 6.8 | 10.8 | 44.3 | 7.3 | 715 | 5280
+tawantinsuyu | 30 | 70% | 402 | 1077 | 23% | 28.3 | 39.7 | 10.3 | 24.2 | 46.1 | 11.7 | 821 | 5428
+| Gana el de más ejército máximo | 73 % (66/90) | ≤ 80 % (hoy 161/180) |
+| Gana el de más edad (terminan en edades distintas) | 88 % (57/65) | bajar de 48/50 |
+| Edad II | 5:49 (5:19–6:43) | 180 de 180 | 4:18–4:40 |
+| Primera escaramuza | 6:25 (3:26–6:54) | 90 de 90 | 1:20–4:50 |
+=== exp4_host_pampa · antes (15 partidas)
+pueblo | n | gana | II | III | IV% | ald m8 | ald m15 | ej m8 | ej m15 | ej max | ald muertos | sitios_s | puntaje fin
+ayutthaya | 7 | 57% | 364 | 827 | 71% | 27.3 | 44.3 | 9.4 | 14.7 | 49.3 | 16.7 | 1239 | 11358
+etiopia | 7 | 57% | 326 | 973 | 42% | 30.3 | 59.1 | 5.3 | 16.9 | 49.0 | 21.9 | 927 | 9681
+guaranies | 7 | 28% | 457 | 1074 | 57% | 32.4 | 40.3 | 9.6 | 13.0 | 54.1 | 52.4 | 1044 | 10816
+mapuches | 3 | 66% | 343 | 923 | 66% | 28.7 | 49.0 | 7.7 | 21.7 | 71.0 | 30.0 | 880 | 8061
+palmares | 3 | 33% | 409 | 1276 | 33% | 13.0 | 28.7 | 8.3 | 9.0 | 24.0 | 25.3 | 448 | 3608
+tawantinsuyu | 3 | 66% | 303 | 924 | 100% | 38.0 | 76.3 | 10.0 | 31.0 | 71.3 | 31.0 | 1065 | 10388
+| Gana el de más ejército máximo | 93 % (14/15) | ≤ 80 % (hoy 161/180) |
+| Gana el de más edad (terminan en edades distintas) | 92 % (11/12) | bajar de 48/50 |
+| Edad II | 5:35 (4:57–6:52) | 30 de 30 | 4:18–4:40 |
+| Primera escaramuza | 6:31 (4:22–7:32) | 15 de 15 | 1:20–4:50 |
+=== exp4_host_pampa · todo (15 partidas)
+pueblo | n | gana | II | III | IV% | ald m8 | ald m15 | ej m8 | ej m15 | ej max | ald muertos | sitios_s | puntaje fin
+ayutthaya | 7 | 57% | 364 | 891 | 71% | 27.3 | 44.6 | 9.1 | 13.4 | 52.3 | 30.0 | 1246 | 11430
+etiopia | 7 | 42% | 324 | 1012 | 42% | 26.1 | 60.3 | 4.0 | 16.7 | 50.6 | 9.1 | 955 | 9918
+guaranies | 7 | 28% | 460 | 1132 | 42% | 31.4 | 44.4 | 9.7 | 11.9 | 44.6 | 46.0 | 634 | 8116
+mapuches | 3 | 100% | 343 | 869 | 100% | 31.0 | 52.7 | 8.7 | 26.3 | 80.7 | 53.3 | 1098 | 8755
+palmares | 3 | 33% | 404 | 974 | 66% | 17.0 | 30.3 | 9.7 | 11.0 | 30.7 | 8.0 | 462 | 4783
+tawantinsuyu | 3 | 66% | 303 | 975 | 66% | 39.0 | 77.3 | 8.0 | 30.3 | 89.3 | 32.3 | 1658 | 15124
+| Gana el de más ejército máximo | 100 % (15/15) | ≤ 80 % (hoy 161/180) |
+| Gana el de más edad (terminan en edades distintas) | 100 % (10/10) | bajar de 48/50 |
+| Edad II | 5:35 (4:57–6:52) | 30 de 30 | 4:18–4:40 |
+| Primera escaramuza | 6:28 (4:22–7:23) | 15 de 15 | 1:20–4:50 |

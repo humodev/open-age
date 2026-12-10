@@ -1,0 +1,8 @@
+mapa: vados
+tawantinsuyu  edad II 5:34 · ejército 3 · producción 5 · mercado no · parados 0 · ociosa 11 · viajes a/m/r/p 1/1/1/2  ⚠ ejército de 3, sin mercado al minuto 15
+mapuches      edad II 5:58 · ejército 28 · producción 7 · mercado sí · parados 0 · ociosa 10 · viajes a/m/r/p 1/1/1/2  OK
+guaranies     edad II 7:02 · ejército 6 · producción 1 · mercado no · parados 0 · ociosa 3 · viajes a/m/r/p 3/4/0/1  ⚠ solo ["distancia"] al minuto 12, ejército de 6, 1 edificios de producción, sin mercado al minuto 15
+etiopia       edad II 5:09 · ejército 14 · producción 4 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/1/0  OK
+palmares      edad II 7:26 · ejército 19 · producción 2 · mercado no · parados 10 · ociosa 5 · viajes a/m/r/p 1/4/6/7  ⚠ sin mercado al minuto 15, 10 veces con recursos parados
+ayutthaya     edad II 7:41 · ejército 10 · producción 4 · mercado sí · parados 1 · ociosa 7 · viajes a/m/r/p 4/3/1/4  OK
+SALUD IA: 3 civs con problemas

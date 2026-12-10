@@ -1,0 +1,198 @@
+== ai_match rc=0 t=73s script_errors=0
+  [28:53] { "t": "victory", "player": 0, "equipo": 0, "motivo": "sitios" }
+29:00 | J0 edad 4 pob  92/120 ejército  35 bajas 189 | J1 edad 2 pob  73/ 85 ejército  18 bajas 116 
+ganador=0 · 4.11 ms por tick
+== arte_guerra rc=0 t=23s script_errors=0
+  2:12 MISIÓN victoria 
+arte-5: victoria a los 2:12 · medalla: oro 
+OK
+== asedio rc=0 t=12s script_errors=0
+OK   antorcha: la distancia no 
+OK   antorcha: la muralla de piedra no arde 
+ASEDIO: OK
+== bench rc=0 t=5s script_errors=0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+200 unidades, 600 ticks: promedio 5.18 ms, peor 68.80 ms, presupuesto 100 ms; vivas al final: 43
+== campaign_smoke rc=0 t=99s script_errors=0
+tawantinsuyu-3   El agua de Ollantaytambo      3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:oculto o5:activo o6:activo
+tawantinsuyu-4   Tinta                         3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:activo o5:activo o6:oculto
+tutorial-1       Primeros pasos                3:00 resultado=(abierta) o1:activo o2:oculto o15:oculto o3:oculto o4:oculto o5:oculto o6:oculto o7:oculto o8:oculto o9:oculto o10:oculto o11:oculto o12:oculto o13:oculto o14:oculto pr:activo
+== carga_4v4 rc=0 t=951s script_errors=0
+salto al minuto 15: desde la foto del tick 9000, 8823 ms
+ANTES (re-simular): 478426 ms (37 ticks/s) · hash igual
+CARGA 4v4 minuto 30: OK · 478.4 s → 1.4 s
+== casillas rc=0 t=23s script_errors=0
+ESCUELA palmares capital: Oficinas do Macaco (3) (centro)
+ESCUELA ayutthaya capital: Phra Khlang (4) (centro)
+CASILLAS: 700 grillas revisadas, OK
+== cierre rc=0 t=21s script_errors=0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+SIMULACION: en hilo, mientras se mueve la vista
+cierre: se pide cerrar la ventana
+== civ_smoke rc=0 t=53s script_errors=0
+=== ["guaranies", "ayutthaya"] terreno=cerro ganador=-1
+guaranies edad 2 pob 40/55 res { "alimento": 1302, "madera": 16, "piedra": 619, "riqueza": 378 } tipos { "centro": 1, "aldeano": 34, "explorador": 1, "casa": 4, "granja": 11, "almacen_madera": 3, "campo_tiro": 2, "karai_palabra": 1, "puesto_vigia": 2, "almacen_mina": 4, "guia": 2, "taller": 1, "cuartel": 1, "hondero": 2, "guerrero": 1 }
+ayutthaya edad 2 pob 57/65 res { "alimento": 45, "madera": 140, "piedra": 220, "riqueza": 561 } tipos { "centro": 1, "aldeano": 31, "explorador": 1, "casa": 5, "elefante_rey": 2, "cuartel": 1, "almacen_mina": 2, "wat": 1, "granja": 9, "puesto_vigia": 2, "rebano": 2, "campo_tiro": 1, "mercado": 1, "guia": 2, "hondero": 10, "guerrero": 7, "comerciante": 2 }
+== combate_vista rc=0 t=13s script_errors=0
+ok    espada → metal
+ok    contra un edificio → su material
+RESULTADO: OK
+== comercio rc=0 t=6s script_errors=0
+  ok   Massawa con un viaje cobrado: ruta abierta
+  ok   nombre etíope: Mercader jabarti
+COMERCIO: OK
+== depositos_lejos rc=0 t=18s script_errors=0
+    almacen_mina     Khlang din               recibe riqueza                            ícono +riqueza               común «Almacén de arcilla»
+    caza a 26 casillas: tras levantar Elefante del rey (chang luang): 46 entregas ahí, 3 a otro lado
+DEPÓSITOS LEJOS: OK
+== economia rc=0 t=980s script_errors=0
+etiopia       alarm 0.36, build:almacen_alimento 0.13, build:almacen_madera 0.23, build:almacen_mina 0.17, build:casa 0.35, build:corte_nueva 0.07, build:establo 0.13, build:granja 1.07, build:gult 0.16, build:puesto_vigia 0.18, build:taller 0.07, rally 0.18, research 0.79, ruta 0.10, suelo 0.85, trade 0.40, train:aldeano 1.78, train:ariete 0.24, train:catapulta 0.16, train:comerciante 0.17, train:farasanna 0.38, train:guerrero 1.94, train:guerrero_gasa 0.53, train:guia 0.17, train:hondero 1.51
+palmares      acoger 0.05, alarm 0.13, build:almacen_alimento 0.10, build:almacen_mina 0.17, build:casa 0.28, build:cuartel 0.11, build:granja 0.88, build:mocambo 0.16, build:puesto_vigia 0.29, garrison 0.12, guardar 0.39, rally 0.27, research 0.95, ruta 0.13, trade 0.66, train:arcabucero 0.54, train:capitao_mocambo 0.07, train:comerciante 0.17, train:guarnicao_cerca 0.32, train:guerrero 1.48, train:guia 0.23, train:hondero 4.12, train:lancero 0.06, train:zagaieiro 0.79, ungarrison 0.06
+ayutthaya     alarm 0.19, build:almacen_mina 0.12, build:campo_tiro 0.07, build:casa 0.26, build:cuartel 0.07, build:granja 0.88, build:kraal 0.08, build:mercado 0.07, build:puesto_vigia 0.09, build:torre 0.08, garrison 0.05, rally 0.27, research 0.63, ruta 0.30, trade 0.47, train:aldeano 1.55, train:chang_suek 0.05, train:comerciante 0.35, train:elefante_rey 0.13, train:guerrero 1.98, train:guia 0.30, train:hondero 1.93, train:lancero 0.54, train:ngao 0.28
+== equidad rc=137 t=36s script_errors=0
+neutrales, 8 jugadores juntos: al menos 2; peor diferencia 1 %
+neutrales, 4 jugadores grande: al menos 3; peor diferencia 0 %
+neutrales, 3 jugadores : al menos 3; peor diferencia 2 %
+== equipos rc=124 t=1500s script_errors=0
+2v2  ["palmares", "ayutthaya", "mapuches", "tawantinsuyu"] equipos [1, 0, 1, 0]  30:00  bajas 753  fuego amigo 0  tributos 18  | j0 palm edad 4 en pie  | j1 ayut edad 3 en pie  | j2 mapu edad 3 en pie  | j3 tawa edad 3 en pie
+3v3  ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya"] equipos [0, 1, 0, 1, 0, 1]  30:00  bajas 1086  fuego amigo 0  tributos 28  | j0 tawa edad 3 en pie  | j1 mapu edad 3 en pie  | j2 guar edad 3 en pie  | j3 etio edad 3 en pie  | j4 palm edad 4 en pie  | j5 ayut edad 3 en pie
+3v3  ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya"] equipos [1, 0, 1, 0, 1, 0]  30:00  bajas 1086  fuego amigo 0  tributos 28  | j0 tawa edad 3 en pie  | j1 mapu edad 3 en pie  | j2 guar edad 3 en pie  | j3 etio edad 3 en pie  | j4 palm edad 4 en pie  | j5 ayut edad 3 en pie
+== escenarios_caben rc=0 t=7s script_errors=0
+tutorial-1       OK (3 pedidos)
+misiones: 30, con faltantes: 0
+ESCENARIOS: OK
+== estilos_ia rc=0 t=420s script_errors=0
+agresiva   semilla  3  dentro de la base:    11  bajas que causó:  50  edificios destruidos:  0  sitios: 0  
+agresiva   semilla 11  dentro de la base:     0  bajas que causó:  83  edificios destruidos:  0  sitios: 1  
+ESTILOS: OK
+== facil_sitios rc=0 t=45s script_errors=0
+semilla 21  17:33  sitios tomados por la fácil: 0  ociosa en un sitio (unidad·s): 0  ganó 1 (conquista)
+semilla  3  17:05  sitios tomados por la fácil: 0  ociosa en un sitio (unidad·s): 0  ganó 1 (conquista)
+FACIL_SITIOS: OK (0 sitios tomados)
+== grilla rc=0 t=10s script_errors=0
+ayutthaya      eco[Q=casa W=granja R=centro A=mercado D=barrio_chinos X=almacen_mina C=puesto_vigia]  mil[Q=cuartel W=kraal E=barrio_japones R=barrio_portugues A=torre S=muralla D=fortaleza F=puerta_piedra Z=campo_tiro X=torre_muralla C=taller]  e1[Z=wat X=kraal_real]  e2[Z=puerto_real X=fortaleza_rio]  e3[Z=junco_tributo X=guardia_extranjera]
+               e1[Q=casa W=granja R=almacen_mina A=cuartel S=campo_tiro C=puesto_vigia]  e2[Q=centro W=mercado E=kraal R=barrio_japones A=taller S=barrio_portugues F=torre Z=muralla X=puerta_piedra C=torre_muralla]  e3[Q=barrio_chinos A=fortaleza]  e4[]
+GRILLA: OK
+== grupos rc=0 t=3s script_errors=0
+12 aldeanos a 40 casillas            llegada   0.3 s · dispersión  1.5 casillas · estiramiento  2.5 casillas · llegaron 12/12
+12 aldeanos a 6 casillas             llegada   3.8 s · dispersión  1.4 casillas · estiramiento  2.7 casillas · llegaron 12/12
+GRUPOS: OK
+== guardado rc=0 t=131s script_errors=0
+foto campaña etiopía 1 en el minuto 2  1826 entidades · foto 71 KB en 123 ms · carga 327 ms (armar 142) · T+600 2293405035 / 2293405035 · foto igual true → OK
+archivo 1v1 de 7 min, salto al 6       fotos [3000.0] · carga 424 ms · salto desde 3000 en 1449 ms · OK
+GUARDADO: OK
+== hitos_unicos rc=0 t=18s script_errors=0
+OK    IA rush: casi siempre el hito del eje militar 29 de 36
+OK    Los 36 hitos declaran su estrategia 36
+FALLAS: 0
+== iconos rc=1 t=17s script_errors=0
+EDADES: luminancia 0.13 · 0.21 · 0.51 · 0.79
+FALLO ayutthaya e4 taller: 'ariete' y 'ingenieria_asedio' comparten el ícono 'ariete'
+ICONOS: 969 grillas, 147 íconos distintos, FALLO (1)
+== juego_tardio rc=0 t=2s script_errors=0
+OK    choque +10 % de vida 120 -> 132
+OK    renta de los sitios por edad en los datos 
+JUEGO TARDÍO: OK
+== jugabilidad rc=0 t=8s script_errors=0
+  ok   carne encerrada entre árboles: 0 de 3 siguen con ella, 3 juntan otra cosa, alimento de 200 a 460
+  ok   el aldeano le pega a un enemigo: vida de 70 a 0
+JUGABILIDAD: OK
+== lecciones rc=0 t=8s script_errors=0
+Índice 0: cola, repeticion, herreria, sitios, mercado, niveles, comercio, asedio_area, escuela, maravilla
+Índice 1: cola, repeticion, herreria, sitios, mercado, muralla, niveles, comercio, asedio_area, escuela, maravilla
+OK
+== mapas_smoke rc=0 t=804s script_errors=0
+islas            palmares     vs mapuches     18:15  | edad 2 pob 102 edif 38  | edad 1 pob 2 edif 12  ganó palmares
+fortines         ayutthaya    vs guaranies    20:00  | edad 2 pob 68 edif 58  | edad 3 pob 94 edif 65
+MAPAS: OK
+== mapas_validos rc=137 t=273s script_errors=0
+pampa         4        15                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 1  4 vetas, 1000              0  1710
+pampa         8        15                1              0         9               4                    2  comida 0, roca 0, riqueza 0, arbol 65  8 vetas, 1000              0  4964
+cerro         2        15                0              0         1               0                    0  comida 0, roca 0, riqueza 0, arbol 1  2 vetas, 1000              0  504
+== maravilla rc=0 t=5s script_errors=0
+OK    koyagtun: el rival no toma el sitio dueño -1
+OK    crecida: hay agua baja que frena (mapa con río) 60 casillas
+maravilla: OK
+== materiales_utileria rc=0 t=40s script_errors=0
+OK    ayutthaya: la utilería se deja de dibujar lejos (58)
+OK    nivel 0: sin utilería ni capas
+RESULTADO: OK
+== micro rc=0 t=4s script_errors=0
+   llegan 9/12 (jinetes 4, lanceros 5); primero a los 21.5 s, todos a los 23.0 s; vida de los jinetes 680
+== H. La misma retirada, suelta (Alt)
+   llegan 11/12 (jinetes 6, lanceros 5); primero a los 9.9 s, todos a los -0.1 s; vida de los jinetes 852
+== movimiento_qol rc=0 t=10s script_errors=0
+rodear_12               10.66      4.6      1.7       9.2s        4    -1.0s pegaron 12/12 · lanceros vivos 3 · tick 301
+formacion_suelta         1.89      6.5      0.9      12.1s        8     0.0s 1.er golpe jinete 12.1s, guerrero 14.8s · vivos 12 contra 0
+MOVIMIENTO: OK
+== mundo_capturas rc=0 t=60s script_errors=5
+          GDScript backtrace (most recent call first):
+              [0] _shot (res://tests/mundo_capturas.gd:43)
+              [1] _frames (res://tests/mundo_capturas.gd:30)
+== opciones_partida rc=0 t=64s script_errors=0
+  ok    empate en 0 puntos al minuto: sin ganador
+  ok    sin tiempo límite, sigue después del minuto
+OPCIONES DE PARTIDA: OK
+== ordenes rc=0 t=14s script_errors=0
+OK    blancos: el ataque en movimiento no le pega a los caminos (llegó a x=40000)
+OK    blancos: con orden directa le pega al camino (vida 200 → 152)
+ORDENES: OK
+== red_condiciones rc=0 t=107s script_errors=0
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES ?: OK · hash igual · 900 ticks en 90.0 s (ideal 90.0, velocidad 100 %) · frenado 0.0 s en 0 tramos (peor 0 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 7 ms
+RED: jugador 0 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+== red rc=0 t=173s script_errors=0
+anfitrión: descarta 4 «retomar» ajenos (sigue en la sala: true) · acepta el de su partida: true
+CASO retomar_ajeno: OK · 0 ticks · 0.0 s
+RED: OK
+== red_relevo rc=0 t=26s script_errors=0
+2026-12-10 13:21:55,277 ('127.0.0.1', 56796) dejó la sala WBYUEZ
+RELEVO: partida de 1200 ticks en 16.5 s
+RED RELEVO: OK
+== respuestas_mecanicas rc=0 t=3s script_errors=0
+OK    C-100: reparar media vida cuesta la cuarta parte del costo 37 de 37
+OK    C-100: sin recursos no se repara 
+RESPUESTAS: OK
+== saberes rc=0 t=7s script_errors=0
+OK    ngao: +6 contra los montados 
+OK    Suan Phlu: +2 junto a una torre 3 -> 5
+SABERES: OK
+== salud_ia rc=0 t=75s script_errors=0
+palmares      edad II 5:18 · ejército 15 · producción 4 · mercado no · parados 4 · ociosa 6 · viajes a/m/r/p 0/1/1/0  ⚠ sin mercado al minuto 15
+ayutthaya     edad II 9:34 · ejército 9 · producción 2 · mercado sí · parados 1 · ociosa 3 · viajes a/m/r/p 3/1/1/3  ⚠ ejército de 9
+SALUD IA: 3 civs con problemas
+== seleccion_pueblo rc=0 t=8s script_errors=0
+      tawantinsuyu: sin ícono pintado (va el glifo): ninguno
+      tawantinsuyu: dificultad «dificil», cuenta de mecánicas 11 (por la cuenta: «dificil»)
+SELECCION: OK
+== sitios rc=137 t=73s script_errors=0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+== sonido_civ rc=0 t=64s script_errors=0
+ok    combate: un golpe lejos de la cámara no suena
+ok    combate: con pelea la música baja -7.0 dB
+RESULTADO: OK
+== test_determinism rc=0 t=68s script_errors=0
+J1 edad=1 pob=25/30 res={ "alimento": 20, "madera": 350, "piedra": 100, "riqueza": 90 } stats={ "recolectado": 2520, "entrenadas": 18, "bajas": 0, "muertes": 0, "edificios_destruidos": 0, "ordenes": { "target": 25, "build:casa": 3, "train:aldeano": 15, "build:deposito": 1, "build:cuartel": 1, "build:hito_guerra": 1, "rally": 1, "train:hondero": 3, "research": 1, "train:lancero": 3 }, "origen": { "casa": { "alimento": 1360, "madera": 810, "riqueza": 320 }, "recoleccion": { "alimento": 30 } } }
+game_over=false winner=-1 entidades=2200
+DETERMINISMO: OK
+== test_opciones rc=0 t=7s script_errors=0
+OK    150 % a 1366×768 deja al menos 1280×720 lógicos
+OK    la automática deja al menos 1280×720 lógicos en 1024×600 (1280×750)
+OPCIONES: OK
+== test_paleta rc=0 t=8s script_errors=0
+  tritanopia: tela o armadura contra equipos 5-8        22.9  (888800 / bcbab4 en tritanopia)
+  vida buena contra vida mala                           50.6  (85f2c4 / ff5a26 en protanopia)
+PALETA: OK
+== test_replay rc=0 t=5s script_errors=0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+comandos grabados=3 hash original=1681428097 repetición=1681428097
+REPETICIÓN: OK
+== tutorial_letra rc=0 t=9s script_errors=0
+objetivo de la granja (o12): hecho
+mensajes de la Guía mientras sube el hito: 6
+OK
+== verificar rc=0 t=18s script_errors=0
+         [1] commands (res://src/game/controller.gd:488)
+         [2] _init (res://tests/verificar.gd:47)
+VERIFICAR: 140 textos con nota en los datos; 3586 ayudas y 56 niveles revisados; OK
+FIN

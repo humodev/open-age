@@ -965,3 +965,13 @@ Gana el de más edad 48 de 50 (`proceso/69`). En el AoE4 la regla es «no pelees
 a) Sí, aviso y punto en el minimapa para el hito de la IV *(por defecto)* · b) Para los hitos de la III y de la IV · c) No: solo se sabe si se ve
 
 **Respuesta:** c) No: solo se sabe si se ve (2026-12-10, página de consultas).
+
+---
+
+> `proceso/99-hito-diversidad` (el hito después de las oleadas 1 y 2): línea de base con las herramientas nuevas, balance por datos y la ronda de testers.
+
+### C-143 · (ritmo) ¿Abaratamos la II como en el AoE4?
+La II llega a las 6:20 de mediana (AoE4: 4:18–4:40) y la primera escaramuza a las 6:22 (AoE4: 1:20–4:50). Probado con las mismas 45 partidas: la II a 400 de alimento y 200 de riqueza (hoy 500/300, el precio del AoE4) la trae a las 5:06; con 120 s de obra además, a las 4:50. Pero la IA sube apenas le alcanza y se queda sin aldeanos ni tropa: **los guaraníes caen a 0–13 %** y Ayutthaya sube a 80–86 %. Solo el tiempo de obra (120 s) mueve apenas 15 s. Hoy no se aplica nada.
+a) Dejarlo como está; el ritmo temprano se busca por otro lado (la IA que acosa antes, mapas con comida expuesta) *(por defecto)* · b) La II a 400/200 y, en la misma etapa, enseñarle a la IA a no subir sin su mínimo de aldeanos y tropa (con un torneo para volver a balancear) · c) Solo el tiempo de obra de la II a 120 s
+
+**Respuesta:**

@@ -1,0 +1,2 @@
+FALLO guardar en el tick 19 (1 órdenes con clics) y cargar llega al mismo hash
+AUTOTEST: FALLO
