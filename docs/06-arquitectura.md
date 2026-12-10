@@ -91,6 +91,18 @@ llamadas diferidas, temporizadores, _draw, dibujo del motor   # la simulación y
 
 Orden de sistemas dentro de `step()`: comandos → IA → producción → edificios que atacan → unidades (máquina de estados) → separación → limpieza de muertos → victoria. El orden es parte del contrato de determinismo; cambiarlo cambia los hashes.
 
+- **Solapar con el dibujo del motor (proceso/89):** `--sim-solapa=dibujo` (o `data/rendimiento.json → simulacion_mientras_dibuja`) lanza los ticks en `RenderingServer.frame_pre_draw` y los espera en `frame_post_draw`, cuando ya corrieron los procesos, las llamadas diferidas, los `_draw` y los temporizadores; si el motor no dibuja (ventana minimizada), el lote corre al cuadro siguiente como antes. Está apagado: en el hilo principal el dibujo del motor cuesta ~5 ms y mover la vista ~11, así que no gana. El paso que falta sigue siendo que la interfaz lea una foto.
+
+### Costo por tick (proceso/89)
+
+- **Tablas de vecinos:** `_ehash`/`_emask` (celdas de 4 casillas) tienen solo unidades y se rehacen en cada tick; los edificios van en `_bhash`/`_bmask`, que se rehacen solo cuando aparece o muere uno (`_b_ver`). Quien busca unidades recorre `_ehash`; `find_enemy` recorre las dos.
+- **Muertos:** `_died` anota lo que muere; `_cleanup` lo saca de cada lista con `erase` (con más de 48 en un tick, rearma las listas).
+- **Versión de edificios por dueño** (`Sim.bver_of`): sube cuando un jugador gana, termina o pierde un edificio; la IA guarda lo que calcula con sus edificios mientras no cambie.
+- **La IA** junta una vez por tick la lista de militares enemigos (`SimAI._enemy_military`) y pregunta `Sim.can_research` (sin armar el texto de `research_block`).
+- **Pensada liviana** (`reglas.ia_turnos`): desde 6 IA, una de cada `completa_cada` pensadas es completa y las otras solo reparten aldeanos, entrenan aldeanos, levantan casas y miran la campana (`SimAI._think_light`). Cambia el resultado de las partidas de 6 o más IA; las de menos no cambian.
+- **Caché de caminos:** guarda una copia del camino; el que devuelve pasa a ser `e.path` y se vacía con `clear()` (antes vaciaba también el guardado, y una partida cargada de una foto seguía distinto que la continua).
+- **Medir:** `tools/perfil_sim.gd -- --partida=ffa8` (8 IA expertas en mapa grande, todos contra todos) da la mediana, el p95 y el peor tick por minuto y el costo de cada sistema en los minutos 10, 20, 30 y 40.
+
 ## Entidades
 
 Una sola clase (`SimEntity`) con categoría `UNIDAD`, `EDIFICIO` o `RECURSO`. Las capacidades salen de los datos: un edificio es depósito porque tiene `deposito`, produce porque tiene `produce`, dispara porque tiene `ataque`. No hay subclases por tipo.

@@ -1,0 +1,248 @@
+Running as unit: run-p3796734-i3810918.scope; invocation ID: 002c2b7738f44adcbad5df7b1d219739
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    tawantinsuyu: tres pares de hitos 
+OK    tawantinsuyu II: estrategias distintas (economia / militar) 
+OK    tawantinsuyu II: uno de economía y uno militar (teclas Z y X) 
+OK    tawantinsuyu/ushnu: lleva a la edad II 
+OK    tawantinsuyu/ushnu: sus efectos entran 
+OK    tawantinsuyu/ushnu: tiene texto 
+OK    tawantinsuyu/ushnu: hace algo propio como edificio o efecto 
+OK    tawantinsuyu/ushnu: entrena aldeano 
+OK    tawantinsuyu/ushnu: entrena explorador 
+OK    tawantinsuyu/ushnu: entrena guia 
+OK    tawantinsuyu/pukara_mayor: lleva a la edad II 
+OK    tawantinsuyu/pukara_mayor: sus efectos entran 
+OK    tawantinsuyu/pukara_mayor: tiene texto 
+OK    tawantinsuyu/pukara_mayor: hace algo propio como edificio o efecto 
+OK    tawantinsuyu/pukara_mayor: entrena awqa 
+OK    tawantinsuyu/pukara_mayor: entrena hondero 
+OK    tawantinsuyu/pukara_mayor: entrena guerrero 
+OK    tawantinsuyu/pukara_mayor: entrena 50 % más rápido 150 en un tick de 100
+OK    tawantinsuyu III: estrategias distintas (economia / militar) 
+OK    tawantinsuyu III: uno de economía y uno militar (teclas Z y X) 
+OK    tawantinsuyu/qorikancha: lleva a la edad III 
+OK    tawantinsuyu/qorikancha: sus efectos entran 
+OK    tawantinsuyu/qorikancha: tiene texto 
+OK    tawantinsuyu/qorikancha: hace algo propio como edificio o efecto 
+OK    tawantinsuyu/kallanka_real: lleva a la edad III 
+OK    tawantinsuyu/kallanka_real: sus efectos entran 
+OK    tawantinsuyu/kallanka_real: tiene texto 
+OK    tawantinsuyu/kallanka_real: hace algo propio como edificio o efecto 
+OK    tawantinsuyu/kallanka_real: entrena guerrero 
+OK    tawantinsuyu/kallanka_real: entrena hondero 
+OK    tawantinsuyu/kallanka_real: entrena lancero 
+OK    tawantinsuyu/kallanka_real: entrena boleador 
+OK    tawantinsuyu/kallanka_real: entrena galgueros 
+OK    tawantinsuyu/kallanka_real: entrena 50 % más rápido 150 en un tick de 100
+OK    tawantinsuyu IV: estrategias distintas (economia / defensa) 
+OK    tawantinsuyu IV: uno de economía y uno militar (teclas Z y X) 
+OK    tawantinsuyu/aqllawasi: lleva a la edad IV 
+OK    tawantinsuyu/aqllawasi: sus efectos entran 
+OK    tawantinsuyu/aqllawasi: tiene texto 
+OK    tawantinsuyu/aqllawasi: hace algo propio como edificio o efecto 
+OK    tawantinsuyu/vilcabamba: lleva a la edad IV 
+OK    tawantinsuyu/vilcabamba: sus efectos entran 
+OK    tawantinsuyu/vilcabamba: tiene texto 
+OK    tawantinsuyu/vilcabamba: hace algo propio como edificio o efecto 
+OK    tawantinsuyu/vilcabamba: entrena jinete 
+OK    tawantinsuyu/vilcabamba: entrena arcabucero 
+OK    tawantinsuyu/vilcabamba: entrena jinete_manco 
+OK    mapuches: tres pares de hitos 
+OK    mapuches II: estrategias distintas (militar / economia) 
+OK    mapuches II: uno de economía y uno militar (teclas Z y X) 
+OK    mapuches/rewe_malon: lleva a la edad II 
+OK    mapuches/rewe_malon: sus efectos entran 
+OK    mapuches/rewe_malon: tiene texto 
+OK    mapuches/rewe_malon: hace algo propio como edificio o efecto 
+OK    mapuches/rewe_malon: entrena infanteria_montada 
+OK    mapuches/rewe_malon: entrena guerrero 
+OK    mapuches/rewe_malon: entrena 30 % más rápido 130 en un tick de 100
+OK    mapuches/rewe_lonko: lleva a la edad II 
+OK    mapuches/rewe_lonko: sus efectos entran 
+OK    mapuches/rewe_lonko: tiene texto 
+OK    mapuches/rewe_lonko: hace algo propio como edificio o efecto 
+OK    mapuches III: estrategias distintas (militar / mapa) 
+OK    mapuches III: uno de economía y uno militar (teclas Z y X) 
+OK    mapuches/rewe_caballeria: lleva a la edad III 
+OK    mapuches/rewe_caballeria: sus efectos entran 
+OK    mapuches/rewe_caballeria: tiene texto 
+OK    mapuches/rewe_caballeria: hace algo propio como edificio o efecto 
+OK    mapuches/rewe_caballeria: entrena jinete 
+OK    mapuches/rewe_caballeria: entrena infanteria_montada 
+OK    mapuches/rewe_caballeria: entrena 40 % más rápido 140 en un tick de 100
+OK    mapuches/rewe_caballeria: cada 55 s llega jinete 0 → 1
+OK    mapuches/rewe_monte: lleva a la edad III 
+OK    mapuches/rewe_monte: sus efectos entran 
+OK    mapuches/rewe_monte: tiene texto 
+OK    mapuches/rewe_monte: hace algo propio como edificio o efecto 
+OK    mapuches IV: estrategias distintas (economia / militar) 
+OK    mapuches IV: uno de economía y uno militar (teclas Z y X) 
+OK    mapuches/parlamento: lleva a la edad IV 
+OK    mapuches/parlamento: sus efectos entran 
+OK    mapuches/parlamento: tiene texto 
+OK    mapuches/parlamento: hace algo propio como edificio o efecto 
+OK    mapuches/parlamento: entrena comerciante 
+OK    mapuches/weichan: lleva a la edad IV 
+OK    mapuches/weichan: sus efectos entran 
+OK    mapuches/weichan: tiene texto 
+OK    mapuches/weichan: hace algo propio como edificio o efecto 
+OK    guaranies: tres pares de hitos 
+OK    guaranies II: estrategias distintas (economia / militar) 
+OK    guaranies II: uno de economía y uno militar (teclas Z y X) 
+OK    guaranies/karai_palabra: lleva a la edad II 
+OK    guaranies/karai_palabra: sus efectos entran 
+OK    guaranies/karai_palabra: tiene texto 
+OK    guaranies/karai_palabra: hace algo propio como edificio o efecto 
+OK    guaranies/aty_guasu: lleva a la edad II 
+OK    guaranies/aty_guasu: sus efectos entran 
+OK    guaranies/aty_guasu: tiene texto 
+OK    guaranies/aty_guasu: hace algo propio como edificio o efecto 
+OK    guaranies/aty_guasu: entrena hondero 
+OK    guaranies/aty_guasu: entrena guerrero 
+OK    guaranies/aty_guasu: cada 40 s llega hondero 0 → 1
+OK    guaranies III: estrategias distintas (economia / mapa) 
+OK    guaranies III: uno de economía y uno militar (teclas Z y X) 
+OK    guaranies/mision: lleva a la edad III 
+OK    guaranies/mision: sus efectos entran 
+OK    guaranies/mision: tiene texto 
+OK    guaranies/mision: hace algo propio como edificio o efecto 
+OK    guaranies/mision: entrena arcabucero 
+OK    guaranies/mision: entrena lancero 
+OK    guaranies/monte: lleva a la edad III 
+OK    guaranies/monte: sus efectos entran 
+OK    guaranies/monte: tiene texto 
+OK    guaranies/monte: hace algo propio como edificio o efecto 
+OK    guaranies/monte: entrena hondero 
+OK    guaranies IV: estrategias distintas (defensa / militar) 
+OK    guaranies IV: uno de economía y uno militar (teclas Z y X) 
+OK    guaranies/tava: lleva a la edad IV 
+OK    guaranies/tava: sus efectos entran 
+OK    guaranies/tava: tiene texto 
+OK    guaranies/tava: hace algo propio como edificio o efecto 
+OK    guaranies/tava: entrena aldeano 
+OK    guaranies/yvy_marane: lleva a la edad IV 
+OK    guaranies/yvy_marane: sus efectos entran 
+OK    guaranies/yvy_marane: tiene texto 
+OK    guaranies/yvy_marane: hace algo propio como edificio o efecto 
+OK    etiopia: tres pares de hitos 
+OK    etiopia II: estrategias distintas (economia / militar) 
+OK    etiopia II: uno de economía y uno militar (teclas Z y X) 
+OK    etiopia/iglesia: lleva a la edad II 
+OK    etiopia/iglesia: sus efectos entran 
+OK    etiopia/iglesia: tiene texto 
+OK    etiopia/iglesia: hace algo propio como edificio o efecto 
+OK    etiopia/remonta: lleva a la edad II 
+OK    etiopia/remonta: sus efectos entran 
+OK    etiopia/remonta: tiene texto 
+OK    etiopia/remonta: hace algo propio como edificio o efecto 
+OK    etiopia/remonta: entrena guerrero 
+OK    etiopia/remonta: entrena jinete 
+OK    etiopia/remonta: entrena 40 % más rápido 140 en un tick de 100
+OK    etiopia III: estrategias distintas (economia / defensa) 
+OK    etiopia III: uno de economía y uno militar (teclas Z y X) 
+OK    etiopia/monasterio: lleva a la edad III 
+OK    etiopia/monasterio: sus efectos entran 
+OK    etiopia/monasterio: tiene texto 
+OK    etiopia/monasterio: hace algo propio como edificio o efecto 
+OK    etiopia/amba: lleva a la edad III 
+OK    etiopia/amba: sus efectos entran 
+OK    etiopia/amba: tiene texto 
+OK    etiopia/amba: hace algo propio como edificio o efecto 
+OK    etiopia IV: estrategias distintas (economia / militar) 
+OK    etiopia IV: uno de economía y uno militar (teclas Z y X) 
+OK    etiopia/gondar: lleva a la edad IV 
+OK    etiopia/gondar: sus efectos entran 
+OK    etiopia/gondar: tiene texto 
+OK    etiopia/gondar: hace algo propio como edificio o efecto 
+OK    etiopia/alianza: lleva a la edad IV 
+OK    etiopia/alianza: sus efectos entran 
+OK    etiopia/alianza: tiene texto 
+OK    etiopia/alianza: hace algo propio como edificio o efecto 
+OK    etiopia/alianza: entrena arcabucero 
+OK    etiopia/alianza: entrena catapulta 
+OK    etiopia/alianza: cada 40 s llega arcabucero 0 → 1
+OK    palmares: tres pares de hitos 
+OK    palmares II: estrategias distintas (economia / militar) 
+OK    palmares II: uno de economía y uno militar (teclas Z y X) 
+OK    palmares/quilombo_central: lleva a la edad II 
+OK    palmares/quilombo_central: sus efectos entran 
+OK    palmares/quilombo_central: tiene texto 
+OK    palmares/quilombo_central: hace algo propio como edificio o efecto 
+OK    palmares/mocambo_guerra: lleva a la edad II 
+OK    palmares/mocambo_guerra: sus efectos entran 
+OK    palmares/mocambo_guerra: tiene texto 
+OK    palmares/mocambo_guerra: hace algo propio como edificio o efecto 
+OK    palmares/mocambo_guerra: entrena guerrero 
+OK    palmares/mocambo_guerra: entrena hondero 
+OK    palmares/mocambo_guerra: entrena zagaieiro 
+OK    palmares/mocambo_guerra: entrena 50 % más rápido 150 en un tick de 100
+OK    palmares III: estrategias distintas (defensa / economia) 
+OK    palmares III: uno de economía y uno militar (teclas Z y X) 
+OK    palmares/cerca_real: lleva a la edad III 
+OK    palmares/cerca_real: sus efectos entran 
+OK    palmares/cerca_real: tiene texto 
+OK    palmares/cerca_real: hace algo propio como edificio o efecto 
+OK    palmares/ferraria: lleva a la edad III 
+OK    palmares/ferraria: sus efectos entran 
+OK    palmares/ferraria: tiene texto 
+OK    palmares/ferraria: hace algo propio como edificio o efecto 
+OK    palmares/ferraria: entrena arcabucero 
+OK    palmares IV: estrategias distintas (economia / militar) 
+OK    palmares IV: uno de economía y uno militar (teclas Z y X) 
+OK    palmares/pacto_cucau: lleva a la edad IV 
+OK    palmares/pacto_cucau: sus efectos entran 
+OK    palmares/pacto_cucau: tiene texto 
+OK    palmares/pacto_cucau: hace algo propio como edificio o efecto 
+OK    palmares/guerra_zumbi: lleva a la edad IV 
+OK    palmares/guerra_zumbi: sus efectos entran 
+OK    palmares/guerra_zumbi: tiene texto 
+OK    palmares/guerra_zumbi: hace algo propio como edificio o efecto 
+OK    palmares/guerra_zumbi: entrena capitao_mocambo 
+OK    palmares/guerra_zumbi: entrena guerrero 
+OK    palmares/guerra_zumbi: entrena guardia 
+OK    palmares/guerra_zumbi: cada 70 s llega capitao_mocambo 0 → 1
+OK    ayutthaya: tres pares de hitos 
+OK    ayutthaya II: estrategias distintas (economia / militar) 
+OK    ayutthaya II: uno de economía y uno militar (teclas Z y X) 
+OK    ayutthaya/wat: lleva a la edad II 
+OK    ayutthaya/wat: sus efectos entran 
+OK    ayutthaya/wat: tiene texto 
+OK    ayutthaya/wat: hace algo propio como edificio o efecto 
+OK    ayutthaya/kraal_real: lleva a la edad II 
+OK    ayutthaya/kraal_real: sus efectos entran 
+OK    ayutthaya/kraal_real: tiene texto 
+OK    ayutthaya/kraal_real: hace algo propio como edificio o efecto 
+OK    ayutthaya/kraal_real: entrena chang_suek 
+OK    ayutthaya/kraal_real: entrena 60 % más rápido 160 en un tick de 100
+OK    ayutthaya III: estrategias distintas (economia / defensa) 
+OK    ayutthaya III: uno de economía y uno militar (teclas Z y X) 
+OK    ayutthaya/puerto_real: lleva a la edad III 
+OK    ayutthaya/puerto_real: sus efectos entran 
+OK    ayutthaya/puerto_real: tiene texto 
+OK    ayutthaya/puerto_real: hace algo propio como edificio o efecto 
+OK    ayutthaya/puerto_real: entrena comerciante 
+OK    ayutthaya/fortaleza_rio: lleva a la edad III 
+OK    ayutthaya/fortaleza_rio: sus efectos entran 
+OK    ayutthaya/fortaleza_rio: tiene texto 
+OK    ayutthaya/fortaleza_rio: hace algo propio como edificio o efecto 
+OK    ayutthaya IV: estrategias distintas (economia / militar) 
+OK    ayutthaya IV: uno de economía y uno militar (teclas Z y X) 
+OK    ayutthaya/junco_tributo: lleva a la edad IV 
+OK    ayutthaya/junco_tributo: sus efectos entran 
+OK    ayutthaya/junco_tributo: tiene texto 
+OK    ayutthaya/junco_tributo: hace algo propio como edificio o efecto 
+OK    ayutthaya/guardia_extranjera: lleva a la edad IV 
+OK    ayutthaya/guardia_extranjera: sus efectos entran 
+OK    ayutthaya/guardia_extranjera: tiene texto 
+OK    ayutthaya/guardia_extranjera: hace algo propio como edificio o efecto 
+OK    ayutthaya/guardia_extranjera: entrena compania_japonesa 
+OK    ayutthaya/guardia_extranjera: entrena arcabucero 
+OK    ayutthaya/guardia_extranjera: entrena chang_suek 
+OK    ayutthaya/guardia_extranjera: entrena 50 % más rápido 150 en un tick de 100
+OK    IA sin estilo: cada hito se elige al menos el 25 % { "remonta": 17, "monasterio": 10, "gondar": 14, "kraal_real": 14, "puerto_real": 13, "junco_tributo": 14, "iglesia": 7, "amba": 14, "fortaleza_rio": 11, "alianza": 10, "wat": 10, "guardia_extranjera": 10 }
+OK    IA boom: casi siempre el hito del eje económico 30 de 36
+OK    IA rush: casi siempre el hito del eje militar 29 de 36
+OK    Los 36 hitos declaran su estrategia 36
+
+FALLAS: 0
