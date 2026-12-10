@@ -11,7 +11,7 @@
   "boom": {
     "grupo": "experto", "nombre": "Boom", "dificultad": "experta", "personalidad": "normal",
     "descripcion": "Economía máxima: aldeanos sin parar, varios centros temprano, poco ejército; ataca tarde.",
-    "nivel": { "max_aldeanos": 130, "primer_ataque_ticks": 13200, "ejercito_minimo_ahorrando": [0, 6, 12, 30], "expansion": { "centros_max": 4, "aldeanos": [18, 32, 48], "edad_min": 1, "junta_desde_pct": 0 } },
+    "nivel": { "acoso_temprano": false, "max_aldeanos": 130, "primer_ataque_ticks": 13200, "ejercito_minimo_ahorrando": [0, 6, 12, 30], "expansion": { "centros_max": 4, "aldeanos": [18, 32, 48], "edad_min": 1, "junta_desde_pct": 0 } },
     "estilo": { "ataque_base": 30, "ataque_paso": 6, "incursiones": "no" },
     "plan": { "hitos_prefiere": { "economia": 2 } },
     "verifica": { "centros_min": 3, "centros_hasta_min": 22, "primer_ataque_min": 18, "radio": 25000, "llega_tropa": 5 }
@@ -19,7 +19,7 @@
   "fast_castle": {
     "grupo": "experto", "nombre": "Castillo rápido", "dificultad": "experta", "personalidad": "normal",
     "descripcion": "A la edad III cuanto antes, con la defensa mínima; después pelea con lo de la III.",
-    "nivel": { "ahorro_continuo": true, "ejercito_minimo_ahorrando": [0, 3, 10, 30], "hito_constructores": 12, "primer_ataque_ticks": 9600, "expansion": {"centros_max": 2, "edad_min": 3}, "_doc_expansion": "proceso/69: un segundo centro recién en la III (antes, uno solo toda la partida)" },
+    "nivel": { "acoso_temprano": false, "ahorro_continuo": true, "ejercito_minimo_ahorrando": [0, 3, 10, 30], "hito_constructores": 12, "primer_ataque_ticks": 9600, "expansion": {"centros_max": 2, "edad_min": 3}, "_doc_expansion": "proceso/69: un segundo centro recién en la III (antes, uno solo toda la partida)" },
     "estilo": { "incursiones": "no" },
     "plan": { "hitos_prefiere": { "economia": 1, "defensa": 1 }, "aldeanos_hito": [12, 17, 26], "hito_desde_min": [0, 0, 24], "ataca_desde_edad": 4, "_doc_hito_desde_min": "proceso/69: después de la III pelea con lo de la III (su pico propio, la herrería II y el veterano) en el mapa y en los sitios, no contra los centros (ataca la base recién en la IV), y desde el minuto 24 junta para la IV. Antes juntaba para la IV apenas llegaba a la III, contra lo que dice su descripción." },
     "verifica": { "edad_iii_min_max": 15 }
@@ -27,7 +27,7 @@
   "tortuga": {
     "grupo": "experto", "nombre": "Tortuga", "dificultad": "experta", "personalidad": "normal",
     "descripcion": "Muralla y torres desde la II, defiende y no ataca la base hasta la IV; busca ganar con la IV o la maravilla.",
-    "nivel": { "torres_max": 3, "ejercito_minimo_ahorrando": [0, 10, 16, 24], "proporcion_tardia": { "alimento": 40, "madera": 30, "riqueza": 14, "piedra": 16 } },
+    "nivel": { "acoso_temprano": false, "torres_max": 3, "ejercito_minimo_ahorrando": [0, 10, 16, 24], "proporcion_tardia": { "alimento": 40, "madera": 30, "riqueza": 14, "piedra": 16 } },
     "estilo": { "incursiones": "no", "controla_mapa": false },
     "plan": { "hitos_prefiere": { "defensa": 2, "economia": 1 }, "ataca_desde_edad": 4, "muralla_siempre": true },
     "verifica": { "muralla_min": 6, "torres_min": 2, "radio": 25000 }

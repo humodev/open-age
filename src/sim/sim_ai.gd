@@ -14,6 +14,14 @@ var ready_since := -1 # desde cuándo espera su turno con la oleada lista (`_tea
 var ready_seen := -100000 # última pensada en que estaba lista
 var _wave_ids: Array = [] # la oleada que todavía no llegó
 var _wave_pt := Vector2i(-1, -1) # adónde va
+# --- proceso/103 --- la oleada con juicio (reglas.ia_oleada) y el acoso temprano (reglas.ia_acoso_temprano)
+var _ola_ids: Array = [] # la oleada que salió (hasta que vuelve, se retira o muere)
+var _ola_hp0 := 0 # vida con la que salió
+var _ola_check := 0 # última mirada de la retirada
+var _ola_frena := -100000 # última vez que no salió porque la defensa rival era más fuerte
+var retiradas := 0 # oleadas que se retiraron (para las mediciones; no es estado de la partida)
+var frenadas := 0 # oleadas que no salieron por la defensa (ídem)
+var last_harass := -100000
 var last_target := -1 # edificio al que fue la última oleada (`_attack`, para no repetir frente con las aliadas)
 var last_raid := 0 # incursiones y control del mapa: por tiempo transcurrido, no por tick exacto
 var last_spot := 0
@@ -1508,10 +1516,27 @@ func _center_towers(p: Dictionary, vill: Array[SimEntity], by_type: Dictionary, 
 func _min_army(p: Dictionary) -> int:
 	var mins: Array = level.get("ejercito_minimo_ahorrando", sim.data.reglas["ia_economia"]["ejercito_minimo_ahorrando"])
 	var n := int(mins[clampi(int(p["age"]) - 1, 0, mins.size() - 1)])
+	# --- proceso/103 --- quien acosa temprano junta su grupito en la I aunque ahorre para la II
+	if _early_troop_wanted(p):
+		n = maxi(n, int(sim.data.reglas["ia_acoso_temprano"]["tropa"]))
 	var cfg: Dictionary = level.get("ejercito_segun_rival", {})
 	if not cfg.is_empty() and sim.tick - _seen_tick <= int(cfg["memoria_ticks"]):
 		n = maxi(n, mini(_seen * int(cfg["pct"]) / 100, int(cfg["tope"])))
 	return n
+
+
+## --- proceso/103 --- ¿Le falta el grupito del acoso temprano (edad I, `ia_acoso_temprano.tropa`)?
+func _early_troop_short(p: Dictionary, army: Array[SimEntity]) -> bool:
+	return _early_troop_wanted(p) and army.size() < int(sim.data.reglas["ia_acoso_temprano"]["tropa"])
+
+
+## --- proceso/103 --- El grupito se junta una vez, hasta que sale el primer acoso: si se repone lo
+## que se pierde, la IA gastaba lo de la II en reponerlo (Etiopía subía a las 11:23 en lugar de 5:40).
+func _early_troop_wanted(p: Dictionary) -> bool:
+	if not level.get("acoso_temprano", false) or int(p["age"]) != 1 or last_harass >= 0:
+		return false
+	var ac: Dictionary = sim.data.reglas.get("ia_acoso_temprano", {})
+	return not ac.is_empty() and sim.tick <= int(ac["hasta_ticks"])
 
 
 ## Cuenta el ejército rival a la vista (con la niebla de la IA: lo que ven sus unidades y
@@ -2180,7 +2205,17 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 	# el segundo edificio no pide con la misma plata (telemetría: ~80 rechazos por partida).
 	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
 	_train_villagers(p, vill, centro, budget)
-	var threatened := _threat(centro) != null
+	var threat_e := _threat(centro)
+	var threatened := threat_e != null
+	# --- proceso/103 --- Un grupito que acosa no rompe el ahorro del hito si la tropa propia alcanza
+	# (`ia_acoso_temprano.ahorro_si_alcanza_pct`): con el acoso temprano, la IA atacada gastaba en
+	# tropa lo del hito de la II y subía 1:18 más tarde (torneo de 90 partidas).
+	var spends := threatened
+	if threatened and level.get("acoso_temprano", false):
+		var ac: Dictionary = sim.data.reglas.get("ia_acoso_temprano", {})
+		var r := int(ac.get("ahorro_radio", 0))
+		if r > 0 and _hp_of_units(army) * 100 >= _foes_hp_at(threat_e.x, threat_e.y, r) * int(ac["ahorro_si_alcanza_pct"]):
+			spends = false
 	# Tope de ejército por dificultad (la fácil: 15). Si atacan la base, el de emergencia
 	# (`ejercito_max_amenazada`; sin él, ninguno): la fácil atacada pasaba de 39 a 147 de
 	# población y el ataque que le pide el aviso no se podía ganar (jugador nuevo, ronda 4).
@@ -2203,15 +2238,18 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 	# en el banco; gastar todo lo que sobra demoraba la edad III 3–4 minutos (proceso/24).
 	# --- paso 7 --- la maravilla se sigue juntando con la base atacada si hay tropa (si no, se
 	# gastaba en un minuto lo juntado en diez).
-	if saving and (not threatened or _goal_is_wonder() and army.size() >= _min_army(p)):
-		if army.size() >= _min_army(p) and not threatened:
+	if saving and (not spends or _goal_is_wonder() and army.size() >= _min_army(p)):
+		if army.size() >= _min_army(p) and not spends:
 			return
-		var hc: Dictionary = _goal_cost(p)
-		for k in hc:
-			budget[k] = maxi(0, int(budget.get(k, 0)) - int(hc[k]))
+		# --- proceso/103 --- el grupito del acoso temprano sale antes que lo del hito de la II
+		# (descontando el hito, la tropa no salía hasta el minuto 5 aunque hubiera cuartel a las 3:00).
+		if not _early_troop_short(p, army):
+			var hc: Dictionary = _goal_cost(p)
+			for k in hc:
+				budget[k] = maxi(0, int(budget.get(k, 0)) - int(hc[k]))
 	# Juntando para el centro (experta), la tropa sale de lo que sobra por encima, salvo que
 	# esté por debajo del mínimo de la edad (`ejercito_minimo_ahorrando`): no se corta.
-	if not threatened and army.size() >= _min_army(p):
+	if not spends and army.size() >= _min_army(p):
 		for k in _holding:
 			budget[k] = maxi(0, int(budget.get(k, 0)) - int(_holding[k]))
 	var order := _counter_order(p)
@@ -2661,6 +2699,7 @@ func _threat_calc(centro: SimEntity) -> SimEntity:
 
 func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	_track_wave()
+	_wave_retreat() # --- proceso/103 ---
 	if army.is_empty():
 		return
 	var threat := _threat(centro)
@@ -2721,6 +2760,8 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	var st: Dictionary = _style_cfg()
 	if personality == "paz": # solo para las pruebas de economía: no pelea fuera de su base
 		st = {"ataca_base": false, "incursiones": "no", "controla_mapa": false}
+	if st.get("ataca_base", personality != "pasiva") or st.get("incursiones", "civ") == "si":
+		_early_harass(army) # --- proceso/103 ---
 	var need: int = int(st.get("ataque_base", level["ataque_base"])) + int(st.get("ataque_paso", level["ataque_paso"])) * wave
 	# C-61 a: con tope de tropa, la oleada nunca pide más que el tope (si no, la fácil atacaba una sola vez).
 	if level.has("ejercito_max"):
@@ -2753,6 +2794,12 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	var ready: bool = attacks and army.size() >= need and sim.tick - last_attack > gap
 	if ready and muro_ia.asedio_campo(army): # --- proceso/97 --- contra la base amurallada, arma el asedio antes
 		ready = false
+	# --- proceso/103 --- No se tira contra una base más fuerte: espera, hostiga o disputa el mapa.
+	if ready and not _wave_worth(army):
+		ready = false
+		if sim.tick - _ola_frena > int(_wave_cfg()["frenada_vigente_ticks"]):
+			frenadas += 1 # cuenta las esperas, no las pensadas
+		_ola_frena = sim.tick
 	if ready and ready_since < 0:
 		ready_since = sim.tick
 	if ready:
@@ -2775,17 +2822,26 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	var raids: String = st.get("incursiones", "civ")
 	var raid_on: bool = (raids == "si" or (raids == "civ" and bool(sim.dp(player).civ.get("ia_incursiones", false)))) and level.get("incursiones", true)
 	var every := int(st.get("incursion_cada_ticks", 900))
+	# --- proceso/103 --- la oleada frenada sale a hostigar la economía (lo que haría el que va atrás)
+	var ocfg := _wave_cfg()
+	if not ocfg.is_empty() and sim.tick - _ola_frena <= int(ocfg["frenada_vigente_ticks"]) and raids != "no":
+		if not raid_on:
+			every = int(ocfg["incursion_cada_ticks"])
+		raid_on = true
 	if raid_on and sim.tick - last_raid >= every and army.size() >= 5:
 		last_raid = sim.tick
 		var prey: SimEntity = null
 		var best_d := 1 << 60
 		var cores: Array[SimEntity] = []
-		if plan.has("presa_lejos"):
+		var lejos := int(plan.get("presa_lejos", 0))
+		if lejos == 0 and not ocfg.is_empty() and sim.tick - _ola_frena <= int(ocfg["frenada_vigente_ticks"]):
+			lejos = int(ocfg["presa_lejos"]) # --- proceso/103 --- la que no entra en la base tampoco va al pie del centro
+		if lejos > 0:
 			cores = _enemy_cores()
 		for pid in _enemy_pids():
 			for e in sim.owned(pid):
 				# --- proceso/35 --- el hostigador no va a la presa pegada a un centro rival
-				if not cores.is_empty() and cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < int(plan["presa_lejos"])):
+				if not cores.is_empty() and cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < lejos):
 					continue
 				if e.alive and e.inside < 0 and (e.fn == "civil" or (e.fn == "comercio" if plan.get("solo_aldeanos", false) else (e.def.has("fuente") or e.def.has("deposito")))):
 					var d := Sim.dist(e.x, e.y, rally.x, rally.y)
@@ -2796,8 +2852,11 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 			var fast := army.duplicate()
 			fast.sort_custom(func(a: SimEntity, b: SimEntity) -> bool: return a.speed > b.speed)
 			var ids := []
+			var tam := int(st.get("incursion_tam", 5))
+			if not ocfg.is_empty() and sim.tick - _ola_frena <= int(ocfg["frenada_vigente_ticks"]):
+				tam = maxi(tam, int(ocfg["incursion_tam"]))
 			for u in fast:
-				if ids.size() >= int(st.get("incursion_tam", 5)):
+				if ids.size() >= tam:
 					break
 				if (u.order == O.IDLE or u.order == O.MOVE) and not _at_flare(u):
 					ids.append(u.id)
@@ -3413,11 +3472,170 @@ func _map_spot(radius: int) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-func _attack(army: Array[SimEntity]) -> void:
+## --- proceso/103 --- La oleada con juicio (reglas.ia_oleada; la dificultad la prende con
+## `oleada_con_juicio`). Vacío si esta IA tira oleadas como siempre (por cantidad).
+func _wave_cfg() -> Dictionary:
+	if not level.get("oleada_con_juicio", false):
+		return {}
+	return sim.data.reglas.get("ia_oleada", {})
+
+
+## --- proceso/103 --- La defensa de un punto: la vida de los militares enemigos a `r` más
+## `hp_por_flecha` por cada flecha de los edificios enemigos que tiran (las de los alojados
+## incluidas: el centro con la gente adentro defiende más). En la línea de base (proceso/99), el
+## que atacaba una base ganaba el 1–26 % de esas peleas: la oleada por cantidad no lo veía.
+func _defense_at(x: int, y: int, r: int) -> int:
+	var cfg := _wave_cfg()
+	var d := _foes_hp_at(x, y, r)
+	var per := int(cfg.get("hp_por_flecha", 0))
+	if per <= 0:
+		return d
+	for pid in _enemy_pids():
+		for b in sim.buildings_of(pid):
+			if b.alive and b.built and b.def.has("ataque") and absi(b.x - x) <= r and absi(b.y - y) <= r:
+				d += sim.volley_shots(b) * per
+	return d
+
+
+## --- proceso/103 --- ¿Vale la pena largar la oleada? Sí si su vida pasa `ventaja_pct` de la
+## defensa del blanco, o si el ejército ya es de `sale_igual_con` o más (con la población llena,
+## esperar no suma nada). Si no, la oleada se queda y sale a hostigar (`_military`).
+func _wave_worth(army: Array[SimEntity]) -> bool:
+	var cfg := _wave_cfg()
+	if cfg.is_empty() or army.is_empty():
+		return true
+	if army.size() >= int(cfg["sale_igual_con"]):
+		return true
+	var ref := army[0]
+	var foc := _pick_rival(ref)
+	var t := _attack_target(ref, foc)
+	if t == null:
+		return true
+	# Solo el que va atrás en el puntaje (que se ve con F6) se cuida de tirar la oleada: el que va
+	# adelante sigue atacando como siempre, y si se estrella contra la defensa, esa es la vuelta del
+	# otro (con el juicio para los dos, las remontadas bajaron de 32 a 19 % en 79 partidas).
+	var behind := int(cfg.get("solo_atras_pct", 0))
+	if behind > 0 and sim.score(player) * 100 >= sim.score(t.owner) * behind:
+		return true
+	# La defensa del blanco más el ejército del rival que está lejos (vuelve a defender su base:
+	# con solo lo que había junto al blanco, la oleada salía igual y el defensor ganaba el 82 %).
+	var near := _foes_hp_at(t.x, t.y, int(cfg["radio"]))
+	var rest := 0
+	for e in _enemy_military():
+		if e.is_unit() and e.inside < 0 and (foc < 0 or e.owner == foc):
+			rest += e.hp
+	var def := _defense_at(t.x, t.y, int(cfg["radio"])) + maxi(0, rest - near) * int(cfg["ejercito_lejos_pct"]) / 100
+	return _hp_of_units(army) * 100 >= def * int(cfg["ventaja_pct"])
+
+
+## --- proceso/103 --- La retirada: la oleada que perdió `perdida_min_pct` de su vida y tiene
+## menos de `pct` % de la defensa que la rodea (militares y flechas, `_defense_at`) vuelve a
+## juntarse (marcha, no ataque) y espera la próxima. Antes peleaba hasta el último: el que
+## perdía una pelea perdía el 80 % de su tropa o más en el 82–86 % de las peleas (proceso/99).
+func _wave_retreat() -> void:
+	if _ola_ids.is_empty():
+		return
+	var cfg := _wave_cfg()
+	if cfg.is_empty():
+		_ola_ids = []
+		return
+	var rc: Dictionary = cfg["retirada"]
+	if sim.tick - _ola_check < int(rc["cada_ticks"]):
+		return
+	_ola_check = sim.tick
+	var alive := []
+	var hp := 0
+	var sx := 0
+	var sy := 0
+	for id in _ola_ids:
+		var u: SimEntity = sim.by_id.get(id, null)
+		if u != null and u.alive and u.inside < 0:
+			alive.append(id)
+			hp += u.hp
+			sx += u.x
+			sy += u.y
+	if alive.is_empty():
+		_ola_ids = []
+		return
+	_ola_ids = alive
+	var cx := sx / alive.size()
+	var cy := sy / alive.size()
+	if Sim.dist(cx, cy, rally.x, rally.y) <= int(rc["casa"]): # ya volvió
+		_ola_ids = []
+		return
+	if hp * 100 > _ola_hp0 * (100 - int(rc["perdida_min_pct"])):
+		return
+	# Como la espera, solo se retira el que va atrás (`retirada.solo_atras_pct`): con la retirada
+	# para los dos, el que iba adelante dejaba de estrellarse contra la base del otro y las remontadas
+	# bajaron de 30 a 20 % en las mismas 90 partidas (proceso/103, v4).
+	var behind := int(rc.get("solo_atras_pct", 0))
+	if behind > 0 and focus >= 0 and sim.score(player) * 100 >= sim.score(focus) * behind:
+		return
+	var r := int(rc["radio"])
+	var own := 0
+	for e in sim.owned(player):
+		if e.alive and e.owner == player and e.is_unit() and e.inside < 0 and e.is_military() and absi(e.x - cx) <= r and absi(e.y - cy) <= r:
+			own += e.hp
+	if own * 100 >= _defense_at(cx, cy, r) * int(rc["pct"]):
+		return
+	sim.push_command({"t": "move", "player": player, "ids": alive, "x": rally.x, "y": rally.y})
+	_ola_ids = []
+	_wave_ids = []
+	eta = sim.tick
+	last_attack = sim.tick
+	retiradas += 1
+
+
+## --- proceso/103 --- El acoso temprano (reglas.ia_acoso_temprano; la dificultad lo prende con
+## `acoso_temprano`, y los estilos codiciosos lo apagan): entre `desde_ticks` y `hasta_ticks`, los
+## `tam` militares más rápidos que estén ociosos (al menos `min`) van a los aldeanos rivales que
+## trabajan lejos de un centro (`presa_lejos`). Es la presión barata del AoE4 (los primeros
+## jinetes contra la madera o el oro): la primera escaramuza llegaba a las 6:22 (proceso/99).
+func _early_harass(army: Array[SimEntity]) -> void:
+	if not level.get("acoso_temprano", false) or personality == "paz":
+		return
+	var cfg: Dictionary = sim.data.reglas.get("ia_acoso_temprano", {})
+	if cfg.is_empty() or sim.tick < int(cfg["desde_ticks"]) or sim.tick > int(cfg["hasta_ticks"]):
+		return
+	if sim.tick - last_harass < int(cfg["cada_ticks"]):
+		return
+	var free: Array[SimEntity] = []
+	for u in army:
+		if u.order == O.IDLE and not _at_flare(u):
+			free.append(u)
+	if free.size() < int(cfg["min"]):
+		return
+	last_harass = sim.tick
+	var cores := _enemy_cores()
+	var lejos := int(cfg["presa_lejos"])
+	var prey: SimEntity = null
+	var best := 1 << 60
+	for pid in _enemy_pids():
+		for e in sim.owned(pid):
+			if not e.alive or e.inside >= 0 or e.fn != "civil":
+				continue
+			if cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < lejos):
+				continue
+			var d := Sim.dist(e.x, e.y, rally.x, rally.y)
+			if d < best or d == best and e.id < prey.id:
+				best = d
+				prey = e
+	if prey == null:
+		return
+	free.sort_custom(func(a: SimEntity, b: SimEntity) -> bool: return a.speed > b.speed or a.speed == b.speed and a.id < b.id)
+	var ids := []
+	for u in free:
+		if ids.size() >= int(cfg["tam"]):
+			break
+		ids.append(u.id)
+	sim.push_command({"t": "move", "player": player, "ids": ids, "x": prey.x, "y": prey.y, "amove": true})
+
+
+## --- proceso/103 --- El blanco de la oleada (antes dentro de `_attack`): el edificio que cuenta
+## para la victoria más cercano del rival elegido, salvo lo que una aliada atacó hace poco.
+func _attack_target(ref: SimEntity, foc: int) -> SimEntity:
 	var target: SimEntity = null
 	var best_d := 1 << 60
-	var ref := army[0]
-	focus = _pick_rival(ref)
 	# Ronda 8: lo que las aliadas atacaron hace poco no se repite (otro frente), si hay otro blanco.
 	var taken := {}
 	var esc := _escalon()
@@ -3431,7 +3649,7 @@ func _attack(army: Array[SimEntity]) -> void:
 		# seguía vivo para siempre (todos contra todos abierto a los 60 minutos, proceso/22).
 		# Sin victoria por hitos (opciones de partida), cualquier edificio que cuente: Sim.counts_for_victory.
 		if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and sim.counts_for_victory(e):
-			if focus >= 0 and e.owner != focus:
+			if foc >= 0 and e.owner != foc:
 				continue
 			var d := sim.dist_to(ref, e)
 			if d < best_d:
@@ -3440,10 +3658,17 @@ func _attack(army: Array[SimEntity]) -> void:
 			if d < best_alt and not e.id in taken:
 				alt = e
 				best_alt = d
-	if target == null:
-		return
 	if alt != null:
 		target = alt
+	return target
+
+
+func _attack(army: Array[SimEntity]) -> void:
+	var ref := army[0]
+	focus = _pick_rival(ref)
+	var target := _attack_target(ref, focus)
+	if target == null:
+		return
 	last_target = target.id
 	_say("ataco", {"a": target.owner})
 	var ids := []
@@ -3458,6 +3683,9 @@ func _attack(army: Array[SimEntity]) -> void:
 	_wave_ids = ids
 	_wave_pt = Vector2i(target.x, target.y)
 	_track_wave(true) # recién salen: todavía no están en marcha
+	_ola_ids = ids.duplicate() # --- proceso/103 ---
+	_ola_hp0 = _hp_of(ids)
+	_ola_check = sim.tick
 
 
 ## Desfase entre las oleadas de un mismo equipo (reglas.json → equipos.ia_escalon; la

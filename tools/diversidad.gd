@@ -283,6 +283,10 @@ func cerrar(ganador: int = -2, como: String = "") -> Dictionary:
 		var j: Dictionary = rec["j"][pid]
 		j["hitos"] = (s.players[pid].get("hitos_hechos", []) as Array).duplicate()
 		j["plan"] = _plan_de(pid)
+		# --- proceso/103 --- oleadas que no salieron por la defensa rival y las que se retiraron
+		if pid < s.ais.size() and s.ais[pid] != null:
+			j["oleadas_frenadas"] = int(s.ais[pid].frenadas)
+			j["retiradas"] = int(s.ais[pid].retiradas)
 	rec["lider"] = _lider(ganador)
 	return rec
 

@@ -1,0 +1,24 @@
+partidas 90 90
+mas_ejercito_max       80% (72/90)      -> 76% (68/89)
+mas_edad_al_final      91% (63/69)      -> 94% (67/71)
+mas_aldeanos_muertos   83% (73/88)      -> 81% (66/81)
+mas_sitios             82% (74/90)      -> 81% (73/90)
+remontadas             30% (27/90)      -> 20% (18/90)
+Edad II                5:49             -> 5:49
+Edad III               16:49            -> 16:32
+Edad IV                24:47            -> 24:00
+Primera escaramuza     6:25             -> 6:23
+Primera pelea grande   11:30            -> 12:47
+Pelea que decide       21:53            -> 21:47
+Duración               30:00            -> 30:00
+finales {'reloj': 73, 'sitios': 10, 'conquista': 7} -> {'reloj': 79, 'sitios': 5, 'rendicion': 1, 'conquista': 5}
+duracion 30:00 -> 30:00
+ide plan 0.796 -> 0.789
+frenadas/retiradas por partida (0.0, 0.0) -> (2.522222222222222, 4.344444444444444)
+  civ ayutthaya     50% (15/30) -> 43% (13/30)
+  civ etiopia       43% (13/30) -> 43% (13/30)
+  civ guaranies     33% (10/30) -> 43% (13/30)
+  civ mapuches      60% (18/30) -> 60% (18/30)
+  civ palmares      37% (11/30) -> 50% (15/30)
+  civ tawantinsuyu  77% (23/30) -> 60% (18/30)
+  est ia_normal     50% (90/180) -> 50% (90/180)
