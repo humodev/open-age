@@ -35,6 +35,11 @@ var _font: Font
 var _tip: Control
 var _tip_lines: Array = []
 var funciones_dibujadas := 0 # --- ronda 6 --- íconos de función dibujados con Alt en el último cuadro
+## --- proceso/101 --- lo que va en el suelo (alcances, órdenes, cuadrícula, huellas) se pinta en 3D,
+## pegado al relieve y tapado por las figuras; acá en 2D quedan los textos y las barras.
+var tinta: TintaSuelo
+var _orden_t := {} # id -> [clave de la orden, momento en que cambió] (las líneas se apagan solas)
+var _sel_clave := 0
 
 
 func setup(s: Sim, c: Controller, camera: RtsCamera, minimap: Control) -> void:
@@ -56,6 +61,14 @@ func setup(s: Sim, c: Controller, camera: RtsCamera, minimap: Control) -> void:
 	_tip.z_index = 50
 	_tip.draw.connect(_draw_tip)
 	add_child(_tip)
+	tinta = TintaSuelo.new()
+	tinta.name = "TintaMundo"
+	view.add_child(tinta)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(tinta):
+		tinta.queue_free()
 
 
 func _process(delta: float) -> void:
@@ -63,6 +76,8 @@ func _process(delta: float) -> void:
 	if delta < 0.0:
 		return
 	_time += delta
+	if tinta != null and not is_visible_in_tree(): # --- proceso/101 --- sin la capa (modo foto, menú), sin tinta
+		tinta.visible = false
 	# --- proceso 72 --- cuánto hace que el mouse está sobre lo mismo (tooltip rápido)
 	var hv := view.hovered if view != null else -1
 	if hv != _rapido_id:
@@ -176,7 +191,7 @@ func _gp(x: float, z: float, lift: float = 0.06) -> Vector2:
 	return cam.cam.unproject_position(Vector3(x, WorldView.height_at(x, z) + lift, z))
 
 
-## Contorno de un rectángulo del suelo agrandado `r` casillas (esquinas redondeadas):
+## Contorno de un rectángulo del suelo agrandado `r` casillas (esquinas redondeadas), en casillas:
 ## es la forma exacta del alcance medido al borde de un edificio.
 func _shape(x0: float, z0: float, x1: float, z1: float, r: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -185,41 +200,44 @@ func _shape(x0: float, z0: float, x1: float, z1: float, r: float) -> PackedVecto
 	for c in corners:
 		for i in seg + 1:
 			var a: float = c[2] + PI * 0.5 * float(i) / float(seg)
-			pts.append(_gp(c[0] + cos(a) * r, c[1] + sin(a) * r))
-	# Lados largos sin esquinas: se subdividen para seguir el relieve.
+			pts.append(Vector2(c[0] + cos(a) * r, c[1] + sin(a) * r))
 	return pts
 
 
-func _draw_area(pts: PackedVector2Array, center: Vector2, col: Color, fill_a: float, width: float = 2.0) -> void:
+## --- proceso/101 --- Alcance o zona en el suelo: borde fino de pincel y una banda que se apaga hacia
+## adentro (data/interfaz.json → indicadores.alcance). `a`: alfa del borde.
+func _draw_area(pts: PackedVector2Array, col: Color, a: float, ancho_k := 1.0) -> void:
 	if pts.size() < 3:
 		return
-	if fill_a > 0.0:
-		var fc := Color(col, fill_a)
-		var cols := PackedColorArray([fc, fc, fc])
-		for i in pts.size():
-			draw_primitive(PackedVector2Array([center, pts[i], pts[(i + 1) % pts.size()]]), cols, PackedVector2Array())
-	var closed := pts.duplicate()
-	closed.append(pts[0])
-	draw_polyline(closed, Color(0, 0, 0, col.a * 0.35), width + 2.0, true)
-	draw_polyline(closed, col, width, true)
+	var al: Dictionary = Indicadores.sec("alcance")
+	tinta.area(pts, float(al.get("ancho", 0.045)) * ancho_k, Color(col, Indicadores.alfa(a)), float(al.get("banda", 0.9)), float(al.get("banda_alfa", 0.3)))
 
 
 ## Alcance medido desde el borde de un edificio o desde el centro de una unidad.
-func _draw_reach(e: SimEntity, reach: float, col: Color, fill_a: float) -> void:
+func _draw_reach(e: SimEntity, reach: float, col: Color, a: float) -> void:
 	var wp := WorldView.to_world(e.x, e.y)
 	if cam.cam.is_position_behind(wp):
 		return
 	if e.is_building():
-		_draw_area(_shape(e.tx, e.ty, e.tx + e.w, e.ty + e.h, reach), _gp(wp.x, wp.z), col, fill_a)
+		_draw_area(_shape(e.tx, e.ty, e.tx + e.w, e.ty + e.h, reach), col, a)
 	else:
-		_draw_area(_shape(wp.x, wp.z, wp.x, wp.z, reach + e.radius / P), _gp(wp.x, wp.z), col, fill_a, 1.5)
+		_draw_area(_shape(wp.x, wp.z, wp.x, wp.z, reach + e.radius / P), col, a, 0.8)
+
+
+## Colores de los indicadores (proceso/101): llevados al tono de la escena; el enemigo, menos.
+func _c_propio() -> Color:
+	return Indicadores.tono(Indicadores.col("alcance", "propio", Color("ece3c8")))
+
+
+func _c_enemigo() -> Color:
+	return Indicadores.col("alcance", "enemigo", Indicadores.tono(Palette.UI_BAD, true))
 
 
 ## --- aura del hito --- verde la de recolección, celeste la de cura; más tenue si es la de
 ## un hito todavía en obra.
 static func _aura_color(aura: Dictionary, built: bool = true) -> Color:
 	var col := Palette.UI_GOOD if aura.has("recoleccion_pct") else Color(0.55, 0.85, 1.0)
-	return Color(col, 0.85 if built else 0.55)
+	return Color(Indicadores.tono(col), 0.75 if built else 0.45)
 
 
 static func _reach_of(sim_: Sim, e: SimEntity) -> float:
@@ -237,6 +255,7 @@ func _draw() -> void:
 		return
 	var info := Input.is_key_pressed(TECLA_INFO) and ctrl.enabled
 	_tip_lines = []
+	tinta.empezar(cam.cam) # --- proceso/101 ---
 	_draw_sites()
 	_draw_ranges(info)
 	_draw_planeadas() # --- construcción como AoE4 --- (proceso/80)
@@ -245,6 +264,7 @@ func _draw() -> void:
 	_draw_obras() # --- fluidez 2 ---
 	_draw_orders()
 	_draw_rutas() # --- comercio ---
+	tinta.cerrar() # --- proceso/101 ---
 	funciones_dibujadas = 0
 	if info: # --- ronda 6 --- con Alt, la función de cada tropa reemplaza al «Zz» y al recurso
 		funciones_dibujadas = _draw_unit_icons()
@@ -271,29 +291,26 @@ func _draw_sites() -> void:
 		if not _on_screen(wp):
 			continue
 		var c := _gp(wp.x, wp.z)
-		var hold := Palette.team(e.holder) if e.holder >= 0 else Color(0.95, 0.92, 0.85)
+		var si: Dictionary = Indicadores.sec("sitio")
+		var hold := Indicadores.tono(Palette.team(e.holder)) if e.holder >= 0 else Indicadores.col("sitio", "libre", Color("ece3c8"))
 		var zone := _shape(wp.x - _site_r, wp.z - _site_r, wp.x + _site_r, wp.z + _site_r, 0.0)
-		_draw_area(zone, c, Color(hold, 0.7), 0.08 if e.holder >= 0 else 0.03, 1.5)
+		tinta.area(zone, float(si.get("ancho", 0.05)), Color(hold, Indicadores.alfa(float(si.get("alfa", 0.45)))), float(si.get("banda", 1.2)), float(si.get("banda_alfa", 0.35)) * (1.0 if e.holder >= 0 else 0.5))
 		var seen := view.fog_state(e) == 2
 		if not seen or e.capture <= 0 or e.aux < 0:
 			continue
 		var cfg: Dictionary = sim.data.reglas["sitios"]
 		var k := clampf(float(e.capture) / float(cfg["captura_ms"]), 0.0, 1.0)
 		var ring := PackedVector2Array()
-		var full := PackedVector2Array()
 		var rr := 1.9
 		for i in 33:
 			var a := -PI * 0.5 + TAU * float(i) / 32.0
-			var p := _gp(wp.x + cos(a) * rr, wp.z + sin(a) * rr, 0.08)
-			full.append(p)
 			if float(i) / 32.0 <= k:
-				ring.append(p)
-		draw_polyline(full, Color(0, 0, 0, 0.45), 6.0, true)
+				ring.append(Vector2(wp.x + cos(a) * rr, wp.z + sin(a) * rr))
+		var pa := Indicadores.alfa(float(si.get("progreso_alfa", 0.85)))
+		tinta.aro(wp.x, wp.z, rr, float(si.get("progreso_ancho", 0.12)) * 0.5, Color(Indicadores.tono(Palette.team(e.aux)), pa * 0.3))
 		if ring.size() >= 2:
-			draw_polyline(ring, Palette.team(e.aux), 4.0, true)
-		var bottom := 0.0
-		for p in full:
-			bottom = maxf(bottom, p.y)
+			tinta.linea(ring, float(si.get("progreso_ancho", 0.12)), Color(Indicadores.tono(Palette.team(e.aux), true), pa))
+		var bottom := _gp(wp.x, wp.z + rr).y
 		var who := "Capturás" if e.aux == local else "Te lo toman"
 		_text(Vector2(c.x, bottom + 20), "%s · %d%%" % [who, int(k * 100.0)], 14, Palette.team(e.aux).lightened(0.55), true)
 
@@ -309,11 +326,12 @@ func _draw_ranges(info: bool) -> void:
 		# --- aura del hito --- (seleccionado, terminado o en obra: dónde rinde)
 		var aura := Colocacion.aura_def(sim, e.def) if e.is_building() else {}
 		if not aura.is_empty() and view.fog_state(e) > 0:
-			_draw_area(_shape(e.tx, e.ty, e.tx + e.w, e.ty + e.h, float(aura.get("radio", 0)) / P), _gp(e.x / P, e.y / P), _aura_color(aura, e.built), 0.05)
+			var ac := _aura_color(aura, e.built)
+			_draw_area(_shape(e.tx, e.ty, e.tx + e.w, e.ty + e.h, float(aura.get("radio", 0)) / P), ac, ac.a * Indicadores.num("alcance", "alfa", 0.5))
 		# --- fin aura del hito ---
 		if e.is_building() and e.def.has("ataque") and e.built:
-			var col := Color(1, 1, 1, 0.6) if e.owner == local else Color(Palette.UI_BAD, 0.75)
-			_draw_reach(e, _reach_of(sim, e), col, 0.05)
+			var col := _c_propio() if e.owner == local else _c_enemigo()
+			_draw_reach(e, _reach_of(sim, e), col, Indicadores.num("alcance", "alfa", 0.5))
 			drawn += 1
 		elif info and e.is_unit() and e.def.has("ataque"):
 			# Una formación de iguales comparte casi el mismo círculo: se dibuja uno
@@ -328,15 +346,15 @@ func _draw_ranges(info: bool) -> void:
 			if dup:
 				continue
 			seen.append([here, reach])
-			var col := Color(Palette.UI_ACCENT, 0.75) if e.owner == local else Color(Palette.UI_BAD, 0.75)
-			_draw_reach(e, reach, col, 0.0)
+			var col := Indicadores.tono(Indicadores.col("alcance", "unidad", Palette.UI_ACCENT)) if e.owner == local else _c_enemigo()
+			_draw_reach(e, reach, col, Indicadores.num("alcance", "alfa", 0.5))
 			drawn += 1
 	if not info:
 		return
 	for e in sim.actives:
 		if e.is_building() and e.owner >= 0 and e.owner != local and e.def.has("ataque") and e.built and view.fog_state(e) > 0:
 			if _on_screen(WorldView.to_world(e.x, e.y)):
-				_draw_reach(e, _reach_of(sim, e), Color(Palette.UI_BAD, 0.55), 0.06)
+				_draw_reach(e, _reach_of(sim, e), _c_enemigo(), Indicadores.num("alcance", "alfa", 0.5) * 0.8)
 
 
 ## Vista previa del edificio que se está por colocar.
@@ -351,40 +369,41 @@ func _draw_placement() -> void:
 	var tam: Array = def["tam"]
 	var cx: float = tile.x + tam[0] / 2.0
 	var cz: float = tile.y + tam[1] / 2.0
-	var center := _gp(cx, cz)
+	var al: Dictionary = Indicadores.sec("alcance")
 	# Defensas propias ya hechas: para ubicar la nueva sin superponer de más.
 	if def.has("ataque"):
 		for e in sim.actives:
 			if e.owner == local and e.is_building() and e.def.has("ataque") and _on_screen(WorldView.to_world(e.x, e.y)):
-				_draw_reach(e, _reach_of(sim, e), Color(1, 1, 1, 0.22), 0.0)
+				_draw_reach(e, _reach_of(sim, e), _c_propio(), float(al.get("otras_alfa", 0.3)))
 		var reach := (float(def["alcance"]) + sim.mod(local, "b_alcance")) / P
-		_draw_area(_shape(tile.x, tile.y, tile.x + tam[0], tile.y + tam[1], reach), center, Color(Palette.UI_ACCENT, 0.85), 0.07)
+		_draw_area(_shape(tile.x, tile.y, tile.x + tam[0], tile.y + tam[1], reach), Indicadores.tono(Palette.UI_ACCENT), float(al.get("colocar_alfa", 0.7)))
 	if int(def.get("guarnicion", 0)) > 0:
 		var rc := float(sim.data.reglas.get("radio_campana", 0)) / P
-		_draw_area(_shape(tile.x, tile.y, tile.x + tam[0], tile.y + tam[1], rc), center, Color(0.7, 0.85, 1.0, 0.55), 0.0, 1.5)
+		_draw_area(_shape(tile.x, tile.y, tile.x + tam[0], tile.y + tam[1], rc), Indicadores.col("alcance", "campana", Color("b8c8d6")), float(al.get("alfa", 0.5)), 0.8)
 	# --- aura del hito --- (proceso/24, 4k) el radio en el suelo, como el alcance de las torres
 	var aura := Colocacion.aura_def(sim, def)
 	if not aura.is_empty():
 		var ar := float(aura.get("radio", 0)) / P
-		_draw_area(_shape(tile.x, tile.y, tile.x + tam[0], tile.y + tam[1], ar), center, _aura_color(aura), 0.08)
+		_draw_area(_shape(tile.x, tile.y, tile.x + tam[0], tile.y + tam[1], ar), _aura_color(aura), float(al.get("colocar_alfa", 0.7)))
 	# --- fin aura del hito ---
 	# Separación mínima: dónde no puede ir otra pieza del mismo tipo.
 	var sep := int(def.get("separacion", 0))
 	if sep > 0:
 		for e in sim.actives:
 			if e.owner == local and e.type == type and _on_screen(WorldView.to_world(e.x, e.y)):
-				var ec := _gp(e.x / P, e.y / P)
-				_draw_area(_shape(e.tx - sep + 1, e.ty - sep + 1, e.tx + sep - 1 + e.w, e.ty + sep - 1 + e.h, 0.0), ec, Color(Palette.UI_BAD, 0.6), 0.06, 1.5)
+				_draw_area(_shape(e.tx - sep + 1, e.ty - sep + 1, e.tx + sep - 1 + e.w, e.ty + sep - 1 + e.h, 0.0), _c_enemigo(), float(al.get("separacion_alfa", 0.45)), 0.8)
 	# --- construcción como AoE4 --- (proceso/80) la cuadrícula alrededor del cursor mientras se coloca
 	_draw_cuadricula(Vector2(cx, cz), Vector2(tam[0], tam[1]))
 	if ctrl._line_drag:
 		_tip_lines = ctrl.linea_info # --- fluidez 2 --- tramos, costo, cuántos alcanzan y huecos
 		return
 	# Casillas de la huella: azafrán (libre), turquesa (ladera que rinde) o bermellón (bloquean).
+	var hu: Dictionary = Indicadores.sec("huella")
+	var ca: Array = hu.get("casilla_alfa", [0.12, 0.3, 0.32])
+	var cols: Array = [Construccion.color("valido", "f2c14e"), Construccion.color("ladera", "6fd6c4"), Construccion.color("invalido", "e8432e")] # --- proceso 80 --- los colores del plano
 	for c in Colocacion.casillas(sim, type, tile.x, tile.y, local):
-		var col: Color = [Construccion.color("valido", "f2c14e", 0.2), Construccion.color("ladera", "6fd6c4", 0.45), Construccion.color("invalido", "e8432e", 0.5)][c[2]] # --- proceso 80 --- los colores del plano
-		var q := PackedVector2Array([_gp(c[0] + 0.06, c[1] + 0.06), _gp(c[0] + 0.94, c[1] + 0.06), _gp(c[0] + 0.94, c[1] + 0.94), _gp(c[0] + 0.06, c[1] + 0.94)])
-		draw_colored_polygon(q, col)
+		var col: Color = cols[c[2]]
+		tinta.relleno(c[0] + 0.06, c[1] + 0.06, c[0] + 0.94, c[1] + 0.94, Color(col, Indicadores.alfa(float(ca[c[2]]))))
 	# --- construcción como AoE4 --- trazo de lápiz de la huella, del color del plano
 	var ok := Colocacion.motivo(sim, local, type, tile.x, tile.y) == ""
 	_boceto(float(tile.x), float(tile.y), float(tam[0]), float(tam[1]), Construccion.color("valido" if ok else "invalido", "f2c14e" if ok else "e8432e"), 1.0)
@@ -393,64 +412,47 @@ func _draw_placement() -> void:
 
 
 # --- construcción como AoE4 --- (proceso/80-menu-y-construccion; data/interfaz.json → construccion)
-## Cuadrícula de casillas alrededor de `centro` (en casillas) mientras se coloca: sigue el relieve y
-## se apaga hacia el borde del radio. Un solo lote de líneas por cuadro.
+## Cuadrícula de casillas alrededor de `centro` (en casillas) mientras se coloca: pinceladas finas en el
+## suelo que se apagan hacia el borde del radio (proceso/101: más chica y más tenue).
 func _draw_cuadricula(centro: Vector2, tam: Vector2) -> void:
 	var rad := int(Construccion.num("cuadricula_radio", 7))
-	var a0 := Construccion.num("cuadricula_alfa", 0.5)
+	var a0 := Indicadores.alfa(Construccion.num("cuadricula_alfa", 0.5))
+	var w := Construccion.num("cuadricula_ancho", 0.02)
 	var cc := Construccion.color("cuadricula_color", "fff2c4")
 	var x0 := int(floor(centro.x - tam.x * 0.5)) - rad
 	var z0 := int(floor(centro.y - tam.y * 0.5)) - rad
 	var x1 := int(ceil(centro.x + tam.x * 0.5)) + rad
 	var z1 := int(ceil(centro.y + tam.y * 0.5)) + rad
-	var n := float(sim.map.n)
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
+	var n := int(sim.map.n)
 	var lejos := float(rad) + maxf(tam.x, tam.y) * 0.5
-	for x in range(x0, x1 + 1):
-		for z in range(z0, z1):
-			if x < 0 or z < 0 or x > n or z + 1 > n:
-				continue
+	for x in range(maxi(0, x0), mini(n, x1) + 1):
+		for z in range(maxi(0, z0), mini(n - 1, z1)):
 			var d := Vector2(x, z + 0.5).distance_to(centro) / lejos
-			if d >= 1.0:
-				continue
-			pts.append(_gp(x, z, 0.04))
-			pts.append(_gp(x, z + 1, 0.04))
-			cols.append(Color(cc, a0 * (1.0 - d * d)))
-	for z in range(z0, z1 + 1):
-		for x in range(x0, x1):
-			if x < 0 or z < 0 or x + 1 > n or z > n:
-				continue
+			if d < 1.0:
+				tinta.linea(PackedVector2Array([Vector2(x, z), Vector2(x, z + 1)]), w, Color(cc, a0 * (1.0 - d * d)))
+	for z in range(maxi(0, z0), mini(n, z1) + 1):
+		for x in range(maxi(0, x0), mini(n - 1, x1)):
 			var d := Vector2(x + 0.5, z).distance_to(centro) / lejos
-			if d >= 1.0:
-				continue
-			pts.append(_gp(x, z, 0.04))
-			pts.append(_gp(x + 1, z, 0.04))
-			cols.append(Color(cc, a0 * (1.0 - d * d)))
-	if not pts.is_empty():
-		draw_multiline_colors(pts, cols, 1.0)
+			if d < 1.0:
+				tinta.linea(PackedVector2Array([Vector2(x, z), Vector2(x + 1, z)]), w, Color(cc, a0 * (1.0 - d * d)))
 
 
-## Contorno de la huella como un boceto de lápiz: dos trazos corridos medio píxel y las líneas de
-## construcción que se pasan de las esquinas (como en un plano dibujado a mano).
+## Contorno de la huella como un boceto de lápiz en el suelo: el trazo y las líneas de construcción
+## que se pasan de las esquinas (como en un plano dibujado a mano).
 func _boceto(x: float, z: float, w: float, h: float, col: Color, alfa: float) -> void:
-	var esq := [_gp(x, z, 0.08), _gp(x + w, z, 0.08), _gp(x + w, z + h, 0.08), _gp(x, z + h, 0.08)]
-	var tr := Construccion.num("huella_trazo_px", 2.5)
-	var cerrado := PackedVector2Array(esq)
-	cerrado.append(esq[0])
-	draw_polyline(cerrado, Color(0, 0, 0, 0.35 * alfa), tr + 2.0, true)
-	draw_polyline(cerrado, Color(col, alfa), tr, true)
-	var corrido := PackedVector2Array()
-	for p: Vector2 in cerrado:
-		corrido.append(p + Vector2(1.2, -0.8))
-	draw_polyline(corrido, Color(col.lightened(0.35), 0.45 * alfa), 1.0, true)
+	var hu: Dictionary = Indicadores.sec("huella")
+	var tw := float(hu.get("ancho", 0.05))
+	var a := Indicadores.alfa(float(hu.get("alfa", 0.85)) * alfa)
+	var esq := [Vector2(x, z), Vector2(x + w, z), Vector2(x + w, z + h), Vector2(x, z + h)]
+	tinta.linea(PackedVector2Array(esq), tw, Color(col, a), 0.0, 0.0, true)
 	# Líneas de construcción: cada lado se pasa un poco de la esquina.
+	var e := float(hu.get("esquina", 0.4))
 	for i in 4:
-		var a: Vector2 = esq[i]
-		var b: Vector2 = esq[(i + 1) % 4]
-		var u := (b - a).normalized() * 9.0
-		draw_line(a - u, a, Color(col, 0.7 * alfa), 1.0, true)
-		draw_line(b, b + u, Color(col, 0.7 * alfa), 1.0, true)
+		var p: Vector2 = esq[i]
+		var q: Vector2 = esq[(i + 1) % 4]
+		var u := (q - p).normalized() * e
+		tinta.linea(PackedVector2Array([p - u, p]), tw * 0.5, Color(col, a * 0.6))
+		tinta.linea(PackedVector2Array([q, q + u]), tw * 0.5, Color(col, a * 0.6))
 
 
 ## Obras propias sin terminar: las que todavía no empezó nadie (planeadas con Mayús) como planos
@@ -471,27 +473,16 @@ func _draw_planeadas() -> void:
 			continue
 		var k := float(e.progress) / maxf(1.0, float(e.build_time))
 		if e.progress <= 0:
-			var pulso := 0.75 + 0.25 * sin(_time * 3.0 + e.id)
-			var q := PackedVector2Array([_gp(e.tx, e.ty), _gp(e.tx + e.w, e.ty), _gp(e.tx + e.w, e.ty + e.h), _gp(e.tx, e.ty + e.h)])
-			draw_colored_polygon(q, Color(col, 0.12 * alfa))
-			# rayado diagonal del plano
-			var rayas := PackedVector2Array()
-			var paso := 0.5
-			var t := paso
-			while t < float(e.w + e.h):
-				var a := Vector2(e.tx + minf(t, e.w), e.ty + maxf(0.0, t - e.w))
-				var b := Vector2(e.tx + maxf(0.0, t - e.h), e.ty + minf(t, e.h))
-				rayas.append(_gp(a.x, a.y, 0.08))
-				rayas.append(_gp(b.x, b.y, 0.08))
-				t += paso
-			draw_multiline(rayas, Color(col, 0.35 * alfa * pulso), 1.0)
-			_boceto(e.tx, e.ty, e.w, e.h, col, alfa * pulso)
-		# Barra de avance sobre la obra.
+			# --- proceso/101 --- plano en el suelo: relleno tenue, rayado diagonal y contorno que late
+			var pl: Dictionary = Indicadores.sec("planeada")
+			var pulso := 0.8 + 0.2 * sin(_time * 3.0 + e.id)
+			tinta.relleno(e.tx, e.ty, e.tx + e.w, e.ty + e.h, Color(col, Indicadores.alfa(float(pl.get("relleno_alfa", 0.07)) * alfa)), float(pl.get("rayado", 0.45)))
+			_boceto(e.tx, e.ty, e.w, e.h, col, float(pl.get("borde_alfa", 0.6)) * alfa * pulso)
+		# Barra de avance sobre la obra: fina y sin marco grueso.
 		var top := cam.cam.unproject_position(wp + Vector3(0, 1.2 + e.h * 0.25, 0))
 		var r := Rect2(top - Vector2(bw * 0.5, bh * 0.5), Vector2(bw, bh))
-		draw_rect(r.grow(1.5), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0.0, 1.0), r.size.y)), bc)
-		draw_rect(r.grow(1.5), Color(bc.lightened(0.4), 0.8), false, 1.0)
+		draw_rect(r.grow(1.0), Color(0, 0, 0, Indicadores.num("barras", "fondo_alfa", 0.38)))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0.0, 1.0), r.size.y)), Color(bc, Indicadores.alfa(0.85)))
 # --- fin construcción como AoE4 ---
 
 
@@ -522,27 +513,26 @@ func _draw_rutas() -> void:
 		elif e.is_building() and e.def.get("mercado_neutral", false):
 			var r := float(int(sim.comercio.cfg.get("bloqueo", {}).get("radio", 6000))) / P + 1.5
 			var tomado := sim.comercio.blocked(local, e)
-			_draw_area(_shape(e.tx + 1.5, e.ty + 1.5, e.tx + 1.5, e.ty + 1.5, r), _gp(e.x / P, e.y / P), Color(Palette.UI_BAD, 0.7) if tomado else Color(Palette.WEALTH, 0.55), 0.05, 1.5)
-	var dashes := {}
-	var col := Palette.team(local)
+			_draw_area(_shape(e.tx + 1.5, e.ty + 1.5, e.tx + 1.5, e.ty + 1.5, r), _c_enemigo() if tomado else Indicadores.tono(Palette.WEALTH), Indicadores.num("alcance", "alfa", 0.5), 0.8)
+	# --- proceso/101 --- la ruta como pincelada punteada en el suelo que corre hacia el mercado propio
+	var od: Dictionary = Indicadores.sec("ordenes")
+	var w := float(od.get("ancho", 0.045))
+	var col := Color(Indicadores.tono(Palette.team(local)), Indicadores.alfa(float(od.get("alfa", 0.6))))
 	for k: Array in rutas:
 		var home: SimEntity = sim.by_id.get(k[0])
 		var dest: SimEntity = sim.by_id.get(k[1])
 		if home == null or dest == null:
 			continue
-		var pts: Array[Vector2] = [_gp(home.x / P, home.y / P, 0.1)]
+		var pts := PackedVector2Array([Vector2(dest.x / P, dest.y / P)])
 		if int(k[2]) >= 0:
-			pts.append(_gp(float(k[2]) / P, float(k[3]) / P, 0.1))
-		pts.append(_gp(dest.x / P, dest.y / P, 0.1))
+			pts.append(Vector2(float(k[2]) / P, float(k[3]) / P))
+		pts.append(Vector2(home.x / P, home.y / P))
+		tinta.linea(pts, w, col, float(od.get("punteado", 0.7)), float(od.get("corre", 0.5)))
 		for i in range(1, pts.size()):
-			_dash(dashes, pts[i - 1], pts[i], Color(col, 0.9), 8.0)
-			_arrow(pts[i], pts[i - 1], Color(col, 0.95))
-		draw_circle(pts[pts.size() - 1], 5.0, Color(0, 0, 0, 0.55))
-		draw_circle(pts[pts.size() - 1], 3.5, Palette.WEALTH)
-	for c in dashes:
-		var segs := PackedVector2Array(dashes[c])
-		draw_multiline(segs, Color(0, 0, 0, 0.35), 3.5)
-		draw_multiline(segs, c, 2.0)
+			if pts[i - 1].distance_to(pts[i]) > 3.0:
+				var m: Vector2 = (pts[i - 1] + pts[i]) * 0.5
+				tinta.flecha(pts[i - 1], m, float(od.get("cruz", 0.42)), w, col)
+		tinta.aro(pts[0].x, pts[0].y, float(od.get("destino_r", 0.26)), w, Color(Indicadores.tono(Palette.WEALTH), col.a))
 	# Ganancia esperada: comerciantes seleccionados y el cursor sobre un mercado.
 	if traders.is_empty():
 		return
@@ -575,15 +565,6 @@ func _draw_rutas() -> void:
 	_tip_ruta = true
 
 
-## Punta de flecha en el medio del tramo a→b, apuntando a b.
-func _arrow(a: Vector2, b: Vector2, col: Color) -> void:
-	var d := b - a
-	if d.length() < 24.0:
-		return
-	var m := a + d * 0.5
-	var u := d.normalized() * 8.0
-	var w := Vector2(-u.y, u.x) * 0.7
-	draw_colored_polygon(PackedVector2Array([m + u, m - u * 0.4 + w, m - u * 0.4 - w]), col)
 # --- fin comercio ---
 
 
@@ -591,6 +572,8 @@ func _arrow(a: Vector2, b: Vector2, col: Color) -> void:
 ## Huellas fantasma de lo que cayó (clic derecho de un aldeano: reconstruir) y huecos del último
 ## muro, marcados en rojo unos segundos.
 func _draw_obras() -> void:
+	var hu: Dictionary = Indicadores.sec("huella")
+	var fc := Indicadores.col("huella", "fantasma", Color(0.75, 0.85, 1.0))
 	for h: Dictionary in cola.huellas:
 		if sim.tick > int(h["hasta"]):
 			continue
@@ -599,15 +582,13 @@ func _draw_obras() -> void:
 		var z0 := float(h["ty"])
 		if not _on_screen(Vector3(x0 + tam[0] / 2.0, 0, z0 + tam[1] / 2.0)):
 			continue
-		var q := PackedVector2Array([_gp(x0, z0), _gp(x0 + tam[0], z0), _gp(x0 + tam[0], z0 + tam[1]), _gp(x0, z0 + tam[1])])
-		var a := 0.5 + 0.2 * sin(_time * 3.0)
-		draw_colored_polygon(q, Color(0.75, 0.85, 1.0, 0.12))
-		q.append(q[0])
-		draw_polyline(q, Color(0.75, 0.85, 1.0, a), 2.0)
+		var a := Indicadores.alfa(float(hu.get("fantasma_alfa", 0.45)) * (0.8 + 0.2 * sin(_time * 3.0)))
+		tinta.relleno(x0, z0, x0 + tam[0], z0 + tam[1], Color(fc, a * 0.2))
+		tinta.linea(PackedVector2Array([Vector2(x0, z0), Vector2(x0 + tam[0], z0), Vector2(x0 + tam[0], z0 + tam[1]), Vector2(x0, z0 + tam[1])]), float(hu.get("ancho", 0.05)), Color(fc, a), 0.0, 0.0, true)
 	if Time.get_ticks_msec() < ctrl.huecos_hasta:
+		var rc := Color(Construccion.color("invalido", "e8432e"), Indicadores.alfa(float(hu.get("hueco_alfa", 0.4))))
 		for c: Array in ctrl.huecos:
-			var q := PackedVector2Array([_gp(c[0] + 0.1, c[1] + 0.1), _gp(c[0] + 0.9, c[1] + 0.1), _gp(c[0] + 0.9, c[1] + 0.9), _gp(c[0] + 0.1, c[1] + 0.9)])
-			draw_colored_polygon(q, Color(1.0, 0.25, 0.2, 0.5))
+			tinta.relleno(c[0] + 0.1, c[1] + 0.1, c[0] + 0.9, c[1] + 0.9, rc)
 # --- fin fluidez 2 ---
 
 
@@ -634,131 +615,131 @@ func _draw_tip() -> void:
 		_tip.draw_string(_font, box.position + Vector2(8, fs + 4 + i * (fs + 5)), lines[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, lines[i][1])
 
 
-## Punto de reunión de los edificios seleccionados y orden en curso (más la cola) de
-## las unidades seleccionadas, como líneas punteadas. Los trazos se juntan por color
-## y se dibujan con una sola llamada (con 100 unidades seleccionadas sigue liviano).
+## Punto de reunión de los edificios seleccionados y orden en curso (más la cola) de las unidades
+## seleccionadas. --- proceso/101 --- Pinceladas punteadas en el suelo que corren hacia el destino:
+## nacen transparentes junto a la tropa, se ven enteras un momento después de la orden (o de elegir)
+## y bajan a un reposo tenue; con Mayús, enteras (se está armando la cola). Tapadas por las figuras.
 func _draw_orders() -> void:
 	var sel := ctrl.selected_entities()
 	if sel.is_empty() or sel[0].owner != local:
+		_orden_t.clear()
+		_sel_clave = 0
 		return
+	var od: Dictionary = Indicadores.sec("ordenes")
 	var few := sel.size() <= MAX_CAMINOS
-	var dashes := {} # Color -> Array de puntos (por pares)
-	var dots := {} # casilla del destino -> [punto, color, radio, número]
+	# Elegir otra cosa cuenta como orden nueva: las líneas se ven enteras un momento.
+	var sk := sel.size()
+	for e in sel:
+		sk = hash([sk, e.id])
+	if sk != _sel_clave:
+		_sel_clave = sk
+		_orden_t.clear()
+	var w := float(od.get("ancho", 0.045))
+	var a_base := float(od.get("alfa", 0.6)) * (1.0 if few else float(od.get("muchas_alfa", 0.75)))
+	var punt := float(od.get("punteado", 0.7))
+	var corre := float(od.get("corre", 0.5))
+	var ini := float(od.get("inicio", 0.15))
+	var vida := float(od.get("vida_s", 1.5))
+	var desv := maxf(0.01, float(od.get("desvanecer_s", 1.0)))
+	var reposo := float(od.get("reposo", 0.35))
+	var dr := float(od.get("destino_r", 0.26)) * (1.0 if few else float(od.get("muchas_destino_k", 0.5)))
+	var mayus := Input.is_key_pressed(KEY_SHIFT)
+	var c_mover := Indicadores.tono(Indicadores.col("ordenes", "mover", Palette.UI_GOOD))
+	var c_am := Indicadores.tono(Indicadores.col("ordenes", "ataque_mover", Color("ff8a5c")), true)
+	var c_at := Indicadores.col("ordenes", "atacar", Indicadores.tono(Palette.UI_BAD, true))
+	var c_obra := Indicadores.tono(Indicadores.col("ordenes", "obra", Construccion.color("linea_obra_color", "f2c14e")))
+	var c_gu := Indicadores.tono(Indicadores.col("ordenes", "guarnicion", Color(0.75, 0.85, 1.0)))
+	var dots := {} # casilla del destino -> [punto (casillas), color, radio, número, cruz]
+	var vivos := {}
+	tinta.paso_k = 1.0 if few else 3.0 # con muchas elegidas, el relieve se muestrea menos
 	for e in sel:
 		if e.is_building():
 			if e.rally_set and e.def.has("produce"):
-				var a := _gp(e.x / P, e.y / P, 0.3)
 				var to := Vector2(e.rally_x, e.rally_y)
 				var rt: SimEntity = sim.by_id.get(e.rally_target)
 				if rt != null and rt.alive and e.rally_target >= 0:
 					to = Vector2(rt.x, rt.y)
-				var b := _gp(to.x / P, to.y / P, 0.1)
-				var rl: Dictionary = EfectosCombate.cfg().get("legibilidad", {}).get("reunion", {}) # --- proceso 72 ---
-				_dash(dashes, a, b, Color(Palette.UI_ACCENT, 0.95), 9.0, float(rl.get("corre_px_s", 18.0)))
-				dots[Vector2i(to / P)] = [b, Palette.UI_ACCENT, 4.5, ""]
+				var rc := Color(Indicadores.tono(Indicadores.col("ordenes", "reunion", Palette.UI_ACCENT)), Indicadores.alfa(float(od.get("reunion_alfa", 0.6))))
+				tinta.linea(PackedVector2Array([Vector2(e.x / P, e.y / P), to / P]), w, rc, punt, corre, false, ini)
+				dots[Vector2i(to / P)] = [to / P, rc, dr, "", false]
 			continue
 		if not e.is_unit() or e.inside >= 0 or e.order == O.TRADE: # --- comercio --- la ruta la dibuja _draw_rutas
 			continue
 		var v: Dictionary = view.visuals.get(e.id, {})
 		var np: Vector3 = (v["node"] as Node3D).position if not v.is_empty() else WorldView.to_world(e.x, e.y)
-		var from := _gp(np.x, np.z, 0.1)
+		var from := Vector2(np.x, np.z)
 		var end := Vector2(-1, -1)
-		var col := Palette.UI_GOOD
+		var col := c_mover
 		var t: SimEntity = sim.by_id.get(e.target) if e.target >= 0 else null
 		match e.order:
 			O.MOVE:
 				end = Vector2(e.goal_x, e.goal_y)
 			O.ATTACK_MOVE:
 				end = Vector2(e.amove_x, e.amove_y)
-				col = Color("ff8a5c")
+				col = c_am
 			O.ATTACK:
-				col = Palette.UI_BAD
+				col = c_at
 			O.GATHER, O.RETURN:
-				col = Palette.RES.get(e.carry_res if e.carry_res != "" else e.gather_kind, Palette.UI_ACCENT)
+				col = Indicadores.tono(Palette.RES.get(e.carry_res if e.carry_res != "" else e.gather_kind, Palette.UI_ACCENT))
 				if e.order == O.RETURN:
 					t = sim.by_id.get(e.aux)
 			O.BUILD:
-				col = Construccion.color("linea_obra_color", "f2c14e") # --- proceso 80 --- el color del plano
+				col = c_obra # --- proceso 80 --- el color del plano
 			O.GARRISON:
-				col = Color(0.75, 0.85, 1.0)
+				col = c_gu
 		# Con muchas unidades seleccionadas solo se marcan los destinos de movimiento:
 		# las líneas a cada blanco o recurso serían una maraña.
 		if end.x < 0 and t != null and t.alive and few:
 			end = Vector2(t.x, t.y)
+		var queued: Array = cola.puntos(e.id)
+		var clave := hash([e.order, e.goal_x, e.goal_y, e.amove_x, e.amove_y, e.target, queued.size()])
+		var rec: Array = _orden_t.get(e.id, [])
+		if rec.is_empty() or rec[0] != clave:
+			rec = [clave, _time]
+			_orden_t[e.id] = rec
+		vivos[e.id] = true
+		var edad := _time - float(rec[1])
+		var f := 1.0 if mayus else lerpf(1.0, reposo, clampf((edad - vida) / desv, 0.0, 1.0))
+		var a := Indicadores.alfa(a_base * f)
 		var last := from
-		var lc := Color(col, 0.8)
 		if end.x >= 0:
+			var pts := PackedVector2Array([from])
 			if few and e.order in [O.MOVE, O.ATTACK_MOVE, O.BUILD] and e.path_i < e.path.size(): # --- proceso 80 --- también a la obra
 				for i in range(e.path_i, e.path.size()):
-					var pt := _gp(e.path[i].x + 0.5, e.path[i].y + 0.5, 0.1)
-					_dash(dashes, last, pt, lc, 7.0)
-					last = pt
-			var pe := _gp(end.x / P, end.y / P, 0.1)
-			var am := e.order == O.ATTACK_MOVE # --- proceso 72 --- el ataque en movimiento corre hacia el destino y lleva cruz
-			var amd: Dictionary = EfectosCombate.cfg().get("legibilidad", {}).get("ataque_mover", {})
-			var ob := e.order == O.BUILD # --- proceso 80 --- la línea a la obra corre hacia el sitio
-			_dash(dashes, last, pe, lc, 7.0 if few else (7.0 if am else 0.0), float(amd.get("corre_px_s", 26.0)) if (am or ob) else 0.0)
-			dots[Vector2i(end / P)] = [pe, col, 3.0, "x" if am else ""]
+					pts.append(Vector2(e.path[i].x + 0.5, e.path[i].y + 0.5))
+			var pe := end / P
+			pts.append(pe)
+			tinta.linea(pts, w, Color(col, a), punt, corre, false, ini)
+			var am := e.order == O.ATTACK_MOVE # --- proceso 72 --- el destino del ataque en movimiento lleva cruz
+			dots[Vector2i(pe)] = [pe, Color(col, a), dr, "", am]
 			last = pe
 		# Órdenes en cola (mayúsculas): siguen desde el destino actual, numeradas.
-		var queued: Array = cola.puntos(e.id)
 		for i in queued.size():
 			var q: Array = queued[i]
-			var qc := Color("ff8a5c") if q[2] else Palette.UI_GOOD
+			var qc := c_am if q[2] else c_mover
 			if q.size() > 3 and q[3]: # --- proceso 80 --- obra en cola: el color del plano
-				qc = Construccion.color("linea_obra_color", "f2c14e")
-			var pq := _gp(q[0] / P, q[1] / P, 0.1)
-			_dash(dashes, last, pq, Color(qc, 0.8), 5.0)
-			var key := Vector2i(int(q[0] / P), int(q[1] / P))
+				qc = c_obra
+			var pq := Vector2(q[0] / P, q[1] / P)
+			tinta.linea(PackedVector2Array([last, pq]), w * 0.8, Color(qc, a), punt, corre)
+			var key := Vector2i(pq)
 			if not dots.has(key) or dots[key][3] == "":
-				dots[key] = [pq, qc, 6.5, str(i + 1)]
+				dots[key] = [pq, Color(qc, a), float(od.get("cola_r", 0.18)), str(i + 1), false]
 			last = pq
-	for c in dashes:
-		var segs := PackedVector2Array(dashes[c])
-		draw_multiline(segs, Color(0, 0, 0, 0.35), 3.5)
-		draw_multiline(segs, c, 2.0)
+	tinta.paso_k = 1.0
+	if _orden_t.size() > vivos.size():
+		for id: int in _orden_t.keys():
+			if not vivos.has(id):
+				_orden_t.erase(id)
+	var nk := Color(Palette.UI_TEXT, Indicadores.alfa(float(od.get("numero_alfa", 0.8))))
 	for k in dots:
 		var d: Array = dots[k]
-		if d[3] == "x": # --- proceso 72 --- destino del ataque en movimiento: una cruz, como AoE4
-			var cx := float(EfectosCombate.cfg().get("legibilidad", {}).get("ataque_mover", {}).get("cruz_px", 7))
-			var c0: Vector2 = d[0]
-			for pair: Array in [[Vector2(-cx, -cx), Vector2(cx, cx)], [Vector2(-cx, cx), Vector2(cx, -cx)]]:
-				draw_line(c0 + pair[0], c0 + pair[1], Color(0, 0, 0, 0.55), 4.5)
-				draw_line(c0 + pair[0], c0 + pair[1], d[1], 2.5)
-			continue
-		draw_circle(d[0], d[2] + 1.5, Color(0, 0, 0, 0.55))
-		draw_circle(d[0], d[2], d[1])
+		var p: Vector2 = d[0]
+		if d[4]:
+			tinta.cruz(p.x, p.y, float(od.get("cruz", 0.42)), w * 1.2, d[1])
+		else:
+			tinta.aro(p.x, p.y, d[2], w, d[1])
 		if d[3] != "":
-			_text(d[0] + Vector2(0, 4), d[3], 11, Color(0.05, 0.05, 0.05), false)
-
-
-## Agrega los trazos de una línea punteada al lote de su color. --- proceso 72 --- `corre`: píxeles por
-## segundo que avanzan los trazos hacia el destino (ataque en movimiento y reunión: se lee hacia dónde).
-func _dash(acc: Dictionary, a: Vector2, b: Vector2, col: Color, step: float, corre := 0.0) -> void:
-	var segs: Array = acc.get_or_add(col, [])
-	var d := b - a
-	var n := int(d.length() / (step * 2.0)) if step > 0.0 else 0
-	if n <= 0:
-		segs.append(a)
-		segs.append(b)
-	elif corre > 0.0:
-		var largo := d.length()
-		var u := d / largo
-		var per := step * 2.0
-		var off := fmod(_time * corre, per)
-		var x := off - per
-		while x < largo:
-			var x0 := maxf(0.0, x)
-			var x1 := minf(largo, x + step)
-			if x1 > x0:
-				segs.append(a + u * x0)
-				segs.append(a + u * x1)
-			x += per
-	else:
-		var u := d / (n * 2.0)
-		for i in n:
-			segs.append(a + u * (i * 2))
-			segs.append(a + u * (i * 2 + 1))
+			_text(_gp(p.x, p.y) + Vector2(0, -7), d[3], int(od.get("numero_px", 11)), nk, true)
 
 
 # --- proceso 72 --- tooltip rápido al pasar por un enemigo (data/vista_combate.json → tooltip_rapido)

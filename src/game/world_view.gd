@@ -2624,15 +2624,18 @@ func _on_shell(ev: Dictionary) -> void:
 	var r := 1.0
 	if a != null:
 		r = float(a.def.get("area", 1000)) / 1000.0
-	var aa: Dictionary = EfectosCombate.cfg().get("asedio_area", {})
-	var cc := EfectosCombate.col(aa.get("color", "#d9583b"), 0.85)
+	# --- proceso/101 --- el aspecto en data/interfaz.json → indicadores.asedio_area
+	var aa: Dictionary = Indicadores.sec("asedio_area")
+	var cc := Indicadores.col("asedio_area", "color", Color("d9583b"))
+	cc.a = Indicadores.alfa(float(aa.get("alfa", 0.85)))
 	var mi := _ring(0, Vector2(r * 2.0, r * 2.0))
 	mi.visible = true
 	var m: ShaderMaterial = mi.material_override
 	m.set_shader_parameter("color", cc)
-	m.set_shader_parameter("thickness", float(aa.get("grosor", 0.07)))
+	m.set_shader_parameter("thickness", Indicadores.ancho(float(aa.get("grosor", 0.07))))
 	m.set_shader_parameter("fill", float(aa.get("relleno", 0.16)))
-	mi.position = to + Vector3(0, -0.14, 0)
+	m.set_shader_parameter("soft", float(aa.get("suave", 0.0)))
+	mi.position = Vector3(to.x, height_at(to.x, to.z) + 0.04, to.z)
 	add_child(mi)
 	# Se llena a medida que el tiro se acerca: se lee cuánto falta para esquivarlo.
 	_fx.append({"kind": "marker", "node": mi, "t": 0.0, "dur": dur, "mat": m, "color": cc,
@@ -2672,15 +2675,21 @@ func _dust(pos: Vector3, size: float) -> void:
 
 
 ## Marcador de orden en el suelo.
+## --- proceso/101 --- chico, fino y de pincel; se cierra y se apaga (data/interfaz.json → indicadores.clic).
 func add_marker(pos: Vector3, color: Color) -> void:
-	var mi := _ring(0, Vector2(1.2, 1.2))
+	var cl: Dictionary = Indicadores.sec("clic")
+	var tam := float(cl.get("tam", 1.2))
+	var mi := _ring(0, Vector2(tam, tam))
 	mi.visible = true
 	var m: ShaderMaterial = mi.material_override
-	m.set_shader_parameter("color", color)
-	m.set_shader_parameter("thickness", 0.1)
-	mi.position = pos + Vector3(0, 0.04, 0)
+	var c := Indicadores.tono(color, color.is_equal_approx(Palette.UI_BAD))
+	c.a = Indicadores.alfa(color.a * float(cl.get("alfa", 1.0)))
+	m.set_shader_parameter("color", c)
+	m.set_shader_parameter("thickness", Indicadores.ancho(float(cl.get("grosor", 0.1))))
+	m.set_shader_parameter("soft", float(cl.get("suave", 0.0)))
+	mi.position = Vector3(pos.x, height_at(pos.x, pos.z) + 0.04, pos.z)
 	add_child(mi)
-	_fx.append({"kind": "marker", "node": mi, "t": 0.0, "dur": 0.55, "mat": m, "color": color})
+	_fx.append({"kind": "marker", "node": mi, "t": 0.0, "dur": float(cl.get("dur_s", 0.55)), "mat": m, "color": c, "achica": float(cl.get("achica", 0.5))})
 
 
 # --- fluidez 3 --- respuesta inmediata (data/respuesta.json → efectos; src/game/respuesta.gd)
@@ -2723,8 +2732,12 @@ func destello(e: SimEntity, color: Color) -> bool:
 		mi = _ring(1, Vector2(maxf(1.0, e.w) * margen, maxf(1.0, e.h) * margen))
 	mi.visible = true
 	var m: ShaderMaterial = mi.material_override
+	# --- proceso/101 --- fino y de pincel (data/interfaz.json → indicadores.destello)
+	var ds: Dictionary = Indicadores.sec("destello")
+	color = Indicadores.tono(color, color.is_equal_approx(Palette.UI_BAD))
+	color.a = Indicadores.alfa(float(ds.get("alfa", 1.0)))
 	m.set_shader_parameter("color", color)
-	m.set_shader_parameter("thickness", float(d.get("grosor", 0.16)))
+	m.set_shader_parameter("thickness", Indicadores.ancho(float(ds.get("grosor", d.get("grosor", 0.16)))))
 	mi.position = to_world(e.x, e.y, 0.06)
 	add_child(mi)
 	_fx.append({"kind": "destello", "node": mi, "t": 0.0, "dur": float(d.get("dur_s", 0.45)), "mat": m,
@@ -3317,11 +3330,15 @@ func _update_ring(id: int, v: Dictionary) -> void:
 		var an: Dictionary = Overlay.mundo().get("anillo", {})
 		var c := Color(String(an.get("propio", "ffffff")))
 		if int(v.get("owner", -1)) != local:
-			c = Color(String(an["rival"])) if String(an.get("rival", "")) != "" else Palette.UI_BAD
+			c = Color(String(an["rival"])) if String(an.get("rival", "")) != "" else Indicadores.tono(Palette.UI_BAD, true)
 		c.a = float(an.get("alfa_elegido", 95)) / 100.0
 		if hov and not sel:
 			c.a = float(an.get("alfa_mouse", 45)) / 100.0
-		(ring.material_override as ShaderMaterial).set_shader_parameter("color", c)
+		# --- proceso/101 --- más fuerte con «Indicadores marcados» (Opciones)
+		c.a = Indicadores.alfa(c.a)
+		var rm := ring.material_override as ShaderMaterial
+		rm.set_shader_parameter("color", c)
+		rm.set_shader_parameter("thickness", Indicadores.ancho(float(an.get("grosor_unidad" if v.get("kind", "") == "unit" else "grosor_edificio", 0.05))))
 
 
 func _preparar_rally() -> void:
@@ -3366,8 +3383,8 @@ func _render_fx(delta: float) -> void:
 					(f["mat"] as ShaderMaterial).set_shader_parameter("fill", lerpf(ll[0], ll[1], k))
 					(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(c, c.a * (0.75 + 0.25 * sin(k * PI * 6.0) * (1.0 - k))))
 				else:
-					node.scale = Vector3.ONE * (1.0 - k * 0.5)
-					(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(c, 1.0 - k))
+					node.scale = Vector3.ONE * (1.0 - k * float(f.get("achica", 0.5)))
+					(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(c, c.a * (1.0 - k * k)))
 			"die_unit":
 				var fall := clampf(f["t"] / 0.35, 0.0, 1.0)
 				node.rotation = Vector3(fall * PI * 0.5 * 0.95, f["yaw"], 0)
@@ -3386,7 +3403,7 @@ func _render_fx(delta: float) -> void:
 					node.position = (vd["node"] as Node3D).position + Vector3(0, 0.06, 0)
 				var on := fmod(k * float(f["n"]) * 2.0, 2.0) < 1.2
 				var cd: Color = f["color"]
-				(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(cd, (1.0 - k * 0.5) if on else 0.15))
+				(f["mat"] as ShaderMaterial).set_shader_parameter("color", Color(cd, cd.a * ((1.0 - k * 0.5) if on else 0.15)))
 				node.scale = Vector3.ONE * (1.0 + 0.12 * sin(k * PI))
 			"pulso":
 				node.scale = Vector3.ONE * (1.0 + k * float(f["crece"]))

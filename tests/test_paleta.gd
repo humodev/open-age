@@ -30,6 +30,13 @@ const CONTRASTE_TEXTO := 4.5
 const TELA_EQUIPO := 18.0
 const TELA_EQUIPO_EXTRA := 14.0
 const FAJA_FAJA := 15.0
+## --- proceso/101 --- Indicadores en el mundo (data/interfaz.json → indicadores): lo que tiene que
+## distinguirse entre sí (mover / atacar / ataque en movimiento; válido / no se puede; propio / enemigo)
+## y la tinta puesta con su alfa sobre suelos claros y oscuros de los biomas (muestras de las capturas
+## de proceso/101: pasto del llano, tierra clara, altiplano seco, selva, sombra).
+const IND_ENTRE := 20.0
+const IND_SUELO := 10.0
+const SUELOS := ["655e4b", "766555", "9e8c6a", "4f4732", "555237", "3a3a24"]
 ## Fondo de una casilla de la grilla (panel UI_BG + 7,5 % de blanco, sobre el mapa oscuro).
 const FONDO := Color("26282b")
 
@@ -48,6 +55,7 @@ func _init() -> void:
 	_medir_legibilidad()
 	_medir_tema_claro() # --- menú colorido --- (proceso/80)
 	_medir_hud_claro() # --- proceso 91 --- (C-133 b) el HUD claro, de fábrica
+	_medir_indicadores() # --- proceso/101 --- los indicadores en el mundo, sutiles y marcados
 	print("Peor caso de cada regla (ΔE, o contraste para los textos):")
 	var claves := _peor.keys()
 	claves.sort()
@@ -331,6 +339,32 @@ func _exigir(regla: String, a: Color, b: Color, visiones: Array, minimo: float) 
 			_peor[regla] = [d, "%s / %s en %s" % [a.to_html(false), b.to_html(false), v]]
 		if d < minimo:
 			_fallas.append("%s: %s y %s a ΔE %.1f en %s (mínimo %.0f)" % [regla, a.to_html(false), b.to_html(false), d, v, minimo])
+
+
+func _medir_indicadores() -> void:
+	for marcados: bool in [false, true]:
+		Opciones.indicadores_marcados = marcados
+		var modo := "marcados" if marcados else "sutiles"
+		var mover := Indicadores.tono(Indicadores.col("ordenes", "mover", Palette.UI_GOOD))
+		var amover := Indicadores.tono(Indicadores.col("ordenes", "ataque_mover", Color("ff8a5c")), true)
+		var atacar := Indicadores.col("ordenes", "atacar", Indicadores.tono(Palette.UI_BAD, true))
+		var reunion := Indicadores.tono(Indicadores.col("ordenes", "reunion", Palette.UI_ACCENT))
+		var valido := Construccion.color("valido", "f2c14e")
+		var invalido := Construccion.color("invalido", "e8432e")
+		var propio := Color(str(Overlay.mundo().get("anillo", {}).get("propio", "efe6cf")))
+		var enemigo := Indicadores.tono(Palette.UI_BAD, true)
+		var foco := Indicadores.col("foco", "color", Palette.UI_BAD)
+		_exigir("%s: mover contra atacar" % modo, mover, atacar, VISIONES.keys(), IND_ENTRE)
+		_exigir("%s: mover contra ataque en movimiento" % modo, mover, amover, VISIONES.keys(), IND_ENTRE)
+		_exigir("%s: lugar válido contra no se puede" % modo, valido, invalido, VISIONES.keys(), IND_ENTRE)
+		_exigir("%s: aro propio contra aro enemigo" % modo, propio, enemigo, VISIONES.keys(), IND_ENTRE)
+		var a_lin := Indicadores.alfa(Indicadores.num("ordenes", "alfa", 0.85))
+		var a_aro := Indicadores.alfa(float(Overlay.mundo().get("anillo", {}).get("alfa_elegido", 52)) / 100.0)
+		for h: String in SUELOS:
+			var g := Color(h)
+			for par: Array in [["mover", mover, a_lin], ["ataque en movimiento", amover, a_lin], ["atacar", atacar, a_lin], ["reunión", reunion, a_lin], ["aro propio", propio, a_aro], ["aro enemigo", enemigo, a_aro], ["blanco", foco, Indicadores.alfa(Indicadores.num("foco", "alfa", 0.6))]]:
+				_exigir("%s: %s sobre el suelo" % [modo, par[0]], g, g.lerp(par[1], par[2]), VISIONES.keys(), IND_SUELO)
+	Opciones.indicadores_marcados = false
 
 
 # ---------------------------------------------------------------- Color

@@ -49,13 +49,13 @@
   },
 
   "asedio_area": {
-    "_doc": "Marca en el suelo donde va a caer el tiro del asedio de área (esport 1a): relleno translúcido que se llena a medida que el tiro se acerca, aro que se cierra y polvo al caer.",
-    "relleno": 0.16, "relleno_final": 0.34, "grosor": 0.07, "color": "#d9583b", "polvo_nubes": 7, "polvo_tam": 0.55
+    "_doc": "Tiro del asedio de área (esport 1a): polvo al caer. La marca en el suelo (aro, color y relleno que se llena) va en data/interfaz.json → indicadores.asedio_area (proceso/101).",
+    "polvo_nubes": 7, "polvo_tam": 0.55
   },
 
   "muerte": {
-    "_doc": "Aviso de baja: al caer una unidad que se ve, polvo bajo los pies; si la tiró o la perdió el jugador, un aro en el suelo (propia: rojo; enemiga: dorado) que se abre y se apaga.",
-    "aro_dur_s": 0.5, "aro_tam": 0.9, "aro_crece": 0.5, "propia": "#d9583b", "enemiga": "#e8c063", "polvo": "#8f7b61"
+    "_doc": "Aviso de baja: al caer una unidad que se ve, polvo bajo los pies; si la tiró o la perdió el jugador, un aro en el suelo que se abre y se apaga (tiempo y tamaño acá; color, grosor y alfa en data/interfaz.json → indicadores.baja, proceso/101).",
+    "aro_dur_s": 0.5, "aro_tam": 0.9, "aro_crece": 0.5, "polvo": "#8f7b61"
   },
 
   "numeros": {
@@ -64,8 +64,8 @@
   },
 
   "legibilidad": {
-    "_doc": "Anillos, blanco, barras y líneas de órdenes en batallas grandes. el anillo de selección va en data/interfaz.json → mundo.anillo (proceso/76); foco: el blanco de lo que tenés elegido (pulsa en rojo, a lo sumo max a la vez); barra_grande: con más de estas unidades a la vista, las barras de vida engordan un píxel y llevan borde; ataque_mover: marca de la orden en el suelo (cruz) y su línea con flechitas que corren; reunion: línea del punto de reunión con el mismo trazo que corre.",
-    "foco": { "color": "#ff5a3c", "grosor": 0.07, "pulso_s": 0.8, "max": 6 },
+    "_doc": "Anillos, blanco, barras y líneas de órdenes en batallas grandes. el anillo de selección va en data/interfaz.json → mundo.anillo (proceso/76); foco: el blanco de lo que tenés elegido (late cada pulso_s, a lo sumo max a la vez; el aspecto en data/interfaz.json → indicadores.foco); barra_grande: con más de estas unidades a la vista, las barras de vida engordan un píxel y llevan borde; ataque_mover: marca de la orden en el suelo (cruz) y su línea con flechitas que corren; reunion: línea del punto de reunión con el mismo trazo que corre.",
+    "foco": { "pulso_s": 0.8, "max": 6 },
     "barra_grande": { "desde_unidades": 40, "alto_extra_px": 1 },
     "ataque_mover": { "color": "#ff8a5c", "cruz_px": 7, "corre_px_s": 26 },
     "reunion": { "color": "#f2c14e", "corre_px_s": 18 }

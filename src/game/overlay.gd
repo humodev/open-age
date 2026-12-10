@@ -127,6 +127,15 @@ func _draw() -> void:
 	if grande:
 		uh += float(bg.get("alto_extra_px", 1))
 	var barras := 0
+	# --- proceso/101 --- fondo más tenue, edificios más finos y colores llevados al tono de la escena
+	# (data/interfaz.json → indicadores.barras); el rojo de la vida baja sigue siendo el de la paleta.
+	var ib: Dictionary = Indicadores.sec("barras")
+	var fondo := float(ib.get("fondo_alfa_grande" if grande else "fondo_alfa", 0.45))
+	var mezcla := float(ib.get("mezcla", 0.0))
+	var neutro := Color(str(Indicadores.cfg().get("neutro", "d6c9a8")))
+	var ew := float(ib.get("edificio_ancho_px", 64)) * zoom_k
+	var eh := maxf(2.0, round(float(ib.get("edificio_alto_px", 5)) * minf(zoom_k, 1.2)))
+	var oh := float(ib.get("obra_alto_px", 3))
 	for b: Array in _barras:
 		var id: int = b[0]
 		var es_unidad: bool = b[1]
@@ -141,15 +150,15 @@ func _draw() -> void:
 		if cam.cam.is_position_behind(wp):
 			continue
 		var sp := cam.cam.unproject_position(wp)
-		var w := uw if es_unidad else 64.0 * zoom_k
-		var r := Rect2(sp.x - w / 2, sp.y - (uh if es_unidad else 0.0), w, uh if es_unidad else 5.0)
-		draw_rect(r.grow(1), Color(0, 0, 0, (0.7 if grande else 0.45) if es_unidad else 0.6))
+		var w := uw if es_unidad else ew
+		var r := Rect2(sp.x - w / 2, sp.y - (uh if es_unidad else 0.0), w, uh if es_unidad else eh)
+		draw_rect(r.grow(1), Color(0, 0, 0, fondo))
 		if es_unidad:
 			barras += 1
 		var k: float = b[2]
-		var col := Palette.team(int(b[3]))
+		var col := Palette.team(int(b[3])).lerp(neutro, mezcla)
 		if int(b[3]) == ctrl.local:
-			col = Palette.UI_GOOD.lerp(Palette.UI_BAD, clampf(1.0 - k * 1.6, 0.0, 1.0))
+			col = Palette.UI_GOOD.lerp(neutro, mezcla).lerp(Palette.UI_BAD, clampf(1.0 - k * 1.6, 0.0, 1.0))
 		# --- contraste --- por debajo del 25 % la barra titila: la vida baja no depende solo del color
 		if k < 0.25:
 			col.a = 0.35 + 0.65 * absf(sin(Time.get_ticks_msec() / 160.0))
@@ -157,8 +166,8 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), col)
 		var pk: float = b[5]
 		if pk >= 0.0:
-			var pr := Rect2(r.position + Vector2(0, r.size.y + 3), Vector2(r.size.x, 3))
-			draw_rect(pr.grow(1), Color(0, 0, 0, 0.6))
+			var pr := Rect2(r.position + Vector2(0, r.size.y + 2), Vector2(r.size.x, oh))
+			draw_rect(pr.grow(1), Color(0, 0, 0, fondo))
 			draw_rect(Rect2(pr.position, Vector2(pr.size.x * pk, pr.size.y)), Palette.UI_ACCENT)
 			# --- mundo --- porcentaje de obra y constructores, al pasar el mouse o seleccionado
 			if (view.selected.has(id) or view.hovered == id) and Hud.font_b != null:

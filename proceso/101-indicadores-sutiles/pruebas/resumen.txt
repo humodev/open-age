@@ -1,0 +1,10 @@
+proceso/101 — pruebas (2026-12-10), con la etapa
+tests/iconos.gd            ICONOS: 969 grillas, 148 íconos distintos, OK
+tests/grilla.gd            GRILLA: OK
+tests/casillas.gd          CASILLAS: 700 grillas revisadas, OK
+tests/control_cruza.gd     CONTROL_CRUZA: 1167 iguales, 170 no se sabe, 0 distintos · CONTROL_CRUZA: OK
+tests/test_determinism.gd  ticks=3000 hash=827098674 · DETERMINISMO: OK
+tests/test_opciones.gd     OPCIONES: OK
+tests/test_paleta.gd       PALETA: OK
+tests/combate_vista.gd     RESULTADO: OK
+--autotest pampa           262 OK, 1 FALLO (guardar y cargar llega al mismo hash), igual sin la etapa

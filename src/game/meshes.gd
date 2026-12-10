@@ -980,6 +980,7 @@ static func ring_material(color: Color) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://src/game/shaders/ring.gdshader")
 	m.set_shader_parameter("color", color)
+	Indicadores.pincel(m) # --- proceso/101 --- de pincel, con halo tenue y sesgo hacia la cámara
 	return m
 
 
