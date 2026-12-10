@@ -30,6 +30,7 @@ var _b_jugar: Button
 var _b_elegir: Button
 var _b_volver: Button
 var _cabe := Vector2.ZERO
+var _pista: PanelContainer
 
 
 ## Abre la pantalla encima de `padre`. `al_elegir(clave)` recibe "azar" o la clave del pueblo.
@@ -57,7 +58,7 @@ func _ready() -> void:
 	Hud.load_fonts()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	theme = Opciones.tema()
+	theme = MenuColorido.tema() # --- proceso/108 --- hover, foco, deshabilitado y ayudas accesibles
 	_data = Textos.datos(SimData.load_default())
 	claves = _data.civs.keys().filter(func(k: String) -> bool: return not _data.civs[k].civ.get("solo_ia", false))
 	claves.sort()
@@ -123,7 +124,18 @@ func _ready() -> void:
 	cuerpo.add_child(_det)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true # --- proceso/108 --- con Tab, lo enfocado queda a la vista
 	_det.add_child(_scroll)
+	_pista = PanelContainer.new() # --- proceso/108 --- la ayuda de lo enfocado con el teclado
+	_pista.name = "Pista"
+	_pista.visible = false
+	_pista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pista.add_theme_stylebox_override("panel", theme.get_stylebox("panel", "TooltipPanel"))
+	var pl := Label.new() # sin cortar sola: el texto ya viene en renglones (MenuColorido.envolver)
+	pl.add_theme_color_override("font_color", theme.get_color("font_color", "TooltipLabel"))
+	pl.add_theme_font_size_override("font_size", theme.get_font_size("font_size", "TooltipLabel"))
+	_pista.add_child(pl)
+	_det.add_child(_pista)
 	_det.resized.connect(func() -> void:
 		var m := 34.0
 		_scroll.position = Vector2(m, m)
@@ -149,7 +161,7 @@ func _tarjeta(i: int) -> Button:
 	var b := Button.new()
 	b.name = "Tarjeta_" + k
 	b.focus_mode = Control.FOCUS_ALL
-	b.tooltip_text = "%s\n%s" % [f["nombre"], f["descripcion"]]
+	b.tooltip_text = MenuColorido.envolver("%s\n%s" % [f["nombre"], f["descripcion"]]) # --- proceso/108 --- en renglones
 	var vacio := StyleBoxEmpty.new()
 	for st in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
 		b.add_theme_stylebox_override(st, vacio)
@@ -182,6 +194,9 @@ func _tarjeta(i: int) -> Button:
 			_confirmar())
 	b.focus_entered.connect(func() -> void: _elegir(i))
 	b.draw.connect(func() -> void: _dibujar_tarjeta(b, i))
+	b.mouse_entered.connect(b.queue_redraw)
+	b.mouse_exited.connect(b.queue_redraw)
+	b.focus_exited.connect(b.queue_redraw)
 	return b
 
 
@@ -191,20 +206,35 @@ func _pips(f: Dictionary) -> String:
 	return "●".repeat(n) + "○".repeat(3 - n) + "  " + str(f.get("dificultad_nombre", ""))
 
 
+## --- proceso/108 --- (data/interfaz.json → estados_menu.<tema>.tarjeta) Cada estado se ve sin el
+## color: la elegida, marco grueso y muesca; el hover, filete de tinta y subrayado bajo el nombre; el
+## foco del teclado o del mando, un anillo afuera, separado del marco (también sobre la elegida).
 func _dibujar_tarjeta(b: Button, i: int) -> void:
 	var r := Rect2(Vector2.ZERO, b.size)
 	var sel := i == actual
+	var e: Dictionary = MenuColorido.estados().get("tarjeta", {})
+	var acento: Color = e.get("sel", Palette.UI_ACCENT)
 	if sel:
-		# Elegida: fondo claro, marco grueso dorado y una muesca abajo (se ve sin el color).
-		b.draw_rect(r, Color(Palette.UI_ACCENT, 0.16))
-		b.draw_rect(r.grow(-1.5), Palette.UI_ACCENT, false, 3.0)
-		var c := Vector2(r.size.x * 0.5, 1.5)
-		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 0), c + Vector2(10, 0), c + Vector2(0, 10)]), Palette.UI_ACCENT)
-	elif b.is_hovered():
-		b.draw_rect(r, Palette.velo(0.07))
-		b.draw_rect(r.grow(-1), Palette.velo(0.35), false, 1.0)
-	if b.has_focus() and not sel:
-		b.draw_rect(r.grow(-1), Palette.hover_texto(), false, 2.0)
+		var spx := float(e.get("sel_px", 3))
+		b.draw_rect(r, Color(acento, float(e.get("sel_relleno_alfa", 0.16))))
+		b.draw_rect(r.grow(-spx * 0.5), acento, false, spx)
+		var c := Vector2(r.size.x * 0.5, spx * 0.5)
+		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-10, 0), c + Vector2(10, 0), c + Vector2(0, 10)]), acento)
+	if b.is_hovered() and not b.disabled:
+		var hc: Color = e.get("hover_borde", Palette.UI_TEXT)
+		var hpx := float(e.get("hover_px", 2))
+		if not sel:
+			b.draw_rect(r, Color(hc, float(e.get("hover_relleno_alfa", 0.06))))
+			b.draw_rect(r.grow(-hpx * 0.5), Color(hc, float(e.get("hover_alfa", 0.85))), false, hpx)
+		var n := b.find_child("Nombre", true, false) as Label
+		if n != null:
+			var nr := Rect2(n.get_global_rect().position - b.get_global_rect().position, n.size)
+			var w := minf(nr.size.x - 8.0, Hud.font_b.get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n.get_theme_font_size("font_size")).x)
+			var sub := float(e.get("hover_subrayado_px", 3))
+			b.draw_rect(Rect2(nr.get_center().x - w * 0.5, nr.end.y - 1.0, w, sub), Color(hc, float(e.get("hover_alfa", 0.85))))
+	if b.has_focus():
+		var fr := r
+		MenuColorido.anillo(b.get_canvas_item(), fr, e.get("foco", Palette.UI_TEXT), float(e.get("foco_px", 3)), float(e.get("foco_aire_px", 2)), 4)
 
 
 ## Tamaño de las tarjetas para que las siete entren en la columna sin barra (1366×768 a 4K).
@@ -241,7 +271,14 @@ func _acomodar() -> void:
 # ---------------------------------------------------------------- Teclado y ratón
 
 func _input(ev: InputEvent) -> void:
-	if not is_visible_in_tree() or not (ev is InputEventKey) or not ev.pressed:
+	if not is_visible_in_tree():
+		return
+	# --- proceso/108 --- con el mando: B vuelve (la cruz ya mueve el foco y A aprieta)
+	if ev is InputEventJoypadButton and ev.pressed and ev.is_action("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		volver.emit()
+		return
+	if not (ev is InputEventKey) or not ev.pressed:
 		return
 	var foco := get_viewport().gui_get_focus_owner()
 	var en_boton := foco != null and foco in [_b_volver, _b_elegir, _b_jugar]
@@ -310,14 +347,24 @@ func _dibujar_ficha() -> void:
 	if not a.is_empty():
 		var lado := minf(r.size.y * 0.95, r.size.x * 0.62)
 		var dst := Rect2(r.end - Vector2(lado, lado) - Vector2(16, 12), Vector2(lado, lado))
-		var alfa := float(FichaPueblo.cfg().get("fondo_alfa", 0.42))
 		# --- menú colorido --- (proceso/80) con el tema claro, el hito lavado sobre el algodón
-		_det.draw_texture_rect(a["tex"], dst, false, Color(1, 1, 1, alfa * 0.6) if Palette.claro() else Color(0.5, 0.47, 0.43, alfa))
+		_det.draw_texture_rect(a["tex"], dst, false, mod_fondo())
 		var fondo := Color(Hud.MARCO.color("fondo_abajo", "13110e")) if Palette.claro() else Color("13110e")
 		var izq := dst.position.x
 		_det.draw_polygon(PackedVector2Array([Vector2(izq, dst.position.y), Vector2(izq + lado * 0.45, dst.position.y), Vector2(izq + lado * 0.45, dst.end.y), Vector2(izq, dst.end.y)]),
 			PackedColorArray([Color(fondo, 0.85), Color(fondo, 0.0), Color(fondo, 0.0), Color(fondo, 0.85)]))
 		_det.draw_rect(Rect2(dst.position.x, dst.position.y, lado, lado * 0.22), Color(fondo, 0.0))
+		# --- proceso/108 --- respaldo del texto sobre el cuadro: un velo del papel encima del hito,
+		# para que la letra atenuada siga a 4,5:1 sobre lo más oscuro (o claro) de la pintura
+		# (estados_menu.<tema>.ficha_velo; lo mide tests/menu_contraste.gd con cada cuadro).
+		var ev := MenuColorido.estados()
+		_det.draw_rect(dst, Color(ev.get("ficha_velo", Palette.UI_BG), float(ev.get("ficha_velo_alfa", 0.0))))
+
+
+## Modulado del hito pintado de fondo (lo usa también tests/menu_contraste.gd).
+static func mod_fondo() -> Color:
+	var alfa := float(FichaPueblo.cfg().get("fondo_alfa", 0.42))
+	return Color(1, 1, 1, alfa * 0.6) if Palette.claro() else Color(0.5, 0.47, 0.43, alfa)
 
 
 func _mostrar() -> void:
@@ -424,6 +471,57 @@ func _mostrar() -> void:
 		b.add_child(_fila_texto(k, f["pico"]))
 	b.add_child(_titulo("Toma los sitios sagrados"))
 	b.add_child(_fila_texto(k, f["guia"]))
+	_accesibles(_cuerpo)
+
+
+## --- proceso/108 --- Lo que tiene ayuda en la ficha (dificultad, unidades, edificios, hitos, edad)
+## se alcanza con Tab o con el mando, con filete en hover y anillo en foco; con el foco, la ayuda
+## sale en la pista de abajo (o de arriba, si taparía lo enfocado), sin depender del ratón.
+func _accesibles(n: Node) -> void:
+	for ch in n.get_children():
+		if ch is Control and (ch as Control).tooltip_text != "" and (ch as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			var c := ch as Control
+			c.tooltip_text = MenuColorido.envolver(c.tooltip_text)
+			c.focus_mode = Control.FOCUS_ALL
+			c.draw.connect(func() -> void: _dibujar_chip(c))
+			c.mouse_entered.connect(func() -> void:
+				c.set_meta("hover", true)
+				c.queue_redraw())
+			c.mouse_exited.connect(func() -> void:
+				c.set_meta("hover", false)
+				c.queue_redraw())
+			c.focus_entered.connect(func() -> void:
+				c.queue_redraw()
+				_mostrar_pista(c))
+			c.focus_exited.connect(func() -> void:
+				c.queue_redraw()
+				_pista.visible = false)
+		_accesibles(ch)
+
+
+func _dibujar_chip(c: Control) -> void:
+	var e: Dictionary = MenuColorido.estados().get("chip", {})
+	var r := Rect2(Vector2.ZERO, c.size).grow(3)
+	if c.has_focus():
+		MenuColorido.anillo(c.get_canvas_item(), r, e.get("foco", Palette.UI_TEXT), float(e.get("foco_px", 2)), 1.0, 4)
+	elif c.get_meta("hover", false):
+		var px := float(e.get("hover_px", 2))
+		c.draw_rect(r.grow(-px * 0.5), e.get("hover_borde", Palette.UI_TEXT), false, px)
+
+
+func _mostrar_pista(c: Control) -> void:
+	var l := _pista.get_child(0) as Label
+	l.text = c.tooltip_text
+	_pista.reset_size()
+	_pista.visible = true
+	await get_tree().process_frame
+	if not is_instance_valid(c) or not c.has_focus():
+		return
+	var cr := c.get_global_rect()
+	var abajo := Vector2(_det.size.x - _pista.size.x - 40.0, _det.size.y - _pista.size.y - 40.0)
+	_pista.position = abajo
+	if Rect2(_det.global_position + abajo, _pista.size).intersects(cr.grow(6)):
+		_pista.position = Vector2(abajo.x, 40.0)
 
 
 func _fichas_de(k: String, items: Array, con_edad: bool) -> HFlowContainer:

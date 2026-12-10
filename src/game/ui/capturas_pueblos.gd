@@ -160,6 +160,9 @@ func _estado(hover: String, apretar: String, foco: String, apagar: String, mando
 	if hover != "":
 		var c := _item(hover)
 		if c != null:
+			if _s._cuerpo.is_ancestor_of(c): # que se vea antes de pasarle el ratón
+				_s._scroll.ensure_control_visible(c)
+				await _frames(3)
 			_mover(_centro(c))
 			await _frames(3)
 			_mover(_centro(c) + Vector2(1, 1))
@@ -176,7 +179,7 @@ func _estado(hover: String, apretar: String, foco: String, apagar: String, mando
 ## Foco que llega por el teclado (o el mando): el anterior con grab_focus y un paso con Tab o con
 ## la flecha, así Godot lo marca como foco de teclado (el anillo se ve).
 func _foco_teclado(c: Control, mando: bool) -> void:
-	if c in _s._tarjetas:
+	if c is Button and c in _s._tarjetas:
 		var i := _s._tarjetas.find(c)
 		var j := posmod(i - 1, _s._tarjetas.size())
 		_s._tarjetas[j].grab_focus()
@@ -247,6 +250,7 @@ func _serie(dir: String) -> void:
 				["ayuda_dificultad", "ayuda:0", "", "", ""],
 				["ayuda_unidad", "ayuda:2", "", "", ""],
 				["ayuda_hito", "ayuda:6", "", "", ""],
+				["ayuda_foco_teclado", "", "", "ayuda:2", ""],
 			]
 			for e: Array in estados:
 				await _abrir("etiopia")

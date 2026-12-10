@@ -404,6 +404,29 @@
       }
     }
   },
+  "estados_menu": {
+    "_doc": "--- proceso/108 --- Estados de lo que se toca en el menú y en la pantalla de pueblos (tarjetas, botones de papel, botones de color con faja, ayudas), por tema. MenuColorido.estados(tema) los lee; tests/menu_contraste.gd mide cada par contra los dos extremos de «fondo» (el papel más oscuro y el más claro que puede quedar detrás) y falla debajo de WCAG 2.2: texto 4,5:1, bordes, anillos y foco 3:1. Reglas: el hover nunca baja el contraste (oscurece, no aclara) y suma una señal que no es solo color (un filete de hover_px); el foco del teclado o del mando es un anillo de foco_px separado foco_aire_px del borde, distinto del hover y de la elegida. Lo deshabilitado (WCAG lo exime) igual se lee a 3:1. *_alfa: con alfa sobre el fondo.",
+    "claro": {
+      "fondo": ["e2d3b6", "fffaf0"],
+      "tarjeta": { "hover_borde": "2b2233", "hover_alfa": 0.85, "hover_px": 2, "hover_relleno_alfa": 0.06, "hover_subrayado_px": 3, "sel": "8a4b00", "sel_px": 3, "sel_relleno_alfa": 0.16, "foco": "140f1c", "foco_px": 3, "foco_aire_px": 2 },
+      "boton": { "hover_borde": "2b2233", "hover_px": 2, "apretado_borde": "8a4b00", "apretado_px": 3, "foco": "140f1c", "foco_px": 3, "foco_aire_px": 3, "apagado_texto": "6b6070", "apagado_borde": "8f8577" },
+      "tejido": { "hover_oscurece": 0.1, "apretado_oscurece": 0.2, "hover_borde_sobre_oscuro": "f2c14e", "hover_borde_sobre_claro": "8a4b00", "hover_px": 3, "foco": "140f1c", "foco_px": 3, "foco_aire_px": 4, "apagado_gris": "77706a", "apagado_mezcla": 0.55 },
+      "ayuda": { "fondo": "fffaf0", "texto": "2b2233", "borde": "8a4b00", "borde_px": 2, "texto_px": 16, "columnas": 56 },
+      "chip": { "hover_borde": "2b2233", "hover_px": 2, "foco": "140f1c", "foco_px": 2 },
+      "ficha_velo": "f6eedd",
+      "ficha_velo_alfa": 0.62
+    },
+    "oscuro": {
+      "fondo": ["0a0a0a", "2f2a24"],
+      "tarjeta": { "hover_borde": "ece8e1", "hover_alfa": 0.85, "hover_px": 2, "hover_relleno_alfa": 0.07, "hover_subrayado_px": 3, "sel": "e3b23c", "sel_px": 3, "sel_relleno_alfa": 0.16, "foco": "ffffff", "foco_px": 3, "foco_aire_px": 2 },
+      "boton": { "hover_borde": "ece8e1", "hover_px": 2, "apretado_borde": "e3b23c", "apretado_px": 3, "foco": "ffffff", "foco_px": 3, "foco_aire_px": 3, "apagado_texto": "9a958c", "apagado_borde": "6f6a62" },
+      "tejido": { "hover_oscurece": 0.1, "apretado_oscurece": 0.2, "hover_borde_sobre_oscuro": "f2c14e", "hover_borde_sobre_claro": "8a4b00", "hover_px": 3, "foco": "ffffff", "foco_px": 3, "foco_aire_px": 4, "apagado_gris": "77706a", "apagado_mezcla": 0.55 },
+      "ayuda": { "fondo": "1c1a17", "texto": "ece8e1", "borde": "e3b23c", "borde_px": 2, "texto_px": 16, "columnas": 56 },
+      "chip": { "hover_borde": "ece8e1", "hover_px": 2, "foco": "ffffff", "foco_px": 2 },
+      "ficha_velo": "13110e",
+      "ficha_velo_alfa": 0.5
+    }
+  },
   "temas": {
     "_doc": "--- menú colorido --- (proceso/80; Palette.tema) Colores de la interfaz por tema. «oscuro»: el de siempre (papel de tierra, letra clara), el del HUD. «claro»: algodón y tinta, el del menú principal y sus pantallas (campañas, a medida, red, opciones, créditos); el HUD lo usa solo si hud_estilo.tema_hud es «claro». Hex sin # (8 cifras: con alfa). tests/test_paleta.gd mide el contraste WCAG de texto, atenuado, acento, bueno, malo y neutro sobre el papel más oscuro del tema claro (menu_colorido.papel.papel_min), y el blanco de sobre_color sobre cada color de botón de menu_colorido.",
     "oscuro": {
