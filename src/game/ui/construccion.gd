@@ -33,8 +33,6 @@ static func material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _shader
 	m.set_shader_parameter("filo", color("filo", "fff2c4"))
-	m.set_shader_parameter("alfa_relleno", num("alfa_relleno", 0.22))
-	m.set_shader_parameter("alfa_filo", num("alfa_filo", 0.95))
 	m.set_shader_parameter("rayas", num("rayas_por_casilla", 2.5))
 	m.set_shader_parameter("vel", num("rayas_vel", 0.35))
 	pintar(m, "ok")
@@ -50,4 +48,10 @@ static func pintar(m: Material, estado: String) -> void:
 		c = color("invalido", "e8432e")
 	elif estado == "puerta":
 		c = Color("e3b23c").lightened(0.25)
-	(m as ShaderMaterial).set_shader_parameter("color", c)
+	var sm := m as ShaderMaterial
+	sm.set_shader_parameter("color", c)
+	# --- proceso/101 --- holograma claro; con «Indicadores marcados», más cuerpo
+	sm.set_shader_parameter("alfa_relleno", Indicadores.alfa(num("alfa_relleno", 0.22)))
+	sm.set_shader_parameter("alfa_filo", Indicadores.alfa(num("alfa_filo", 0.95)))
+	sm.set_shader_parameter("alfa_lineas", Indicadores.alfa(num("lineas_alfa", 0.3)))
+	sm.set_shader_parameter("alfa_trama", Indicadores.alfa(num("trama_alfa", 0.22)))

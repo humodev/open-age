@@ -6,31 +6,22 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 |---|---|---|
 | aldeano | meshy | 12 |
 | animal | procedural | 18 |
-| edificio | pipeline_local | 99 |
+| edificio | pipeline_local | 90 |
 | kaykit | kaykit | 1 |
 | montado | meshy | 2 |
 | montado | pipeline_local | 10 |
 | paisaje | meshy | 10 |
 | paisaje | poly_haven | 4 |
 | paisaje | procedural | 13 |
-| pieza | procedural | 19 |
-| recinto | recinto | 112 |
+| pieza | kit_blender | 9 |
+| pieza | procedural | 10 |
+| recinto | recinto | 121 |
 | sin_uso | meshy | 24 |
-| sin_uso | pipeline_local | 49 |
+| sin_uso | pipeline_local | 58 |
 | soldado | meshy | 23 |
 
 ## Para rehacer primero en Meshy (prioridad alta)
 
-- `local/colonial_almacen` (castilla, francia, holanda, invasores, paulistas, portugal): Paint agrisó el encalado y el techo quedó gris oscuro; caja simple
-- `recinto/adal_hito_economia` (adal): sin mezquita: FLUX la pintó con cruz; Meshy con una referencia propia la daría
-- `recinto/adal_maravilla` (adal): Harar sin su mezquita (FLUX la pintó con cruz)
-- `recinto/ayutthaya_torre` (ayutthaya): el pipeline no da el encalado: dos intentos fallaron y quedó un recinto chico
-- `recinto/colonial_casa_castilla` (castilla): casa procedural de cajas: el pipeline no dio las paredes encaladas
-- `recinto/colonial_casa_francia` (francia): casa procedural de cajas: el pipeline no dio las paredes encaladas
-- `recinto/colonial_casa_invasores` (invasores): casa procedural de cajas: el pipeline no dio las paredes encaladas
-- `recinto/colonial_casa_portugal` (portugal): casa procedural de cajas: el pipeline no dio las paredes encaladas
-- `recinto/neutral_lalibela` (neutral): iglesia procedural de cajas en un foso pintado: sin profundidad real
-- `recinto/tawantinsuyu_qorikancha` (tawantinsuyu): las salas de adentro son la kallanka con ventanas; la piedra fina se lee como sillería pareja, no poligonal
 - `sol_ayutthaya_guerrero` (ayutthaya): rehacer en Meshy con armadura (pecho desnudo, chong kraben oscuro, paño de cabeza rojo (el color del equipo)); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 - `sol_ayutthaya_hondero` (ayutthaya): rehacer en Meshy con armadura (chaqueta corta roja, chong kraben oscuro, banda cruzada); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
 - `sol_ayutthaya_lancero` (ayutthaya): rehacer en Meshy con armadura (chaqueta roja (el color del equipo) cerrada, chong kraben oscuro, casco de punta lacado [verificar]); hoja nueva: la armadura dibujada en la hoja y el rojo plano solo en el tabardo (una franja de adelante y atrás, del pecho a medio muslo) y la faja; el resto de la ropa en su color natural; el arma, el escudo y el carcaj siguen como piezas
@@ -84,18 +75,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 **KayKit**: `tools/kaykit_extraer.py` (CC0).
 
 ## Edificios (modelo suelto)
-
-### `local/adal_casa`
-
-- **Usos:** adal · `casa` (Casa de patio)
-- **Fuente:** pipeline_local (proceso 66)
-- **GLB:** `assets/generados/modelos/local/adal_casa.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_66/adal_casa_41.png` (semilla 41)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A two-storey Harari stone house (gey gar): a plain rectangular block of rough stone plastered in ochre and white, a flat roof with a low parapet, a small carved wooden door and two tiny windows. Architecture of Harar and the Adal Sultanate in the Horn of Africa, 16th century: rectangular houses of rough stone set in mud, plastered in ochre and white, flat roofs with a low parapet, small wooden doors and tiny windows; tents of woven goat hair for the army. No domes on houses, no gothic arches, no tiles. Team-color details, large and clearly visible from above: a cloth curtain in the doorway and a cloth band under the roof parapet, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.
-- **Receta:** `proceso/66-todo-en-3d-local/piezas_66.json` → `adal_casa` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 15, "faja": 0.15})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (16.7 %)
-- **Debilidades:** Paint corrió el revoque ocre al naranja y el techo plano salió a cuatro aguas
-- **Rehacer en Meshy:** media — Paint corrió el revoque ocre al naranja y el techo plano salió a cuatro aguas
 
 ### `local/adal_cuartel`
 
@@ -241,18 +220,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
 
-### `local/ayutthaya_fortaleza_rio`
-
-- **Usos:** ayutthaya · `fortaleza_rio` (Fortaleza de la isla)
-- **Fuente:** pipeline_local (proceso 58)
-- **GLB:** `assets/generados/modelos/local/ayutthaya_fortaleza_rio.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_58_v2/ayutthaya_fortaleza_rio_21.png` (semilla 21)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A whitewashed brick river fort: a polygonal bastion with leaf-shaped merlons and a gate tower with a tiered dark roof. Secular architecture of 17th-century Ayutthaya in Siam: teak houses raised on stilts with steep gable roofs with curved finials, whitewashed brick buildings with tiered roofs; all roofs covered with dark grey-brown weathered shingles or dark tiles, never red or orange; leaf-shaped merlons (bai sema) only on forts. No statues, no Buddha images, no neighbouring houses. Team-color details, large and clearly visible from above: plain rectangular cloth flags on two tall poles, a wide cloth band under the eaves and cloth awnings over the doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
-- **Receta:** `data/gen3d_piezas.json` → `ayutthaya_fortaleza_rio` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 15, "faja": 0.08})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (11.1 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
-
 ### `local/ayutthaya_guardia_extranjera`
 
 - **Usos:** ayutthaya · `guardia_extranjera` (Guardia extranjera)
@@ -361,18 +328,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
 
-### `local/birmanos_casa`
-
-- **Usos:** birmanos · `casa` (Ein)
-- **Fuente:** pipeline_local (proceso 66)
-- **GLB:** `assets/generados/modelos/local/birmanos_casa.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_66/birmanos_casa_41.png` (semilla 41)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A Burmese house (ein) of dark brown teak raised on wooden stilts, walls of woven bamboo mats, a steep gable roof of dark thatch, a wooden ladder up to the door, a small veranda. Burmese architecture of the Toungoo and Konbaung kingdoms on the Irrawaddy: dark brown teak wood, houses raised on stilts, steep gable roofs of dark wooden shingles or thatch, tiered roofs (pyatthat) with carved wooden finials, white and gold bell-shaped stupas. Not Thai: no prang towers. Roofs never red or orange. Team-color details, large and clearly visible from above: a cloth curtain in the doorway and a cloth hanging over the veranda rail, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.
-- **Receta:** `proceso/66-todo-en-3d-local/piezas_66.json` → `birmanos_casa` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 15, "faja": 0.15})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (27.4 %)
-- **Debilidades:** el techo salió azul oscuro (se puede confundir con el equipo azul)
-- **Rehacer en Meshy:** media — el techo salió azul oscuro (se puede confundir con el equipo azul)
-
 ### `local/birmanos_cuartel`
 
 - **Usos:** birmanos · `cuartel` (Cuartel)
@@ -384,18 +339,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (25.7 %)
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
-
-### `local/colonial_almacen`
-
-- **Usos:** invasores · `deposito` (Depósito); castilla · `deposito` (Depósito); portugal · `deposito` (Depósito); holanda · `deposito` (Depósito); francia · `deposito` (Depósito); paulistas · `deposito` (Depósito)
-- **Fuente:** pipeline_local (proceso 66)
-- **GLB:** `assets/generados/modelos/local/colonial_almacen.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_66/colonial_almacen_42.png` (semilla 42)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A two-storey colonial warehouse (armazem) of whitewashed rubble stone with big double wooden doors and a hoist beam over the upper door, a hipped roof of dark brown tiles, wooden barrels and crates stacked in front. Iberian and Dutch colonial architecture of 16th and 17th century South America: thick whitewashed adobe or rubble walls, small barred windows, heavy wooden doors, roofs of weathered dark brown clay tiles (never orange or red), plain wooden beams. No gothic spires, no ornate baroque facade. Team-color details, large and clearly visible from above: a cloth awning over the big doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat dark charcoal grey background, no ground, no grass, no terrain, no people, no cast shadow.
-- **Receta:** `proceso/66-todo-en-3d-local/piezas_66.json` → `colonial_almacen` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 8, "faja": 0.12})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (13.1 %)
-- **Debilidades:** Paint agrisó el encalado y el techo quedó gris oscuro; caja simple
-- **Rehacer en Meshy:** alta — Paint agrisó el encalado y el techo quedó gris oscuro; caja simple
 
 ### `local/colonial_casa_ladrillo`
 
@@ -588,18 +531,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** sin color (sagrado): solo el estandarte del juego
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
-
-### `local/etiopia_maravilla`
-
-- **Usos:** etiopia · `maravilla` (Fasil Gəbbi)
-- **Fuente:** pipeline_local (proceso 58)
-- **GLB:** `assets/generados/modelos/local/etiopia_maravilla.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_58_v2/etiopia_maravilla_21.png` (semilla 21)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Fasil Ghebbi: a large two-story castle of brown stone with round domed corner towers and a tall square tower with a flat roof. Ethiopian highland architecture of the 16th and 17th centuries: round houses with walls of brown fieldstone or wattle and daub and steep conical grass thatch roofs; royal tents; in Gondar, castles of brown stone with round corner towers topped by small domes. No gothic arches, no roof tiles, no European crenellated keeps. Team-color details, large and clearly visible from above: cloth awnings over the upper windows and pennants on the towers, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
-- **Receta:** `data/gen3d_piezas.json` → `etiopia_maravilla` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.15, "cumbrera": 0.08})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (24.1 %)
-- **Debilidades:** al pasar a 4×4 queda más alta que ancha
-- **Rehacer en Meshy:** media — al pasar a 4×4 queda más alta que ancha
 
 ### `local/etiopia_mercado`
 
@@ -901,18 +832,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
 
-### `local/mapuches_rewe_caballeria_65b`
-
-- **Usos:** mapuches · `rewe_caballeria` (Kawellu)
-- **Fuente:** pipeline_local (proceso 65)
-- **GLB:** `assets/generados/modelos/local/mapuches_rewe_caballeria_65b.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_65/mapuches_rewe_caballeria_32.png` (semilla 32)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Mapuche horse shelter of southern Chile: a long low open-sided shelter of rough unworked wooden poles with a thick rounded roof of golden grass thatch, the roof ridge smooth and plain; in front, a hitching rail of rough poles with sheepskin saddle pads and rawhide ropes. No cross, no religious symbol, no finial, no pole or ornament on top of the roof, no stone, no tiles, no planks, no windows. Team-color details, large and clearly visible from above: woolen saddle blankets hanging over the hitching rail, painted in one flat uniform pure bright red, the only red in the picture; everything else keeps its natural tones. One single building as a 3D model reference: three-quarter view from above at about 40 degrees, so the top, the front and one side are all visible and the depth reads clearly; the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.
-- **Receta:** `proceso/65-recintos-locales/piezas_65.json` → `mapuches_rewe_caballeria_65b` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 15, "faja": 0.15, "cumbrera": 0.08})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (23.7 %)
-- **Debilidades:** galpón bajo y largo: con el tope de estiramiento queda bajo para un hito de 4×4
-- **Rehacer en Meshy:** media — galpón bajo y largo: con el tope de estiramiento queda bajo para un hito de 4×4
-
 ### `local/mapuches_rewe_lonko`
 
 - **Usos:** mapuches · `rewe_lonko` (Nguillatuwe del rewe)
@@ -925,18 +844,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
 
-### `local/mapuches_rewe_malon`
-
-- **Usos:** mapuches · `rewe_malon` (Malón del toqui)
-- **Fuente:** pipeline_local (proceso 58)
-- **GLB:** `assets/generados/modelos/local/mapuches_rewe_malon.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_58_v2/mapuches_rewe_malon_21.png` (semilla 21)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A large oval ruka with a thick grass thatch roof and a tall bundle of colihue cane lances leaning against it. Mapuche architecture of southern Chile: oval ruka houses of wooden poles and woven branches with a thick rounded roof of golden grass thatch reaching almost to the ground, one low doorway; rough unworked wooden pole fences. No stone masonry, no roof tiles, no gable roofs of planks, no crenellations, no windows. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
-- **Receta:** `data/gen3d_piezas.json` → `mapuches_rewe_malon` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.2})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (16.7 %)
-- **Debilidades:** ruka suelta agrandada parejo: se lee como una casa gigante
-- **Rehacer en Meshy:** media — ruka suelta agrandada parejo: se lee como una casa gigante
-
 ### `local/mapuches_rewe_monte`
 
 - **Usos:** mapuches · `rewe_monte` (Pewenal)
@@ -948,18 +855,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (27.7 %)
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
-
-### `local/mapuches_weichan`
-
-- **Usos:** mapuches · `weichan` (Gran weichan)
-- **Fuente:** pipeline_local (proceso 58)
-- **GLB:** `assets/generados/modelos/local/mapuches_weichan.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_58_v2/mapuches_weichan_21.png` (semilla 21)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A war council shelter: a round open-sided shelter on posts with a conical grass thatch roof, a ring of tall colihue lances standing upright around it. Mapuche architecture of southern Chile: oval ruka houses of wooden poles and woven branches with a thick rounded roof of golden grass thatch reaching almost to the ground, one low doorway; rough unworked wooden pole fences. No stone masonry, no roof tiles, no gable roofs of planks, no crenellations, no windows. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
-- **Receta:** `data/gen3d_piezas.json` → `mapuches_weichan` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.2})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (29.7 %)
-- **Debilidades:** ruka suelta agrandada parejo: se lee como una casa gigante
-- **Rehacer en Meshy:** media — ruka suelta agrandada parejo: se lee como una casa gigante
 
 ### `local/palmares_almacen_alimento`
 
@@ -1201,18 +1096,6 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
 - **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
 
-### `local/tawantinsuyu_maravilla`
-
-- **Usos:** tawantinsuyu · `maravilla` (Ollantaytambo)
-- **Fuente:** pipeline_local (proceso 58)
-- **GLB:** `assets/generados/modelos/local/tawantinsuyu_maravilla.glb`
-- **Referencia:** `/mnt/games/01_Projects/comfyui/output/edificios_58_v2/tawantinsuyu_maravilla_21.png` (semilla 21)
-- **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Ollantaytambo as one compact monument: long stepped agricultural stone terraces climbing to a top platform with a wall of six enormous pink granite monoliths, a fieldstone storehouse with steep ichu thatch on one side. Inca architecture: walls of grey fieldstone or finely fitted polygonal stone blocks, trapezoidal doorways and trapezoidal niches, steep roofs of thick bundled golden ichu straw thatch with visible thickness and ragged edges. No crenellations, no battlements, no round towers, no conical tower caps, no timber framing, no wooden shingles, no roof tiles, no chimneys, no windows with frames. Team-color details, large and clearly visible from above: cloth bands along the terrace edges, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
-- **Receta:** `data/gen3d_piezas.json` → `tawantinsuyu_maravilla` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 22, "faja": 0.15, "cumbrera": 0.12})
-- **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (4.1 %)
-- **Debilidades:** al pasar a 4×4 queda más alta que ancha
-- **Rehacer en Meshy:** media — al pasar a 4×4 queda más alta que ancha
-
 ### `local/tawantinsuyu_qollqa`
 
 - **Usos:** tawantinsuyu · `qollqa` (Qollqa)
@@ -1275,6 +1158,16 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ## Recintos (armados por partes)
 
+### `recinto/adal_casa_kit`
+
+- **Usos:** adal · `casa` (Casa de patio)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.adal_casa_kit` — Casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): piedra revocada en ocre claro, dos cuerpos de techo plano con pretil y vigas que asoman, puerta de tablas con el toldo del equipo.
+- **Piezas:** `kit/harar_casa`
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): revoque ocre gastado, techo plano con pretil
+- **Rehacer en Meshy:** baja — casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): revoque ocre gastado, techo plano con pretil
+
 ### `recinto/adal_centro`
 
 - **Usos:** adal · `centro` (Campamento del imán)
@@ -1296,7 +1189,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, piedras, vasijas
 - **Muros:** jugol
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/adal_fortaleza`
@@ -1308,20 +1201,20 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** canon, estandarte
 - **Muros:** jugol
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
-### `recinto/adal_hito_economia`
+### `recinto/adal_hito_economia_kit`
 
 - **Usos:** adal · `hito_economia` (Hito de la abundancia)
-- **Fuente:** recinto (proceso 66)
-- **Receta:** `data/arte_recintos.json → recintos.adal_hito_economia` — Hito de la abundancia: barrio de Harar con casas de piedra de techo plano y el mercado; el color del equipo, en la faja del muro. Sin mezquita: FLUX la pintó dos veces con cruz (proceso/66).
-- **Piezas:** `local/adal_casa`
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.adal_hito_economia_kit` — Hito de la abundancia (proceso/100, segunda tanda): barrio de Harar con casas de piedra revocada de techo plano hechas a mano (kit/harar_casa por reemplazo de local/adal_casa), el mercado y la mezquita encalada con su alminar (sagrada: sin color del equipo ni símbolos).
+- **Piezas:** `kit/harar_mezquita`, `local/adal_casa`
 - **Utilería (Recintos._prop):** fardos, puesto, vasijas
 - **Muros:** jugol
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** sin mezquita: FLUX la pintó con cruz; Meshy con una referencia propia la daría
-- **Rehacer en Meshy:** alta — sin mezquita: FLUX la pintó con cruz; Meshy con una referencia propia la daría
+- **Debilidades:** barrio de Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda)
+- **Rehacer en Meshy:** baja — barrio de Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda)
 
 ### `recinto/adal_hito_guerra`
 
@@ -1335,17 +1228,17 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
-### `recinto/adal_maravilla`
+### `recinto/adal_maravilla_kit`
 
 - **Usos:** adal · `maravilla` (Maravilla)
-- **Fuente:** recinto (proceso 66)
-- **Receta:** `data/arte_recintos.json → recintos.adal_maravilla` — Harar: el Jugol en anillo irregular con torres, la puerta torre y el caserío de techos planos alrededor del mercado (sin mezquita hasta tener una que no salga con cruz).
-- **Piezas:** `local/adal_casa`, `local/adal_torre`
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.adal_maravilla_kit` — Harar (proceso/100, segunda tanda): el Jugol en anillo irregular con torres, la puerta torre, la mezquita encalada con su alminar al medio (sagrada: sin color del equipo ni símbolos) y el caserío de techos planos (kit/harar_casa) alrededor del mercado.
+- **Piezas:** `kit/harar_mezquita`, `local/adal_casa`, `local/adal_torre`
 - **Utilería (Recintos._prop):** puesto
 - **Muros:** jugol
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** Harar sin su mezquita (FLUX la pintó con cruz)
-- **Rehacer en Meshy:** alta — Harar sin su mezquita (FLUX la pintó con cruz)
+- **Debilidades:** Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda); el alminar es uno solo y cuadrado [verificar la forma del siglo XVI]
+- **Rehacer en Meshy:** baja — Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda); el alminar es uno solo y cuadrado [verificar la forma del siglo XVI]
 
 ### `recinto/adal_mercado`
 
@@ -1370,17 +1263,37 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** torres y puertas son cajas con color por vértice
 - **Rehacer en Meshy:** media — torres y puertas son cajas con color por vértice
 
-### `recinto/ayutthaya_torre`
+### `recinto/ayutthaya_fortaleza_rio_kit`
 
-- **Usos:** ayutthaya · `torre` (Fortín de río)
-- **Fuente:** recinto (proceso 65)
-- **Receta:** `data/arte_recintos.json → recintos.ayutthaya_torre` — Fortín de río (2×2): cuadrado de ladrillo encalado con almenas en hoja y baluartes en las esquinas, la sala de la guardia adentro, un cañón y dos banderas. El pipeline lo cerró dos veces en una caja oscura (proceso/65).
-- **Piezas:** `local/ayutthaya_almacen_mina`
-- **Utilería (Recintos._prop):** canon, estandarte
+- **Usos:** ayutthaya · `fortaleza_rio` (Fortaleza de la isla)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.ayutthaya_fortaleza_rio_kit` — Fortaleza de la isla (proceso/100), armada con el kit de murallas: un pom de ladrillo encalado de seis lados con bai sema y seis baluartes, cañones, la orilla con dos barcas, el cuartel y el polvorín.
+- **Piezas:** `local/ayutthaya_almacen_mina`, `local/ayutthaya_casa`, `local/ayutthaya_cuartel`
+- **Utilería (Recintos._prop):** agua, canoa, canon, estandarte, piedras
 - **Muros:** ladrillo_encalado
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** el pipeline no da el encalado: dos intentos fallaron y quedó un recinto chico
-- **Rehacer en Meshy:** alta — el pipeline no da el encalado: dos intentos fallaron y quedó un recinto chico
+- **Debilidades:** pom de seis lados armado con el kit de ladrillo encalado (proceso/100); el agua es una lámina, no toca el río del mapa
+- **Rehacer en Meshy:** baja — pom de seis lados armado con el kit de ladrillo encalado (proceso/100); el agua es una lámina, no toca el río del mapa
+
+### `recinto/ayutthaya_torre_kit`
+
+- **Usos:** ayutthaya · `torre` (Fortín de río)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.ayutthaya_torre_kit` — Torre de Ayutthaya (proceso/100, segunda tanda): la torre de ladrillo encalado del kit con bai sema, revoque gastado y paños del equipo, sobre un zócalo, con el pabellón de vigía de madera y techo de teja oscura en dos tramos. Reemplaza al recinto chico del pipeline que no daba el encalado.
+- **Piezas:** `kit/pom_torre`
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella
+- **Rehacer en Meshy:** baja — torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella
+
+### `recinto/birmanos_casa_kit`
+
+- **Usos:** birmanos · `casa` (Ein)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.birmanos_casa_kit` — Casa birmana sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda): postes de teca, piso de tablas con galería, paredes de esterilla de caña, techo de paja pardo a dos aguas (el de antes salió azul oscuro y se confundía con el equipo azul) y el toldo del equipo.
+- **Piezas:** `kit/birmana_casa`
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve
+- **Rehacer en Meshy:** baja — casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve
 
 ### `recinto/birmanos_centro`
 
@@ -1391,7 +1304,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, fardos
 - **Muros:** ladrillo_birmano
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/birmanos_deposito`
@@ -1414,7 +1327,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** canon, estandarte
 - **Muros:** ladrillo_birmano
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/birmanos_hito_economia`
@@ -1437,7 +1350,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Piezas:** `local/birmanos_zedi`
 - **Muros:** ladrillo_birmano
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/birmanos_maravilla`
@@ -1449,7 +1362,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte
 - **Muros:** ladrillo_birmano
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/birmanos_mercado`
@@ -1484,7 +1397,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fogon, platea
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/canaris_cuartel`
@@ -1496,7 +1409,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fogon, lanza, pila_lena
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/canaris_deposito`
@@ -1508,7 +1421,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/canaris_fortaleza`
@@ -1520,7 +1433,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, piedras
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/canaris_hito_economia`
@@ -1532,7 +1445,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/canaris_hito_guerra`
@@ -1544,7 +1457,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, fogon, lanza
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/canaris_maravilla`
@@ -1556,7 +1469,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, fogon, llama
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/canaris_mercado`
@@ -1579,7 +1492,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/caranquis_centro`
@@ -1603,7 +1516,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fogon, lanza, pila_lena
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/caranquis_deposito`
@@ -1615,7 +1528,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/caranquis_fortaleza`
@@ -1627,7 +1540,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, piedras
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/caranquis_hito_economia`
@@ -1639,7 +1552,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/caranquis_hito_guerra`
@@ -1651,7 +1564,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, fogon, lanza
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/caranquis_maravilla`
@@ -1686,7 +1599,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/castilla_centro`
@@ -1698,7 +1611,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, barriles, canon, capilla, casa_colonial
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/castilla_fortaleza`
@@ -1710,7 +1623,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/castilla_hito_economia`
@@ -1734,7 +1647,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon, estandarte, lanza
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/castilla_maravilla`
@@ -1746,7 +1659,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, capilla, casa_colonial, fuente
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/castilla_mercado`
@@ -1769,7 +1682,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, fogon, llama
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/chankas_cuartel`
@@ -1781,7 +1694,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fogon, lanza, pila_lena
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/chankas_deposito`
@@ -1793,7 +1706,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/chankas_fortaleza`
@@ -1805,7 +1718,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, piedras
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/chankas_hito_economia`
@@ -1817,7 +1730,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/chankas_hito_guerra`
@@ -1829,7 +1742,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, lanza, platea
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/chankas_maravilla`
@@ -1841,7 +1754,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, fogon, llama
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/chankas_mercado`
@@ -1864,8 +1777,18 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
+
+### `recinto/colonial_almacen_kit`
+
+- **Usos:** invasores · `deposito` (Depósito); castilla · `deposito` (Depósito); portugal · `deposito` (Depósito); holanda · `deposito` (Depósito); francia · `deposito` (Depósito); paulistas · `deposito` (Depósito)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.colonial_almacen_kit` — Almacén colonial hecho a mano en Blender (proceso/100): adobe encalado gastado, techo de teja de canal y cobija, portón abierto con cajones y bolsas y el paño del equipo arriba.
+- **Piezas:** `kit/colonial_almacen`
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** almacén hecho a mano en Blender (proceso/100); el portón abierto deja ver un fondo oscuro plano
+- **Rehacer en Meshy:** baja — almacén hecho a mano en Blender (proceso/100); el portón abierto deja ver un fondo oscuro plano
 
 ### `recinto/colonial_casa_castilla`
 
@@ -1874,8 +1797,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Receta:** `data/arte_recintos.json → recintos.colonial_casa_castilla` — Casa colonial encalada (castilla): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.
 - **Utilería (Recintos._prop):** casa_colonial
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** casa procedural de cajas: el pipeline no dio las paredes encaladas
-- **Rehacer en Meshy:** alta — casa procedural de cajas: el pipeline no dio las paredes encaladas
+- **Debilidades:** casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial): adobe bajo el revoque, teja de canal y cobija, reja y toldo del equipo
+- **Rehacer en Meshy:** baja — casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial): adobe bajo el revoque, teja de canal y cobija, reja y toldo del equipo
 
 ### `recinto/colonial_casa_francia`
 
@@ -1884,8 +1807,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Receta:** `data/arte_recintos.json → recintos.colonial_casa_francia` — Casa colonial encalada (francia): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.
 - **Utilería (Recintos._prop):** casa_colonial
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** casa procedural de cajas: el pipeline no dio las paredes encaladas
-- **Rehacer en Meshy:** alta — casa procedural de cajas: el pipeline no dio las paredes encaladas
+- **Debilidades:** casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
+- **Rehacer en Meshy:** baja — casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
 
 ### `recinto/colonial_casa_invasores`
 
@@ -1894,8 +1817,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Receta:** `data/arte_recintos.json → recintos.colonial_casa_invasores` — Casa colonial encalada (invasores): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.
 - **Utilería (Recintos._prop):** casa_colonial
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** casa procedural de cajas: el pipeline no dio las paredes encaladas
-- **Rehacer en Meshy:** alta — casa procedural de cajas: el pipeline no dio las paredes encaladas
+- **Debilidades:** casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
+- **Rehacer en Meshy:** baja — casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
 
 ### `recinto/colonial_casa_portugal`
 
@@ -1904,8 +1827,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Receta:** `data/arte_recintos.json → recintos.colonial_casa_portugal` — Casa colonial encalada (portugal): paredes de adobe encalado, techo de teja parda a dos aguas y un toldo del color del equipo sobre la puerta. Procedural: el pipeline no dio las paredes blancas.
 - **Utilería (Recintos._prop):** casa_colonial
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** casa procedural de cajas: el pipeline no dio las paredes encaladas
-- **Rehacer en Meshy:** alta — casa procedural de cajas: el pipeline no dio las paredes encaladas
+- **Debilidades:** casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
+- **Rehacer en Meshy:** baja — casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
 
 ### `recinto/etiopia_fortaleza`
 
@@ -1916,7 +1839,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, fogon, lanza
 - **Muros:** pirca_parda
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/etiopia_gult`
@@ -1931,6 +1854,18 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
+### `recinto/etiopia_maravilla_kit`
+
+- **Usos:** etiopia · `maravilla` (Fasil Gəbbi)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.etiopia_maravilla_kit` — Fasil Gəbbi (proceso/100, segunda tanda): el castillo de Fasilädäs hecho a mano en Blender (dos pisos de piedra parda, torres redondas con cúpula, la torre cuadrada alta, almenas de la edad de Gondar, ventanas en arco, escalera de afuera, toldos y gallardete del equipo) dentro del muro del recinto con el kit de la amba. Sin las iglesias del recinto.
+- **Piezas:** `kit/fasil`
+- **Utilería (Recintos._prop):** caballo, fardos, tienda
+- **Muros:** pirca_parda
+- **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
+- **Debilidades:** castillo de Fasilädäs hecho a mano en Blender dentro del muro del kit (proceso/100, segunda tanda); falta el castillo de Iyasu I y los balcones de madera
+- **Rehacer en Meshy:** baja — castillo de Fasilädäs hecho a mano en Blender dentro del muro del kit (proceso/100, segunda tanda); falta el castillo de Iyasu I y los balcones de madera
+
 ### `recinto/etiopia_remonta`
 
 - **Usos:** etiopia · `remonta` (Remonta)
@@ -1940,7 +1875,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** abrevadero, caballo, fardos
 - **Muros:** pirca_parda_baja
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/francia_centro`
@@ -1952,7 +1887,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, barriles, canon, capilla, casa_colonial
 - **Muros:** sillar_gris
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/francia_fortaleza`
@@ -1964,7 +1899,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon
 - **Muros:** sillar_gris
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/francia_hito_economia`
@@ -1988,7 +1923,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon, estandarte, lanza
 - **Muros:** sillar_gris
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/francia_maravilla`
@@ -2000,7 +1935,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, capilla, casa_colonial, fuente
 - **Muros:** sillar_gris
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/francia_mercado`
@@ -2106,7 +2041,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, barriles, canon, capilla, casa_colonial
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/invasores_fortaleza`
@@ -2118,7 +2053,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/invasores_hito_economia`
@@ -2142,7 +2077,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon, estandarte, lanza
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/invasores_maravilla`
@@ -2154,7 +2089,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, capilla, casa_colonial, fuente
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/invasores_mercado`
@@ -2178,6 +2113,18 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
 - **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
+
+### `recinto/mapuches_kawellu_kit`
+
+- **Usos:** mapuches · `rewe_caballeria` (Kawellu)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_kawellu_kit` — Kawellu (proceso/100, segunda tanda): el corral grande de la caballada con su cerco de palos sin labrar y los paños del equipo en la tranquera, una ruka chica del cuidador, bebedero y forraje. Reemplaza al galpón bajo que quedaba chato en 4×4.
+- **Piezas:** `local/mapuches_casa`
+- **Utilería (Recintos._prop):** abrevadero, caballo, fardos
+- **Muros:** palos
+- **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
+- **Debilidades:** corral de la caballada armado con utilería del juego y la ruka del pipeline (proceso/100, segunda tanda)
+- **Rehacer en Meshy:** baja — corral de la caballada armado con utilería del juego y la ruka del pipeline (proceso/100, segunda tanda)
 
 ### `recinto/mapuches_maravilla`
 
@@ -2203,6 +2150,28 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
+### `recinto/mapuches_rewe_malon_kit`
+
+- **Usos:** mapuches · `rewe_malon` (Malón del toqui)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_rewe_malon_kit` — Malón del toqui (proceso/100, segunda tanda): la ruka grande del toqui hecha a mano en Blender (paja hasta el suelo, en hileras, puerta baja con alero), caballetes con las lanzas de colihue y sus banderolas del equipo, monturas, el fogón de afuera y la caballada. Sin rewe: el altar es sagrado y no va junto a las armas.
+- **Piezas:** `kit/toqui_ruka`
+- **Utilería (Recintos._prop):** caballo
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** ruka del toqui y caballetes de lanzas hechos a mano en Blender (proceso/100, segunda tanda); la paja es una superficie lisa con hileras, sin mechones
+- **Rehacer en Meshy:** baja — ruka del toqui y caballetes de lanzas hechos a mano en Blender (proceso/100, segunda tanda); la paja es una superficie lisa con hileras, sin mechones
+
+### `recinto/mapuches_weichan_kit`
+
+- **Usos:** mapuches · `weichan` (Gran weichan)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_weichan_kit` — Gran weichan (proceso/100, segunda tanda): el campo del alzamiento hecho a mano en Blender: ramada redonda de postes con techo cónico de paja, el ruedo de troncos alrededor del fogón y el anillo de lanzas de colihue clavadas con banderolas del equipo; la caballada afuera. Sin kultrun ni rewe (son de la machi y de la rogativa).
+- **Piezas:** `kit/weichan`
+- **Utilería (Recintos._prop):** caballo
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** ramada, ruedo y anillo de lanzas hechos a mano en Blender (proceso/100, segunda tanda)
+- **Rehacer en Meshy:** baja — ramada, ruedo y anillo de lanzas hechos a mano en Blender (proceso/100, segunda tanda)
+
 ### `recinto/neutral_altura`
 
 - **Usos:** neutral · `mercado_neutral_altura` (Feria)
@@ -2212,7 +2181,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, fardos, llama, puesto, vasijas
 - **Muros:** pirca_parda_baja
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/neutral_feria`
@@ -2237,16 +2206,15 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
-### `recinto/neutral_lalibela`
+### `recinto/neutral_lalibela_kit`
 
 - **Usos:** neutral · `sitio_lalibela` (Lalibela)
-- **Fuente:** recinto (proceso 66)
-- **Receta:** `data/arte_recintos.json → recintos.neutral_lalibela` — Lalibela (sitio sagrado de Etiopía): la iglesia en cruz griega tallada en la roca (como Bete Giyorgis), procedural, en el fondo de su foso con el borde de toba roja. Sagrado: sin color del equipo. El pipeline la dio dos veces mal (una losa vista desde arriba y una torre en T).
-- **Utilería (Recintos._prop):** iglesia_cruz
-- **Muros:** toba_roja
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.neutral_lalibela_kit` — Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz griega tallada en la toba con la cruz escalonada en el techo, ventanas en dos hileras, zócalo de tres escalones, y la roca alrededor que forma el foso (la iglesia queda al ras de la roca, como Bete Giyorgis). Sagrada: sin color del equipo.
+- **Piezas:** `kit/lalibela`
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** iglesia procedural de cajas en un foso pintado: sin profundidad real
-- **Rehacer en Meshy:** alta — iglesia procedural de cajas en un foso pintado: sin profundidad real
+- **Debilidades:** Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz tallada con la roca y el foso; falta el pasaje de bajada en trinchera y las ventanas de arco de herradura
+- **Rehacer en Meshy:** baja — Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz tallada con la roca y el foso; falta el pasaje de bajada en trinchera y las ventanas de arco de herradura
 
 ### `recinto/neutral_puerto`
 
@@ -2362,7 +2330,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, barriles, canon, capilla, casa_colonial
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/portugal_fortaleza`
@@ -2374,7 +2342,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/portugal_hito_economia`
@@ -2398,7 +2366,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, canon, estandarte, lanza
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/portugal_maravilla`
@@ -2410,7 +2378,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** bandera, capilla, casa_colonial, fuente
 - **Muros:** revoque_colonial
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/portugal_mercado`
@@ -2433,8 +2401,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** telar, vasijas
 - **Muros:** piedra_fina
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** la kallanka de adentro tiene ventanas de aire europeo
-- **Rehacer en Meshy:** media — la kallanka de adentro tiene ventanas de aire europeo
+- **Debilidades:** kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline
+- **Rehacer en Meshy:** baja — kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline
 
 ### `recinto/tawantinsuyu_fortaleza`
 
@@ -2445,7 +2413,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** lanza, piedras
 - **Muros:** pirca, pirca_terraza
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/tawantinsuyu_kallanka_real`
@@ -2457,8 +2425,19 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, lanza, platea
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
-- **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
+- **Debilidades:** la kallanka de adentro es la hecha a mano en Blender (proceso/100, segunda tanda; reemplazo de local/tawantinsuyu_kallanka): pirca, puertas trapezoidales, sin ventanas, ichu a dos aguas
+- **Rehacer en Meshy:** baja — la kallanka de adentro es la hecha a mano en Blender (proceso/100, segunda tanda; reemplazo de local/tawantinsuyu_kallanka): pirca, puertas trapezoidales, sin ventanas, ichu a dos aguas
+
+### `recinto/tawantinsuyu_maravilla_kit`
+
+- **Usos:** tawantinsuyu · `maravilla` (Ollantaytambo)
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.tawantinsuyu_maravilla_kit` — Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): cinco andenes de pirca con la escalera al medio, la portada trapezoidal, el muro de los seis monolitos de riolita rosada con las lajas entre ellos (sagrado: sin color), bloques sin terminar y dos salas de pirca con techo de ichu (cortinas del equipo). Ancho y bajo para la huella de 4×4, sin estirar.
+- **Piezas:** `kit/ollantaytambo`
+- **Utilería (Recintos._prop):** llama, vasijas
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): andenes, escalera, portada, los seis monolitos y salas de ichu; ancho y bajo para 4×4. Falta el pueblo de abajo (las kancha del llano) y los depósitos del cerro
+- **Rehacer en Meshy:** baja — Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): andenes, escalera, portada, los seis monolitos y salas de ichu; ancho y bajo para 4×4. Falta el pueblo de abajo (las kancha del llano) y los depósitos del cerro
 
 ### `recinto/tawantinsuyu_mercado`
 
@@ -2469,7 +2448,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** fardos, llama, puesto, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** baja — el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio
 
 ### `recinto/tawantinsuyu_pukara_mayor`
@@ -2481,20 +2460,20 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** estandarte, piedras
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
-### `recinto/tawantinsuyu_qorikancha`
+### `recinto/tawantinsuyu_qorikancha_kit`
 
 - **Usos:** tawantinsuyu · `qorikancha` (Qorikancha)
-- **Fuente:** recinto (proceso 65)
-- **Receta:** `data/arte_recintos.json → recintos.tawantinsuyu_qorikancha` — Templo del Sol: muro curvo de piedra fina con la faja de oro, recintos de culto alrededor de un patio enlosado con su pila. Sagrado: sin color del equipo (solo el estandarte del juego).
-- **Piezas:** `local/tawantinsuyu_casa`, `local/tawantinsuyu_kallanka`
+- **Fuente:** recinto (proceso 100)
+- **Receta:** `data/arte_recintos.json → recintos.tawantinsuyu_qorikancha_kit` — Templo del Sol: muro curvo de piedra fina con la faja de oro, recintos de culto alrededor de un patio enlosado con su pila. Sagrado: sin color del equipo (solo el estandarte del juego). Proceso 100: el muro en D es de piedra ajustada poligonal (kit «fina») y la sala del fondo, la kancha_sala hecha a mano (sin ventanas, puertas y hornacinas trapezoidales, techo de ichu).
+- **Piezas:** `kit/kancha_sala`, `local/tawantinsuyu_casa`
 - **Utilería (Recintos._prop):** fuente, vasijas
 - **Muros:** piedra_fina_oro
 - **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
-- **Debilidades:** las salas de adentro son la kallanka con ventanas; la piedra fina se lee como sillería pareja, no poligonal
-- **Rehacer en Meshy:** alta — las salas de adentro son la kallanka con ventanas; la piedra fina se lee como sillería pareja, no poligonal
+- **Debilidades:** muro de piedra ajustada poligonal del kit y sala del fondo hecha a mano (proceso/100); las dos casas de adentro siguen siendo las del pipeline
+- **Rehacer en Meshy:** baja — muro de piedra ajustada poligonal del kit y sala del fondo hecha a mano (proceso/100); las dos casas de adentro siguen siendo las del pipeline
 
 ### `recinto/tawantinsuyu_vilcabamba`
 
@@ -2505,7 +2484,7 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Utilería (Recintos._prop):** canelo, fogon, vasijas
 - **Muros:** pirca
 - **Color del equipo:** faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara
-- **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
+- **Debilidades:** muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
 ### `recinto/trampa_fojo`
@@ -2593,92 +2572,101 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 ### `muro:sillar`
 
 - **Usos:** —
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → muros.sillar`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/sillar.glb`
+- **Receta:** `data/arte_kit_murallas.json → estilos.sillar; medidas en data/arte_piezas.json → muros`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `muro:pirca`
 
 - **Usos:** —
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → muros.pirca`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/pirca.glb`
+- **Receta:** `data/arte_kit_murallas.json → estilos.pirca; medidas en data/arte_piezas.json → muros`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `muro:amba`
 
 - **Usos:** —
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → muros.amba`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/amba.glb`
+- **Receta:** `data/arte_kit_murallas.json → estilos.amba; medidas en data/arte_piezas.json → muros`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `muro:ladrillo`
 
 - **Usos:** —
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → muros.ladrillo`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/ladrillo.glb`
+- **Receta:** `data/arte_kit_murallas.json → estilos.ladrillo; medidas en data/arte_piezas.json → muros`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `muro:jugol`
 
 - **Usos:** —
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → muros.jugol`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/jugol.glb`
+- **Receta:** `data/arte_kit_murallas.json → estilos.jugol; medidas en data/arte_piezas.json → muros`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `empalizada:troncos`
 
 - **Usos:** _defecto · `empalizada` (troncos)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → empalizadas.troncos`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/troncos.glb`
+- **Receta:** `data/arte_kit_murallas.json → empalizadas.troncos; medidas en data/arte_piezas.json → empalizadas`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `empalizada:palos`
 
 - **Usos:** mapuches · `empalizada` (palos)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → empalizadas.palos`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/palos.glb`
+- **Receta:** `data/arte_kit_murallas.json → empalizadas.palos; medidas en data/arte_piezas.json → empalizadas`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `empalizada:tacuara_doble`
 
 - **Usos:** guaranies · `empalizada` (tacuara_doble)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → empalizadas.tacuara_doble`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/tacuara_doble.glb`
+- **Receta:** `data/arte_kit_murallas.json → empalizadas.tacuara_doble; medidas en data/arte_piezas.json → empalizadas`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `empalizada:estacada`
 
 - **Usos:** palmares · `empalizada` (estacada)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → empalizadas.estacada`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** paño del equipo en torres y puertas (torre_paño)
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Fuente:** kit_blender (proceso 100)
+- **GLB:** `assets/generados/murallas/estacada.glb`
+- **Receta:** `data/arte_kit_murallas.json → empalizadas.estacada; medidas en data/arte_piezas.json → empalizadas`
+- **Código:** `tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd`
+- **Color del equipo:** paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)
+- **Debilidades:** kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64
+- **Rehacer en Meshy:** baja — ya es modular y de alto detalle; Meshy no da piezas que empalmen
 
 ### `empalizada:puerta`
 
@@ -3820,5 +3808,5 @@ Intentos del pipeline descartados antes del 3D (la referencia queda para Meshy):
 
 Quedan en el repo y en la historia; ningún dato los nombra.
 
-`ayutthaya_aldeano`, `ayutthaya_casa`, `ayutthaya_centro`, `ayutthaya_elefante`, `etiopia_aldeano`, `etiopia_casa`, `etiopia_centro`, `etiopia_jinete`, `guaranies_aldeano`, `guaranies_arquero`, `guaranies_casa`, `guaranies_centro`, `local/adal_tienda`, `local/ayutthaya_aldeano`, `local/ayutthaya_casa_v1`, `local/ayutthaya_centro_v1`, `local/ayutthaya_fortaleza`, `local/ayutthaya_infanteria_dap`, `local/ayutthaya_torre`, `local/birmanos_kyaung`, `local/birmanos_pyatthat`, `local/birmanos_zedi`, `local/colonial_casa`, `local/colonial_iglesia`, `local/colonial_ingenio`, `local/etiopia_aldeano`, `local/etiopia_alianza`, `local/etiopia_casa_v1`, `local/etiopia_centro_v1`, `local/etiopia_chewa`, `local/etiopia_fortaleza`, `local/etiopia_remonta`, `local/guaranies_aldeano`, `local/guaranies_casa_v1`, `local/guaranies_centro_v1`, `local/guaranies_fortaleza`, `local/guaranies_guerrero_macana`, `local/mapuches_aldeano`, `local/mapuches_casa_v1`, `local/mapuches_lof_v1`, `local/mapuches_maravilla`, `local/mapuches_parlamento`, `local/mapuches_rewe_caballeria`, `local/mapuches_weichafe`, `local/neutral_huanca`, `local/palmares_aldeano`, `local/palmares_casa_v1`, `local/palmares_centro_v1`, `local/palmares_gente_de_guerra`, `local/palmares_maravilla`, `local/tawantinsuyu_aldeano`, `local/tawantinsuyu_almacen_madera`, `local/tawantinsuyu_aqllawasi`, `local/tawantinsuyu_casa_v1`, `local/tawantinsuyu_fortaleza`, `local/tawantinsuyu_kallanka`, `local/tawantinsuyu_kallanka_real`, `local/tawantinsuyu_mercado`, `local/tawantinsuyu_pukara_mayor`, `local/tawantinsuyu_qorikancha`, `local/tawantinsuyu_vilcabamba`, `mapuches_aldeano`, `mapuches_casa`, `mapuches_jinete`, `mapuches_lof`, `palmares_aldeano`, `palmares_casa`, `palmares_centro`, `palmares_flecheiro`, `tawantinsuyu_aldeano`, `tawantinsuyu_casa`, `tawantinsuyu_centro`, `tawantinsuyu_hondero`
+`ayutthaya_aldeano`, `ayutthaya_casa`, `ayutthaya_centro`, `ayutthaya_elefante`, `etiopia_aldeano`, `etiopia_casa`, `etiopia_centro`, `etiopia_jinete`, `guaranies_aldeano`, `guaranies_arquero`, `guaranies_casa`, `guaranies_centro`, `local/adal_casa`, `local/adal_tienda`, `local/ayutthaya_aldeano`, `local/ayutthaya_casa_v1`, `local/ayutthaya_centro_v1`, `local/ayutthaya_fortaleza`, `local/ayutthaya_fortaleza_rio`, `local/ayutthaya_infanteria_dap`, `local/ayutthaya_torre`, `local/birmanos_casa`, `local/birmanos_kyaung`, `local/birmanos_pyatthat`, `local/birmanos_zedi`, `local/colonial_almacen`, `local/colonial_casa`, `local/colonial_iglesia`, `local/colonial_ingenio`, `local/etiopia_aldeano`, `local/etiopia_alianza`, `local/etiopia_casa_v1`, `local/etiopia_centro_v1`, `local/etiopia_chewa`, `local/etiopia_fortaleza`, `local/etiopia_maravilla`, `local/etiopia_remonta`, `local/guaranies_aldeano`, `local/guaranies_casa_v1`, `local/guaranies_centro_v1`, `local/guaranies_fortaleza`, `local/guaranies_guerrero_macana`, `local/mapuches_aldeano`, `local/mapuches_casa_v1`, `local/mapuches_lof_v1`, `local/mapuches_maravilla`, `local/mapuches_parlamento`, `local/mapuches_rewe_caballeria`, `local/mapuches_rewe_caballeria_65b`, `local/mapuches_rewe_malon`, `local/mapuches_weichafe`, `local/mapuches_weichan`, `local/neutral_huanca`, `local/palmares_aldeano`, `local/palmares_casa_v1`, `local/palmares_centro_v1`, `local/palmares_gente_de_guerra`, `local/palmares_maravilla`, `local/tawantinsuyu_aldeano`, `local/tawantinsuyu_almacen_madera`, `local/tawantinsuyu_aqllawasi`, `local/tawantinsuyu_casa_v1`, `local/tawantinsuyu_fortaleza`, `local/tawantinsuyu_kallanka`, `local/tawantinsuyu_kallanka_real`, `local/tawantinsuyu_maravilla`, `local/tawantinsuyu_mercado`, `local/tawantinsuyu_pukara_mayor`, `local/tawantinsuyu_qorikancha`, `local/tawantinsuyu_vilcabamba`, `mapuches_aldeano`, `mapuches_casa`, `mapuches_jinete`, `mapuches_lof`, `palmares_aldeano`, `palmares_casa`, `palmares_centro`, `palmares_flecheiro`, `tawantinsuyu_aldeano`, `tawantinsuyu_casa`, `tawantinsuyu_centro`, `tawantinsuyu_hondero`
 

@@ -91,11 +91,15 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(_d: float) -> void:
+	_d = SimHilo.lista(self, _d) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _d < 0.0:
+		return
 	if visible:
 		queue_redraw()
 
 
 func _draw() -> void:
+	SimHilo.quieta("panel_fin") # --- proceso/98 ---
 	_tabs.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
 	_box = _box_rect()

@@ -139,6 +139,7 @@ func _gui_input(ev: InputEvent) -> void:
 			if h < 0:
 				hud.hide_tip()
 			else:
+				SimHilo.quieta("pista") # --- proceso/98 ---
 				var b: SimEntity = _hits[h][1]
 				hud.show_tip(_tip(b), Rect2(global_position + (_hits[h][0] as Rect2).position + Vector2(0, 190), Vector2(ICON, ICON)))
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -188,7 +189,9 @@ func _tip(b: SimEntity) -> Dictionary:
 	return {"name": "%s · %s" % [b.def.get("nombre", b.type), what], "desc": traba + "%d en cola.%s\nClic: ir al edificio. Mayús + clic: todos los edificios de este tipo." % [b.queue.size(), rep], "cost": {}, "locked": ""}
 
 
-func _process(_d: float) -> void:
+## --- proceso/98 --- Los parados (leen la simulación) y el redibujo (el _draw lee las colas), con
+## la simulación quieta: Hud.al_publicar, una vez por cuadro. Sin `_process`.
+func al_publicar(_i: Instantanea) -> void:
 	_seguir_parados()
 	queue_redraw()
 
@@ -238,6 +241,7 @@ func _sonar_parado() -> void:
 
 
 func _draw() -> void:
+	SimHilo.quieta("cola_global") # --- proceso/98 ---
 	_hits.clear()
 	var list := items()
 	if list.is_empty():

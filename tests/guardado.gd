@@ -2,7 +2,9 @@ extends SceneTree
 ## Guardar y cargar (proceso/30-fluidez/07): una partida guardada en el tick T, pasada por
 ## JSON, armada de nuevo y re-simulada hasta T tiene el mismo hash que la original; y si las
 ## dos siguen con los mismos comandos, siguen iguales. Con escaramuza (2 y 4 jugadores) y con
-## una misión de campaña. Mide además cuánto tarda la carga.
+## una misión de campaña. Mide además cuánto tarda la carga. Desde proceso/102, también armada
+## como main.gd en varios mapas y pueblos (terreno y bioma sorteados) y fotos en medio de
+## murallas, asedio de campo, carga y antorcha.
 
 var _fallas := 0
 
@@ -43,6 +45,31 @@ func _init() -> void:
 	# 5. Por archivo (.json + .foto): cargar en el tick del guardado sin re-simular, y saltar
 	# en la repetición desde la foto periódica más cercana.
 	_archivo("archivo 1v1 de 7 min, salto al 6", meta, 4200, 3600)
+
+	# 6. --- proceso/102 --- Armada como main.gd (Sim.new con lo pedido + IA + meta_escaramuza):
+	# en pampa y los mapas con forma el bioma se sortea; sin terreno, el terreno. El autotest
+	# guaraní en pampa no llegaba al mismo hash porque la meta llevaba lo sorteado.
+	for caso in [
+		["guaranies", "mapuches", "pampa", ""], ["etiopia", "ayutthaya", "llano", ""],
+		["tawantinsuyu", "palmares", "", ""], ["adal", "guaranies", "cerro", ""],
+		["palmares", "tupies", "pampa", "mapuche"], ["mapuches", "etiopia", "vados", ""],
+	]:
+		var om := {"civs": [caso[0], caso[1]], "terreno": caso[2], "equipos": [0, 1]}
+		if caso[3] != "":
+			om["bioma"] = caso[3]
+		var am := Sim.new(5150, 2, null, om)
+		var aim := SimAI.new(am, 1, "normal")
+		am.ais = [aim]
+		var mm := Guardado.meta_escaramuza(5150, om, [1], {"1": {"dificultad": "normal", "estilo": aim.style_key if aim.style_key != "" else aim.personality}})
+		_ordenes(am, 600)
+		_comparar("%s en %s%s" % [caso[0], am.terrain, (" (" + am.biome + ")") if am.biome != "" else ""], am, 600, mm, 1200)
+
+	# 7. --- proceso/102 --- Fotos en medio de lo de proceso/97: gente en el adarve con un ariete
+	# en la puerta, obras de asedio de campo a medio armar, una carga en carrera y una antorcha.
+	_foto_escena("foto con gente en el adarve", "muro")
+	_foto_escena("foto con ariete y mantelete en obra", "asedio")
+	_foto_escena("foto en medio de la carga", "carga")
+	_foto_escena("foto con la antorcha contra una casa", "antorcha")
 
 	print("GUARDADO: %s" % ("OK" if _fallas == 0 else "FALLO (%d)" % _fallas))
 	quit(0 if _fallas == 0 else 1)
@@ -165,3 +192,117 @@ func _ordenes_desde(s: Sim, hasta: int) -> void:
 
 func _finalize() -> void:
 	Sim.soltar_todas()
+
+
+# --- proceso/102 ---
+const P := 1000
+const _OPTS_ESCENA := {"civs": ["etiopia", "mapuches"], "terreno": "llano", "sin_base_inicial": true}
+
+
+## Una escena de tools/murallas_asedio.gd (sin bases, el medio despejado) llevada hasta el
+## momento pedido; la foto se vuelca en la misma partida armada en el tick 0 y las dos siguen
+## 300 ticks: mismo hash y la misma foto. `que`: muro, asedio, carga, antorcha.
+func _foto_escena(nombre: String, que: String) -> void:
+	var opts := _OPTS_ESCENA.duplicate(true)
+	opts["civs"] = {"muro": ["etiopia", "mapuches"], "asedio": ["etiopia", "guaranies"], "carga": ["mapuches", "palmares"], "antorcha": ["tawantinsuyu", "palmares"]}[que]
+	var s := Sim.new(77, 2, null, opts)
+	for e in s.entities.duplicate():
+		if e.alive and e.owner >= 0:
+			s._kill(e)
+	s.step()
+	var c := s.map.n / 2
+	for e in s.entities.duplicate():
+		if e.alive and e.is_resource() and absi(e.x / P - c) <= 20 and absi(e.y / P - c) <= 20:
+			s._kill(e)
+	s.step()
+	for pid in 2:
+		s.players[pid]["age"] = 3
+		for k in s.players[pid]["res"]:
+			s.players[pid]["res"][k] = 5000
+	var listo := ""
+	match que:
+		"muro":
+			var gate: SimEntity = null
+			var tramos := []
+			for dy in range(-4, 5):
+				var b := s.spawn_building("puerta_piedra" if dy == 0 else "muralla", 0, c, c + dy, true)
+				tramos.append(b)
+				if dy == 0:
+					gate = b
+			var defs := _bloque(s, "lancero", 0, c - 3, c - 2, 6, 2)
+			for i in defs.size():
+				s.push_command({"t": "target", "player": 0, "ids": [defs[i].id], "target": (tramos[(i * 2 + 1) % tramos.size()] as SimEntity).id, "suelto": true})
+			var ram := s.spawn_unit("ariete_campo", 1, (c + 8) * P, c * P + P / 2)
+			var foes := _bloque(s, "guerrero", 1, c + 9, c - 1, 4, 2)
+			s.push_command({"t": "target", "player": 1, "ids": [ram.id], "target": gate.id})
+			s.push_command({"t": "move", "player": 1, "ids": _vivos(foes), "x": (c + 1) * P + P / 2, "y": c * P + P / 2, "amove": true, "suelto": true})
+			for k in 600:
+				s.step()
+				var arriba := 0
+				for u: SimEntity in defs:
+					arriba += 1 if u.alive and u.muro >= 0 else 0
+				if arriba >= 3 and s.tick >= 160:
+					listo = "%d arriba" % arriba
+					break
+		"asedio":
+			for pid in 2:
+				s.players[pid]["techs"]["ingenieria_asedio"] = true
+			var inf := _bloque(s, "lancero", 0, c - 6, c, 4, 2)
+			var inf2 := _bloque(s, "guerrero", 1, c + 6, c, 4, 2)
+			s.push_command({"t": "armar", "player": 0, "ids": _vivos(inf), "tx": c - 2, "ty": c})
+			s.push_command({"t": "armar", "player": 1, "ids": _vivos(inf2), "tx": c + 3, "ty": c})
+			for k in 600:
+				s.step()
+				var obras := 0
+				for e in s.actives:
+					if e.alive and e.is_building() and e.def.get("obra_campo", false) and not e.built and e.progress > 0:
+						obras += 1
+				if obras >= 2 or (obras >= 1 and s.tick >= 200):
+					listo = "%d obras a medio armar" % obras
+					break
+		"carga":
+			var cav := _bloque(s, "jinete", 0, c - 14, c - 2, 8, 2)
+			_bloque(s, "guerrero", 1, c, c - 2, 8, 2)
+			s.push_command({"t": "move", "player": 0, "ids": _vivos(cav), "x": (c + 1) * P, "y": c * P, "amove": true})
+			for k in 600:
+				s.step()
+				var corriendo := 0
+				for u: SimEntity in cav:
+					corriendo += 1 if u.alive and u.carga_d > 0 and u.vel > 0 else 0
+				if corriendo >= 4 and s.tick >= 40:
+					listo = "%d en carrera" % corriendo
+					break
+		"antorcha":
+			var casa := s.spawn_building("casa", 0, c - 2, c - 2, true)
+			var raid := _bloque(s, "jinete", 1, c + 8, c - 1, 6, 3)
+			s.push_command({"t": "target", "player": 1, "ids": _vivos(raid), "target": casa.id, "suelto": true})
+			for k in 900:
+				s.step()
+				if casa.hp < casa.hp_max * 3 / 4:
+					listo = "casa en %d/%d" % [casa.hp, casa.hp_max]
+					break
+	var bytes := SimEstado.tomar(s)
+	var b := Sim.new(77, 2, null, opts)
+	var ok := listo != "" and SimEstado.cargar(b, bytes) and b.tick == s.tick and b.state_hash() == s.state_hash()
+	for x in [s, b]:
+		for k in 300:
+			x.step()
+	var bien := ok and s.state_hash() == b.state_hash() and SimEstado.tomar(s) == SimEstado.tomar(b)
+	print("%-38s tick %d (%s) · T+300 %d / %d → %s" % [nombre, s.tick - 300, listo if listo != "" else "no llegó", s.state_hash(), b.state_hash(), "OK" if bien else "FALLO"])
+	if not bien:
+		_fallas += 1
+
+
+func _bloque(s: Sim, tipo: String, pid: int, x0: int, y0: int, n: int, cols: int) -> Array:
+	var out := []
+	for i in n:
+		out.append(s.spawn_unit(tipo, pid, (x0 + i % cols) * P + P / 2, (y0 + i / cols) * P + P / 2))
+	return out
+
+
+func _vivos(list: Array) -> Array:
+	var out := []
+	for u: SimEntity in list:
+		if u.alive:
+			out.append(u.id)
+	return out

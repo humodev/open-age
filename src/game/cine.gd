@@ -174,8 +174,12 @@ func _origen(desde: String) -> Vector2:
 
 
 func _process(delta: float) -> void:
+	# --- proceso/98 (segunda parte) --- la cámara va en cada cuadro, también con el hilo corriendo;
+	# las acciones de la toma (que cambian la simulación) y lo que sigue a las unidades esperan al
+	# primer cuadro con la simulación quieta.
 	if _fin or main.sim == null:
 		return
+	var libre := SimHilo.libre()
 	_t += delta
 	if main.audio != null and main.audio.get("_music") != null:
 		main.audio._music.volume_db = -80.0 # la música del tráiler va al editar; quedan los efectos
@@ -183,10 +187,10 @@ func _process(delta: float) -> void:
 	var tc := _t - entrada
 	var acciones: Array = toma.get("acciones", [])
 	for i in acciones.size():
-		if not _hechas[i] and tc >= float(acciones[i].get("t", 0.0)):
+		if libre and not _hechas[i] and tc >= float(acciones[i].get("t", 0.0)):
 			_hechas[i] = true
 			_accion(acciones[i])
-	_seguir(delta, tc < 0.0)
+	_seguir(delta, tc < 0.0, libre)
 	_camara(maxf(0.0, tc))
 	_vista(tc)
 	if tc >= float(toma.get("dur", 5.0)) + 0.1:
@@ -216,14 +220,18 @@ func on_events(evs: Array) -> void:
 ## mira la cámara va detrás de la pelea más cercana, de las unidades de esos tipos o del ejército
 ## de un jugador, con un retardo suave (suave = segundos de la constante de tiempo). En la entrada
 ## (lo que después se corta) sigue más rápido, así la toma ya empieza encima de la acción.
-func _seguir(dt: float, rapido: bool) -> void:
+func _seguir(dt: float, rapido: bool, libre := true) -> void:
 	var sg: Dictionary = toma.get("seguir", {})
 	if sg.is_empty():
 		return
 	var sim: Sim = main.sim
 	var radio := float(sg.get("radio", 18.0))
 	var obj := _seguido
-	match str(sg.get("que", "pelea")):
+	var que := str(sg.get("que", "pelea"))
+	if que != "pelea" and not libre: # --- proceso/98 (segunda parte) --- el último objetivo visto
+		obj = _obj_seguido if _obj_seguido.x != INF else _seguido
+		que = ""
+	match que:
 		"pelea":
 			while not _golpes.is_empty() and _t - float(_golpes[0][0]) > 2.5:
 				_golpes.pop_front()
@@ -261,8 +269,13 @@ func _seguir(dt: float, rapido: bool) -> void:
 						suma += Vector2(e.x / 1000.0, e.y / 1000.0)
 						n += 1
 				obj = suma / n
+	if que != "":
+		_obj_seguido = obj
 	var tau := 0.3 if rapido else float(sg.get("suave", 1.2))
 	_seguido = suave(_seguido, obj, dt, tau)
+
+
+var _obj_seguido := Vector2(INF, INF) # --- proceso/98 (segunda parte) --- (con el hilo corriendo)
 
 
 ## El suavizado de la cámara: va hacia `obj` con constante de tiempo `tau` (segundos). Lo usa

@@ -12,6 +12,7 @@ var _h := 600.0
 
 
 func _ready() -> void:
+	add_to_group("instantanea") # --- proceso/98 (segunda parte) --- main._instantanea llama a al_publicar
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -22,13 +23,16 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-func _process(_d: float) -> void:
+## --- proceso/98 (segunda parte) --- Con la simulación quieta (main._instantanea, grupo «instantanea»):
+## el _draw lee la simulación y corre al final de este cuadro, antes de la largada del lote.
+func al_publicar(_i: Instantanea) -> void:
 	if size.y != _h:
 		size.y = _h
 	queue_redraw()
 
 
 func _draw() -> void:
+	SimHilo.quieta("panel_economia") # --- proceso/98 ---
 	var sim := hud.sim
 	var pid := hud.local
 	var p: Dictionary = sim.players[pid]

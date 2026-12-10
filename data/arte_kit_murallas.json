@@ -1,0 +1,62 @@
+{
+ "_doc": "Kit modular de murallas y empalizadas (proceso/100-modelos-mejores). Solo imagen. Las piezas se hacen en Blender, piedra por piedra y palo por palo (tools/murallas/kit_murallas.py, bmesh, sin Meshy), con biselado, piedras irregulares, oclusión horneada en el color por vértice y LOD del importador; quedan en assets/generados/murallas/<estilo>.glb. El juego las pone por casillas con la misma lógica de uniones de src/game/piezas.gd (tramo, esquina, T, punta, diagonal, puerta, torre) y las apoya en el suelo en el sombreador (src/game/muralla_kit.gd, shaders/kit_muro.gdshader). Altos, gruesos, talud y hundido salen de data/arte_edades.json → muros y data/arte_piezas.json (no se repiten acá). activo: false vuelve a los muros de proceso/64. Por preset: graficos.json → efectos.<preset>.murallas_kit (los bajos siguen con los de proceso/64, una malla por casilla). superficies: qué capa de material real (data/materiales_edificio.json → clases, texturas de assets/generados/materiales) lleva cada superficie del GLB, con su escala (metros por repetición), fuerza del detalle, del relieve y rugosidad; color: de dónde sale el color base ('piedra' y 'junta' de arte_edades, 'empalizada' de arte_piezas, o un hex). estilos: la receta de cada estilo para el generador: aparejo (pirca: piedra de campo trabada; poligonal: piedra ajustada inca; tosca: piedra parda en barro, achatada; hiladas: sillares; ladrillo), tamaño de piedra en cm [arriba, al pie], junta y bisel en cm, abombado (cuánto sale el centro de la piedra), revoque_pct (cuánto del muro queda revocado; el resto se cae y deja ver la piedra o el ladrillo), remate (lajas, almenas, almenas_toscas, hoja, redonda), torre (cuadrada o redonda), puerta (trapecio, arco o recta). Reglas de los historiadores: nada de almenas en lo inca (la torre de pirca remata con lajas, no con almenas; proceso/58); hoja (bai sema) solo en Ayutthaya y Birmania; el paño del equipo va en las puertas y torres, nunca en lo sagrado.",
+ "activo": true,
+ "ruta": "res://assets/generados/murallas/%s.glb",
+ "ruta_modelos": "res://assets/generados/arquitectura/%s.glb",
+ "variantes": 3,
+ "superficies": {
+  "piedra": {"detalle": "piedra_tosca", "escala_m": 0.9, "fuerza": 0.7, "fuerza_normal": 0.8, "rugosidad": 0.88, "color": "piedra"},
+  "junta": {"detalle": "barro", "escala_m": 1.2, "fuerza": 0.5, "fuerza_normal": 0.4, "rugosidad": 0.97, "color": "junta"},
+  "ladrillo": {"detalle": "adobe", "escala_m": 0.8, "fuerza": 0.6, "fuerza_normal": 0.6, "rugosidad": 0.9, "color": "piedra"},
+  "revoque": {"detalle": "revoque", "escala_m": 1.4, "fuerza": 0.5, "fuerza_normal": 0.5, "rugosidad": 0.93, "color": "revoque"},
+  "madera": {"detalle": "troncos", "escala_m": 0.7, "fuerza": 0.75, "fuerza_normal": 0.9, "rugosidad": 0.9, "color": "empalizada"},
+  "tablas": {"detalle": "madera", "escala_m": 0.8, "fuerza": 0.6, "fuerza_normal": 0.6, "rugosidad": 0.85, "color": "#6b4f36"},
+  "cana": {"detalle": "cana", "escala_m": 0.6, "fuerza": 0.5, "fuerza_normal": 0.6, "rugosidad": 0.6, "color": "empalizada"},
+  "cuerda": {"detalle": "paja", "escala_m": 0.3, "fuerza": 0.5, "fuerza_normal": 0.4, "rugosidad": 0.95, "color": "#7a6a4c"},
+  "tierra": {"detalle": "barro", "escala_m": 1.6, "fuerza": 0.55, "fuerza_normal": 0.5, "rugosidad": 1.0, "color": "#6e5a42"},
+  "hierro": {"detalle": "", "escala_m": 1.0, "fuerza": 0.0, "fuerza_normal": 0.0, "rugosidad": 0.55, "color": "#2e2b28", "metal": 0.6},
+  "oscuro": {"detalle": "", "escala_m": 1.0, "fuerza": 0.0, "fuerza_normal": 0.0, "rugosidad": 1.0, "color": "#141210"},
+  "teja": {"detalle": "teja", "escala_m": 0.5, "fuerza": 0.4, "fuerza_normal": 0.4, "rugosidad": 0.8, "color": "#7a4a34"},
+  "paja": {"detalle": "paja", "escala_m": 0.5, "fuerza": 0.7, "fuerza_normal": 0.8, "rugosidad": 0.95, "color": "#a08a5a"},
+  "equipo": {"detalle": "tela", "escala_m": 0.5, "fuerza": 0.35, "fuerza_normal": 0.4, "rugosidad": 0.95, "color": "equipo"}
+ },
+ "revoque": {"colonial": "#e2dbca", "jugol": "#d9c9a4", "ladrillo": "#ddd5c3", "_defecto": "#e0d8c6"},
+ "estilos": {
+  "pirca": {"aparejo": "pirca", "piedra_cm": [15, 30], "junta_cm": 2.2, "bisel_cm": 2.5, "abombado_cm": 2.4, "rustico": 1.0, "remate": "lajas", "torre": "cuadrada", "puerta": "trapecio", "semilla": 11},
+  "amba": {"aparejo": "tosca", "piedra_cm": [12, 24], "junta_cm": 2.0, "bisel_cm": 2.0, "abombado_cm": 2.0, "rustico": 0.8, "remate": "almenas_toscas", "torre": "redonda", "puerta": "arco", "semilla": 23},
+  "sillar": {"aparejo": "hiladas", "piedra_cm": [20, 26], "junta_cm": 1.0, "bisel_cm": 1.6, "abombado_cm": 0.8, "rustico": 0.2, "remate": "almenas", "torre": "cuadrada", "puerta": "arco", "semilla": 31},
+  "ladrillo": {"aparejo": "ladrillo", "piedra_cm": [7.5, 22], "junta_cm": 1.0, "bisel_cm": 0.6, "abombado_cm": 0.3, "rustico": 0.15, "revoque_pct": 72, "remate": "hoja", "torre": "cuadrada", "puerta": "arco", "semilla": 41},
+  "ladrillo_visto": {"aparejo": "ladrillo", "piedra_cm": [7.5, 22], "junta_cm": 1.0, "bisel_cm": 0.6, "abombado_cm": 0.3, "rustico": 0.15, "remate": "hoja", "torre": "cuadrada", "puerta": "arco", "semilla": 43, "solo_recintos": true, "colores": {"piedra": "#9a6a4c", "junta": "#c8b498"}},
+  "jugol": {"aparejo": "pirca", "piedra_cm": [12, 22], "junta_cm": 2.4, "bisel_cm": 2.0, "abombado_cm": 1.6, "rustico": 0.9, "revoque_pct": 74, "remate": "redonda", "torre": "redonda", "puerta": "recta", "semilla": 53, "colores": {"piedra": "#8a7a62"}},
+  "colonial": {"aparejo": "hiladas", "piedra_cm": [16, 30], "junta_cm": 1.4, "bisel_cm": 1.4, "abombado_cm": 0.8, "rustico": 0.35, "revoque_pct": 66, "remate": "almenas", "torre": "cuadrada", "puerta": "arco", "semilla": 67, "solo_recintos": true, "colores": {"piedra": "#9a9284", "junta": "#6e675c"}},
+  "fina": {"aparejo": "poligonal", "piedra_cm": [18, 40], "junta_cm": 0.35, "bisel_cm": 2.2, "abombado_cm": 2.2, "rustico": 0.1, "remate": "ninguno", "torre": "cuadrada", "puerta": "trapecio", "semilla": 61, "solo_recintos": true, "colores": {"piedra": "#b3a892", "junta": "#5e574a"}}
+ },
+ "empalizadas": {
+  "troncos": {"poste": "tronco", "superficie": "madera", "semilla": 71},
+  "palos": {"poste": "palo", "superficie": "madera", "semilla": 73},
+  "tacuara_doble": {"poste": "tacuara", "superficie": "cana", "semilla": 79},
+  "estacada": {"poste": "tronco", "superficie": "madera", "semilla": 83}
+ },
+ "modelos": {
+  "_doc": "Edificios hechos a mano en Blender (tools/murallas/arquitectura.py → assets/generados/arquitectura/<nombre>.glb) para lo que los modelos generativos no dan. prop: el prop de recintos.gd que reemplaza en todos los recintos que lo usan (borrar el renglón vuelve a las cajas); los demás entran como pieza \"kit/<nombre>\" de un recinto. colores: el de cada superficie (si no, el de superficies).",
+  "colonial_casa": {"prop": "casa_colonial", "colores": {"revoque": "#e4dccb", "ladrillo": "#9c7b5c", "piedra": "#8c8476", "teja": "#7a4a34"}},
+  "colonial_capilla": {"prop": "capilla", "colores": {"revoque": "#e8e1d2", "ladrillo": "#9c7b5c", "piedra": "#8c8476", "teja": "#74483a"}},
+  "colonial_almacen": {"colores": {"revoque": "#ddd5c2", "ladrillo": "#9c7b5c", "piedra": "#8c8476", "teja": "#7a4a34"}},
+  "lalibela": {"colores": {"piedra": "#9a5e46", "junta": "#5a3a2c"}},
+  "kancha_sala": {"colores": {"piedra": "#a89c86", "junta": "#5e574a", "paja": "#a48c58"}},
+ "ollantaytambo": {"colores": {"piedra": "#a69a84", "junta": "#5e574a", "paja": "#a48c58", "tierra": "#6f6a46"}},
+ "fasil": {"colores": {"piedra": "#8a6e52", "junta": "#4e3e30", "revoque": "#9c8466", "tierra": "#7a6a52"}},
+ "toqui_ruka": {"colores": {"paja": "#a8905a", "cana": "#b8a676", "madera": "#6e5a42", "piedra": "#7c766a", "cuerda": "#6a4a32"}},
+ "weichan": {"colores": {"paja": "#a8905a", "cana": "#b8a676", "madera": "#6e5a42", "piedra": "#7c766a"}},
+ "harar_mezquita": {"colores": {"revoque": "#ece6d6", "piedra": "#8a7a62", "junta": "#5a4e40", "tierra": "#b8ab92"}},
+ "harar_casa": {"reemplaza": "local/adal_casa", "colores": {"revoque": "#d8c49e", "piedra": "#8a7a62", "junta": "#5a4e40", "tierra": "#a8997c"}},
+ "kallanka": {"reemplaza": "local/tawantinsuyu_kallanka", "colores": {"piedra": "#9c917c", "junta": "#5e574a", "paja": "#a48c58"}},
+ "pom_torre": {"colores": {"revoque": "#ddd5c3", "ladrillo": "#9a5a3e", "teja": "#3e3a36", "tablas": "#5a4030"}},
+ "birmana_casa": {"reemplaza": "local/birmanos_casa", "colores": {"paja": "#8e7650", "cana": "#b49a6a", "madera": "#5e4632", "tablas": "#6a4e36"}}
+ },
+ "recintos": {
+  "_doc": "Materiales de data/arte_recintos.json que se arman con el kit (el resto sigue con las mallas de proceso/65): el estilo del GLB por material. Los tramos del kit se escalan al alto y al grueso del material y el contorno se parte en tramos del largo que conserva la proporción de las piedras (medio tramo × alto del material / alto del estilo); en las esquinas va un nudo. La puerta y las torres del kit se escalan al vano y al radio del recinto; sin banderas ni faja, van sin los paños del equipo (lo sagrado no lleva color). El color del material del recinto tiñe la piedra del kit.",
+  "quiebre_deg": 25,
+  "por_material": {"pirca": "pirca", "pirca_terraza": "pirca", "pirca_parda": "amba", "pirca_parda_baja": "amba", "piedra_fina": "fina", "piedra_fina_oro": "fina", "sillar_gris": "sillar", "ladrillo_encalado": "ladrillo", "ladrillo_birmano": "ladrillo_visto", "jugol": "jugol", "toba_roja": "pirca", "revoque_colonial": "colonial"}
+ }
+}

@@ -1,0 +1,10 @@
+Reproducción sin ventana, sobre main sin cambios (guion temporal, semilla 4321, guaraníes contra mapuches,
+guardado en el tick 18 como el autotest). «main_viejo»: la meta con lo que Sim.new sorteó, como la armaba
+main.gd; «pedidas»: con las opciones como se pidieron.
+
+pampa  main_viejo  terreno pampa bioma mapuche · 2628736492 / 2628158354 → FALLO
+pampa  pedidas     terreno pampa bioma mapuche · 2628736492 / 2628736492 → OK
+llano  main_viejo  terreno llano bioma  · 3660985551 / 3660985551 → OK
+llano  pedidas     terreno llano bioma  · 3660985551 / 3660985551 → OK
+       main_viejo  terreno cerro bioma atlantico · 2541611559 / 3369943289 → FALLO
+       pedidas     terreno cerro bioma atlantico · 2541611559 / 2541611559 → OK

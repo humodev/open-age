@@ -15,7 +15,7 @@
    "casa": "recinto/colonial_casa_invasores",
    "cuartel": "local/colonial_cuartel",
    "torre": "local/colonial_garita",
-   "deposito": "local/colonial_almacen",
+   "deposito": "recinto/colonial_almacen_kit",
    "centro": "recinto/invasores_centro",
    "mercado": "recinto/invasores_mercado",
    "fortaleza": "recinto/invasores_fortaleza",

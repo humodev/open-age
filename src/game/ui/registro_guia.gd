@@ -91,6 +91,7 @@ static func _construir(que: String, tipo: String) -> String:
 
 func setup(h) -> void:
 	hud = h
+	add_to_group("instantanea") # --- proceso/98 (segunda parte) --- main._instantanea llama a al_publicar
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var path := "res://data/interfaz.json"
@@ -454,20 +455,28 @@ static func lecciones_de(sim: Sim, e: SimEntity) -> Array:
 	return out
 
 
-func _process(_d: float) -> void:
+## --- proceso/98 (segunda parte) --- Las lecciones de lo elegido, con la simulación quieta
+## (main._instantanea, grupo «instantanea»); el lugar del panel y del botón, en cada cuadro.
+var _como_sel: Array = [] # la selección para la que se calcularon `_como_ids`
+
+
+func al_publicar(_i: Instantanea) -> void:
 	var sel: Array = hud.ctrl.selected_entities()
+	_como_sel = hud.ctrl.selection.duplicate()
+	if sel.is_empty() or (sel[0] as SimEntity).is_resource():
+		_como_ids = []
+		return
+	_como_ids = lecciones_de(hud.sim, sel[0])
+
+
+func _process(_d: float) -> void:
 	var sp: Control = hud.get("_sel")
 	if _panel.visible:
 		_ubicar_panel(sp)
-	if sel.is_empty() or sp == null or not sp.visible:
+	if _como_ids.is_empty() or sp == null or not sp.visible or _como_sel != hud.ctrl.selection:
 		boton_como.visible = false
 		return
-	var e: SimEntity = sel[0]
-	if e.is_resource():
-		boton_como.visible = false
-		return
-	_como_ids = lecciones_de(hud.sim, e)
-	boton_como.visible = not _como_ids.is_empty()
+	boton_como.visible = true
 	if boton_como.visible:
 		var r := sp.get_global_rect()
 		var w := ANCHO_COMO
@@ -487,6 +496,7 @@ func _abrir_como() -> void:
 
 ## El «?» en un círculo a la izquierda y la tecla en su casilla a la derecha.
 func _dibujar_como() -> void:
+	SimHilo.quieta("registro_guia") # --- proceso/98 ---
 	var b := boton_como
 	var cy := b.size.y * 0.5
 	var f: Font = Hud.font_b

@@ -26,7 +26,7 @@
   "casa": "local/colonial_casa_ladrillo",
   "cuartel": "local/colonial_cuartel",
   "torre": "local/colonial_garita",
-  "deposito": "local/colonial_almacen",
+  "deposito": "recinto/colonial_almacen_kit",
   "centro": "recinto/holanda_centro",
   "mercado": "recinto/holanda_mercado",
   "fortaleza": "recinto/holanda_fortaleza",

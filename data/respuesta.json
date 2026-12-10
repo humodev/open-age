@@ -18,7 +18,7 @@
   },
   "efectos": {
     "activo": true,
-    "destello": { "activo": true, "dur_s": 0.45, "parpadeos": 2, "grosor": 0.16, "margen": 1.25, "_doc": "Aro del tamaño del blanco que parpadea al ordenar atacar (rojo) o juntar y trabajar (acento)." },
+    "destello": { "activo": true, "dur_s": 0.45, "parpadeos": 2, "margen": 1.25, "_doc": "Aro del tamaño del blanco que parpadea al ordenar atacar (rojo) o juntar y trabajar (acento). Grosor y alfa en data/interfaz.json → indicadores.destello (proceso/101)." },
     "polvo_cimiento": { "activo": true, "nubes": 6, "tam": 0.8, "radio_pct": 45 },
     "pulso": { "activo": true, "dur_s": 0.45, "tam": 2.2, "crece": 3.0, "_doc": "Aro que se abre donde cae la cámara al saltar con Espacio o al centrar un grupo." },
     "estela": { "activo": true, "largo_flecha": 0.9, "largo_piedra": 0.6, "alfa": 0.45 }

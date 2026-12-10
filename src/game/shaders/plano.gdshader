@@ -11,6 +11,9 @@ uniform float alfa_relleno = 0.22;
 uniform float alfa_filo = 0.95;
 uniform float rayas = 2.5;
 uniform float vel = 0.35;
+// --- proceso/101 --- holograma dorado claro: las rayas que suben y el rayado de lápiz, apenas.
+uniform float alfa_lineas = 0.3;
+uniform float alfa_trama = 0.22;
 
 varying vec3 wpos;
 
@@ -25,7 +28,7 @@ void fragment() {
 	// Rayado de lápiz: diagonal, con el ancho que varía un poco (trazo a mano).
 	float d = (wpos.x + wpos.z) * rayas * 1.6 + sin(wpos.y * 7.0) * 0.08;
 	float trama = smoothstep(0.84, 0.9, fract(d)) * (1.0 - smoothstep(0.94, 1.0, fract(d)));
-	float a = alfa_relleno + fres * alfa_filo * 0.85 + linea * 0.3 + trama * 0.22;
+	float a = alfa_relleno + fres * alfa_filo * 0.85 + linea * alfa_lineas + trama * alfa_trama;
 	ALBEDO = mix(color.rgb, filo.rgb, clamp(fres * 1.1 + linea * 0.5, 0.0, 1.0));
 	ALPHA = clamp(a, 0.0, 1.0) * color.a;
 }

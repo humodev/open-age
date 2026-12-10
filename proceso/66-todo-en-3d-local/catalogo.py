@@ -72,7 +72,31 @@ NOTAS = {
     "recinto/neutral_lalibela": ("iglesia procedural de cajas en un foso pintado: sin profundidad real", "alta"),
     "local/neutral_huanca": ("piedra plana como una lámina (fondo 0,2)", "baja"),
     "recinto/trampa_hoyo": ("casi no se ve (a propósito: es una trampa)", "baja"),
+    # --- proceso 100 --- rehechos en Blender (tools/murallas): lo que queda flojo de cada uno.
+    "recinto/neutral_lalibela_kit": ("Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz tallada con la roca y el foso; falta el pasaje de bajada en trinchera y las ventanas de arco de herradura", "baja"),
+    "recinto/colonial_almacen_kit": ("almacén hecho a mano en Blender (proceso/100); el portón abierto deja ver un fondo oscuro plano", "baja"),
+    "recinto/tawantinsuyu_qorikancha_kit": ("muro de piedra ajustada poligonal del kit y sala del fondo hecha a mano (proceso/100); las dos casas de adentro siguen siendo las del pipeline", "baja"),
+    "recinto/ayutthaya_fortaleza_rio_kit": ("pom de seis lados armado con el kit de ladrillo encalado (proceso/100); el agua es una lámina, no toca el río del mapa", "baja"),
+    "recinto/colonial_casa_castilla": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial): adobe bajo el revoque, teja de canal y cobija, reja y toldo del equipo", "baja"),
+    "recinto/colonial_casa_portugal": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)", "baja"),
+    "recinto/colonial_casa_francia": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)", "baja"),
+    "recinto/colonial_casa_invasores": ("casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)", "baja"),
+    # --- proceso 100, segunda tanda --- (tools/murallas/arquitectura_2.py)
+    "recinto/tawantinsuyu_maravilla_kit": ("Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): andenes, escalera, portada, los seis monolitos y salas de ichu; ancho y bajo para 4×4. Falta el pueblo de abajo (las kancha del llano) y los depósitos del cerro", "baja"),
+    "recinto/etiopia_maravilla_kit": ("castillo de Fasilädäs hecho a mano en Blender dentro del muro del kit (proceso/100, segunda tanda); falta el castillo de Iyasu I y los balcones de madera", "baja"),
+    "recinto/mapuches_rewe_malon_kit": ("ruka del toqui y caballetes de lanzas hechos a mano en Blender (proceso/100, segunda tanda); la paja es una superficie lisa con hileras, sin mechones", "baja"),
+    "recinto/mapuches_weichan_kit": ("ramada, ruedo y anillo de lanzas hechos a mano en Blender (proceso/100, segunda tanda)", "baja"),
+    "recinto/mapuches_kawellu_kit": ("corral de la caballada armado con utilería del juego y la ruka del pipeline (proceso/100, segunda tanda)", "baja"),
+    "recinto/adal_hito_economia_kit": ("barrio de Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda)", "baja"),
+    "recinto/adal_maravilla_kit": ("Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda); el alminar es uno solo y cuadrado [verificar la forma del siglo XVI]", "baja"),
+    "recinto/adal_casa_kit": ("casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): revoque ocre gastado, techo plano con pretil", "baja"),
+    "recinto/tawantinsuyu_kallanka_real": ("la kallanka de adentro es la hecha a mano en Blender (proceso/100, segunda tanda; reemplazo de local/tawantinsuyu_kallanka): pirca, puertas trapezoidales, sin ventanas, ichu a dos aguas", "baja"),
+    "recinto/ayutthaya_torre_kit": ("torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella", "baja"),
+    "recinto/birmanos_casa_kit": ("casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve", "baja"),
+    "recinto/tawantinsuyu_aqllawasi": ("kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline", "baja"),
 }
+KIT = J("data/arte_kit_murallas.json")
+KIT_MAT = KIT.get("recintos", {}).get("por_material", {})
 FALLBACK_DEBIL = {
     "pipeline_local": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
     "recinto": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
@@ -196,6 +220,10 @@ def edificios():
             ent = {"glb": g, "receta": MESHY.get(g), "color_equipo": color_equipo(m, tipo)}
         pr, motivo = prioridad(m, tipo, fuente, us)
         debil = NOTAS.get(m, (None,))[0] or FALLBACK_DEBIL[fuente]
+        if fuente == "recinto" and m not in NOTAS:
+            mats = {a.get("material", "") for a in REC.get(m.removeprefix("recinto/"), {}).get("anillos", [])}
+            if mats and all(x in KIT_MAT for x in mats):
+                debil = "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos"
         out.append({"grupo": "edificio" if fuente != "recinto" else "recinto", "modelo": m, "fuente": fuente,
                     "usos": us, **ent, "rig": None, "debilidades": debil,
                     "rehacer_meshy": {"prioridad": pr, "motivo": motivo}})
@@ -306,6 +334,20 @@ def piezas_casillas():
         if grupo_k == "campos":
             estilos = list(g.get("cultivos", {}).keys())
         for e in estilos or [grupo_k]:
+            kit = grupo_k in ("muros", "empalizadas") and (R / f"assets/generados/murallas/{e}.glb").exists()
+            if kit:
+                out.append({"grupo": "pieza", "modelo": f"{nombre}:{e}", "fuente": "kit_blender",
+                            "usos": [{"civ": c, "tipo": nombre, "nombre": e} for c, v in g.get("por_pueblo", {}).items()
+                                     if (v if isinstance(v, str) else json.dumps(v)).find(e) >= 0][:20],
+                            "glb": f"assets/generados/murallas/{e}.glb",
+                            "receta": {"codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+                                       "datos": f"data/arte_kit_murallas.json → {'estilos' if grupo_k == 'muros' else 'empalizadas'}.{e}; medidas en data/arte_piezas.json → {grupo_k}",
+                                       "shader": "src/game/shaders/kit_muro.gdshader", "proceso": "100"},
+                            "rig": None,
+                            "color_equipo": {"metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)", "cobertura_pct": None},
+                            "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
+                            "rehacer_meshy": {"prioridad": "baja", "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"}})
+                continue
             out.append({"grupo": "pieza", "modelo": f"{nombre}:{e}", "fuente": "procedural",
                         "usos": [{"civ": c, "tipo": nombre, "nombre": e} for c, v in g.get("por_pueblo", {}).items()
                                  if (v if isinstance(v, str) else json.dumps(v)).find(e) >= 0][:20],

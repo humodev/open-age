@@ -106,6 +106,17 @@ func hide_command() -> void:
 # ---------------------------------------------------------------- Ciclo
 
 func _process(delta: float) -> void:
+	_dt += delta
+
+
+## --- proceso/98 --- Qué mostrar y su tamaño se miran en la simulación: con la simulación quieta,
+## una vez por cuadro (Hud.al_publicar), con el tiempo que juntó `_process`.
+var _dt := 0.0
+
+
+func al_publicar(_i: Instantanea) -> void:
+	var delta := _dt
+	_dt = 0.0
 	var want := _pick()
 	var key := str(want.get("key", ""))
 	if key != _key:
@@ -227,6 +238,7 @@ func _place() -> void:
 
 
 func _draw() -> void:
+	SimHilo.quieta("ficha") # --- proceso/98 ---
 	if _key == "":
 		return
 	var sb := Hud.panel_box(9)

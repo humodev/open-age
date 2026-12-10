@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+SIMULACION: en hilo, entre cuadros
+soldado: lancero · muro: empalizada · base (22, 22)
+cursor: aldeanos, junto al centro            164 iguales ·   0 no se sabe · 0 distintos 
+cursor: aldeanos, junto a la muralla         164 iguales ·   0 no se sabe · 0 distintos 
+cursor: tropas, junto a las enemigas         163 iguales ·   0 no se sabe · 0 distintos 
+cursor: tropas, junto a la muralla (adarve)  164 iguales ·   0 no se sabe · 0 distintos 
+obra: casa                                   113 iguales ·  50 no se sabe · 0 distintos 
+obra: granja                                 122 iguales ·  41 no se sabe · 0 distintos 
+obra: cuartel                                121 iguales ·  42 no se sabe · 0 distintos 
+obra: obra_mantelete                         121 iguales ·  42 no se sabe · 0 distintos 
+trazo: empalizada (10 casillas)               25 iguales ·   0 no se sabe · 0 distintos 
+CONTROL_CRUZA: 1157 iguales, 175 no se sabe, 0 distintos · al_publicar 82206 µs en total
+ok    lo guardado coincide con la simulación viva
+ok    casi todo lo que rodea al mouse quedó guardado
+CONTROL_CRUZA: OK
+WARNING: 2509 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+SALIDA=0

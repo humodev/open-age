@@ -18,6 +18,8 @@ func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Graficos.sin_tope = true
 	Opciones.solo_lectura = true # no se tocan las opciones del jugador
+	Controller.saltear_con_hilo = args.get("control_saltea", "0") == "1" # --- proceso/98 (segunda parte) --- el control de antes
+	SimHilo.medir_real = true # --- proceso/98 --- la simulación entre cuadros sin la red de las pruebas
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	main = load("res://src/game/main.tscn").instantiate()
 	root.add_child(main)
@@ -58,6 +60,7 @@ func _medir() -> void:
 				continue
 			n.set_process(false)
 			medidos.append(n)
+	SimHilo.quieta("herramienta") # --- proceso/98 --- (con la simulación entre cuadros, el hilo puede estar corriendo)
 	# Donde hay más gente: la celda de 24 casillas con más unidades fuera de los edificios.
 	var celdas := {}
 	for e: SimEntity in sim.actives:
@@ -87,6 +90,13 @@ func _medir() -> void:
 		main.sim_us = 0
 		main.set("espera_us", 0) # (set/get: la herramienta mide también el código de antes)
 		main.set("publicar_us", 0)
+		main.set("inst_us", 0) # --- proceso/98 ---
+		SimHilo.barreras.clear()
+		SimHilo.barreras_us = 0
+		SimHilo.us_a_la_par = 0
+		SimHilo.us_quieta = 0
+		SimHilo.salteos = 0
+		main.set("_cuadros_corriendo", 0)
 		main.view.set("us_pub", [0, 0, 0, 0])
 		por_script.clear()
 		var cpu_r := 0.0
@@ -137,9 +147,19 @@ func _medir() -> void:
 			print("    interfaz (_process, ms por cuadro): ", " · ".join(txt))
 			por_script.clear()
 		print("    hilo: espera %.2f ms · publicar %.2f ms · proceso del árbol %.2f ms por cuadro (proceso/79)" % [int(main.get("espera_us") if main.get("espera_us") != null else 0) / 1000.0 / fr, int(main.get("publicar_us") if main.get("publicar_us") != null else 0) / 1000.0 / fr, proc * 1000.0 / fr])
+		# --- proceso/98 --- la instantánea y quién hizo esperar al hilo fuera del lanzador
+		var bs: Array[String] = []
+		for k: String in SimHilo.barreras:
+			bs.append("%s %.2f" % [k, int(SimHilo.barreras[k]) / float(fr)])
+		print("    instantánea %.2f ms por cuadro · barreras %.2f ms por cuadro (veces por cuadro: %s)" % [int(main.get("inst_us") if main.get("inst_us") != null else 0) / 1000.0 / fr, SimHilo.barreras_us / 1000.0 / fr, " · ".join(bs) if not bs.is_empty() else "ninguna"])
+		print("    hilo principal mientras corre la simulación %.2f ms · con la simulación quieta %.2f ms por cuadro · cuadros con el hilo corriendo %d %% · _process salteados %.1f por cuadro" % [SimHilo.us_a_la_par / 1000.0 / fr, SimHilo.us_quieta / 1000.0 / fr, int(main.get("_cuadros_corriendo") if main.get("_cuadros_corriendo") != null else 0) * 100 / fr, SimHilo.salteos / float(fr)])
 		var up: Array = main.view.get("us_pub") if main.view.get("us_pub") != null else [0, 0, 0, 0]
 		print("    publicar: unidades %.2f · edificios %.2f · recursos %.2f · nuevas %.2f ms por cuadro" % [up[0] / 1000.0 / fr, up[1] / 1000.0 / fr, up[2] / 1000.0 / fr, up[3] / 1000.0 / fr])
 		print("    vista: unidades %.2f ms (animación %.2f, actualizar %.2f, coros %.2f) · edificios %.2f ms por cuadro" % [main.view.us_unidades / 1000.0 / fr, main.view.us_anim / 1000.0 / fr, AldeanoAnimado.us_actualizar / 1000.0 / fr, AldeanoAnimado.us_coros / 1000.0 / fr, main.view.us_edificios / 1000.0 / fr])
+	SimHilo.quieta("herramienta") # --- proceso/98 ---
+	if args.has("latencia"): # --- proceso/98 (segunda parte) ---
+		await _latencia(int(args["latencia"]), foco)
+	SimHilo.quieta("herramienta")
 	var vis := 0
 	var cam := root.get_viewport().get_camera_3d()
 	for v in main.view.visuals.values():
@@ -166,3 +186,101 @@ func _cpu_s(ruta: String) -> float:
 	if campos.size() < 13:
 		return -1.0
 	return (float(campos[11]) + float(campos[12])) / 100.0 # utime y stime, en tics de 1/100 s
+
+
+## --- proceso/98 (segunda parte) --- La latencia de la entrada en la partida tardía:
+## 1. el fantasma de la obra siguiendo al mouse, que se mueve media casilla por cuadro: en qué parte
+##    de los cuadros queda sobre la casilla que está bajo el mouse en ese cuadro (al día);
+## 2. lo mismo con lo que hay bajo el mouse (`view.hovered`) sobre una figura propia;
+## 3. del clic derecho (una orden de mover, por la entrada de verdad) a la marca en el suelo, en ms.
+func _latencia(n: int, foco: Vector3) -> void:
+	var ctrl: Controller = main.ctrl
+	var sim: Sim = main.sim
+	var cam: RtsCamera = main.cam
+	SimHilo.quieta("herramienta")
+	ctrl.enabled = true # (la partida tardía es de IA contra IA: el control viene apagado)
+	cam.look_at_point(foco)
+	await process_frame
+	# 1. El fantasma.
+	ctrl.mode = "place"
+	ctrl.place_type = "casa" if sim.dp(main.local).edificios.has("casa") else sim.dp(main.local).edificios.keys()[0]
+	ctrl._ghost.visible = true
+	var tam: Array = sim.dp(main.local).edificios[ctrl.place_type]["tam"]
+	var al_dia := 0
+	var cuadros := 0
+	for k in n:
+		var w := foco + Vector3(-12.0 + fmod(k * 0.5, 24.0), 0, 2.0)
+		var p := cam.cam.unproject_position(Vector3(w.x, WorldView.height_at(w.x, w.z), w.z))
+		ctrl.mouse_override = p
+		await process_frame
+		var g := cam.ground_at(p)
+		var esperado := Vector2i(int(floor(g.x - tam[0] / 2.0 + 0.5)), int(floor(g.z - tam[1] / 2.0 + 0.5)))
+		cuadros += 1
+		if ctrl._ghost.get_meta("tile", Vector2i(-1, -1)) == esperado:
+			al_dia += 1
+	SimHilo.quieta("herramienta")
+	ctrl.cancel_mode()
+	print("LATENCIA fantasma: al día en %d de %d cuadros (%.0f %%)" % [al_dia, cuadros, 100.0 * al_dia / maxi(1, cuadros)])
+	# 2. Lo que hay bajo el mouse: una figura que se ve.
+	var id := -1
+	for v: Dictionary in main.view._unidades:
+		if v.has("e") and not v.has("afuera") and (v["node"] as Node3D).visible and cam.cam.is_position_in_frustum((v["node"] as Node3D).position):
+			id = (v["e"] as SimEntity).id
+			break
+	if id >= 0:
+		al_dia = 0
+		cuadros = 0
+		for k in n:
+			var v: Dictionary = main.view.visuals.get(id, {})
+			if v.is_empty():
+				break
+			var sobre := k % 2 == 0
+			var wp: Vector3 = (v["node"] as Node3D).position + Vector3(0, 0.45, 0)
+			var p := cam.cam.unproject_position(wp) if sobre else cam.cam.unproject_position(wp + Vector3(6, 0, 6))
+			ctrl.mouse_override = p
+			await process_frame
+			cuadros += 1
+			if (main.view.hovered == id) == sobre:
+				al_dia += 1
+		ctrl.mouse_override = Vector2(-1, -1)
+		print("LATENCIA bajo el mouse: al día en %d de %d cuadros (%.0f %%)" % [al_dia, cuadros, 100.0 * al_dia / maxi(1, cuadros)])
+	# 3. Clic derecho: orden de mover a las tropas propias cercanas, por la entrada.
+	SimHilo.quieta("herramienta")
+	var mios: Array[int] = []
+	for e: SimEntity in sim.actives:
+		if e.owner == main.local and e.is_unit() and e.is_military() and e.inside < 0:
+			mios.append(e.id)
+			if mios.size() >= 20:
+				break
+	ctrl.mouse_override = Vector2(-1, -1)
+	ctrl.select_ids(mios)
+	var ms: Array[float] = []
+	var cuadros_clic: Array[int] = []
+	for k in mini(n, 40):
+		var w := foco + Vector3(-4.0 + (k % 8), 0, -3.0 + (k % 5))
+		var p := cam.cam.unproject_position(Vector3(w.x, WorldView.height_at(w.x, w.z), w.z))
+		var fx: Array = main.view.get("_fx")
+		var antes := fx.filter(func(f: Dictionary) -> bool: return f["kind"] == "marker").size()
+		for apretado in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_RIGHT
+			ev.pressed = apretado
+			ev.position = p
+			ev.global_position = p
+			Input.parse_input_event(ev)
+		var t0 := Time.get_ticks_usec()
+		var f0 := Engine.get_frames_drawn()
+		while Engine.get_frames_drawn() - f0 < 30:
+			await process_frame
+			fx = main.view.get("_fx")
+			if fx.filter(func(f: Dictionary) -> bool: return f["kind"] == "marker").size() > antes:
+				break
+		ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+		cuadros_clic.append(Engine.get_frames_drawn() - f0)
+		for j in (k % 3) + 2:
+			await process_frame
+	ms.sort()
+	var suma := 0.0
+	for x in ms:
+		suma += x
+	print("LATENCIA clic derecho a la marca: mediana %.1f ms · media %.1f · peor %.1f ms · %.1f cuadros de media (%d clics)" % [ms[ms.size() / 2], suma / ms.size(), ms[-1], cuadros_clic.reduce(func(a: int, b: int) -> int: return a + b, 0) / float(cuadros_clic.size()), ms.size()])

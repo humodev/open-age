@@ -438,7 +438,7 @@ func _lugar_de(x: int, y: int) -> Vector3:
 # --- órdenes ---
 ## La barra de recursos crece con los botones de ociosos; la cola global va a su derecha.
 func _place_top() -> void:
-	var w: float = _top.needed_width()
+	var w: float = _top_ancho if _top_ancho > 0.0 else _top.ancho_base() # --- proceso/98 ---
 	if _top.size.x != w:
 		_top.size.x = w
 	cola_global.position = Vector2(_top.position.x + w + 8, _top.position.y)
@@ -929,6 +929,36 @@ func _dibujar_guardado() -> void:
 	c.draw_rect(Rect2(4, 10, 10, 6), Color(col, 0.45))
 
 
+## --- proceso/98 --- La instantánea del cuadro (main._instantanea, con la simulación quieta): lo
+## que el hud y sus paneles leen de la simulación se mira acá, y `_process` ya no toca `sim`.
+var inst: Instantanea = null
+
+
+func al_publicar(i: Instantanea) -> void:
+	inst = i
+	if sim == null:
+		return
+	_check_pop()
+	_check_pop_pronto() # --- frente 1 ---
+	_check_sitios_avisos() # --- ronda 9 ---
+	if _dialog != null and _dialog.visible:
+		_place_dialog()
+	_top_ancho = _top.needed_width()
+	_clock.al_publicar()
+	_sel.queue_redraw()
+	_card.queue_redraw()
+	if _objectives != null:
+		_objectives.queue_redraw()
+	if _tip != null:
+		_tip.al_publicar() # --- proceso/98 (segunda parte) ---
+	for n: Node in [_mini, alertas, cola_global, ficha, paneles]:
+		if n != null and n.has_method("al_publicar"):
+			n.al_publicar(i)
+
+
+var _top_ancho := 0.0 # --- proceso/98 --- el ancho de la barra de recursos, del último al_publicar
+
+
 func _process(delta: float) -> void:
 	if _guardado_t > 0.0:
 		_guardado_t -= delta
@@ -939,24 +969,18 @@ func _process(delta: float) -> void:
 		if _dialog_t <= 0.0:
 			_next_dialog()
 	if _objectives != null:
-		_objectives.queue_redraw()
 		if guia != null: # --- aprender ---
 			guia.place_button(_objectives.position.y + float(_objectives.get("alto")))
 	# --- avisos ---
 	if _sel.visible == ctrl.selection.is_empty():
 		_place_groups()
-	_check_pop()
-	_check_pop_pronto() # --- frente 1 ---
-	_check_sitios_avisos() # --- ronda 9 ---
-	if _dialog != null and _dialog.visible:
-		_place_dialog()
-	# --- fin avisos ---
+	# --- fin avisos --- (proceso/98: el lugar del diálogo, en al_publicar: cuenta las unidades propias)
 	_place_top() # --- órdenes ---
 	_place_band() # --- interfaz como AoE4 --- (sigue al tamaño del minimapa y de la ventana)
 	_top.queue_redraw()
 	_clock.queue_redraw()
-	_sel.queue_redraw()
-	_card.queue_redraw()
+	# --- proceso/98 --- la selección, la grilla y los objetivos leen la simulación al dibujarse:
+	# se redibujan en al_publicar, con ella quieta
 
 
 # --- ronda 9 --- (proceso/34-hacia-esport/08) Avisos de la cuenta de sitios: a los que siguen en
@@ -1148,6 +1172,7 @@ class ObjectivesPanel:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		SimHilo.quieta("hud") # --- proceso/98 ---
 		var sc := hud.sim.scenario
 		if sc == null:
 			return
@@ -1237,6 +1262,7 @@ class TopBar:
 		if k == "":
 			hud.hide_tip()
 			return
+		SimHilo.quieta("pista") # --- proceso/98 --- la ayuda lee la simulación viva
 		var civ: Dictionary = hud.sim.dp(hud.local).civ
 		var name: String = Palette.RES_NAMES[k]
 		var desc := {"alimento": "Arbustos, caza de la tierra y granjas. Alimenta aldeanos y tropas.", "madera": "Árboles. Edificios, rozas y talleres.", "piedra": "Afloramientos de piedra. Torres, murallas e hitos.", "riqueza": "La arcilla (barreal) junto a tu base, el centro del mapa y el motor propio de tu pueblo."}[k] as String
@@ -1255,10 +1281,14 @@ class TopBar:
 
 	## Ancho que necesita la barra (con recurso propio y botones de ociosos). --- órdenes ---
 	func needed_width() -> float:
-		var w := 14.0 + Sim.RES_KINDS.size() * celda()
+		var w := ancho_base()
 		if hud.sim.dp(hud.local).has_mod("recurso_propio"):
 			w += 130.0
-		return w + 110.0 + 2 * 74.0 + 8.0
+		return w
+
+	## --- proceso/98 --- sin el recurso propio (no lee la simulación)
+	func ancho_base() -> float:
+		return 14.0 + Sim.RES_KINDS.size() * celda() + 110.0 + 2 * 74.0 + 8.0
 
 	## --- interfaz como AoE4 --- ancho de cada recurso (data/interfaz.json → hud_estilo.barra)
 	func celda() -> float:
@@ -1267,12 +1297,12 @@ class TopBar:
 	func _draw() -> void:
 		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), [], true, true, true) # --- interfaz como AoE4 ---
 		_hits.clear()
-		var sim := hud.sim
-		var p: Dictionary = sim.players[hud.local]
-		var workers := {"alimento": 0, "madera": 0, "piedra": 0, "riqueza": 0}
-		for e in sim.actives:
-			if e.owner == hud.local and e.fn == "civil" and e.inside < 0 and (e.order == O.GATHER or e.order == O.RETURN) and workers.has(e.gather_kind):
-				workers[e.gather_kind] += 1
+		# --- proceso/98 --- de la instantánea, no de la simulación
+		var ins: Instantanea = hud.inst
+		if ins == null or ins.propio().is_empty():
+			return
+		var p: Dictionary = ins.propio()
+		var workers: Dictionary = ins.trabajando
 		var x := 14.0
 		# --- órdenes --- (aldeanos por recurso, como AoE4)
 		# --- interfaz como AoE4 --- (proceso/67) la cantidad va en una pastilla al lado del número,
@@ -1295,13 +1325,12 @@ class TopBar:
 			x += c
 		# --- fin interfaz como AoE4 ---
 		# --- fin órdenes ---
-		var dd := sim.dp(hud.local)
-		if dd.has_mod("recurso_propio"):
-			var rp: Dictionary = dd.mod("recurso_propio")
+		if not ins.recurso_propio.is_empty():
+			var rp: Dictionary = ins.recurso_propio
 			var col := Color(rp.get("color", "#cccccc"))
 			Glyphs.draw(self, rp.get("icono", "riqueza"), Rect2(x, 13, 28, 28), col)
-			var cap: int = p.get("tope_" + rp["clave"], 0)
-			draw_string(Hud.font_b, Vector2(x + 34, 34), str(p["res"].get(rp["clave"], 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(19), Palette.legible(col) if Palette.claro() else col.lightened(0.3)) # --- proceso 91 ---
+			var cap: int = ins.tope_propio
+			draw_string(Hud.font_b, Vector2(x + 34, 34), str(ins.cantidad_propio), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(19), Palette.legible(col) if Palette.claro() else col.lightened(0.3)) # --- proceso 91 ---
 			draw_string(Hud.font, Vector2(x + 34 + 44, 34), "/%d" % cap if cap > 0 else "", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13), Palette.UI_DIM)
 			x += 130
 		Hud.MARCO.divisor(self, Vector2(x - 6, 10), Vector2(x - 6, size.y - 10)) # --- interfaz como AoE4 ---
@@ -1317,8 +1346,8 @@ class TopBar:
 		x += 110
 		# --- órdenes --- (botones de ociosos con número: clic el siguiente, Mayús + clic todos)
 		var at: RefCounted = hud.ctrl.atajos
-		var idle_v: int = at.ociosos_aldeanos().size()
-		var idle_m: int = at.ociosos_militares().size()
+		var idle_v: int = ins.ociosos_aldeanos # --- proceso/98 ---
+		var idle_m: int = ins.ociosos_militares
 		for b in [["ocioso", idle_v, false, "Aldeanos ociosos: %d" % idle_v, "Clic o «.»: el siguiente, y la cámara va hacia él. Mayús + clic o Mayús + «.»: todos."], ["guerrero", idle_m, true, "Militares ociosos: %d" % idle_m, "Clic o «,»: el siguiente. Mayús + clic o Mayús + «,»: todos. M: todos los militares."]]:
 			var r := Rect2(x, 7, 68, size.y - 14)
 			var hot: bool = int(b[1]) > 0 and not bool(b[2])
@@ -1344,28 +1373,29 @@ class ClockBar:
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
-	func _draw() -> void:
-		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), [], true, true, true) # --- interfaz como AoE4 ---
+	## --- proceso/98 --- Los textos del reloj se arman con la simulación quieta (Hud.al_publicar);
+	## `_draw` solo los pinta.
+	var _txt := {}
+
+	func al_publicar() -> void:
 		var sim := hud.sim
+		var d := {}
 		var age: int = sim.players[hud.local]["age"]
-		var name: String = sim.dp(hud.local).edades[age - 1]["nombre"]
-		draw_string(Hud.font_b, Vector2(16, 30), "Edad %s" % Sim._roman(age), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(18), Palette.UI_ACCENT)
-		draw_string(Hud.font, Vector2(16 + 84, 30), name, HORIZONTAL_ALIGNMENT_LEFT, 150, Hud.ts(16), Palette.UI_TEXT)
+		d["edad"] = "Edad %s" % Sim._roman(age)
+		d["edad_nombre"] = str(sim.dp(hud.local).edades[age - 1]["nombre"])
 		var total := 0
 		var mine := 0
+		var theirs := 0 # --- ronda 9 --- Cuántos tiene el rival (que se vea venir la cuenta).
 		for e in sim.actives:
 			if e.def.get("sagrado", false):
 				total += 1
 				if e.holder == hud.local:
 					mine += 1
+				elif e.holder >= 0 and sim.enemies(hud.local, e.holder):
+					theirs += 1
 		if total > 0:
 			var left: int = (int(sim.data.reglas["sitios"]["victoria_ms"]) - int(sim.players[hud.local].get("sitios_ms", 0))) / 1000
 			var txt := "Sitios %d/%d" % [mine, total]
-			# --- ronda 9 --- Cuántos tiene el rival (que se vea venir la cuenta).
-			var theirs := 0
-			for e in sim.actives:
-				if e.def.get("sagrado", false) and e.holder >= 0 and sim.enemies(hud.local, e.holder):
-					theirs += 1
 			if theirs > 0:
 				txt += " · rival %d" % theirs
 			# Sin victoria por sitios (opción de partida o tutorial) solo dan riqueza: que no parezca una cuenta para ganar (jugador nuevo, ronda 3).
@@ -1377,23 +1407,36 @@ class ClockBar:
 			for p in sim.players:
 				if p["id"] != hud.local and int(p.get("sitios_ms", 0)) > 0:
 					txt = "¡El rival controla todos los sitios! %s" % Hud._fmt_time((int(sim.data.reglas["sitios"]["victoria_ms"]) - int(p["sitios_ms"])) / 1000)
-			draw_string(Hud.font, Vector2(16, 64), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(14), Palette.UI_ACCENT if mine == total and not no_win else Palette.UI_DIM)
+			d["sitios"] = txt
+			d["sitios_resalta"] = mine == total and not no_win
 		# --- paso 7 --- La cuenta de la maravilla (la propia o la del rival), debajo de los sitios.
 		for p in sim.players:
 			var wl := sim.wonder_left_s(int(p["id"]))
 			if wl >= 0:
 				var mine_w: bool = not sim.enemies(hud.local, int(p["id"]))
-				draw_string(Hud.font, Vector2(0, 64), ("Maravilla: gana en %s" if mine_w else "¡Maravilla rival! %s") % Hud._fmt_time(wl), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(14), Palette.UI_GOOD if mine_w else Palette.UI_BAD)
+				d["maravilla"] = ("Maravilla: gana en %s" if mine_w else "¡Maravilla rival! %s") % Hud._fmt_time(wl)
+				d["maravilla_propia"] = mine_w
 				break
-		var secs := sim.tick * sim.tick_ms / 1000
-		var t := Hud._fmt_time(secs)
+		d["segundos"] = sim.tick * sim.tick_ms / 1000
+		_txt = d
+
+	func _draw() -> void:
+		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), [], true, true, true) # --- interfaz como AoE4 ---
+		var d := _txt
+		if d.is_empty():
+			return
+		draw_string(Hud.font_b, Vector2(16, 30), d["edad"], HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(18), Palette.UI_ACCENT)
+		draw_string(Hud.font, Vector2(16 + 84, 30), d["edad_nombre"], HORIZONTAL_ALIGNMENT_LEFT, 150, Hud.ts(16), Palette.UI_TEXT)
+		if d.has("sitios"):
+			draw_string(Hud.font, Vector2(16, 64), d["sitios"], HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(14), Palette.UI_ACCENT if d["sitios_resalta"] else Palette.UI_DIM)
+		if d.has("maravilla"):
+			draw_string(Hud.font, Vector2(0, 64), d["maravilla"], HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(14), Palette.UI_GOOD if d["maravilla_propia"] else Palette.UI_BAD)
+		var t := Hud._fmt_time(int(d["segundos"]))
 		var speed: float = hud.main.speed
 		if speed != 1.0:
 			t = "×%s  %s" % [str(speed), t]
 		draw_string(Hud.font_b, Vector2(0, 30), t, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(18), Palette.UI_TEXT)
 
-
-# ---------------------------------------------------------------- Grilla de comandos
 
 class CommandCard:
 	extends Control
@@ -1423,6 +1466,7 @@ class CommandCard:
 					h = i
 			if h != _hover:
 				_hover = h
+				SimHilo.quieta("pista") # --- proceso/98 --- la grilla lee la simulación viva
 				var c := _cmd_at(h) if h >= 0 else {}
 				if c.is_empty():
 					hud.hide_tip()
@@ -1472,6 +1516,7 @@ class CommandCard:
 			x += w + 3
 
 	func _draw() -> void:
+		SimHilo.quieta("hud") # --- proceso/98 ---
 		# --- interfaz como AoE4 --- (proceso/67) parte de la banda de abajo: pegada al borde
 		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), Hud.pegado_banda(false), true, not Hud.pegado_banda(false).has("izq"))
 		if Hud.MARCO.num("separacion", 0, "banda") <= 0.0: # un solo panel: divisor con rombo
@@ -1586,9 +1631,10 @@ class Tooltip:
 			return []
 		return EstadoCasilla.lineas_ayuda(cmd, hud.sim.players[hud.local]["res"], _falta_texto())
 
-	## --- iconos --- El comando se vuelve a leer de la grilla en cada cuadro: la ayuda ya no se
+	## --- iconos --- El comando se vuelve a leer de la grilla en cada lote: la ayuda ya no se
 	## queda con «No hay unidades alojadas» cuando entra alguien, ni con lo que faltaba.
-	func _process(_delta: float) -> void:
+	## --- proceso/98 (segunda parte) --- con la simulación quieta (Hud.al_publicar), no en _process.
+	func al_publicar() -> void:
 		if not visible or cmd.is_empty() or hud == null or hud.ctrl == null or int(cmd.get("slot", -1)) < 0:
 			return
 		var c := Controller.cmd_at(hud.ctrl.commands(), int(cmd["slot"]))
@@ -1601,6 +1647,7 @@ class Tooltip:
 		queue_redraw()
 
 	func _draw() -> void:
+		SimHilo.quieta("hud") # --- proceso/98 ---
 		if cmd.is_empty():
 			return
 		# --- interfaz como AoE4 --- (proceso/67) el marco de los paneles, el título sobre una franja
@@ -1688,6 +1735,7 @@ class SelectionPanel:
 			accept_event()
 
 	func _draw() -> void:
+		SimHilo.quieta("hud") # --- proceso/98 ---
 		_hits.clear()
 		_tips.clear()
 		hud.ficha.zones_begin(self) # --- ficha ---

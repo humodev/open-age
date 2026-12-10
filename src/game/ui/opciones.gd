@@ -36,6 +36,9 @@ const EFECTOS_CALIDAD := ["alta", "baja"]
 static var barras_siempre := false
 ## --- veterano ronda 5 --- barras de las unidades sanas que pelean (antes, siempre; ahora se elige).
 static var barras_pelea := false
+## --- proceso/101 --- Indicadores en el mundo (aros, líneas de órdenes, alcances, cuadrícula): de
+## fábrica sutiles; «marcados» los pinta más fuertes (data/interfaz.json → indicadores.marcados).
+static var indicadores_marcados := false
 ## --- fluidez 7 --- Estandartes: "" (el de data/arte_base.json), importantes, todas o ninguna.
 static var banderas := ""
 const BANDERAS := ["importantes", "todas", "ninguna"]
@@ -100,6 +103,7 @@ static func cargar(ruta: String = RUTA) -> void:
 	fondo_retrato = str(cf.get_value("interfaz", "fondo_retrato", fondo_retrato))
 	barras_siempre = bool(cf.get_value("interfaz", "barras_siempre", barras_siempre))
 	barras_pelea = bool(cf.get_value("interfaz", "barras_pelea", barras_pelea)) # --- veterano ronda 5 ---
+	indicadores_marcados = bool(cf.get_value("interfaz", "indicadores_marcados", indicadores_marcados)) # --- proceso/101 ---
 	banderas = str(cf.get_value("interfaz", "banderas", banderas)) # --- fluidez 7 ---
 	tema_hud = str(cf.get_value("interfaz", "tema_hud", tema_hud)) # --- proceso 91 ---
 	general = float(cf.get_value("sonido", "general", general))
@@ -140,6 +144,7 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("interfaz", "fondo_retrato", fondo_retrato)
 	cf.set_value("interfaz", "barras_siempre", barras_siempre)
 	cf.set_value("interfaz", "barras_pelea", barras_pelea) # --- veterano ronda 5 ---
+	cf.set_value("interfaz", "indicadores_marcados", indicadores_marcados) # --- proceso/101 ---
 	cf.set_value("interfaz", "banderas", banderas) # --- fluidez 7 ---
 	cf.set_value("interfaz", "tema_hud", tema_hud) # --- proceso 91 ---
 	cf.set_value("sonido", "general", general)
@@ -176,6 +181,7 @@ static func restablecer() -> void:
 	efectos_calidad = "alta" # --- proceso 72 ---
 	barras_siempre = false
 	barras_pelea = false # --- veterano ronda 5 ---
+	indicadores_marcados = false # --- proceso/101 ---
 	banderas = "" # --- fluidez 7 ---
 	aviso_parados = true # --- frente 1 ---
 	aprendizaje = "auto" # --- ronda 8 --- (la dificultad elegida no se restablece: no es una opción de este diálogo)
@@ -369,6 +375,12 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	pelea.button_pressed = barras_pelea
 	pelea.toggled.connect(func(on: bool) -> void: barras_pelea = on)
 	_fila(izq, "Barras de las tropas sanas al pelear", pelea)
+	# --- proceso/101 --- de fábrica, sutiles y mezclados con la escena; marcados, más fuertes
+	var marc := _interruptor()
+	marc.name = "IndicadoresMarcados"
+	marc.button_pressed = indicadores_marcados
+	marc.toggled.connect(func(on: bool) -> void: indicadores_marcados = on)
+	_fila(izq, "Indicadores marcados (aros y líneas más fuertes)", marc)
 	# --- fluidez 7 --- estandartes con menos ruido (la vista rehace los edificios al cambiar)
 	var ban := OptionButton.new()
 	ban.name = "Estandartes"

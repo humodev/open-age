@@ -1,0 +1,34 @@
+Running as unit: run-p3916480-i3853715.scope; invocation ID: 9980efa6755a41b093bf247b4071c011
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1126 ms
+SIMULACION: en hilo, mientras se mueve la vista
+CARGA: hash 3049997918 · esperado 3049997918 · igual
+ronda 1: 19.3 fps · cuadro 51.72 ms (peor 129) · vista 7.93 · simulación 19.12 · render CPU 3.96 · GPU 26.72 ms · 3159 llamadas · 20879 mil triángulos
+    CPU: 1.07 núcleos en total · hilo principal 0.66
+    velocidad lograda: ×1.00 (4 s de juego en 3.98 s de reloj; pedida ×1.0)
+    hilo: espera 14.95 ms · publicar 5.42 ms · proceso del árbol 106.18 ms por cuadro (proceso/79)
+    instantánea 4.59 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: ninguna)
+    hilo principal mientras corre la simulación 4.30 ms · con la simulación quieta 32.44 ms por cuadro
+    publicar: unidades 2.88 · edificios 2.16 · recursos 0.06 · nuevas 0.02 ms por cuadro
+    vista: unidades 5.29 ms (animación 1.86, actualizar 1.37, coros 0.09) · edificios 0.02 ms por cuadro
+ronda 2: 19.7 fps · cuadro 50.74 ms (peor 138) · vista 8.35 · simulación 18.33 · render CPU 3.82 · GPU 24.17 ms · 3192 llamadas · 20637 mil triángulos
+    CPU: 1.07 núcleos en total · hilo principal 0.66
+    velocidad lograda: ×1.00 (4 s de juego en 4.01 s de reloj; pedida ×1.0)
+    hilo: espera 14.51 ms · publicar 4.83 ms · proceso del árbol 103.38 ms por cuadro (proceso/79)
+    instantánea 4.55 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: ninguna)
+    hilo principal mientras corre la simulación 3.84 ms · con la simulación quieta 32.36 ms por cuadro
+    publicar: unidades 2.70 · edificios 1.71 · recursos 0.05 · nuevas 0.04 ms por cuadro
+    vista: unidades 5.15 ms (animación 1.74, actualizar 1.23, coros 0.10) · edificios 0.02 ms por cuadro
+ronda 3: 19.7 fps · cuadro 50.82 ms (peor 98) · vista 7.85 · simulación 18.57 · render CPU 3.90 · GPU 25.62 ms · 3142 llamadas · 20059 mil triángulos
+    CPU: 1.08 núcleos en total · hilo principal 0.66
+    velocidad lograda: ×1.00 (4 s de juego en 4.02 s de reloj; pedida ×1.0)
+    hilo: espera 15.04 ms · publicar 5.00 ms · proceso del árbol 97.98 ms por cuadro (proceso/79)
+    instantánea 4.51 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: ninguna)
+    hilo principal mientras corre la simulación 3.54 ms · con la simulación quieta 32.35 ms por cuadro
+    publicar: unidades 2.79 · edificios 1.71 · recursos 0.05 · nuevas 0.04 ms por cuadro
+    vista: unidades 4.97 ms (animación 1.53, actualizar 1.05, coros 0.15) · edificios 0.02 ms por cuadro
+niebla: false · local 0
+FPS_PARTIDA minuto 40.3 · 743 unidades activas · 48 en pantalla · graficos alto · lod true · mediana 19.7 · min 19.3 · max 19.7
+salida: 0

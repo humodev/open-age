@@ -150,6 +150,7 @@ static func aplicar(main: Node) -> void:
 	GranoSuelo.calidad(int(ef.get("grano", 3))) # --- arte y detalle (proceso/81) ---
 	MaterialEdificio.calidad(int(ef.get("materiales", 2))) # --- materiales (proceso/93) ---
 	Utileria.calidad(int(ef.get("utileria", 3)))
+	MurallaKit.en_preset = bool(ef.get("murallas_kit", true)) # --- proceso 100 --- kit modular de murallas
 	var wv: Variant = main.get("view")
 	if wv is WorldView and (wv as WorldView).ground_mat != null:
 		(wv as WorldView).ground_mat.set_shader_parameter("calidad", WorldView.calidad_suelo)

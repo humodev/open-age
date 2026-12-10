@@ -250,7 +250,18 @@ func pick(screen: Vector2, para_orden: bool = false) -> int:
 	if best >= 0:
 		return best
 	var g := cam.ground_at(screen)
-	var occ := sim.map.occupant(int(floor(g.x)), int(floor(g.z)))
+	var tt := Vector2i(int(floor(g.x)), int(floor(g.z)))
+	if not _libre(): # --- proceso/98 (segunda parte) --- con el hilo corriendo, lo guardado
+		return int(_cf_suelo.get(tt, PICK_DUDA))
+	var r := _suelo_vivo(tt)
+	if SimHilo.cruza:
+		_cf_suelo[tt] = r
+	return r
+
+
+## Lo que hay en la casilla `tt` para `pick` (lo que se ve), o -1. Con la simulación quieta.
+func _suelo_vivo(tt: Vector2i) -> int:
+	var occ := sim.map.occupant(tt.x, tt.y)
 	if occ >= 0 and sim.by_id.has(occ) and view.fog_state(sim.by_id[occ]) > 0:
 		return occ
 	return -1
@@ -1036,40 +1047,59 @@ func missing_text(cost: Dictionary) -> String:
 # ---------------------------------------------------------------- Entrada
 
 func _process(_delta: float) -> void:
+	# --- proceso/98 (segunda parte) --- cada cuadro, también con el hilo corriendo: lo que hay bajo
+	# el mouse, el fantasma de la obra y el cursor salen de lo guardado (ver «El control con el hilo
+	# corriendo», más abajo); lo que no está guardado queda como estaba hasta el lote siguiente.
 	if not enabled:
 		return
-	_prune()
+	if saltear_con_hilo and not _libre(): # (para medir: el control de antes, que se salteaba)
+		return
+	if _libre():
+		_prune()
 	var m := mouse_pos()
-	view.hovered = -1 if _over_hud(m) or dragging else pick(m)
+	var hv := -1 if _over_hud(m) or dragging else pick(m)
+	if hv != PICK_DUDA:
+		view.hovered = hv
+	if mode == "place":
+		_fantasma(m)
 	# --- cursores ---
 	if cursores != null:
-		cursores.call("usar", cursor_action(m))
+		_cursor_ultimo = cursor_action(m)
+		cursores.call("usar", _cursor_ultimo)
 	# --- fin cursores ---
-	if mode == "place":
-		var tam: Array = sim.dp(local).edificios[place_type]["tam"]
-		var g := cam.ground_at(m)
-		var tx := int(floor(g.x - tam[0] / 2.0 + 0.5))
-		var ty := int(floor(g.z - tam[1] / 2.0 + 0.5))
-		# --- fluidez 2 --- la granja se pega al depósito de alimento o a la granja vecina
-		var pegada := MundoColocacion.pegar_granja(sim, local, place_type, tx, ty)
-		tx = pegada.x
-		ty = pegada.y
-		# --- fin fluidez 2 ---
-		_ghost.position = Vector3(tx + tam[0] / 2.0, 0.02, ty + tam[1] / 2.0)
-		var ok := sim.can_place(place_type, tx, ty, local) and sim.can_afford(local, sim.dp(local).cost_of(place_type, sim.players[local]["age"]))
-		Construccion.pintar(_ghost_mat, "ok" if ok else "no")
-		_ghost.set_meta("tile", Vector2i(tx, ty))
-		if _line_drag:
-			_ghost.visible = false
-			_show_line(trazo(Vector2i(tx, ty))) # --- fluidez 2 ---
-		else:
-			_ghost.visible = true
+
+
+## --- proceso/98 (segunda parte) --- El fantasma de la obra (y el trazo del muro) bajo el mouse.
+## Con el hilo corriendo, con lo guardado; si falta algo, queda donde estaba.
+func _fantasma(m: Vector2) -> void:
+	var tp := _tipo(place_type)
+	if tp.is_empty():
+		return
+	var tam: Array = tp["tam"]
+	var g := cam.ground_at(m)
+	var tx := int(floor(g.x - tam[0] / 2.0 + 0.5))
+	var ty := int(floor(g.z - tam[1] / 2.0 + 0.5))
+	# --- fluidez 2 --- la granja se pega al depósito de alimento o a la granja vecina
+	var pegada := _pegada(place_type, tx, ty, tp)
+	if pegada == NO_SE:
+		return
+	var lugar := _lugar(place_type, pegada.x, pegada.y)
+	if lugar < 0:
+		return
+	if _line_drag and not _show_line(trazo(pegada)): # --- fluidez 2 ---
+		return
+	_ghost.position = Vector3(pegada.x + tam[0] / 2.0, 0.02, pegada.y + tam[1] / 2.0)
+	fantasma_estado = "ok" if lugar == 1 and bool(tp["paga"]) else "no"
+	Construccion.pintar(_ghost_mat, fantasma_estado)
+	_ghost.set_meta("tile", pegada)
+	_ghost.visible = not _line_drag
 
 
 # --- cursores ---
 ## Qué haría un clic en este punto, como nombre de cursor (src/game/ui/cursores.gd):
 ## "" (flecha), "mover", "atacar", "recolectar_<recurso>", "construir", "reparar", "refugio",
 ## "depositar", "reunion" o "no". Repite las reglas de Sim._cmd_target sin tocar la simulación.
+## --- proceso/98 (segunda parte) --- Con el hilo corriendo sale de lo guardado; si falta, el de antes.
 func cursor_action(m: Vector2) -> String:
 	if _over_hud(m) or dragging:
 		return ""
@@ -1077,10 +1107,37 @@ func cursor_action(m: Vector2) -> String:
 		return "atacar"
 	if mode == "place":
 		var tile: Vector2i = _ghost.get_meta("tile", Vector2i(-1, -1))
-		return "construir" if sim.can_place(place_type, tile.x, tile.y, local) else "no"
+		var ok := _lugar(place_type, tile.x, tile.y)
+		if ok < 0:
+			return _cursor_ultimo
+		return "construir" if ok == 1 else "no"
+	var s := _resumen()
+	if s.is_empty():
+		return _cursor_ultimo
+	if s["base"] != "unidades":
+		return s["base"]
+	# El mismo blanco que tomaría el clic derecho (_right_click), calculado en este punto: no el
+	# `hovered` del cuadro anterior, que podía ser otro (el autotest lo veía de a ratos).
+	var tid := pick(m, true)
+	if tid == PICK_DUDA:
+		return _cursor_ultimo
+	var a := _accion(tid, s)
+	if a == "?":
+		return _cursor_ultimo
+	if a == "":
+		# --- fluidez 2 --- sobre una huella fantasma, el aldeano reconstruye
+		var h := _huella(m, s)
+		if h < 0:
+			return _cursor_ultimo
+		return "construir" if h == 1 else "mover"
+	return a
+
+
+## Lo elegido, para el cursor: {base: "" | "reunion" | "unidades", unidades, civil}.
+func _resumen_vivo() -> Dictionary:
 	var sel := selected_entities()
 	if sel.is_empty() or sel[0].owner != local:
-		return ""
+		return {"base": ""}
 	var units: Array[SimEntity] = []
 	for e in sel:
 		if e.owner == local and e.is_unit():
@@ -1088,18 +1145,15 @@ func cursor_action(m: Vector2) -> String:
 	if units.is_empty():
 		for e in sel:
 			if e.is_building() and e.def.has("produce"):
-				return "reunion"
-		return ""
-	# El mismo blanco que tomaría el clic derecho (_right_click), calculado en este punto: no el
-	# `hovered` del cuadro anterior, que podía ser otro (el autotest lo veía de a ratos).
-	var t: SimEntity = sim.by_id.get(pick(m, true))
-	# --- fluidez 2 --- sobre una huella fantasma, el aldeano reconstruye
-	if (t == null or not t.alive) and cola != null and units.any(func(e: SimEntity) -> bool: return e.fn == "civil"):
-		var gp := cam.ground_at(m)
-		if not cola.huella_en(int(gp.x * P), int(gp.z * P)).is_empty():
-			return "construir"
-	# --- fin fluidez 2 ---
-	if t == null or not t.alive or units.has(t):
+				return {"base": "reunion"}
+		return {"base": ""}
+	return {"base": "unidades", "unidades": units, "civil": units.any(func(e: SimEntity) -> bool: return e.fn == "civil")}
+
+
+## El cursor sobre el blanco vivo `t` con las unidades propias elegidas (`s`, de `_resumen`).
+func _accion_blanco(t: SimEntity, s: Dictionary) -> String:
+	var units: Array[SimEntity] = s["unidades"]
+	if units.has(t):
 		return "mover"
 	var civil := false
 	var hits := false
@@ -1132,6 +1186,240 @@ func cursor_action(m: Vector2) -> String:
 			return "refugio"
 	return "mover"
 # --- fin cursores ---
+
+
+# --- proceso/98 (segunda parte): el control con el hilo corriendo ---
+## Con la simulación entre cuadros, el `_process` del control corre en cada cuadro. Con la
+## simulación quieta calcula como siempre y guarda lo que calculó; con el hilo corriendo lee solo lo
+## guardado. `al_publicar` (con la simulación quieta, justo antes de largar el lote) borra lo de
+## antes y deja calculado lo que rodea al mouse: lo que hay en cada casilla, el cursor sobre cada
+## blanco, dónde entra la obra que se coloca (con la misma `Sim.can_place` con la que la simulación
+## acepta la orden) y el trazo del muro. Lo guardado es de la simulación que recibe el lote; el clic
+## espera al hilo y vuelve a calcular el lugar con la simulación quieta (`_mouse_button`).
+const PICK_DUDA := -3 # `pick` con el hilo corriendo y la casilla sin guardar: no se sabe
+const NO_SE := Vector2i(-99999, -99999)
+const CF_SUELO := 8 # casillas alrededor del mouse que quedan calculadas (lo que hay, el cursor)
+const CF_LUGAR := 5 # casillas alrededor de la obra que se coloca
+const CF_TRAZO := 2 # extremos alrededor del muro que se arrastra
+var _cf_lugar := {} # Vector3i(x, y, hash del tipo) -> bool (can_place)
+var _cf_pieza := {} # Vector3i(x, y, hash del tipo) -> bool (pieza propia debajo: reforzar)
+var _cf_causa := {} # Vector2i -> causa del hueco
+var _cf_tipo := {} # tipo -> {tam, costo, paga, granja, puerta}
+var _cf_vecinos: Array = [] # vecinos de la granja (MundoColocacion.vecinos_granja)
+var _cf_vecinos_ok := false
+var _cf_suelo := {} # Vector2i -> lo que da `pick` en esa casilla (o -1)
+var _cf_accion := {} # id -> cursor sobre ese blanco ("" si no está vivo)
+var _cf_sel := {} # `_resumen` de lo elegido
+var _cf_sel_clave := 0
+var _cf_huellas: Array = [] # [x0, y0, x1, y1] (milésimas) de las huellas fantasma vigentes
+var _cf_huellas_ok := false
+var _cf_res: Variant = null # recursos del jugador (copia)
+var _cursor_ultimo := ""
+## Para medir (tools/fps_partida.gd --control_saltea=1): el `_process` se saltea con el hilo corriendo, como antes.
+static var saltear_con_hilo := false
+var fantasma_estado := "" # el color del fantasma: "ok" o "no" (las pruebas lo leen)
+var cf_us := 0 # µs de `al_publicar` (para medir)
+
+
+func _libre() -> bool:
+	return SimHilo.libre()
+
+
+## Con la simulación quieta (main._instantanea, después de publicar el lote): lo de antes se borra y
+## queda calculado lo que rodea al mouse.
+func al_publicar(_i: Instantanea) -> void:
+	_cf_lugar.clear()
+	_cf_pieza.clear()
+	_cf_causa.clear()
+	_cf_tipo.clear()
+	_cf_suelo.clear()
+	_cf_accion.clear()
+	_cf_sel = {}
+	_cf_sel_clave = 0
+	_cf_res = null
+	_cf_vecinos = []
+	_cf_vecinos_ok = false
+	_cf_huellas = []
+	_cf_huellas_ok = false
+	if not SimHilo.cruza or not enabled or sim == null or view == null or cam == null or not _libre():
+		return
+	var t0 := Time.get_ticks_usec()
+	var m := mouse_pos()
+	var g := cam.ground_at(m)
+	var c := Vector2i(int(floor(g.x)), int(floor(g.z)))
+	var s := _resumen()
+	for dy in range(-CF_SUELO, CF_SUELO + 1):
+		for dx in range(-CF_SUELO, CF_SUELO + 1):
+			var tt := c + Vector2i(dx, dy)
+			_cf_suelo[tt] = _suelo_vivo(tt)
+	if s.get("base", "") == "unidades":
+		for id: int in _cf_suelo.values():
+			if id >= 0 and not _cf_accion.has(id):
+				_accion(id, s)
+		var r := Rect2(g.x - CF_SUELO - 1, g.z - CF_SUELO - 1, 2 * CF_SUELO + 2, 2 * CF_SUELO + 2)
+		for v: Dictionary in view._unidades:
+			var node: Node3D = v["node"]
+			if not node.visible or v.has("afuera") or v.has("fuera") or not v.has("e"):
+				continue
+			var e: SimEntity = v["e"]
+			if r.has_point(Vector2(node.position.x, node.position.z)) and not _cf_accion.has(e.id):
+				_accion(e.id, s)
+		if s["civil"] and cola != null:
+			cola.huella_en(-1, -1) # (de paso olvida las vencidas o ya ocupadas)
+			for h: Dictionary in cola.huellas:
+				var tam: Array = sim.dp(local).edificios[h["type"]]["tam"]
+				_cf_huellas.append([int(h["tx"]) * P, int(h["ty"]) * P, (int(h["tx"]) + int(tam[0])) * P, (int(h["ty"]) + int(tam[1])) * P])
+			_cf_huellas_ok = true
+	if mode == "place" and place_type != "":
+		_al_publicar_obra(g)
+	cf_us += Time.get_ticks_usec() - t0
+
+
+func _al_publicar_obra(g: Vector3) -> void:
+	var tp := _tipo(place_type)
+	if tp.is_empty():
+		return
+	if String(tp["puerta"]) != "":
+		_tipo(String(tp["puerta"]))
+	_recursos()
+	var tam: Array = tp["tam"]
+	var tx := int(floor(g.x - tam[0] / 2.0 + 0.5))
+	var ty := int(floor(g.z - tam[1] / 2.0 + 0.5))
+	if tp["granja"]:
+		_cf_vecinos = MundoColocacion.vecinos_granja(sim, local)
+		_cf_vecinos_ok = true
+	for dy in range(-CF_LUGAR, CF_LUGAR + 1):
+		for dx in range(-CF_LUGAR, CF_LUGAR + 1):
+			var p := Vector2i(tx + dx, ty + dy)
+			if tp["granja"]: # de paso, los lugares junto a los vecinos que mira la granja
+				p = MundoColocacion.pegar_granja_en(_cf_vecinos, int(tam[0]), int(tam[1]), p.x, p.y, func(x: int, y: int) -> int: return _lugar(place_type, x, y))
+			_lugar(place_type, p.x, p.y)
+	if _line_drag:
+		for dy in range(-CF_TRAZO, CF_TRAZO + 1):
+			for dx in range(-CF_TRAZO, CF_TRAZO + 1):
+				plan_linea(trazo(Vector2i(tx + dx, ty + dy)))
+
+
+func _resumen() -> Dictionary:
+	var clave := hash([selection, local])
+	if _libre():
+		var s := _resumen_vivo()
+		if SimHilo.cruza:
+			if clave != _cf_sel_clave:
+				_cf_accion.clear()
+			_cf_sel = s
+			_cf_sel_clave = clave
+		return s
+	return _cf_sel if clave == _cf_sel_clave else {}
+
+
+## El cursor sobre el blanco `tid`: "" si no hay blanco vivo (el suelo), "?" si no se sabe.
+func _accion(tid: int, s: Dictionary) -> String:
+	if tid < 0:
+		return ""
+	if _libre():
+		var t: SimEntity = sim.by_id.get(tid)
+		var a := "" if t == null or not t.alive else _accion_blanco(t, s)
+		if SimHilo.cruza:
+			_cf_accion[tid] = a
+		return a
+	return String(_cf_accion.get(tid, "?"))
+
+
+## ¿Hay una huella fantasma bajo `m`? (1 sí, 0 no, -1 no se sabe). Solo con aldeanos elegidos.
+func _huella(m: Vector2, s: Dictionary) -> int:
+	if not s.get("civil", false) or cola == null:
+		return 0
+	var gp := cam.ground_at(m)
+	var x := int(gp.x * P)
+	var y := int(gp.z * P)
+	if _libre():
+		return 0 if cola.huella_en(x, y).is_empty() else 1
+	if not _cf_huellas_ok:
+		return -1
+	for r: Array in _cf_huellas:
+		if x >= int(r[0]) and x < int(r[2]) and y >= int(r[1]) and y < int(r[3]):
+			return 1
+	return 0
+
+
+## ¿Entra `tipo` en (x, y)? 1 sí, 0 no, -1 no se sabe (hilo corriendo, sin guardar). La misma
+## `Sim.can_place` con la que la simulación acepta la orden.
+func _lugar(tipo: String, x: int, y: int) -> int:
+	var k := Vector3i(x, y, tipo.hash())
+	if _libre():
+		var ok := sim.can_place(tipo, x, y, local)
+		if SimHilo.cruza:
+			_cf_lugar[k] = ok
+		return 1 if ok else 0
+	if not _cf_lugar.has(k):
+		return -1
+	return 1 if _cf_lugar[k] else 0
+
+
+## ¿Hay una pieza propia de muro debajo (el trazo la refuerza)? 1, 0 o -1 (no se sabe).
+func _pieza(tipo: String, x: int, y: int) -> int:
+	var k := Vector3i(x, y, tipo.hash())
+	if _libre():
+		var ok := sim._own_piece_under(tipo, x, y, local) != null
+		if SimHilo.cruza:
+			_cf_pieza[k] = ok
+		return 1 if ok else 0
+	if not _cf_pieza.has(k):
+		return -1
+	return 1 if _cf_pieza[k] else 0
+
+
+## Por qué una casilla del trazo queda como hueco ("" si no se sabe).
+func _causa(x: int, y: int) -> String:
+	var k := Vector2i(x, y)
+	if _libre():
+		var c := MundoColocacion.causa_hueco(sim, x, y)
+		if SimHilo.cruza:
+			_cf_causa[k] = c
+		return c
+	return String(_cf_causa.get(k, ""))
+
+
+## Lo que el fantasma y el trazo leen de un tipo de edificio, o {} si no se sabe.
+func _tipo(tipo: String) -> Dictionary:
+	if tipo == "":
+		return {}
+	if _libre():
+		var dd := sim.dp(local)
+		if not dd.edificios.has(tipo):
+			return {}
+		var def: Dictionary = dd.edificios[tipo]
+		var costo := dd.cost_of(tipo, sim.players[local]["age"])
+		var t := {"tam": def["tam"], "costo": costo, "paga": sim.can_afford(local, costo), "granja": MundoColocacion.es_granja(def),
+			"puerta": MundoColocacion.tipo_puerta(sim, local, tipo)}
+		if SimHilo.cruza:
+			_cf_tipo[tipo] = t
+		return t
+	return _cf_tipo.get(tipo, {})
+
+
+## Los recursos del jugador (copia), o null si no se sabe.
+func _recursos() -> Variant:
+	if _libre():
+		var r: Dictionary = (sim.players[local]["res"] as Dictionary).duplicate()
+		if SimHilo.cruza:
+			_cf_res = r
+		return r
+	return _cf_res
+
+
+## Dónde queda la obra con la granja pegada (NO_SE si no se sabe).
+func _pegada(tipo: String, tx: int, ty: int, tp: Dictionary) -> Vector2i:
+	if not tp["granja"]:
+		return Vector2i(tx, ty)
+	if _libre():
+		return MundoColocacion.pegar_granja(sim, local, tipo, tx, ty)
+	if not _cf_vecinos_ok:
+		return NO_SE
+	var tam: Array = tp["tam"]
+	return MundoColocacion.pegar_granja_en(_cf_vecinos, int(tam[0]), int(tam[1]), tx, ty, func(x: int, y: int) -> int: return _lugar(tipo, x, y))
+# --- fin proceso/98 (segunda parte) ---
 
 
 func mouse_pos() -> Vector2:
@@ -1191,6 +1479,8 @@ func _input(event: InputEvent) -> void:
 
 func _mouse_button(mb: InputEventMouseButton) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+		if mode == "place": # --- proceso/98 (segunda parte) --- el lugar, con la simulación quieta (el clic esperó al hilo)
+			_fantasma(mouse_pos())
 		if mode == "place" and sim.dp(local).edificios[place_type].get("linea", false):
 			_line_drag = true
 			_line_start = _ghost.get_meta("tile", Vector2i.ZERO)
@@ -2082,7 +2372,13 @@ static func line_tiles(a: Vector2i, b: Vector2i, tope: int = 80) -> Array:
 	return out
 
 
-func _show_line(tiles: Array) -> void:
+## --- proceso/98 (segunda parte) --- false si con el hilo corriendo falta algo (queda como estaba).
+func _show_line(tiles: Array) -> bool:
+	if _line_ghosts.size() < tiles.size() and not _libre():
+		return false
+	var plan := plan_linea(tiles)
+	if plan.is_empty():
+		return false
 	while _line_ghosts.size() < tiles.size():
 		var g := MeshInstance3D.new()
 		g.mesh = view.building_mesh_for(local, place_type, sim.dp(local).edificios[place_type])
@@ -2091,7 +2387,6 @@ func _show_line(tiles: Array) -> void:
 		view.add_child(g)
 		_line_ghosts.append(g)
 	# --- fluidez 2 --- presupuesto con todos los recursos, cifras junto al cursor y huecos
-	var plan := plan_linea(tiles)
 	var estados: Array = plan["estados"]
 	for i in _line_ghosts.size():
 		var g := _line_ghosts[i]
@@ -2103,6 +2398,7 @@ func _show_line(tiles: Array) -> void:
 		Construccion.pintar(g.material_override, "ok" if estados[i] == "ok" else ("puerta" if estados[i] == "puerta" else "no"))
 	linea_info = plan["info"]
 	# --- fin fluidez 2 ---
+	return true
 
 
 # --- fluidez 2 --- (proceso/30-fluidez/02-constructor.md)
@@ -2117,11 +2413,17 @@ func trazo(end: Vector2i) -> Array:
 
 ## Qué pasa con cada casilla del trazo: "ok", "puerta", "hueco" o "falta" (no alcanza), con los
 ## renglones «n tramos · costo · alcanzan k» y los huecos por causa. Cuenta todos los recursos.
+## --- proceso/98 (segunda parte) --- Con el hilo corriendo, con lo guardado: {} si falta algo.
 func plan_linea(tiles: Array) -> Dictionary:
-	var age: int = sim.players[local]["age"]
-	var cost := sim.dp(local).cost_of(place_type, age) if place_type != "" else {}
-	var gate := MundoColocacion.tipo_puerta(sim, local, place_type)
-	var res: Dictionary = (sim.players[local]["res"] as Dictionary).duplicate()
+	if tiles.is_empty():
+		return {"estados": [], "info": [], "huecos": [], "causas": {}, "tramos": 0, "alcanzan": 0, "total": {}, "refuerza": 0}
+	var tp := _tipo(place_type)
+	var r0: Variant = _recursos()
+	if tp.is_empty() or r0 == null:
+		return {}
+	var cost: Dictionary = tp["costo"]
+	var gate: String = tp["puerta"]
+	var res: Dictionary = (r0 as Dictionary).duplicate()
 	var total := {}
 	var estados := []
 	var tramos := 0
@@ -2133,16 +2435,27 @@ func plan_linea(tiles: Array) -> Dictionary:
 		var tipo := place_type
 		if gate != "" and Vector2i(t[0], t[1]) == _line_gate:
 			tipo = gate
-		if not sim.can_place(tipo, t[0], t[1], local):
+		var lugar := _lugar(tipo, t[0], t[1])
+		if lugar < 0:
+			return {}
+		if lugar == 0:
 			estados.append("hueco")
 			lista_huecos.append(t)
-			var c := MundoColocacion.causa_hueco(sim, t[0], t[1])
+			var c := _causa(t[0], t[1])
+			if c == "":
+				return {}
 			causas[c] = int(causas.get(c, 0)) + 1
 			continue
 		tramos += 1
-		if sim._own_piece_under(tipo, t[0], t[1], local) != null: # --- muralla --- reforzar
+		var pieza := _pieza(tipo, t[0], t[1])
+		if pieza < 0:
+			return {}
+		if pieza == 1: # --- muralla --- reforzar
 			refuerza += 1
-		var c2: Dictionary = cost if tipo == place_type else sim.dp(local).cost_of(tipo, age)
+		var tg := tp if tipo == place_type else _tipo(tipo)
+		if tg.is_empty():
+			return {}
+		var c2: Dictionary = tg["costo"]
 		for k in c2:
 			total[k] = int(total.get(k, 0)) + int(c2[k])
 		var ok := true

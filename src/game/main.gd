@@ -395,16 +395,14 @@ func _new_game() -> void:
 			sim.ais.append(ai)
 			ai_ids.append(pid)
 			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
-	opts["terreno"] = sim.terrain
-	# --- mapas con pregunta --- La repetición rearma el mismo bioma sin anotarlo: el «al azar» sale de
-	# la semilla (Sim._pick_biome) y gasta un número del azar; anotarlo como elegido se lo saltea y la
-	# partida rearmada se desvía (proceso/99: «guardar y cargar llega al mismo hash» fallaba en los
-	# mapas con forma sin --bioma). Solo queda en las opciones si se eligió (arriba).
+	# --- proceso/102 --- La meta lleva las opciones como se pidieron, no lo que Sim.new sorteó
+	# (terreno y bioma): con lo sorteado escrito, al cargar no se sorteaba y el rng quedaba corrido.
 	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
 	Palette.colores = Array(colores_arg)
-	_replay_meta = {"semilla": _seed, "opciones": opts, "ias": ai_ids, "ia_cfg": ai_cfg, "dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores}
+	_replay_meta = Guardado.meta_escaramuza(_seed, opts, ai_ids, ai_cfg)
+	_replay_meta.merge({"dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores})
 	_replay_meta["args"] = Guardado.args_limpios(_args) # --- fluidez 6 --- (para «Nueva partida» después de cargar)
 	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto
 		SesionRed.activa.volcar_foto()
@@ -1160,6 +1158,7 @@ func _demo_piezas() -> void:
 		sim.spawn_unit("aldeano", 0, t.x * 1000 + 500, t.y * 1000 + 500)
 	print("PIEZAS: recinto en %s (ladera %d), %d granjas, %d andenes, %d casas en orilla o ladera" % [o, best_k, granjas, andenes, casas])
 	sim.set_meta("demo_cam", Vector2(o.x + S / 2 + 2, o.y + S / 2 + 4))
+	sim.set_meta("demo_esquina", Vector2(o.x + S, o.y + S)) # --- proceso 100 --- --cam=esquina,dx,dz,zoom[,inclinación]
 
 
 ## Vitrina de --demo=animales: todas las especies de data/arte_animales.json en fila, con su
@@ -1192,6 +1191,7 @@ func _vitrina_animales() -> void:
 
 
 func _start(args: Dictionary) -> void:
+	SimHilo.quieta("_start") # --- proceso/98 ---
 	_args = args
 	_menu_mode = false
 	speed = 1.0
@@ -1203,6 +1203,7 @@ func _start(args: Dictionary) -> void:
 ## la última; --desde=tick para empezar más adelante). Arma la simulación igual que la original
 ## y la re-simula sin dibujo, unos milisegundos por cuadro, con una barra de avance.
 func _cargar() -> void:
+	SimHilo.quieta("_cargar") # --- proceso/98 ---
 	var repe := _args.has("replay")
 	var path := str(_args.get("replay", "")) if repe else str(_args["cargar"])
 	if path == "1" or path == "":
@@ -1218,7 +1219,7 @@ func _cargar() -> void:
 	_replay_meta = Guardado.meta_de(d)
 	# Los argumentos de la partida original: «Nueva partida», revancha y fin de misión.
 	var keep := {}
-	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a", "sim-hilo", "observador", "obs", "perf"]: # (sim-hilo: proceso 79; observador: proceso 94)
+	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a", "sim-hilo", "sim-solapa", "sim-cruza", "observador", "obs", "perf"]: # (sim-hilo: proceso 79; sim-cruza: proceso 98; observador: proceso 94)
 		if _args.has(k):
 			keep[k] = _args[k]
 	_args = (d.get("args", {}) as Dictionary).duplicate(true)
@@ -1295,6 +1296,7 @@ func puede_guardar() -> bool:
 ## Guarda la partida en user://partidas/. `tipo`: "partida" (a mano, un archivo por vez),
 ## "auto" (autoguardado, se conservan los últimos) o "salida" (al salir, uno solo).
 func guardar_partida(tipo := "partida") -> String:
+	SimHilo.quieta("guardar_partida") # --- proceso/98 ---
 	if not puede_guardar() or sim.tick == 0 or (tipo != "partida" and _args.has("autotest")):
 		return ""
 	var nombre := "salida.json"
@@ -1442,6 +1444,7 @@ func _obs_eventos(evs: Array) -> void:
 
 
 func save_replay() -> void:
+	SimHilo.quieta("save_replay") # --- proceso/98 ---
 	save_telemetry()
 	if _args.has("guardar-repe") and sim != null and not _replay_meta.is_empty(): # --- modo observador (proceso/94) --- también IA contra IA
 		var rr := Guardado.datos(_replay_meta, sim)
@@ -1471,6 +1474,7 @@ func _es_aliado(a: int, b: int) -> bool:
 
 
 func _exit_tree() -> void:
+	SimHilo.quieta("salida") # --- proceso/98 --- el lote pudo quedar corriendo al cerrar
 	# El registro de errores sale de OS antes de que se libere el script.
 	OS.remove_logger(_errores)
 	# Lo estático que apunta a esta partida se suelta acá: una Callable estática que
@@ -1493,6 +1497,7 @@ var _saliendo := false
 ## servidor de audio suelte las pistas y recién ahí se sale. La ventana, los botones "Salir",
 ## las capturas y el autotest pasan por acá.
 func salir(codigo := 0) -> void:
+	SimHilo.quieta("salir") # --- proceso/98 ---
 	if _saliendo:
 		return
 	_saliendo = true
@@ -1510,6 +1515,7 @@ func salir(codigo := 0) -> void:
 
 
 func to_menu() -> void:
+	SimHilo.quieta("to_menu") # --- proceso/98 ---
 	guardar_partida("salida") # --- fluidez 6 ---
 	if SesionRed.activa != null: # --- red --- salir de la partida corta la sesión
 		SesionRed.activa.cerrar()
@@ -1519,6 +1525,7 @@ func to_menu() -> void:
 
 
 func restart(seed_value: int = -1) -> void:
+	SimHilo.quieta("restart") # --- proceso/98 ---
 	guardar_partida("salida") # --- fluidez 6 ---
 	save_replay()
 	for n in [view, cam, ctrl, hud.get_parent()]:
@@ -1528,6 +1535,7 @@ func restart(seed_value: int = -1) -> void:
 	_acc = 0.0
 	var vieja := sim
 	await get_tree().process_frame
+	SimHilo.quieta("restart") # --- proceso/98 --- el lanzador pudo largar otro lote antes de soltarla
 	if vieja != null:
 		vieja.soltar() # paso 6e: sin esto cada reinicio dejaba la partida anterior en memoria
 	_new_game()
@@ -1551,9 +1559,8 @@ func args_revancha(dif: String) -> Dictionary:
 	for k in ["autotest", "shot", "shot-at", "panel", "select", "cam", "abrir", "ayuda", "grilla", "edad"]:
 		a.erase(k)
 	a["seed"] = str(_seed)
-	a["terreno"] = sim.terrain
-	# --- mapas con pregunta --- el bioma elegido ya viene en _args; el «al azar» sale igual de la
-	# semilla (anotarlo lo saltea en el azar y cambia el mapa: proceso/99)
+	# --- proceso/102 --- el terreno y el bioma quedan como se pidieron: con la misma semilla se
+	# sortean igual; pedir lo sorteado saltea el sorteo, corre el rng y arma otro mapa.
 	a["dificultad"] = dif
 	var civs: Array = []
 	for p in sim.players:
@@ -1617,7 +1624,9 @@ class Lanzador extends Node:
 
 ## ¿La simulación de esta partida va en hilo? (al armar la escena)
 func _armar_hilo() -> void:
+	SimHilo.quieta("armar") # --- proceso/98 --- el hilo de la partida anterior pudo quedar corriendo
 	_hilo = SimHilo.new(sim) if SimHilo.activo_por_defecto(_args) else null
+	SimHilo.activo = _hilo # --- proceso/98 ---
 	if _hilo != null and _lanzador == null:
 		_lanzador = Lanzador.new()
 		_lanzador.name = "LanzadorSimulacion"
@@ -1632,7 +1641,28 @@ func _armar_hilo() -> void:
 		RenderingServer.frame_post_draw.connect(_hilo_tras_dibujar)
 	if _hilo == null and sim != null:
 		sim.buzon = null
-	print("SIMULACION: %s" % (("en hilo, mientras el motor dibuja" if _solapa_dibujo else "en hilo, mientras se mueve la vista") if _hilo != null else "en el hilo principal"))
+	# --- proceso/98 --- la simulación entre cuadros (ver `_cuadro_cruza`); no en red (el lockstep
+	# cierra e inyecta turnos dentro del cuadro) ni con la solapa del dibujo
+	_cruza = _hilo != null and not _solapa_dibujo and SimHilo.entre_cuadros(_args) and SesionRed.activa == null and not _args.has("red")
+	SimHilo.cruza = _cruza
+	process_priority = 999 if _cruza else 0 # (main lee la simulación viva en su _process)
+	if _cruza and not get_tree().node_added.is_connected(SimHilo.marcar_lector):
+		get_tree().node_added.connect(SimHilo.marcar_lector)
+	if _cruza:
+		for n in get_tree().root.find_children("*", "", true, false):
+			SimHilo.marcar_lector(n)
+	if _cruza and not get_window().window_input.is_connected(_barrera_entrada):
+		get_window().window_input.connect(_barrera_entrada)
+	# (también bajo una herramienta o una prueba que extiende SceneTree: sus corrutinas leen la
+	# simulación al volver de `process_frame`; tools/fps_partida.gd mide el modo de verdad)
+	_cruza_al_dibujo = _cruza and (_args.has("autotest") or (get_tree().get_script() != null and not SimHilo.medir_real))
+	if _cruza_al_dibujo and not get_tree().process_frame.is_connected(_barrera_cuadro):
+		get_tree().process_frame.connect(_barrera_cuadro) # las corrutinas del autotest leen la simulación al volver
+		RenderingServer.frame_pre_draw.connect(_lanzar_cruza_al_dibujo)
+	SimHilo.barreras.clear()
+	SimHilo.barreras_us = 0
+	# --- fin proceso/98 ---
+	print("SIMULACION: %s" % (("en hilo, mientras el motor dibuja" if _solapa_dibujo else ("en hilo, entre cuadros" if _cruza else "en hilo, mientras se mueve la vista")) if _hilo != null else "en el hilo principal"))
 
 
 ## Lanza los ticks del cuadro, dibuja con la foto del anterior mientras tanto, espera y publica.
@@ -1645,6 +1675,9 @@ func _armar_hilo() -> void:
 func _cuadro_en_hilo(delta: float) -> void:
 	if _hilo == null or _cargando or view == null or sim == null or _hilo.sim != sim:
 		return
+	if _cruza: # --- proceso/98 ---
+		_cuadro_cruza(delta)
+		return
 	if _hilo.ocupado(): # (no debería: `frame_post_draw` ya esperó)
 		_hilo_tras_dibujar()
 	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null
@@ -1655,11 +1688,13 @@ func _cuadro_en_hilo(delta: float) -> void:
 		_hilo.esperar()
 		_publicar_hilo(red)
 	if paused:
+		_instantanea() # --- proceso/98 ---
 		view.render(1.0, 0.0)
 		return
 	view.preparar(delta)
 	_hilo.velocidad = speed
 	if _solapa_dibujo:
+		_instantanea() # --- proceso/98 ---
 		view.dibujar(_alfa_hilo, delta)
 		_lanzar_al_dibujar = _pasos_hilo
 		return
@@ -1667,6 +1702,111 @@ func _cuadro_en_hilo(delta: float) -> void:
 	view.dibujar(_alfa_hilo, delta)
 	_hilo.esperar()
 	_publicar_hilo(red)
+	_instantanea() # --- proceso/98 ---
+
+
+# --- proceso/98: la simulación entre cuadros (C-122 a, la otra mitad) ---
+var _cruza := false
+var _lanzar_cruza_n := -1 # ticks que se lanzan en la llamada diferida del final del cuadro (-1: ninguno)
+var _lanzar_cruza_dt := 0.0
+var _pend_cruza := 0 # ticks contados y todavía no lanzados (el hilo seguía con el lote anterior)
+var _cuadros_corriendo := 0 # cuadros dibujados con el hilo todavía corriendo (para medir)
+
+
+## Con `_cruza` (--sim-cruza=1, data/rendimiento.json → simulacion_entre_cuadros) el lote de ticks
+## se lanza al final de un cuadro y corre durante el siguiente: la entrada, la interfaz que ya lee
+## la instantánea (Instantanea, prioridad 0) y el dibujo del motor van a la par. Se espera en la
+## primera barrera (`SimHilo.quieta`: lo que todavía lee la simulación viva, que con prioridad 999
+## va al final del cuadro, o un clic o una tecla) o acá. El cuadro:
+##
+##     entrada (clic o tecla: barrera) · interfaz con la instantánea      a la par del hilo
+##     main, control y lo que lee la simulación viva (999): barrera        simulación quieta
+##     lanzador: esperar, publicar (vista, hud, audio), instantánea nueva, preparar
+##     llamadas diferidas: los _draw del cuadro, después la largada (`_lanzar_cruza`) y dibujar
+##     temporizadores, dibujo del motor, cuadro siguiente                 a la par del hilo
+func _cuadro_cruza(delta: float) -> void:
+	if SimHilo.corriendo(): # el lote sigue: se dibuja con la foto que hay y se cuentan los ticks
+		_cuadros_corriendo += 1
+		if not paused:
+			view.dibujar(_alfa_hilo, delta)
+		return
+	_hilo.esperar() # (terminó: no espera)
+	if _lanzar_cruza_n > 0: # el motor no dibujó (ventana minimizada, sin ventana): el lote, acá
+		var n := _lanzar_cruza_n
+		_lanzar_cruza_n = -1
+		if _hilo.por_publicar:
+			_publicar_hilo(null)
+		_hilo.lanzar(n, null)
+		_hilo.esperar()
+	if _hilo.por_publicar:
+		_publicar_hilo(null)
+	_instantanea()
+	if paused:
+		view.render(1.0, 0.0)
+		return
+	view.preparar(delta)
+	_hilo.velocidad = speed
+	_lanzar_cruza_n = _pend_cruza
+	_pend_cruza = 0
+	_lanzar_cruza_dt = delta
+	if _cruza_al_dibujo: # autotest: se larga al empezar el dibujo del motor (después de los temporizadores)
+		view.dibujar(_alfa_hilo, delta)
+		return
+	_lanzar_cruza.call_deferred() # después de los _draw que pidió la interfaz en este cuadro
+
+
+## --- proceso/98 --- Con el autotest, el lote se larga al empezar el dibujo del motor: sus
+## corrutinas vuelven de los temporizadores (después de las llamadas diferidas) y de
+## `process_frame` (antes de la interfaz) y leen la simulación; así la ven quieta.
+var _cruza_al_dibujo := false
+
+
+func _lanzar_cruza_al_dibujo() -> void:
+	var n := _lanzar_cruza_n
+	_lanzar_cruza_n = -1
+	if n <= 0 or not _cruza or _hilo == null or _cargando or not is_instance_valid(view) or sim == null or _hilo.sim != sim or paused:
+		return
+	_hilo.lanzar(n, null)
+
+
+func _lanzar_cruza() -> void:
+	var n := _lanzar_cruza_n
+	_lanzar_cruza_n = -1
+	if n < 0 or not _cruza or _hilo == null or _cargando or not is_instance_valid(view) or sim == null or _hilo.sim != sim or paused:
+		return
+	_hilo.lanzar(n, null)
+	view.dibujar(_alfa_hilo, _lanzar_cruza_dt)
+
+
+## La barrera de la entrada: un clic, una tecla o la rueda pueden leer la simulación (el control,
+## los botones de la interfaz); mover el mouse, no (lo que sí la lee al pasar llama a `quieta`).
+func _barrera_entrada(ev: InputEvent) -> void:
+	if not ev is InputEventMouseMotion:
+		SimHilo.quieta("entrada")
+
+
+func _barrera_cuadro() -> void:
+	SimHilo.quieta("autotest")
+
+
+## La instantánea de la interfaz (Instantanea): se arma con la simulación quieta, una vez por
+## cuadro, y no se toca más; la interfaz que ya la lee no mira `sim` en su _process.
+var inst: Instantanea = null
+var inst_us := 0 # µs de armar instantáneas (para medir)
+
+
+func _instantanea() -> void:
+	if sim == null or hud == null or ctrl == null:
+		return
+	var t0 := Time.get_ticks_usec()
+	inst = Instantanea.armar(sim, local, ctrl, inst)
+	hud.al_publicar(inst)
+	ctrl.al_publicar(inst) # --- proceso/98 (segunda parte) --- lo que el control lee con el hilo corriendo
+	get_tree().call_group("instantanea", "al_publicar", inst) # --- proceso/98 (segunda parte) --- la capa de barras, paneles, grupos, la guía
+	if _obs != null:
+		_obs.al_publicar(inst)
+	inst_us += Time.get_ticks_usec() - t0
+# --- fin proceso/98 ---
 
 
 var _solapa_dibujo := false # --- proceso/89 ---
@@ -1697,6 +1837,7 @@ func _hilo_tras_dibujar() -> void:
 ## Lo que deja el lote de ticks: la cuenta de tiempos, el lockstep frenado y los eventos de cada
 ## tick para la vista, el hud, el audio y la cámara de cine.
 func _publicar_hilo(red: SesionRed) -> void:
+	_hilo.por_publicar = false # --- proceso/98 ---
 	sim_us += _hilo.us
 	espera_us += _hilo.us_espera
 	var tick_s := sim.tick_ms / 1000.0
@@ -1740,16 +1881,25 @@ func _planear_hilo(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _cargando or view == null: # --- fluidez 6 --- (y --explorar, que sale sin armar la vista)
 		return
-	_errores.flush(sim)
-	if _hilo != null and _hilo.sim == sim: # --- proceso 79 --- los ticks y el dibujo, en el Lanzador
+	# --- proceso/98 --- con la simulación entre cuadros, los ticks se cuentan siempre; lo demás
+	# (lee la simulación viva) espera a un cuadro con la simulación quieta
+	var en_hilo := _hilo != null and _hilo.sim == sim
+	if en_hilo: # --- proceso 79 --- los ticks y el dibujo, en el Lanzador
 		_pasos_hilo = 0
 		if not paused:
 			_planear_hilo(delta)
+			if _cruza:
+				_pend_cruza = mini(_pend_cruza + _pasos_hilo, MAX_STEPS_PER_FRAME)
 			view.velocidad = speed
 			if _menu_mode:
 				_drift += delta * 0.035
 				var c0 := sim.map.n / 2.0
 				cam.look_at_point(Vector3(c0 + cos(_drift) * 30.0, 0, c0 + sin(_drift * 1.3) * 30.0))
+	if _cruza and SimHilo.lista(self, delta) < 0.0:
+		return
+	_errores.flush(sim)
+	if en_hilo:
+		pass
 	elif not paused:
 		_acc += delta * speed
 		var tick_s := sim.tick_ms / 1000.0
@@ -1792,6 +1942,8 @@ func _process(delta: float) -> void:
 			cam.look_at_point(Vector3(c + cos(_drift) * 30.0, 0, c + sin(_drift * 1.3) * 30.0))
 	else:
 		view.render(1.0, 0.0)
+	if _hilo == null or _hilo.sim != sim:
+		_instantanea() # --- proceso/98 --- (en un solo hilo)
 	_maybe_shot()
 	if sim != null and not _menu_mode and not _cargando and not _args.has("replay"): # --- instantaneas --- (antes del autoguardado: la usa)
 		Guardado.foto_periodica(sim)
@@ -1882,6 +2034,12 @@ func _maybe_shot() -> void:
 		if c[0] == "monte": # --- realismo 2 (proceso/78) --- --cam=monte,zoom: borde del monte más cercano a la base propia
 			var mp := _borde_del_monte()
 			c = PackedStringArray([str(mp.x), str(mp.y)] + Array(c.slice(1)))
+		if c[0] == "esquina" and sim.has_meta("demo_esquina"): # --- proceso 100 --- esquina del recinto de --demo=piezas
+			var ep: Vector2 = sim.get_meta("demo_esquina")
+			c = PackedStringArray([str(ep.x + float(c[1])), str(ep.y + float(c[2]))] + Array(c.slice(3)))
+		if c[0] == "demo" and sim.has_meta("demo_cam"): # --- proceso 100 (segunda tanda) --- --cam=demo,dx,dz,zoom[,inclinación]: relativa a la cámara de la demo
+			var dm: Vector2 = sim.get_meta("demo_cam")
+			c = PackedStringArray([str(dm.x + float(c[1])), str(dm.y + float(c[2]))] + Array(c.slice(3)))
 		if c[0].begins_with("b"): # --cam=b3,b-2,…: relativo a la base propia (cambia con la semilla)
 			at_base = Vector3(sim.bases[local].x, 0, sim.bases[local].y)
 		cam.look_at_point(at_base + Vector3(float(c[0].trim_prefix("b")), 0, float(c[1].trim_prefix("b"))))
@@ -2898,7 +3056,7 @@ func _autotest_primera_victoria(check: Callable, fin) -> void:
 	var btn := fin.find_child("Revancha", true, false) as Button
 	check.call("botón «Jugar contra Normal» (%s)" % (btn.text if btn != null else "no está"), btn != null and btn.text == "Jugar contra Normal")
 	var ra: Dictionary = args_revancha(fin.siguiente)
-	check.call("«Jugar contra Normal» arma la misma partida: civ, semilla y terreno", ra.get("dificultad", "") == "normal" and ra.get("civ", "") == sim.players[local]["civ"] and ra.get("seed", "") == str(_seed) and ra.get("terreno", "") == sim.terrain and not ra.has("autotest"))
+	check.call("«Jugar contra Normal» arma la misma partida: civ, semilla y terreno", ra.get("dificultad", "") == "normal" and ra.get("civ", "") == sim.players[local]["civ"] and ra.get("seed", "") == str(_seed) and ra.get("terreno", "") == _args.get("terreno", "") and ra.get("bioma", "") == _args.get("bioma", "") and not ra.has("autotest"))
 	await _frames(6)
 	get_viewport().get_texture().get_image().save_png("screenshots/autotest_primera_victoria.png")
 	fin._anotada = false

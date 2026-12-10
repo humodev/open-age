@@ -458,10 +458,12 @@ func baja(pos: Vector3, propia: bool, del_jugador: bool) -> void:
 	var tam := float(m.get("aro_tam", 1.1))
 	var mi := view._ring(0, Vector2(tam, tam))
 	mi.visible = true
-	var c := col(m.get("propia" if propia else "enemiga", "#e8c063"), 0.9)
+	# --- proceso/101 --- el aspecto en data/interfaz.json → indicadores.baja
+	var ib: Dictionary = Indicadores.sec("baja")
+	var c := col(ib.get("propia" if propia else "enemiga", m.get("propia" if propia else "enemiga", "#e8c063")), Indicadores.alfa(float(ib.get("alfa", 0.9))))
 	var mat: ShaderMaterial = mi.material_override
 	mat.set_shader_parameter("color", c)
-	mat.set_shader_parameter("thickness", 0.08)
+	mat.set_shader_parameter("thickness", Indicadores.ancho(float(ib.get("grosor", 0.08))))
 	mi.position = Vector3(pos.x, WorldView.height_at(pos.x, pos.z) + 0.06, pos.z)
 	add_child(mi)
 	_aros.append({"node": mi, "mat": mat, "c": c, "t": 0.0, "dur": float(m.get("aro_dur_s", 0.55)), "crece": float(m.get("aro_crece", 1.2))})
@@ -487,13 +489,18 @@ func _paso_aros(dt: float) -> void:
 func focos(blancos: Array) -> void:
 	var fd: Dictionary = cfg().get("legibilidad", {}).get("foco", {})
 	var n := mini(blancos.size(), int(fd.get("max", 6)))
+	# --- proceso/101 --- fino, de pincel y con un pulso corto (data/interfaz.json → indicadores.foco)
+	var fi: Dictionary = Indicadores.sec("foco")
 	while _focos.size() < n:
 		var mi := view._ring(0, Vector2.ONE)
-		(mi.material_override as ShaderMaterial).set_shader_parameter("thickness", float(fd.get("grosor", 0.07)))
 		add_child(mi)
 		_focos.append(mi)
-	var c := col(fd.get("color", "#ff5a3c"))
-	var pulso := 0.55 + 0.45 * sin(_t * TAU / maxf(0.1, float(fd.get("pulso_s", 0.8))))
+	var c := col(fi.get("color", fd.get("color", "#ff5a3c")))
+	var s := 0.5 + 0.5 * sin(_t * TAU / maxf(0.1, float(fd.get("pulso_s", 0.8))))
+	var a0 := float(fi.get("alfa", 0.55))
+	var pa := float(fi.get("pulso_alfa", 0.4))
+	var pt := float(fi.get("pulso_tam", 0.06))
+	var grosor := Indicadores.ancho(float(fi.get("grosor", 0.07)))
 	for i in _focos.size():
 		var mi := _focos[i]
 		mi.visible = i < n
@@ -503,9 +510,11 @@ func focos(blancos: Array) -> void:
 		var p: Vector3 = b[0]
 		var r: float = b[1]
 		mi.position = Vector3(p.x, p.y + 0.05, p.z)
-		mi.scale = Vector3.ONE * r * (1.0 + 0.06 * pulso)
-		(mi.material_override as ShaderMaterial).set_shader_parameter("size", Vector2(r, r))
-		(mi.material_override as ShaderMaterial).set_shader_parameter("color", Color(c, 0.5 + 0.45 * pulso))
+		mi.scale = Vector3.ONE * r * (1.0 + pt * s)
+		var fm := mi.material_override as ShaderMaterial
+		fm.set_shader_parameter("size", Vector2(r, r))
+		fm.set_shader_parameter("thickness", grosor)
+		fm.set_shader_parameter("color", Color(c, Indicadores.alfa(a0 + pa * (s - 0.5))))
 
 
 func paso(delta: float, cam: Camera3D) -> void:

@@ -154,6 +154,17 @@ func _init() -> void:
 	Opciones.restablecer()
 	Opciones.cargar(PRUEBA)
 	check.call("se recupera «barras de las tropas sanas al pelear»", Opciones.barras_pelea)
+	# --- proceso/101 --- indicadores sutiles de fábrica; «marcados» se guarda y los hace más fuertes
+	Opciones.restablecer()
+	check.call("de fábrica: indicadores sutiles (sin «marcados»)", not Opciones.indicadores_marcados)
+	var a_sutil := Indicadores.alfa(0.5)
+	var w_sutil := Indicadores.ancho(0.05)
+	Opciones.indicadores_marcados = true
+	check.call("«Indicadores marcados» sube el alfa y el ancho (%.2f → %.2f, %.3f → %.3f)" % [a_sutil, Indicadores.alfa(0.5), w_sutil, Indicadores.ancho(0.05)], Indicadores.alfa(0.5) > a_sutil and Indicadores.ancho(0.05) > w_sutil)
+	Opciones.guardar(PRUEBA)
+	Opciones.restablecer()
+	Opciones.cargar(PRUEBA)
+	check.call("se recupera «Indicadores marcados»", Opciones.indicadores_marcados)
 	Opciones.restablecer()
 	Teclas.de_fabrica()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PRUEBA))

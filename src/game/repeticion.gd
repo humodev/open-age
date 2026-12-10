@@ -70,15 +70,17 @@ func setup(m, total_ticks: int) -> void:
 
 
 func _process(_d: float) -> void:
-	if main == null or main.sim == null:
+	# --- proceso/98 (segunda parte) --- el tiempo, de la instantánea: en cada cuadro
+	if main == null or main.sim == null or main.get("inst") == null:
 		return
-	var t: int = main.sim.tick
+	var inst: Instantanea = main.inst
+	var t: int = inst.tick
 	if t >= total and not main.paused:
 		main.set_paused(true) # llegó al final: queda quieta
 	if not _arrastrando:
 		_slider.set_value_no_signal(mini(t, total))
 	var shown := int(_slider.value) if _arrastrando else t
-	var tms: int = main.sim.tick_ms
+	var tms: int = inst.tick_ms
 	_hora.text = "%s / %s" % [_mmss(shown * tms), _mmss(total * tms)]
 	_pausa.text = "Seguir" if main.paused else "Pausa"
 	for b in _vel:
