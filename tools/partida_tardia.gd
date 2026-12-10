@@ -3,7 +3,7 @@ extends SceneTree
 ## minuto M y la guarda como partida de espectador (--aivai), para medir los cuadros del juego
 ## tardío con tools/fps_partida.gd siempre sobre el mismo estado (proceso/70-rendimiento-y-red).
 ##
-##   godot --headless --path . -s tools/partida_tardia.gd -- --minutos=40 [--salida=user://pruebas/tardia_4v4.json] [--semilla=2026]
+##   godot --headless --path . -s tools/partida_tardia.gd -- --minutos=40 [--salida=user://pruebas/tardia_4v4.json] [--semilla=2026] [--partida=ffa8]
 
 
 func _init() -> void:
@@ -16,9 +16,16 @@ func _init() -> void:
 	var civs := ["mapuches", "etiopia", "palmares", "ayutthaya", "guaranies", "tawantinsuyu", "mapuches", "etiopia"]
 	var opts := {"civs": civs, "terreno": "llano", "equipos": [0, 1, 0, 1, 0, 1, 0, 1]}
 	var ia := {}
-	for p in 8:
-		ia[str(p)] = {"dificultad": "dificil", "estilo": "normal"}
+	var dif := "dificil"
 	var semilla := int(a.get("semilla", "2026"))
+	# --- proceso/98 --- --partida=ffa8: el FFA de 8 IA expertas en mapa grande de proceso/88 y 89
+	# (los dos «azar» de tools/perfil_sim.gd salen ayutthaya y guaraníes con la semilla 11)
+	if str(a.get("partida", "")) == "ffa8":
+		opts = {"civs": ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya", "ayutthaya", "guaranies"], "terreno": "llano", "equipos": [0, 1, 2, 3, 4, 5, 6, 7], "tamano": "grande"}
+		dif = "experta"
+		semilla = int(a.get("semilla", "11"))
+	for p in 8:
+		ia[str(p)] = {"dificultad": dif, "estilo": "normal"}
 	var meta := {"semilla": semilla, "opciones": opts, "ias": [0, 1, 2, 3, 4, 5, 6, 7], "ia_cfg": ia,
 		"args": {"aivai": "1", "terreno": "llano", "seed": str(semilla)}}
 	var s := Guardado.armar(meta.merged({"comandos": []}))

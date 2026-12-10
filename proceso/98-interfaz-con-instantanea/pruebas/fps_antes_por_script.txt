@@ -1,0 +1,31 @@
+Running as unit: run-p3900988-i3820805.scope; invocation ID: e088f18613e44deabd60b52fc66f523b
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1150 ms
+SIMULACION: en hilo, mientras se mueve la vista
+CARGA: hash 3049997918 · esperado 3049997918 · igual
+ronda 1: 20.3 fps · cuadro 49.31 ms (peor 135) · vista 7.88 · simulación 18.20 · render CPU 3.90 · GPU 28.64 ms · 3159 llamadas · 20868 mil triángulos
+    CPU: 1.07 núcleos en total · hilo principal 0.66
+    velocidad lograda: ×1.00 (4 s de juego en 3.99 s de reloj; pedida ×1.0)
+    interfaz (_process, ms por cuadro): ficha.gd 1.02 · cola_global.gd 0.84 · observador.gd 0.70 · alertas.gd 0.44 · audio.gd 0.39 · minimap.gd 0.36 · panel_puntaje.gd 0.34 · ondas_agua.gd 0.28 · hud.gd 0.15 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · mundo_capa.gd 0.01
+    hilo: espera 14.24 ms · publicar 5.30 ms · proceso del árbol 98.91 ms por cuadro (proceso/79)
+    publicar: unidades 2.66 · edificios 2.23 · recursos 0.05 · nuevas 0.02 ms por cuadro
+    vista: unidades 5.27 ms (animación 1.79, actualizar 1.30, coros 0.10) · edificios 0.02 ms por cuadro
+ronda 2: 20.2 fps · cuadro 49.39 ms (peor 126) · vista 8.16 · simulación 18.37 · render CPU 3.85 · GPU 29.92 ms · 3191 llamadas · 20643 mil triángulos
+    CPU: 1.08 núcleos en total · hilo principal 0.66
+    velocidad lograda: ×1.00 (4 s de juego en 4.00 s de reloj; pedida ×1.0)
+    interfaz (_process, ms por cuadro): ficha.gd 1.06 · cola_global.gd 0.84 · observador.gd 0.68 · alertas.gd 0.44 · audio.gd 0.39 · panel_puntaje.gd 0.39 · minimap.gd 0.35 · ondas_agua.gd 0.30 · hud.gd 0.16 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · mundo_capa.gd 0.01
+    hilo: espera 14.38 ms · publicar 5.06 ms · proceso del árbol 98.47 ms por cuadro (proceso/79)
+    publicar: unidades 2.65 · edificios 2.03 · recursos 0.06 · nuevas 0.04 ms por cuadro
+    vista: unidades 5.40 ms (animación 1.80, actualizar 1.27, coros 0.10) · edificios 0.02 ms por cuadro
+ronda 3: 20.8 fps · cuadro 48.06 ms (peor 101) · vista 7.41 · simulación 17.55 · render CPU 3.76 · GPU 30.12 ms · 3143 llamadas · 20073 mil triángulos
+    CPU: 1.07 núcleos en total · hilo principal 0.65
+    velocidad lograda: ×1.00 (4 s de juego en 3.99 s de reloj; pedida ×1.0)
+    interfaz (_process, ms por cuadro): ficha.gd 1.04 · cola_global.gd 0.84 · observador.gd 0.65 · audio.gd 0.41 · panel_puntaje.gd 0.35 · minimap.gd 0.34 · alertas.gd 0.32 · ondas_agua.gd 0.29 · hud.gd 0.17 · rts_camera.gd 0.03 · registro_guia.gd 0.01 · mundo_capa.gd 0.01
+    hilo: espera 14.25 ms · publicar 4.71 ms · proceso del árbol 87.40 ms por cuadro (proceso/79)
+    publicar: unidades 2.48 · edificios 1.70 · recursos 0.05 · nuevas 0.04 ms por cuadro
+    vista: unidades 4.93 ms (animación 1.50, actualizar 1.03, coros 0.14) · edificios 0.02 ms por cuadro
+niebla: false · local 0
+FPS_PARTIDA minuto 40.3 · 744 unidades activas · 48 en pantalla · graficos alto · lod true · mediana 20.3 · min 20.2 · max 20.8
+salida: 0

@@ -54,6 +54,18 @@ func _order() -> Array:
 
 
 func _process(delta: float) -> void:
+	_dt += delta
+
+
+## --- proceso/98 --- Los puntajes, los equipos y los aliados se miran en la simulación: con la
+## simulación quieta, una vez por cuadro (Hud.al_publicar → panel_partida), con el tiempo que
+## juntó `_process`.
+var _dt := 0.0
+
+
+func al_publicar(_i: Instantanea) -> void:
+	var delta := _dt
+	_dt = 0.0
 	_t -= delta
 	if _t <= 0.0 or _scores.size() != hud.sim.players.size():
 		_t = 0.5
@@ -123,6 +135,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	SimHilo.quieta("panel_puntaje") # --- proceso/98 ---
 	var sim := hud.sim
 	var sb := Hud.panel_box(8)
 	sb.shadow_size = 4
@@ -192,6 +205,7 @@ func _draw() -> void:
 
 
 func _get_tooltip(at: Vector2) -> String:
+	SimHilo.quieta("pista") # --- proceso/98 ---
 	for h in _hits:
 		if (h[0] as Rect2).has_point(at):
 			if h[3] == "pedir":

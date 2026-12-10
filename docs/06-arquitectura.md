@@ -34,6 +34,7 @@ src/game/        Presentación
   main.gd        Arranque, bucle de ticks, argumentos de línea de comandos
   sim_hilo.gd    La simulación en un hilo del WorkerThreadPool (proceso/79)
   vista_foto.gd  Lo que el dibujo lee de la simulación mientras el hilo corre
+  instantanea.gd Lo que la interfaz lee de la simulación, una copia inmutable por cuadro (proceso/98)
   world_view.gd  Mallas de entidades, interpolación, efectos
   meshes.gd      Construcción procedural de las piezas de maqueta
   rts_camera.gd  Cámara
@@ -86,12 +87,35 @@ llamadas diferidas, temporizadores, _draw, dibujo del motor   # la simulación y
 
 - **Doble búfer de la vista:** `on_tick` copia lo que dibuja cada cuadro (posiciones previa y actual, y una sombra `SimEntity` por unidad con orden, blanco, carga, enfriamiento; `VistaFoto` para los blancos y el `tick_ms`); `dibujar` solo lee eso. Se dibuja con la foto del cuadro anterior: un cuadro de demora, la misma interpolación.
 - **Comandos:** lo que manda el hilo principal mientras el hilo corre queda en `Sim.buzon` (`SimBuzon`, con cerrojo) y entra al terminar, con el tick que tendría en un solo hilo; lo que ordena la IA o el lockstep desde adentro del paso va directo. Lo que el lockstep manda por la red sale al terminar (`SesionRed.diferir_envio`). El buzón no es estado (no va al hash ni a las fotos).
-- **Por qué se espera dentro del cuadro:** la interfaz lee la simulación viva desde unos treinta lugares (procesos, `_draw`, temporizadores, llamadas diferidas, la entrada). Mientras eso no lea una foto, el hilo no puede seguir de un cuadro al siguiente: corre a la par del dibujo de la vista y se espera antes de la interfaz.
+- **Por qué se esperaba dentro del cuadro:** la interfaz lee la simulación viva desde unos treinta lugares (procesos, `_draw`, temporizadores, llamadas diferidas, la entrada). Con la simulación entre cuadros (abajo, `proceso/98`) eso se resolvió con una instantánea, una ventana quieta y barreras.
 - **Solo lo que se mueve o se ve:** por cuadro, `dibujar` recorre las unidades (las de fuera de la pantalla se ubican una vez por tick, sin girar ni animar), los edificios que se están asentando y los anillos de lo elegido. Los edificios y los recursos se redibujan en el tick solo si cambió algo (vida, obra, dueño del sitio, niebla, edad). El minimapa dibuja en tandas y toma la niebla de la vista con un sombreador.
 
 Orden de sistemas dentro de `step()`: comandos → IA → producción → edificios que atacan → unidades (máquina de estados) → separación → limpieza de muertos → victoria. El orden es parte del contrato de determinismo; cambiarlo cambia los hashes.
 
 - **Solapar con el dibujo del motor (proceso/89):** `--sim-solapa=dibujo` (o `data/rendimiento.json → simulacion_mientras_dibuja`) lanza los ticks en `RenderingServer.frame_pre_draw` y los espera en `frame_post_draw`, cuando ya corrieron los procesos, las llamadas diferidas, los `_draw` y los temporizadores; si el motor no dibuja (ventana minimizada), el lote corre al cuadro siguiente como antes. Está apagado: en el hilo principal el dibujo del motor cuesta ~5 ms y mover la vista ~11, así que no gana. El paso que falta sigue siendo que la interfaz lea una foto.
+
+### La simulación entre cuadros (proceso/98)
+
+De fábrica (`data/rendimiento.json → simulacion_entre_cuadros`, `--sim-cruza=0|1`; nunca en red) el lote de ticks se larga al final de un cuadro y sigue durante el siguiente. Si todavía no terminó, el cuadro se dibuja con la foto que hay y la interfaz que lee la simulación viva se saltea. El cuadro:
+
+```
+entrada                           # clic, tecla o rueda: SimHilo.quieta (barrera, window_input); mover el mouse no
+interfaz con la instantánea (prioridad 0)   # hud, barra, reloj, minimapa, alertas, cola, ficha, puntaje, observador: no leen `sim`
+lo que lee la simulación viva (prioridad 999: main, control, audio, consejos, capas…)
+    if SimHilo.lista(self, delta) < 0: return    # el hilo sigue: este cuadro se saltea y el tiempo se junta
+Lanzador (1000):
+    hilo corriendo → view.dibujar(alfa) y nada más
+    si no → publicar (on_tick, hud, audio, observador) · main._instantanea(): Instantanea.armar + al_publicar de cada parte
+            · view.preparar · _lanzar_cruza.call_deferred()
+llamadas diferidas: los _draw que se pidieron en el cuadro (simulación quieta), después SimHilo.lanzar(n) y view.dibujar
+temporizadores, dibujo del motor, cuadro siguiente       # a la par del hilo
+```
+
+- **Instantánea** (`src/game/instantanea.gd`): una por cuadro, armada con la simulación quieta; por jugador recursos, población, edad, equipo y derrota; del local, aldeanos por recurso, ociosos, recurso propio y lo elegido. Arreglos y diccionarios con `make_read_only()`: inmutable una vez publicada. Las partes que leen más (el reloj, el minimapa, las alertas, la cola, la ficha, el puntaje, el observador) arman lo suyo en `al_publicar(inst)` con la simulación quieta y dibujan eso.
+- **Barrera** (`SimHilo.quieta(quien)`): espera al hilo si corre; lo cuenta por quien (`tools/fps_partida.gd` lo imprime). Va en la entrada, en los `_draw` que leen la simulación (por si se piden fuera de la ventana quieta), en las ayudas al pasar el mouse que la leen, al guardar, salir, reiniciar y armar otra partida.
+- **Comandos:** igual que en `proceso/79`: lo que llega mientras corre va al buzón y entra al terminar, con el tick de después del lote. Un clic o una tecla esperan antes al hilo, así que su orden entra directo.
+- **Pruebas y herramientas:** con `--autotest` o bajo un guion que extiende `SceneTree` (salvo `tools/fps_partida.gd`, que pide `SimHilo.medir_real`) el lote se larga en `frame_pre_draw` y se espera en `process_frame`: sus corrutinas leen la simulación al volver de los temporizadores y de `process_frame`.
+- **Qué sigue leyendo la simulación viva:** `SimHilo.LECTORES_VIVOS` (control, audio, cine, consejos, guía, capas del mundo y de órdenes, cuenta grande, grupos, paneles de economía, edad y fin, panel de la base, repetición, ondas, overlay) y `main`: corren solo con la simulación quieta. Los `_draw` de la selección, la grilla y los objetivos se piden en `Hud.al_publicar`. Detalle en `proceso/98-interfaz-con-instantanea/README.md`.
 
 ### Costo por tick (proceso/89)
 

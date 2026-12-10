@@ -92,10 +92,14 @@ static func sites_left_s(s: Sim, pid: int) -> int:
 
 
 func _process(_d: float) -> void:
+	_d = SimHilo.lista(self, _d) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _d < 0.0:
+		return
 	queue_redraw()
 
 
 func _draw() -> void:
+	SimHilo.quieta("cuenta_grande") # --- proceso/98 ---
 	if sim == null or sim.game_over:
 		return
 	var title := ""

@@ -72,10 +72,14 @@ func _gui_input(ev: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	_delta = SimHilo.lista(self, _delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _delta < 0.0:
+		return
 	queue_redraw()
 
 
 func _draw() -> void:
+	SimHilo.quieta("grupos") # --- proceso/98 ---
 	_hits.clear()
 	var x := 0.0
 	var sel := {}

@@ -82,6 +82,9 @@ func on_events(events: Array) -> void:
 
 
 func _process(delta: float) -> void:
+	delta = SimHilo.lista(self, delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if delta < 0.0:
+		return
 	var dura := float(Atajos.cfg().get("bengala_s", 8))
 	for f in flares:
 		f["t"] += delta
@@ -90,6 +93,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	SimHilo.quieta("ordenes_capa") # --- proceso/98 ---
 	var cam: RtsCamera = hud.cam
 	for f in flares:
 		var wp := Vector3(f["x"], WorldView.height_at(f["x"], f["y"]), f["y"])

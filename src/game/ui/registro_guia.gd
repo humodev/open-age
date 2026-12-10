@@ -455,6 +455,9 @@ static func lecciones_de(sim: Sim, e: SimEntity) -> Array:
 
 
 func _process(_d: float) -> void:
+	_d = SimHilo.lista(self, _d) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _d < 0.0:
+		return
 	var sel: Array = hud.ctrl.selected_entities()
 	var sp: Control = hud.get("_sel")
 	if _panel.visible:
@@ -487,6 +490,7 @@ func _abrir_como() -> void:
 
 ## El «?» en un círculo a la izquierda y la tecla en su casilla a la derecha.
 func _dibujar_como() -> void:
+	SimHilo.quieta("registro_guia") # --- proceso/98 ---
 	var b := boton_como
 	var cy := b.size.y * 0.5
 	var f: Font = Hud.font_b

@@ -1,0 +1,6 @@
+Running as unit: run-p3933547-i3911009.scope; invocation ID: fc12d57ad6354bb5b0f7de5a28ed1aa1
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+comandos grabados=3 hash original=49265234 repetición=49265234
+REPETICIÓN: OK
+salida: 0

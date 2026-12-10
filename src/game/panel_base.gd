@@ -90,6 +90,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	delta = SimHilo.lista(self, delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if delta < 0.0:
+		return
 	if not visible:
 		return
 	_t += delta

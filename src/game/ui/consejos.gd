@@ -43,6 +43,9 @@ func setup(h) -> void:
 
 
 func _process(_d: float) -> void:
+	_d = SimHilo.lista(self, _d) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _d < 0.0:
+		return
 	if hud == null or hud.sim == null:
 		return
 	var sim: Sim = hud.sim

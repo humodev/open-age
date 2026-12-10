@@ -18,6 +18,7 @@ func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Graficos.sin_tope = true
 	Opciones.solo_lectura = true # no se tocan las opciones del jugador
+	SimHilo.medir_real = true # --- proceso/98 --- la simulación entre cuadros sin la red de las pruebas
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	main = load("res://src/game/main.tscn").instantiate()
 	root.add_child(main)
@@ -58,6 +59,7 @@ func _medir() -> void:
 				continue
 			n.set_process(false)
 			medidos.append(n)
+	SimHilo.quieta("herramienta") # --- proceso/98 --- (con la simulación entre cuadros, el hilo puede estar corriendo)
 	# Donde hay más gente: la celda de 24 casillas con más unidades fuera de los edificios.
 	var celdas := {}
 	for e: SimEntity in sim.actives:
@@ -87,6 +89,13 @@ func _medir() -> void:
 		main.sim_us = 0
 		main.set("espera_us", 0) # (set/get: la herramienta mide también el código de antes)
 		main.set("publicar_us", 0)
+		main.set("inst_us", 0) # --- proceso/98 ---
+		SimHilo.barreras.clear()
+		SimHilo.barreras_us = 0
+		SimHilo.us_a_la_par = 0
+		SimHilo.us_quieta = 0
+		SimHilo.salteos = 0
+		main.set("_cuadros_corriendo", 0)
 		main.view.set("us_pub", [0, 0, 0, 0])
 		por_script.clear()
 		var cpu_r := 0.0
@@ -137,9 +146,16 @@ func _medir() -> void:
 			print("    interfaz (_process, ms por cuadro): ", " · ".join(txt))
 			por_script.clear()
 		print("    hilo: espera %.2f ms · publicar %.2f ms · proceso del árbol %.2f ms por cuadro (proceso/79)" % [int(main.get("espera_us") if main.get("espera_us") != null else 0) / 1000.0 / fr, int(main.get("publicar_us") if main.get("publicar_us") != null else 0) / 1000.0 / fr, proc * 1000.0 / fr])
+		# --- proceso/98 --- la instantánea y quién hizo esperar al hilo fuera del lanzador
+		var bs: Array[String] = []
+		for k: String in SimHilo.barreras:
+			bs.append("%s %.2f" % [k, int(SimHilo.barreras[k]) / float(fr)])
+		print("    instantánea %.2f ms por cuadro · barreras %.2f ms por cuadro (veces por cuadro: %s)" % [int(main.get("inst_us") if main.get("inst_us") != null else 0) / 1000.0 / fr, SimHilo.barreras_us / 1000.0 / fr, " · ".join(bs) if not bs.is_empty() else "ninguna"])
+		print("    hilo principal mientras corre la simulación %.2f ms · con la simulación quieta %.2f ms por cuadro · cuadros con el hilo corriendo %d %% · _process salteados %.1f por cuadro" % [SimHilo.us_a_la_par / 1000.0 / fr, SimHilo.us_quieta / 1000.0 / fr, int(main.get("_cuadros_corriendo") if main.get("_cuadros_corriendo") != null else 0) * 100 / fr, SimHilo.salteos / float(fr)])
 		var up: Array = main.view.get("us_pub") if main.view.get("us_pub") != null else [0, 0, 0, 0]
 		print("    publicar: unidades %.2f · edificios %.2f · recursos %.2f · nuevas %.2f ms por cuadro" % [up[0] / 1000.0 / fr, up[1] / 1000.0 / fr, up[2] / 1000.0 / fr, up[3] / 1000.0 / fr])
 		print("    vista: unidades %.2f ms (animación %.2f, actualizar %.2f, coros %.2f) · edificios %.2f ms por cuadro" % [main.view.us_unidades / 1000.0 / fr, main.view.us_anim / 1000.0 / fr, AldeanoAnimado.us_actualizar / 1000.0 / fr, AldeanoAnimado.us_coros / 1000.0 / fr, main.view.us_edificios / 1000.0 / fr])
+	SimHilo.quieta("herramienta") # --- proceso/98 ---
 	var vis := 0
 	var cam := root.get_viewport().get_camera_3d()
 	for v in main.view.visuals.values():
