@@ -207,162 +207,12 @@
    "glifo": "junco",
    "desc": "La comunidad extranjera más grande de la ciudad: comerciantes de juncos, artesanos y la gente del puerto. En 1767 defendió Khlong Suan Phlu y después sostuvo a Taksin (Sarasin Viraphol, 1977; Baker y Pasuk, 2017)."
   },
-  "wat": { "nombre_comun": "Templo mayor", "eje": "economia",
-   "nombre": "Wat Mahathat",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Templo mayor: méritos y recolección.",
-   "efectos": [
-    {
-     "tipo": "tasa",
-     "recurso": "*",
-     "pct": 12
-    }
-   ]
-  },
-  "kraal_real": { "nombre_comun": "Corral real de elefantes", "eje": "militar",
-   "nombre": "Kraal real",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "La reserva real de elefantes: elefantes más fuertes.",
-   "efectos": [
-    {
-     "tipo": "vida_pct",
-     "funciones": [
-      "choque"
-     ],
-     "pct": 15
-    }
-   ],
-   "produce": [
-    "chang_suek"
-   ]
-  },
-  "puerto_real": { "maximo_extra": { "elefante_rey": 1 }, "eje": "economia",
-   "nombre": "Puerto real",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "El Phra Khlang, el almacén real, vende a los barcos de cada monzón.",
-   "efectos": []
-  },
-  "fortaleza_rio": { "eje": "militar",
-   "nombre": "Fortaleza de la isla",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 4500,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Murallas sobre el río: andanadas y guarnición.",
-   "efectos": [
-    {
-     "tipo": "edificio_vida_pct",
-     "pct": 25
-    }
-   ],
-   "guarnicion": 15,
-   "flechas": 4,
-   "ataque": 7,
-   "alcance": 8000,
-   "cadencia_ms": 2000
-  },
-  "junco_tributo": { "tributo_tope_extra": 4, "eje": "economia",
-   "nombre": "Junco de tributo",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Misión a China: comercio y prestigio.",
-   "efectos": [
-    {
-     "tipo": "tasa",
-     "recurso": "*",
-     "pct": 15
-    }
-   ]
-  },
-  "guardia_extranjera": { "eje": "militar",
-   "nombre": "Guardia extranjera",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Compañías de todas las naciones al servicio del rey.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 2
-    }
-   ],
-   "produce": [
-    "compania_japonesa",
-    "arcabucero",
-    "chang_suek"
-   ]
-  }
+  "wat": {"nombre_comun": "Templo mayor", "nombre": "Wat Mahathat", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "aura": {"radio": 14000, "recoleccion_pct": 30, "recursos": ["alimento"]}, "efectos": [{"tipo": "suai_pct", "pct": 25}], "desc": "El templo mayor y sus tierras: los arrozales alrededor rinden mucho más y el suai que cobran los elefantes del rey sube."},
+  "kraal_real": {"nombre_comun": "Corral real de elefantes", "nombre": "Kraal real", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["chang_suek"], "entrena_pct": 60, "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["chang_suek"], "pct": -25}, {"tipo": "vida_pct", "funciones": ["choque"], "pct": 15}], "desc": "El corral real de los elefantes: los chang suek salen más rápido, más baratos y con más vida. Elefantes de guerra desde la II."},
+  "puerto_real": {"nombre": "Puerto real", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "produce": ["comerciante"], "renta": {"riqueza": 60}, "maximo_extra": {"elefante_rey": 1}, "efectos": [{"tipo": "comercio_pct", "pct": 30}], "desc": "El Phra Khlang, el almacén real que vende a los barcos de cada monzón: entrena cargadores, cobra renta, el comercio rinde más y permite un elefante del rey más."},
+  "fortaleza_rio": {"nombre": "Fortaleza de la isla", "edad_min": 1, "tam": [4, 4], "pv": 4500, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "defensa", "guarnicion": 15, "flechas": 4, "ataque": 7, "alcance": 8000, "cadencia_ms": 2000, "efectos": [{"tipo": "armadura_rio", "funciones": ["choque", "distancia", "linea"], "n": 2, "radio": 3}, {"tipo": "edificio_alcance", "n": 1000}, {"tipo": "vida_pct", "funciones": ["choque", "distancia", "linea"], "pct": 10}], "desc": "Murallas sobre el río: aloja y tira andanadas, los edificios que tiran llegan más lejos y la tropa junto al agua tiene más armadura; cerca de la fortaleza, más vida."},
+  "junco_tributo": {"nombre": "Junco de tributo", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "tributo_tope_extra": 4, "renta": {"riqueza": 80}, "efectos": [], "desc": "La misión de tributo a China: el comercio del junco deja riqueza todos los minutos y cada elefante del rey cobra más suai."},
+  "guardia_extranjera": {"nombre": "Guardia extranjera", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["compania_japonesa", "arcabucero", "chang_suek"], "entrena_pct": 50, "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["compania_japonesa", "arcabucero"], "pct": -20}], "desc": "Compañías de todas las naciones al servicio del rey: japoneses y portugueses salen de acá más rápido y más baratos."}
  },
  "hitos": [
   [
@@ -410,8 +260,8 @@
    },
    "como_jugar": [
      "Arrozales junto al khlong y el elefante del rey al lado del monte: junta y paga suai a la vez. Phrai a la madera y el alimento.",
-     "Para la II, Wat Mahathat o Kraal real. Un kraal de elefantes y un barrio extranjero para alquilar compañías.",
-     "En la III, la ngao contra los montados y los elefantes; Puerto real o Fortaleza de la isla. En la IV, Junco de tributo o Guardia extranjera. Los elefantes cuestan mucho: no los pierdas en la primera pelea."
+     "Para la II, Wat Mahathat (arrozales y suai) o Kraal real (elefantes de guerra temprano). Un kraal de elefantes y un barrio extranjero para alquilar compañías.",
+     "En la III, la ngao contra los montados y los elefantes; Puerto real (comercio) o Fortaleza de la isla (el río). En la IV, Junco de tributo (renta) o Guardia extranjera (compañías baratas). Los elefantes cuestan mucho: no los pierdas en la primera pelea."
    ],
    "fondo": "fortaleza_rio",
    "emblema": {

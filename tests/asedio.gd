@@ -125,27 +125,28 @@ func _init() -> void:
 	check("mapuches: incendiarios en la III, sin catapulta", s3b.dp(0).unidades.has("incendiarios") and not s3b.dp(0).unidades.has("catapulta"))
 	check("Palmares: sin asedio de área ni niveles de asedio", not s3b.dp(1).unidades.has("catapulta") and not s3b.dp(1).tecnologias.has("veterano_asedio"))
 
-	# 4. Aura del hito militar de la III (kallanka real inca: +2 de ataque).
-	var s4 := _sim(["tawantinsuyu", "mapuches"])
+	# 4. Aura del hito militar de la III (proceso/87: la amba etíope, +1 de armadura cerca).
+	var s4 := _sim(["etiopia", "mapuches"])
 	var c4 := _free_spot(s4)
 	s4.players[0]["age"] = 2
-	var h := s4.spawn_building("kallanka_real", 0, c4.x, c4.y, false)
+	var h := s4.spawn_building("amba", 0, c4.x, c4.y, false)
 	s4._complete(h)
-	var near := s4.spawn_unit("guerrero", 0, h.x + 3000, h.y)
-	var far := s4.spawn_unit("guerrero", 0, h.x + 30000, h.y)
+	var near := s4.spawn_unit("lancero", 0, h.x + 3000, h.y)
+	var far := s4.spawn_unit("lancero", 0, h.x + 30000, h.y)
 	s4._aura_combat()
-	check("la kallanka real llevó a la III", int(s4.players[0]["age"]) == 3)
-	check("cerca del hito, +2 de ataque", s4.effective_attack(near) == s4.effective_attack(far) + 2, "(cerca %d, lejos %d)" % [s4.effective_attack(near), s4.effective_attack(far)])
+	check("la amba llevó a la III", int(s4.players[0]["age"]) == 3)
+	check("cerca del hito, +1 de armadura", s4.effective_armor(near) == s4.effective_armor(far) + 1, "(cerca %d, lejos %d)" % [s4.effective_armor(near), s4.effective_armor(far)])
 	far.x = h.x + 2000
 	s4._aura_combat()
-	check("al entrar al aura, lo gana", s4.effective_attack(far) == s4.effective_attack(near))
-	# El hito de la II (pukara de frontera, +1 de armadura) sigue siendo global.
-	var s4b := _sim(["tawantinsuyu", "mapuches"])
+	check("al entrar al aura, lo gana", s4.effective_armor(far) == s4.effective_armor(near))
+	# El hito militar de la II (la remonta, +10 % de vida del choque) sigue siendo global.
+	var s4b := _sim(["etiopia", "mapuches"])
 	var c4b := _free_spot(s4b)
-	var h2 := s4b.spawn_building("pukara_mayor", 0, c4b.x, c4b.y, false)
+	var far2 := s4b.spawn_unit("guerrero", 0, c4b.x * 1000 + 30000, c4b.y * 1000)
+	var hp_before := far2.hp_max
+	var h2 := s4b.spawn_building("remonta", 0, c4b.x, c4b.y, false)
 	s4b._complete(h2)
-	var far2 := s4b.spawn_unit("guerrero", 0, h2.x + 30000, h2.y)
-	check("el hito militar de la II sigue global", s4b.effective_armor(far2) == int(far2.def["armadura"]) + 1)
+	check("el hito militar de la II sigue global", far2.hp_max == hp_before * 110 / 100, "(%d → %d)" % [hp_before, far2.hp_max])
 
 	# 5. Fortaleza: aspilleras y reforzada.
 	var s5 := _sim(["etiopia", "ayutthaya"])

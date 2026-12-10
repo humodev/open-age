@@ -8,6 +8,7 @@ const INTERACT := 420 # distancia extra para recolectar, construir y entregar
 const O := SimEntity.Order
 const RES_KINDS: Array[String] = ["alimento", "madera", "piedra", "riqueza"]
 
+var semilla := 0 # --- proceso/87 ---
 var data: SimData
 var tick: int = 0
 var tick_ms: int
@@ -112,6 +113,7 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	_recta_dist = int(_rod.get("recta_dist", 0))
 	_caminos_max = int(_rod.get("caminos_por_tick", 1 << 30))
 	rng = SimRng.new(seed_value)
+	semilla = seed_value # --- proceso/87 --- el azar de la IA al elegir hito (sin gastar el RNG)
 	# Escaramuza de 3 o más jugadores: mapa más grande y bases en círculo (docs/11).
 	var size: int = data.reglas["mapa_tam"]
 	if num_players > 2 and not opts.get("sin_sitios", false):
@@ -1398,6 +1400,12 @@ func _apply_effects(pid: int, efectos: Array) -> void:
 				for ty in ef["tipos"]:
 					vx[str(ty)] = int(vx.get(str(ty), 0)) + int(ef["n"])
 			# --- paso 6, par 3 --- Tawantinsuyu y Ayutthaya (docs/diseno/27, §3.1 y §3.6)
+			# --- proceso/87 --- hitos únicos
+			"entrena_tipo_pct":
+				for ty in ef["tipos"]:
+					_add_mod(pid, "entrena_t:" + str(ty), ef["pct"])
+			"acogida_pct", "saqueo_pct":
+				_add_mod(pid, ef["tipo"], ef["pct"])
 			"camino_pct", "suai_pct":
 				_add_mod(pid, ef["tipo"], ef["pct"])
 			"regen_tropa":
@@ -3331,6 +3339,10 @@ func _update_building(b: SimEntity) -> void:
 			# Lof extra (mapuches, §3.5.2): fuera de la capital entrenan más lento.
 			if not b.capital and not is_tech and b.def.has("lento_fuera_de_capital_pct"):
 				pct = pct * 100 / (100 + int(b.def["lento_fuera_de_capital_pct"]))
+			if not is_tech: # --- proceso/87 --- hitos que entrenan más rápido (el propio, un tipo, el aura)
+				var fast := int(b.def.get("entrena_pct", 0)) + mod(b.owner, "entrena_t:" + b.type) + _aura_production(b)
+				if fast != 0:
+					pct = pct * (100 + fast) / 100
 			b.queue_progress += tick_ms * pct / 100
 			if b.queue_progress >= dp(b.owner).queue_time(item):
 				b.queue.remove_at(0)
@@ -3341,6 +3353,8 @@ func _update_building(b: SimEntity) -> void:
 					_finish_tech(b.owner, item.substr(1))
 				else:
 					_spawn_from(b, item)
+	if b.def.has("genera"): # --- proceso/87 ---
+		_generate(b)
 	if b.def.has("ataque"):
 		if b.cooldown > 0:
 			b.cooldown -= tick_ms
@@ -3358,6 +3372,38 @@ func _update_building(b: SimEntity) -> void:
 							break
 					_hit(b, t, i >= own)
 				b.cooldown = b.def["cadencia_ms"]
+
+
+## --- proceso/87 --- Hitos que traen gente sin entrenarla (`genera`: {unidad, cada_ms}): las armas
+## de Vilcabamba, los caballos de la remonta, los arqueros de las aldeas aliadas. Si no hay lugar
+## en la población, espera con la cuenta llena.
+func _generate(b: SimEntity) -> void:
+	var g: Dictionary = b.def["genera"]
+	var cnt: Dictionary = players[b.owner].get_or_add("genera_ms", {})
+	var key := str(b.id)
+	var t := mini(int(cnt.get(key, 0)) + tick_ms, int(g["cada_ms"]))
+	cnt[key] = t
+	if t < int(g["cada_ms"]):
+		return
+	var type := String(g["unidad"])
+	var p := players[b.owner]
+	if int(p["pop"]) + int(dp(b.owner).unidades.get(type, {}).get("pob", 1)) > int(p["pop_cap"]):
+		return
+	cnt[key] = 0
+	_spawn_from(b, type)
+	p["pop"] = int(p["pop"]) + int(dp(b.owner).unidades.get(type, {}).get("pob", 1))
+
+
+## --- proceso/87 --- Entrenamiento más rápido (%) junto a un hito propio con `aura.produccion_pct`.
+func _aura_production(b: SimEntity) -> int:
+	if b.owner < 0 or b.owner >= _auras.size():
+		return 0
+	var best := 0
+	for h: SimEntity in _auras[b.owner]:
+		var a := aura_of(h)
+		if a.has("produccion_pct") and h != b and dist_to(b, h) <= int(a["radio"]):
+			best = maxi(best, int(a["produccion_pct"]))
+	return best
 
 
 func _finish_tech(pid: int, tech: String) -> void:

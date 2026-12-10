@@ -69,7 +69,11 @@ func _init() -> void:
 					w = "(%s por puntos)" % pair[0 if score[0] > score[1] else 1]
 				played[pair[0]] += 1
 				played[pair[1]] += 1
-				print("%-12s vs %-12s terreno=%-7s %5s  ganador: %s  edades %d-%d" % [pair[0], pair[1], s.terrain, "%d:%02d" % [s.tick / 600, (s.tick / 10) % 60], w, s.players[0]["age"], s.players[1]["age"]])
+				# --- proceso/87 --- los hitos que eligió cada uno (tools/hitos_resumen.py)
+				var hh: Array[String] = []
+				for pid in 2:
+					hh.append(",".join(PackedStringArray(s.players[pid].get("hitos_hechos", []))))
+				print("%-12s vs %-12s terreno=%-7s %5s  ganador: %s  edades %d-%d  hitos %s | %s" % [pair[0], pair[1], s.terrain, "%d:%02d" % [s.tick / 600, (s.tick / 10) % 60], w, s.players[0]["age"], s.players[1]["age"], hh[0], hh[1]])
 	print("\nVictorias por destrucción de hitos:")
 	for c in civs:
 		print("  %-12s %d / %d" % [c, wins[c], played[c]])

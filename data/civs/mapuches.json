@@ -185,180 +185,15 @@
   "corral": { "nombre": "Corral", "edad_min": 1, "tam": [3, 3], "pv": 600, "armadura": 0, "costo": { "madera": 120 }, "tiempo_ms": 20000, "vision": 3000, "transitable": true, "ranura": 7, "maximo_por_edad": [2, 3, 4, 5], "separacion": 8, "motor": true,
    "ganado": { "inicial": 1, "max": 5, "max_pradera": 6, "riqueza_por_cabeza": 4, "cria_ms": 50000, "fiesta_alimento": 30, "fiesta_pausa_ms": 120000 },
    "desc": "El ganado (kulliñ) es la riqueza mapuche: cada cabeza da 4 de riqueza por minuto y nace una cada 50 s, hasta 5 (6 en pradera abierta). Cada 25 % de daño mata una cabeza. El kawiñ (la fiesta) da 30 de alimento por cabeza, una vez por corral y por edad." },
-  "rewe_malon": { "nombre_comun": "Malón del toqui", "eje": "militar",
-   "nombre": "Malón del toqui",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 1800,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "El toqui que convoca el malón: más botín por edificio y weichafe más rápidos.",
-   "efectos": [
-    {
-     "tipo": "velocidad_pct",
-     "funciones": [
-      "choque"
-     ],
-     "pct": 10
-    }
-   ],
-   "costo_extra": {
-    "riqueza": 30
-   }
-  },
-  "rewe_lonko": { "nombre_comun": "Campo ceremonial del lof", "cria_ms": 35000, "eje": "economia",
-   "nombre": "Nguillatuwe del rewe",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 1800,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "El campo ceremonial del lof, con el rewe en el centro: el ganado del lof crece más rápido.",
-   "efectos": [
-    {
-     "tipo": "tasa",
-     "recurso": "*",
-     "pct": 10
-    }
-   ],
-   "costo_extra": {
-    "riqueza": 30
-   }
-  },
-  "rewe_caballeria": { "nombre_comun": "Corral de la remonta", "eje": "militar",
-   "nombre": "Kawellu",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 2000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Corral de la remonta (kawellu: caballo): los caballos tomados y criados desde el siglo XVI. El caballo llega antes y más barato.",
-   "efectos": [
-    {
-     "tipo": "vida_pct",
-     "funciones": [
-      "choque"
-     ],
-     "pct": 15
-    }
-   ],
-   "produce": [
-    "jinete"
-   ],
-   "costo_extra": {
-    "riqueza": 60
-   }
-  },
-  "rewe_monte": { "nombre_comun": "Bosque de pewen", "eje": "economia",
-   "nombre": "Pewenal",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 2000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Pewenal: las araucarias (pewen) y sus piñones (ngülliw), alimento del invierno. Más trampas y relevo más fuerte cerca del bosque.",
-   "efectos": [
-    {
-     "tipo": "armadura",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 1
-    }
-   ],
-   "costo_extra": {
-    "riqueza": 60
-   }
-  },
-  "parlamento": { "maximo_extra": { "corral": 1 }, "eje": "economia",
-   "nombre": "Parlamento",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 2200,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Frontera con agasajos y feria: comercio de ganado.",
-   "efectos": [],
-   "costo_extra": {
-    "riqueza": 100
-   }
-  },
+  "rewe_malon": {"nombre_comun": "Malón del toqui", "nombre": "Malón del toqui", "edad_min": 1, "tam": [4, 4], "pv": 1800, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 30}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["infanteria_montada", "guerrero"], "entrena_pct": 30, "efectos": [{"tipo": "velocidad_pct", "funciones": ["choque"], "pct": 10}, {"tipo": "arreo_extra", "n": 2}], "desc": "El toqui convoca el malón: el weichafe montado sale de acá más rápido, el choque corre más y se arrean más cabezas del rival."},
+  "rewe_lonko": {"nombre_comun": "Campo ceremonial del lof", "nombre": "Nguillatuwe del rewe", "edad_min": 1, "tam": [4, 4], "pv": 1800, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 30}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "cria_ms": 35000, "maximo_extra": {"corral": 1}, "efectos": [{"tipo": "corral_pct", "pct": 25}], "desc": "El campo de la rogativa del lof: el ganado se cría más rápido, cada corral guarda más cabezas y se puede tener un corral más. Kulliñ para comprar la guerra."},
+  "rewe_caballeria": {"nombre_comun": "Corral de la remonta", "nombre": "Kawellu", "edad_min": 1, "tam": [4, 4], "pv": 2000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 60}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["jinete", "infanteria_montada"], "entrena_pct": 40, "genera": {"unidad": "jinete", "cada_ms": 55000}, "efectos": [{"tipo": "vida_pct", "funciones": ["choque"], "pct": 15}], "desc": "El corral de la remonta: entrena kona montados más rápido y cada tanto suma un caballo con jinete sin costo. La gente de choque cerca aguanta más."},
+  "rewe_monte": {"nombre_comun": "Bosque de pewen", "nombre": "Pewenal", "edad_min": 1, "tam": [4, 4], "pv": 2000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 60}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "mapa", "renta": {"alimento": 70}, "efectos": [{"tipo": "relevo_pct", "pct": 50}, {"tipo": "emboscada_pct", "pct": 20}], "desc": "El pewenal: los piñones del invierno llegan solos al lof, la tropa sana más en el relevo y la emboscada pega más. Para pelear en el monte y no en el llano."},
+  "parlamento": {"nombre": "Parlamento", "edad_min": 1, "tam": [4, 4], "pv": 2200, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 100}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "produce": ["comerciante"], "renta": {"riqueza": 40}, "maximo_extra": {"corral": 1}, "efectos": [{"tipo": "mercado_venta_pct", "pct": 25}, {"tipo": "comercio_pct", "pct": 25}], "desc": "El parlamento de frontera, con agasajos y feria: entrena conchavadores, cobra por los tratos, vende mejor en el mercado y el comercio rinde más."},
   "hoyo": {"nombre": "Hoyo con estacas", "edad_min": 3, "requiere_tec": "hoyos_estacas", "tam": [1, 1], "pv": 40, "armadura": 0, "costo": {"madera": 20}, "tiempo_ms": 6000, "vision": 1000, "transitable": true, "oculto": true, "deteccion": 2000, "sin_blanco_automatico": true, "no_cuenta": true,
    "trampa": {"danio": 40, "montado_pct": 200, "frena_ms": 4000},
    "desc": "Hoyo tapado con ramas y estacas en el fondo (Peteroa y Mataquito, 1556–1557). Al que cae le hace 40 de daño (el doble a los montados) y lo frena 4 s; después queda abierto y se pierde. El rival lo ve recién a 2 casillas."},
-  "weichan": { "nombre_comun": "Gran alzamiento", "eje": "militar",
-   "nombre": "Gran weichan",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 2200,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Alzamiento: bono contra fuertes y torres.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 3
-    }
-   ],
-   "costo_extra": {
-    "riqueza": 100
-   }
-  }
+  "weichan": {"nombre_comun": "Gran alzamiento", "nombre": "Gran weichan", "edad_min": 1, "tam": [4, 4], "pv": 2200, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 100}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "efectos": [{"tipo": "entrena_tipo_pct", "tipos": ["lof", "corral", "cuartel"], "pct": 40}, {"tipo": "asedio_pct", "pct": 30}], "desc": "El gran alzamiento: los lof, los corrales y el cuartel entrenan mucho más rápido y los incendiarios queman más los fuertes y las ciudades."}
  },
  "hitos": [
   [
@@ -427,8 +262,8 @@
    },
    "como_jugar": [
      "Rukas junto al bosque y la comida: son casa y depósito. Corrales temprano: el ganado se cría solo y es tu riqueza. El lof es caro y cada uno cuesta más: fundalo para más gente y más tierra; ninguno es una capital que el rival pueda tomar.",
-     "Para la II, Malón del toqui o Nguillatuwe del rewe. Weichafe montados para golpear y salir, y malones a los corrales del rival.",
-     "En la III, el kawellu abarata la gente a caballo; incendiarios contra la madera y hoyos con estacas en los pasos. En la IV, la kona de waiki carga contra los montados. Evitá la batalla frontal: no tenés piedra ni torres."
+     "Para la II, Malón del toqui (weichafe montado y más arreo) o Nguillatuwe del rewe (más ganado y un corral más). Weichafe montados para golpear y salir, y malones a los corrales del rival.",
+     "En la III, el Kawellu suma jinetes solo o el Pewenal da piñones y fuerza en el monte; incendiarios contra la madera y hoyos con estacas en los pasos. En la IV, la kona de waiki carga contra los montados; el Parlamento comercia y el Gran weichan arma a todos los lof. Evitá la batalla frontal: no tenés piedra ni torres."
    ],
    "fondo": "parlamento",
    "emblema": {

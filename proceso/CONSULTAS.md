@@ -910,3 +910,9 @@ Desde `proceso/84` el principiante que no se defiende en el tutorial gana igual 
 a) Dejarlo: gana muy justo y aprende igual *(por defecto)* · b) Incursión más grande para que pierda
 
 **Respuesta:**
+
+### C-138 · (Etiopía, hitos) La remonta en la II y el monasterio en la III
+Para que cada edad tenga un hito de guerra sin que el monasterio dé combate (C-69), la Remonta bajó de la III a la II y el Monasterio subió de la II a la III, como hito de economía (tierras y escribas: renta de riqueza y mejoras de la III más baratas). Nombres y arte quedan (`proceso/87`, D-038).
+a) Así *(por defecto)* · b) Volver al orden de antes y darle al monasterio de la II un efecto económico (la II quedaría con dos hitos económicos y sin tecla X)
+
+**Respuesta:**

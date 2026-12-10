@@ -184,193 +184,12 @@
  "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "establo", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "maravilla_monte": {"hereda": "maravilla", "nombre": "Aldea grande del monte", "arte": "maravilla_aldea_monte", "requiere_hito": "monte", "desc": "Una gran aldea de óga guasu en el monte cerrado. Mientras está en pie, la tropa propia escondida en el monte se deja ver solo de más cerca. No se usa tekoha guasu: es una categoría de los avá guaraní y los kaiowá en los litigios por tierras de los siglos XX y XXI, y una palabra de lucha presente (C-85 a). Solo por la vía del monte. (Meliá, Grünberg y Grünberg, 1976.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá.", "efectos_maravilla": [{"tipo": "sigilo_monte", "deteccion_pct": 50}]},
-  "karai_palabra": { "nombre_comun": "Casa del chamán", "eje": "economia",
-   "nombre": "Casa del karai",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "La palabra del karai: trabajo colectivo más fuerte.",
-   "efectos": [
-    {
-     "tipo": "tasa",
-     "recurso": "*",
-     "pct": 10
-    }
-   ]
-  },
-  "aty_guasu": { "nombre_comun": "Gran asamblea", "eje": "militar",
-   "nombre": "Aty guasu",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Gran asamblea: más arqueros y emboscadas.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "distancia"
-     ],
-     "n": 2
-    }
-   ],
-   "produce": [
-    "hondero",
-    "guerrero"
-   ]
-  },
-  "mision": { "eje": "economia",
-   "nombre": "Pueblo de misión",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Base fija con talleres, estancia de ganado vacuno y milicias con armas de fuego, a cambio de convocatorias. Con ella, las rozas agotadas dejan yerbales plantados.",
-   "ganado": { "inicial": 2, "max": 6, "max_pradera": 6, "riqueza_por_cabeza": 5, "cria_ms": 50000, "_doc": "C-67 a: ganado vacuno de la vía misión (las estancias de las reducciones). Mismo motor que los corrales mapuches, sin kawiñ." },
-   "efectos": [
-    {
-     "tipo": "edificio_vida_pct",
-     "pct": 25
-    }
-   ],
-   "produce": [
-    "arcabucero",
-    "lancero",
-    "caballeria_mision"
-   ],
-   
-   "guarnicion": 12,
-   "flechas": 3,
-   "ataque": 6,
-   "alcance": 7000,
-   "cadencia_ms": 2000
-  },
-  "monte": { "eje": "militar", "produce": ["kaaguygua"],
-   "nombre": "Monte libre",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Seguir libres en el monte: sigilo y guerrilla reforzados.",
-   "efectos": [
-    {
-     "tipo": "velocidad_pct",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "pct": 12
-    },
-    {
-     "tipo": "vida_pct",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "pct": 10
-    }
-   ]
-  },
-  "tava": { "eje": "economia",
-   "nombre": "Tava fortificada",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Pueblo defendido por su propio ejército.",
-   "efectos": [
-    {
-     "tipo": "armadura",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 2
-    }
-   ],
-   "guarnicion": 15,
-   "flechas": 4,
-   "ataque": 7,
-   "alcance": 7500,
-   "cadencia_ms": 2000
-  },
-  "yvy_marane": { "nombre_comun": "Nuestra tierra", "eje": "militar",
-   "nombre": "Ñande retã",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Esta tierra tiene dueño: todo el pueblo en armas.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 3
-    }
-   ]
-  }
+  "karai_palabra": {"nombre_comun": "Casa del chamán", "nombre": "Casa del karai", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "aura": {"radio": 12000, "recoleccion_pct": 20, "recursos": ["alimento", "madera"]}, "efectos": [{"tipo": "potiro_extra", "n": 4}, {"tipo": "cantidad_pct", "tipos": ["granja"], "pct": 20}], "desc": "La palabra del karai convoca el trabajo colectivo: cada constructor suma más al potirõ, las rozas duran más y cerca de la casa se junta más alimento y madera."},
+  "aty_guasu": {"nombre_comun": "Gran asamblea", "nombre": "Aty guasu", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["hondero", "guerrero"], "genera": {"unidad": "hondero", "cada_ms": 40000}, "efectos": [{"tipo": "emboscada_pct", "pct": 15}], "desc": "La gran asamblea de las aldeas: los aliados mandan arqueros sin costo cada tanto y la emboscada pega más. Para apretar temprano con arcos."},
+  "mision": {"nombre": "Pueblo de misión", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "produce": ["arcabucero", "lancero", "caballeria_mision"], "guarnicion": 12, "flechas": 3, "ataque": 6, "alcance": 7000, "cadencia_ms": 2000, "ganado": {"inicial": 2, "max": 6, "max_pradera": 6, "riqueza_por_cabeza": 5, "cria_ms": 50000, "_doc": "C-67 a: ganado vacuno de la vía misión (las estancias de las reducciones). Mismo motor que los corrales mapuches, sin kawiñ."}, "efectos": [{"tipo": "comercio_pct", "pct": 25}], "desc": "Base fija con talleres, estancia de ganado vacuno y milicias con armas de fuego, a cambio de convocatorias. Abre la vía misión: yerbales plantados en las rozas agotadas y la yerba que se vende río abajo."},
+  "monte": {"nombre": "Monte libre", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "mapa", "produce": ["kaaguygua", "hondero"], "entrena_pct": 30, "efectos": [{"tipo": "emboscada_pct", "pct": 30}, {"tipo": "regen_monte", "n": 2, "espera_ms": 6000}], "desc": "Seguir libres en el monte: entrena a los ka'aguygua, la emboscada pega mucho más y la tropa junto al monte sana sola. Abre la vía del monte."},
+  "tava": {"nombre": "Tava fortificada", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "defensa", "produce": ["aldeano"], "guarnicion": 15, "flechas": 4, "ataque": 7, "alcance": 7500, "cadencia_ms": 2000, "aura": {"radio": 12000, "recoleccion_pct": 20}, "efectos": [{"tipo": "edificio_flechas", "n": 1}], "desc": "Pueblo defendido por su propio ejército: entrena ava, aloja y tira andanadas, junta más cerca y todos los edificios que tiran suman una flecha."},
+  "yvy_marane": {"nombre_comun": "Nuestra tierra", "nombre": "Ñande retã", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["guerrero", "hondero", "lancero"], "pct": -25}, {"tipo": "entrena_tipo_pct", "tipos": ["cuartel", "campo_tiro"], "pct": 30}], "desc": "Esta tierra tiene dueño: todo el pueblo en armas. Guerreros, arqueros y lanceros cuestan mucho menos y salen más rápido del cuartel y del campo de tiro."}
  },
  "hitos": [
   [
@@ -425,8 +244,8 @@
    },
    "como_jugar": [
      "Ava a la caza y al monte, y rozas junto a un tapyi. Mandá a varios juntos a cada obra: con el potirõ todo se levanta antes. La yerba silvestre del monte es tu riqueza.",
-     "Para la II, Casa del karai o Aty guasu. Arqueros en el borde del monte: esperá al rival ahí, no en el campo abierto.",
-     "La III es la gran elección: Pueblo de misión (yerbales, ganado y arcabuces) o Monte libre (tropa más rápida y resistente), con la flecha dura. En la IV, caballería de las misiones o ka'aguygua, según la vía."
+     "Para la II, Casa del karai (potirõ y rozas) o Aty guasu (las aldeas aliadas mandan arqueros). Arqueros en el borde del monte: esperá al rival ahí, no en el campo abierto.",
+     "La III es la gran elección: Pueblo de misión (yerbales, ganado y arcabuces) o Monte libre (emboscada y tropa que sana junto al monte), con la flecha dura. En la IV, Tava fortificada o Ñande retã; caballería de las misiones o ka'aguygua, según la vía."
    ],
    "fondo": "aty_guasu",
    "emblema": {

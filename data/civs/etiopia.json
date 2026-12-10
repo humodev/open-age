@@ -214,190 +214,14 @@
    "ranura": 7,
    "desc": "Derecho de tributo dado a un señor: lo paga el gäbbar que trabaja esa tierra, y llega a la corte en amole (barras de sal) sin aldeanos. Rinde 17 de riqueza y 3 de alimento por minuto, y 19 de riqueza si está a 14 casillas o menos de la corte."
   },
-  "iglesia": { "eje": "economia",
-   "nombre": "Iglesia",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 10,
-   "_doc_c69": "C-69 a: lo eclesiástico no da combate. El +5 % de vida de las tropas pasa a población: aloja 10 en lugar de 5.",
-   "desc": "Comunidad de la iglesia: recolección (+10 %) y la gente que vive en sus tierras (aloja 10 de población).",
-   "efectos": [
-    {
-     "tipo": "tasa",
-     "recurso": "*",
-     "pct": 10
-    }
-   ]
-  },
-  "monasterio": { "eje": "militar",
-   "nombre": "Monasterio",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Escritura y defensa: edificios más fuertes.",
-   "efectos": [
-    {
-     "tipo": "edificio_vida_pct",
-     "pct": 25
-    }
-   ]
-  },
-  "amba": { "eje": "economia",
-   "nombre": "Amba fortificada",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 4200,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Meseta fortificada: refugio, tesoro y andanadas.",
-   "efectos": [
-    {
-     "tipo": "armadura",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 1
-    }
-   ],
-   "guarnicion": 15,
-   "flechas": 4,
-   "ataque": 7,
-   "alcance": 8000,
-   "cadencia_ms": 2000
-  },
-  "remonta": { "eje": "militar",
-   "nombre": "Remonta",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Caballos como tributo: caballería más fuerte.",
-   "efectos": [
-    {
-     "tipo": "vida_pct",
-     "funciones": [
-      "choque"
-     ],
-     "pct": 20
-    }
-   ],
-   "produce": [
-    "guerrero"
-   ]
-  },
-  "gondar": { "capital_fija": true, "extrae_min": 24, "extrae_radio": 16000, "eje": "economia",
-   "nombre": "Recinto de Gondar",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 5000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "La corte se asienta: castillo y capital fija.",
-   "efectos": [
-    {
-     "tipo": "edificio_vida_pct",
-     "pct": 30
-    }
-   ],
-   "guarnicion": 20,
-   "flechas": 5,
-   "ataque": 8,
-   "alcance": 8000,
-   "cadencia_ms": 2000
-  },
-  "alianza": { "eje": "militar",
-   "nombre": "Alianza con armas de fuego",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Mosquetes por comercio y alianza, con su precio.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 2
-    }
-   ],
-   "produce": [
-    "arcabucero"
-   ]
-  }
+  "iglesia": {"nombre": "Iglesia", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 10, "_doc_c69": "C-69 a: lo eclesiástico no da combate. El +5 % de vida de las tropas pasa a población: aloja 10 en lugar de 5.", "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "efectos": [{"tipo": "renta_pct", "tipos": ["gult"], "pct": 30}], "desc": "La comunidad de la iglesia y sus tierras: los gult rinden más y aloja más población. No da combate."},
+  "monasterio": {"nombre": "Monasterio", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "renta": {"riqueza": 40}, "efectos": [{"tipo": "costo_tec_pct", "edad_min": 3, "pct": 25}], "desc": "Las tierras del monasterio y sus escribas: rinde riqueza sin aldeanos y las mejoras de la III cuestan menos."},
+  "amba": {"nombre": "Amba fortificada", "edad_min": 1, "tam": [4, 4], "pv": 4200, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "defensa", "guarnicion": 15, "flechas": 4, "ataque": 7, "alcance": 8000, "cadencia_ms": 2000, "efectos": [{"tipo": "altura_pct", "pct": 40}, {"tipo": "armadura", "funciones": ["choque", "distancia", "linea"], "n": 1}], "desc": "Meseta fortificada (como Wähni): refugio y andanadas. La tropa que pelea desde la altura recibe mucho menos daño, y cerca de la amba tiene más armadura."},
+  "remonta": {"nombre": "Remonta", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["guerrero", "jinete"], "entrena_pct": 40, "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["guerrero", "jinete"], "pct": -15}, {"tipo": "vida_pct", "funciones": ["choque"], "pct": 10}], "desc": "Caballos como tributo: los jinetes nobles salen de acá más rápido y más baratos, y aguantan más. Caballería desde la II."},
+  "gondar": {"nombre": "Recinto de Gondar", "edad_min": 1, "tam": [4, 4], "pv": 5000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "capital_fija": true, "extrae_min": 24, "extrae_radio": 16000, "guarnicion": 20, "flechas": 5, "ataque": 8, "alcance": 8000, "cadencia_ms": 2000, "aura": {"radio": 12000, "recoleccion_pct": 15, "produccion_pct": 25}, "efectos": [], "desc": "La corte se asienta: el recinto de Gondar es la capital fija, extrae más riqueza de la arcilla y alrededor sus talleres entrenan más rápido."},
+  "alianza": {"nombre": "Alianza con armas de fuego", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["arcabucero", "catapulta"], "genera": {"unidad": "arcabucero", "cada_ms": 40000}, "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["arcabucero"], "pct": -15}], "desc": "Mosquetes por comercio y alianza: entrena mosqueteros y piezas, cada tanto llega un mosquetero sin costo y los demás cuestan menos."}
  },
- "hitos": [
-  [
-   "iglesia",
-   "monasterio"
-  ],
-  [
-   "amba",
-   "remonta"
-  ],
-  [
-   "gondar",
-   "alianza"
-  ]
- ],
+ "hitos": [["iglesia", "remonta"], ["monasterio", "amba"], ["gondar", "alianza"]],
  "construye": ["corte_nueva", "casa", "granja", "almacen_alimento", "almacen_madera", "almacen_mina", "cuartel", "establo", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "gult", "empalizada", "puerta", "mercado", "maravilla", "puesto_vigia"],
  "produce": {"cuartel": ["lancero", "hondero", "guerrero_gasa"], "establo": ["guerrero", "jinete", "farasanna"], "taller": ["ariete", "catapulta"]},
  "modulos": {
@@ -433,8 +257,8 @@
    },
    "como_jugar": [
      "Gult temprano cerca de la corte: rinden sin aldeanos. Los gäbbar al alimento y la madera; la corte junta sola la riqueza de la arcilla cercana.",
-     "Para la II, Iglesia o Monasterio. Mudá la corte hacia la arcilla y los gult: si queda lejos de la anterior y junto a arcilla con riqueza, hay fiesta.",
-     "En la III, la cota de malla y el färäsäñña; Amba fortificada o Remonta. En la IV, Gondar fija la capital o la Alianza trae armas de fuego, y el tratado con los oromo suma jinetes. Peleá desde la altura."
+     "Para la II, Iglesia (los gult rinden más) o Remonta (jinetes nobles rápidos y baratos). Mudá la corte hacia la arcilla y los gult: si queda lejos de la anterior y junto a arcilla con riqueza, hay fiesta.",
+     "En la III, la cota de malla y el färäsäñña; Monasterio (riqueza y mejoras baratas) o Amba fortificada (pelear desde la altura). En la IV, Gondar fija la capital o la Alianza trae armas de fuego, y el tratado con los oromo suma jinetes. Peleá desde la altura."
    ],
    "fondo": "gondar",
    "emblema": {

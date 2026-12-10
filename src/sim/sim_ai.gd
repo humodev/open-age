@@ -209,6 +209,7 @@ func think() -> void:
 	# --- paso 7 --- en la IV se ahorra para la maravilla (si le conviene) con lo mismo que el hito.
 	if int(p["age"]) >= 4 and _age4_tick < 0:
 		_age4_tick = sim.tick
+	_centro_now = centro # --- proceso/87 --- la situación para elegir el hito
 	_goal = _hito_type(p)
 	# --- esport 3b --- Los aldeanos de los oficios (Palmares) cuentan para empezar a ahorrar: sin
 	# ellos, Palmares empezaba a guardar la fama del hito II dos minutos tarde (II a las 8:44–11:59).
@@ -258,17 +259,60 @@ func think() -> void:
 		_avoid_sites(army)
 
 
-## Eje del hito según la edad: económico para la II, militar para la III y
-## económico para la IV; el estilo agresivo va siempre por lo militar. Cada hito
-## declara su eje en los datos ("eje"), así no depende del orden de la lista.
+## --- proceso/87 --- Qué hito elige para la edad que viene (docs/diseno/31-hitos-unicos.md). Cada
+## hito declara su `estrategia` (economia, militar, defensa, mapa); la IA suma puntos por su estilo
+## (reglas.ia_hitos.personalidad y el plan del estilo, `hitos_prefiere`), por la situación al
+## decidir (amenazada, con pocos aldeanos, con más tropa que el rival visto) y un azar entero
+## (`azar`, del RNG de la partida: determinista) para que los dos caminos se vean. Se decide una
+## vez por edad y se recuerda. Sin `reglas.ia_hitos`, como antes: por el eje.
+var _hito_pick := {}
+var _centro_now: SimEntity = null
 func _hito_type(p: Dictionary) -> String:
 	var dd := sim.dp(player)
-	var opts: Array = dd.hitos[clampi(p["age"] - 1, 0, 2)]
-	var want := "militar" if p["age"] == 2 or personality == "agresiva" else "economia"
+	var idx := clampi(int(p["age"]) - 1, 0, dd.hitos.size() - 1)
+	if _hito_pick.has(idx):
+		return _hito_pick[idx]
+	var lock := sim.hito_in_progress(player) # en obra: la elección queda
+	var opts: Array = dd.hitos[idx]
+	var cfg: Dictionary = sim.data.reglas.get("ia_hitos", {})
+	var pick: String = opts[0]
+	if cfg.is_empty():
+		var want := "militar" if p["age"] == 2 or personality == "agresiva" else "economia"
+		for o: String in opts:
+			if dd.edificios.get(o, {}).get("eje", "") == want:
+				pick = o
+				break
+		return pick
+	var w := {}
+	for d: Dictionary in [cfg.get("personalidad", {}).get(personality, {}), plan.get("hitos_prefiere", {})]:
+		for k in d:
+			w[k] = int(w.get(k, 0)) + int(d[k])
+	var w_style := w.duplicate() # el eje cuenta solo para el estilo; la situación mira la estrategia
+	var centro: SimEntity = _centro_now
+	if centro != null and centro.alive and _threat(centro) != null or _seen > _army_n + int(cfg.get("rival_mas_tropa", 4)):
+		for k in cfg.get("amenazada", {}):
+			w[k] = int(w.get(k, 0)) + int(cfg["amenazada"][k])
+	elif _army_n >= _seen + int(cfg.get("rival_mas_tropa", 4)) and _seen > 0:
+		for k in cfg.get("con_ventaja", {}):
+			w[k] = int(w.get(k, 0)) + int(cfg["con_ventaja"][k])
+	var need_v: Array = cfg.get("aldeanos_por_edad", [])
+	if not need_v.is_empty() and _n_vill < int(need_v[clampi(idx, 0, need_v.size() - 1)]):
+		for k in cfg.get("pocos_aldeanos", {}):
+			w[k] = int(w.get(k, 0)) + int(cfg["pocos_aldeanos"][k])
+	var best := -(1 << 30)
+	var azar := int(cfg.get("azar", 0))
 	for o: String in opts:
-		if dd.edificios.get(o, {}).get("eje", "") == want:
-			return o
-	return opts[0]
+		var est := String(dd.edificios.get(o, {}).get("estrategia", dd.edificios.get(o, {}).get("eje", "")))
+		var eje := String(dd.edificios.get(o, {}).get("eje", ""))
+		var h := SimRng.new(sim.semilla * 7919 + player * 104729 + idx * 1299709 + o.hash() % 65521)
+		h.next()
+		var sc := int(w.get(est, 0)) * 10 + (int(w_style.get(eje, 0)) * 5 if eje != est else 0) + (h.next() % (azar * 10 + 1) if azar > 0 else 0)
+		if sc > best:
+			best = sc
+			pick = o
+	if lock:
+		_hito_pick[idx] = pick
+	return pick
 
 
 ## Lo que reemplaza al bono de ataque por edad (docs/diseno/27, paso 1; reglas.ia_niveles), en

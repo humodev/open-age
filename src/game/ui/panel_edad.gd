@@ -128,11 +128,9 @@ func _draw() -> void:
 		var mx: Dictionary = def.get("maximo_extra", {})
 		for t in mx:
 			extra.append("+%d %s como máximo" % [mx[t], dd.def_of(t).get("nombre", t).to_lower()])
-		var prod: Array[String] = []
-		for u in def.get("produce", []):
-			prod.append(dd.unidades.get(u, {}).get("nombre", u))
-		if not prod.is_empty():
-			extra.append("Entrena: " + ", ".join(prod))
+		extra.append_array(hud.ctrl.hito_role_text(def)) # --- proceso/87 --- su papel como edificio
+		if def.has("estrategia"):
+			extra.push_front("Plan: " + Controller.ESTRATEGIAS.get(String(def["estrategia"]), String(def["estrategia"])))
 		var full := body + ("\n" + "\n".join(extra) if not extra.is_empty() else "")
 		texts.append(full)
 		card_h = maxf(card_h, C.text_h(full, cw - 24, 13) + 96 + ban)

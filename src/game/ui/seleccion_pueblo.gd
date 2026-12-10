@@ -441,7 +441,9 @@ func _chip(k: String, it: Dictionary, con_edad: bool) -> Control:
 	hb.add_theme_constant_override("separation", 6)
 	hb.mouse_filter = Control.MOUSE_FILTER_STOP
 	var nombre: String = it["nombre"] + (" (%s)" % it["comun"] if str(it.get("comun", "")) != "" else "")
-	hb.tooltip_text = "%s · desde la edad %s%s\n%s" % [nombre, Sim._roman(int(it["edad"])), " · élite" if it.get("elite", false) else "", it["desc"]]
+	hb.tooltip_text = "%s · %s la edad %s%s\n%s" % [nombre, "lleva a" if it.has("estrategia") else "desde", Sim._roman(int(it["edad"])), " · élite" if it.get("elite", false) else "", it["desc"]]
+	if str(it.get("estrategia", "")) != "": # --- proceso/87 --- el plan que abre el hito
+		hb.tooltip_text += "\nPlan: " + str(Controller.ESTRATEGIAS.get(it["estrategia"], it["estrategia"]))
 	hb.add_child(_icono(k, it["clave"]))
 	var txt := str(it["nombre"])
 	if con_edad:
