@@ -1759,7 +1759,18 @@ func effects_text(efectos: Array) -> String:
 			"obra_pct":
 				parts.append("%d%% de tiempo de obra de %s" % [ef["pct"], ", ".join((ef["tipos"] as Array).map(func(t: String) -> String: return String(sim.dp(local).edificios.get(t, {}).get("nombre", t))))])
 			"costo_edificio_pct":
-				parts.append("%d%% de %s en casas y almacenes" % [ef["pct"], RES_LABEL.get(ef.get("recurso", ""), "costo")])
+				parts.append("%d%% de %s de %s" % [ef["pct"], RES_LABEL.get(ef.get("recurso", ""), "costo"), ", ".join((ef["tipos"] as Array).map(func(t: String) -> String: return String(sim.dp(local).edificios.get(t, {}).get("nombre", t))))])
+			# --- proceso/87 --- hitos únicos
+			"motor_pct":
+				parts.append("+%d%% de lo que rinde el motor propio" % ef["pct"])
+			"comercio_pct":
+				parts.append("+%d%% de lo que rinde el comercio" % ef["pct"])
+			"entrena_tipo_pct":
+				parts.append("%s entrenan %d%% más rápido" % [", ".join((ef["tipos"] as Array).map(func(t: String) -> String: return String(sim.dp(local).edificios.get(t, {}).get("nombre", t)))), ef["pct"]])
+			"acogida_pct":
+				parts.append("La acogida cuesta %d%% %s" % [absi(int(ef["pct"])), "menos" if int(ef["pct"]) < 0 else "más"])
+			"saqueo_pct":
+				parts.append("+%d%% de lo que rinde el saqueo de edificios" % ef["pct"])
 			"potiro_extra":
 				parts.append("+%d%% de obra por constructor (potirõ)" % ef["n"])
 			"alcance":
@@ -1863,6 +1874,51 @@ func hito_effects_text(def: Dictionary, dest_age: int) -> String:
 		var r := int(sim.data.reglas.get("aura_hito", {}).get("militar", {}).get("radio", 0))
 		parts.append("A %d casillas del hito o menos: %s" % [r / 1000, effects_text(aura)])
 	return " · ".join(parts)
+
+
+## --- proceso/87 --- Qué plan abre cada hito (su `estrategia` en los datos).
+const ESTRATEGIAS := {"economia": "crecer (economía)", "militar": "atacar (guerra)", "defensa": "aguantar (defensa)", "mapa": "moverse por el mapa"}
+
+
+## --- proceso/87 --- El papel del hito como edificio (docs/diseno/31): qué entrena y cuánto más
+## rápido, qué trae solo, su aura, su guarnición, lo que rinde y lo que permite. Una línea por cosa.
+func hito_role_text(def: Dictionary) -> Array[String]:
+	var dd := sim.dp(local)
+	var out: Array[String] = []
+	var prod: Array[String] = []
+	for u in def.get("produce", []):
+		prod.append(String(dd.unidades.get(u, {}).get("nombre", u)))
+	if not prod.is_empty():
+		out.append("Entrena: %s%s" % [", ".join(prod), " (%d%% más rápido)" % int(def["entrena_pct"]) if int(def.get("entrena_pct", 0)) > 0 else ""])
+	if def.has("genera"):
+		var g: Dictionary = def["genera"]
+		out.append("Cada %d s llega %s sin costo" % [int(g["cada_ms"]) / 1000, String(dd.unidades.get(g["unidad"], {}).get("nombre", g["unidad"]))])
+	var a: Dictionary = def.get("aura", {})
+	if not a.is_empty():
+		var al: Array[String] = []
+		if a.has("recoleccion_pct"):
+			var rs: Array = a.get("recursos", [])
+			al.append("+%d%% de recolección%s" % [int(a["recoleccion_pct"]), "" if rs.is_empty() else " de " + ", ".join(rs.map(func(r: String) -> String: return RES_LABEL.get(r, r)))])
+		if a.has("produccion_pct"):
+			al.append("los edificios entrenan %d%% más rápido" % int(a["produccion_pct"]))
+		if a.has("cura_por_s"):
+			al.append("la tropa sana %d por segundo" % int(a["cura_por_s"]))
+		out.append("A %d casillas: %s" % [int(a.get("radio", 0)) / 1000, ", ".join(al)])
+	if def.has("guarnicion") and def.has("ataque"):
+		out.append("Aloja %d y tira %d flechas" % [int(def["guarnicion"]), int(def.get("flechas", 1))])
+	if def.has("conversion"):
+		var cv: Dictionary = def["conversion"]
+		var da: Array[String] = []
+		for k in cv["da"]:
+			da.append("%d de %s" % [int(cv["da"][k]), RES_LABEL.get(k, k)])
+		out.append("Taller: consume %d de %s por minuto y da %s" % [int(cv["consume_min"]), String(sim.mods.m(local, "recurso_propio").get("nombre", cv["de"])).to_lower() if cv["de"] == String(sim.mods.m(local, "recurso_propio").get("clave", "")) else cv["de"], ", ".join(da)])
+	if def.has("capital_fija"):
+		out.append("Capital fija: la corte deja de mudarse y extrae %d de riqueza por minuto" % int(def.get("extrae_min", 0)))
+	if int(def.get("tributo_tope_extra", 0)) > 0:
+		out.append("+%d de tope de suai por elefante del rey" % int(def["tributo_tope_extra"]))
+	if def.has("cria_ms"):
+		out.append("El ganado se cría cada %d s" % (int(def["cria_ms"]) / 1000))
+	return out
 
 
 ## Nombre de las líneas de un efecto: «toda la tropa» si son todas (docs/diseno/27, §1.1).

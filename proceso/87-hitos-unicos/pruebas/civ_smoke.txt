@@ -1,0 +1,15 @@
+Running as unit: run-p3616361-i3561723.scope; invocation ID: b88bb0eb5cba48f48d6562932914818a
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+=== ["tawantinsuyu", "mapuches"] terreno=bosque ganador=-1
+tawantinsuyu edad 2 pob 60/65 res { "alimento": 108, "madera": 28, "piedra": 438, "riqueza": 670, "mita": 440 } tipos { "centro": 1, "aldeano": 41, "casa": 5, "almacen_madera": 3, "camino": 31, "qollqa": 3, "campo_tiro": 2, "taller_tejido": 1, "almacen_mina": 2, "ushnu": 1, "ariete": 2, "granja": 9, "hondero": 6, "torre": 1, "boleador": 10, "guia": 1, "puesto_vigia": 2 }
+mapuches edad 2 pob 54/101 res { "alimento": 25, "madera": 24, "piedra": 220, "riqueza": 832 } tipos { "lof": 2, "aldeano": 32, "explorador": 1, "casa": 9, "corral": 3, "cuartel": 2, "rewe_malon": 1, "granja": 8, "puesto_vigia": 2, "guia": 2, "guerrero": 5, "lancero": 1, "hondero": 13 }
+
+=== ["etiopia", "palmares"] terreno=bosque ganador=-1
+etiopia edad 2 pob 60/65 res { "alimento": 81, "madera": 73, "piedra": 376, "riqueza": 169 } tipos { "aldeano": 36, "explorador": 1, "casa": 6, "almacen_madera": 3, "gult": 3, "establo": 3, "almacen_mina": 2, "remonta": 1, "almacen_alimento": 4, "granja": 7, "guerrero": 13, "puesto_vigia": 2, "mercado": 1, "guia": 2, "centro": 1, "comerciante": 2, "torre": 1, "taller": 1, "cuartel": 1, "guerrero_gasa": 2, "hondero": 1, "ariete": 1 }
+palmares edad 2 pob 25/43 res { "alimento": 450, "madera": 0, "piedra": 130, "riqueza": 176, "fama": 22 } tipos { "centro": 1, "aldeano": 23, "casa": 2, "mocambo": 1, "quilombo_central": 1, "puesto_vigia": 1, "guia": 2, "granja": 6 }
+
+=== ["guaranies", "ayutthaya"] terreno=bosque ganador=-1
+guaranies edad 2 pob 48/55 res { "alimento": 540, "madera": 65, "piedra": 480, "riqueza": 170 } tipos { "centro": 1, "aldeano": 39, "explorador": 1, "casa": 4, "granja": 8, "almacen_madera": 3, "campo_tiro": 1, "karai_palabra": 1, "puesto_vigia": 1, "hondero": 6, "almacen_mina": 3, "guia": 2, "taller": 1 }
+ayutthaya edad 2 pob 46/65 res { "alimento": 171, "madera": 48, "piedra": 229, "riqueza": 329 } tipos { "centro": 1, "aldeano": 33, "explorador": 1, "casa": 5, "elefante_rey": 1, "cuartel": 1, "almacen_mina": 2, "wat": 1, "granja": 10, "campo_tiro": 1, "puesto_vigia": 2, "rebano": 2, "mercado": 1, "guia": 2, "comerciante": 1, "hondero": 6, "guerrero": 1 }
+

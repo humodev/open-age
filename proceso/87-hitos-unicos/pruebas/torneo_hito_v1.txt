@@ -1,0 +1,91 @@
+ayutthaya    vs etiopia      terreno=fortines 30:00  ganador: (etiopia por puntos)  edades 3-3  hitos kraal_real,fortaleza_rio | remonta,amba
+ayutthaya    vs etiopia      terreno=montana 30:00  ganador: (ayutthaya por puntos)  edades 4-3  hitos wat,puerto_real,junco_tributo | remonta,amba
+ayutthaya    vs guaranies    terreno=bosque  30:00  ganador: (guaranies por puntos)  edades 3-4  hitos kraal_real,puerto_real | aty_guasu,mision,yvy_marane
+ayutthaya    vs guaranies    terreno=bosque_templado 30:00  ganador: (guaranies por puntos)  edades 3-4  hitos wat,fortaleza_rio | aty_guasu,monte,yvy_marane
+ayutthaya    vs mapuches     terreno=rio     30:00  ganador: (ayutthaya por puntos)  edades 3-3  hitos kraal_real,fortaleza_rio | rewe_lonko,rewe_monte
+ayutthaya    vs mapuches     terreno=selva   30:00  ganador: (mapuches por puntos)  edades 3-4  hitos wat,puerto_real | rewe_lonko,rewe_monte,weichan
+ayutthaya    vs palmares     terreno=rio     30:00  ganador: (palmares por puntos)  edades 4-4  hitos kraal_real,puerto_real,junco_tributo | quilombo_central,cerca_real,guerra_zumbi
+ayutthaya    vs palmares     terreno=sierra  30:00  ganador: (palmares por puntos)  edades 3-4  hitos kraal_real,fortaleza_rio | quilombo_central,cerca_real,pacto_cucau
+ayutthaya    vs tawantinsuyu terreno=montana 30:00  ganador: (ayutthaya por puntos)  edades 4-3  hitos wat,fortaleza_rio,guardia_extranjera | ushnu,kallanka_real
+ayutthaya    vs tawantinsuyu terreno=sierra  30:00  ganador: (ayutthaya por puntos)  edades 4-3  hitos kraal_real,fortaleza_rio,guardia_extranjera | ushnu,kallanka_real
+etiopia      vs ayutthaya    terreno=fortines 30:00  ganador: (etiopia por puntos)  edades 4-3  hitos remonta,monasterio,gondar | wat,fortaleza_rio
+etiopia      vs ayutthaya    terreno=selva   30:00  ganador: (ayutthaya por puntos)  edades 3-3  hitos remonta,amba | wat,puerto_real
+etiopia      vs guaranies    terreno=delta   27:39  ganador: etiopia  edades 3-3  hitos remonta,amba | karai_palabra,mision
+etiopia      vs guaranies    terreno=llano   30:00  ganador: (etiopia por puntos)  edades 4-3  hitos iglesia,monasterio,gondar | karai_palabra,monte
+etiopia      vs mapuches     terreno=islas   30:00  ganador: (etiopia por puntos)  edades 3-3  hitos remonta,amba | rewe_malon,rewe_caballeria
+etiopia      vs mapuches     terreno=llano   18:22  ganador: etiopia  edades 3-2  hitos remonta,monasterio | rewe_malon
+etiopia      vs palmares     terreno=fortines 26:27  ganador: etiopia  edades 3-2  hitos iglesia,monasterio | quilombo_central
+etiopia      vs palmares     terreno=islas   30:00  ganador: (palmares por puntos)  edades 3-4  hitos iglesia,monasterio | quilombo_central,ferraria,guerra_zumbi
+etiopia      vs tawantinsuyu terreno=sierra  20:52  ganador: etiopia  edades 3-2  hitos remonta,amba | ushnu
+etiopia      vs tawantinsuyu terreno=valle   30:00  ganador: (tawantinsuyu por puntos)  edades 3-4  hitos iglesia,amba | ushnu,kallanka_real,aqllawasi
+guaranies    vs ayutthaya    terreno=bosque  30:00  ganador: (guaranies por puntos)  edades 4-3  hitos karai_palabra,monte,yvy_marane | kraal_real,fortaleza_rio
+guaranies    vs ayutthaya    terreno=bosque_templado 30:00  ganador: (guaranies por puntos)  edades 4-2  hitos karai_palabra,monte,tava | kraal_real
+guaranies    vs etiopia      terreno=fortines 30:00  ganador: (etiopia por puntos)  edades 3-3  hitos karai_palabra,monte | iglesia,amba
+guaranies    vs etiopia      terreno=llano   29:09  ganador: etiopia  edades 2-4  hitos aty_guasu | remonta,monasterio,gondar
+guaranies    vs mapuches     terreno=delta   30:00  ganador: (mapuches por puntos)  edades 2-4  hitos aty_guasu | rewe_lonko,rewe_monte,weichan
+guaranies    vs mapuches     terreno=montana 30:00  ganador: (mapuches por puntos)  edades 2-2  hitos aty_guasu | rewe_malon
+guaranies    vs palmares     terreno=bosque  25:00  ganador: guaranies  edades 2-2  hitos aty_guasu | mocambo_guerra
+guaranies    vs palmares     terreno=selva   30:00  ganador: (palmares por puntos)  edades 4-4  hitos karai_palabra,monte,tava | quilombo_central,cerca_real,guerra_zumbi
+guaranies    vs tawantinsuyu terreno=rio     15:09  ganador: tawantinsuyu  edades 2-3  hitos karai_palabra | ushnu,kallanka_real
+guaranies    vs tawantinsuyu terreno=selva   30:00  ganador: (tawantinsuyu por puntos)  edades 4-4  hitos aty_guasu,monte,tava | ushnu,kallanka_real,vilcabamba
+mapuches     vs ayutthaya    terreno=altiplano 30:00  ganador: (mapuches por puntos)  edades 4-3  hitos rewe_lonko,rewe_caballeria,parlamento | kraal_real,fortaleza_rio
+mapuches     vs ayutthaya    terreno=selva   30:00  ganador: (ayutthaya por puntos)  edades 3-3  hitos rewe_malon,rewe_caballeria | wat,fortaleza_rio
+mapuches     vs etiopia      terreno=islas   30:00  ganador: (mapuches por puntos)  edades 4-3  hitos rewe_lonko,rewe_caballeria,parlamento | remonta,monasterio
+mapuches     vs etiopia      terreno=llano   30:00  ganador: (mapuches por puntos)  edades 4-3  hitos rewe_malon,rewe_caballeria,parlamento | remonta,amba
+mapuches     vs guaranies    terreno=mesetas 30:00  ganador: (mapuches por puntos)  edades 4-3  hitos rewe_malon,rewe_monte,parlamento | karai_palabra,monte
+mapuches     vs guaranies    terreno=montana 18:05  ganador: guaranies  edades 2-3  hitos rewe_malon | aty_guasu,monte
+mapuches     vs palmares     terreno=bosque_templado 22:46  ganador: palmares  edades 2-3  hitos rewe_malon | mocambo_guerra,ferraria
+mapuches     vs palmares     terreno=delta   30:00  ganador: (mapuches por puntos)  edades 4-3  hitos rewe_malon,rewe_monte,weichan | quilombo_central,cerca_real
+mapuches     vs tawantinsuyu terreno=mesetas 30:00  ganador: (mapuches por puntos)  edades 4-3  hitos rewe_lonko,rewe_monte,weichan | ushnu,qorikancha
+mapuches     vs tawantinsuyu terreno=rio     30:00  ganador: (mapuches por puntos)  edades 3-3  hitos rewe_malon,rewe_monte | ushnu,qorikancha
+palmares     vs ayutthaya    terreno=rio     26:03  ganador: palmares  edades 3-2  hitos mocambo_guerra,ferraria | wat
+palmares     vs ayutthaya    terreno=sierra  30:00  ganador: (ayutthaya por puntos)  edades 3-3  hitos mocambo_guerra,cerca_real | kraal_real,fortaleza_rio
+palmares     vs etiopia      terreno=islas   30:00  ganador: (palmares por puntos)  edades 4-4  hitos quilombo_central,cerca_real,pacto_cucau | remonta,amba,gondar
+palmares     vs etiopia      terreno=rio     28:28  ganador: etiopia  edades 3-4  hitos quilombo_central,cerca_real | remonta,monasterio,gondar
+palmares     vs guaranies    terreno=bosque  30:00  ganador: (palmares por puntos)  edades 3-3  hitos mocambo_guerra,cerca_real | aty_guasu,monte
+palmares     vs guaranies    terreno=selva   30:00  ganador: (palmares por puntos)  edades 4-2  hitos quilombo_central,cerca_real,guerra_zumbi | aty_guasu
+palmares     vs mapuches     terreno=bosque_templado 30:00  ganador: (mapuches por puntos)  edades 3-4  hitos mocambo_guerra,cerca_real | rewe_lonko,rewe_caballeria,weichan
+palmares     vs mapuches     terreno=islas   30:00  ganador: (palmares por puntos)  edades 4-4  hitos mocambo_guerra,ferraria,pacto_cucau | rewe_malon,rewe_monte,parlamento
+palmares     vs tawantinsuyu terreno=bosque  25:33  ganador: palmares  edades 4-2  hitos quilombo_central,cerca_real,guerra_zumbi | ushnu
+palmares     vs tawantinsuyu terreno=llano   30:00  ganador: (palmares por puntos)  edades 3-3  hitos mocambo_guerra,ferraria | pukara_mayor,qorikancha
+tawantinsuyu vs ayutthaya    terreno=delta   30:00  ganador: (tawantinsuyu por puntos)  edades 4-3  hitos pukara_mayor,qorikancha,aqllawasi | wat,fortaleza_rio
+tawantinsuyu vs ayutthaya    terreno=sierra  30:00  ganador: (tawantinsuyu por puntos)  edades 4-3  hitos pukara_mayor,qorikancha,vilcabamba | wat,puerto_real
+tawantinsuyu vs etiopia      terreno=sierra  30:00  ganador: (tawantinsuyu por puntos)  edades 3-3  hitos ushnu,kallanka_real | remonta,monasterio
+tawantinsuyu vs etiopia      terreno=valle   30:00  ganador: (tawantinsuyu por puntos)  edades 4-3  hitos pukara_mayor,kallanka_real,vilcabamba | iglesia,amba
+tawantinsuyu vs guaranies    terreno=montana 25:00  ganador: guaranies  edades 3-3  hitos ushnu,kallanka_real | aty_guasu,monte
+tawantinsuyu vs guaranies    terreno=selva   30:00  ganador: (guaranies por puntos)  edades 4-4  hitos ushnu,qorikancha,vilcabamba | karai_palabra,monte,yvy_marane
+tawantinsuyu vs mapuches     terreno=mesetas 30:00  ganador: (mapuches por puntos)  edades 3-4  hitos ushnu,kallanka_real | rewe_malon,rewe_monte,weichan
+tawantinsuyu vs mapuches     terreno=rio     11:57  ganador: tawantinsuyu  edades 2-2  hitos pukara_mayor | rewe_malon
+tawantinsuyu vs palmares     terreno=bosque  30:00  ganador: (palmares por puntos)  edades 3-4  hitos ushnu,kallanka_real | quilombo_central,cerca_real,guerra_zumbi
+tawantinsuyu vs palmares     terreno=rio     30:00  ganador: (palmares por puntos)  edades 4-4  hitos ushnu,kallanka_real,vilcabamba | quilombo_central,cerca_real,guerra_zumbi
+
+Partidas: 60 · por destrucción de hitos: 14
+Victorias (con puntos):
+  ayutthaya      35 %  (7 de 20)
+  etiopia        55 %  (11 de 20)
+  guaranies      40 %  (8 de 20)
+  mapuches       60 %  (12 de 20)
+  palmares       70 %  (14 de 20)
+  tawantinsuyu   40 %  (8 de 20)
+| Pueblo | Edad | Opción A | elegida | gana | Opción B | elegida | gana |
+|---|---|---|---|---|---|---|---|
+| tawantinsuyu | II | ushnu | 75 % (15/20) | 26 % | pukara_mayor | 25 % (5/20) | 80 % |
+| tawantinsuyu | III | qorikancha | 35 % (6/17) | 33 % | kallanka_real | 64 % (11/17) | 45 % |
+| tawantinsuyu | IV | aqllawasi | 28 % (2/7) | 100 % | vilcabamba | 71 % (5/7) | 60 % |
+| mapuches | II | rewe_malon | 65 % (13/20) | 46 % | rewe_lonko | 35 % (7/20) | 85 % |
+| mapuches | III | rewe_caballeria | 40 % (6/15) | 66 % | rewe_monte | 60 % (9/15) | 77 % |
+| mapuches | IV | parlamento | 45 % (5/11) | 80 % | weichan | 54 % (6/11) | 100 % |
+| guaranies | II | karai_palabra | 45 % (9/20) | 33 % | aty_guasu | 55 % (11/20) | 45 % |
+| guaranies | III | mision | 14 % (2/14) | 50 % | monte | 85 % (12/14) | 50 % |
+| guaranies | IV | tava | 42 % (3/7) | 33 % | yvy_marane | 57 % (4/7) | 100 % |
+| etiopia | II | iglesia | 30 % (6/20) | 50 % | remonta | 70 % (14/20) | 57 % |
+| etiopia | III | monasterio | 45 % (9/20) | 66 % | amba | 55 % (11/20) | 45 % |
+| etiopia | IV | gondar | 100 % (5/5) | 80 % | alianza | 0 % (0/5) | — |
+| palmares | II | quilombo_central | 60 % (12/20) | 75 % | mocambo_guerra | 40 % (8/20) | 62 % |
+| palmares | III | cerca_real | 72 % (13/18) | 69 % | ferraria | 27 % (5/18) | 100 % |
+| palmares | IV | pacto_cucau | 30 % (3/10) | 100 % | guerra_zumbi | 70 % (7/10) | 100 % |
+| ayutthaya | II | wat | 50 % (10/20) | 40 % | kraal_real | 50 % (10/20) | 30 % |
+| ayutthaya | III | puerto_real | 33 % (6/18) | 33 % | fortaleza_rio | 66 % (12/18) | 41 % |
+| ayutthaya | IV | junco_tributo | 50 % (2/4) | 50 % | guardia_extranjera | 50 % (2/4) | 100 % |
+
+Opciones elegidas menos del 25 %: 2

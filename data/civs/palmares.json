@@ -187,188 +187,12 @@
    "ranura": 7,
    "desc": "Aldea en el monte. La gente que llega trabaja en sus oficios (herrero, alfarero, cestero, tejedor de palma): 3 puestos de 20 de riqueza por minuto que paran bajo asedio."
   },
-  "quilombo_central": { "nombre_comun": "Capital del quilombo", "costo_extra": { "fama": 90 }, "eje": "economia",
-   "nombre": "Macaco",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "El mocambo del rey: más gente llega y más fama.",
-   "efectos": [],
-   "renta": {"fama": 20}
-  },
-  "mocambo_guerra": { "nombre_comun": "Aldea de guerra", "costo_extra": { "fama": 90 }, "eje": "militar",
-   "nombre": "Mocambo de guerra",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Gente de guerra entrenada en la sierra.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 1
-    }
-   ],
-   "produce": [
-    "guerrero",
-    "hondero",
-    "arcabucero"
-   ]
-  },
-  "cerca_real": { "eje": "economia",
-   "nombre": "Cerca real en anillos",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Tres anillos de cerca: guarnición y andanadas.",
-   "efectos": [
-    {
-     "tipo": "edificio_vida_pct",
-     "pct": 30
-    }
-   ],
-   "guarnicion": 15,
-   "flechas": 4,
-   "ataque": 7,
-   "alcance": 7500,
-   "cadencia_ms": 2000,
-   "espinas": 6
-  },
-  "ferraria": { "nombre_comun": "Herrería grande", "eje": "militar",
-   "nombre": "Ferraria grande",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Herrerías: estrepes de hierro y armas propias.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 2
-    },
-    {
-     "tipo": "armadura",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 1
-    }
-   ],
-   "produce": [
-    "arcabucero"
-   ]
-  },
-  "pacto_cucau": { "eje": "economia",
-   "nombre": "Pacto de Cucaú",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "El pacto de Gana Zumba: tierras y paz, a cambio de cerrar la puerta a quienes llegan. Todo se junta 25 % más rápido, pero la acogida va a la mitad y los ingenios liberan la mitad de la gente.",
-   "efectos": [
-    {
-     "tipo": "tasa",
-     "recurso": "*",
-     "pct": 25
-    }
-   ]
-  },
-  "guerra_zumbi": { "eje": "militar",
-   "nombre": "Guerra de Zumbi",
-   "edad_min": 1,
-   "tam": [
-    4,
-    4
-   ],
-   "pv": 3000,
-   "armadura": 2,
-   "costo": {},
-   "tiempo_ms": 0,
-   "vision": 7000,
-   "avanza_edad": true,
-   "hito": true,
-   "pob": 5,
-   "desc": "Rechazar el pacto: toda la gente en armas.",
-   "efectos": [
-    {
-     "tipo": "ataque",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "n": 3
-    },
-    {
-     "tipo": "vida_pct",
-     "funciones": [
-      "choque",
-      "distancia",
-      "linea"
-     ],
-     "pct": 15
-    }
-   ]
-  }
+  "quilombo_central": {"nombre_comun": "Capital del quilombo", "costo_extra": {"fama": 90}, "nombre": "Macaco", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "renta": {"fama": 20}, "efectos": [{"tipo": "acogida_pct", "pct": -10}], "desc": "El Macaco, el mocambo del rey: la fama llega sola y recibir a quienes llegan cuesta menos fama. Más gente, más rápido."},
+  "mocambo_guerra": {"nombre_comun": "Aldea de guerra", "costo_extra": {"fama": 90}, "nombre": "Mocambo de guerra", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["guerrero", "hondero", "zagaieiro"], "entrena_pct": 50, "efectos": [{"tipo": "saqueo_pct", "pct": 50}], "desc": "Gente de guerra entrenada en la sierra: sale más rápido y las entradas contra edificios rinden mucha más fama."},
+  "cerca_real": {"nombre": "Cerca real en anillos", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "defensa", "guarnicion": 15, "flechas": 4, "ataque": 7, "alcance": 7500, "cadencia_ms": 2000, "espinas": 6, "efectos": [{"tipo": "espinas_pct", "pct": 50}, {"tipo": "armadura", "funciones": ["choque", "distancia", "linea"], "n": 1}], "desc": "Tres anillos de cerca con estrepes: aloja y tira andanadas, las espinas de las cercas lastiman más y la tropa cerca tiene más armadura."},
+  "ferraria": {"nombre_comun": "Herrería grande", "nombre": "Ferraria grande", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "produce": ["arcabucero"], "efectos": [{"tipo": "oficios_pct", "pct": 40}, {"tipo": "costo_tec_pct", "edad_min": 3, "pct": 25}], "desc": "La forja de los mocambos: hoces, azadas y armas propias. Los oficios rinden más riqueza y las mejoras de la III cuestan menos."},
+  "pacto_cucau": {"nombre": "Pacto de Cucaú", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "efectos": [{"tipo": "tasa", "recurso": "*", "pct": 25}], "desc": "El pacto de Gana Zumba: tierras y paz, a cambio de cerrar la puerta a quienes llegan. Todo se junta mucho más rápido, pero la acogida va a la mitad y los ingenios liberan la mitad de la gente. Cierra la Cerca do Outeiro da Barriga."},
+  "guerra_zumbi": {"nombre": "Guerra de Zumbi", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["capitao_mocambo", "guerrero"], "genera": {"unidad": "capitao_mocambo", "cada_ms": 70000}, "efectos": [{"tipo": "ataque", "funciones": ["choque", "distancia", "linea"], "n": 2}, {"tipo": "vida_pct", "funciones": ["choque", "distancia", "linea"], "pct": 10}], "desc": "Rechazar el pacto: toda la gente en armas. Cada tanto un capitão de mocambo se suma sin costo, y la tropa cerca pega y aguanta más."}
  },
  "hitos": [
   [
@@ -454,8 +278,8 @@
    },
    "como_jugar": [
      "Casas antes de llenarte: sin lugar de población no llega nadie. Ponelas junto al mocambo, así crece y da más fama.",
-     "Para la II, Macaco o Mocambo de guerra. Mocambos nuevos con sus oficios, y correrías contra los ingenios del mapa para liberar gente.",
-     "En la III, el sanguar y la guarnição da cerca; Cerca real en anillos o Ferraria grande. En la IV, el Pacto de Cucaú (todo se junta {edificios.pacto_cucau.efectos.0.pct} % más rápido, pero llega menos gente) o la Guerra de Zumbi."
+     "Para la II, Macaco (la acogida más barata) o Mocambo de guerra (entradas que dan más fama). Mocambos nuevos con sus oficios, y correrías contra los ingenios del mapa para liberar gente.",
+     "En la III, el sanguar y la guarnição da cerca; Ferraria grande (oficios y mejoras) o Cerca real en anillos (aguantar adentro). En la IV, el Pacto de Cucaú (todo se junta {edificios.pacto_cucau.efectos.0.pct} % más rápido, pero llega menos gente) o la Guerra de Zumbi."
    ],
    "fondo": "cerca_real",
    "emblema": {

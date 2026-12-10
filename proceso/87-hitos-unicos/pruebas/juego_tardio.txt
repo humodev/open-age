@@ -1,0 +1,36 @@
+Running as unit: run-p3618206-i3629498.scope; invocation ID: 02d33034cde2414d9adc268edd111ed1
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    escuela en la capital 
+OK    escuela en la tava 
+OK    escuela no en una casa 
+OK    nombre propio de los registros Actas del cabildo
+OK    registros: descuento en la IV { "alimento": 300, "madera": 200 } -> { "alimento": 270, "madera": 180 }
+OK    registros: nada en la II 
+OK    sin camino no hay puntería Requiere el camino de las obras
+OK    camino elegido defensa
+OK    cierra los otros caminos Ya elegiste el camino de las obras
+OK    cierra las mejoras de otro camino 
+OK    abre las del suyo 
+OK    repetible: sube el costo { "alimento": 270, "madera": 180 } -> { "alimento": 405, "madera": 270 }
+OK    repetible: sigue abierta 
+OK    repetible: sin tope, la décima sigue abierta 
+OK    repetible: cada vez 50 % más que la anterior { "alimento": 10338, "madera": 6892 }
+OK    Palmares sin camino del asedio 
+OK    guaraníes con los tres caminos 
+OK    guardia en el cuartel guaraní 
+OK    guardia en el lof mapuche 
+OK    guardia de distancia en el campo de tiro guaraní 
+OK    guardia de distancia en el cuartel mapuche 
+OK    guardia de distancia en el mocambo 
+OK    se paga con descuento 180
+OK    velocidad del aldeano 112 -> 123
+OK    vida del aldeano 50 -> 65
+OK    asedio +15 % contra edificios 163 -> 187 de daño
+OK    sin la mejora no se repara 
+OK    con la mejora se repara 
+OK    el aldeano repara el asedio 70 -> 140 de 140
+OK    pólvora +10 % 16 -> 17
+OK    choque +10 % de vida 120 -> 132
+OK    renta de los sitios por edad en los datos 
+JUEGO TARDÍO: OK

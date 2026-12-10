@@ -152,7 +152,10 @@ static func de(data: SimData, clave: String) -> Dictionary:
 	for i in dd.hitos.size():
 		var par: Array = []
 		for k in dd.hitos[i]:
-			par.append(_item(dd, k, dd.edificios.get(k, {})))
+			var it := _item(dd, k, dd.edificios.get(k, {}))
+			it["edad"] = i + 2 # --- proceso/87 --- el hito lleva a esa edad (sus datos dicen edad_min 1)
+			it["estrategia"] = str(dd.edificios.get(k, {}).get("estrategia", ""))
+			par.append(it)
 		hitos.append({"edad": i + 2, "nombre_edad": str(dd.edades[i + 1]["nombre"]) if i + 1 < dd.edades.size() else "", "opciones": par})
 	f["hitos"] = hitos
 	# Pico de la III (proceso/69, C-116): una mejora o una unidad.

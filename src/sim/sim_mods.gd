@@ -265,6 +265,7 @@ func _welcome(pid: int, p: Dictionary) -> void:
 	var wa := wonder_fx(pid, "acogida_pct") # --- paso 7 --- la Cerca de la Barriga: la acogida cuesta menos
 	if not wa.is_empty():
 		cost = cost * int(wa["pct"]) / 100
+	cost = cost * (100 + sim.mod(pid, "acogida_pct")) / 100 # --- proceso/87 --- el Macaco
 	if _pact(pid, cfg): # --- C-68 a --- el Pacto de Cucaú cierra la puerta: la acogida, a la mitad del ritmo
 		cost = cost * int(cfg.get("pacto_costo_pct", 100)) / 100
 	if int(p["res"].get(key, 0)) < cost or p["pop"] >= p["pop_cap"] or p.get("acogida_pausa", false):
@@ -908,7 +909,7 @@ func on_hit(a: SimEntity, t: SimEntity, dmg: int) -> void:
 		t.slow_until = sim.tick + int(a.def["frena_ms"]) / sim.tick_ms
 	if a.owner >= 0 and t.owner >= 0 and has(a.owner, "saqueo") and t.is_building():
 		var cfg := m(a.owner, "saqueo")
-		_gain(a.owner, cfg["recurso"], dmg * int(cfg["pct_danio_edificio"]) * P / 100, "saqueo")
+		_gain(a.owner, cfg["recurso"], dmg * int(cfg["pct_danio_edificio"]) * (100 + sim.mod(a.owner, "saqueo_pct")) / 100 * P / 100, "saqueo") # --- proceso/87 --- mocambo de guerra
 
 
 # ---------------------------------------------------------------- Ingenios neutrales (§3.2)

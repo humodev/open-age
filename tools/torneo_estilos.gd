@@ -162,7 +162,8 @@ func _play(g: Dictionary) -> Dictionary:
 	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"],
 		"ganador": winner, "estilo_ganador": names[winner] if winner >= 0 else "", "civ_ganadora": g["civs"][winner] if winner >= 0 else "",
 		"como": how, "min": s.tick / 600, "edades": [s.players[0]["age"], s.players[1]["age"]],
-		"puntaje": final_sc, "puntaje_15": score15, "remontada": comeback, "decidio": _decided(s, winner, how)}
+		"puntaje": final_sc, "puntaje_15": score15, "remontada": comeback, "decidio": _decided(s, winner, how),
+		"hitos": [s.players[0].get("hitos_hechos", []).duplicate(), s.players[1].get("hitos_hechos", []).duplicate()]} # --- proceso/87 ---
 	for pid in 2:
 		var mm: Dictionary = m[pid]
 		mm.erase("_st")
