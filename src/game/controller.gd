@@ -528,6 +528,14 @@ func _ubicar_investigaciones(out: Array[Dictionary], research: Array[Dictionary]
 		out.append_array(research)
 		return out
 	# No entran: un submenú con todas (la casilla libre más a la derecha de abajo).
+	# --- proceso 95 --- El submenú tiene 11 casillas (V es Volver). Si hay más (el lof y el mocambo
+	# llegan a 12 desde que son almacén de más recursos), las primeras (las militares) quedan en
+	# la grilla de afuera, en sus casillas libres, y el submenú lleva el resto: no se pierde ninguna.
+	var cabe := 11
+	var fuera: Array[Dictionary] = []
+	if research.size() > cabe and free - 1 >= research.size() - cabe:
+		fuera = research.slice(0, research.size() - cabe)
+		research = research.slice(research.size() - cabe)
 	if submenu == INVESTIGAR:
 		var inner: Array[Dictionary] = [{"slot": Grilla.fija("volver", 11), "id": "volver", "icon": "volver", "kind": "back", "name": "Volver", "cost": {}, "desc": "Vuelve a la grilla del edificio (también Esc o clic derecho sobre la grilla).", "locked": ""}]
 		_repartir(research, {Grilla.fija("volver", 11): "volver"})
@@ -538,7 +546,11 @@ func _ubicar_investigaciones(out: Array[Dictionary], research: Array[Dictionary]
 	for alt in [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]:
 		if not taken.has(alt):
 			out.append({"slot": alt, "id": INVESTIGAR, "icon": "investigar", "kind": "submenu", "menu": INVESTIGAR, "name": "Investigaciones (%d)" % research.filter(func(c: Dictionary) -> bool: return c["kind"] == "research").size(), "cost": {}, "desc": "Mejoras que se investigan en este edificio: " + ", ".join(research.map(func(c: Dictionary) -> String: return c["name"])) + ".", "locked": "", "recomendado": research.any(func(c: Dictionary) -> bool: return c.get("recomendado", false))})
+			taken[alt] = INVESTIGAR # --- proceso 95 ---
 			break
+	if not fuera.is_empty(): # --- proceso 95 ---
+		_repartir(fuera, taken)
+		out.append_array(fuera)
 	return out
 
 

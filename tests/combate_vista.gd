@@ -36,6 +36,9 @@ func _run() -> void:
 	_check(view.fog_state(casa) == 2, "a la vista: se ve")
 	_fijar(s, casa, 1)
 	_check(view.fog_state(casa) == 1, "ya visto y fuera de la vista: queda como recuerdo")
+	# Desde proceso/79 los edificios se actualizan en el tick (`on_tick` → `_tick_edificio`), no en
+	# cada cuadro: la niebla solo cambia con un tick, así que la prueba lo pasa como el juego.
+	view.on_tick([])
 	view.render(1.0, 0.016)
 	var v: Dictionary = view.visuals.get(casa.id, {})
 	_check(not v.is_empty() and (v["node"] as Node3D).visible, "el recuerdo se dibuja")
