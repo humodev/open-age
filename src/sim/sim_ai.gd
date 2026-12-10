@@ -802,13 +802,32 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	for q in sim.buildings_of(player): # --- C-115 a --- y los puestos de vigía (sus aldeanos se refugian ahí)
 		if q.alive and q.built and (q.def.get("vigia", false) or (at_depots and q.def.has("deposito") and not centers.has(q))):
 			watch.append(q)
+	# --- proceso/89 --- Los militares enemigos se juntan una vez (antes, la lista de todos por
+	# cada edificio mirado) y se descarta por la caja antes de medir: la distancia a un edificio
+	# nunca es menor que la de cada eje. Las mismas cuentas.
+	var foes: Array[SimEntity] = []
+	for e in sim.military():
+		if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military():
+			foes.append(e)
 	for c in watch:
 		var en := 0
-		for e in sim.military():
-			if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and sim.dist_to(e, c) < watch_r:
+		var bx0 := c.tx * P - watch_r
+		var bx1 := (c.tx + c.w) * P + watch_r
+		var by0 := c.ty * P - watch_r
+		var by1 := (c.ty + c.h) * P + watch_r
+		for e in foes:
+			if e.x <= bx0 or e.x >= bx1 or e.y <= by0 or e.y >= by1:
+				continue
+			if sim.dist_to(e, c) < watch_r:
 				en += 1
 		var de := 0
+		bx0 = c.tx * P - def_r
+		bx1 = (c.tx + c.w) * P + def_r
+		by0 = c.ty * P - def_r
+		by1 = (c.ty + c.h) * P + def_r
 		for u in army:
+			if u.x <= bx0 or u.x >= bx1 or u.y <= by0 or u.y >= by1:
+				continue
 			if sim.dist_to(u, c) < def_r:
 				de += 1
 		if c == centro or en - de > enemies - defenders:
@@ -1456,9 +1475,17 @@ func _watch_rival_army() -> void:
 	if cfg.is_empty():
 		return
 	var n := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.is_military() and sim.enemies(player, e.owner) and sim.fog.is_visible(player, e):
-			n += 1
+	# --- proceso/89 --- Por dueño enemigo (`fighters_of` tiene a los militares de cada uno, más los
+	# exploradores, que no cuentan) y la niebla leída directo: la misma cuenta.
+	var g: PackedByteArray = sim.fog.grids[player]
+	var fn := sim.fog.n
+	for pid in _enemy_pids():
+		for e in sim.fighters_of(pid):
+			if e.alive and e.is_unit() and e.is_military():
+				var tx := e.x / P
+				var ty := e.y / P
+				if tx >= 0 and ty >= 0 and tx < fn and ty < fn and g[ty * fn + tx] == 2:
+					n += 1
 	if n >= _seen or sim.tick - _seen_tick > int(cfg["memoria_ticks"]):
 		_seen = n
 		_seen_tick = sim.tick
@@ -1555,8 +1582,19 @@ func _dropsite_for(kind: String) -> String:
 
 
 ## Recursos que trabajan los aldeanos de `kind` lejos de todo depósito.
+var _far_memo := {} # --- proceso/89 --- tipo -> [tick, aldeanos, resultado] (dentro de una pensada nada cambia)
 func _far_gatherers(vill: Array[SimEntity], kind: String) -> Array:
+	var memo: Array = _far_memo.get(kind, [])
+	if not memo.is_empty() and int(memo[0]) == sim.tick and memo[1] == vill:
+		return memo[2]
+	var far := _far_gatherers_calc(vill, kind)
+	_far_memo[kind] = [sim.tick, vill, far]
+	return far
+
+
+func _far_gatherers_calc(vill: Array[SimEntity], kind: String) -> Array:
 	var far := []
+	var near_of := {} # id del recurso -> depósito más cercano (varios aldeanos en la misma fuente)
 	var lim := int(sim.data.reglas["ia_economia"]["almacen_lejos"])
 	# Los depósitos de `kind` se juntan una vez (con 100 aldeanos, `Sim.nearest_dropoff` por
 	# aldeano recorría todas las entidades cien veces por pensada). Mismo filtro, mismo orden y
@@ -1576,15 +1614,30 @@ func _far_gatherers(vill: Array[SimEntity], kind: String) -> Array:
 			var t: SimEntity = sim.by_id.get(v.target)
 			if t == null or t.is_building():
 				continue
-			probe.x = t.x
-			probe.y = t.y
 			var d: SimEntity = null
-			var best_d := 1 << 60
-			for b in drops:
-				var dd := sim.dist_to(probe, b)
-				if dd < best_d or (dd == best_d and d != null and b.id < d.id):
-					d = b
-					best_d = dd
+			if near_of.has(t.id):
+				d = near_of[t.id]
+			else:
+				probe.x = t.x
+				probe.y = t.y
+				var best_d := 1 << 60
+				for b in drops:
+					# La distancia nunca es menor que la de un eje: si ya pasa la mejor, no se mide.
+					var ax := 0
+					var ay := 0
+					if b.is_unit():
+						ax = absi(b.x - t.x) - b.radius
+						ay = absi(b.y - t.y) - b.radius
+					else:
+						ax = maxi(b.tx * P - t.x, t.x - (b.tx + b.w) * P)
+						ay = maxi(b.ty * P - t.y, t.y - (b.ty + b.h) * P)
+					if ax > best_d or ay > best_d:
+						continue
+					var dd := sim.dist_to(probe, b)
+					if dd < best_d or (dd == best_d and d != null and b.id < d.id):
+						d = b
+						best_d = dd
+				near_of[t.id] = d
 			if d == null or sim.dist_to(t, d) > lim:
 				far.append(t)
 	return far
@@ -2512,6 +2565,8 @@ func _threat(centro: SimEntity) -> SimEntity:
 	return _threat_res
 
 
+var _near_key: Array = [] # --- proceso/89 --- (versión de edificios, centro, radio, hito) de `_near_cells`
+var _near_cells := {}
 func _threat_calc(centro: SimEntity) -> SimEntity:
 	var eco: Dictionary = sim.data.reglas["ia_economia"]
 	var near_cap := int(eco["amenaza_capital"])
@@ -2520,16 +2575,23 @@ func _threat_calc(centro: SimEntity) -> SimEntity:
 	# vez (comparar todos contra todos costaba 7 ms por tick con 6 jugadores).
 	var cell := 4 * P
 	var r := near_b / cell + 1
-	var near_cells := {}
 	# El hito propio en obra también se defiende (`ataca_hito_en_obra`: quien ataca el ajeno cuida el suyo).
 	var guard_hito: bool = level.get("ataca_hito_en_obra", false)
-	for b in sim.buildings_of(player):
-		if b.alive and b.owner == player and b.is_building() and (b.built or guard_hito and (b.def.get("hito", false) or b.def.get("maravilla", false))) and b != centro and b.def.get("fuente", "") == "":
-			var bx := b.x / cell
-			var by := b.y / cell
-			for dy in range(-r, r + 1):
-				for dx in range(-r, r + 1):
-					near_cells[(bx + dx) * 4096 + by + dy] = true
+	# --- proceso/89 --- Las celdas dependen solo de los edificios propios (cuáles hay, cuáles están
+	# terminados) y del centro: se guardan mientras `Sim.bver_of` no cambie (antes se rearmaban
+	# en cada pensada: ~10.000 escrituras con 120 edificios). Las mismas celdas.
+	var key := [sim.bver_of(player), centro.id, r, guard_hito]
+	if key != _near_key:
+		_near_key = key
+		_near_cells = {}
+		for b in sim.buildings_of(player):
+			if b.alive and b.owner == player and b.is_building() and (b.built or guard_hito and (b.def.get("hito", false) or b.def.get("maravilla", false))) and b != centro and b.def.get("fuente", "") == "":
+				var bx := b.x / cell
+				var by := b.y / cell
+				for dy in range(-r, r + 1):
+					for dx in range(-r, r + 1):
+						_near_cells[(bx + dx) * 4096 + by + dy] = true
+	var near_cells: Dictionary = _near_cells
 	var best: SimEntity = null
 	var best_d := 1 << 60
 	# Por dueño enemigo (Sim.fighters_of); a igual distancia gana el de menor id, como al recorrer actives.
@@ -3561,6 +3623,12 @@ func _ally_threat(centro: SimEntity) -> SimEntity:
 	var radius := int(eq.get("ia_ayuda_radio", 0))
 	var near := int(eq.get("ia_ayuda_amenaza", 22000))
 	if radius <= 0:
+		return null
+	var any_ally := false # --- proceso/89 --- sin aliados (todos contra todos) no hay a quién ayudar
+	for j in sim.players.size():
+		if j != player and not sim.enemies(player, j):
+			any_ally = true
+	if not any_ally:
 		return null
 	for e in sim.all_buildings():
 		if not e.alive or not e.is_building() or not e.capital or e.owner == player or e.owner < 0 or sim.enemies(player, e.owner):

@@ -72,6 +72,10 @@ var _auras: Array = [] # por jugador: hitos terminados con aura (reglas.aura_hit
 var _dirty := false
 var _teams := PackedInt32Array() # equipo de cada jugador (copia de players[i].equipo)
 var _emask := {} # celda de `_ehash` -> bits de dueños presentes (bit 0: naturaleza)
+var _bhash := {} # --- proceso/89 --- celda de EC -> edificios (se rehace con `_b_ver`)
+var _bmask := {}
+var _b_ver := 0 # sube cuando aparece o muere un edificio
+var _bhash_ver := -1
 var _foe_bits := PackedInt32Array() # por jugador: bits de quienes le pueden ser blanco
 var _arr_ticks := 20 # --- movimiento 60 --- reglas.movimiento.llegada (se leen una vez: corren por cada paso)
 var _arr_min := 150
@@ -1613,30 +1617,37 @@ func _expire_calls() -> void:
 
 
 func _update_players() -> void:
-	for p in players:
-		p["pop"] = 0
-		p["pop_cap"] = 0
-	for e in actives:
-		if not e.alive or e.owner < 0:
-			continue
-		if e.is_unit():
-			players[e.owner]["pop"] += e.def.get("pob", 1)
-		elif e.is_building() and e.built:
-			players[e.owner]["pop_cap"] += e.def.get("pob", 0)
-	for p in players:
-		p["pop_cap"] = mini(p["pop_cap"] + int(p.get("pob_extra", 0)), pob_max())
+	# --- proceso/89 --- Por las listas de cada dueño (`owned`, `buildings_of`: `actives` filtrado
+	# por dueño, en el mismo orden) en lugar de recorrer `actives` dos veces: las mismas sumas y
+	# las mismas listas de auras, en el mismo orden por dueño.
+	var pmax := pob_max()
 	_auras.resize(players.size())
-	for pid in players.size():
-		_auras[pid] = []
 	_aura_g.resize(players.size())
 	for pid in players.size():
-		_aura_g[pid] = []
-	for e in actives:
-		if e.alive and e.owner >= 0 and e.built and e.def.get("hito", false) and not aura_of(e).is_empty():
-			_auras[e.owner].append(e)
-			var a := aura_of(e)
-			if a.has("recoleccion_pct"):
-				_aura_g[e.owner].append([e, int(a["recoleccion_pct"]), a.get("recursos", null), int(a["radio"])])
+		var p: Dictionary = players[pid]
+		var pop := 0
+		var cap := 0
+		for e in owned(pid):
+			if not e.alive:
+				continue
+			if e.cat == SimEntity.Cat.UNIT:
+				pop += e.def.get("pob", 1)
+			elif e.cat == SimEntity.Cat.BUILDING and e.built:
+				cap += e.def.get("pob", 0)
+		p["pop"] = pop
+		p["pop_cap"] = mini(cap + int(p.get("pob_extra", 0)), pmax)
+		var au: Array = []
+		var ag: Array = []
+		for e in buildings_of(pid):
+			if e.alive and e.built and e.def.get("hito", false):
+				var a := aura_of(e)
+				if a.is_empty():
+					continue
+				au.append(e)
+				if a.has("recoleccion_pct"):
+					ag.append([e, int(a["recoleccion_pct"]), a.get("recursos", null), int(a["radio"])])
+		_auras[pid] = au
+		_aura_g[pid] = ag
 	# --- rendimiento 3 --- Los hitos no se mueven: si las auras son las mismas que en el tick
 	# anterior, valen los valores guardados por fuente (`_aura_cache`).
 	var sig := []
@@ -1800,10 +1811,27 @@ func _rebuild_hashes() -> void:
 	_cell_ent.clear()
 	_ehash.clear()
 	_emask.clear()
-	for e in actives:
+	# --- proceso/89 --- Los edificios no se mueven: su tabla (`_bhash`, `_bmask`) se rehace solo
+	# cuando aparece o muere uno (`_b_ver`). `_ehash` queda con las unidades, en el mismo orden
+	# que antes entre ellas (quien la recorre buscando unidades ve lo mismo); `find_enemy` mira las dos.
+	if _bhash_ver != _b_ver:
+		_bhash_ver = _b_ver
+		_bhash.clear()
+		_bmask.clear()
+		for e in _buildings:
+			if not e.alive or e.inside >= 0:
+				continue
+			for cx in range(e.tx * P / EC, ((e.tx + e.w) * P - 1) / EC + 1):
+				for cy in range(e.ty * P / EC, ((e.ty + e.h) * P - 1) / EC + 1):
+					var ek := cx * 1024 + cy
+					if not _bhash.has(ek):
+						_bhash[ek] = []
+					_bhash[ek].append(e)
+					_bmask[ek] = int(_bmask.get(ek, 0)) | (1 << (e.owner + 1))
+	for e in _units:
 		if not e.alive or e.inside >= 0:
 			continue
-		if e.is_unit():
+		if true:
 			var k := (e.x / P) * nn + e.y / P
 			var slot := _cell_ent.size()
 			_cell_ent.append(e)
@@ -1818,14 +1846,6 @@ func _rebuild_hashes() -> void:
 				_ehash[ek] = []
 			_ehash[ek].append(e)
 			_emask[ek] = int(_emask.get(ek, 0)) | (1 << (e.owner + 1))
-		elif e.is_building():
-			for cx in range(e.tx * P / EC, ((e.tx + e.w) * P - 1) / EC + 1):
-				for cy in range(e.ty * P / EC, ((e.ty + e.h) * P - 1) / EC + 1):
-					var ek := cx * 1024 + cy
-					if not _ehash.has(ek):
-						_ehash[ek] = []
-					_ehash[ek].append(e)
-					_emask[ek] = int(_emask.get(ek, 0)) | (1 << (e.owner + 1))
 
 
 func _update_fog(pid: int) -> void:
@@ -2762,6 +2782,7 @@ func _obra_top(b: SimEntity) -> int:
 
 func _complete(b: SimEntity) -> void:
 	b.built = true
+	_bver_of[b.owner] = int(_bver_of.get(b.owner, 0)) + 1 # --- proceso/89 ---
 	b.progress = b.build_time
 	events.append({"t": "built", "id": b.id, "player": b.owner})
 	_apply_stats(b)
@@ -3250,6 +3271,7 @@ func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 	e.alive = false
 	e.hp = 0
 	_dirty = true
+	_died(e)
 	if e.is_unit() and e.def.get("comerciante", false):
 		comercio.on_died(e) # --- comercio --- (mediciones)
 	if e.is_unit() and e.def.has("carne"):
@@ -3271,8 +3293,47 @@ func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 		events.append({"t": "maravilla_cae", "id": e.id, "player": e.owner, "terminada": e.built, "tipo": e.type, "x": e.x, "y": e.y})
 
 
+## --- proceso/89 --- Lo que murió en el tick (los tres lugares que ponen `alive = false`).
+var _dead: Array[SimEntity] = []
+func _died(e: SimEntity) -> void:
+	_dead.append(e)
+	if e.cat == SimEntity.Cat.BUILDING:
+		_b_ver += 1
+		_bver_of[e.owner] = int(_bver_of.get(e.owner, 0)) + 1
+
+
+## --- proceso/89 --- Sube cuando un dueño gana, termina o pierde un edificio (la IA guarda lo que
+## arma con sus edificios mientras no cambie).
+var _bver_of := {}
+func bver_of(pid: int) -> int:
+	return int(_bver_of.get(pid, 0))
+
+
 func _cleanup() -> void:
 	_dirty = false
+	# --- proceso/89 --- Con pocas muertes se sacan de cada lista (`erase` es nativo y mantiene el
+	# orden) en lugar de rearmar las ~7000 entidades por tick: las mismas listas, en el mismo orden.
+	if not _dead.is_empty() and _dead.size() <= 48:
+		for e in _dead:
+			if e.alive:
+				continue
+			by_id.erase(e.id)
+			entities.erase(e)
+			if e.cat == SimEntity.Cat.RESOURCE:
+				continue
+			actives.erase(e)
+			(_owned.get(e.owner, _no_ent) as Array).erase(e)
+			if e.cat == SimEntity.Cat.BUILDING:
+				_buildings.erase(e)
+				(_owned_b.get(e.owner, _no_ent) as Array).erase(e)
+				_sacred.erase(e)
+			else:
+				_units.erase(e)
+				_military.erase(e)
+				(_fighters.get(e.owner, _no_ent) as Array).erase(e)
+		_dead.clear()
+		return
+	_dead.clear()
 	var keep: Array[SimEntity] = []
 	for e in entities:
 		if e.alive:
@@ -4030,45 +4091,53 @@ func find_enemy(e: SimEntity, radius: int, units_only: bool) -> SimEntity:
 	var foes := _foe_bits[e.owner] if e.owner >= 0 and e.owner < _foe_bits.size() else -1
 	for cx in range(x0, x1 + 1):
 		for cy in range(y0, y1 + 1):
-			if int(_emask.get(cx * 1024 + cy, 0)) & foes == 0:
+			var ck := cx * 1024 + cy
+			var mu := int(_emask.get(ck, 0)) & foes
+			var mb := 0 if units_only else int(_bmask.get(ck, 0)) & foes
+			if mu == 0 and mb == 0:
 				continue
-			var cell: Array = _ehash.get(cx * 1024 + cy, _NONE)
-			for o: SimEntity in cell:
-				if not o.alive or o.owner == e.owner:
-					continue
-				if o.owner >= 0 and e.owner >= 0 and not enemies(e.owner, o.owner):
-					continue # aliado
-				# Neutrales: solo los hostiles, y nunca entre neutrales.
-				if o.owner < 0 and (e.owner < 0 or not bool(o.def.get("hostil", false))):
-					continue
-				if e.owner < 0 and o.type == "comerciante": # --- comercio --- el ingenio no le tira al comerciante
-					continue
-				if units_only and not o.is_unit():
-					continue
-				if buildings_only and not o.is_building():
-					continue
-				# Caminos: solo con orden directa (5d).
-				if by_unit and o.is_building() and o.def.get("sin_blanco_automatico", false):
-					continue
-				if mods.is_hidden_now(o) and not mods.detected_by(o, e.owner):
-					continue
-				var d := dist_to(e, o) if by_unit else maxi(0, dist_to(o, e) - (o.radius if o.is_unit() else 0))
-				if d > radius:
-					continue
-				var score := d
-				if by_unit:
-					# target_class(e, o) en línea: esto corre por cada candidato.
-					if o.cat == SimEntity.Cat.UNIT:
-						score += (TC_MILITARY if o.is_military() else TC_CIVIL) * TC_STEP
-					else:
-						score += _building_class(e, o, d) * TC_STEP
-				elif not o.is_unit():
-					score += 6000
-				elif not o.is_military():
-					score += 3000
-				if score < best_score or (score == best_score and o.id < best.id):
-					best = o
-					best_score = score
+			for part in 2:
+				var cell: Array = _NONE
+				if part == 0 and mu != 0:
+					cell = _ehash.get(ck, _NONE)
+				elif part == 1 and mb != 0:
+					cell = _bhash.get(ck, _NONE)
+				for o: SimEntity in cell:
+					if not o.alive or o.owner == e.owner:
+						continue
+					if o.owner >= 0 and e.owner >= 0 and not enemies(e.owner, o.owner):
+						continue # aliado
+					# Neutrales: solo los hostiles, y nunca entre neutrales.
+					if o.owner < 0 and (e.owner < 0 or not bool(o.def.get("hostil", false))):
+						continue
+					if e.owner < 0 and o.type == "comerciante": # --- comercio --- el ingenio no le tira al comerciante
+						continue
+					if units_only and not o.is_unit():
+						continue
+					if buildings_only and not o.is_building():
+						continue
+					# Caminos: solo con orden directa (5d).
+					if by_unit and o.is_building() and o.def.get("sin_blanco_automatico", false):
+						continue
+					if mods.is_hidden_now(o) and not mods.detected_by(o, e.owner):
+						continue
+					var d := dist_to(e, o) if by_unit else maxi(0, dist_to(o, e) - (o.radius if o.is_unit() else 0))
+					if d > radius:
+						continue
+					var score := d
+					if by_unit:
+						# target_class(e, o) en línea: esto corre por cada candidato.
+						if o.cat == SimEntity.Cat.UNIT:
+							score += (TC_MILITARY if o.is_military() else TC_CIVIL) * TC_STEP
+						else:
+							score += _building_class(e, o, d) * TC_STEP
+					elif not o.is_unit():
+						score += 6000
+					elif not o.is_military():
+						score += 3000
+					if score < best_score or (score == best_score and o.id < best.id):
+						best = o
+						best_score = score
 	return best
 
 
@@ -4595,6 +4664,7 @@ func _claim_animals() -> void:
 		w.alive = false
 		map.clear(w.tx, w.ty, w.w, w.h)
 		_dirty = true
+		_died(w)
 		events.append({"t": "absorbed", "id": w.id, "owner": -1})
 		spawn_unit("rebano", best.owner, x, y)
 		events.append({"t": "animal_reclamado", "player": best.owner, "x": x, "y": y})
@@ -4836,6 +4906,7 @@ func remove_quietly(e: SimEntity) -> void:
 		return
 	e.alive = false
 	_dirty = true
+	_died(e)
 	events.append({"t": "absorbed", "id": e.id, "owner": e.owner})
 
 
@@ -5073,6 +5144,8 @@ func _new_entity(cat: int, type: String, owner: int, def: Dictionary) -> SimEnti
 		actives.append(e)
 		_own_list(_owned, owner).append(e)
 		if cat == SimEntity.Cat.BUILDING:
+			_b_ver += 1 # --- proceso/89 --- la tabla de edificios se rehace
+			_bver_of[owner] = int(_bver_of.get(owner, 0)) + 1
 			_own_list(_owned_b, owner).append(e)
 			_buildings.append(e)
 			if def.get("sagrado", false):
