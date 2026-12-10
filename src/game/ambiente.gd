@@ -14,13 +14,26 @@ static func of(terrain: String) -> Dictionary:
 		return _cache[terrain]
 	if _raw.is_empty():
 		_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/ambiente.json"))
-	var d := _merge(_raw["base"], _raw.get(terrain, {}))
+	# --- mapas con pregunta --- (proceso/92) un bioma puede partir de otro mapa ("como": "selva").
+	var own: Dictionary = _raw.get(terrain, {})
+	var base: Dictionary = _raw["base"]
+	if own.has("como"):
+		base = _merge(base, _raw.get(String(own["como"]), {}))
+	var d := _merge(base, own)
 	if realismo_on and d.has("realismo"):
 		_realismo(d, d["realismo"])
 	elif not realismo_on:
 		d["borde"] = {"ancho": 0}
 	_cache[terrain] = d
 	return d
+
+
+## --- mapas con pregunta --- (proceso/92) El mapa del que parte la piel `k` (su "como" en
+## ambiente.json), o `k` mismo: la fauna y el grano del suelo de los biomas salen de ahí.
+static func como(k: String) -> String:
+	if _raw.is_empty():
+		_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/ambiente.json"))
+	return String((_raw.get(k, {}) as Dictionary).get("como", k))
 
 
 ## --- realismo (proceso/76) --- Ajuste común a todos los mapas, encima de lo de cada uno (así cada

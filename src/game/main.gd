@@ -14,7 +14,8 @@ extends Node3D
 ##   --neutrales=a,b,…  con --demo=base_completa, además esos neutrales del mapa (dueño -1)
 ##   --demo=base|base_completa|obras|hitos|animales|batalla|multitud|formacion|bloque|bosque|reunion|llegada|piezas  escena armada para revisar modelos, hitos, animales, combate, el costo de 200 unidades, un grupo en marcha, la gente entre los árboles o los muros, caminos y campos en una ladera (piezas, con --lado=N)
 ##   --menu             fuerza el menú de inicio (sin argumentos se abre solo)
-##   --terreno=<clave de reglas.json "terrenos"> tipo de mapa (llano, valle, delta…)
+##   --terreno=<clave de reglas.json "terrenos"> tipo de mapa (pampa, cerro, vados, monte, riqueza; llano, valle, delta…)
+##   --bioma=<clave de reglas.json "biomas"> piel de los mapas con forma (andino, mapuche, atlantico, etiope, siames)
 ##   --civ=clave        civilización propia (tawantinsuyu, mapuches, guaranies, etiopia, palmares, ayutthaya, azar)
 ##   --rival=clave      civilización de la IA rival
 ##   --civs=a,b,c,…     partida de 2 a 8 jugadores (el primero es el tuyo; "azar" vale)
@@ -379,6 +380,8 @@ func _new_game() -> void:
 	# --- fin veterano ronda 4 ---
 	var opts := {"terreno": terreno, "civs": slots.map(func(sl: Dictionary) -> String: return sl["civ"]), "equipos": slots.map(func(sl: Dictionary) -> int: return int(sl["equipo"]))}
 	opts.merge(match_opts(_args))
+	if str(_args.get("bioma", "")) not in ["", "azar"]: # --- mapas con pregunta --- (proceso/92)
+		opts["bioma"] = str(_args["bioma"])
 	sim = SimRed.new(_seed, slots.size(), null, opts) if _args.has("red") else Sim.new(_seed, slots.size(), null, opts) # --- red ---
 	var aivai := _args.has("aivai") or _menu_mode
 	sim.ais = []
@@ -393,6 +396,8 @@ func _new_game() -> void:
 			ai_ids.append(pid)
 			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
 	opts["terreno"] = sim.terrain
+	if sim.biome != "": # --- mapas con pregunta --- la repetición rearma el mismo bioma
+		opts["bioma"] = sim.biome
 	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
@@ -472,6 +477,8 @@ func _partida_a_medida() -> void:
 		_seed = int(a["seed"])
 	if a["terreno"] == "":
 		a.erase("terreno")
+	if str(a.get("bioma", "")) == "": # --- mapas con pregunta ---
+		a.erase("bioma")
 	_args.merge(a, false)
 	var desc: Array = []
 	for i in (a["lugares"] as Array).size():
@@ -526,7 +533,7 @@ func _build_scene(aivai: bool) -> void:
 	add_child(view)
 	view.setup(sim, local)
 	_armar_hilo() # --- proceso 79 ---
-	_apply_ambiente(sim.terrain) # --- ambiente por bioma ---
+	_apply_ambiente(sim.skin) # --- ambiente por bioma ---
 	if _args.get("demo", "") == "animales":
 		_vitrina_animales()
 
@@ -1543,6 +1550,8 @@ func args_revancha(dif: String) -> Dictionary:
 		a.erase(k)
 	a["seed"] = str(_seed)
 	a["terreno"] = sim.terrain
+	if sim.biome != "": # --- mapas con pregunta ---
+		a["bioma"] = sim.biome
 	a["dificultad"] = dif
 	var civs: Array = []
 	for p in sim.players:

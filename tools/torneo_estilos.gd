@@ -7,11 +7,12 @@ extends SceneTree
 ## ganador y cómo, minuto, edades y tiempos, el plan de cada estilo (lo que dice `verifica`),
 ## puntaje al minuto 15 (remontadas), qué decidió la partida y, en el día a día, las trabas.
 ##   godot --headless --path . -s tools/torneo_estilos.gd -- --nivel=experto --minutes=45 --por=24 \
-##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=llano,rio] [--bioma=x] [--registro=f.jsonl]
-## --- proceso/96 --- --terreno: tipo de mapa (data/reglas.json → terrenos); con varios separados por coma,
-## cada cruce se juega en cada uno (mismas semillas). Sin --terreno, la Sim lo elige por semilla, como antes.
-## --bioma: se pasa a la Sim como opts.bioma y queda en el registro. --registro: escribe el registro de
-## cada partida (tools/diversidad.gd) en ese archivo, una línea JSON por partida (tools/diversidad.py).
+##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=pampa[,rio]] [--bioma=andino] [--registro=f.jsonl]
+## --- mapas con pregunta --- (proceso/92; docs/diseno/32, N1) --terreno= juega todo en ese mapa (sin él,
+## el de la semilla) y --bioma= fija la piel; la línea de cada partida dice el mapa y el bioma.
+## --- proceso/96 --- con varios terrenos separados por coma, cada cruce se juega en cada uno (mismas
+## semillas). --registro: el registro de cada partida (tools/diversidad.gd), una línea JSON por partida
+## (tools/diversidad.py).
 ## En paralelo y con el resumen: tools/torneo_estilos.sh. Cada proceso juega `hilos` partidas a la
 ## vez (cada partida es una Sim propia; solo se protege la creación y la salida).
 
@@ -34,10 +35,10 @@ func _init() -> void:
 		var kv := x.trim_prefix("--").split("=")
 		a[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_minutes = int(a["minutes"])
+	_bioma = str(a.get("bioma", ""))
 	_data = SimData.load_default()
 	var all := _schedule(str(a["nivel"]), int(a["por"]), str(a["solo"]))
-	# --- proceso/96 --- tipo de mapa y bioma
-	_bioma = str(a.get("bioma", ""))
+	# --- proceso/96 --- uno o varios tipos de mapa
 	var terrs: Array = Array(str(a.get("terreno", "")).split(",", false))
 	if not terrs.is_empty():
 		var by_t := []
@@ -195,7 +196,7 @@ func _play(g: Dictionary) -> Dictionary:
 		score15 = [s.score(0), s.score(1)]
 	var final_sc := [s.score(0), s.score(1)]
 	var comeback: bool = winner >= 0 and score15[winner] < score15[1 - winner]
-	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"], "terreno": s.terrain,
+	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"], "terreno": s.terrain, "bioma": s.biome,
 		"ganador": winner, "estilo_ganador": names[winner] if winner >= 0 else "", "civ_ganadora": g["civs"][winner] if winner >= 0 else "",
 		"como": how, "min": s.tick / 600, "edades": [s.players[0]["age"], s.players[1]["age"]],
 		"puntaje": final_sc, "puntaje_15": score15, "remontada": comeback, "decidio": _decided(s, winner, how),

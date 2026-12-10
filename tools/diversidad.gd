@@ -34,7 +34,7 @@ func _init(sim: Sim, meta: Dictionary) -> void:
 	_pel = cfg.get("peleas", {})
 	_plan = cfg.get("plan", {})
 	rec = {"v": 1, "fuente": str(meta.get("fuente", "")), "nivel": str(meta.get("nivel", "")),
-		"semilla": int(meta.get("semilla", 0)), "terreno": s.terrain, "bioma": str(meta.get("bioma", s.terrain)),
+		"semilla": int(meta.get("semilla", 0)), "terreno": s.terrain, "bioma": str(s.biome) if str(s.biome) != "" else str(meta.get("bioma", s.terrain)),
 		"civs": meta.get("civs", []), "estilos": meta.get("estilos", ["", ""]), "minutos_max": int(meta.get("minutos", 0))}
 	var j := []
 	for pid in 2:

@@ -143,5 +143,11 @@
   },
   "fortines": {
     "suelo": {"tierra": "c8a07e"}
-  }
+  },
+  "_nota_biomas": "--- mapas con pregunta (proceso/92) --- Pieles de los biomas (reglas.json → biomas): cada una parte del mapa de 'como' y pisa lo suyo. La fauna y el grano del suelo también salen de 'como'.",
+  "andino": {"como": "altiplano"},
+  "mapuche": {"como": "bosque_templado"},
+  "atlantico": {"como": "selva"},
+  "etiope": {"como": "valle", "cielo": {"cenit": "4f7fb8", "horizonte": "c9d6dc"}},
+  "siames": {"como": "delta"}
 }
