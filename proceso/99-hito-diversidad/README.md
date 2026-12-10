@@ -288,8 +288,10 @@ consejos.
   rearmada **no llega al mismo estado** (el autotest falla en «guardar en el tick 19 … y cargar llega al mismo
   hash», con Palmares y con Etiopía en pampa; en el cerro de `proceso/92` pasaba porque se elegía el bioma). Causa:
   el «al azar» del bioma sale de la semilla y gasta un número del azar; el guardado lo anotaba como elegido y la
-  partida rearmada se lo salteaba. **Arreglado** (`src/game/main.gd`: el bioma solo se anota si se eligió; lo
-  mismo en la revancha). Los guardados viejos de estos mapas con bioma al azar siguen desviados.
+  partida rearmada se lo salteaba. Lo arreglamos acá (el bioma solo se anota si se eligió, también en la
+  revancha) y en paralelo lo arregló `proceso/102` (`Guardado.meta_escaramuza`, guardado v3, con
+  `tests/guardado.gd` ampliado). Al juntar con `main` **quedó la versión de `proceso/102`** y la nuestra se
+  descartó; `guardado` y `test_determinism` se repitieron después de juntar.
 
 **N (jugador nuevo):**
 - «Con Palmares tenía la comida en mil y no sabía qué hacer: la ficha dice que la fama la dan el centro, los
@@ -330,6 +332,7 @@ consejos.
 | `tests/salud_ia.gd` (semilla 901) | Palmares sube a la II a las **6:04 en pampa y 6:06 en vados** (al empezar la etapa, 7:27 y 7:26; en `proceso/92`, nunca) y a las 5:18 en el mapa de fábrica. Ayutthaya en pampa pasa de 7:42 a 9:15 en esta semilla (en el torneo, 6:52 de media). Los avisos son los de siempre (mercado, ejército del minuto 12) ([pampa](pruebas/salud_pampa_despues.txt), [vados](pruebas/salud_vados_despues.txt), [de fábrica](pruebas/salud_ia.txt), [antes en pampa](pruebas/salud_pampa_antes.txt), [antes en vados](pruebas/salud_vados_antes.txt)) |
 | La batería entera, sin ventana (menos `galeria_grilla` y `torneo`) | 50 pruebas: **46 pasan** (`iconos` después del arreglo del ícono; `equipos` con más tiempo, 1466 s, con el torneo al lado: **EQUIPOS: OK**); `mundo_capturas` saca capturas y sin ventana no tiene imagen (5 `save_png` sobre nada, lo esperado); `equidad`, `sitios` y `mapas_validos` se quedan sin memoria con tope de 8 GB (ver «Lo que queda») ([resumen](pruebas/suite_resumen.txt), [repetidas](pruebas/repetidas.txt)) |
 | Autotest con ventana, `--civ=palmares --terreno=pampa` | **AUTOTEST: OK** (262 de 262) después del arreglo del bioma; antes, 1 falla real (no del entorno) ([salida](pruebas/autotest_palmares_pampa.txt), [antes](pruebas/autotest_antes_del_arreglo.txt)) |
+| Después de juntar con `main` (`proceso/100`–`102`) | `tests/guardado.gd`: **GUARDADO: OK** ([salida](pruebas/guardado_tras_juntar.txt)); `tests/test_determinism.gd`: **OK**, hash **827098674** |
 | Torneos | arriba |
 
 ## Tropiezos
@@ -358,7 +361,8 @@ consejos.
   (acogida, fama del centro y la ficha con los números), `data/civs/tawantinsuyu.json` (honda, mit'a de la II),
   `data/reglas.json` (`ia_campamentos`, `ia_vigias.lejos`, `ia_disputa_sitios.fuerza_pct_cuenta`),
   `data/tecnologias.json` (ícono de la Ingeniería de asedio).
-- `src/game/main.gd`: el bioma al azar no se anota en el guardado ni en la revancha.
+- `src/game/main.gd`: sin cambios propios al final (el arreglo del guardado con bioma al azar quedó el de
+  `proceso/102`).
 - `docs/04-decisiones.md` (D-039), `proceso/CONSULTAS.md` (C-143), `docs/09-estado.md`, `proceso/README.md`.
 - Esta carpeta: `linea_base/`, `despues/`, `experimentos/`, `pruebas/`, `img/`.
 
