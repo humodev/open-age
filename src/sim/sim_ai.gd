@@ -430,8 +430,8 @@ func _smith(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving: 
 	melee -= ranged
 	var foe_ranged := 0
 	var foe_melee := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.is_military() and sim.enemies(player, e.owner) and sim.fog.is_visible(player, e):
+	for e in _enemy_military(): # --- proceso/89 ---
+		if e.is_unit() and sim.fog.is_visible(player, e):
 			if sim.is_ranged(e):
 				foe_ranged += 1
 			else:
@@ -805,10 +805,7 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	# --- proceso/89 --- Los militares enemigos se juntan una vez (antes, la lista de todos por
 	# cada edificio mirado) y se descarta por la caja antes de medir: la distancia a un edificio
 	# nunca es menor que la de cada eje. Las mismas cuentas.
-	var foes: Array[SimEntity] = []
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military():
-			foes.append(e)
+	var foes := _enemy_military()
 	for c in watch:
 		var en := 0
 		var bx0 := c.tx * P - watch_r
@@ -2162,6 +2159,9 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 		for k in _holding:
 			budget[k] = maxi(0, int(budget.get(k, 0)) - int(_holding[k]))
 	var order := _counter_order(p)
+	var army_types := {} # --- proceso/89 --- cuántos de cada tipo (antes, `_count` por edificio)
+	for u in army:
+		army_types[u.type] = int(army_types.get(u.type, 0)) + 1
 	var producers: Array = []
 	for k in by_type:
 		for b: SimEntity in by_type[k]:
@@ -2182,11 +2182,11 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 		var siege := _siege_units(makes, int(p["age"]))
 		var ram: String = siege[0]
 		var area: String = siege[1]
-		var want_ram: bool = p["age"] >= 2 and ram != "" and _count(army, ram) < maxi(1 + wave / 2, int(plan.get("asedio_para_atacar", 0))) and army.size() >= 6
-		var want_area: bool = area != "" and area != ram and _wants_area_siege(army, area)
+		var want_ram: bool = p["age"] >= 2 and ram != "" and int(army_types.get(ram, 0)) < maxi(1 + wave / 2, int(plan.get("asedio_para_atacar", 0))) and army.size() >= 6
+		var want_area: bool = area != "" and area != ram and _wants_area_siege(army, area, int(army_types.get(area, 0)))
 		# Con las dos, la que falta más (el ariete solo, sin el de área, llenaba el taller).
 		var pick := ""
-		if want_area and (not want_ram or _count(army, area) < _count(army, ram)):
+		if want_area and (not want_ram or int(army_types.get(area, 0)) < int(army_types.get(ram, 0))):
 			pick = area
 		elif want_ram:
 			pick = ram
@@ -2265,19 +2265,15 @@ func _aim_ground(army: Array[SimEntity]) -> void:
 
 ## Asedio de área (reglas.ia_asedio): con ejército propio y tropa rival que valga la pena, hasta
 ## 1 + oleada / oleadas_por_unidad (tope).
-func _wants_area_siege(army: Array[SimEntity], type: String) -> bool:
+func _wants_area_siege(army: Array[SimEntity], type: String, n_type: int = -1) -> bool:
 	var cfg: Dictionary = sim.data.reglas.get("ia_asedio", {})
 	if cfg.is_empty() or army.size() < int(cfg["ejercito_min"]):
 		return false
-	if _count(army, type) >= mini(int(cfg["tope"]), 1 + wave / maxi(1, int(cfg["oleadas_por_unidad"]))):
+	if (n_type if n_type >= 0 else _count(army, type)) >= mini(int(cfg["tope"]), 1 + wave / maxi(1, int(cfg["oleadas_por_unidad"]))):
 		return false
-	var foes := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.is_military() and sim.enemies(player, e.owner):
-			foes += 1
-			if foes >= int(cfg["enemigos_min"]):
-				return true
-	return false
+	# --- proceso/89 --- la lista de enemigos del tick (los militares son unidades)
+	var nf := _enemy_military().size()
+	return nf > 0 and nf >= int(cfg["enemigos_min"])
 
 
 ## Fortaleza (reglas.ia_asedio): desde su edad, junto al centro del lado del rival, cuando no
@@ -2482,8 +2478,8 @@ func _spend(budget: Dictionary, cost: Dictionary) -> bool:
 
 func _counter_order(p: Dictionary) -> Array[String]:
 	var counts := {"choque": 0, "distancia": 0, "linea": 0}
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and counts.has(e.fn):
+	for e in _enemy_military(): # --- proceso/89 ---
+		if counts.has(e.fn):
 			counts[e.fn] += 1
 	var top := "choque"
 	for k in counts:
@@ -2500,13 +2496,13 @@ func _counter_order(p: Dictionary) -> Array[String]:
 		var mine := {}
 		var army_n := 0
 		var foe_mounted := 0
-		for e in sim.military():
-			if not e.alive or not e.is_unit() or not e.is_military():
-				continue
-			if e.owner == player:
+		# --- proceso/89 --- los propios por su lista y los enemigos por la del tick: las mismas cuentas
+		for e in sim.fighters_of(player):
+			if e.alive and e.is_unit() and e.is_military():
 				army_n += 1
 				mine[e.type] = int(mine.get(e.type, 0)) + 1
-			elif e.owner >= 0 and sim.enemies(player, e.owner) and (e.def.get("montado", false) or e.def.get("elefante", false)):
+		for e in _enemy_military():
+			if e.is_unit() and (e.def.get("montado", false) or e.def.get("elefante", false)):
 				foe_mounted += 1
 		for it: Dictionary in own.get("unidades", []):
 			var ty: String = it["tipo"]
@@ -3052,8 +3048,8 @@ func _foes_hp(st: SimEntity, r: int) -> int:
 ## Vida de los militares enemigos a `r` de un punto (cuadro, como la captura de los sitios).
 func _foes_hp_at(x: int, y: int, r: int) -> int:
 	var hp := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.inside < 0 and e.is_military() and sim.enemies(player, e.owner) and absi(e.x - x) <= r and absi(e.y - y) <= r:
+	for e in _enemy_military(): # --- proceso/89 ---
+		if e.is_unit() and e.inside < 0 and absi(e.x - x) <= r and absi(e.y - y) <= r:
 			hp += e.hp
 	return hp
 
@@ -3635,8 +3631,8 @@ func _ally_threat(centro: SimEntity) -> SimEntity:
 			continue
 		if Sim.dist(e.x, e.y, centro.x, centro.y) > radius:
 			continue
-		for t in sim.military():
-			if t.alive and t.owner >= 0 and sim.enemies(player, t.owner) and t.is_military() and sim.dist_to(t, e) < near:
+		for t in _enemy_military(): # --- proceso/89 --- en el mismo orden: el primero que esté cerca
+			if sim.dist_to(t, e) < near:
 				return t
 	return null
 
@@ -4168,6 +4164,22 @@ func _no_resend() -> void:
 
 
 ## Jugadores enemigos de este, en orden (para recorrer sus listas en Sim en lugar de actives).
+## --- proceso/89 --- Los militares enemigos vivos (`sim.military()` filtrado por enemigo, en su
+## orden), juntados una vez por tick: antes cada parte de la pensada recorría a todos los
+## militares del mapa (los de los 8 jugadores) por su cuenta.
+var _foes_key := PackedInt64Array([-1, -1, -1])
+var _foes: Array[SimEntity] = []
+func _enemy_military() -> Array[SimEntity]:
+	# vale mientras no cambie el tick, ni muera ni nazca nadie (dentro de una pensada, nunca)
+	if _foes_key[0] != sim.tick or _foes_key[1] != sim.deaths or _foes_key[2] != sim.next_id:
+		_foes_key = PackedInt64Array([sim.tick, sim.deaths, sim.next_id])
+		_foes = []
+		for e in sim.military():
+			if e.alive and e.owner >= 0 and e.is_military() and sim.enemies(player, e.owner):
+				_foes.append(e)
+	return _foes
+
+
 func _enemy_pids() -> Array[int]:
 	var out: Array[int] = []
 	for pid in sim.players.size():

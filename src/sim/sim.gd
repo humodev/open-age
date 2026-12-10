@@ -93,6 +93,7 @@ var _caminos_tick := 0
 var _recta_dist := 0 # reglas.movimiento.rodear.recta_dist: hasta esa distancia, con la línea despejada, va derecho al blanco
 var _retarget_every := 3 # reglas.blancos.rebusca_cada_ticks (se lee una vez: corre por cada unidad que ataca)
 const _NONE: Array = [] # celda vacía de las grillas: sin crear un arreglo por consulta
+const _NO_MODS: Dictionary = {} # --- proceso/89 --- los modificadores de la naturaleza (ninguno)
 const RC := 8
 
 
@@ -1512,7 +1513,7 @@ func step() -> void:
 		_land_shells()
 	_update_players()
 	for b in all_buildings():
-		if b.is_building() and not b.built:
+		if not b.built:
 			b.workers_prev = b.workers_now
 			b.workers_now = 0
 	var count := actives.size()
@@ -1520,10 +1521,10 @@ func step() -> void:
 		var e := actives[i]
 		if not e.alive:
 			continue
-		if e.is_unit():
+		if e.cat == SimEntity.Cat.UNIT: # --- proceso/89 --- sin llamar a is_unit/is_building por entidad
 			if e.inside < 0:
 				_update_unit(e)
-		elif e.is_building():
+		elif e.cat == SimEntity.Cat.BUILDING:
 			_update_building(e)
 	_separate()
 	if _rodear_on and tick % int(_rod["limpia_cada_ticks"]) == 0: # --- batalla (proceso/84, A2) ---
@@ -2255,12 +2256,22 @@ func _clean_slots() -> void:
 
 
 func _do_gather(e: SimEntity) -> void:
-	var cap: int = int(e.def.get("carga", 10)) + mod(e.owner, "carga")
+	# --- proceso/89 --- Corre por cada aldeano en cada tick: los modificadores del dueño se leen
+	# una vez, y `_valid_source`, `resource_kind_of` y el «ya está al alcance» de `_approach` van
+	# en línea. Lo mismo que antes.
+	var md: Dictionary = players[e.owner]["mods"] if e.owner >= 0 else _NO_MODS
+	var cap: int = int(e.def.get("carga", 10)) + int(md.get("carga", 0))
 	var t: SimEntity = by_id.get(e.target)
 	# --- paso 6 --- Ygá (guaraníes): el que junta junto al agua carga más.
-	if t != null and e.owner >= 0 and mod(e.owner, "carga_rio") > 0 and _res_near_water(t, int(players[e.owner].get("carga_rio_radio", 2))):
-		cap += mod(e.owner, "carga_rio")
-	if not _valid_source(e, t):
+	if t != null and e.owner >= 0 and int(md.get("carga_rio", 0)) > 0 and _res_near_water(t, int(players[e.owner].get("carga_rio_radio", 2))):
+		cap += int(md.get("carga_rio", 0))
+	var valid := false
+	if t != null and t.alive:
+		if t.cat == SimEntity.Cat.RESOURCE:
+			valid = t.amount > 0
+		else:
+			valid = t.cat == SimEntity.Cat.BUILDING and t.owner == e.owner and t.built and t.def.get("fuente", "") != "" and _farm_free(t, e.id)
+	if not valid:
 		# Como las ovejas de AoE4: si hay un animal propio cerca, se carnea antes que buscar
 		# otra cosa. Cubre la carne que se terminó (carnear en cadena) y el animal suelto que
 		# el mismo aldeano reclamó al llegar (jugadores de prueba, ronda 2).
@@ -2301,7 +2312,8 @@ func _do_gather(e: SimEntity) -> void:
 		e.target = t.id
 		e.path_target = -1
 		e.anchored = false # --- movimiento 60 --- otra fuente: sin la holgura del que ya trabajaba
-	var kind := resource_kind_of(t)
+	var t_res := t.cat == SimEntity.Cat.RESOURCE
+	var kind: String = t.res_kind if t_res else String(t.def.get("fuente", ""))
 	if e.carry >= cap or (e.carry > 0 and e.carry_res != kind):
 		if tele.on and e.carry >= cap:
 			var drop := nearest_dropoff(e.owner, e.carry_res, e.x, e.y)
@@ -2313,12 +2325,21 @@ func _do_gather(e: SimEntity) -> void:
 		return
 	var in_range: bool
 	var fresh := e.path_target != t.id # elige camino en este tick
-	if t.def.get("transitable", false):
-		in_range = _approach(e, t, 0)
+	# --- movimiento 60 --- el que ya trabaja aguanta `trabajo_holgura` más antes de volver a
+	# acercarse: un empujón no lo hace caminar de nuevo (el baile alrededor del árbol).
+	var reach := 0 if t.def.get("transitable", false) else e.radius + INTERACT + (_work_slack if e.anchored else 0)
+	# --- proceso/89 --- `_approach` en línea cuando ya está al alcance (la fuente no es una unidad).
+	var cxr := clampi(e.x, t.tx * P, (t.tx + t.w) * P)
+	var cyr := clampi(e.y, t.ty * P, (t.ty + t.h) * P)
+	var dxr := cxr - e.x
+	var dyr := cyr - e.y
+	if t.cat != SimEntity.Cat.UNIT and isqrt(dxr * dxr + dyr * dyr) <= reach:
+		e.path.clear()
+		e.path_i = 0
+		e.stuck = 0
+		in_range = true
 	else:
-		# --- movimiento 60 --- el que ya trabaja aguanta `trabajo_holgura` más antes de volver a
-		# acercarse: un empujón no lo hace caminar de nuevo (el baile alrededor del árbol).
-		in_range = _approach(e, t, e.radius + INTERACT + (_work_slack if e.anchored else 0))
+		in_range = _approach(e, t, reach)
 	if not in_range:
 		if fresh:
 			e.prog_d = 1 << 60
@@ -2356,7 +2377,7 @@ func _do_gather(e: SimEntity) -> void:
 		return
 	e.prog_d = 1 << 60 # si lo empujan fuera de alcance, vuelve a contar desde ahí
 	e.anchored = true
-	if t.is_building():
+	if t.cat == SimEntity.Cat.BUILDING:
 		t.farmer = e.id
 	# --- rendimiento 3 --- La tasa se guarda en el aldeano mientras no cambie nada de lo que la
 	# arma: la fuente, los modificadores (`_add_mod`), las auras (`_update_players`) y el agua del
@@ -2366,29 +2387,29 @@ func _do_gather(e: SimEntity) -> void:
 	if e.rate_t == t.id and e.rate_ep == ep:
 		rate = e.rate_v
 	else:
-		var rate_key: String = String(t.def.get("tasa_clave", "granja")) if t.is_building() else String(t.def.get("tasa_clave", kind))
-		var clay := mods.clay_bonus(e.owner, t) if t.is_resource() and t.type == "riqueza" else 0
+		var rate_key: String = String(t.def.get("tasa_clave", "granja")) if t.cat == SimEntity.Cat.BUILDING else String(t.def.get("tasa_clave", kind))
+		var clay := mods.clay_bonus(e.owner, t) if t_res and t.type == "riqueza" else 0
 		var tkey: String = _tasa_keys.get(rate_key, "")
 		if tkey == "":
 			tkey = "tasa:" + rate_key
 			_tasa_keys[rate_key] = tkey
 		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
-		if t.is_resource() and t.type == "riqueza":
+		if t_res and t.type == "riqueza":
 			e.rate_t = -1
 		else:
 			e.rate_t = t.id
 			e.rate_ep = ep
 			e.rate_v = rate
 	e.carry_res = kind
-	e.carry_src = "granja" if t.is_building() else t.type
+	e.carry_src = "granja" if t.cat == SimEntity.Cat.BUILDING else t.type
 	# Arcilla ajena o del centro: con el techo de lo disputado lleno, no se extrae.
-	if kind == "riqueza" and t.is_resource() and t.res_owner != e.owner and disputed_room(e.owner) - e.carry <= 0:
+	if kind == "riqueza" and t_res and t.res_owner != e.owner and disputed_room(e.owner) - e.carry <= 0:
 		return
 	e.gather_acc += rate * tick_ms / 1000
 	while e.gather_acc >= 1000 and e.carry < cap:
 		e.gather_acc -= 1000
 		e.carry += 1
-		if t.is_resource() or t.def.has("cantidad"):
+		if t_res or t.def.has("cantidad"):
 			t.amount -= 1
 			if t.amount <= 0:
 				_exhaust(t)
@@ -2680,7 +2701,7 @@ func spawn_near(b: SimEntity, type: String, owner: int = -2) -> SimEntity:
 
 func _do_return(e: SimEntity) -> void:
 	var d: SimEntity = by_id.get(e.aux)
-	var d_ok := d != null and d.alive and (_accepts(d, e.carry_res) if d.is_building() else (d.def.get("deposito", []) as Array).has(e.carry_res))
+	var d_ok := d != null and d.alive and (_accepts(d, e.carry_res) if d.is_building() else (d.def.get("deposito", _NONE) as Array).has(e.carry_res))
 	if not d_ok:
 		d = nearest_dropoff(e.owner, e.carry_res, e.x, e.y)
 		if d == null:
@@ -3295,7 +3316,9 @@ func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 
 ## --- proceso/89 --- Lo que murió en el tick (los tres lugares que ponen `alive = false`).
 var _dead: Array[SimEntity] = []
+var deaths := 0 # muertes desde el principio (la IA guarda listas mientras no cambie)
 func _died(e: SimEntity) -> void:
+	deaths += 1
 	_dead.append(e)
 	if e.cat == SimEntity.Cat.BUILDING:
 		_b_ver += 1
@@ -4276,7 +4299,7 @@ func _farm_free(farm: SimEntity, worker: int) -> bool:
 
 
 func _accepts(b: SimEntity, kind: String) -> bool:
-	return b.built and (b.def.get("deposito", []) as Array).has(kind)
+	return b.built and (b.def.get("deposito", _NONE) as Array).has(kind)
 
 
 func resource_kind_of(t: SimEntity) -> String:

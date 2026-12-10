@@ -255,6 +255,42 @@ class PAIDet extends PAI:
 	func _far_gatherers(vill: Array[SimEntity], kind: String) -> Array:
 		Prof.enter("ia._far_gatherers"); var r = super(vill, kind); Prof.leave(); return r
 
+	# --- proceso/89 --- las partes de _military y lo que se llama desde varias partes
+	func _garrison_step(army: Array[SimEntity]) -> Array[SimEntity]:
+		Prof.enter("ia._garrison_step"); var r = super(army); Prof.leave(); return r
+	func _contest_sites(army: Array[SimEntity], left: int) -> Array[SimEntity]:
+		Prof.enter("ia._contest_sites"); var r = super(army, left); Prof.leave(); return r
+	func _hit_wonder(army: Array[SimEntity]) -> bool:
+		Prof.enter("ia._hit_wonder"); var r = super(army); Prof.leave(); return r
+	func _hit_hito(army: Array[SimEntity]) -> bool:
+		Prof.enter("ia._hit_hito"); var r = super(army); Prof.leave(); return r
+	func _defend_some(army: Array[SimEntity], threat: SimEntity, cfg: Dictionary) -> Array[SimEntity]:
+		Prof.enter("ia._defend_some"); var r = super(army, threat, cfg); Prof.leave(); return r
+	func _squad_step(cfg: Dictionary, desperate: bool) -> void:
+		Prof.enter("ia._squad_step"); super(cfg, desperate); Prof.leave()
+	func _aim_ground(army: Array[SimEntity]) -> void:
+		Prof.enter("ia._aim_ground"); super(army); Prof.leave()
+	func _map_spot(radius: int) -> Vector2i:
+		Prof.enter("ia._map_spot"); var r = super(radius); Prof.leave(); return r
+	func _counter_order(p: Dictionary) -> Array[String]:
+		Prof.enter("ia._counter_order"); var r = super(p); Prof.leave(); return r
+	func _regroup(army: Array[SimEntity]) -> void:
+		Prof.enter("ia._regroup"); super(army); Prof.leave()
+	func _wants_hito(p: Dictionary, n_vill: int, by_type: Dictionary, extra: Dictionary = {}, strict: bool = false) -> bool:
+		Prof.enter("ia._wants_hito"); var r = super(p, n_vill, by_type, extra, strict); Prof.leave(); return r
+	func _wants_wonder(p: Dictionary, n_vill: int, threatened: bool) -> bool:
+		Prof.enter("ia._wants_wonder"); var r = super(p, n_vill, threatened); Prof.leave(); return r
+	func _hito_type(p: Dictionary) -> String:
+		Prof.enter("ia._hito_type"); var r = super(p); Prof.leave(); return r
+	func _expansion_need(p: Dictionary, n_vill: int, saving: bool) -> Dictionary:
+		Prof.enter("ia._expansion_need"); var r = super(p, n_vill, saving); Prof.leave(); return r
+	func _reserve(p: Dictionary, sign: int, held: Dictionary = {}) -> Dictionary:
+		Prof.enter("ia._reserve"); var r = super(p, sign, held); Prof.leave(); return r
+	func _ally_threat(centro: SimEntity) -> SimEntity:
+		Prof.enter("ia._ally_threat"); var r = super(centro); Prof.leave(); return r
+	func _enemy_military() -> Array[SimEntity]:
+		Prof.enter("ia._enemy_military"); var r = super(); Prof.leave(); return r
+
 
 class PMap extends SimMap:
 	static var lentos_us := 0 # --lentos=MS: anota cada find_path más lento, con quién lo pidió
