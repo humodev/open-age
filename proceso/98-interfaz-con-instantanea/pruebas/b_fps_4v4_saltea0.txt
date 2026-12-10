@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1483 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3049997918 · esperado 3049997918 · igual
+ronda 1: 26.8 fps · cuadro 37.33 ms (peor 122) · vista 10.81 · simulación 22.99 · render CPU 4.99 · GPU 26.50 ms · 3152 llamadas · 20717 mil triángulos
+    CPU: 1.52 núcleos en total · hilo principal 0.81
+    velocidad lograda: ×1.01 (4 s de juego en 3.96 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 3.39 ms · proceso del árbol 108.43 ms por cuadro (proceso/79)
+    instantánea 3.21 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.17)
+    hilo principal mientras corre la simulación 25.84 ms · con la simulación quieta 11.50 ms por cuadro · cuadros con el hilo corriendo 83 % · _process salteados 5.0 por cuadro
+    publicar: unidades 1.75 · edificios 1.17 · recursos 0.03 · nuevas 0.03 ms por cuadro
+    vista: unidades 7.59 ms (animación 2.34, actualizar 1.55, coros 0.21) · edificios 0.03 ms por cuadro
+ronda 2: 26.4 fps · cuadro 37.87 ms (peor 156) · vista 11.54 · simulación 23.63 · render CPU 5.07 · GPU 27.91 ms · 3182 llamadas · 20547 mil triángulos
+    CPU: 1.63 núcleos en total · hilo principal 0.83
+    velocidad lograda: ×0.99 (4 s de juego en 4.05 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 3.26 ms · proceso del árbol 110.33 ms por cuadro (proceso/79)
+    instantánea 3.15 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.17)
+    hilo principal mientras corre la simulación 26.15 ms · con la simulación quieta 11.67 ms por cuadro · cuadros con el hilo corriendo 83 % · _process salteados 5.0 por cuadro
+    publicar: unidades 1.71 · edificios 1.23 · recursos 0.03 · nuevas 0.02 ms por cuadro
+    vista: unidades 8.17 ms (animación 2.81, actualizar 1.92, coros 0.20) · edificios 0.03 ms por cuadro
+ronda 3: 26.4 fps · cuadro 37.83 ms (peor 111) · vista 10.98 · simulación 23.96 · render CPU 5.17 · GPU 25.58 ms · 3156 llamadas · 20055 mil triángulos
+    CPU: 1.84 núcleos en total · hilo principal 0.85
+    velocidad lograda: ×1.02 (4 s de juego en 3.93 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 3.33 ms · proceso del árbol 112.07 ms por cuadro (proceso/79)
+    instantánea 3.44 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.20)
+    hilo principal mientras corre la simulación 26.25 ms · con la simulación quieta 12.43 ms por cuadro · cuadros con el hilo corriendo 79 % · _process salteados 4.8 por cuadro
+    publicar: unidades 1.98 · edificios 0.95 · recursos 0.03 · nuevas 0.03 ms por cuadro
+    vista: unidades 8.09 ms (animación 2.84, actualizar 1.93, coros 0.27) · edificios 0.03 ms por cuadro
+LATENCIA fantasma: al día en 0 de 120 cuadros (0 %)
+LATENCIA clic derecho a la marca: mediana 1172.3 ms · media 1038.9 · peor 1658.2 ms · 24.4 cuadros de media (40 clics)
+niebla: false · local 0
+FPS_PARTIDA minuto 41.1 · 747 unidades activas · 44 en pantalla · graficos alto · lod true · mediana 26.4 · min 26.4 · max 26.8
+WARNING: 7198 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+SALIDA=0

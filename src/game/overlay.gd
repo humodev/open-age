@@ -15,6 +15,7 @@ func setup(s: Sim, c: Controller, camera: RtsCamera) -> void:
 	cam = camera
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group("instantanea") # --- proceso/98 (segunda parte) --- main._instantanea llama a al_publicar
 
 
 ## Ticks que la barra de una unidad sigue a la vista después de su último golpe
@@ -75,20 +76,46 @@ static func en_combate(s: Sim, e: SimEntity, ticks: int = -1) -> bool:
 var _barras_prev := 0 # --- proceso 72 --- barras de unidad dibujadas en el cuadro anterior
 
 
-func _process(_delta: float) -> void:
-	_delta = SimHilo.lista(self, _delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
-	if _delta < 0.0:
+## --- proceso/98 (segunda parte) --- Las barras se juntan con la simulación quieta (main._instantanea,
+## grupo «instantanea»): [id, es unidad, vida (0–1), dueño, alto sobre el suelo, obra (0–1 o -1),
+## constructores, elegido o bajo el mouse]. `_draw` corre en cada cuadro, también con el hilo
+## corriendo, y las pone sobre la figura que la vista mueve en ese cuadro: no lee la simulación.
+var _barras: Array = []
+
+
+func al_publicar(_i: Instantanea) -> void:
+	_barras = []
+	if sim == null or ctrl == null:
 		return
+	var view := ctrl.view
+	var all_bars := Input.is_key_pressed(KEY_ALT) and ctrl.enabled # --- mundo --- Alt: todas las barras
+	all_bars = all_bars or Opciones.barras_siempre # --- opciones --- barras de vida siempre visibles
+	var combat_ticks := Overlay.combat_ticks(sim)
+	for e in sim.actives:
+		var sel := view.selected.has(e.id)
+		var hov := view.hovered == e.id
+		# --- combate --- (proceso/24, 4k; veterano ronda 5: las sanas al pelear, solo con la opción)
+		if not Overlay.barra_visible(sim, e, sel, hov, all_bars, combat_ticks):
+			continue
+		var v: Dictionary = view.visuals.get(e.id, {})
+		if v.is_empty() or e.inside >= 0:
+			continue
+		if view.fog_state(e) < 2:
+			continue
+		var obra := -1.0
+		if e.is_building() and not e.built:
+			obra = float(e.progress) / float(maxi(1, e.build_time))
+		_barras.append([e.id, e.is_unit(), float(e.hp) / float(e.hp_max), e.owner,
+			_alto_barra(e, v) if e.is_unit() else float(HEIGHTS.get(e.type, 2.0)), obra, maxi(e.workers_now, e.workers_prev)])
+
+
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 
 func _draw() -> void:
-	SimHilo.quieta("overlay") # --- proceso/98 ---
 	var view := ctrl.view
 	var zoom_k := clampf(40.0 / cam.zoom, 0.6, 1.6)
-	var all_bars := Input.is_key_pressed(KEY_ALT) and ctrl.enabled # --- mundo --- Alt: todas las barras
-	all_bars = all_bars or Opciones.barras_siempre # --- opciones --- barras de vida siempre visibles
-	var combat_ticks := Overlay.combat_ticks(sim)
 	# --- veterano ronda 5 --- barras de unidad finas, sobre la cabeza (data/interfaz.json → mundo.barra_unidad)
 	var bu: Dictionary = Overlay.mundo().get("barra_unidad", {})
 	var uk := minf(zoom_k, float(bu.get("tope_zoom", 1.4)))
@@ -100,47 +127,43 @@ func _draw() -> void:
 	if grande:
 		uh += float(bg.get("alto_extra_px", 1))
 	var barras := 0
-	for e in sim.actives:
-		var sel := view.selected.has(e.id)
-		var hov := view.hovered == e.id
-		# --- combate --- (proceso/24, 4k; veterano ronda 5: las sanas al pelear, solo con la opción)
-		if not Overlay.barra_visible(sim, e, sel, hov, all_bars, combat_ticks):
+	for b: Array in _barras:
+		var id: int = b[0]
+		var es_unidad: bool = b[1]
+		var v: Dictionary = view.visuals.get(id, {})
+		if v.is_empty() or v.has("afuera"): # --- proceso 79 --- (afuera: la unidad está fuera de la pantalla)
 			continue
-		var v: Dictionary = view.visuals.get(e.id, {})
-		if v.is_empty() or e.inside >= 0 or v.has("afuera"): # --- proceso 79 --- (afuera: la unidad está fuera de la pantalla)
+		var node: Node3D = v["node"]
+		if not es_unidad and not cam.cam.is_position_in_frustum(node.position):
 			continue
-		if e.is_building() and not cam.cam.is_position_in_frustum((v["node"] as Node3D).position):
-			continue
-		if view.fog_state(e) < 2:
-			continue
-		var wp: Vector3 = (v["node"] as Node3D).position
-		wp.y += _alto_barra(e, v) if e.is_unit() else HEIGHTS.get(e.type, 2.0)
+		var wp: Vector3 = node.position
+		wp.y += float(b[4])
 		if cam.cam.is_position_behind(wp):
 			continue
 		var sp := cam.cam.unproject_position(wp)
-		var w := uw if e.is_unit() else 64.0 * zoom_k
-		var r := Rect2(sp.x - w / 2, sp.y - (uh if e.is_unit() else 0.0), w, uh if e.is_unit() else 5.0)
-		draw_rect(r.grow(1), Color(0, 0, 0, (0.7 if grande else 0.45) if e.is_unit() else 0.6))
-		if e.is_unit():
+		var w := uw if es_unidad else 64.0 * zoom_k
+		var r := Rect2(sp.x - w / 2, sp.y - (uh if es_unidad else 0.0), w, uh if es_unidad else 5.0)
+		draw_rect(r.grow(1), Color(0, 0, 0, (0.7 if grande else 0.45) if es_unidad else 0.6))
+		if es_unidad:
 			barras += 1
-		var k := float(e.hp) / float(e.hp_max)
-		var col := Palette.team(e.owner)
-		if e.owner == ctrl.local:
+		var k: float = b[2]
+		var col := Palette.team(int(b[3]))
+		if int(b[3]) == ctrl.local:
 			col = Palette.UI_GOOD.lerp(Palette.UI_BAD, clampf(1.0 - k * 1.6, 0.0, 1.0))
 		# --- contraste --- por debajo del 25 % la barra titila: la vida baja no depende solo del color
 		if k < 0.25:
 			col.a = 0.35 + 0.65 * absf(sin(Time.get_ticks_msec() / 160.0))
 		# --- fin contraste ---
 		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), col)
-		if e.is_building() and not e.built:
-			var pk := float(e.progress) / float(maxi(1, e.build_time))
+		var pk: float = b[5]
+		if pk >= 0.0:
 			var pr := Rect2(r.position + Vector2(0, r.size.y + 3), Vector2(r.size.x, 3))
 			draw_rect(pr.grow(1), Color(0, 0, 0, 0.6))
 			draw_rect(Rect2(pr.position, Vector2(pr.size.x * pk, pr.size.y)), Palette.UI_ACCENT)
 			# --- mundo --- porcentaje de obra y constructores, al pasar el mouse o seleccionado
-			if (sel or hov) and Hud.font_b != null:
+			if (view.selected.has(id) or view.hovered == id) and Hud.font_b != null:
 				var txt := "%d%%" % int(pk * 100.0)
-				var wk := maxi(e.workers_now, e.workers_prev)
+				var wk: int = b[6]
 				if wk > 0:
 					txt += " · %d %s" % [wk, "constructor" if wk == 1 else "constructores"]
 				var fs := 12

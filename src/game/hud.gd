@@ -188,7 +188,6 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 		_build_dialog()
 
 	_tip = Tooltip.new()
-	SimHilo.lector_vivo(_tip) # --- proceso/98 --- (clase interna: no la marca main)
 	_tip.hud = self
 	_tip.visible = false
 	add_child(_tip)
@@ -950,6 +949,8 @@ func al_publicar(i: Instantanea) -> void:
 	_card.queue_redraw()
 	if _objectives != null:
 		_objectives.queue_redraw()
+	if _tip != null:
+		_tip.al_publicar() # --- proceso/98 (segunda parte) ---
 	for n: Node in [_mini, alertas, cola_global, ficha, paneles]:
 		if n != null and n.has_method("al_publicar"):
 			n.al_publicar(i)
@@ -1630,12 +1631,10 @@ class Tooltip:
 			return []
 		return EstadoCasilla.lineas_ayuda(cmd, hud.sim.players[hud.local]["res"], _falta_texto())
 
-	## --- iconos --- El comando se vuelve a leer de la grilla en cada cuadro: la ayuda ya no se
+	## --- iconos --- El comando se vuelve a leer de la grilla en cada lote: la ayuda ya no se
 	## queda con «No hay unidades alojadas» cuando entra alguien, ni con lo que faltaba.
-	func _process(_delta: float) -> void:
-		_delta = SimHilo.lista(self, _delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
-		if _delta < 0.0:
-			return
+	## --- proceso/98 (segunda parte) --- con la simulación quieta (Hud.al_publicar), no en _process.
+	func al_publicar() -> void:
 		if not visible or cmd.is_empty() or hud == null or hud.ctrl == null or int(cmd.get("slot", -1)) < 0:
 			return
 		var c := Controller.cmd_at(hud.ctrl.commands(), int(cmd["slot"]))

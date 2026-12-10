@@ -98,8 +98,27 @@ static func quieta(quien: String = "") -> void:
 
 ## --- proceso/98 --- ¿El hilo de la simulación está corriendo ahora (largado y sin terminar)?
 static func corriendo() -> bool:
+	if simular_corriendo:
+		return true
 	var h := activo
 	return h != null and h._tarea >= 0 and not WorkerThreadPool.is_task_completed(h._tarea)
+
+
+## --- proceso/98 (segunda parte) --- Para las pruebas (tests/control_cruza.gd): hace de cuenta
+## que el hilo corre, sin hilo, para comparar lo que la interfaz guardó con lo que lee viva.
+static var simular_corriendo := false
+
+
+## --- proceso/98 (segunda parte) --- Para lo que corre en cada cuadro y lee la simulación viva
+## solo cuando puede (el control, el audio, el cine): true si el hilo no corre. Si terminó, lo
+## recoge sin esperar (entran los comandos que esperaban en el buzón).
+static func libre() -> bool:
+	if not cruza:
+		return true
+	if corriendo():
+		return false
+	quieta("recoger")
+	return true
 
 
 static var _salteado := {} # id del nodo -> delta juntado mientras se salteaba su _process
@@ -137,10 +156,7 @@ static func lector_vivo(n: Node) -> void:
 
 ## --- proceso/98 --- Los guiones cuyo `_process` todavía lee la simulación viva (main los pasa
 ## a prioridad 999 al entrar al árbol). Lo que pasa a leer la instantánea sale de esta lista.
-const LECTORES_VIVOS := ["controller.gd", "cine.gd", "audio.gd", "overlay.gd", "panel_base.gd", "repeticion.gd",
-	"ondas_agua.gd", "consejos.gd", "cuenta_grande.gd",
-	"panel_economia.gd", "panel_fin.gd", "grupos.gd", "panel_edad.gd",
-	"mundo_capa.gd", "ordenes_capa.gd", "registro_guia.gd"]
+const LECTORES_VIVOS := ["panel_base.gd", "ondas_agua.gd", "consejos.gd", "panel_fin.gd", "mundo_capa.gd"]
 
 
 static func marcar_lector(n: Node) -> void:

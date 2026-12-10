@@ -265,6 +265,7 @@ func _process(delta: float) -> void:
 	if sim == null:
 		return
 	_dt += delta
+	_seguir_camara(delta) # --- proceso/98 (segunda parte) --- en cada cuadro, también con el hilo corriendo
 	_ocultar_hud()
 	if _leyenda_t > 0.0:
 		_leyenda_t -= delta
@@ -408,6 +409,13 @@ func pelea_mayor() -> Array:
 	return [at, best]
 
 
+## --- proceso/98 (segunda parte) --- Dos mitades: `_camara` (en `al_publicar`, con la simulación
+## quieta) decide adónde mirar y con qué zoom; `_seguir_camara` (en `_process`, en cada cuadro,
+## también con el hilo corriendo) lleva la cámara hacia ahí sin leer la simulación.
+var _cam_obj := Vector2(INF, INF) # adónde va la cámara (INF: se queda)
+var _cam_zoom := -1.0 # el zoom al que va (-1: el que tenga)
+
+
 func _camara(delta: float) -> void:
 	var f := exp(-delta / maxf(0.05, _cc("calor_tau_s", 3.0)))
 	for k in _calor.keys():
@@ -417,14 +425,11 @@ func _camara(delta: float) -> void:
 		c[2] *= f
 		if float(c[0]) < 0.05:
 			_calor.erase(k)
-	if _cam_modo == "":
+	_cam_obj = Vector2(INF, INF)
+	_cam_zoom = -1.0
+	if _cam_modo == "" or _soltada():
 		return
-	var cam: RtsCamera = main.cam
-	if _foco_puesto != Vector3.INF and cam.focus.distance_to(_foco_puesto) > _cc("mano_casillas", 2.5):
-		_cam_modo = ""
-		_aviso("Cámara libre")
-		return
-	var obj := _foco
+	var obj := Vector2(INF, INF)
 	var zoom := -1.0
 	var pm := pelea_mayor()
 	var hay_pelea: bool = float(pm[1]) >= _cc("pelea_minima", 6.0)
@@ -452,14 +457,31 @@ func _camara(delta: float) -> void:
 			_aviso("Cámara: %s" % _nombre(_dir_i))
 		else:
 			obj = _foco_dir
-	_foco_dir = obj
-	var tau := _cc("suave_s", 0.9)
-	_foco = Cine.suave(_foco, obj, delta, tau)
+	_foco_dir = obj if obj.x != INF else _foco
+	_cam_obj = obj
+	_cam_zoom = zoom
+
+
+## La mano del que mira movió la cámara: vuelve a la cámara libre.
+func _soltada() -> bool:
+	if _cam_modo != "" and _foco_puesto != Vector3.INF and main.cam.focus.distance_to(_foco_puesto) > _cc("mano_casillas", 2.5):
+		_cam_modo = ""
+		_aviso("Cámara libre")
+		return true
+	return false
+
+
+func _seguir_camara(delta: float) -> void:
+	if _cam_modo == "" or main == null or main.cam == null or _soltada():
+		return
+	var cam: RtsCamera = main.cam
+	if _cam_obj.x != INF:
+		_foco = Cine.suave(_foco, _cam_obj, delta, _cc("suave_s", 0.9))
 	cam.look_at_point(Vector3(_foco.x, 0, _foco.y))
 	_foco_puesto = cam.focus
-	if zoom > 0.0:
+	if _cam_zoom > 0.0:
 		var zt := float(cam.get("_zoom_target"))
-		cam.set("_zoom_target", lerpf(zt, zoom, 1.0 - exp(-delta / 1.5)))
+		cam.set("_zoom_target", lerpf(zt, _cam_zoom, 1.0 - exp(-delta / 1.5)))
 
 
 var _foco_dir := Vector2.ZERO

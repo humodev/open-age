@@ -336,26 +336,49 @@ static func pegar_granja(sim: Sim, pid: int, type: String, tx: int, ty: int) -> 
 	var def: Dictionary = sim.dp(pid).edificios.get(type, {})
 	if not es_granja(def):
 		return Vector2i(tx, ty)
-	var w := int(def["tam"][0])
-	var h := int(def["tam"][1])
-	var tope := int(cfg().get("granja_pegar", 1))
-	var best := Vector2i(tx, ty)
-	var best_d := tope + 1
+	return pegar_granja_en(vecinos_granja(sim, pid), int(def["tam"][0]), int(def["tam"][1]), tx, ty,
+		func(x: int, y: int) -> int: return 1 if sim.can_place(type, x, y, pid) else 0)
+
+
+## --- proceso/98 (segunda parte) --- Los vecinos a los que se pega una granja de `pid`: las granjas
+## y los depósitos de alimento terminados, como [tx, ty, w, h], en el orden de `sim.actives`.
+static func vecinos_granja(sim: Sim, pid: int) -> Array:
+	var out := []
 	for b in sim.actives:
 		if not (b.alive and b.owner == pid and b.is_building()):
 			continue
 		if not (es_granja(b.def) or (b.built and (b.def.get("deposito", []) as Array).has("alimento"))):
 			continue
-		if hueco_rect(tx, ty, w, h, b.tx, b.ty, b.w, b.h) > tope + 1:
+		out.append([b.tx, b.ty, b.w, b.h])
+	return out
+
+
+## --- proceso/98 (segunda parte) --- `pegar_granja` con los vecinos ya juntados y `puede(x, y)`
+## (1 entra, 0 no, -1 no se sabe: el control con el hilo corriendo). Devuelve `Vector2i(-99999,
+## -99999)` si hizo falta un lugar que no se sabe; si no, lo mismo que `pegar_granja`.
+static func pegar_granja_en(vecinos: Array, w: int, h: int, tx: int, ty: int, puede: Callable) -> Vector2i:
+	var tope := int(cfg().get("granja_pegar", 1))
+	var best := Vector2i(tx, ty)
+	var best_d := tope + 1
+	for v: Array in vecinos:
+		var bx: int = v[0]
+		var by: int = v[1]
+		var bw: int = v[2]
+		var bh: int = v[3]
+		if hueco_rect(tx, ty, w, h, bx, by, bw, bh) > tope + 1:
 			continue
 		# Pegada a un lado, alineada con el vecino o donde quedó el cursor.
-		var cands := ocho_lugares(b.tx, b.ty, b.w, b.h, w, h)
-		cands.append_array([Vector2i(b.tx - w, ty), Vector2i(b.tx + b.w, ty), Vector2i(tx, b.ty - h), Vector2i(tx, b.ty + b.h)])
+		var cands := ocho_lugares(bx, by, bw, bh, w, h)
+		cands.append_array([Vector2i(bx - w, ty), Vector2i(bx + bw, ty), Vector2i(tx, by - h), Vector2i(tx, by + bh)])
 		for c: Vector2i in cands:
 			var d := maxi(absi(c.x - tx), absi(c.y - ty))
-			if d < best_d and sim.can_place(type, c.x, c.y, pid):
-				best = c
-				best_d = d
+			if d < best_d:
+				var ok: int = puede.call(c.x, c.y)
+				if ok < 0:
+					return Vector2i(-99999, -99999)
+				if ok == 1:
+					best = c
+					best_d = d
 	return best
 
 

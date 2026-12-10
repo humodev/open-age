@@ -1,0 +1,739 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'cumbi' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:112)
+WARNING: Grilla: 'cumbi' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:116)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:39)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:70)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:87)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:39)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:70)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _de_menu (res://tests/casillas.gd:154)
+         [3] <anonymous lambda> (res://tests/casillas.gd:78)
+         [4] _init (res://tests/casillas.gd:78)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:87)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:39)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:70)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _de_menu (res://tests/casillas.gd:154)
+         [3] <anonymous lambda> (res://tests/casillas.gd:78)
+         [4] _init (res://tests/casillas.gd:78)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:87)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:39)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:70)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _de_menu (res://tests/casillas.gd:154)
+         [3] <anonymous lambda> (res://tests/casillas.gd:78)
+         [4] _init (res://tests/casillas.gd:78)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:87)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:112)
+WARNING: Grilla: 'desarmar' choca con 'guia' en X; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:116)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'vender_alimento' choca con 'comerciante' en Q; va a A
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_alimento' choca con 'vender_alimento' en A; va a S
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_madera' choca con 'comprar_alimento' en S; va a D
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+WARNING: Grilla: 'comprar_piedra' choca con 'comprar_madera' en D; va a F
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _ubicar_investigaciones (res://src/game/controller.gd:518)
+         [1] commands (res://src/game/controller.gd:499)
+         [2] _init (res://tests/casillas.gd:32)
+ESCUELA tawantinsuyu: Yachaywasi (4) (kallanka_real)
+ESCUELA tawantinsuyu capital: Yachaywasi (4) (centro)
+ESCUELA mapuches: Trawün de los weupife (4) (parlamento)
+ESCUELA mapuches capital: Trawün de los weupife (4) (lof)
+ESCUELA guaranies: Óga guasu (4) (tava)
+ESCUELA guaranies capital: Óga guasu (4) (centro)
+ESCUELA etiopia: Talleres de Gondar (4) (gondar)
+ESCUELA etiopia capital: Talleres de Gondar (4) (centro)
+ESCUELA palmares: Oficinas do Macaco (3) (quilombo_central)
+ESCUELA palmares capital: Oficinas do Macaco (3) (centro)
+ESCUELA ayutthaya capital: Phra Khlang (4) (centro)
+CASILLAS: 700 grillas revisadas, OK
+WARNING: 40105 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+SALIDA=0

@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1266 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3049997918 · esperado 3049997918 · igual
+ronda 1: 26.3 fps · cuadro 38.03 ms (peor 125) · vista 8.96 · simulación 18.40 · render CPU 4.31 · GPU 27.23 ms · 3149 llamadas · 20745 mil triángulos
+    CPU: 2.07 núcleos en total · hilo principal 0.79
+    velocidad lograda: ×0.99 (4 s de juego en 4.03 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 4.88 ms · proceso del árbol 86.07 ms por cuadro (proceso/79)
+    instantánea 4.02 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.36)
+    hilo principal mientras corre la simulación 22.70 ms · con la simulación quieta 15.09 ms por cuadro · cuadros con el hilo corriendo 60 % · _process salteados 3.6 por cuadro
+    publicar: unidades 2.38 · edificios 2.05 · recursos 0.04 · nuevas 0.02 ms por cuadro
+    vista: unidades 6.17 ms (animación 1.90, actualizar 1.28, coros 0.15) · edificios 0.03 ms por cuadro
+LATENCIA fantasma: al día en 144 de 150 cuadros (96 %)
+LATENCIA bajo el mouse: al día en 150 de 150 cuadros (100 %)
+LATENCIA clic derecho a la marca: mediana 73.9 ms · media 214.2 · peor 1508.1 ms · 4.6 cuadros de media (40 clics)
+niebla: false · local 0
+FPS_PARTIDA minuto 40.6 · 742 unidades activas · 52 en pantalla · graficos alto · lod true · mediana 26.3 · min 26.3 · max 26.3
+WARNING: 7192 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+SALIDA=0

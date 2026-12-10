@@ -127,6 +127,90 @@ godot --path . -s tools/fps_partida.gd -- --cargar=user://pruebas/p98_ffa8_min40
 
 `fps_partida` imprime ahora la instantánea, las barreras (quién y cuántas por cuadro), el tiempo del hilo principal con la simulación corriendo y quieta, los cuadros con el hilo corriendo y los `_process` salteados.
 
+## Segunda parte
+
+### Pedido
+
+Del equipo técnico, los pasos siguientes de la sección 4: que el fantasma de la obra, el cursor y lo que hay bajo el mouse vuelvan a ir **en cada cuadro**, con lo que la simulación acepta (también el clic derecho en el muro y la obra de campo de `proceso/97`); el oyente y los sonidos con lugar, la cámara del observador y `--cine`, también en cada cuadro; pasar a la instantánea más `_process` que leen la simulación viva (ayudas, paneles, la Guía), y medir la latencia y los fps del 4 contra 4 tardío antes y después. Sin tocar `src/sim` ni el balance; el hash no cambia (827098674 con `proceso/97`).
+
+### Resumen
+
+| 4 contra 4 tardío (minuto 41, 747 unidades) | Antes (control salteado) | Después |
+|---|---|---|
+| **Fantasma de la obra sobre la casilla bajo el mouse** (el mouse avanza media casilla por cuadro) | 33 % de los cuadros | **96 %** |
+| **Lo que hay bajo el mouse** (`hovered`, entrando y saliendo de una figura) | 57 % | **100 %** |
+| Clic derecho → marca de la orden (por la entrada de verdad) | mediana 66 ms, 4,6 cuadros | mediana 74 ms, 4,6 cuadros (igual: el clic espera al hilo) |
+| fps (3 rondas; la máquina con dos torneos a la par, GPU 26 ms) | 26,4 | 26,2 (ruido) |
+| Instantánea y `al_publicar` por cuadro | 3,2 ms | 3,4 ms (en la primera parte, 2,4: las barras y los paneles pasaron ahí desde su `_process`) |
+| Hash de `test_determinism` | 827098674 | **827098674** |
+
+«Antes» es el mismo árbol con `--control_saltea=1` (`Controller.saltear_con_hilo`: el `_process` del control se saltea con el hilo corriendo, como en la primera parte). Los fps son más bajos que en la primera parte porque la máquina corría el torneo del hito (`proceso/99`) a la par; las dos columnas se midieron igual, una detrás de la otra. Salidas: [b_fps_4v4_saltea1](pruebas/b_fps_4v4_saltea1.txt), [b_fps_4v4_saltea0](pruebas/b_fps_4v4_saltea0.txt), [b_latencia_4v4_saltea1](pruebas/b_latencia_4v4_saltea1.txt), [b_latencia_4v4_saltea0](pruebas/b_latencia_4v4_saltea0.txt).
+
+### 1. El control con el hilo corriendo
+
+`controller.gd` sale de `LECTORES_VIVOS`: su `_process` corre en cada cuadro. Con la simulación quieta calcula como siempre y guarda lo que calculó; con el hilo corriendo (`SimHilo.libre()` falso) lee solo lo guardado. `Controller.al_publicar` (desde `main._instantanea`, con la simulación quieta, antes de la largada) borra lo de antes y deja calculado lo que rodea al mouse:
+
+- **lo que hay en cada casilla** (`_cf_suelo`, 17 × 17 casillas): el mismo `occupant` y la misma niebla que usa `pick`. Las figuras salen de la vista, como siempre;
+- **el cursor sobre cada blanco** de esa zona y sobre cada figura cercana, con las reglas de siempre (`_accion_blanco`, con el adarve de `proceso/97`), el resumen de lo elegido (`_resumen`: aldeanos, tropas, reunión) y las huellas fantasma;
+- **dónde entra la obra** (`_lugar`, 11 × 11 casillas): la misma `Sim.can_place` con la que la simulación acepta la orden, el costo y si alcanza (`_tipo`). La granja que se pega usa `MundoColocacion.pegar_granja_en`: la misma regla, con los vecinos ya juntados y los lugares guardados;
+- **el trazo del muro** mientras se arrastra (25 extremos alrededor del mouse): lugar, causa del hueco y pieza propia debajo de cada casilla (`plan_linea` lee todo por esas funciones).
+
+Lo que no está guardado (un salto largo del mouse) queda como estaba hasta el lote siguiente: `pick` da `PICK_DUDA`, el cursor queda el de antes y el fantasma no se mueve. **El clic** espera al hilo (la barrera de la entrada) y vuelve a calcular el lugar de la obra con la simulación quieta antes de mandar la orden (`_mouse_button`): lo que se coloca es lo que la simulación acepta.
+
+**Prueba nueva:** `tests/control_cruza.gd` compara, punto por punto alrededor del mouse, lo guardado (con `SimHilo.simular_corriendo`, que hace de cuenta que el hilo corre) con la simulación viva: el cursor con aldeanos y con tropas junto a enemigos y junto a un muro; el fantasma de casa, granja (pegada), cuartel y mantelete (obra de campo), y el trazo de empalizada. **1157 iguales, 0 distintos.** Los 175 «no se sabe» están todos en el borde: la prueba recorre 13 × 13 casillas, una vuelta más que lo guardado ([salida](pruebas/b_control_cruza.txt)).
+
+### 2. Audio, cine y cámara del observador, en cada cuadro
+
+- **Audio** (`audio.gd`): sale de la lista. El oyente sigue a la cámara, la mezcla baja la música y los bucles (trabajo, gentío, galope) se funden y se mueven en cada cuadro. Las pasadas por las entidades (bucles de trabajo, animales, golpes sueltos) y el cambio de música (que lee el pueblo) esperan al primer cuadro quieto, con sus relojes al día.
+- **`--cine`** (`cine.gd`): sale de la lista. La cámara y el seguimiento de la pelea van en cada cuadro. Las acciones de la toma (que cambian la simulación) y el seguimiento de las unidades esperan al cuadro quieto; mientras tanto, la cámara va hacia el último objetivo.
+- **Cámara del observador:** `_camara` (en `al_publicar`) decide adónde mirar y el zoom; `_seguir_camara` (en `_process`) lleva la cámara hacia ahí en cada cuadro sin leer la simulación.
+
+### 3. Más partes fuera de la simulación viva
+
+| Parte | Ahora |
+|---|---|
+| **Barras de vida** (`overlay.gd`) | Se juntan en `al_publicar` (vida, dueño, alto, obra, constructores); `_draw` corre en cada cuadro sobre la figura que mueve la vista. El rectángulo de selección sigue al mouse en cada cuadro |
+| **Bengalas, rueda y flecha del rumbo** (`ordenes_capa.gd`) | Su `_draw` no lee la simulación: van en cada cuadro |
+| **Ayuda flotante de la grilla** (`Hud.Tooltip`) | Vuelve a leer el comando en `Hud.al_publicar` |
+| **Grupos, cuenta grande, paneles de economía y de edad** | El redibujo se pide en `al_publicar` (grupo `instantanea`), no en `_process` |
+| **Guía (F7)** (`registro_guia.gd`) | Las lecciones de lo elegido, en `al_publicar`; el panel y el botón «Cómo se usa» se ubican en cada cuadro |
+| **Repetición** | El tiempo sale de la instantánea |
+
+`main._instantanea` llama a `al_publicar` en los nodos del grupo `instantanea`. `LECTORES_VIVOS` baja de 16 guiones (más la ayuda flotante) a 5: `panel_base`, `ondas_agua`, `consejos`, `panel_fin` y `mundo_capa`. Las lecturas de `sim.` en `src/game` quedan en **1649 en 54 archivos** (1652 en 55 en `main` con `proceso/97`; eran 1634 en la primera parte). La cuenta casi no baja porque las lecturas se mudan a `al_publicar`, donde corren con la simulación quieta. Lo que cambia es cuáles corren con el hilo andando: ninguna.
+
+### Pruebas
+
+| Prueba | Resultado |
+|---|---|
+| `test_determinism` | OK, hash **827098674** |
+| `control_cruza` (nueva) | OK, 0 distintos |
+| `test_opciones`, `grilla`, `casillas`, `combate_vista`, `test_replay`, `guardado`, `arte_guerra` | OK |
+| `tutorial_letra` (letra e indefenso) | OK (victoria a las 9:49; la derrota esperada, a las 8:18) |
+| `iconos` | 1 fallo **que viene de `main`**: en el taller de la IV de Ayutthaya, el ariete y la mejora `ingenieria_asedio` (`proceso/97`) comparten el ícono `ariete`. No se tocó (es de datos de `proceso/97`) |
+| `tests/murallas_asedio` | No existe en este árbol |
+| Autotest con ventana, `--civ=tawantinsuyu` y `--civ=etiopia` | **AUTOTEST: OK** en los dos, sin `SCRIPT ERROR` ([tawantinsuyu](pruebas/b_autotest_tawantinsuyu.txt), [etiopia](pruebas/b_autotest_etiopia.txt)) |
+
+### Tropiezos
+
+- El árbol del agente no tenía `.godot`, así que la primera prueba no encontraba ninguna `class_name`. Hizo falta `--import`.
+- La prueba buscaba el soldado por `fn`, pero en los datos se llama `funcion`. Falló y quedó colgada hasta el tope de 30 minutos; ahora tiene un reloj propio de 400 s.
+- La partida tardía es de IA contra IA, con el control apagado: la primera medida de la latencia dio 0 % en los dos casos. La herramienta lo prende para medir.
+- La máquina tenía el torneo del hito y otro torneo a la par; el lanzador privado esperó turno (`free -g` ≥ 6 GB y como mucho tres Godot).
+
+### Lo que falta
+
+- `consejos`, `mundo_capa`, `panel_base`, `panel_fin` y `ondas_agua` siguen salteándose con el hilo corriendo (los consejos revisan cada 5 s; las ondas leen el agua, que la simulación puede cambiar).
+- El clic sigue esperando al hilo (~70 ms de mediana). Para bajarlo, las órdenes tendrían que salir de lo guardado y entrar por el buzón sin esperar.
+- La red entre cuadros, como en la primera parte.
+
+### Cómo repetirlo
+
+```sh
+godot --headless --path . -s tests/control_cruza.gd -- --civ=guaranies --terreno=llano --nofog --mute
+godot --path . -s tools/fps_partida.gd -- --cargar=user://pruebas/p89_tardia_4v4.json --mute --rondas=1 --latencia=150 [--control_saltea=1]
+```
+
 ## Commits
 
 - `Proceso 98: la interfaz lee una instantánea y la simulación sigue entre cuadros (4v4 tardío 19,7 → 38,7 fps, FFA de 8 7,4 → 29,4)`
+- `Proceso 98 (segunda parte): el control, el audio, el cine y la cámara del observador en cada cuadro con el hilo corriendo (fantasma al día 33 → 96 %)`

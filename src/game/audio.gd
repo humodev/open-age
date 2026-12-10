@@ -530,12 +530,12 @@ func duck_db() -> float:
 
 ## Bucles de trabajo: donde trabajan tus aldeanos cerca de la cámara, el ruido de ese trabajo, más
 ## fuerte cuantos más son. Devuelve false si no hay bucles (vuelven los golpes sueltos de antes).
-func _trabajo(delta: float) -> bool:
+func _trabajo(delta: float, libre := true) -> bool:
 	var td: Dictionary = _vc().get("sonido", {}).get("trabajo", {})
 	if td.is_empty() or _bucles.is_empty():
 		return false
 	_bucle_t -= delta
-	if _bucle_t <= 0.0:
+	if _bucle_t <= 0.0 and libre:
 		_bucle_t = float(td.get("cada_s", 0.25))
 		var n := {}
 		var suma := {}
@@ -614,7 +614,7 @@ func _cerca(pos: Vector3, peso: float, sd: Variant) -> void:
 		_mundo(fs[_rng.randi() % fs.size()], pos, float(es.get("db", -16.0)), "esfuerzo", _prio("esfuerzo"))
 
 
-func _grabado(delta: float) -> void:
+func _grabado(delta: float, libre := true) -> void:
 	var sd: Dictionary = _vc().get("sonido", {})
 	var pc: Dictionary = sd.get("pelea", {})
 	if cam == null or pc.is_empty():
@@ -633,7 +633,7 @@ func _grabado(delta: float) -> void:
 		_carga_t = _clock
 		_mundo(cf[_rng.randi() % cf.size()], foco, float(ca.get("db", -12.0)), "carga", _prio("carga"))
 	_pelea_k = lerpf(_pelea_k, k, clampf(delta * 0.5, 0.0, 1.0))
-	_animales(delta, sd)
+	_animales(delta, sd, libre)
 	# Los dos bucles: fundido hacia su meta, como los de trabajo.
 	for nombre: String in _extra:
 		var b: Dictionary = _extra[nombre]
@@ -659,12 +659,12 @@ func _grabado(delta: float) -> void:
 
 ## Caballería y elefantes que se mueven a la vista cerca de la cámara (los propios, o los ajenos que
 ## se ven: nada detrás de la niebla): galope en bucle, relinchos y barritos sueltos.
-func _animales(delta: float, sd: Dictionary) -> void:
+func _animales(delta: float, sd: Dictionary, libre := true) -> void:
 	var ga: Dictionary = sd.get("galope", {})
 	if ga.is_empty() or sim == null:
 		return
 	_anim_t -= delta
-	if _anim_t > 0.0:
+	if _anim_t > 0.0 or not libre:
 		return
 	var cada := float(ga.get("cada_s", 0.3))
 	_anim_t = cada
@@ -853,23 +853,25 @@ func on_events(events: Array) -> void:
 
 ## Ruido de trabajo: aldeanos cerca de la cámara talando, picando, recolectando o construyendo.
 func _process(delta: float) -> void:
-	delta = SimHilo.lista(self, delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
-	if delta < 0.0:
-		return
+	# --- proceso/98 (segunda parte) --- cada cuadro, también con el hilo corriendo: el oyente, la
+	# mezcla y el fundido de los bucles no leen la simulación; las pasadas por las entidades (los
+	# bucles de trabajo, los animales, los golpes sueltos) esperan al primer cuadro con la
+	# simulación quieta, con sus relojes al día.
 	_clock += delta
 	if sim == null:
 		return
-	if _mood != "menu":
+	var libre := SimHilo.libre()
+	if _mood != "menu" and libre: # (la música del pueblo lee la simulación al cambiar)
 		music("combate" if _clock < _combat_until else "paz")
 	# --- proceso 72 ---
 	_mover_oyente()
 	_mezclar(delta)
-	_grabado(delta) # --- grabado (proceso/93) ---
-	if _trabajo(delta):
+	_grabado(delta, libre) # --- grabado (proceso/93) ---
+	if _trabajo(delta, libre):
 		return
 	# --- fin proceso 72 ---
 	_work_t -= delta
-	if _work_t > 0.0:
+	if _work_t > 0.0 or not libre:
 		return
 	_work_t = 0.35
 	var tries := 0

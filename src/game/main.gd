@@ -1801,6 +1801,8 @@ func _instantanea() -> void:
 	var t0 := Time.get_ticks_usec()
 	inst = Instantanea.armar(sim, local, ctrl, inst)
 	hud.al_publicar(inst)
+	ctrl.al_publicar(inst) # --- proceso/98 (segunda parte) --- lo que el control lee con el hilo corriendo
+	get_tree().call_group("instantanea", "al_publicar", inst) # --- proceso/98 (segunda parte) --- la capa de barras, paneles, grupos, la guía
 	if _obs != null:
 		_obs.al_publicar(inst)
 	inst_us += Time.get_ticks_usec() - t0
