@@ -1,0 +1,4 @@
+  antes · 6 × jinete contra centro (2400 pv): le sacan 1044 en 90 s
+  antes · 6 × jinete contra casa (450 pv): cae a los 29 s
+  antes · 6 × guerrero contra centro (2400 pv): le sacan 519 en 90 s
+  antes · 6 × hondero contra centro (2400 pv): le sacan 69 en 90 s

@@ -133,6 +133,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Costo.** M con la forma a): simulación (guarnición en tramos y viaje por la cadena), IA (la tortuga sube distancia al muro cuando la atacan), interfaz (botón y figura arriba), arte (posición de la gente sobre las piezas modulares de `proceso/64`). La b) es L.
 **Recomendación:** **hacer ya**, forma a). Consulta **C-130**.
 
+> **Aplicada (2026-12-10, `proceso/97-murallas-asedio-carga`, C-130 a).** Adarve visible en muralla, puerta y torre de piedra (2, 2 y 3 lugares): se sube con clic derecho, se camina por la cadena de tramos (búsqueda en anchura sobre los tramos propios, sin otro mapa de caminos), la distancia tira +1 casilla y recibe 75 % de la distancia y 50 % del asedio, el cuerpo a cuerpo de abajo no la alcanza y el de arriba defiende la puerta. Los de empalizada tienen tiro desde la cerca. La IA sube su distancia cuando la atacan. En el muro de Ayutthaya, 8 arqueros arriba le ganan a 8 de abajo (2 vivos y 8 muertos; abajo, 0 y 5).
+
 ## B2. Ingenieros de asedio: armar el asedio en el campo
 
 **Qué hace el AoE4.** Una mejora de la II («Ingeniería de asedio») deja que la infantería arme arietes y torres de asedio en el campo, con madera, sin taller. Es la base de los ataques de la II contra torres y murallas, y de la respuesta a una base amurallada.
@@ -143,6 +145,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Valor.** Diversión: alto. Competencia: muy alto: es el contrajuego a la tortuga y a las torres más fuertes de C-118, y abre el ataque temprano a la base.
 **Costo.** M. Simulación (obra puesta por soldados, no por aldeanos), IA (rush y castillo rápido la usan contra torres y muros), interfaz (botón en la grilla del soldado), arte (la obra del ariete en etapas, ya existe el andamio de `proceso/71`).
 **Recomendación:** **hacer ya**. Consulta **C-131**.
+
+> **Aplicada (2026-12-10, `proceso/97`, C-131 a).** Mejora *Ingeniería de asedio* (II, cuartel). La infantería de a pie arma el ariete de campo (150 de madera, 15 s con cuatro) o, incas y guaraníes, el mantelete, que cubre de las flechas a los que van detrás (la puerta cae 16 s antes y llegan 5 de 6 en lugar de 3). Entró junto con B1. La IA la usa contra bases amuralladas.
 
 ## B3. Emplazamientos en torres y muros
 
@@ -165,6 +169,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Valor.** Medio (claridad del saqueo; ayuda al hostigador, que ya está alto).
 **Costo.** S–M (simulación y vista; la antorcha ya existe como arma en `arte_animaciones.json`).
 **Recomendación:** **después**; primero revisar en datos cuánto pega hoy la distancia a los edificios.
+
+> **Propuesta aplicada por defecto (2026-12-10, `proceso/97`, C-135, para que el autor la confirme).** Antorcha para todo el cuerpo a cuerpo, montados incluidos, pareja por edad y según el material (la madera arde entera, la piedra al 55 %, los muros de piedra no arden); el aldeano quema el asedio. Los incendiarios conservan su bono. Ver la nota en C-135.
 
 ## B6. Red de fortalezas (el bono defensivo de la alarma)
 
@@ -297,8 +303,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 | 3 | **A3** · ✔ aplicada (`proceso/84`) · Formación que se suelta al contacto y vuelve a formar | S–M | — |
 | 4 | **A4** · Carga de caballería, con el lancero que la frena y el pisotón del elefante | M | **C-128** |
 | 5 | **A5** · Aceleración, frenado y giro (por defecto, solo montados y elefantes) | M | **C-129** |
-| 6 | **B1** · Gente sobre la muralla (adarve visible) y tiro desde la cerca | M | **C-130** |
-| 7 | **B2** · Ingenieros de asedio: la infantería arma el ariete en el campo | M | **C-131** |
+| 6 | **B1** · ✔ aplicada (`proceso/97`) · Gente sobre la muralla (adarve visible) y tiro desde la cerca | M | **C-130** |
+| 7 | **B2** · ✔ aplicada (`proceso/97`) · Ingenieros de asedio: la infantería arma el ariete en el campo | M | **C-131** |
 
 Orden de trabajo: A1, A2 y A3 juntas (tocan lo mismo: `_separate`, `_do_attack`, `SimGroups`) y se miden con `movimiento_qol` (caso nuevo de choque frontal) y el `bench`; después A4 y A5; después B1 y B2 con un torneo de expertos dirigido (`--con=tortuga,rush,fast_castle`). Torneo grande, uno al final de la oleada (por hito, no por cambio).
 
