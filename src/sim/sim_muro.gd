@@ -414,11 +414,17 @@ func _tras_mantelete(a: SimEntity, t: SimEntity) -> bool:
 
 # ---------------------------------------------------------------- Ingenieros de asedio
 
-## La obra de campo de `pid` ("" si no tiene la mejora).
-func obra_de(pid: int) -> String:
+## La obra de campo del pueblo de `pid`, tenga o no la mejora ("" si no tiene ninguna).
+func obra_de_civ(pid: int) -> String:
 	var ing: Dictionary = sim.data.reglas.get("ingenieros", {})
 	var t := String(sim.dp(pid).civ.get("obra_campo", ing.get("obra", "")))
-	if t == "" or not sim.dp(pid).edificios.has(t):
+	return t if t != "" and sim.dp(pid).edificios.has(t) else ""
+
+
+## La obra de campo de `pid` ("" si no tiene la mejora).
+func obra_de(pid: int) -> String:
+	var t := obra_de_civ(pid)
+	if t == "":
 		return ""
 	var tec := String(sim.dp(pid).edificios[t].get("requiere_tec", ""))
 	if tec != "" and not (sim.players[pid]["techs"] as Dictionary).has(tec):

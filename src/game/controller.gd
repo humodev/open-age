@@ -1795,7 +1795,9 @@ func effects_text(efectos: Array) -> String:
 			# --- fin paso 4 ---
 			# --- paso 6 --- saberes propios
 			"habilita":
-				parts.append("Permite construir: %s" % ", ".join((ef["edificios"] as Array).map(func(t: String) -> String: return String(sim.dp(local).edificios.get(t, {}).get("nombre", t)))))
+				# --- proceso/97 --- solo lo que tiene este pueblo (Ingeniería de asedio: el ariete o el mantelete)
+				var hab: Array = (ef.get("edificios", []) as Array).filter(func(t: String) -> bool: return sim.dp(local).edificios.has(t) and (not sim.dp(local).edificios[t].has("se_arma") or sim.muros.obra_de_civ(local) == t))
+				parts.append("Permite construir: %s" % ", ".join(hab.map(func(t: String) -> String: return String(sim.dp(local).edificios.get(t, {}).get("nombre", t)))))
 			"relevo_pct":
 				parts.append("El relevo cura %d%% más" % ef["pct"])
 			"arreo_extra":
