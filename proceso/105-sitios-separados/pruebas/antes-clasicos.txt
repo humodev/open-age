@@ -1,0 +1,121 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+Edificios que tiran (ancho: alcance con mejoras): [[4, 11000], [2, 10500], [1, 10000], [3, 8000]]; reglas.sitios.separacion: { "alcance_max": 11000, "ancho_max": 4, "margen": 2000 }
+mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms  | sitio-sitio min (cas.)  sitio-capital min (cas.)  cubre max  sitios en orden (peor %)
+   ✗ llano/ 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+llano         2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  166  |  19.8   52.3  2  0
+   ✗ llano/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+llano         3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  216  |  17.1   43.0  2  0
+llano         4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  252  |  27.0   42.4  1  0
+llano         5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  302  |  35.1   41.4  1  0
+llano         6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  350  |  42.4   40.8  1  0
+llano         7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  414  |  42.4   41.1  1  0
+llano         8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  447  |  42.4   42.0  1  0
+   ✗ montana/ 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+montana       2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  169  |  19.8   52.3  2  0
+   ✗ montana/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+montana       3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  244  |  15.5   44.4  2  0
+montana       4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  279  |  27.0   42.4  1  0
+montana       5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  370  |  35.1   41.4  1  0
+montana       6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  624  |  42.4   40.8  1  0
+montana       7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  548  |  42.4   41.1  1  0
+montana       8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  571  |  41.1   40.8  1  0
+rio           2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  186  |  42.5   55.7  1  0
+rio           3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  276  |  32.7   40.5  1  0
+rio           4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  297  |  27.0   42.4  1  0
+rio           5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  388  |  35.1   41.4  1  0
+rio           6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  581  |  42.4   40.8  1  0
+rio           7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  466  |  42.4   41.1  1  0
+rio           8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  635  |  42.4   42.0  1  0
+bosque        2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  207  |   0.0  1073741.8  0  0
+   ✗ bosque/ 3j semilla 3003: un edificio que tira puede cubrir 3 sitios
+bosque        3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  281  |  14.1   40.2  3  0
+bosque        4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  307  |  27.0   42.4  1  0
+bosque        5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  398  |  30.0   41.4  1  0
+bosque        6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  457  |  42.4   40.8  1  0
+bosque        7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  673  |  43.2   39.7  1  0
+bosque        8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  626  |  41.7   39.4  1  0
+valle         2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  244  |  42.5   55.7  1  0
+   ✗ valle/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+valle         3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  422  |  13.9   44.4  2  0
+   ✗ valle/ 4j semilla 3004: un edificio que tira puede cubrir 2 sitios
+valle         4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  570  |  23.2   42.4  2  0
+valle         5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  643  |  30.0   41.4  1  0
+valle         6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  813  |  42.4   40.8  1  0
+valle         7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1003  |  42.4   41.1  1  0
+valle         8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1173  |  40.5   39.8  1  0
+   ✗ altiplano/ 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+altiplano     2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  190  |  19.8   52.3  2  0
+   ✗ altiplano/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+altiplano     3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  417  |  15.5   44.4  2  0
+altiplano     4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  471  |  27.0   42.4  1  0
+altiplano     5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  587  |  35.1   41.4  1  0
+altiplano     6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  668  |  42.4   40.8  1  0
+altiplano     7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  792  |  42.4   41.1  1  0
+altiplano     8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  975  |  42.4   42.0  1  0
+bosque_templado   2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  253  |  42.5   55.7  1  0
+bosque_templado   3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  495  |  29.7   44.4  1  0
+   ✗ bosque_templado/ 4j semilla 3004: un edificio que tira puede cubrir 2 sitios
+bosque_templado   4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  585  |  23.2   42.4  2  0
+bosque_templado   5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  724  |  30.0   41.4  1  0
+bosque_templado   6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  948  |  42.4   40.8  1  0
+bosque_templado   7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1131  |  42.4   40.7  1  0
+bosque_templado   8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1262  |  42.4   42.0  1  0
+selva         2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  462  |  42.5   55.7  1  0
+   ✗ selva/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+selva         3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  509  |  13.5   43.8  2  0
+selva         4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  630  |  39.6   42.4  1  0
+selva         5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  776  |  42.0   41.4  1  0
+selva         6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  935  |  42.4   38.9  1  0
+selva         7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1145  |  41.7   40.3  1  0
+selva         8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1373  |  42.3   38.1  1  0
+   ✗ mesetas/ 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+mesetas       2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  200  |  19.8   52.3  2  0
+   ✗ mesetas/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+mesetas       3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  398  |  15.5   44.4  2  0
+mesetas       4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  545  |  27.0   42.4  1  0
+mesetas       5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  641  |  35.1   41.4  1  0
+mesetas       6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  741  |  42.4   40.8  1  0
+mesetas       7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1043  |  42.4   41.1  1  0
+mesetas       8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1039  |  42.4   42.0  1  0
+delta         2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  233  |  42.5   55.7  1  0
+   ✗ delta/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+delta         3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  441  |  15.7   44.0  2  0
+   ✗ delta/ 4j semilla 3004: un edificio que tira puede cubrir 2 sitios
+delta         4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  564  |  22.4   42.4  2  0
+delta         5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  914  |  42.0   41.4  1  0
+delta         6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  828  |  43.4   40.3  1  0
+delta         7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1014  |  41.7   40.4  1  0
+delta         8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1186  |  42.4   42.0  1  0
+   ✗ sierra/ 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+sierra        2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  215  |  19.8   52.3  2  0
+   ✗ sierra/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+sierra        3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  439  |  15.5   44.4  2  0
+sierra        4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  538  |  27.0   42.4  1  0
+sierra        5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  665  |  35.1   41.4  1  0
+sierra        6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  910  |  42.4   40.8  1  0
+sierra        7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  926  |  42.4   41.1  1  0
+sierra        8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1105  |  42.4   42.0  1  0
+islas         2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  290  |   0.0   52.3  1  0
+   ✗ islas/ 3j semilla 3003: un edificio que tira puede cubrir 4 sitios
+islas         3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  707  |   8.0   45.2  4  0
+   ✗ islas/ 4j semilla 3004: un edificio que tira puede cubrir 5 sitios
+islas         4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1066  |  10.0   48.6  5  0
+   ✗ islas/ 5j semilla 3005: un edificio que tira puede cubrir 6 sitios
+islas         5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1359  |  11.0   55.0  6  0
+   ✗ islas/ 6j semilla 3006: un edificio que tira puede cubrir 5 sitios
+islas         6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1771  |  11.0   61.1  5  0
+   ✗ islas/ 7j semilla 3007: un edificio que tira puede cubrir 8 sitios
+islas         7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  2432  |   3.0   70.3  8  0
+   ✗ islas/ 8j semilla 3008: un edificio que tira puede cubrir 7 sitios
+islas         8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  2937  |   7.0   75.8  7  0
+   ✗ fortines/ 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+fortines      2         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  202  |  19.8   52.3  2  0
+   ✗ fortines/ 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+fortines      3         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  521  |  15.5   44.4  2  0
+fortines      4         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  522  |  27.0   42.4  1  0
+fortines      5         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  762  |  35.1   41.4  1  0
+fortines      6         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  760  |  42.4   40.8  1  0
+fortines      7         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  932  |  42.4   41.1  1  0
+fortines      8         1                0              0                         0                    0  comida 0, roca 0, riqueza 0, arbol 0  1073741824 vetas, 1073741824              0  1135  |  42.4   42.0  1  0
+MAPAS VALIDOS: 25 problemas

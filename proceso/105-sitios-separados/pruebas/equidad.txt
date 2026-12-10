@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+neutrales, 2 jugadores : al menos 2; peor diferencia 0 %
+neutrales, 4 jugadores juntos: al menos 2; peor diferencia 0 %
+neutrales, 6 jugadores juntos: al menos 2; peor diferencia 0 %
+neutrales, 8 jugadores juntos: al menos 2; peor diferencia 1 %
+neutrales, 4 jugadores grande: al menos 3; peor diferencia 0 %
+neutrales, 3 jugadores : al menos 3; peor diferencia 2 %
+neutrales, 4 jugadores : al menos 4; peor diferencia 0 %
+neutrales, 6 jugadores : al menos 3; peor diferencia 2 %
+neutrales, 8 jugadores : al menos 4; peor diferencia 1 %
+3 jugadores: camino promedio a las otras bases, peor diferencia 6 %;  recursos a 22 casillas, peor diferencia { "arbusto": 0, "arbol": 10, "roca": 0, "riqueza": 0 }
+4 jugadores: camino promedio a las otras bases, peor diferencia 3 %;  recursos a 22 casillas, peor diferencia { "arbusto": 0, "arbol": 4, "roca": 0, "riqueza": 0 }
+5 jugadores: camino promedio a las otras bases, peor diferencia 5 %;  recursos a 22 casillas, peor diferencia { "arbusto": 0, "arbol": 12, "roca": 0, "riqueza": 0 }
+6 jugadores: camino promedio a las otras bases, peor diferencia 4 %;  recursos a 22 casillas, peor diferencia { "arbusto": 0, "arbol": 11, "roca": 0, "riqueza": 0 }
+7 jugadores: camino promedio a las otras bases, peor diferencia 4 %;  recursos a 22 casillas, peor diferencia { "arbusto": 0, "arbol": 11, "roca": 0, "riqueza": 0 }
+8 jugadores: camino promedio a las otras bases, peor diferencia 4 %;  recursos a 22 casillas, peor diferencia { "arbusto": 0, "arbol": 17, "roca": 0, "riqueza": 0 }
+EQUIDAD: OK
