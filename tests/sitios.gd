@@ -15,6 +15,7 @@ func _init() -> void:
 					if e.alive and e.def.get("sagrado", false):
 						n += 1
 				worst = mini(worst, n)
+				s.soltar() # --- proceso 95 --- sin esto las 144 partidas quedan vivas y la prueba pasa los 4 GB
 			if worst < np:
 				fails += 1
 				print("  FALLA %s con %d jugadores: %d sitios" % [t, np, worst])

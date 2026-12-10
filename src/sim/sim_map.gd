@@ -236,7 +236,9 @@ func find_path(from: Vector2i, to: Vector2i, pid: int = -1) -> Array[Vector2i]:
 		if _pcache.size() >= int(path_cfg["max_entradas"]):
 			_pcache.clear()
 			_enclosed.clear()
-		_pcache[key] = [r, to, _ver_block, _ver_open, now, r[r.size() - 1] == to]
+		# --- proceso 95 --- una copia: quien pide el camino lo consume (lo vacía) y, compartido, dejaba
+		# la entrada vacía; tras cargar una foto la copia no se compartía y las dos partidas divergían.
+		_pcache[key] = [r.duplicate(), to, _ver_block, _ver_open, now, r[r.size() - 1] == to]
 	return r
 
 
