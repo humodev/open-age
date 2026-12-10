@@ -1,0 +1,80 @@
+{
+  "_doc": "Modo observador y de relato (proceso/94, src/game/observador/). Lo leen Observador, ObsResumen y ObsRegistro: nada de esto es balance. El resumen se arma cada «resumen_ticks» ticks con una sola pasada por las entidades; el dibujo se refresca cada «redibujo_s».",
+  "resumen_ticks": 5,
+  "redibujo_s": 0.25,
+  "compacto_ancho_px": 430,
+  "centro_ancho_px": 300,
+  "cola_max": 7,
+  "cola_max_compacto": 5,
+  "tira_modos": ["puntaje", "ejercito", "economia"],
+  "tira_nombres": { "puntaje": "Puntaje", "ejercito": "Valor del ejército", "economia": "Ingreso por minuto" },
+  "paginas": [
+    { "id": "economia", "nombre": "Economía", "columnas": ["recolectado", "ingreso", "ocioso_s", "aldeanos_muertos", "comercio"] },
+    { "id": "combate", "nombre": "Combate", "columnas": ["bajas", "muertes", "valor_destruido", "valor_perdido", "ejercito"] },
+    { "id": "progreso", "nombre": "Progreso", "columnas": ["edad_ii", "edad_iii", "edad_iv", "mejoras", "sitios", "puntaje"] }
+  ],
+  "columnas": {
+    "recolectado": "Juntado", "ingreso": "Por min", "ocioso_s": "Ocioso", "aldeanos_muertos": "Ald. muertos", "comercio": "Comercio",
+    "bajas": "Bajas", "muertes": "Muertes", "valor_destruido": "Destruido", "valor_perdido": "Perdido", "ejercito": "Ejército",
+    "edad_ii": "II", "edad_iii": "III", "edad_iv": "IV", "mejoras": "Mejoras", "sitios": "Sitios", "puntaje": "Puntaje"
+  },
+  "teclas": {
+    "_doc": "Teclas del observador (el controlador está apagado: no chocan con las de jugar). Nombres de OS.find_keycode_from_string. La vista limpia es la tecla del modo foto de Opciones → Teclas (O).",
+    "vision_todo": "0",
+    "pagina": "Tab",
+    "tira": "T",
+    "seguir_pelea": "F",
+    "suceso": "Space",
+    "director": "C",
+    "tarjetas": "P",
+    "produccion": "Q",
+    "ejercitos_minimapa": "M"
+  },
+  "registro": {
+    "_doc": "Sucesos para la línea de tiempo y las estadísticas que la simulación no lleva. Una pelea es una celda de «pelea_celda» casillas con «pelea_muertes» muertes o más, sin pausas de más de «pelea_ventana_s»; una incursión, «incursion_aldeanos» aldeanos muertos en la misma pelea. Las muestras (cada «muestra_s») van en la repetición para volver a las estadísticas al saltar.",
+    "pelea_celda": 14,
+    "pelea_muertes": 6,
+    "pelea_ventana_s": 12,
+    "incursion_aldeanos": 4,
+    "muestra_s": 10
+  },
+  "camara": {
+    "_doc": "Cámara del relator (reusa el suavizado de --cine, proceso/75). «calor_celda» casillas por celda del calor de la pelea, que se apaga con «calor_tau_s»; la pelea se sigue desde «pelea_minima» golpes. El director va a la pelea más grande, si no al último suceso de menos de «suceso_vigente_s», y si no recorre las bases cada «giro_s». «suave_s»: constante de tiempo del seguimiento; «mano_casillas»: si la cámara se movió a mano más que eso, se apaga el modo.",
+    "calor_celda": 10,
+    "calor_tau_s": 3.0,
+    "pelea_minima": 6.0,
+    "suceso_vigente_s": 20,
+    "giro_s": 14,
+    "suave_s": 0.9,
+    "zoom_pelea": 30.0,
+    "zoom_base": 36.0,
+    "mano_casillas": 2.5,
+    "salto_atras_s": 10
+  },
+  "minimapa": { "celda": 8, "radio_min_px": 3.0, "radio_por_raiz": 0.22, "alfa": 0.45 },
+  "tarjetas_s": 7,
+  "relojes": { "hito_iv": true, "tiempo_siempre": true, "hitos_caidos_desde": 1 },
+  "marcas": {
+    "_doc": "Color e ícono de cada suceso en la línea de tiempo (íconos de Glyphs).",
+    "edad": { "color": "e3b23c", "icono": "hito", "nombre": "Edad" },
+    "hito": { "color": "c9a25a", "icono": "hito_logro", "nombre": "Hito en obra" },
+    "hito_iv": { "color": "ff5a26", "icono": "hito_logro", "nombre": "Hito de la IV en obra" },
+    "hito_cae": { "color": "ff5a26", "icono": "fortaleza", "nombre": "Hito destruido" },
+    "maravilla": { "color": "e8b530", "icono": "hito", "nombre": "Maravilla" },
+    "sitio": { "color": "85f2c4", "icono": "bengala", "nombre": "Sitio tomado" },
+    "pelea": { "color": "d0473a", "icono": "atacar", "nombre": "Pelea" },
+    "incursion": { "color": "ff8a3a", "icono": "aldeano", "nombre": "Incursión" },
+    "derrota": { "color": "9a958c", "icono": "detener", "nombre": "Derrota" },
+    "victoria": { "color": "e3b23c", "icono": "hito_logro", "nombre": "Victoria" }
+  },
+  "mecanicas": {
+    "_doc": "Contador de la mecánica propia de cada pueblo. Tipos: recurso (clave, con su tope), unidades y edificios (cuántos), cabezas (ganado en esos edificios), obra (avance de ese edificio en obra), registro (sucesos contados: kawin, mudanzas), via (cuál de esos edificios levantó).",
+    "tawantinsuyu": [ { "nombre": "Mit'a", "tipo": "recurso", "clave": "mita", "icono": "carga" } ],
+    "palmares": [ { "nombre": "Fama", "tipo": "recurso", "clave": "fama", "icono": "pob" } ],
+    "mapuches": [ { "nombre": "Kawiñ", "tipo": "registro", "clave": "kawin", "icono": "corral" }, { "nombre": "Ganado", "tipo": "cabezas", "tipos": ["corral"], "icono": "corral" } ],
+    "etiopia": [ { "nombre": "Corte nueva", "tipo": "obra", "tipos": ["corte_nueva"], "icono": "carpa" }, { "nombre": "Mudanzas", "tipo": "registro", "clave": "mudanzas", "icono": "carpa" } ],
+    "ayutthaya": [ { "nombre": "Elefantes", "tipo": "unidades", "tipos": ["elefante_rey", "chang_suek"], "icono": "elefante" }, { "nombre": "Barrios", "tipo": "edificios", "tipos": ["barrio_japones", "barrio_portugues", "barrio_chinos"], "icono": "barrio_japones" } ],
+    "guaranies": [ { "nombre": "Rozas", "tipo": "edificios", "tipos": ["granja"], "icono": "granja" }, { "nombre": "Vía", "tipo": "via", "vias": { "mision": "misión", "monte": "monte" }, "icono": "decision" } ]
+  },
+  "dificultades": { "facil": "Fácil", "normal": "Normal", "dificil": "Difícil", "experta": "Experta" }
+}

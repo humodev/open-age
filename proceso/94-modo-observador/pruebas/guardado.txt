@@ -1,0 +1,12 @@
+Running as unit: run-p3751980-i3761637.scope; invocation ID: cb7bd2ea2bdb46cf84f52cea722ae5d6
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+1v1 en el minuto 3                 comandos=6 · hash en T 3332417787 / cargada 3332417787 · carga 1949 ms · en T2 1703406456 / 1703406456 → OK
+2v2 en el minuto 5                 comandos=9 · hash en T 3643606659 / cargada 3643606659 · carga 11298 ms · en T2 2966869021 / 2966869021 → OK
+campaña etiopía 1 en el minuto 2   comandos=5 · hash en T 1000950637 / cargada 1000950637 · carga 1868 ms · en T2 1650992907 / 1650992907 → OK
+foto 1v1 en el minuto 3                2276 entidades · foto 57 KB en 145 ms · carga 371 ms (armar 159) · T+600 1967742402 / 1967742402 · foto igual true → OK
+foto 2v2 en el minuto 5                3151 entidades · foto 90 KB en 211 ms · carga 580 ms (armar 274) · T+600 1687493361 / 1687493361 · foto igual true → OK
+foto 4v4 en el minuto 4                5144 entidades · foto 142 KB en 381 ms · carga 1032 ms (armar 458) · T+600 486351085 / 486351085 · foto igual true → OK
+foto campaña etiopía 1 en el minuto 2  1826 entidades · foto 70 KB en 107 ms · carga 289 ms (armar 112) · T+600 2520543833 / 2520543833 · foto igual false → FALLO
+archivo 1v1 de 7 min, salto al 6       fotos [3000.0] · carga 357 ms · salto desde 3000 en 1290 ms · OK
+GUARDADO: FALLO (1)

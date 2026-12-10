@@ -192,10 +192,12 @@ static func _armar0(d: Dictionary) -> Sim:
 
 
 ## Re-simula hasta `hasta` o hasta gastar `ms` milisegundos (-1: sin tope). Devuelve si llegó.
-static func avanzar(s: Sim, hasta: int, ms: int = -1) -> bool:
+static func avanzar(s: Sim, hasta: int, ms: int = -1, al_paso: Callable = Callable()) -> bool:
 	var t0 := Time.get_ticks_msec()
 	while s.tick < hasta:
 		s.step()
+		if al_paso.is_valid(): # --- modo observador (proceso/94) --- los sucesos al registro
+			al_paso.call(s.events)
 		if ms >= 0 and Time.get_ticks_msec() - t0 >= ms:
 			break
 	return s.tick >= hasta
@@ -204,7 +206,7 @@ static func avanzar(s: Sim, hasta: int, ms: int = -1) -> bool:
 ## Lo que identifica la partida dentro del guardado (sin comandos ni estado).
 static func meta_de(d: Dictionary) -> Dictionary:
 	var m := d.duplicate(true)
-	for k in ["comandos", "tick", "hash", "ms", "version", "civs", "terreno", "foto", "fotos", "fotos_ticks", "_ruta"]:
+	for k in ["comandos", "tick", "hash", "ms", "version", "civs", "terreno", "foto", "fotos", "fotos_ticks", "_ruta", "obs"]:
 		m.erase(k)
 	return m
 
