@@ -34,7 +34,7 @@
   "casa": "local/colonial_casa_taipa",
   "cuartel": "local/colonial_cuartel",
   "torre": "local/colonial_garita",
-  "deposito": "local/colonial_almacen",
+  "deposito": "recinto/colonial_almacen_kit",
   "centro": "recinto/paulistas_centro",
   "mercado": "recinto/paulistas_mercado",
   "fortaleza": "recinto/paulistas_fortaleza",

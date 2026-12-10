@@ -17,7 +17,7 @@
   "casa": "recinto/colonial_casa_castilla",
   "cuartel": "local/colonial_cuartel",
   "torre": "local/colonial_garita",
-  "deposito": "local/colonial_almacen",
+  "deposito": "recinto/colonial_almacen_kit",
   "centro": "recinto/castilla_centro",
   "mercado": "recinto/castilla_mercado",
   "fortaleza": "recinto/castilla_fortaleza",

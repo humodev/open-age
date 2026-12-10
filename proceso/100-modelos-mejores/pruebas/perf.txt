@@ -1,0 +1,20 @@
+== bajo (kit apagado por el preset)
+perf: 59 fps · tick 156 · 414 entidades activas · 1930 objetos dibujados · 3790 mil triángulos · texturas 545 MB · video 667 MB
+perf: 60 fps · tick 209 · 414 entidades activas · 1938 objetos dibujados · 3663 mil triángulos · texturas 545 MB · video 667 MB
+perf: 60 fps · tick 262 · 414 entidades activas · 1967 objetos dibujados · 3594 mil triángulos · texturas 545 MB · video 668 MB
+perf: 57 fps · tick 315 · 415 entidades activas · 2117 objetos dibujados · 2960 mil triángulos · texturas 545 MB · video 671 MB
+== medio (kit)
+perf: 75 fps · tick 158 · 414 entidades activas · 2930 objetos dibujados · 4879 mil triángulos · texturas 655 MB · video 786 MB
+perf: 70 fps · tick 212 · 414 entidades activas · 2938 objetos dibujados · 4753 mil triángulos · texturas 655 MB · video 786 MB
+perf: 60 fps · tick 267 · 414 entidades activas · 2979 objetos dibujados · 4646 mil triángulos · texturas 655 MB · video 789 MB
+perf: 56 fps · tick 320 · 415 entidades activas · 2464 objetos dibujados · 1604 mil triángulos · texturas 655 MB · video 792 MB
+== alto (kit)
+perf: 47 fps · tick 152 · 414 entidades activas · 4191 objetos dibujados · 8921 mil triángulos · texturas 799 MB · video 935 MB
+perf: 48 fps · tick 204 · 414 entidades activas · 4204 objetos dibujados · 9022 mil triángulos · texturas 799 MB · video 934 MB
+perf: 45 fps · tick 256 · 414 entidades activas · 4219 objetos dibujados · 8805 mil triángulos · texturas 799 MB · video 936 MB
+perf: 47 fps · tick 307 · 415 entidades activas · 4341 objetos dibujados · 7690 mil triángulos · texturas 800 MB · video 939 MB
+== alto sin kit (muros de proceso/64)
+perf: 44 fps · tick 108 · 414 entidades activas · 2675 objetos dibujados · 7473 mil triángulos · texturas 798 MB · video 930 MB
+perf: 34 fps · tick 165 · 414 entidades activas · 2697 objetos dibujados · 7589 mil triángulos · texturas 798 MB · video 930 MB
+perf: 35 fps · tick 227 · 414 entidades activas · 2695 objetos dibujados · 7484 mil triángulos · texturas 798 MB · video 930 MB
+perf: 27 fps · tick 291 · 415 entidades activas · 2804 objetos dibujados · 6853 mil triángulos · texturas 798 MB · video 933 MB

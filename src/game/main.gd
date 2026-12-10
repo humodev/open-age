@@ -1158,6 +1158,7 @@ func _demo_piezas() -> void:
 		sim.spawn_unit("aldeano", 0, t.x * 1000 + 500, t.y * 1000 + 500)
 	print("PIEZAS: recinto en %s (ladera %d), %d granjas, %d andenes, %d casas en orilla o ladera" % [o, best_k, granjas, andenes, casas])
 	sim.set_meta("demo_cam", Vector2(o.x + S / 2 + 2, o.y + S / 2 + 4))
+	sim.set_meta("demo_esquina", Vector2(o.x + S, o.y + S)) # --- proceso 100 --- --cam=esquina,dx,dz,zoom[,inclinación]
 
 
 ## Vitrina de --demo=animales: todas las especies de data/arte_animales.json en fila, con su
@@ -2034,6 +2035,9 @@ func _maybe_shot() -> void:
 		if c[0] == "monte": # --- realismo 2 (proceso/78) --- --cam=monte,zoom: borde del monte más cercano a la base propia
 			var mp := _borde_del_monte()
 			c = PackedStringArray([str(mp.x), str(mp.y)] + Array(c.slice(1)))
+		if c[0] == "esquina" and sim.has_meta("demo_esquina"): # --- proceso 100 --- esquina del recinto de --demo=piezas
+			var ep: Vector2 = sim.get_meta("demo_esquina")
+			c = PackedStringArray([str(ep.x + float(c[1])), str(ep.y + float(c[2]))] + Array(c.slice(3)))
 		if c[0].begins_with("b"): # --cam=b3,b-2,…: relativo a la base propia (cambia con la semilla)
 			at_base = Vector3(sim.bases[local].x, 0, sim.bases[local].y)
 		cam.look_at_point(at_base + Vector3(float(c[0].trim_prefix("b")), 0, float(c[1].trim_prefix("b"))))
