@@ -46,6 +46,14 @@ static func activo_por_defecto(args: Dictionary) -> bool:
 	return bool(cfg().get("simulacion_en_hilo", true))
 
 
+## --- proceso/89 --- ¿Los ticks corren mientras el motor dibuja (y no solo mientras se mueve la
+## vista)? `--sim-solapa=dibujo|vista` manda; si no, data/rendimiento.json → simulacion_mientras_dibuja.
+static func solapa_dibujo(args: Dictionary) -> bool:
+	if args.has("sim-solapa"):
+		return str(args["sim-solapa"]) != "vista"
+	return bool(cfg().get("simulacion_mientras_dibuja", true))
+
+
 func _init(s: Sim) -> void:
 	sim = s
 	sim.buzon = SimBuzon.new()

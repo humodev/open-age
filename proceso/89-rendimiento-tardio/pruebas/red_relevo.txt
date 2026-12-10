@@ -1,0 +1,56 @@
+Running as unit: run-p3890254-i3915925.scope; invocation ID: f717a8316dff45a8960dafa0a1854499
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-10 05:18:54,353 relevo en 127.0.0.1:47990 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47990 (TCP; UDP también)
+2026-12-10 05:18:55,122 ('127.0.0.1', 58470) en la sala NEBSCK como 0 (1 salas)
+2026-12-10 05:18:55,129 ('127.0.0.1', 36893): UDP de la sala NEBSCK, lado 0
+relevo: canal UDP andando
+2026-12-10 05:18:55,137 ('127.0.0.1', 58476) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+2026-12-10 05:18:55,137 ('127.0.0.1', 58488) rechazado: no hay ninguna sala ZZZZZZ
+RED: Entrando a la sala NEBSCK…
+2026-12-10 05:18:55,152 ('127.0.0.1', 58492) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+RED: Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.
+2026-12-10 05:18:55,164 ('127.0.0.1', 58508) en la sala CFPQUT como 0 (2 salas)
+relevo: sin respuesta por UDP: todo por TCP
+relevo: UDP del anfitrión ok · UDP sin respuesta: bloqueado (sala CFPQUT por TCP)
+2026-12-10 05:18:56,682 ('127.0.0.1', 58508) dejó la sala CFPQUT
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+relevo: sala NEBSCK · otra versión: «versión distinta de la del anfitrión: actualicen los dos a la última versión» · código falso: «no hay ninguna sala ZZZZZZ» · mensaje gigante cortado: true · otra versión no se cuela: true
+2026-12-10 05:18:56,689 ('127.0.0.1', 58470) dejó la sala NEBSCK
+RED: Pidiendo sala al relevo…
+2026-12-10 05:18:56,691 ('127.0.0.1', 49594) en la sala EKFRFL como 0 (3 salas)
+RED: Sala EKFRFL: pasale el código al rival
+2026-12-10 05:18:56,696 ('127.0.0.1', 36889): UDP de la sala EKFRFL, lado 0
+anfitrión: sala EKFRFL en el relevo
+relevo: canal UDP andando
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala EKFRFL…
+2026-12-10 05:19:02,286 ('127.0.0.1', 49610) en la sala EKFRFL como 1 (3 salas)
+2026-12-10 05:19:02,293 ('127.0.0.1', 47495): UDP de la sala EKFRFL, lado 1
+RED: Se unió un rival
+relevo: canal UDP andando
+RED: ping 70 ms · retardo de entrada 3 → 2 turnos
+RED: ping 14 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-10 05:19:06,000 ('127.0.0.1', 49610) dejó la sala EKFRFL
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala EKFRFL…
+2026-12-10 05:19:07,527 ('127.0.0.1', 44996) en la sala EKFRFL como 1 (3 salas)
+2026-12-10 05:19:07,531 ('127.0.0.1', 35489): UDP de la sala EKFRFL, lado 1
+relevo: canal UDP andando
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 200 ms)
+RED: ping 203 ms · retardo de entrada 3 → 2 turnos
+anfitrión: tick 1200 hash 1819246809 · cliente 1819246809 · comandos por el relevo [26, 26] · retardo 2 turnos (ping 18 ms) · UDP ok: 1214 recibidos, 1218 mandados
+cliente: tick 1200 hash 1819246809 · anfitrión 1819246809 · recuperada por foto en el tick 402
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-10 05:19:11,751 ('127.0.0.1', 44996) dejó la sala EKFRFL
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-10 05:19:11,922 ('127.0.0.1', 49594) dejó la sala EKFRFL
+RELEVO: partida de 1200 ticks en 15.3 s
+RED RELEVO: OK

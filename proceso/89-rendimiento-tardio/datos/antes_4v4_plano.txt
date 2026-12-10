@@ -1,0 +1,19 @@
+Running as unit: run-p3673688-i3648134.scope; invocation ID: 21d26a4ca3254842ba5679fe540f18d7
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+
+pob_max 200
+=== 4v4 · semilla 42 · 24000 ticks (40.0 min de juego) en 1073 s de reloj · PLANO ===
+hash final 3983446540 · unidades vivas 1259 · fin: sigue (ganador equipo -1)
+TICK      promedio  44.68 ms · p95  94.21 · peor  178.11 (tick 23724, min 39.5) · >25 ms: 16681 · >40: 12840 · >100: 725
+por minuto (prom/peor ms): m5 8.7/19 m10 20.2/38 m15 29.8/61 m20 49.1/95 m25 58.3/115 m30 63.4/98 m35 73.4/115 m40 90.1/178
+×4 alcanza (promedio del minuto < 25 ms) hasta el minuto 11 de 40
+por minuto (mediana/p95/peor ms): m1 5/9/15 m2 6/10/14 m3 6/10/16 m4 6/12/18 m5 8/13/19 m6 11/17/24 m7 13/19/26 m8 16/22/31 m9 17/26/37 m10 19/29/38 m11 22/34/48 m12 26/39/53 m13 26/37/57 m14 28/42/64 m15 29/42/61 m16 35/48/62 m17 36/51/68 m18 38/55/65 m19 42/62/79 m20 48/67/95 m21 47/68/100 m22 57/76/106 m23 48/66/82 m24 59/93/149 m25 57/94/115 m26 52/72/94 m27 53/77/103 m28 56/79/89 m29 60/81/110 m30 62/88/98 m31 61/86/130 m32 65/91/115 m33 68/96/134 m34 74/100/127 m35 71/99/115 m36 77/105/123 m37 83/110/157 m38 86/113/150 m39 84/114/154 m40 89/121/178
+cuentas min 5: unidades 189 (militares 11) · edificios 123 · recursos 4900 · proyectiles 0 · pob 23/30 24/48 25/40 14/28 21/30 30/30 23/30 22/48
+cuentas min 10: unidades 372 (militares 103) · edificios 227 · recursos 4771 · proyectiles 0 · pob 45/55 62/93 55/70 40/43 34/45 52/65 44/45 48/131
+cuentas min 15: unidades 516 (militares 152) · edificios 436 · recursos 4607 · proyectiles 0 · pob 78/100 66/123 66/80 50/74 57/65 85/95 58/65 69/151
+cuentas min 20: unidades 803 (militares 323) · edificios 612 · recursos 4405 · proyectiles 0 · pob 107/120 94/146 83/95 84/94 70/80 134/140 104/110 146/171
+cuentas min 25: unidades 761 (militares 265) · edificios 802 · recursos 4226 · proyectiles 0 · pob 65/140 113/196 95/135 109/134 89/100 127/170 121/135 76/200
+cuentas min 30: unidades 932 (militares 369) · edificios 861 · recursos 4021 · proyectiles 0 · pob 89/140 132/200 97/135 124/179 111/120 132/170 156/165 131/200
+cuentas min 35: unidades 1083 (militares 452) · edificios 920 · recursos 3833 · proyectiles 0 · pob 118/150 134/200 100/135 137/200 158/170 184/180 185/195 135/200
+cuentas min 40: unidades 1259 (militares 572) · edificios 974 · recursos 3630 · proyectiles 0 · pob 134/150 209/200 99/135 185/200 181/200 178/200 177/200 166/200

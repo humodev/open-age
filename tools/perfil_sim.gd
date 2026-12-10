@@ -24,7 +24,13 @@ const PARTIDAS := {
 	# mide 7 jugadores hasta el final.
 	"tct7": [["experta", 0], ["experta", 1], ["experta", 2], ["dificil", 3], ["dificil", 4], ["normal", 5], ["normal", 6]],
 	"4v4": [["experta", 0], ["dificil", 0], ["dificil", 0], ["normal", 0], ["experta", 1], ["dificil", 1], ["dificil", 1], ["normal", 1]],
+	# --- proceso/89 --- El FFA de 8 de proceso/88 (docs/analisis/aoe4-video-ffa.md, sección 6):
+	# `--aivai --civs=tawantinsuyu,mapuches,guaranies,etiopia,palmares,ayutthaya,azar,azar
+	# --tamano=grande --pob=400 --dificultad=experta --terreno=llano --seed=11`. Los «azar» se
+	# resuelven como en main.gd (RandomNumberGenerator con la semilla, después de civ y rival).
+	"ffa8": [["experta", 0], ["experta", 1], ["experta", 2], ["experta", 3], ["experta", 4], ["experta", 5], ["experta", 6], ["experta", 7]],
 }
+const FFA8_CIVS := ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya", "azar", "azar"]
 const SECCIONES := ["ia", "caminos", "grupos", "movimiento", "blancos", "combate", "recoleccion", "find_resource", "edificios", "separacion", "tablas", "jugadores", "niebla", "telemetria", "ordenes", "segundo", "animales", "victoria", "resto"]
 
 
@@ -139,8 +145,8 @@ class PSimDet extends PSim:
 		Prof.enter("+side_tile"); var r = super(e, t); Prof.leave(); return r
 	func _do_idle(e: SimEntity) -> void:
 		Prof.enter("+do_idle"); super(e); Prof.leave()
-	func _hit(a: SimEntity, t: SimEntity) -> void:
-		Prof.enter("+hit"); super(a, t); Prof.leave()
+	func _hit(a: SimEntity, t: SimEntity, alojada: bool = false) -> void:
+		Prof.enter("+hit"); super(a, t, alojada); Prof.leave()
 	func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 		Prof.enter("+kill"); super(e, killer); Prof.leave()
 	func _exhaust(t: SimEntity) -> void:
@@ -249,6 +255,40 @@ class PAIDet extends PAI:
 	func _far_gatherers(vill: Array[SimEntity], kind: String) -> Array:
 		Prof.enter("ia._far_gatherers"); var r = super(vill, kind); Prof.leave(); return r
 
+	# --- proceso/89 --- las partes de _military y lo que se llama desde varias partes
+	func _garrison_step(army: Array[SimEntity]) -> Array[SimEntity]:
+		Prof.enter("ia._garrison_step"); var r = super(army); Prof.leave(); return r
+	func _contest_sites(army: Array[SimEntity], left: int) -> Array[SimEntity]:
+		Prof.enter("ia._contest_sites"); var r = super(army, left); Prof.leave(); return r
+	func _hit_wonder(army: Array[SimEntity]) -> bool:
+		Prof.enter("ia._hit_wonder"); var r = super(army); Prof.leave(); return r
+	func _hit_hito(army: Array[SimEntity]) -> bool:
+		Prof.enter("ia._hit_hito"); var r = super(army); Prof.leave(); return r
+	func _defend_some(army: Array[SimEntity], threat: SimEntity, cfg: Dictionary) -> Array[SimEntity]:
+		Prof.enter("ia._defend_some"); var r = super(army, threat, cfg); Prof.leave(); return r
+	func _squad_step(cfg: Dictionary, desperate: bool) -> void:
+		Prof.enter("ia._squad_step"); super(cfg, desperate); Prof.leave()
+	func _aim_ground(army: Array[SimEntity]) -> void:
+		Prof.enter("ia._aim_ground"); super(army); Prof.leave()
+	func _map_spot(radius: int) -> Vector2i:
+		Prof.enter("ia._map_spot"); var r = super(radius); Prof.leave(); return r
+	func _counter_order(p: Dictionary) -> Array[String]:
+		Prof.enter("ia._counter_order"); var r = super(p); Prof.leave(); return r
+	func _regroup(army: Array[SimEntity]) -> void:
+		Prof.enter("ia._regroup"); super(army); Prof.leave()
+	func _wants_hito(p: Dictionary, n_vill: int, by_type: Dictionary, extra: Dictionary = {}, strict: bool = false) -> bool:
+		Prof.enter("ia._wants_hito"); var r = super(p, n_vill, by_type, extra, strict); Prof.leave(); return r
+	func _wants_wonder(p: Dictionary, n_vill: int, threatened: bool) -> bool:
+		Prof.enter("ia._wants_wonder"); var r = super(p, n_vill, threatened); Prof.leave(); return r
+	func _hito_type(p: Dictionary) -> String:
+		Prof.enter("ia._hito_type"); var r = super(p); Prof.leave(); return r
+	func _expansion_need(p: Dictionary, n_vill: int, saving: bool) -> Dictionary:
+		Prof.enter("ia._expansion_need"); var r = super(p, n_vill, saving); Prof.leave(); return r
+	func _reserve(p: Dictionary, sign: int, held: Dictionary = {}) -> Dictionary:
+		Prof.enter("ia._reserve"); var r = super(p, sign, held); Prof.leave(); return r
+	func _ally_threat(centro: SimEntity) -> SimEntity:
+		Prof.enter("ia._ally_threat"); var r = super(centro); Prof.leave(); return r
+
 
 class PMap extends SimMap:
 	static var lentos_us := 0 # --lentos=MS: anota cada find_path más lento, con quién lo pidió
@@ -305,9 +345,28 @@ static func _copy(from: Object, to: Object) -> void:
 func _make(nombre: String, semilla: int, plano: bool, ia_det: bool, det: bool) -> Sim:
 	var lug: Array = PARTIDAS[nombre]
 	var opts := {"terreno": "llano", "civs": [], "equipos": [], "tiempo_limite_min": 60, "ubicacion_equipos": "juntos"}
-	for i in lug.size():
-		opts["civs"].append(CIVS[(i + semilla) % CIVS.size()])
-		opts["equipos"].append(lug[i][1])
+	if nombre == "ffa8":
+		# El autor (proceso/89): la meta es el tope normal (200); los 400 del video eran un modo de AoE4
+		# que suma tope por rey muerto. --pob=400 repite la partida de proceso/88.
+		opts = {"terreno": "llano", "civs": [], "equipos": [], "tamano": "grande"}
+		var pob := int(_args().get("pob", "0"))
+		if pob > 0:
+			opts["pob_max"] = pob
+		var civ_keys: Array = SimData.load_default().civs.keys().filter(func(k: String) -> bool: return not SimData.load_default().civs[k].civ.get("solo_ia", false))
+		civ_keys.sort()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = semilla
+		rng.randi() # civ propia («azar» sin --civ)
+		rng.randi() # rival
+		for c: String in FFA8_CIVS:
+			opts["civs"].append(civ_keys[rng.randi() % civ_keys.size()] if c == "azar" else c)
+		for i in lug.size():
+			opts["equipos"].append(lug[i][1])
+		print("ffa8: ", opts["civs"])
+	else:
+		for i in lug.size():
+			opts["civs"].append(CIVS[(i + semilla) % CIVS.size()])
+			opts["equipos"].append(lug[i][1])
 	var s: Sim = Sim.new(semilla, lug.size(), null, opts) if plano else (PSimDet.new(semilla, lug.size(), null, opts) if det else PSim.new(semilla, lug.size(), null, opts))
 	if not plano:
 		var m: SimMap = PMapDet.new(8, 1) if det else PMap.new(8, 1)
@@ -330,20 +389,27 @@ func _make(nombre: String, semilla: int, plano: bool, ia_det: bool, det: bool) -
 	s.ais = []
 	for pid in lug.size():
 		var ai: SimAI = SimAI.new(s, pid, lug[pid][0]) if plano else (PAIDet.new(s, pid, lug[pid][0]) if ia_det else PAI.new(s, pid, lug[pid][0]))
+		if nombre == "ffa8":
+			ai.set_style("normal") # como main.gd
 		s.ais.append(ai)
 	return s
 
 
-func _init() -> void:
+static func _args() -> Dictionary:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	return args
+
+
+func _init() -> void:
+	var args := _args()
 	PMap.lentos_us = int(args.get("lentos", "0")) * 1000
 	var cual := str(args.get("partida", "ambas"))
 	var lista: Array = ["1v6", "4v4"] if cual == "ambas" else (["1v6", "tct7", "4v4"] if cual == "todas" else [cual])
 	for nombre in lista:
-		_run(nombre, int(args.get("semilla", "42")), int(args.get("minutos", "40")), int(args.get("picos", "12")), args.has("plano"), args.has("ia-detalle"), args.has("detalle"))
+		_run(nombre, int(args.get("semilla", "11" if nombre == "ffa8" else "42")), int(args.get("minutos", "40")), int(args.get("picos", "12")), args.has("plano"), args.has("ia-detalle"), args.has("detalle"))
 	quit()
 
 
@@ -361,6 +427,8 @@ func _run(nombre: String, semilla: int, minutos: int, n_picos: int, plano: bool,
 	var ia_pid := PackedInt32Array() # el jugador que más pensó en el tick
 	ia_pid.resize(n_ticks)
 	var hecho := 0
+	var args_cuentas := nombre == "ffa8"
+	var cuentas: Array = []
 	var t_reloj := Time.get_ticks_msec()
 	for i in n_ticks:
 		if s.game_over:
@@ -395,12 +463,15 @@ func _run(nombre: String, semilla: int, minutos: int, n_picos: int, plano: bool,
 				best = pid
 		ia_pid[i] = best
 		hecho = i + 1
+		if (i + 1) % (tpm * 5) == 0:
+			cuentas.append(_cuentas(s, (i + 1) / tpm))
 	var reloj_s := (Time.get_ticks_msec() - t_reloj) / 1000.0
 	var unidades := 0
 	for e in s.entities:
 		if e.alive and e.is_unit():
 			unidades += 1
 	print("")
+	print("pob_max %d" % s.pob_max())
 	print("=== %s · semilla %d · %d ticks (%.1f min de juego) en %.0f s de reloj%s ===" % [nombre, semilla, hecho, hecho / float(tpm), reloj_s, " · PLANO" if plano else ""])
 	print("hash final %d · unidades vivas %d · fin: %s (ganador equipo %d)" % [s.state_hash(), unidades, s.end_reason if s.game_over else "sigue", s.winner_team])
 	total.resize(hecho)
@@ -460,6 +531,32 @@ func _run(nombre: String, semilla: int, minutos: int, n_picos: int, plano: bool,
 			linea += " m%d %.1f/%.0f" % [m + 1, _avg(sl), _max(sl) / 1000.0]
 	print(linea)
 	print("×4 alcanza (promedio del minuto < 25 ms) hasta el minuto %d de %d" % [hasta + 1, ceili(hecho / float(tpm))])
+	# --- proceso/89 --- mediana, p95 y peor por minuto; sistemas en el minuto 10, 20, 30 y 40.
+	var lm := "por minuto (mediana/p95/peor ms):"
+	for m in ceili(hecho / float(tpm)):
+		var sl := total.slice(m * tpm, mini(hecho, (m + 1) * tpm))
+		lm += " m%d %.0f/%.0f/%.0f" % [m + 1, _pct(sl, 50), _pct(sl, 95), _max(sl) / 1000.0]
+	print(lm)
+	for c: String in cuentas:
+		print(c)
+	if not plano:
+		for mm: int in [10, 20, 30, 40]:
+			if mm * tpm > hecho:
+				break
+			var a0: int = (mm - 1) * tpm
+			var sl := total.slice(a0, mm * tpm)
+			var lw := "min %d (mediana %.1f · p95 %.1f): " % [mm, _pct(sl, 50), _pct(sl, 95)]
+			var filas: Array = []
+			for k in NS:
+				var su := 0
+				for i in range(a0, mm * tpm):
+					su += plano_s[i * NS + k]
+				filas.append([SECCIONES[k], su / 1000.0 / tpm])
+			filas.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+			for f: Array in filas:
+				if f[1] >= 0.05:
+					lw += "%s %.2f · " % [f[0], f[1]]
+			print(lw)
 	if not plano:
 		var lc := "caminos por resultado (llamadas · ms):"
 		for k in PMap.por_clase:
@@ -473,6 +570,29 @@ func _run(nombre: String, semilla: int, minutos: int, n_picos: int, plano: bool,
 		PMap.por_clase = {}
 		PMap.por_orden = {}
 	s.soltar()
+
+
+## --- proceso/89 --- cuántas entidades hay (unidades, edificios, recursos, población por jugador).
+static func _cuentas(s: Sim, minuto: int) -> String:
+	var u := 0
+	var mil := 0
+	var b := 0
+	var r := 0
+	for e in s.entities:
+		if not e.alive:
+			continue
+		if e.is_unit():
+			u += 1
+			if e.is_military():
+				mil += 1
+		elif e.is_building():
+			b += 1
+		else:
+			r += 1
+	var pobs: Array = []
+	for p in s.players:
+		pobs.append("%d/%d%s" % [p["pop"], p["pop_cap"], "x" if p["defeated"] else ""])
+	return "cuentas min %d: unidades %d (militares %d) · edificios %d · recursos %d · proyectiles %d · pob %s" % [minuto, u, mil, b, r, s.shells.size(), " ".join(pobs)]
 
 
 ## --lentos: un tick con muchos caminos; cuántos, a cuántos destinos y quién los pidió.

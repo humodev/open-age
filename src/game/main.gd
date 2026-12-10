@@ -1622,24 +1622,79 @@ func _armar_hilo() -> void:
 		_lanzador.main = self
 		_lanzador.process_priority = 1000 # después de todos los demás nodos
 		add_child(_lanzador)
+	# --- proceso/89 --- La simulación corre mientras el motor dibuja (ver `_cuadro_en_hilo`).
+	_lanzar_al_dibujar = 0
+	_solapa_dibujo = _hilo != null and SimHilo.solapa_dibujo(_args)
+	if _solapa_dibujo and not RenderingServer.frame_pre_draw.is_connected(_hilo_al_dibujar):
+		RenderingServer.frame_pre_draw.connect(_hilo_al_dibujar)
+		RenderingServer.frame_post_draw.connect(_hilo_tras_dibujar)
 	if _hilo == null and sim != null:
 		sim.buzon = null
-	print("SIMULACION: %s" % ("en hilo" if _hilo != null else "en el hilo principal"))
+	print("SIMULACION: %s" % (("en hilo, mientras el motor dibuja" if _solapa_dibujo else "en hilo, mientras se mueve la vista") if _hilo != null else "en el hilo principal"))
 
 
 ## Lanza los ticks del cuadro, dibuja con la foto del anterior mientras tanto, espera y publica.
+## --- proceso/89 --- Con `_solapa_dibujo` (data/rendimiento.json → simulacion_mientras_dibuja,
+## --sim-solapa=dibujo|vista) la vista se mueve acá con la simulación quieta y los ticks se lanzan
+## al empezar el dibujo del motor (`RenderingServer.frame_pre_draw`, ya pasaron los procesos, las
+## llamadas diferidas, los `_draw` y los temporizadores: nada de la interfaz corre hasta el cuadro
+## siguiente) y se esperan al terminarlo (`frame_post_draw`, antes de la entrada del cuadro
+## siguiente). El hilo se superpone con todo el dibujo del motor en lugar de solo con `dibujar`.
 func _cuadro_en_hilo(delta: float) -> void:
 	if _hilo == null or _cargando or view == null or sim == null or _hilo.sim != sim:
 		return
+	if _hilo.ocupado(): # (no debería: `frame_post_draw` ya esperó)
+		_hilo_tras_dibujar()
+	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null
+	if _lanzar_al_dibujar > 0: # el motor no dibujó (ventana minimizada, sin ventana): como antes
+		var n := _lanzar_al_dibujar
+		_lanzar_al_dibujar = 0
+		_hilo.lanzar(n, red)
+		_hilo.esperar()
+		_publicar_hilo(red)
 	if paused:
 		view.render(1.0, 0.0)
 		return
-	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null
 	view.preparar(delta)
 	_hilo.velocidad = speed
+	if _solapa_dibujo:
+		view.dibujar(_alfa_hilo, delta)
+		_lanzar_al_dibujar = _pasos_hilo
+		return
 	_hilo.lanzar(_pasos_hilo, red)
 	view.dibujar(_alfa_hilo, delta)
 	_hilo.esperar()
+	_publicar_hilo(red)
+
+
+var _solapa_dibujo := false # --- proceso/89 ---
+var _lanzar_al_dibujar := 0 # ticks que se lanzan en `frame_pre_draw`
+
+
+## --- proceso/89 --- Al empezar el dibujo del motor: los ticks del cuadro, en el hilo.
+func _hilo_al_dibujar() -> void:
+	var n := _lanzar_al_dibujar
+	_lanzar_al_dibujar = 0
+	if n <= 0 or _hilo == null or _cargando or view == null or sim == null or _hilo.sim != sim or _hilo.ocupado():
+		return
+	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null
+	_hilo.lanzar(n, red)
+
+
+## --- proceso/89 --- Al terminar el dibujo del motor: se espera al hilo y se publica lo nuevo.
+func _hilo_tras_dibujar() -> void:
+	if _hilo == null or not _hilo.ocupado():
+		return
+	_hilo.esperar()
+	if _cargando or view == null or sim == null or _hilo.sim != sim:
+		return
+	var red: SesionRed = SesionRed.activa if SesionRed.activa != null and SesionRed.activa.lock != null else null
+	_publicar_hilo(red)
+
+
+## Lo que deja el lote de ticks: la cuenta de tiempos, el lockstep frenado y los eventos de cada
+## tick para la vista, el hud, el audio y la cámara de cine.
+func _publicar_hilo(red: SesionRed) -> void:
 	sim_us += _hilo.us
 	espera_us += _hilo.us_espera
 	var tick_s := sim.tick_ms / 1000.0

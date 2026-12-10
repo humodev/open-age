@@ -1,0 +1,4 @@
+Running as unit: run-p3787462-i3790634.scope; invocation ID: 9ec4d5fe61714636b8bcef3f13115df8
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+TARDIA: minuto 40.0 · 738 unidades · 5585 entidades · 752 s · /home/humodev/.local/share/godot/app_userdata/Raíces/pruebas/p89_tardia_4v4.json
