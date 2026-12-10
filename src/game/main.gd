@@ -50,6 +50,8 @@ extends Node3D
 ##   --efectos=alta|baja  efectos de combate (Opciones → Pantalla; data/vista_combate.json → calidad)
 ##   --nombres=1        nombres en la grilla de órdenes
 ##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red, creditos y pueblos en el menú; --pueblo=clave preelige)
+##   --capturas=dir     la pantalla de pueblos en todos sus estados, temas y texto grande (proceso/108; CapturasPueblos)
+##   --hover=, --apretar=, --foco=, --apagar=ITEM con --abrir=pueblos --captura=x.png: una captura de ese estado
 ##   --bengala=1        tira una bengala propia cerca de la base antes de la captura (con aliados)
 ##   --formacion=linea  elige la formación de la grilla y la aplica a lo seleccionado antes de la captura
 ##   --piezas=0        muros, caminos y campos con la maqueta de antes (proceso/64, para comparar)
@@ -134,7 +136,7 @@ func _ready() -> void:
 	# En el menú, --dificultad preelige la dificultad (capturas); no se guarda en las opciones.
 	if _menu_mode and _args.has("dificultad"):
 		Opciones.dificultad = str(_args["dificultad"])
-	if _args.has("shot") or _args.has("autotest") or _args.has("mute"):
+	if _args.has("shot") or _args.has("autotest") or _args.has("mute") or _args.has("capturas") or _args.has("captura"):
 		AudioServer.set_bus_mute(0, true)
 	_new_game()
 
@@ -144,7 +146,8 @@ func _ready() -> void:
 ## Las capturas y la prueba de punta a punta no leen ni escriben el archivo; para ellas
 ## están --escala=auto|0.8|1|1.25|1.5, --paleta=<modo> y --barras=1.
 func _opciones_al_arrancar() -> void:
-	var prueba := _args.has("shot") or _args.has("autotest") or _args.has("graficos") or _args.has("cine") # --- rendimiento 70 --- --graficos (mediciones) no se guarda
+	var prueba := _args.has("shot") or _args.has("autotest") or _args.has("graficos") or _args.has("cine") \
+		or _args.has("capturas") or _args.has("captura") # --- rendimiento 70 --- --graficos (mediciones) no se guarda; proceso/108: las capturas tampoco
 	Opciones.solo_lectura = prueba or Opciones.solo_lectura # --- rendimiento 70 --- las herramientas de medición lo prenden antes
 	if not prueba:
 		Opciones.cargar()
@@ -615,6 +618,13 @@ func _build_scene(aivai: bool) -> void:
 			_open_arte_guerra.call_deferred(layer)
 		elif _args.get("abrir", "") == "intro":
 			layer.add_child(CampaignUI.story(_mission_data("palmares", 0), false, [["Comenzar", func() -> void: pass], ["Volver", func() -> void: pass]], "palmares"))
+		# --- proceso/108 --- capturas de la pantalla de pueblos con hover, foco y tooltips
+		if _args.has("capturas") or (_args.get("abrir", "") == "pueblos" and _args.has("captura")):
+			var cp := CapturasPueblos.new()
+			cp.main = self
+			cp.layer = layer
+			cp.args = _args
+			add_child(cp)
 	if _args.get("abrir", "") in ["opciones", "teclas", "graficos"]: # --- opciones --- (teclas: veterano ronda 4; gráficos: rendimiento 70)
 		_abrir_opciones.call_deferred()
 	if _args.has("autotest"):
