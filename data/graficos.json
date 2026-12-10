@@ -32,12 +32,12 @@
     "media": { "nombre": "Media", "k": 0.75 },
     "alta":  { "nombre": "Alta",  "k": 1.0 }
   },
-  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), iluminación indirecta en pantalla (ssil; proceso/76, solo en ultra), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA; aa: antialias de pantalla (fxaa, msaa, smaa o fsr2: el temporal de FSR 2 a resolución completa, con nitidez); ssr_agua: reflejos de pantalla en el agua; suelo: calidad del sombreador del suelo (0 una muestra por capa, 1 mezcla por altura y roca triplanar, 2 más la normal de detalle de cerca; proceso/78); grano: nivel de densidad del grano suelto del suelo (proceso/81; data/arte_vegetacion.json → grano.por_casilla; 0 lo apaga). Los valores de cada efecto están en data/ambiente.json → realismo.post.",
+  "_doc_efectos": "Posproceso: oclusión ambiental (ssao), iluminación indirecta en pantalla (ssil; proceso/76, solo en ultra), brillo (glow), antialias MSAA (0, 2 o 4 muestras) y FXAA; aa: antialias de pantalla (fxaa, msaa, smaa o fsr2: el temporal de FSR 2 a resolución completa, con nitidez); ssr_agua: reflejos de pantalla en el agua; suelo: calidad del sombreador del suelo (0 una muestra por capa, 1 mezcla por altura y roca triplanar, 2 más la normal de detalle de cerca; proceso/78); grano: nivel de densidad del grano suelto del suelo (proceso/81; data/arte_vegetacion.json → grano.por_casilla; 0 lo apaga); materiales: capas de materiales reales en los edificios (proceso/93; data/materiales_edificio.json; 0 sin capas, 1 detalle del color, 2 color y relieve); utileria: cuánta utilería alrededor de los edificios (proceso/93; data/utileria.json; 0 nada, 1 a 3 cada vez más). Los valores de cada efecto están en data/ambiente.json → realismo.post.",
   "efectos": {
-    "bajos":  { "nombre": "Bajos",  "ssao": false, "glow": false, "msaa": 0, "fxaa": true, "suelo": 0, "aa": "fxaa", "ssr_agua": false, "grano": 1 },
-    "medios": { "nombre": "Medios", "ssao": false, "glow": true,  "msaa": 2, "fxaa": false, "suelo": 1, "aa": "msaa", "ssr_agua": false, "grano": 2 },
-    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "smaa", "ssr_agua": true, "grano": 3 },
-    "ultra":  { "nombre": "Ultra",  "ssao": true,  "ssil": true, "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "fsr2", "nitidez": 0.25, "ssr_agua": true, "grano": 3 }
+    "bajos":  { "nombre": "Bajos",  "ssao": false, "glow": false, "msaa": 0, "fxaa": true, "suelo": 0, "aa": "fxaa", "ssr_agua": false, "grano": 1, "materiales": 0, "utileria": 1 },
+    "medios": { "nombre": "Medios", "ssao": false, "glow": true,  "msaa": 2, "fxaa": false, "suelo": 1, "aa": "msaa", "ssr_agua": false, "grano": 2, "materiales": 1, "utileria": 2 },
+    "altos":  { "nombre": "Altos",  "ssao": true,  "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "smaa", "ssr_agua": true, "grano": 3, "materiales": 2, "utileria": 3 },
+    "ultra":  { "nombre": "Ultra",  "ssao": true,  "ssil": true, "glow": true,  "msaa": 2, "fxaa": true, "suelo": 2, "aa": "fsr2", "nitidez": 0.25, "ssr_agua": true, "grano": 3, "materiales": 2, "utileria": 3 }
   },
   "_doc_tope": "Tope de cuadros por segundo (0: sin tope).",
   "topes_fps": [0, 30, 60, 75, 90, 120, 144, 165, 240]

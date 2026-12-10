@@ -722,6 +722,7 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 		cim.layers = CAPA_CIMIENTO # --- realismo 2 --- la mugre de las paredes no pinta el cimiento
 		root.add_child(cim)
 		_mugre(e, root) # --- realismo 2 (proceso/78) ---
+		Utileria.vestir(root, e, civ) # --- materiales (proceso/93) ---
 
 
 ## --- realismo 2 (proceso/78) --- Mugre al pie del edificio: una calcomanía que pinta las paredes
@@ -1460,6 +1461,8 @@ static func glb_edificio(name: String, size: float, team: Color, equipo := true)
 	_each_geo(inst, func(g: GeometryInstance3D) -> void:
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		_matte(g))
+	if MaterialEdificio.aplicar(inst, name, path, team if equipo else null): # --- materiales (proceso/93) ---
+		return holder
 	if equipo:
 		_equipo_edificio(inst, name, path, team)
 	return holder

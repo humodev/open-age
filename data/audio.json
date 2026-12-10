@@ -1,5 +1,22 @@
 {
   "_doc": "Sonidos propios de cada pueblo (src/game/audio.gd), solo para el jugador local. Archivos relativos a res://assets/audio/. Todos sintetizados con tools/audio/generar_sonidos.py (obra propia, assets/CREDITOS.md). Diseño y fuentes: proceso/24-tras-la-segunda-ronda/4g-sonido.md y, para lo que se cambió por respeto a usos sagrados, 4h-sonido-con-respeto.md. Un pueblo sin entrada (los rivales de campaña) usa los genéricos de la interfaz.",
+  "ambiente": {
+    "_doc": "proceso/93: el ambiente de fondo según el terreno (bus Ambiente). Cada uno [archivo, db]: el db iguala la sonoridad (todos quedan cerca de −40 LUFS efectivos; medidas en tools/audio/medidas_grabados.json). Viento de altura (sintetizado) en los Andes, pájaros del monte (OpenGameArt CC0) en los bosques y la selva, ranas (Wikimedia Commons, CC BY 4.0) en el delta, los ríos y las islas. La sabana (grillos, OpenGameArt CC0) en el valle etíope.",
+    "defecto": ["ambiente/ambiente_pajaros_loop.ogg", -20.0],
+    "por_terreno": {
+      "altiplano": ["ambiente/ambiente_viento_loop.ogg", -6.0],
+      "montana": ["ambiente/ambiente_viento_loop.ogg", -6.0],
+      "mesetas": ["ambiente/ambiente_viento_loop.ogg", -6.0],
+      "bosque": ["grabado/ambiente_monte_loop.ogg", -12.0],
+      "bosque_templado": ["grabado/ambiente_monte_loop.ogg", -12.0],
+      "selva": ["grabado/ambiente_monte_loop.ogg", -12.0],
+      "sierra": ["grabado/ambiente_monte_loop.ogg", -12.0],
+      "delta": ["grabado/ambiente_ranas_loop.ogg", -12.0],
+      "rio": ["grabado/ambiente_ranas_loop.ogg", -13.0],
+      "islas": ["grabado/ambiente_ranas_loop.ogg", -13.0],
+      "valle": ["grabado/ambiente_sabana_loop.ogg", -12.0]
+    }
+  },
   "momentos": {
     "_doc": "Qué suceso dispara cada sonido, a qué volumen (dB, igual que audio.ui) y el mínimo de segundos entre dos del mismo tipo (no suenan en ráfaga). generico: sonido de la interfaz que reemplaza; vacío si es nuevo.",
     "fanfarria": { "db": -4.0, "min_s": 4.0, "generico": "edad" },

@@ -1,0 +1,306 @@
+{
+ "_doc": "Materiales de los edificios (proceso/93-materiales-y-sonido). Solo imagen. Cada modelo local (assets/generados/modelos/local/*.glb) lleva DOS capas de detalle encima de su propia textura pintada: muro (las caras de pie) y techo (las caras que miran arriba; umbral_techo es el 'y' de la normal donde empieza, con suave de transición). El detalle multiplica el valor del color propio (fuerza) y suma relieve (fuerza_normal): el gouache del modelo manda. tinte_pct corre un poco el tono hacia el color medio del material (0 = nada). escala_m: metros por repetición en el mundo (triplanar en coordenadas del mundo, así no depende de los UV). Lo pintado con la máscara del equipo toma la tela (tela) y no la del muro. Quién usa qué: por_modelo (nombre exacto) y si no, el prefijo más largo de por_prefijo. Texturas: tools/materiales/materiales.py (R detalle, GB normal) desde las fuentes de data/fuentes_assets.json. Niveles por preset en graficos.json → efectos.*.materiales (0 sin capas, 1 solo el detalle del color, 2 color y relieve). Reglas de los historiadores en proceso/93: teja solo donde la hubo (Ayutthaya, las misiones y lo colonial; no en Gondar ni en los Andes), piedra ajustada solo en la arquitectura estatal inca, la casa común andina en pirka (piedra tosca).",
+ "activo": true,
+ "umbral_techo": 0.5,
+ "suave_techo": 0.18,
+ "lejos_m": 60,
+ "clases": {
+  "piedra_ajustada": {
+   "escala_m": 1.6,
+   "fuerza": 0.55,
+   "fuerza_normal": 0.7,
+   "tinte_pct": 0,
+   "medio": "7c786f"
+  },
+  "piedra_tosca": {
+   "escala_m": 1.4,
+   "fuerza": 0.55,
+   "fuerza_normal": 0.7,
+   "tinte_pct": 0,
+   "medio": "a2927a"
+  },
+  "adobe": {
+   "escala_m": 1.5,
+   "fuerza": 0.45,
+   "fuerza_normal": 0.5,
+   "tinte_pct": 0,
+   "medio": "836647"
+  },
+  "barro": {
+   "escala_m": 1.8,
+   "fuerza": 0.4,
+   "fuerza_normal": 0.45,
+   "tinte_pct": 0,
+   "medio": "725a3c"
+  },
+  "revoque": {
+   "escala_m": 2.0,
+   "fuerza": 0.35,
+   "fuerza_normal": 0.4,
+   "tinte_pct": 0,
+   "medio": "7c7157"
+  },
+  "paja": {
+   "escala_m": 1.3,
+   "fuerza": 0.6,
+   "fuerza_normal": 0.7,
+   "tinte_pct": 0,
+   "medio": "9c8667"
+  },
+  "palma": {
+   "escala_m": 1.5,
+   "fuerza": 0.6,
+   "fuerza_normal": 0.7,
+   "tinte_pct": 0,
+   "medio": "545049"
+  },
+  "madera": {
+   "escala_m": 1.2,
+   "fuerza": 0.5,
+   "fuerza_normal": 0.6,
+   "tinte_pct": 0,
+   "medio": "6a6257"
+  },
+  "troncos": {
+   "escala_m": 1.6,
+   "fuerza": 0.5,
+   "fuerza_normal": 0.7,
+   "tinte_pct": 0,
+   "medio": "4d3e35"
+  },
+  "cana": {
+   "escala_m": 1.2,
+   "fuerza": 0.5,
+   "fuerza_normal": 0.6,
+   "tinte_pct": 0,
+   "medio": "856b53"
+  },
+  "bambu": {
+   "escala_m": 1.2,
+   "fuerza": 0.5,
+   "fuerza_normal": 0.6,
+   "tinte_pct": 0,
+   "medio": "987858"
+  },
+  "teja": {
+   "escala_m": 1.4,
+   "fuerza": 0.5,
+   "fuerza_normal": 0.8,
+   "tinte_pct": 0,
+   "medio": "91502b"
+  },
+  "tela": {
+   "escala_m": 0.5,
+   "fuerza": 0.3,
+   "fuerza_normal": 0.3,
+   "tinte_pct": 0,
+   "medio": "5b5b5c"
+  }
+ },
+ "por_prefijo": {
+  "local/tawantinsuyu_": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/tawantinsuyu_centro": {
+   "muro": "piedra_ajustada",
+   "techo": "paja"
+  },
+  "local/tawantinsuyu_kallanka": {
+   "muro": "piedra_ajustada",
+   "techo": "paja"
+  },
+  "local/tawantinsuyu_ushnu": {
+   "muro": "piedra_ajustada",
+   "techo": "piedra_ajustada"
+  },
+  "local/tawantinsuyu_maravilla": {
+   "muro": "piedra_ajustada",
+   "techo": "paja"
+  },
+  "local/tawantinsuyu_torre": {
+   "muro": "piedra_ajustada",
+   "techo": "paja"
+  },
+  "local/tawantinsuyu_taller_tejido": {
+   "muro": "adobe",
+   "techo": "paja"
+  },
+  "local/andes_casa_piedra": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/andes_casa_bahareque": {
+   "muro": "barro",
+   "techo": "paja"
+  },
+  "local/neutral_huanca": {
+   "muro": "piedra_tosca",
+   "techo": "piedra_tosca"
+  },
+  "local/mapuches_": {
+   "muro": "cana",
+   "techo": "paja"
+  },
+  "local/mapuches_fortaleza": {
+   "muro": "troncos",
+   "techo": "paja"
+  },
+  "local/mapuches_weichan": {
+   "muro": "troncos",
+   "techo": "paja"
+  },
+  "local/mapuches_rewe": {
+   "muro": "madera",
+   "techo": "madera"
+  },
+  "local/guaranies_": {
+   "muro": "barro",
+   "techo": "palma"
+  },
+  "local/guaranies_mision": {
+   "muro": "piedra_tosca",
+   "techo": "teja"
+  },
+  "local/guaranies_tava": {
+   "muro": "piedra_tosca",
+   "techo": "teja"
+  },
+  "local/guaranies_campo_tiro": {
+   "muro": "madera",
+   "techo": "palma"
+  },
+  "local/guaranies_monte": {
+   "muro": "madera",
+   "techo": "palma"
+  },
+  "local/guaranies_maravilla_monte": {
+   "muro": "madera",
+   "techo": "palma"
+  },
+  "local/tupies_": {
+   "muro": "madera",
+   "techo": "palma"
+  },
+  "local/etiopia_": {
+   "muro": "barro",
+   "techo": "paja"
+  },
+  "local/etiopia_gondar": {
+   "muro": "piedra_tosca",
+   "techo": "piedra_tosca"
+  },
+  "local/etiopia_corte_nueva": {
+   "muro": "piedra_tosca",
+   "techo": "piedra_tosca"
+  },
+  "local/etiopia_amba": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/etiopia_torre": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/etiopia_iglesia": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/etiopia_monasterio": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/etiopia_maravilla": {
+   "muro": "piedra_tosca",
+   "techo": "paja"
+  },
+  "local/adal_": {
+   "muro": "piedra_tosca",
+   "techo": "barro"
+  },
+  "local/palmares_": {
+   "muro": "barro",
+   "techo": "palma"
+  },
+  "local/palmares_cerca_real": {
+   "muro": "troncos",
+   "techo": "palma"
+  },
+  "local/palmares_fortaleza": {
+   "muro": "troncos",
+   "techo": "palma"
+  },
+  "local/palmares_guerra_zumbi": {
+   "muro": "troncos",
+   "techo": "palma"
+  },
+  "local/palmares_ferraria": {
+   "muro": "adobe",
+   "techo": "palma"
+  },
+  "local/ayutthaya_": {
+   "muro": "madera",
+   "techo": "palma"
+  },
+  "local/ayutthaya_casa": {
+   "muro": "bambu",
+   "techo": "palma"
+  },
+  "local/ayutthaya_centro": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_wat": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_maravilla": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_fortaleza": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_torre": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_barrio_portugues": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_barrio_chinos": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/ayutthaya_barrio_japones": {
+   "muro": "madera",
+   "techo": "teja"
+  },
+  "local/ayutthaya_kraal": {
+   "muro": "troncos",
+   "techo": "palma"
+  },
+  "local/ayutthaya_junco_tributo": {
+   "muro": "madera",
+   "techo": "tela"
+  },
+  "local/birmanos_": {
+   "muro": "madera",
+   "techo": "madera"
+  },
+  "local/birmanos_zedi": {
+   "muro": "revoque",
+   "techo": "revoque"
+  },
+  "local/colonial_": {
+   "muro": "revoque",
+   "techo": "teja"
+  },
+  "local/colonial_casa_taipa": {
+   "muro": "barro",
+   "techo": "teja"
+  }
+ }
+}
