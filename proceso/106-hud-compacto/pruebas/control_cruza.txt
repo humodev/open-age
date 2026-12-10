@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+SIMULACION: en hilo, entre cuadros
+soldado: lancero · muro: empalizada · base (22, 22)
+cursor: aldeanos, junto al centro            161 iguales ·   0 no se sabe · 0 distintos 
+cursor: aldeanos, junto a la muralla         161 iguales ·   0 no se sabe · 0 distintos 
+cursor: tropas, junto a las enemigas         160 iguales ·   0 no se sabe · 0 distintos 
+cursor: tropas, junto a la muralla (adarve)  161 iguales ·   0 no se sabe · 0 distintos 
+obra: casa                                   114 iguales ·  47 no se sabe · 0 distintos 
+obra: granja                                 124 iguales ·  37 no se sabe · 0 distintos 
+obra: cuartel                                120 iguales ·  41 no se sabe · 0 distintos 
+obra: obra_mantelete                         120 iguales ·  40 no se sabe · 0 distintos 
+trazo: empalizada (10 casillas)               25 iguales ·   0 no se sabe · 0 distintos 
+CONTROL_CRUZA: 1146 iguales, 165 no se sabe, 0 distintos · al_publicar 71875 µs en total
+ok    lo guardado coincide con la simulación viva
+ok    casi todo lo que rodea al mouse quedó guardado
+CONTROL_CRUZA: OK

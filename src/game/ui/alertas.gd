@@ -384,6 +384,8 @@ func _granjas() -> void:
 		var m: Control = hud._mini
 		boton.reset_size()
 		boton.position = Vector2(m.position.x, m.position.y - boton.size.y - 6)
+		if Hud.compacto: # --- proceso/106 --- encima del minimapa van los sucesos: el botón, a su izquierda
+			boton.position = Vector2(m.position.x - boton.size.x - 8, m.position.y + m.size.y - boton.size.y - 8)
 
 
 ## Manda un aldeano a cada granja vacía: primero los ociosos, después los más cercanos que

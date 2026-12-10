@@ -274,6 +274,93 @@
     "margen_borde": 4.0
   },
   "hud_estilo": {
+    "disposicion": "compacta",
+    "_doc_disposicion": "--- proceso/106 --- «compacta» (de fábrica, como el AoE4: una sola banda abajo con los recursos a la izquierda, la selección al lado, la grilla chica junto al minimapa sin marco abajo a la derecha y arriba solo una tira fina) o «clasica» (la de proceso/67–91: barra de recursos arriba, reloj arriba a la derecha y minimapa abajo a la izquierda). El jugador elige en Opciones → Interfaz → «Disposición del HUD» (user://opciones.cfg, interfaz.disposicion_hud). Para probar: --hud=clasico. Con la compacta, lo de «compacta» se pone encima de hud_estilo (como «claro»).",
+    "compacta": {
+      "_doc": "--- proceso/106 --- Valores que pisan a los de hud_estilo con la disposición compacta (Hud.compacto). grilla_hud: lado de cada casilla y hueco entre casillas (la de antes: 62 y 6), nombres false: solo el glifo y la tecla (el nombre está en la ayuda). recursos: el bloque de abajo a la izquierda (ancho, alto de cada fila de recurso, alto de la fila de la población y los ociosos, letra de las cantidades, pastilla de aldeanos). seleccion: medidas del panel de la selección (ret_*: retrato; *_y: renglones; cola_*: casillas de la cola; multi_*: retratos de varias). reloj: la tira de arriba (alto, letra). paneles: la botonera F5–F9 en la tira, y el puntaje y los sucesos arriba a la derecha (derecha_ancho, derecha_y). minimapa_tamanos: los tamaños del botón ±; minimapa: el borde fino y la sombra suave del rombo, sin panel detrás (borde_alfa, sombra_alfa, sombra_px) y el lado de sus botones. cola_global.icono: lado de cada ícono de la cola global. avisos.ancho: ancho de los avisos del momento (van abajo a la derecha, encima de los sucesos y del minimapa, apilados hacia arriba). banda.grilla_separacion: hueco entre la selección y la grilla (la grilla va al lado de la selección, hacia el centro); banda.grilla_hueco_minimapa: lo mínimo entre la grilla y el minimapa (en pantallas angostas se achica la selección).",
+      "banda": {
+        "margen_abajo": 0,
+        "separacion": 0,
+        "margen_lado": 8,
+        "minimapa_margen": 0,
+        "grupos_sobre": 8,
+        "grilla_separacion": 12,
+        "grilla_hueco_minimapa": 24
+      },
+      "grilla_hud": {
+        "casilla": 48,
+        "hueco": 4,
+        "nombres": false
+      },
+      "recursos": {
+        "ancho": 200,
+        "fila": 24,
+        "arriba": 34,
+        "letra": 17,
+        "pastilla_ancho": 42,
+        "pastilla_alto": 19
+      },
+      "seleccion": {
+        "ancho": 540,
+        "cabecera_alto": 34,
+        "cuerpo_dy": 0,
+        "nombre_y": 23,
+        "nombre_px": 18,
+        "dueno_y": 54,
+        "ret_x": 10,
+        "ret_y": 40,
+        "ret_lado": 80,
+        "col_x": 104,
+        "vida_y": 124,
+        "vida_txt_y": 148,
+        "datos_y": 82,
+        "estado_y": 106,
+        "recurso_y": 76,
+        "obra_y": [70, 80, 100, 118],
+        "alcance_y": [76, 91, 106],
+        "cola_y": 60,
+        "cola_lado": 46,
+        "cola_paso": 52,
+        "ayuda_y": 126,
+        "ayuda_paso": 15,
+        "multi_y": 42,
+        "multi_cols": 10,
+        "multi_filas": 2,
+        "multi_lado": 40,
+        "multi_paso": 44,
+        "multi_lado_grande": 46,
+        "multi_paso_grande": 51,
+        "tipo_lado": 48,
+        "tipo_paso": 56,
+        "tipo_fila": 60
+      },
+      "reloj": {
+        "alto": 30,
+        "letra": 15
+      },
+      "paneles": {
+        "boton_ancho": 98,
+        "boton_alto": 24,
+        "derecha_ancho": 300,
+        "derecha_y": 8
+      },
+      "minimapa_tamanos": [180, 220, 280],
+      "minimapa": {
+        "borde_alfa": 0.5,
+        "sombra_alfa": 0.16,
+        "sombra_px": 6,
+        "boton": 16
+      },
+      "cola_global": {
+        "icono": 30
+      },
+      "avisos": {
+        "ancho": 440
+      },
+      "pintado": {
+        "marca_px": 104
+      }
+    },
     "tema_hud": "claro",
     "_doc_tema_hud": "--- menú colorido --- (proceso/80) «claro» o «oscuro». proceso/91 (C-133 b): el claro (algodón y tinta, la paleta del menú) es el de fábrica; el jugador elige en Opciones → Interfaz → «HUD de la partida» (user://opciones.cfg, interfaz.tema_hud). Para probar: --tema_hud=oscuro.",
     "claro": {

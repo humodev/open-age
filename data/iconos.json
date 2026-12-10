@@ -7,6 +7,43 @@
     "_doc_texto_claro": "proceso/91: el texto «Edad III» sobre el papel claro del HUD (4,5:1 o más sobre papel_min; tests/test_paleta.gd).",
     "texto_claro": ["#6a22b8", "#34508f", "#17663a", "#2a3442"]
   },
+  "categorias": {
+    "_doc": "--- proceso/106 --- Color de la casilla por CATEGORÍA de la orden, como el AoE4: el mismo glifo dorado en todas y el fondo dice qué clase de orden es (src/game/ui/estado_casilla.gd). La edad queda en una marca chica abajo a la izquierda (la pastilla de la edad que falta y la ayuda siguen igual). Opción «Colores por edad (clásico)» en Opciones → Interfaz: vuelve la casilla de papel con la franja de la edad y el arte pintado. fondos: los mismos en los dos temas, oscuros y separados también por luminosidad (0,03 · 0,04 · 0,07 · 0,10 · 0,14) para que se distingan en grises y en las cuatro visiones de tests/test_paleta.gd (ΔE ≥ 20 entre categorías); el glifo a 3:1 o más sobre cada fondo y el texto (nombres, en el HUD clásico) a 4,5:1. por_tipo: la categoría de cada clase de orden (kind de Controller.commands); submenu: la de cada submenú (economía, militar y los paneles por edad son de construir; investigaciones, herrería y escuela, de investigar). La que no está: neutro. bloqueado: el glifo y el oscurecido de lo que no se puede (con el rayado); hover: cuánto se aclara bajo el mouse. Sobre estos fondos oscuros los bordes y marcas de los estados (falta, en curso, tope) usan los colores de «estados» (los del HUD oscuro) en los dos temas.",
+    "fondos": {
+      "investigar": "#1b7717",
+      "construir": "#10343e",
+      "entrenar": "#5c2412",
+      "habilidad": "#702694",
+      "neutro": "#5e574d"
+    },
+    "glifo": "#f2c14e",
+    "texto": "#fbf3e0",
+    "texto_tenue": "#d9ccb0",
+    "glifo_bloqueado": "#b8a882",
+    "bloqueado_oscuro": 0.5,
+    "hover": 0.14,
+    "borde_alfa": 0.35,
+    "por_tipo": {
+      "research": "investigar",
+      "build": "construir",
+      "train": "entrenar",
+      "alarm": "habilidad",
+      "kawin": "habilidad",
+      "cumbi": "habilidad",
+      "regimiento": "habilidad",
+      "pack": "habilidad",
+      "unpack": "habilidad",
+      "desalojar": "habilidad"
+    },
+    "submenu": {
+      "economia": "construir",
+      "militar": "construir",
+      "edad_": "construir",
+      "investigar": "investigar",
+      "herreria": "investigar",
+      "escuela": "investigar"
+    }
+  },
   "estados": {
     "_doc": "Colores de los estados de una casilla (src/game/ui/estado_casilla.gd). falta: le falta recurso (borde, tinte del glifo y la línea «Falta…» de la ayuda; ámbar, no rojo: no es un error). bloquea: lo que impide hacer clic por edad o requisito (solo en la ayuda; la casilla se oscurece y se raya). hecho: investigación en curso o tropa en la cola (borde y tilde). tope: máximo por edad o población llena (pastilla propia). puede: la primera línea «Podés hacerlo» de la ayuda. debil: el «Débil: …» de la ficha (informa contra qué sufre; antes iba en rojo y parecía un error).",
     "falta": "#f0a030",

@@ -47,6 +47,7 @@ extends Node3D
 ##   --paleta=normal|deuteranopia|protanopia|tritanopia|relativa  modo de colores
 ##   --texto=grande|normal  letra de la interfaz (si no, la de user://opciones.cfg)
 ##   --barras=1         barras de vida siempre visibles
+##   --luz=viva|suave   luz viva por bioma (proceso/107) o la suave de antes (Opciones → Gráficos)
 ##   --efectos=alta|baja  efectos de combate (Opciones → Pantalla; data/vista_combate.json → calidad)
 ##   --nombres=1        nombres en la grilla de órdenes
 ##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red, creditos y pueblos en el menú; --pueblo=clave preelige)
@@ -120,6 +121,8 @@ func _ready() -> void:
 		AldeanoAnimado.forzar_compartir = int(_args["compartir"])
 		AldeanoAnimado.cfg()
 		AldeanoAnimado.compartir = AldeanoAnimado.forzar_compartir == 1
+	if _args.has("ambiente-datos"): # --- luz por bioma (proceso/107) --- otro ambiente.json, para probar luces
+		Ambiente.ruta = str(_args["ambiente-datos"])
 	if _args.get("realismo", "1") == "0": # --- realismo (proceso/76) --- --realismo=0: la luz de antes, para comparar
 		Ambiente.realismo_on = false
 	# --- escala --- (--ventana=ANCHOxALTO: ventana de ese tamaño, para capturas a otras resoluciones)
@@ -177,6 +180,9 @@ func _opciones_al_arrancar() -> void:
 		Graficos.sin_tope = true
 	if _args.has("lod_personas"):
 		AldeanoAnimado.lod_cfg()["activo"] = _args["lod_personas"] == "1"
+	if _args.has("luz"): # --- luz por bioma (proceso/107) --- --luz=suave|viva pisa lo guardado
+		Graficos.cfg()
+		Graficos.luz_suave = _args["luz"] == "suave"
 	Graficos.aplicar(self)
 
 
@@ -296,6 +302,12 @@ func _apply_ambiente(terrain: String) -> void:
 	_sky_mat.ground_bottom_color = Ambiente.col(ci["suelo"]).darkened(0.5)
 	_sky_mat.sun_angle_max = 20.0
 	_env.ambient_light_energy = Ambiente.pct(a["ambiente"])
+	# --- luz por bioma (proceso/107) --- la luz de ambiente puede mezclar el cielo con un color
+	# propio (ambiente_cielo: % del cielo; sin la clave, todo del cielo como antes).
+	# (Con la fuente «cielo» Godot ignora la mezcla: hace falta la del fondo, que también es el cielo.)
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_BG if a.has("ambiente_cielo") else Environment.AMBIENT_SOURCE_SKY
+	_env.ambient_light_sky_contribution = Ambiente.pct(a.get("ambiente_cielo", 100))
+	_env.ambient_light_color = Ambiente.col(a.get("ambiente_color", "ffffff"))
 	_env.tonemap_exposure = Ambiente.pct(a["exposicion"])
 	_env.adjustment_saturation = Ambiente.pct(a["saturacion"])
 	_env.adjustment_contrast = Ambiente.pct(a["contraste"])
@@ -306,7 +318,7 @@ func _apply_ambiente(terrain: String) -> void:
 	_env.fog_density = Ambiente.pct(ni["maxima"])
 	_env.fog_depth_begin = float(ni["desde"])
 	_env.fog_depth_end = float(ni["hasta"])
-	_env.fog_depth_curve = 1.6
+	_env.fog_depth_curve = Ambiente.pct(ni.get("curva", 160)) # --- luz por bioma (proceso/107) --- bruma cercana con curva baja
 	_env.fog_aerial_perspective = 0.3
 	_env.fog_sky_affect = 0.0
 	# Oclusión ambiental y brillo moderados.
@@ -321,6 +333,9 @@ func _apply_ambiente(terrain: String) -> void:
 	if Ambiente.realismo_on and a.has("realismo"):
 		var po: Dictionary = (a["realismo"] as Dictionary).get("post", {})
 		_env.tonemap_mode = {"agx": Environment.TONE_MAPPER_AGX, "aces": Environment.TONE_MAPPER_ACES, "filmic": Environment.TONE_MAPPER_FILMIC}.get(String(po.get("tonemap", "agx")), Environment.TONE_MAPPER_AGX)
+		# --- luz por bioma (proceso/107) --- contraste y blanco del AgX (125 y 1629: los de Godot)
+		_env.tonemap_agx_contrast = Ambiente.pct(po.get("agx_contraste", 125))
+		_env.tonemap_agx_white = Ambiente.pct(po.get("agx_blanco", 1629))
 		_env.ssao_radius = Ambiente.pct(po.get("ssao_radio_cm", 120))
 		_env.ssao_intensity = Ambiente.pct(po.get("ssao_intensidad", 180))
 		_env.ssao_power = Ambiente.pct(po.get("ssao_potencia", 150))
@@ -2157,6 +2172,7 @@ func _maybe_shot() -> void:
 	var path: String = _args["shot"]
 	img.save_png(path)
 	print("captura: ", path)
+	print("HUD_COBERTURA: ", hud.texto_cobertura()) # --- proceso/106 ---
 	save_telemetry() # las partidas que terminan con --shot también dejan su telemetría
 	salir()
 
@@ -3136,8 +3152,9 @@ func _autotest() -> void:
 	await _frames(5)
 
 	# 0. Ayuda de la barra de recursos (tiraba el juego: la ayuda pedía una casilla de grilla).
-	for i in 4:
-		_mouse(Vector2(60 + i * 115, 30), 0, false)
+	for i in 4: # --- proceso/106 --- sobre cada recurso, donde esté (barra de arriba o banda de abajo)
+		var celdas: Array = hud._top.get("_celdas")
+		_mouse(hud._top.global_position + (celdas[i][0] as Rect2).position + Vector2(20, 10) if i < celdas.size() else Vector2(60 + i * 115, 30), 0, false)
 		await _frames(3)
 	check.call("ayuda de la barra de recursos visible", hud._tip.visible if hud.get("_tip") != null else true)
 	_mouse(Vector2(960, 540), 0, false)

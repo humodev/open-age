@@ -16,14 +16,21 @@ static func cfg() -> Dictionary:
 		if _cfg.is_empty():
 			_cfg = {"_vacio": true}
 	# --- menú colorido --- (proceso/80) con el tema claro, hud_estilo.claro encima (también adentro de pintado)
-	if Palette.claro() and _cfg.has("claro"):
-		if _cfg_claro.is_empty():
-			_cfg_claro = _fundir(_cfg, _cfg["claro"])
-		return _cfg_claro
-	return _cfg
+	# --- proceso/106 --- y con la disposición compacta, hud_estilo.compacta encima de todo
+	var claro := Palette.claro() and _cfg.has("claro")
+	var comp := Hud.compacto and _cfg.has("compacta")
+	if not claro and not comp:
+		return _cfg
+	var clave := "%s|%s" % [claro, comp]
+	if not _cfg_mezcla.has(clave):
+		var m := _fundir(_cfg, _cfg["claro"]) if claro else _cfg
+		if comp:
+			m = _fundir(m, _cfg["compacta"])
+		_cfg_mezcla[clave] = m
+	return _cfg_mezcla[clave]
 
 
-static var _cfg_claro: Dictionary = {}
+static var _cfg_mezcla: Dictionary = {}
 
 
 static func _fundir(base: Dictionary, encima: Dictionary) -> Dictionary:
