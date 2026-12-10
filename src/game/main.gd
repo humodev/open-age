@@ -14,7 +14,8 @@ extends Node3D
 ##   --neutrales=a,b,…  con --demo=base_completa, además esos neutrales del mapa (dueño -1)
 ##   --demo=base|base_completa|obras|hitos|animales|batalla|multitud|formacion|bloque|bosque|reunion|llegada|piezas  escena armada para revisar modelos, hitos, animales, combate, el costo de 200 unidades, un grupo en marcha, la gente entre los árboles o los muros, caminos y campos en una ladera (piezas, con --lado=N)
 ##   --menu             fuerza el menú de inicio (sin argumentos se abre solo)
-##   --terreno=<clave de reglas.json "terrenos"> tipo de mapa (llano, valle, delta…)
+##   --terreno=<clave de reglas.json "terrenos"> tipo de mapa (pampa, cerro, vados, monte, riqueza; llano, valle, delta…)
+##   --bioma=<clave de reglas.json "biomas"> piel de los mapas con forma (andino, mapuche, atlantico, etiope, siames)
 ##   --civ=clave        civilización propia (tawantinsuyu, mapuches, guaranies, etiopia, palmares, ayutthaya, azar)
 ##   --rival=clave      civilización de la IA rival
 ##   --civs=a,b,c,…     partida de 2 a 8 jugadores (el primero es el tuyo; "azar" vale)
@@ -52,6 +53,10 @@ extends Node3D
 ##   --bengala=1        tira una bengala propia cerca de la base antes de la captura (con aliados)
 ##   --formacion=linea  elige la formación de la grilla y la aplica a lo seleccionado antes de la captura
 ##   --piezas=0        muros, caminos y campos con la maqueta de antes (proceso/64, para comparar)
+##   --observador[=0]   capa del observador y del relator (proceso/94); sale sola con --aivai y en las repeticiones (=0 la apaga)
+##   --guardar-repe=ruta  al salir, guarda la repetición ahí (también IA contra IA; con «obs»)
+##   --adelantar=S      juega S segundos sin dibujar antes de armar la vista (capturas del observador)
+##   --obs=a,b          con --shot: tarjetas, pagina=N, tira=N, vision=N, pelea, director (capturas del observador)
 ##   --panel=a,b        abre paneles de información antes de la captura (economia, edad, pueblo, sucesos, puntaje, fin, fin-derrota, fin-tiempo, atajos)
 
 const MAX_STEPS_PER_FRAME := 8
@@ -81,6 +86,11 @@ var _cargando := false # re-simulando una carga: no se dibuja ni se atienden tec
 var _prox_autoguardado := 0 # tick del próximo autoguardado
 var _nombre_repe := "" # archivo de la repetición de esta partida en user://repeticiones/
 var _cine: Cine # --- trailer (proceso/75) --- la toma que se graba (--cine)
+# --- modo observador (proceso/94) --- los sucesos que cuenta el observador (en toda partida: van en la
+# repetición) y la capa del que mira (IA contra IA, repeticiones y --observador)
+var _obs_reg: ObsRegistro = null
+var _obs_sim: Sim = null
+var _obs: Observador = null
 var _guardado_hash := -1 # hash esperado al terminar una carga (-1: no se comprueba)
 
 
@@ -370,6 +380,8 @@ func _new_game() -> void:
 	# --- fin veterano ronda 4 ---
 	var opts := {"terreno": terreno, "civs": slots.map(func(sl: Dictionary) -> String: return sl["civ"]), "equipos": slots.map(func(sl: Dictionary) -> int: return int(sl["equipo"]))}
 	opts.merge(match_opts(_args))
+	if str(_args.get("bioma", "")) not in ["", "azar"]: # --- mapas con pregunta --- (proceso/92)
+		opts["bioma"] = str(_args["bioma"])
 	sim = SimRed.new(_seed, slots.size(), null, opts) if _args.has("red") else Sim.new(_seed, slots.size(), null, opts) # --- red ---
 	var aivai := _args.has("aivai") or _menu_mode
 	sim.ais = []
@@ -384,6 +396,8 @@ func _new_game() -> void:
 			ai_ids.append(pid)
 			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
 	opts["terreno"] = sim.terrain
+	if sim.biome != "": # --- mapas con pregunta --- la repetición rearma el mismo bioma
+		opts["bioma"] = sim.biome
 	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
@@ -463,6 +477,8 @@ func _partida_a_medida() -> void:
 		_seed = int(a["seed"])
 	if a["terreno"] == "":
 		a.erase("terreno")
+	if str(a.get("bioma", "")) == "": # --- mapas con pregunta ---
+		a.erase("bioma")
 	_args.merge(a, false)
 	var desc: Array = []
 	for i in (a["lugares"] as Array).size():
@@ -496,6 +512,19 @@ func _build_scene(aivai: bool) -> void:
 		return
 	if _args.has("cine"): # --- trailer (proceso/75) --- adelantar la partida antes de dibujarla
 		Cine.adelantar(sim, str(_args["cine"]))
+	# --- modo observador (proceso/94) ---
+	if _obs_reg == null or _obs_sim != sim:
+		_obs_reg = ObsRegistro.new(sim)
+		_obs_sim = sim
+	_obs = null
+	if _args.has("adelantar"):
+		var na := int(float(_args["adelantar"]) * 1000.0 / sim.tick_ms)
+		var ta := Time.get_ticks_msec()
+		for i in na:
+			sim.step()
+			_obs_reg.on_events(sim, sim.events)
+		print("observador: adelantados %d ticks en %d ms" % [na, Time.get_ticks_msec() - ta])
+	# --- fin modo observador ---
 
 	WorldView.piezas_on = str(_args.get("piezas", "1")) != "0" # --- proceso 64 --- --piezas=0 para medir
 	view = WorldView.new()
@@ -504,7 +533,7 @@ func _build_scene(aivai: bool) -> void:
 	add_child(view)
 	view.setup(sim, local)
 	_armar_hilo() # --- proceso 79 ---
-	_apply_ambiente(sim.terrain) # --- ambiente por bioma ---
+	_apply_ambiente(sim.skin) # --- ambiente por bioma ---
 	if _args.get("demo", "") == "animales":
 		_vitrina_animales()
 
@@ -548,6 +577,10 @@ func _build_scene(aivai: bool) -> void:
 	layer.add_child(hud)
 	hud.setup(self, sim, ctrl, cam, local)
 	ctrl.hud = hud
+	if not _menu_mode and Observador.activo(_args): # --- modo observador (proceso/94) ---
+		_obs = Observador.new()
+		hud.add_child(_obs)
+		_obs.setup(self, hud, _obs_reg, _args.has("replay"))
 	audio.sim = sim
 	audio.cam = cam
 	audio.local = local
@@ -1183,10 +1216,12 @@ func _cargar() -> void:
 	_replay_meta = Guardado.meta_de(d)
 	# Los argumentos de la partida original: «Nueva partida», revancha y fin de misión.
 	var keep := {}
-	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a", "sim-hilo"]: # (sim-hilo: proceso 79)
+	for k in ["replay", "desde", "velocidad", "autotest", "shot", "shot-at", "mute", "salir-a", "sim-hilo", "observador", "obs", "perf"]: # (sim-hilo: proceso 79; observador: proceso 94)
 		if _args.has(k):
 			keep[k] = _args[k]
 	_args = (d.get("args", {}) as Dictionary).duplicate(true)
+	_args.erase("guardar-repe") # --- modo observador (proceso/94) --- la repetición no se vuelve a escribir
+	_args.erase("adelantar")
 	_args.merge(keep, true)
 	local = int(_args.get("red_jugador", "0")) # --- red --- el guardado del invitado lo trae en sus args (proceso/30-fluidez/09)
 	if repe:
@@ -1198,6 +1233,13 @@ func _cargar() -> void:
 	var hasta: int = clampi(int(_args.get("desde", "0")), 0, int(d["tick"])) if repe else int(d["tick"])
 	var t_foto := Time.get_ticks_msec() # --- instantaneas ---
 	sim = Guardado.armar(d, hasta) # --- instantaneas --- vuelca la foto más cercana a `hasta`
+	_obs_reg = ObsRegistro.new(sim) # --- modo observador (proceso/94) ---
+	_obs_sim = sim
+	if repe:
+		if d.has("obs"):
+			_obs_reg.cargar(d["obs"], sim.tick)
+		else:
+			_obs_reg.compartir_marcas(path)
 	if sim.tick > 0:
 		print("CARGA: foto del tick %d en %d ms" % [sim.tick, Time.get_ticks_msec() - t_foto])
 	_guardado_hash = -1 if repe else int(d.get("hash", -1))
@@ -1217,7 +1259,7 @@ func _cargar() -> void:
 		capa.add_child(lbl)
 		var ms_cuadro := int(Guardado.cfg().get("carga_ms_por_cuadro", 40))
 		var t0 := Time.get_ticks_msec()
-		while not Guardado.avanzar(sim, hasta, ms_cuadro):
+		while not Guardado.avanzar(sim, hasta, ms_cuadro, _obs_avanzar):
 			lbl.text = "%s… %d %%" % ["Preparando la repetición" if repe else "Cargando la partida", sim.tick * 100 / hasta]
 			await get_tree().process_frame
 		print("CARGA: %d ticks en %d ms (%s)" % [hasta, Time.get_ticks_msec() - t0, path.get_file()])
@@ -1231,6 +1273,8 @@ func _cargar() -> void:
 		var barra := BarraRepeticion.new()
 		hud.get_parent().add_child(barra)
 		barra.setup(self, int(d["tick"]))
+		if _obs != null: # --- modo observador (proceso/94) --- las marcas sobre su línea de tiempo
+			_obs.conectar_repeticion(barra)
 		hud.notify("Repetición · %d:%02d" % [tms / 60000, (tms / 1000) % 60], 3.0)
 	else:
 		_prox_autoguardado = sim.tick + _autoguardado_ticks()
@@ -1284,6 +1328,7 @@ func saltar_repeticion(tick: int) -> void:
 	var a := _args.duplicate(true)
 	a["desde"] = str(tick)
 	a["velocidad"] = str(speed)
+	Observador.saltando = true # --- modo observador (proceso/94) --- conserva visión, página y cámara
 	_start(a)
 # --- fin fluidez 6 ---
 
@@ -1380,12 +1425,35 @@ func save_telemetry() -> void:
 		print("Telemetría: ", ProjectSettings.globalize_path(path))
 
 
+## --- modo observador (proceso/94) --- Mientras se re-simula una repetición (Guardado.avanzar).
+func _obs_avanzar(evs: Array) -> void:
+	if _obs_reg != null:
+		_obs_reg.on_events(sim, evs)
+
+
+## --- modo observador (proceso/94) --- Los sucesos de un tick al registro y a la capa del que mira.
+func _obs_eventos(evs: Array) -> void:
+	if _obs_reg != null and _obs_sim == sim:
+		_obs_reg.on_events(sim, evs)
+	if _obs != null:
+		_obs.on_events(evs)
+
+
 func save_replay() -> void:
 	save_telemetry()
+	if _args.has("guardar-repe") and sim != null and not _replay_meta.is_empty(): # --- modo observador (proceso/94) --- también IA contra IA
+		var rr := Guardado.datos(_replay_meta, sim)
+		if _obs_reg != null and _obs_sim == sim:
+			rr["obs"] = _obs_reg.a_json()
+		Guardado.escribir(str(_args["guardar-repe"]), rr)
+		print("observador: repetición en %s" % str(_args["guardar-repe"]))
+		return
 	if _replay_meta.is_empty() or _menu_mode or _args.has("aivai") or _args.has("replay") or sim == null or sim.tick == 0: # --- fluidez 6 --- (también sin órdenes)
 		return
 	# --- fluidez 6 --- la última (como antes) y una por partida en user://repeticiones/
 	var r := Guardado.datos(_replay_meta, sim)
+	if _obs_reg != null and _obs_sim == sim: # --- modo observador (proceso/94) --- marcas y muestras
+		r["obs"] = _obs_reg.a_json()
 	Guardado.escribir(REPLAY, r)
 	if _args.has("autotest") or _args.has("shot"):
 		return # las pruebas no llenan la lista de repeticiones
@@ -1482,6 +1550,8 @@ func args_revancha(dif: String) -> Dictionary:
 		a.erase(k)
 	a["seed"] = str(_seed)
 	a["terreno"] = sim.terrain
+	if sim.biome != "": # --- mapas con pregunta ---
+		a["bioma"] = sim.biome
 	a["dificultad"] = dif
 	var civs: Array = []
 	for p in sim.players:
@@ -1583,6 +1653,7 @@ func _cuadro_en_hilo(delta: float) -> void:
 		view.on_tick(evs[i], ultimo, _hilo.pre if ultimo else {})
 		if _cine != null: # --- trailer (proceso/75) --- la cámara que sigue la pelea
 			_cine.on_events(evs[i])
+		_obs_eventos(evs[i]) # --- modo observador (proceso/94) ---
 		hud.on_events(evs[i])
 		audio.on_events(evs[i])
 	publicar_us += Time.get_ticks_usec() - tp
@@ -1648,6 +1719,7 @@ func _process(delta: float) -> void:
 			view.on_tick(sim.events)
 			if _cine != null: # --- trailer (proceso/75) --- la cámara que sigue la pelea
 				_cine.on_events(sim.events)
+			_obs_eventos(sim.events) # --- modo observador (proceso/94) ---
 			hud.on_events(sim.events)
 			audio.on_events(sim.events)
 			_acc -= tick_s

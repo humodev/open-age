@@ -945,6 +945,8 @@ a) Los cinco, con el bioma elegible aparte *(por defecto)* · b) Los cinco, pero
 
 **Respuesta:** a) Los cinco, con el bioma elegible aparte (2026-12-10, página de consultas).
 
+**Aplicado** (`proceso/92-mapas-con-pregunta`): Pampa abierta, Cerro del medio, Río con vados, Monte cerrado y Riqueza al medio, cada uno esculpido en el marco de cada base (`src/sim/sim_formas.gd`, `reglas.json → terrenos.<t>.forma`), con 2 a 8 jugadores; el bioma va aparte (Andes, Wallmapu, Mata atlántica, Tierras altas etíopes, Llanura siamesa; al azar, el de alguno de los pueblos). «Al azar» elige entre los cinco; los trece de antes siguen como clásicos. Validador `tests/mapas_validos.gd` y torneo de estilos por mapa.
+
 ### C-142 · (tempo) ¿Se anuncia a todos el cimiento del hito de la IV?
 Gana el de más edad 48 de 50 (`proceso/69`). En el AoE4 la regla es «no pelees mientras subís», y el hito en obra es el blanco que todos buscan. Avisar a todos cuando alguien pone el cimiento de la IV (aviso y un punto en el minimapa, sin revelar lo de alrededor) le da una ventana al que va atrás sin regalarle nada: tiene que ganar la pelea.
 a) Sí, aviso y punto en el minimapa para el hito de la IV *(por defecto)* · b) Para los hitos de la III y de la IV · c) No: solo se sabe si se ve

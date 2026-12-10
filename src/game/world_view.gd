@@ -190,7 +190,7 @@ func _build_ground() -> void:
 	var n := float(sim.map.n)
 	var plane := PlaneMesh.new()
 	# --- realismo (proceso/76) --- debajo y más allá del paisaje de afuera (BordeMapa): negro
-	var bc: Dictionary = Ambiente.of(sim.terrain).get("borde", {})
+	var bc: Dictionary = Ambiente.of(sim.skin).get("borde", {})
 	plane.size = Vector2(n + 2.0 * float(bc.get("ancho", 40)) + 400.0, n + 2.0 * float(bc.get("ancho", 40)) + 400.0)
 	plane.subdivide_width = 4
 	plane.subdivide_depth = 4
@@ -218,7 +218,7 @@ func _build_ground() -> void:
 	# --- realismo 2 (proceso/78) --- PBR del suelo en dos Texture2DArray (tools/suelo_pbr.py)
 	ground_mat.set_shader_parameter("suelo_c", load("res://assets/texturas/suelo2/suelo_color.webp"))
 	ground_mat.set_shader_parameter("suelo_n", load("res://assets/texturas/suelo2/suelo_normal.webp"))
-	var pb: Dictionary = Ambiente.of(sim.terrain).get("suelo_pbr", {})
+	var pb: Dictionary = Ambiente.of(sim.skin).get("suelo_pbr", {})
 	ground_mat.set_shader_parameter("tex_pbr", float(pb.get("repeticion_pct", 45)) / 100.0)
 	ground_mat.set_shader_parameter("detalle_k", float(pb.get("detalle_escala_pct", 370)) / 100.0)
 	ground_mat.set_shader_parameter("detalle_hasta", float(pb.get("detalle_hasta_cm", 2600)) / 100.0)
@@ -228,7 +228,7 @@ func _build_ground() -> void:
 	var tn: Array = sim.terrain_def().get("tinte", [100, 100, 100]) # porcentajes
 	ground_mat.set_shader_parameter("tint", Color(tn[0] / 100.0, tn[1] / 100.0, tn[2] / 100.0))
 	# Tintes del suelo por bioma (data/ambiente.json → suelo).
-	var su: Dictionary = Ambiente.of(sim.terrain)["suelo"]
+	var su: Dictionary = Ambiente.of(sim.skin)["suelo"]
 	ground_mat.set_shader_parameter("dry_tint", Ambiente.col(su["seco"]))
 	ground_mat.set_shader_parameter("dirt_tint", Ambiente.col(su["tierra"]))
 	ground_mat.set_shader_parameter("rock_tint", Ambiente.col(su["roca"]))
@@ -328,7 +328,7 @@ func _build_terrain() -> void:
 	# Ondulación suave para que el llano no sea una mesa (solo imagen; docs/10).
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.seed = hash(sim.terrain) ^ sim.entities.size()
+	noise.seed = hash(sim.skin) ^ sim.entities.size()
 	noise.frequency = 0.045
 	noise.fractal_octaves = 3
 	# Cerca del agua la ondulación se apaga de a poco (si se corta de golpe, la
@@ -370,7 +370,7 @@ func _build_terrain() -> void:
 	borde = BordeMapa.new()
 	borde.name = "BordeMapa"
 	add_child(borde)
-	borde.armar(self, Ambiente.of(sim.terrain).get("borde", {}))
+	borde.armar(self, Ambiente.of(sim.skin).get("borde", {}))
 	var has_water := false
 	for w in map.water:
 		if w != 0:
@@ -391,7 +391,7 @@ func _build_terrain() -> void:
 		_water_mat.set_shader_parameter("borde_salto", Ambiente.pct(borde.cfg.get("salto", 35)))
 		_water_mat.set_shader_parameter("water_tex", _water_texture())
 		# Agua y reflejo por bioma (data/ambiente.json → agua, cielo, sol).
-		var amb := Ambiente.of(sim.terrain)
+		var amb := Ambiente.of(sim.skin)
 		var ag: Dictionary = amb["agua"]
 		for pair in [["deep", "hondo"], ["shallow", "bajo"], ["silt", "turbio"], ["foam_col", "espuma"]]:
 			_water_mat.set_shader_parameter(pair[0], Ambiente.col(ag[pair[1]]))
@@ -625,8 +625,8 @@ func _build_splat() -> void:
 	# Segunda mezcla: R manchas de pasto alto (las mismas que usa el detalle), G pedregal
 	# al pie de los peñascos.
 	var img2 := Image.create(res, res, false, Image.FORMAT_RG8)
-	var lush := DetalleSuelo.lush_noise(sim.terrain)
-	var lush_k := Ambiente.pct(Ambiente.of(sim.terrain)["detalle"]["pasto_alto"])
+	var lush := DetalleSuelo.lush_noise(sim.skin)
+	var lush_k := Ambiente.pct(Ambiente.of(sim.skin)["detalle"]["pasto_alto"])
 	var rocks: Array[Vector2i] = []
 	for ty in n:
 		for tx in n:
@@ -692,7 +692,7 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 		# cuarto de la huella: bajo los modelos más chicos que su huella (el lof) se veía como
 		# una mancha negra. Ahora es tierra oscura, suave y pegada al pie (ambiente.json →
 		# modelos.contacto).
-		var ct: Dictionary = Ambiente.of(sim.terrain).get("modelos", {}).get("contacto", {})
+		var ct: Dictionary = Ambiente.of(sim.skin).get("modelos", {}).get("contacto", {})
 		var ck := float(ct.get("escala_pct", 125)) / 100.0
 		dec.size = Vector3(e.w * ck, 2.0, e.h * ck)
 		var cc := Ambiente.col(ct.get("color", "000000"))
@@ -729,7 +729,7 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 ## (no el suelo) con tierra y salpicaduras, fuerte abajo y que se apaga hacia arriba
 ## (data/ambiente.json → modelos.mugre). Funciona con cualquier material del modelo.
 func _mugre(e: SimEntity, root: Node3D) -> void:
-	var mg: Dictionary = Ambiente.of(sim.terrain).get("modelos", {}).get("mugre", {})
+	var mg: Dictionary = Ambiente.of(sim.skin).get("modelos", {}).get("mugre", {})
 	if mg.is_empty() or not Ambiente.realismo_on:
 		return
 	var alto := float(mg.get("alto_cm", 35)) / 100.0
@@ -829,11 +829,11 @@ func _build_clutter() -> void:
 	var map := sim.map
 	var n := map.n
 	var dry: float = sim.terrain_def().get("seco", 10) / 100.0
-	var det: Dictionary = Ambiente.of(sim.terrain)["detalle"]
+	var det: Dictionary = Ambiente.of(sim.skin)["detalle"]
 	var dens := int(det["densidad"])
 	var flower_pct := int(det["flores_pct"])
 	var reed_pct := int(det["juncos_pct"])
-	var lush := DetalleSuelo.lush_noise(sim.terrain)
+	var lush := DetalleSuelo.lush_noise(sim.skin)
 	var lush_k := Ambiente.pct(det["pasto_alto"])
 	var grass_k := float(sim.data.reglas.get("escala_visual", {}).get("pasto_pct", 100)) / 100.0 # matas por debajo de la rodilla (proceso/24, 4p)
 	const BLOCK := 32
@@ -1031,7 +1031,7 @@ func region_en(tx: int, ty: int) -> String:
 		if best < 0 or dx * dx + dy * dy < best:
 			best = dx * dx + dy * dy
 			civ = str(sim.players[i].get("civ", ""))
-	return Vegetacion.region(civ, str(sim.terrain))
+	return Vegetacion.region(civ, str(sim.skin))
 
 
 ## Plantas bajas en el borde del monte (ichu, helechos): una o ninguna por árbol que tenga
@@ -1155,7 +1155,7 @@ static func _slot_xf(slot: Array, t: Transform3D) -> void:
 ## --- realismo (proceso/76) --- Valor y tibieza un poco distintos de un árbol a otro, para que
 ## el monte no sea un solo verde (data/ambiente.json → realismo.arboles; blanco sin realismo).
 func _tono_arbol(hsh: int) -> Color:
-	var ar: Dictionary = Ambiente.of(sim.terrain).get("realismo", {}).get("arboles", {})
+	var ar: Dictionary = Ambiente.of(sim.skin).get("realismo", {}).get("arboles", {})
 	if ar.is_empty() or not Ambiente.realismo_on:
 		return Color.WHITE
 	var lo := Ambiente.pct(ar.get("valor_min", 100))
@@ -2019,7 +2019,7 @@ func _fauna_sp(e: SimEntity) -> String:
 		if best < 0 or dx * dx + dy * dy < best:
 			best = dx * dx + dy * dy
 			civ = str(sim.players[i].get("civ", ""))
-	return Animales.salvaje(e.type, civ, str(sim.terrain), _hash(e.id))
+	return Animales.salvaje(e.type, civ, Ambiente.como(str(sim.skin)), _hash(e.id))
 
 
 ## Malla de unidad según la civilización del dueño (CivMeshes) o la de la capa común; las
