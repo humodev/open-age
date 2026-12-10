@@ -18,6 +18,7 @@ var mods: SimMods
 var groups: SimGroups # movimiento en grupo (proceso/21)
 var comercio: SimComercio # --- comercio --- mercados neutrales y rutas (proceso/33)
 var muros: SimMuro # --- muralla (proceso/97) --- adarve, asedio de campo, mantelete, antorcha
+var carga: SimCarga # --- proceso/97 --- carga de caballería (A4) y aceleración (A5)
 var tele := SimTelemetry.new() # proceso/20: solo mira, no es estado
 var _cur_cmd := "" # orden que se está aplicando (solo para la telemetría)
 var rng: SimRng
@@ -139,6 +140,7 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 	groups = SimGroups.new(self)
 	comercio = SimComercio.new(self) # --- comercio ---
 	muros = SimMuro.new(self) # --- muralla (proceso/97) ---
+	carga = SimCarga.new(self) # --- proceso/97 ---
 	for i in num_players:
 		players.append({
 			"id": i,
@@ -3022,6 +3024,10 @@ func _hit(a: SimEntity, t: SimEntity, alojada: bool = false) -> void:
 	if a.def.has("carga_golpe") and t.is_unit() and tick - a.last_combat >= int(a.def["carga_golpe"]["espera_ms"]) / tick_ms:
 		atk += int(a.def["carga_golpe"]["extra"])
 		t.slow_until = maxi(t.slow_until, tick + int(a.def["carga_golpe"]["frena_ms"]) / tick_ms)
+	elif a.is_unit() and (a.def.has("carga") or a.def.has("pisoton")): # --- proceso/97 (A4) --- carga, lancero, pisotón
+		atk += carga.golpe(a, t)
+		if not a.alive:
+			return
 	if a.fn == "asedio" and t.is_building():
 		atk = atk * (100 + mod(a.owner, "asedio_pct")) / 100 # --- paso 3 --- escuela: oficio del asedio
 	var mult := counter_mult(a, t) # --- paso 4 ---

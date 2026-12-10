@@ -98,6 +98,7 @@
   "Gondar"
  ],
  "unidades": {
+  "jinete": {"carga": {"extra": 10, "frena_ms": 500}, "_doc_carga": "proceso/97 (A4, C-128 a): el jinete común de Etiopía carga."},
   "guia": {"nombre": "Monje (mänäkos) [verificar]", "desc": "Monje de los monasterios de la Iglesia Tewahedo. No pelea: cuida los sitios y los toma. Nombre y figura a consultar con la Iglesia (Q-01, docs/diseno/29)."},
   "comerciante": {"nombre": "Mercader jabarti", "desc": "Mercaderes musulmanes, los jabarti, con caravanas de mulas cargadas de amole (Pankhurst, 1961). Va del mercado propio a otro mercado y vuelve con riqueza: cuanto más lejos, más gana."},
   "catapulta": {"nombre": "Pieza ligera", "ataque": 18, "alcance": 7500, "desc": "Asedio de área: cañones livianos que llegaron con los portugueses de Cristóvão da Gama en 1541 (Castanhoso, 1564; Whiteway, 1902) [verificar el pasaje]. Pega a todos los enemigos cerca del blanco; le hace poco a los edificios."},
@@ -108,7 +109,7 @@
   "explorador": {
    "nombre": "Mensajero"
   },
-  "guerrero": {"nombre": "Jinete noble", "montado": true, "velocidad": 2100, "pv": 160, "pob": 1, "costo": {"alimento": 80, "riqueza": 40}, "ataque": 13},
+  "guerrero": { "carga": {"extra": 10, "frena_ms": 500}, "nombre": "Jinete noble", "montado": true, "velocidad": 2100, "pv": 160, "pob": 1, "costo": {"alimento": 80, "riqueza": 40}, "ataque": 13},
   "hondero": {
    "nombre": "Jabalinero",
    "alcance": 4000,
@@ -132,10 +133,10 @@
    "carga_golpe": {"extra": 6, "frena_ms": 0, "espera_ms": 5000},
    "desc": "Infantería con lanza, jabalinas y escudo (gaša): arroja la jabalina al cerrar (el primer golpe después de 5 s sin pelear pega 6 más) y el escudo le da +1 de armadura a distancia. La espada curva, el šotäl, queda solo en la ficha: sus imágenes son de los siglos XVIII y XIX, y lo de que «pasa por encima del escudo» es de catálogos modernos (debatido).",
    "evidencia": "Documentado (la infantería). Futūḥ al-Ḥabaša (Stenhouse, 2003); Álvares (1540). La iconografía del šotäl, [verificar] (Institute of Ethiopian Studies)."},
-  "farasanna": { "nombre_comun": "Jinete con cota","nombre": "Färäsäñña con cota", "propia": true, "funcion": "choque", "montado": true, "edad_min": 3, "pob": 2, "costo": {"alimento": 120, "riqueza": 90}, "tiempo_ms": 26000, "pv": 220, "armadura": 3, "armadura_distancia": 2, "ataque": 13, "alcance": 500, "cadencia_ms": 1300, "velocidad": 1950, "vision": 9000, "radio": 380, "cota": true,
+  "farasanna": { "carga": {"extra": 12, "frena_ms": 500},  "nombre_comun": "Jinete con cota","nombre": "Färäsäñña con cota", "propia": true, "funcion": "choque", "montado": true, "edad_min": 3, "pob": 2, "costo": {"alimento": 120, "riqueza": 90}, "tiempo_ms": 26000, "pv": 220, "armadura": 3, "armadura_distancia": 2, "ataque": 13, "alcance": 500, "cadencia_ms": 1300, "velocidad": 1950, "vision": 9000, "radio": 380, "cota": true,
    "desc": "Färäsäñña es «jinete»: el montado pesado con cota de malla importada, de pocos. 220 de vida y armadura 3; más lento que el jinete noble.",
    "evidencia": "Documentado. Futūḥ al-Ḥabaša (Stenhouse, 2003); Álvares (1540) [verificar los pasajes]."},
-  "caballeria_corte": {"nombre": "Jinete oromo aliado", "propia": true, "aliado_tratado": true, "elite": true, "funcion": "choque", "montado": true, "edad_min": 4, "pob": 2, "costo": {"alimento": 110, "riqueza": 80}, "tiempo_ms": 22000, "pv": 180, "armadura": 1, "armadura_distancia": 3, "ataque": 12, "alcance": 500, "cadencia_ms": 1100, "velocidad": 2500, "vision": 9500, "radio": 380, "bono": {"distancia": 6},
+  "caballeria_corte": { "carga": {"extra": 10, "frena_ms": 500}, "nombre": "Jinete oromo aliado", "propia": true, "aliado_tratado": true, "elite": true, "funcion": "choque", "montado": true, "edad_min": 4, "pob": 2, "costo": {"alimento": 110, "riqueza": 80}, "tiempo_ms": 22000, "pv": 180, "armadura": 1, "armadura_distancia": 3, "ataque": 12, "alcance": 500, "cadencia_ms": 1100, "velocidad": 2500, "vision": 9500, "radio": 380, "bono": {"distancia": 6},
    "desc": "Montados rápidos de la edad IV: +6 contra la distancia. No se entrenan: llegan de a 5 por el Tratado con los oromo (C-91 a), que cuesta riqueza al firmarlo y un agasajo por minuto; si no se paga, el tratado se rompe y se van. La historia es de alianzas, de adopción (moggaasa) en las dos direcciones y de matrimonios: en Gondar, la guardia de Iyoas (1755–1769) era oromo. El gadaa se nombra como la institución que les dio su fuerza, no como mecánica.",
    "evidencia": "Documentado. Mohammed Hassen, The Oromo and the Christian Kingdom of Ethiopia, 1300–1700 (2015); Bahrey, Zenahu lä Galla (1593), trad. en Beckingham y Huntingford (1954); Bruce (1790)."},
   "carpa_real": {

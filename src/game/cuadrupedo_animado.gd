@@ -295,7 +295,11 @@ static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, wal
 	var t0 := Time.get_ticks_usec()
 	if dt > 0.0:
 		st.vel = lerpf(st.vel, walked / dt, clampf(dt * 4.0, 0.0, 1.0))
+	# --- proceso/97 (A4) --- en la carrera de la carga, el jinete baja la lanza (la pose del lancero plantado)
+	var cargando: bool = e.order == O.ATTACK and e.carga_d >= int(montados().get("carga_lanza_d", 1500))
 	for j: AldeanoAnimado.Estado in st.jinetes:
+		if j.lanza:
+			j.firme = cargando
 		AldeanoAnimado.actualizar(j, e, sim, false, 0.0, dt, golpe, recibe, lejos)
 	var lens: Dictionary = st.md["len"]
 	# --- animación pulida (proceso/71) --- el ataque del animal arranca antes, para que su

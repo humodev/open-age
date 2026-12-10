@@ -2162,6 +2162,10 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 					var aa: Dictionary = EfectosCombate.cfg().get("asedio_area", {})
 					efectos.polvo(c, Color(Palette.DIRT, 0.8), int(aa.get("polvo_nubes", 7)), float(aa.get("polvo_tam", 0.55)), rr * 0.7)
 					sonido_combate.emit("impacto", "asedio", c)
+			# --- proceso/97 (A4) --- carga: polvo al pegar y el golpe fuerte; el lancero que la frena;
+			# el pisotón del elefante: polvo en el círculo
+			"carga", "carga_frenada", "pisoton":
+				_on_carga(ev)
 			"built":
 				var v: Dictionary = visuals.get(ev["id"], {})
 				if not v.is_empty():
@@ -2350,6 +2354,7 @@ func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
 	s.target = e.target
 	s.anchored = e.anchored
 	s.cooldown = e.cooldown
+	s.carga_d = e.carga_d # --- proceso/97 --- la lanza baja en la carrera de la carga
 	s.carry = e.carry
 	s.carry_res = e.carry_res
 	s.gather_kind = e.gather_kind
@@ -2465,6 +2470,31 @@ func _on_died(id: int, ev: Dictionary = {}) -> void:
 		pulido.muerte(node, [], node.rotation.y)
 	else:
 		pulido.derrumbe(node, id, v)
+
+
+# --- proceso/97 (A4) ---
+## Carga, carga frenada y pisotón: polvo y golpe en el lugar (data/vista_combate.json → carga).
+func _on_carga(ev: Dictionary) -> void:
+	var a: SimEntity = sim.by_id.get(int(ev["a"]))
+	if a == null:
+		return
+	var px := int(ev.get("x", a.x))
+	var py := int(ev.get("y", a.y))
+	if fog_on and sim.fog.state(local, px / 1000, py / 1000) != 2:
+		return
+	var cc: Dictionary = EfectosCombate.cfg().get("carga", {})
+	var c := to_world(px, py, 0.15)
+	var k := String(ev["t"])
+	var rr := float(ev.get("r", 600)) / 1000.0
+	efectos.polvo(c, Color(Palette.DIRT, 0.85), int(cc.get("polvo_nubes_" + k, 6)), float(cc.get("polvo_tam", 0.5)), rr * 0.6)
+	var b: SimEntity = sim.by_id.get(int(ev.get("b", -1)))
+	if b != null:
+		var pb := to_world(b.x, b.y, 0.6)
+		efectos.golpe(pb, "madera" if k == "carga_frenada" else "cuerpo", (pb - c).normalized(), float(cc.get("fuerza", 1.8)))
+	sonido_combate.emit("impacto", "asedio", c)
+	var v: Dictionary = visuals.get(a.id, {})
+	if not v.is_empty():
+		v["carga_t"] = float(cc.get("pose_s", 0.6)) # la lanza baja y el cuerpo adelante, un momento
 
 
 func _on_hit(ev: Dictionary) -> void:

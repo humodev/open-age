@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+Incursión: 6 × jinete (palmares), 90 s
+== tawantinsuyu · Llaqta: pv 2400, 2×8 + 6 por alojado (hasta 10), alcance 7000, cada 2000 ms, guarnición 15
+  A ·  0 adentro: 1 de 6 muertos, centro -1524 pv, andanada 2
+  A ·  5 adentro: 4 de 6 muertos, centro -1168 pv, andanada 7
+  A · 10 adentro: 6 de 6 muertos en 77 s, centro -876 pv, andanada 12
+  A · 15 adentro: 6 de 6 muertos en 77 s, centro -840 pv, andanada 12
+  B · sin campana: aldeanos perdidos 20 de 20, incursores muertos 0 de 6, adentro hasta 0
+  B · con campana: aldeanos perdidos  5 de 20, incursores muertos 6 de 6, adentro hasta 15
+WARNING: 16283 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit 0

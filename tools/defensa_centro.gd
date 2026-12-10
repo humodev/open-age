@@ -24,12 +24,22 @@ func _arg(name: String, def: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--%s=" % name):
 			return a.split("=")[1]
+		if a == "--" + name:
+			return "1"
 	return def
 
 
-## Partida limpia: el centro de 0 y nada más de gente de 0 ni de 1.
+var _datos: SimData = null
+
+
+## Partida limpia: el centro de 0 y nada más de gente de 0 ni de 1. Con --sin_antorcha, las reglas
+## de antes de la antorcha (proceso/97, C-135) para comparar.
 func _setup(civ: String, rival: String) -> Sim:
-	var s := Sim.new(4242, 2, null, {"civs": [civ, rival if rival != civ else "tawantinsuyu"], "terreno": "llano"})
+	if _datos == null:
+		_datos = SimData.load_default()
+		if _arg("sin_antorcha", "") != "":
+			_datos.reglas.erase("antorcha")
+	var s := Sim.new(4242, 2, _datos, {"civs": [civ, rival if rival != civ else "tawantinsuyu"], "terreno": "llano"})
 	for e in s.entities.duplicate():
 		if e.alive and e.owner >= 0 and e.is_unit():
 			s._kill(e)
