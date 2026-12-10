@@ -31,7 +31,7 @@
   "casa": "recinto/colonial_casa_portugal",
   "cuartel": "local/colonial_cuartel",
   "torre": "local/colonial_garita",
-  "deposito": "local/colonial_almacen",
+  "deposito": "recinto/colonial_almacen_kit",
   "centro": "recinto/portugal_centro",
   "mercado": "recinto/portugal_mercado",
   "fortaleza": "recinto/portugal_fortaleza",

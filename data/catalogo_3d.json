@@ -635,54 +635,6 @@
   },
   {
    "grupo": "edificio",
-   "modelo": "local/ayutthaya_fortaleza_rio",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "ayutthaya",
-     "tipo": "fortaleza_rio",
-     "nombre": "Fortaleza de la isla",
-     "hito": true
-    }
-   ],
-   "glb": "assets/generados/modelos/local/ayutthaya_fortaleza_rio.glb",
-   "receta": {
-    "clave": "ayutthaya_fortaleza_rio",
-    "archivo_piezas": "data/gen3d_piezas.json",
-    "proceso": "58",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/ayutthaya_fortaleza_rio_21.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A whitewashed brick river fort: a polygonal bastion with leaf-shaped merlons and a gate tower with a tiered dark roof. Secular architecture of 17th-century Ayutthaya in Siam: teak houses raised on stilts with steep gable roofs with curved finials, whitewashed brick buildings with tiered roofs; all roofs covered with dark grey-brown weathered shingles or dark tiles, never red or orange; leaf-shaped merlons (bai sema) only on forts. No statues, no Buddha images, no neighbouring houses. Team-color details, large and clearly visible from above: plain rectangular cloth flags on two tall poles, a wide cloth band under the eaves and cloth awnings over the doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
-    "semilla": 21,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 6000,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 15,
-     "faja": 0.08
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 11.1,
-    "luz_ref": 0.183
-   },
-   "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
    "modelo": "local/ayutthaya_guardia_extranjera",
    "fuente": "pipeline_local",
    "usos": [
@@ -1205,84 +1157,6 @@
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
-   "modelo": "local/colonial_almacen",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "invasores",
-     "tipo": "deposito",
-     "nombre": "Depósito",
-     "hito": false
-    },
-    {
-     "civ": "castilla",
-     "tipo": "deposito",
-     "nombre": "Depósito",
-     "hito": false
-    },
-    {
-     "civ": "portugal",
-     "tipo": "deposito",
-     "nombre": "Depósito",
-     "hito": false
-    },
-    {
-     "civ": "holanda",
-     "tipo": "deposito",
-     "nombre": "Depósito",
-     "hito": false
-    },
-    {
-     "civ": "francia",
-     "tipo": "deposito",
-     "nombre": "Depósito",
-     "hito": false
-    },
-    {
-     "civ": "paulistas",
-     "tipo": "deposito",
-     "nombre": "Depósito",
-     "hito": false
-    }
-   ],
-   "glb": "assets/generados/modelos/local/colonial_almacen.glb",
-   "receta": {
-    "clave": "colonial_almacen",
-    "archivo_piezas": "proceso/66-todo-en-3d-local/piezas_66.json",
-    "proceso": "66",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_66/colonial_almacen_42.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A two-storey colonial warehouse (armazem) of whitewashed rubble stone with big double wooden doors and a hoist beam over the upper door, a hipped roof of dark brown tiles, wooden barrels and crates stacked in front. Iberian and Dutch colonial architecture of 16th and 17th century South America: thick whitewashed adobe or rubble walls, small barred windows, heavy wooden doors, roofs of weathered dark brown clay tiles (never orange or red), plain wooden beams. No gothic spires, no ornate baroque facade. Team-color details, large and clearly visible from above: a cloth awning over the big doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat dark charcoal grey background, no ground, no grass, no terrain, no people, no cast shadow.",
-    "semilla": 42,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 4500,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 8,
-     "faja": 0.12
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 13.1,
-    "luz_ref": 0.2984
-   },
-   "rig": null,
-   "debilidades": "Paint agrisó el encalado y el techo quedó gris oscuro; caja simple",
-   "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "Paint agrisó el encalado y el techo quedó gris oscuro; caja simple"
    },
    "en_uso": true
   },
@@ -5002,7 +4876,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -5043,7 +4917,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5259,6 +5133,51 @@
   },
   {
    "grupo": "recinto",
+   "modelo": "recinto/ayutthaya_fortaleza_rio_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "ayutthaya",
+     "tipo": "fortaleza_rio",
+     "nombre": "Fortaleza de la isla",
+     "hito": true
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.ayutthaya_fortaleza_rio_kit",
+    "nota": "Fortaleza de la isla (proceso/100), armada con el kit de murallas: un pom de ladrillo encalado de seis lados con bai sema y seis baluartes, cañones, la orilla con dos barcas, el cuartel y el polvorín.",
+    "proceso": "100",
+    "piezas": [
+     "local/ayutthaya_almacen_mina",
+     "local/ayutthaya_casa",
+     "local/ayutthaya_cuartel"
+    ],
+    "materiales": [
+     "ladrillo_encalado"
+    ],
+    "utileria": [
+     "agua",
+     "canoa",
+     "canon",
+     "estandarte",
+     "piedras"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "pom de seis lados armado con el kit de ladrillo encalado (proceso/100); el agua es una lámina, no toca el río del mapa",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "pom de seis lados armado con el kit de ladrillo encalado (proceso/100); el agua es una lámina, no toca el río del mapa"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
    "modelo": "recinto/ayutthaya_torre",
    "fuente": "recinto",
    "usos": [
@@ -5332,7 +5251,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5412,7 +5331,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5488,7 +5407,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5530,7 +5449,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5648,7 +5567,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5689,7 +5608,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -5729,7 +5648,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -5770,7 +5689,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5811,7 +5730,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5852,7 +5771,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5893,7 +5812,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -5972,7 +5891,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -6054,7 +5973,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -6094,7 +6013,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -6135,7 +6054,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6176,7 +6095,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6217,7 +6136,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6337,7 +6256,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -6381,7 +6300,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6423,7 +6342,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6509,7 +6428,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6552,7 +6471,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6634,7 +6553,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6675,7 +6594,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -6715,7 +6634,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -6756,7 +6675,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6797,7 +6716,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6839,7 +6758,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6880,7 +6799,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -6959,10 +6878,75 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/colonial_almacen_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "invasores",
+     "tipo": "deposito",
+     "nombre": "Depósito",
+     "hito": false
+    },
+    {
+     "civ": "castilla",
+     "tipo": "deposito",
+     "nombre": "Depósito",
+     "hito": false
+    },
+    {
+     "civ": "portugal",
+     "tipo": "deposito",
+     "nombre": "Depósito",
+     "hito": false
+    },
+    {
+     "civ": "holanda",
+     "tipo": "deposito",
+     "nombre": "Depósito",
+     "hito": false
+    },
+    {
+     "civ": "francia",
+     "tipo": "deposito",
+     "nombre": "Depósito",
+     "hito": false
+    },
+    {
+     "civ": "paulistas",
+     "tipo": "deposito",
+     "nombre": "Depósito",
+     "hito": false
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.colonial_almacen_kit",
+    "nota": "Almacén colonial hecho a mano en Blender (proceso/100): adobe encalado gastado, techo de teja de canal y cobija, portón abierto con cajones y bolsas y el paño del equipo arriba.",
+    "proceso": "100",
+    "piezas": [
+     "kit/colonial_almacen"
+    ],
+    "materiales": [],
+    "utileria": []
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "almacén hecho a mano en Blender (proceso/100); el portón abierto deja ver un fondo oscuro plano",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "almacén hecho a mano en Blender (proceso/100); el portón abierto deja ver un fondo oscuro plano"
    },
    "en_uso": true
   },
@@ -6994,10 +6978,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "casa procedural de cajas: el pipeline no dio las paredes encaladas",
+   "debilidades": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial): adobe bajo el revoque, teja de canal y cobija, reja y toldo del equipo",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "casa procedural de cajas: el pipeline no dio las paredes encaladas"
+    "prioridad": "baja",
+    "motivo": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial): adobe bajo el revoque, teja de canal y cobija, reja y toldo del equipo"
    },
    "en_uso": true
   },
@@ -7029,10 +7013,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "casa procedural de cajas: el pipeline no dio las paredes encaladas",
+   "debilidades": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "casa procedural de cajas: el pipeline no dio las paredes encaladas"
+    "prioridad": "baja",
+    "motivo": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)"
    },
    "en_uso": true
   },
@@ -7064,10 +7048,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "casa procedural de cajas: el pipeline no dio las paredes encaladas",
+   "debilidades": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "casa procedural de cajas: el pipeline no dio las paredes encaladas"
+    "prioridad": "baja",
+    "motivo": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)"
    },
    "en_uso": true
   },
@@ -7099,10 +7083,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "casa procedural de cajas: el pipeline no dio las paredes encaladas",
+   "debilidades": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "casa procedural de cajas: el pipeline no dio las paredes encaladas"
+    "prioridad": "baja",
+    "motivo": "casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)"
    },
    "en_uso": true
   },
@@ -7142,7 +7126,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7225,7 +7209,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7269,7 +7253,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7311,7 +7295,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7397,7 +7381,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7440,7 +7424,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7824,7 +7808,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7866,7 +7850,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7952,7 +7936,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -7995,7 +7979,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -8206,7 +8190,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -8296,7 +8280,7 @@
   },
   {
    "grupo": "recinto",
-   "modelo": "recinto/neutral_lalibela",
+   "modelo": "recinto/neutral_lalibela_kit",
    "fuente": "recinto",
    "usos": [
     {
@@ -8308,26 +8292,24 @@
    ],
    "glb": null,
    "receta": {
-    "datos": "data/arte_recintos.json → recintos.neutral_lalibela",
-    "nota": "Lalibela (sitio sagrado de Etiopía): la iglesia en cruz griega tallada en la roca (como Bete Giyorgis), procedural, en el fondo de su foso con el borde de toba roja. Sagrado: sin color del equipo. El pipeline la dio dos veces mal (una losa vista desde arriba y una torre en T).",
-    "proceso": "66",
-    "piezas": [],
-    "materiales": [
-     "toba_roja"
+    "datos": "data/arte_recintos.json → recintos.neutral_lalibela_kit",
+    "nota": "Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz griega tallada en la toba con la cruz escalonada en el techo, ventanas en dos hileras, zócalo de tres escalones, y la roca alrededor que forma el foso (la iglesia queda al ras de la roca, como Bete Giyorgis). Sagrada: sin color del equipo.",
+    "proceso": "100",
+    "piezas": [
+     "kit/lalibela"
     ],
-    "utileria": [
-     "iglesia_cruz"
-    ]
+    "materiales": [],
+    "utileria": []
    },
    "color_equipo": {
     "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "iglesia procedural de cajas en un foso pintado: sin profundidad real",
+   "debilidades": "Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz tallada con la roca y el foso; falta el pasaje de bajada en trinchera y las ventanas de arco de herradura",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "iglesia procedural de cajas en un foso pintado: sin profundidad real"
+    "prioridad": "baja",
+    "motivo": "Lalibela hecha a mano en Blender (proceso/100): la iglesia en cruz tallada con la roca y el foso; falta el pasaje de bajada en trinchera y las ventanas de arco de herradura"
    },
    "en_uso": true
   },
@@ -8744,7 +8726,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -8786,7 +8768,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -8872,7 +8854,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -8915,7 +8897,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -9041,7 +9023,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -9082,7 +9064,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -9124,7 +9106,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "el recinto ya se arma por partes y sigue la huella; Meshy no daría el patio"
@@ -9165,7 +9147,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -9174,7 +9156,7 @@
   },
   {
    "grupo": "recinto",
-   "modelo": "recinto/tawantinsuyu_qorikancha",
+   "modelo": "recinto/tawantinsuyu_qorikancha_kit",
    "fuente": "recinto",
    "usos": [
     {
@@ -9186,12 +9168,12 @@
    ],
    "glb": null,
    "receta": {
-    "datos": "data/arte_recintos.json → recintos.tawantinsuyu_qorikancha",
-    "nota": "Templo del Sol: muro curvo de piedra fina con la faja de oro, recintos de culto alrededor de un patio enlosado con su pila. Sagrado: sin color del equipo (solo el estandarte del juego).",
-    "proceso": "65",
+    "datos": "data/arte_recintos.json → recintos.tawantinsuyu_qorikancha_kit",
+    "nota": "Templo del Sol: muro curvo de piedra fina con la faja de oro, recintos de culto alrededor de un patio enlosado con su pila. Sagrado: sin color del equipo (solo el estandarte del juego). Proceso 100: el muro en D es de piedra ajustada poligonal (kit «fina») y la sala del fondo, la kancha_sala hecha a mano (sin ventanas, puertas y hornacinas trapezoidales, techo de ichu).",
+    "proceso": "100",
     "piezas": [
-     "local/tawantinsuyu_casa",
-     "local/tawantinsuyu_kallanka"
+     "kit/kancha_sala",
+     "local/tawantinsuyu_casa"
     ],
     "materiales": [
      "piedra_fina_oro"
@@ -9206,10 +9188,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las salas de adentro son la kallanka con ventanas; la piedra fina se lee como sillería pareja, no poligonal",
+   "debilidades": "muro de piedra ajustada poligonal del kit y sala del fondo hecha a mano (proceso/100); las dos casas de adentro siguen siendo las del pipeline",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "las salas de adentro son la kallanka con ventanas; la piedra fina se lee como sillería pareja, no poligonal"
+    "prioridad": "baja",
+    "motivo": "muro de piedra ajustada poligonal del kit y sala del fondo hecha a mano (proceso/100); las dos casas de adentro siguen siendo las del pipeline"
    },
    "en_uso": true
   },
@@ -9249,7 +9231,7 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice",
+   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
@@ -9541,122 +9523,127 @@
   {
    "grupo": "pieza",
    "modelo": "muro:sillar",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [],
-   "glb": null,
+   "glb": "assets/generados/murallas/sillar.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → muros.sillar",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → estilos.sillar; medidas en data/arte_piezas.json → muros",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "muro:pirca",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [],
-   "glb": null,
+   "glb": "assets/generados/murallas/pirca.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → muros.pirca",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → estilos.pirca; medidas en data/arte_piezas.json → muros",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "muro:amba",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [],
-   "glb": null,
+   "glb": "assets/generados/murallas/amba.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → muros.amba",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → estilos.amba; medidas en data/arte_piezas.json → muros",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "muro:ladrillo",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [],
-   "glb": null,
+   "glb": "assets/generados/murallas/ladrillo.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → muros.ladrillo",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → estilos.ladrillo; medidas en data/arte_piezas.json → muros",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "muro:jugol",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [],
-   "glb": null,
+   "glb": "assets/generados/murallas/jugol.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → muros.jugol",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → estilos.jugol; medidas en data/arte_piezas.json → muros",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "empalizada:troncos",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [
     {
      "civ": "_defecto",
@@ -9664,28 +9651,29 @@
      "nombre": "troncos"
     }
    ],
-   "glb": null,
+   "glb": "assets/generados/murallas/troncos.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → empalizadas.troncos",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → empalizadas.troncos; medidas en data/arte_piezas.json → empalizadas",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "empalizada:palos",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [
     {
      "civ": "mapuches",
@@ -9693,28 +9681,29 @@
      "nombre": "palos"
     }
    ],
-   "glb": null,
+   "glb": "assets/generados/murallas/palos.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → empalizadas.palos",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → empalizadas.palos; medidas en data/arte_piezas.json → empalizadas",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "empalizada:tacuara_doble",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [
     {
      "civ": "guaranies",
@@ -9722,28 +9711,29 @@
      "nombre": "tacuara_doble"
     }
    ],
-   "glb": null,
+   "glb": "assets/generados/murallas/tacuara_doble.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → empalizadas.tacuara_doble",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → empalizadas.tacuara_doble; medidas en data/arte_piezas.json → empalizadas",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
    "modelo": "empalizada:estacada",
-   "fuente": "procedural",
+   "fuente": "kit_blender",
    "usos": [
     {
      "civ": "palmares",
@@ -9751,21 +9741,22 @@
      "nombre": "estacada"
     }
    ],
-   "glb": null,
+   "glb": "assets/generados/murallas/estacada.glb",
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → empalizadas.estacada",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "tools/murallas/kit_murallas.py (bmesh) → src/game/muralla_kit.gd",
+    "datos": "data/arte_kit_murallas.json → empalizadas.estacada; medidas en data/arte_piezas.json → empalizadas",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "100"
    },
    "rig": null,
    "color_equipo": {
-    "metodo": "paño del equipo en torres y puertas (torre_paño)",
+    "metodo": "paños del equipo en torres y puertas (superficie «equipo», uniforme por instancia)",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "kit de Blender piedra por piedra con AO y LOD (proceso/100); el apoyo en el suelo es un corte lineal por medio tramo (en laderas muy quebradas la piedra se inclina); en el preset bajo vuelven los muros de proceso/64",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "ya es modular y de alto detalle; Meshy no da piezas que empalmen"
    },
    "en_uso": true
   },
@@ -13214,6 +13205,47 @@
   },
   {
    "grupo": "sin_uso",
+   "modelo": "local/ayutthaya_fortaleza_rio",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/ayutthaya_fortaleza_rio.glb",
+   "receta": {
+    "clave": "ayutthaya_fortaleza_rio",
+    "archivo_piezas": "data/gen3d_piezas.json",
+    "proceso": "58",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/ayutthaya_fortaleza_rio_21.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A whitewashed brick river fort: a polygonal bastion with leaf-shaped merlons and a gate tower with a tiered dark roof. Secular architecture of 17th-century Ayutthaya in Siam: teak houses raised on stilts with steep gable roofs with curved finials, whitewashed brick buildings with tiered roofs; all roofs covered with dark grey-brown weathered shingles or dark tiles, never red or orange; leaf-shaped merlons (bai sema) only on forts. No statues, no Buddha images, no neighbouring houses. Team-color details, large and clearly visible from above: plain rectangular cloth flags on two tall poles, a wide cloth band under the eaves and cloth awnings over the doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
+    "semilla": 21,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 6000,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 15,
+     "faja": 0.08
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 11.1,
+    "luz_ref": 0.183
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
    "modelo": "local/ayutthaya_infanteria_dap",
    "fuente": "pipeline_local",
    "usos": [],
@@ -13397,6 +13429,47 @@
    "color_equipo": {
     "metodo": "sin máscara: solo el estandarte del juego (CivMeshes.bandera_para)",
     "cobertura_pct": 0
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
+   "modelo": "local/colonial_almacen",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/colonial_almacen.glb",
+   "receta": {
+    "clave": "colonial_almacen",
+    "archivo_piezas": "proceso/66-todo-en-3d-local/piezas_66.json",
+    "proceso": "66",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_66/colonial_almacen_42.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A two-storey colonial warehouse (armazem) of whitewashed rubble stone with big double wooden doors and a hoist beam over the upper door, a hipped roof of dark brown tiles, wooden barrels and crates stacked in front. Iberian and Dutch colonial architecture of 16th and 17th century South America: thick whitewashed adobe or rubble walls, small barred windows, heavy wooden doors, roofs of weathered dark brown clay tiles (never orange or red), plain wooden beams. No gothic spires, no ornate baroque facade. Team-color details, large and clearly visible from above: a cloth awning over the big doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat dark charcoal grey background, no ground, no grass, no terrain, no people, no cast shadow.",
+    "semilla": 42,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 4500,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 8,
+     "faja": 0.12
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 13.1,
+    "luz_ref": 0.2984
    },
    "debilidades": "versión vieja o intento descartado",
    "rehacer_meshy": {

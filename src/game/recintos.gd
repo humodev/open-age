@@ -66,6 +66,14 @@ static func armar(nombre: String, size: float, team: Color) -> Node3D:
 		sl.mesh = m["suelo"]
 		sl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(sl)
+	for k: String in m.get("kit", {}): # --- proceso 100 --- muros, puertas y torres del kit de murallas
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = m["kit"][k]
+		mmi.extra_cull_margin = 0.5
+		var tn := Color(k.split("|")[2])
+		mmi.set_instance_shader_parameter("tinte", Vector3(tn.r, tn.g, tn.b))
+		mmi.set_instance_shader_parameter("equipo", team)
+		holder.add_child(mmi)
 	var suelo_y: Callable = m["alto_en"]
 	for pz: Dictionary in cfg.get("piezas", []):
 		var n := _pieza(pz, size, team, suelo_y)
@@ -92,6 +100,8 @@ static func _mat_equipo(team: Color) -> StandardMaterial3D:
 ## Una pieza GLB del pipeline local, escalada a `lado` × size en su lado horizontal mayor.
 static func _pieza(pz: Dictionary, size: float, team: Color, suelo_y: Callable) -> Node3D:
 	var nombre := str(pz.get("modelo", ""))
+	if nombre.begins_with("kit/"): # --- proceso 100 --- edificio hecho a mano (assets/generados/arquitectura)
+		return _pieza_kit(pz, nombre.trim_prefix("kit/"), size, team, suelo_y)
 	var eq: Variant = pz.get("equipo", true)
 	var color := team
 	var con_equipo := true
@@ -118,6 +128,28 @@ static func _pieza(pz: Dictionary, size: float, team: Color, suelo_y: Callable) 
 	if pz.has("tinte"): # proceso/66: la misma pieza con otro material (ladrillo holandés, piedra gris francesa)
 		WorldView._tint(n, Color(str(pz["tinte"])))
 	return n
+
+
+## --- proceso 100 --- Pieza hecha a mano en Blender, escalada a `lado` × size en su lado mayor.
+## "equipo": false la deja sin los paños (lo sagrado); un color fijo ("#rrggbb") los tiñe de ese.
+static func _pieza_kit(pz: Dictionary, nombre: String, size: float, team: Color, suelo_y: Callable) -> Node3D:
+	var eq: Variant = pz.get("equipo", true)
+	var mesh := MurallaKit.malla("arq/" + nombre, "modelo" if not (eq is bool and not eq) else "modelo_sin_equipo")
+	if mesh == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var ab := mesh.get_aabb()
+	var lado := float(pz.get("lado", 0.3)) * size
+	var k := lado / maxf(maxf(ab.size.x, ab.size.z), 0.01)
+	var x := float(pz.get("x", 0.0)) * size
+	var z := float(pz.get("z", 0.0)) * size
+	var esc: Array = pz.get("escala", [1, 1, 1])
+	mi.scale = Vector3(float(esc[0]), float(esc[1]) * float(pz.get("alto", 1.0)), float(esc[2])) * k
+	mi.position = Vector3(x, float(suelo_y.call(x, z)) + float(pz.get("y_cm", 0)) / 100.0, z)
+	mi.rotation.y = deg_to_rad(float(pz.get("giro", 0)))
+	mi.set_instance_shader_parameter("equipo", Color(str(eq)) if eq is String else team)
+	return mi
 
 
 # ------------------------------------------------------------------ Construcción
@@ -152,11 +184,26 @@ static func _construir(cfg: Dictionary, size: float) -> Dictionary:
 		_mat_suelo.metallic_specular = 0.0
 		_mat_suelo.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		_mat_suelo.render_priority = -1
+	var kit := {}
+	for k: String in b.kit:
+		var partes := k.split("|")
+		var mesh := MurallaKit.malla(partes[0], partes[1])
+		if mesh == null:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		var ts: Array = b.kit[k]
+		mm.instance_count = ts.size()
+		for i in ts.size():
+			mm.set_instance_transform(i, ts[i])
+		kit[k] = mm
 	return {
 		"base": b.malla(_mat_base),
 		"equipo": b.malla_equipo(),
 		"suelo": suelo.malla(_mat_suelo),
 		"alto_en": alto_en,
+		"kit": kit,
 	}
 
 
@@ -255,17 +302,26 @@ static func _anillo(b: _Obra, an: Dictionary, size: float, alto_en: Callable) ->
 	var centro := Vector2(float(an.get("x", 0.0)), float(an.get("z", 0.0))) * size
 	var ext := Vector2.ZERO
 	var u_largo := 0.0
+	var kit_e := MurallaKit.estilo_recinto(mat) if str(est.get("tipo", mat)) == "muro" else ""
+	var kit_tramos: Array = [] # [a, c, ya, yc] seguidos; null corta la corrida (la puerta)
 	for i in pts.size():
 		var a := pts[i]
 		var c := pts[(i + 1) % pts.size()]
 		var mid := (a + c) / 2.0
 		if con_puerta and absf(mid.x - px) < pw / 2.0 and mid.y > front_z - 0.25:
+			kit_tramos.append(null)
 			continue
 		var ya := y0 + float(alto_en.call(a.x, a.y))
 		var yc := y0 + float(alto_en.call(c.x, c.y))
 		var salida := (mid - centro).normalized()
 		b.u_muro = u_largo
-		_tramo(b, mat, est, a, c, ya, yc, h, g, col, salida, i)
+		if kit_e != "":
+			kit_tramos.append([a, c, ya, yc])
+			if est.has("friso"):
+				var fh := float(est.get("friso_pct", 75)) / 100.0
+				b.caja(Vector3(mid.x, minf(ya, yc) + h * fh, mid.y), Vector3(a.distance_to(c) + 0.01, h * 0.1, g * (1.0 - float(est.get("talud", 0.2)) * fh) + 0.03), atan2((c - a).x, (c - a).y) + PI / 2.0, Color(str(est["friso"])))
+		else:
+			_tramo(b, mat, est, a, c, ya, yc, h, g, col, salida, i)
 		if faja:
 			b.equipo_tira(a, c, ya + h * faja_h, yc + h * faja_h, h * 0.16, g / 2.0 + 0.012, salida)
 		ext = ext.max(mid.abs())
@@ -275,7 +331,18 @@ static func _anillo(b: _Obra, an: Dictionary, size: float, alto_en: Callable) ->
 		for p in pts:
 			top.append(p - (p - centro).normalized() * g * 0.4)
 		b.poligono(top, y0 + h - 0.01, Color(str(an.get("color_terraza", "#8c8a5a"))))
-	if con_puerta:
+	var tinte := Color(1, 1, 1)
+	if kit_e != "":
+		tinte = MurallaKit.tinte_recinto(kit_e, col)
+		_kit_anillo(b, kit_e, kit_tramos, h, g, tinte)
+	var con_paños: bool = an.get("banderas", false) or faja
+	if con_puerta and kit_e != "":
+		var md := MurallaKit.medidas(kit_e)
+		var sx := pw / (2.0 * float(md["vano"]))
+		var sy := (h + float(est.get("puerta_mas_cm", 25)) / 100.0) / float(md["H_puerta"])
+		var sz := g * 1.25 / (2.0 * (float(md["hb"]) + 0.03))
+		_kit_poner(b, kit_e, "puerta" if an.get("banderas", false) else "puerta_sin_equipo", Vector3(px, y0 + float(alto_en.call(px, front_z)), front_z), 0.0, Vector3(sx, sy, sz), tinte)
+	elif con_puerta:
 		_puerta(b, mat, est, Vector2(px, front_z), pw, y0 + float(alto_en.call(px, front_z)), h, g, col, an)
 	var torres: Dictionary = an.get("torres", {})
 	if not torres.is_empty():
@@ -295,9 +362,93 @@ static func _anillo(b: _Obra, an: Dictionary, size: float, alto_en: Callable) ->
 					bd = d
 					best = p
 			var ty := y0 + float(alto_en.call(best.x, best.y))
-			_torre(b, mat, est, best, ty, r, th, col, torres)
+			if kit_e != "":
+				var md := MurallaKit.medidas(kit_e)
+				var sr := r / float(md["r_torre"])
+				_kit_poner(b, kit_e, "torre" if con_paños else "torre_sin_equipo", Vector3(best.x, ty, best.y), a, Vector3(sr, th / float(md["H_torre"]), sr), tinte)
+			else:
+				_torre(b, mat, est, best, ty, r, th, col, torres)
 			if faja:
 				b.equipo_anillo(best, ty + th * 0.72, r + 0.015, th * 0.12)
+
+
+## --- proceso 100 --- Una pieza del kit de murallas en el recinto (en una MultiMesh por pieza).
+static func _kit_poner(b: _Obra, estilo: String, pieza: String, at: Vector3, giro: float, esc: Vector3, tinte: Color) -> void:
+	var k := "%s|%s|%s" % [estilo, pieza, tinte.to_html(false)]
+	if not b.kit.has(k):
+		b.kit[k] = []
+	var basis := Basis(Vector3.UP, giro) * Basis.from_scale(esc)
+	(b.kit[k] as Array).append(Transform3D(basis, at))
+
+
+## --- proceso 100 --- Los tramos del anillo con el kit: se juntan los pedazos del contorno en
+## tramos del largo que guarda la proporción de las piedras y en cada quiebre va un nudo.
+static func _kit_anillo(b: _Obra, estilo: String, tramos: Array, h: float, g: float, tinte: Color) -> void:
+	var md := MurallaKit.medidas(estilo)
+	var sy := h / float(md["A"])
+	var sz := g / (2.0 * float(md["hb"]))
+	var objetivo := 0.5 * sy
+	var quiebre := deg_to_rad(float(MurallaKit.cfg().get("recintos", {}).get("quiebre_deg", 25)))
+	var V := int(MurallaKit.cfg().get("variantes", 3))
+	# Corridas de pedazos seguidos (la puerta corta). El contorno es cerrado: si el primero y el
+	# último siguen, se rota para empezar en un corte o en un quiebre.
+	var corridas: Array = []
+	var actual: Array = []
+	for t: Variant in tramos:
+		if t == null:
+			if not actual.is_empty():
+				corridas.append(actual)
+			actual = []
+			continue
+		if not actual.is_empty():
+			var prev: Array = actual[-1]
+			var d0: Vector2 = (prev[1] - prev[0]).normalized()
+			var d1: Vector2 = ((t as Array)[1] - (t as Array)[0]).normalized()
+			if absf(d0.angle_to(d1)) > quiebre:
+				corridas.append(actual)
+				_kit_nudo(b, estilo, (t as Array)[0], (t as Array)[2], g, sy, tinte, md)
+				actual = []
+		actual.append(t)
+	if not actual.is_empty():
+		corridas.append(actual)
+	var n := 0
+	for cr: Array in corridas:
+		# Largo total y cuántas piezas.
+		var largo := 0.0
+		for t: Array in cr:
+			largo += (t[0] as Vector2).distance_to(t[1])
+		var piezas := maxi(1, roundi(largo / objetivo))
+		var paso := largo / piezas
+		# Puntos cada `paso` a lo largo de la corrida.
+		var pts: Array = [[cr[0][0], cr[0][2]]]
+		var acum := 0.0
+		var sig := paso
+		for t: Array in cr:
+			var a: Vector2 = t[0]
+			var c: Vector2 = t[1]
+			var L := a.distance_to(c)
+			while sig <= acum + L + 1e-4 and pts.size() < piezas:
+				var f := (sig - acum) / maxf(L, 1e-4)
+				pts.append([a.lerp(c, f), lerpf(t[2], t[3], f)])
+				sig += paso
+			acum += L
+		var ult: Array = cr[-1]
+		pts.append([ult[1], ult[3]])
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i][0]
+			var c: Vector2 = pts[i + 1][0]
+			var L := a.distance_to(c)
+			if L < 0.02:
+				continue
+			var d := (c - a) / L
+			var y := minf(float(pts[i][1]), float(pts[i + 1][1]))
+			_kit_poner(b, estilo, "tramo_%d" % ((n * 7 + i * 3) % V), Vector3(a.x, y, a.y), atan2(-d.y, d.x), Vector3(L / 0.5, sy, sz), tinte)
+			n += 1
+
+
+static func _kit_nudo(b: _Obra, estilo: String, at: Vector2, y: float, g: float, sy: float, tinte: Color, md: Dictionary) -> void:
+	var s := g / (2.0 * (float(md["hb"]) + 0.015))
+	_kit_poner(b, estilo, "nudo", Vector3(at.x, y, at.y), 0.0, Vector3(s, sy, s), tinte)
 
 
 ## Un tramo de muro de `a` a `c` según el material. `i`: índice para variar las piedras.
@@ -537,6 +688,10 @@ static func _utileria(b: _Obra, pr: Dictionary, size: float, alto_en: Callable) 
 
 
 static func _prop(b: _Obra, tipo: String, at: Vector3, yaw: float, e: float, pr: Dictionary, k: int) -> void:
+	var kit_m := MurallaKit.modelo_de_prop(tipo) # --- proceso 100 --- el modelo hecho a mano en Blender
+	if kit_m != "":
+		_kit_poner(b, "arq/" + kit_m, "modelo" if pr.get("equipo", true) else "modelo_sin_equipo", at, yaw, Vector3.ONE * e, Color(1, 1, 1))
+		return
 	var rot := Basis(Vector3.UP, yaw)
 	var P := func(v: Vector3) -> Vector3: return at + rot * (v * e)
 	var madera := Palette.WOOD_BEAM
@@ -796,6 +951,7 @@ class _Obra:
 	var u_muro := 0.0 # largo recorrido del anillo: el dibujo de la piedra sigue de un tramo al otro
 	var pat := {} # "<patron>_<color>_<junta>" -> SurfaceTool (con Piezas.mat_muro)
 	var pat_mat := {}
+	var kit := {} # --- proceso 100 --- "<estilo>|<pieza>|<tinte>" -> Array[Transform3D] (MultiMesh del kit de murallas)
 
 	func _init() -> void:
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)

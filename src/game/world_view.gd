@@ -1827,9 +1827,14 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 		obra = float(cuts[clampi(int(look.substr(1, 1)), 0, cuts.size() - 1)]) / 100.0
 	match cls:
 		Piezas.Clase.MURO:
-			var mi := MeshInstance3D.new()
-			mi.mesh = Piezas.muro(e, _conexiones(Vector2i(e.tx, e.ty), cls, e.owner), civ, Palette.team(e.owner), o, obra)
-			outer.add_child(mi)
+			var con := _conexiones(Vector2i(e.tx, e.ty), cls, e.owner)
+			var st := Piezas.estilo_muro(e.def, civ)
+			if MurallaKit.usar(st): # --- proceso 100 --- kit modular (piedra por piedra, de Blender)
+				outer.add_child(MurallaKit.armar(e, con, st, CivMeshes.pieza_muro(e.def), Palette.team(e.owner), o, obra))
+			else:
+				var mi := MeshInstance3D.new()
+				mi.mesh = Piezas.muro(e, con, civ, Palette.team(e.owner), o, obra)
+				outer.add_child(mi)
 		Piezas.Clase.CAMPO:
 			var mi := MeshInstance3D.new()
 			mi.mesh = Piezas.campo(e, civ, o)
