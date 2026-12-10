@@ -1,0 +1,40 @@
+OK    aviso de aldeanos sin trabajo (11 de 11 quietos; Tenés 11 aldeanos sin trabajo / Truco: Ctrl + clic en una unidad la entrena sola, sin parar)
+OK    con los avisos apagados en Opciones no avisa
+OK    cuenta grande de sitios del rival (jugador 1)
+OK    aviso «perdés en M:SS»
+OK    avisos de sitios a los 2 y al 1 minuto (¡Rojo gana por sitios sagrados en 2 minutos! / ¡Rojo gana por sitios sagrados en 1 minuto!)
+OK    aviso «atacá o subí de edad» con ejército en casa y recursos de sobra
+OK    el aviso dice hacia dónde está la base rival y la marca en el minimapa
+OK    el aviso dice que los edificios caen con asedio
+OK    aviso de viaje largo con la caza a 22 casillas: nombra «Qollqa»
+OK    con Qollqa en obra junto a la caza, el aviso se calla
+OK    aviso de la pelea perdida: «Perdiste 11 soldados…»
+OK    el aviso de la pelea nombra a los honderos y al centro con guarnición
+OK    el resumen de la pelea va en un título y tres renglones (3)
+OK    el aviso de la pelea dice qué llevar: asedio y la tropa que les gana
+OK    el aviso enseña que A y clic va primero a los soldados (no «lo primero que ven»)
+OK    renglones cortos (el más largo, 81 letras)
+OK    F12 abre la hoja de atajos
+OK    la hoja dice que el ataque en movimiento va primero a los soldados y que Alt muestra qué es cada cosa
+OK    Esc cierra la hoja de atajos
+OK    nombres en la grilla sin errores
+OK    en la grilla, qollqa dice que recibe alimento (común «Granero», ícono qollqa+alimento, «Recibe alimento.»)
+OK    G abre el registro de la Guía
+OK    G lo cierra
+OK    la pantalla de fin explica por qué terminó (La partida sigue: esto es un resumen de lo jugado hasta ahora.)
+OK    la pantalla de fin tiene el gráfico de edad
+OK    la primera victoria contra la IA se festeja (¡Ganaste tu primera partida contra la IA!)
+OK    la victoria contra la Fácil queda anotada ({ "facil": 1 })
+OK    botón «Jugar contra Normal» (Jugar contra Normal)
+OK    «Jugar contra Normal» arma la misma partida: civ, semilla y terreno
+OK    la segunda victoria contra la Fácil no repite el festejo y sigue invitando
+OK    pueblos: siete estandartes (7)
+OK    pueblos: abre con el pueblo de la partida (Guaraníes)
+OK    pueblos: la flecha pasa al siguiente (guaranies → mapuches)
+OK    pueblos: clic en Etiopía muestra su ficha (Etiopía)
+OK    pueblos: la ficha cabe en la ventana
+OK    pueblos: Intro elige (etiopia)
+OK    pueblos: «al azar» al final
+OK    pueblos: Esc vuelve sin elegir
+AUTOTEST: OK
+Telemetría: /home/humodev/.local/share/godot/app_userdata/Raíces/telemetria/2026-12-10T04-35-28-94412.jsonl

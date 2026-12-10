@@ -2144,6 +2144,8 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 				# Cabeza de ganado que entró al corral: se va sin animación de muerte.
 				var av: Dictionary = visuals.get(ev["id"], {})
 				_quitar_pieza(ev["id"]) # --- proceso 64 ---
+				_rocas.erase(ev["id"]) # --- proceso 95 --- también la caza que se saca sin morir (remove_quietly)
+				_fauna_viva.erase(ev["id"])
 				if not av.is_empty():
 					av["fuera"] = true # --- proceso 79 ---
 					(av["node"] as Node3D).queue_free()
@@ -2434,6 +2436,8 @@ func _on_died(id: int, ev: Dictionary = {}) -> void:
 	base_linda.olvidar(id) # --- fluidez 7 ---
 	_quitar_pieza(id) # --- proceso 64 ---
 	foto.by_id.erase(id) # --- proceso 79 ---
+	_rocas.erase(id) # --- proceso 95 --- la caza muerta no espera al próximo tick: `dibujar` la pastaba ya liberada
+	_fauna_viva.erase(id)
 	var v: Dictionary = visuals.get(id, {})
 	if v.is_empty():
 		return

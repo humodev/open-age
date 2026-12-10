@@ -67,6 +67,7 @@ func _init() -> void:
 					print("   %s, %d jugadores, semilla %d: %s por base %s" % [terr[sd % terr.size()], np, sd, kind, str(vals)])
 				if kind != "arbol" and rlo == 0:
 					fails += 1
+			s.soltar() # --- proceso 95 ---
 		print("%d jugadores: camino promedio a las otras bases, peor diferencia %d %%;  recursos a 22 casillas, peor diferencia %s" % [np, worst_path, str(worst_res)])
 		if worst_path > 25:
 			fails += 1
@@ -98,6 +99,7 @@ func _neutrales(seeds: int, terr: PackedStringArray) -> int:
 				opts["tamano"] = "grande"
 			var s := Sim.new(2000 + sd * 7, np, null, opts)
 			var ms: Array = s.comercio.neutrals
+			s.soltar() # --- proceso 95 --- sin esto cada Sim queda viva (ciclos) y la prueba pasa los 4 GB
 			min_n = mini(min_n, ms.size())
 			if ms.size() < 2:
 				print("   neutrales: %s, %d jugadores, semilla %d: solo %d" % [t, np, sd, ms.size()])
