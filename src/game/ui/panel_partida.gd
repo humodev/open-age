@@ -41,19 +41,29 @@ func setup(h: Hud) -> void:
 	_bar = ButtonBar.new()
 	_bar.paneles = self
 	Hud._anchor(_bar, Vector2(1, 0), Rect2(-RIGHT_W - 12, 94, RIGHT_W, 32))
+	# --- proceso/106 --- en la compacta, la botonera va chica en la tira de arriba (Hud._place_top la
+	# corre al lado del reloj) y el puntaje y los sucesos, más angostos y pegados arriba a la derecha
+	var der_w := RIGHT_W
+	var der_y := 132.0
+	if Hud.compacto:
+		var bw := Hud.MARCO.num("boton_ancho", 98, "paneles")
+		var bh := Hud.MARCO.num("boton_alto", 24, "paneles")
+		Hud._anchor(_bar, Vector2(0, 0), Rect2(366, (Hud.MARCO.num("alto", 30, "reloj") - bh) * 0.5, BUTTONS.size() * (bw + 4.0) - 4.0, bh))
+		der_w = Hud.MARCO.num("derecha_ancho", 300, "paneles")
+		der_y = Hud.MARCO.num("derecha_y", 8, "paneles")
 	add_child(_bar)
 	hud._blockers.append(_bar)
 
 	puntaje = Puntaje.new()
 	puntaje.hud = hud
 	puntaje.datos = datos
-	Hud._anchor(puntaje, Vector2(1, 0), Rect2(-RIGHT_W - 12, 132, RIGHT_W, 48))
+	Hud._anchor(puntaje, Vector2(1, 0), Rect2(-der_w - 12, der_y, der_w, 48))
 	add_child(puntaje)
 
 	sucesos = Sucesos.new()
 	sucesos.hud = hud
 	sucesos.datos = datos
-	Hud._anchor(sucesos, Vector2(1, 0), Rect2(-RIGHT_W - 12, 186, RIGHT_W, 60))
+	Hud._anchor(sucesos, Vector2(1, 0), Rect2(-der_w - 12, der_y + 54, der_w, 60))
 	add_child(sucesos)
 	hud._blockers.append(sucesos)
 
@@ -166,6 +176,18 @@ func al_publicar(i: Instantanea) -> void:
 
 
 func _process(_d: float) -> void:
+	if Hud.compacto: # --- proceso/106 --- el registro va abajo a la derecha, encima del minimapa, y crece hacia arriba
+		var mini: Control = hud._mini
+		var piso := -(mini.size.y if mini != null and mini.visible else 0.0) - 6.0
+		if not is_equal_approx(sucesos.anchor_top, 1.0):
+			sucesos.anchor_top = 1.0
+			sucesos.anchor_bottom = 1.0
+		if not is_equal_approx(sucesos.offset_bottom, piso) or not is_equal_approx(sucesos.offset_top, piso - sucesos.size.y):
+			var h := sucesos.size.y
+			sucesos.offset_top = piso - h
+			sucesos.offset_bottom = piso
+		_bar.queue_redraw()
+		return
 	# El registro va debajo del puntaje (si está a la vista).
 	var y := puntaje.offset_top + (puntaje.size.y + 6 if puntaje.visible else 0.0)
 	if sucesos.offset_top != y:
@@ -215,5 +237,6 @@ class ButtonBar:
 			elif i == _hover:
 				sb.bg_color = Palette.UI_BG_2
 			draw_style_box(sb, r)
-			draw_string(Hud.font_b, Vector2(r.position.x + 8, 21), b[1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 30, Hud.ts(13), Palette.UI_ACCENT if on else Palette.UI_TEXT)
-			draw_string(Hud.font, Vector2(r.position.x, 21), Teclas.texto("ayuda" if b[0] == "pueblo" else b[0]), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, Hud.ts(11), Palette.UI_DIM)
+			var by := r.size.y * 0.5 + 5.0 # --- proceso/106 --- (32 de alto: 21, como antes)
+			draw_string(Hud.font_b, Vector2(r.position.x + 8, by), b[1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 30, Hud.ts(12 if Hud.compacto else 13), Palette.UI_ACCENT if on else Palette.UI_TEXT)
+			draw_string(Hud.font, Vector2(r.position.x, by), Teclas.texto("ayuda" if b[0] == "pueblo" else b[0]), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 6, Hud.ts(11), Palette.UI_DIM)

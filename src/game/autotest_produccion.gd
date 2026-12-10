@@ -244,7 +244,8 @@ static func correr(m: Node, check: Callable) -> void:
 		check.call("la ficha de la maravilla nombra el hito («%s»)" % wtxt.get_slice(".", 0), wtxt.contains(str(sim.dp(local).edificios.get(whito, {}).get("nombre", "?"))))
 
 	# 9. Ingreso por minuto al pasar por un recurso de la barra.
-	m._mouse(hud._top.global_position + Vector2(40, 12), 0, false)
+	var celdas: Array = hud._top.get("_celdas") # --- proceso/106 --- donde está el recurso (arriba o en la banda)
+	m._mouse(hud._top.global_position + ((celdas[0][0] as Rect2).position + Vector2(20, 10) if not celdas.is_empty() else Vector2(40, 12)), 0, false)
 	await m._frames(4)
 	var tip_desc := str(hud._tip.cmd.get("desc", "")) if hud.get("_tip") != null and hud._tip.get("cmd") != null else ""
 	check.call("la ayuda del recurso dice el ingreso por minuto", tip_desc.contains("por minuto"))

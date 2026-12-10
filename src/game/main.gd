@@ -2147,6 +2147,7 @@ func _maybe_shot() -> void:
 	var path: String = _args["shot"]
 	img.save_png(path)
 	print("captura: ", path)
+	print("HUD_COBERTURA: ", hud.texto_cobertura()) # --- proceso/106 ---
 	save_telemetry() # las partidas que terminan con --shot también dejan su telemetría
 	salir()
 
@@ -3126,8 +3127,9 @@ func _autotest() -> void:
 	await _frames(5)
 
 	# 0. Ayuda de la barra de recursos (tiraba el juego: la ayuda pedía una casilla de grilla).
-	for i in 4:
-		_mouse(Vector2(60 + i * 115, 30), 0, false)
+	for i in 4: # --- proceso/106 --- sobre cada recurso, donde esté (barra de arriba o banda de abajo)
+		var celdas: Array = hud._top.get("_celdas")
+		_mouse(hud._top.global_position + (celdas[i][0] as Rect2).position + Vector2(20, 10) if i < celdas.size() else Vector2(60 + i * 115, 30), 0, false)
 		await _frames(3)
 	check.call("ayuda de la barra de recursos visible", hud._tip.visible if hud.get("_tip") != null else true)
 	_mouse(Vector2(960, 540), 0, false)

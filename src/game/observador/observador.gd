@@ -202,6 +202,11 @@ func _ocultar_hud() -> void:
 			var c: Variant = hud.paneles.get(k)
 			if c is CanvasItem and (c as CanvasItem).visible:
 				(c as CanvasItem).visible = false
+	# --- proceso/106 --- con el HUD compacto el minimapa va abajo a la derecha, donde el observador
+	# pone sus páginas: para el observador vuelve abajo a la izquierda (la línea de tiempo va al lado)
+	if hud._mini != null and Hud.compacto:
+		hud._mini.abajo_izquierda = true
+		hud._mini.aplicar_tamano()
 
 
 ## La barra de la repetición: las marcas van encima de su línea de tiempo.
