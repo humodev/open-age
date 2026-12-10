@@ -17,6 +17,9 @@ var _map_keys: Array = []
 var _tiempos: Array = []
 var _rows: Array = [] # por renglón: {dot, tipo, civ, dif, sty, eq, col}
 var _terreno: OptionButton
+var _bioma: OptionButton # --- mapas con pregunta --- (proceso/92)
+var _bio_keys: Array = []
+var _mapa_info: Label
 var _tamano: OptionButton
 var _recursos: OptionButton
 var _semilla: LineEdit
@@ -44,6 +47,7 @@ func _ready() -> void:
 	_dif_keys = _data.reglas["dificultades"].keys()
 	_sty_keys = _data.reglas["estilos_ia"].keys()
 	_map_keys = _data.reglas["terrenos"].keys()
+	_bio_keys = (_data.reglas.get("biomas", {}) as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
 	_tiempos = _data.reglas["opciones_partida"]["tiempo_limite_min"]
 	cfg = PartidaConfig.cargar()
 	for a in OS.get_cmdline_user_args(): # --preset=1v3 preelige (capturas)
@@ -92,10 +96,13 @@ func _ready() -> void:
 	mrow.add_child(_label("Mapa", 80))
 	var tnames: Array = ["Al azar"]
 	for k in _map_keys:
-		tnames.append(_data.reglas["terrenos"][k]["nombre"])
-	_terreno = _ob(tnames, 170)
+		# --- mapas con pregunta --- los cinco primero; los de antes, marcados como clásicos
+		var td: Dictionary = _data.reglas["terrenos"][k]
+		tnames.append(str(td["nombre"]) if td.has("forma") else "%s · clásico" % td["nombre"])
+	_terreno = _ob(tnames, 190)
 	for i in _map_keys.size():
-		_terreno.set_item_tooltip(i + 1, _data.reglas["terrenos"][_map_keys[i]].get("descripcion", ""))
+		var td: Dictionary = _data.reglas["terrenos"][_map_keys[i]]
+		_terreno.set_item_tooltip(i + 1, (str(td.get("pregunta", "")) + " " + str(td.get("descripcion", ""))).strip_edges())
 	mrow.add_child(_terreno)
 	mrow.add_child(_label("Tamaño", 60))
 	_tamano = _ob(TAMANOS_NOMBRE, 100)
@@ -113,6 +120,23 @@ func _ready() -> void:
 	mrow.add_child(_small_button("Al azar", func() -> void:
 		_semilla.text = ""
 		_leer()))
+
+	# --- mapas con pregunta --- (proceso/92; C-141 a) el bioma aparte, y lo que pregunta el mapa
+	var brow0 := _row(col)
+	brow0.add_child(_label("Bioma", 80))
+	_bioma = _ob(["Al azar"] + _bio_keys.map(func(k: String) -> String: return str(_data.reglas["biomas"][k]["nombre"])), 190)
+	_bioma.tooltip_text = "La piel del mapa: vegetación, suelo y luz. Al azar, el de alguno de los pueblos de la partida."
+	for i in _bio_keys.size():
+		_bioma.set_item_tooltip(i + 1, str(_data.reglas["biomas"][_bio_keys[i]].get("descripcion", "")))
+	brow0.add_child(_bioma)
+	_mapa_info = Label.new()
+	_mapa_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mapa_info.custom_minimum_size = Vector2(640, 0)
+	_mapa_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mapa_info.add_theme_font_override("font", Hud.font)
+	_mapa_info.add_theme_font_size_override("font_size", Hud.ts(13))
+	_mapa_info.add_theme_color_override("font_color", Palette.UI_DIM)
+	brow0.add_child(_mapa_info)
 
 	# Jugadores
 	var head := _row(col)
@@ -163,7 +187,7 @@ func _ready() -> void:
 	_ubic = _ob(UBICACION.map(func(u: Array) -> String: return u[1]), 170)
 	_ubic.tooltip_text = "Dónde arranca cada aliado en el círculo de bases: al lado o alternados con los rivales."
 	orow2.add_child(_ubic)
-	for ob: OptionButton in [_terreno, _tamano, _recursos, _tiempo, _ubic]:
+	for ob: OptionButton in [_terreno, _bioma, _tamano, _recursos, _tiempo, _ubic]:
 		ob.item_selected.connect(func(_x: int) -> void: _leer())
 	for cb: CheckButton in [_sitios, _hitos, _maravilla]:
 		cb.toggled.connect(func(_b: bool) -> void: _leer())
@@ -189,6 +213,7 @@ func _ready() -> void:
 func _poner() -> void:
 	_quieto = true
 	_terreno.selected = _map_keys.find(str(cfg["terreno"])) + 1
+	_bioma.selected = _bio_keys.find(str(cfg.get("bioma", ""))) + 1
 	_tamano.selected = maxi(0, PartidaConfig.TAMANOS.find(str(cfg["tamano"])))
 	_recursos.selected = maxi(0, RECURSOS.map(func(r: Array) -> String: return r[0]).find(str(cfg["recursos"])))
 	_semilla.text = "" if int(cfg["semilla"]) < 0 else str(int(cfg["semilla"]))
@@ -217,6 +242,7 @@ func _leer() -> void:
 	if _quieto:
 		return
 	cfg["terreno"] = "" if _terreno.selected <= 0 else str(_map_keys[_terreno.selected - 1])
+	cfg["bioma"] = "" if _bioma.selected <= 0 else str(_bio_keys[_bioma.selected - 1])
 	cfg["tamano"] = PartidaConfig.TAMANOS[maxi(0, _tamano.selected)]
 	cfg["recursos"] = RECURSOS[maxi(0, _recursos.selected)][0]
 	cfg["semilla"] = int(_semilla.text) if _semilla.text.strip_edges().is_valid_int() else -1
@@ -269,6 +295,7 @@ func _preset(nombre: String) -> void:
 ## Renglones cerrados apagados, «Vos» sin dificultad ni estilo, ubicación solo con aliados y
 ## una línea que dice la partida o por qué no se puede jugar.
 func _refrescar() -> void:
+	_info_mapa()
 	var abiertos := 0
 	var equipos := {}
 	var con_aliados := false
@@ -320,6 +347,29 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 # ---------------------------------------------------------------- piezas
+
+## --- mapas con pregunta --- La pregunta del mapa en una línea y su bioma (docs/diseno/32, N6:
+## «Que el menú diga la pregunta en una línea»). Los clásicos no tienen bioma aparte.
+func _info_mapa() -> void:
+	if _mapa_info == null:
+		return
+	var k := str(cfg.get("terreno", ""))
+	var td: Dictionary = _data.reglas["terrenos"].get(k, {})
+	var t := ""
+	if k == "":
+		t = "Al azar: uno de los cinco mapas con pregunta (%s)." % ", ".join(PackedStringArray((_data.reglas.get("mapas_azar", []) as Array).map(func(m: String) -> String: return str(_data.reglas["terrenos"][m]["nombre"]))))
+	else:
+		t = "%s: %s %s" % [td.get("nombre", k), td.get("pregunta", ""), td.get("descripcion", "")]
+	var clasico := k != "" and not td.has("forma")
+	_bioma.disabled = clasico
+	if clasico:
+		t += " (Mapa clásico: el paisaje lo pone el mapa.)"
+	else:
+		var b := str(cfg.get("bioma", ""))
+		var bd: Dictionary = _data.reglas.get("biomas", {}).get(b, {})
+		t += "  Bioma: " + ("al azar, el de alguno de los pueblos." if b == "" else "%s, %s" % [bd.get("nombre", b), str(bd.get("descripcion", "")).to_lower()])
+	_mapa_info.text = t
+
 
 func _row(parent: Control) -> HBoxContainer:
 	var r := HBoxContainer.new()

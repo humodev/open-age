@@ -3,7 +3,7 @@ extends SceneTree
 ## estructura actual. Atrapa en ~5 minutos lo que en el torneo aparece como "desbalance"
 ## (sin mercado, sin una función, sin ejército, recursos parados). Los umbrales son de la
 ## prueba, no de balance.
-## Uso: godot --headless --path . -s tests/salud_ia.gd
+## Uso: godot --headless --path . -s tests/salud_ia.gd [-- --terreno=monte --bioma=atlantico]
 
 const PAIRS := [["tawantinsuyu", "mapuches"], ["guaranies", "etiopia"], ["palmares", "ayutthaya"]]
 const AGE2_MAX_S := 630 # edad II antes de las 10:30 (hitos de 190 s: +65 s de obra con 4 constructores, proceso/24 paso 2)
@@ -15,8 +15,17 @@ const TRIP_MAX := 12 # viaje medio a depositar madera, en casillas (proceso/24, 
 
 func _init() -> void:
 	var fails := 0
+	# --- mapas con pregunta --- (proceso/92) --terreno=pampa (y --bioma=) mira la IA en otro mapa.
+	var terreno := "llano"
+	var bioma := ""
+	for x in OS.get_cmdline_user_args():
+		if x.begins_with("--terreno="):
+			terreno = x.split("=")[1]
+		elif x.begins_with("--bioma="):
+			bioma = x.split("=")[1]
+	print("mapa: ", terreno, (" · " + bioma) if bioma != "" else "")
 	for pair in PAIRS:
-		var s := Sim.new(901, 2, null, {"civs": pair, "terreno": "llano"})
+		var s := Sim.new(901, 2, null, {"civs": pair, "terreno": terreno, "bioma": bioma})
 		s.ais = [SimAI.new(s, 0), SimAI.new(s, 1)]
 		var age2 := [-1, -1]
 		var funcs := [{}, {}]

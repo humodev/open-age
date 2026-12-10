@@ -1,0 +1,49 @@
+mapa: pampa
+tawantinsuyu  edad II 5:37 · ejército 11 · producción 4 · mercado no · parados 2 · ociosa 11 · viajes a/m/r/p 1/1/1/1  ⚠ sin mercado al minuto 15
+mapuches      edad II 5:42 · ejército 18 · producción 7 · mercado sí · parados 0 · ociosa 11 · viajes a/m/r/p 1/2/1/2  OK
+guaranies     edad II 7:21 · ejército 9 · producción 1 · mercado no · parados 0 · ociosa 3 · viajes a/m/r/p 4/4/0/2  ⚠ solo ["distancia"] al minuto 12, ejército de 9, 1 edificios de producción, sin mercado al minuto 15
+etiopia       edad II 5:18 · ejército 11 · producción 4 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/1/1  OK
+palmares      edad II - · ejército 12 · producción 1 · mercado no · parados 10 · ociosa 5 · viajes a/m/r/p 1/3/7/7  ⚠ edad II tarde (nunca), solo ["distancia"] al minuto 12, 1 edificios de producción, sin mercado al minuto 15, 10 veces con recursos parados
+ayutthaya     edad II 8:01 · ejército 12 · producción 6 · mercado sí · parados 1 · ociosa 6 · viajes a/m/r/p 3/2/1/4  OK
+SALUD IA: 3 civs con problemas
+mapa: cerro
+tawantinsuyu  edad II 5:38 · ejército 18 · producción 6 · mercado no · parados 1 · ociosa 11 · viajes a/m/r/p 1/1/1/1  ⚠ sin mercado al minuto 15
+mapuches      edad II 5:42 · ejército 16 · producción 7 · mercado sí · parados 0 · ociosa 11 · viajes a/m/r/p 1/2/1/2  OK
+guaranies     edad II 7:02 · ejército 5 · producción 4 · mercado sí · parados 1 · ociosa 5 · viajes a/m/r/p 1/3/1/2  ⚠ solo ["distancia"] al minuto 12, ejército de 5
+etiopia       edad II 5:18 · ejército 12 · producción 4 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/1/1  OK
+palmares      edad II 7:48 · ejército 16 · producción 2 · mercado no · parados 10 · ociosa 7 · viajes a/m/r/p 0/4/6/7  ⚠ sin mercado al minuto 15, 10 veces con recursos parados
+ayutthaya     edad II 7:54 · ejército 15 · producción 6 · mercado no · parados 1 · ociosa 6 · viajes a/m/r/p 4/4/2/5  ⚠ sin mercado al minuto 15
+SALUD IA: 4 civs con problemas
+mapa: vados
+tawantinsuyu  edad II 5:40 · ejército 16 · producción 7 · mercado sí · parados 0 · ociosa 11 · viajes a/m/r/p 2/1/1/1  OK
+mapuches      edad II 5:42 · ejército 14 · producción 7 · mercado sí · parados 0 · ociosa 11 · viajes a/m/r/p 1/2/2/3  OK
+guaranies     edad II 7:17 · ejército 2 · producción 1 · mercado no · parados 0 · ociosa 3 · viajes a/m/r/p 4/4/1/0  ⚠ solo ["distancia"] al minuto 12, ejército de 2, 1 edificios de producción, sin mercado al minuto 15
+etiopia       edad II 5:18 · ejército 15 · producción 4 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/1/1  OK
+palmares      edad II - · ejército 12 · producción 1 · mercado no · parados 10 · ociosa 5 · viajes a/m/r/p 0/4/7/7  ⚠ edad II tarde (nunca), solo ["distancia"] al minuto 12, 1 edificios de producción, sin mercado al minuto 15, 10 veces con recursos parados
+ayutthaya     edad II 8:01 · ejército 12 · producción 6 · mercado sí · parados 1 · ociosa 6 · viajes a/m/r/p 4/2/1/4  OK
+SALUD IA: 2 civs con problemas
+mapa: monte
+tawantinsuyu  edad II 5:39 · ejército 31 · producción 7 · mercado sí · parados 0 · ociosa 11 · viajes a/m/r/p 2/1/1/1  OK
+mapuches      edad II 5:42 · ejército 11 · producción 7 · mercado no · parados 0 · ociosa 11 · viajes a/m/r/p 1/2/2/3  ⚠ sin mercado al minuto 15
+guaranies     edad II 7:01 · ejército 9 · producción 4 · mercado sí · parados 1 · ociosa 6 · viajes a/m/r/p 1/3/1/2  ⚠ ejército de 9
+etiopia       edad II 5:18 · ejército 13 · producción 4 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/1/1  OK
+palmares      edad II 7:24 · ejército 22 · producción 2 · mercado no · parados 10 · ociosa 7 · viajes a/m/r/p 0/3/4/5  ⚠ sin mercado al minuto 15, 10 veces con recursos parados
+ayutthaya     edad II 7:32 · ejército 10 · producción 7 · mercado sí · parados 1 · ociosa 6 · viajes a/m/r/p 4/3/2/5  OK
+SALUD IA: 3 civs con problemas
+mapa: riqueza
+tawantinsuyu  edad II 5:40 · ejército 17 · producción 7 · mercado sí · parados 0 · ociosa 11 · viajes a/m/r/p 6/1/1/1  OK
+mapuches      edad II 5:42 · ejército 15 · producción 7 · mercado no · parados 0 · ociosa 11 · viajes a/m/r/p 1/2/3/3  ⚠ sin mercado al minuto 15
+guaranies     edad II 7:03 · ejército 4 · producción 3 · mercado sí · parados 1 · ociosa 5 · viajes a/m/r/p 2/3/2/3  ⚠ solo ["distancia"] al minuto 12, ejército de 4
+etiopia       edad II 5:18 · ejército 13 · producción 4 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/1/1  OK
+palmares      edad II 7:46 · ejército 16 · producción 2 · mercado no · parados 10 · ociosa 8 · viajes a/m/r/p 1/4/5/6  ⚠ sin mercado al minuto 15, 10 veces con recursos parados
+ayutthaya     edad II 7:29 · ejército 7 · producción 4 · mercado sí · parados 0 · ociosa 6 · viajes a/m/r/p 5/3/1/6  ⚠ ejército de 7
+SALUD IA: 4 civs con problemas
+FIN
+mapa: llano
+tawantinsuyu  edad II 5:35 · ejército 37 · producción 7 · mercado sí · parados 2 · ociosa 11 · viajes a/m/r/p 1/1/1/0  OK
+mapuches      edad II 6:07 · ejército 2 · producción 4 · mercado no · parados 0 · ociosa 11 · viajes a/m/r/p 1/1/0/1  ⚠ ejército de 2, sin mercado al minuto 15
+guaranies     edad II 7:19 · ejército 0 · producción 3 · mercado no · parados 3 · ociosa 5 · viajes a/m/r/p 2/3/1/1  ⚠ ejército de 0, sin mercado al minuto 15
+etiopia       edad II 5:14 · ejército 21 · producción 4 · mercado sí · parados 0 · ociosa 9 · viajes a/m/r/p 1/1/0/2  OK
+palmares      edad II 9:18 · ejército 17 · producción 2 · mercado no · parados 7 · ociosa 4 · viajes a/m/r/p 0/1/2/0  ⚠ sin mercado al minuto 15, 7 veces con recursos parados
+ayutthaya     edad II 7:48 · ejército 9 · producción 7 · mercado sí · parados 1 · ociosa 6 · viajes a/m/r/p 4/1/1/3  ⚠ ejército de 9
+SALUD IA: 4 civs con problemas

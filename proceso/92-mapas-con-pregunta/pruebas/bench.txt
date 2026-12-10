@@ -1,0 +1,2 @@
+
+200 unidades, 600 ticks: promedio 5.11 ms, peor 60.12 ms, presupuesto 100 ms; vivas al final: 39

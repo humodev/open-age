@@ -54,6 +54,7 @@ static func datos(meta: Dictionary, sim: Sim) -> Dictionary:
 		civs.append(str(p["civ"]))
 	d["civs"] = civs
 	d["terreno"] = sim.terrain
+	d["bioma"] = sim.biome # --- mapas con pregunta ---
 	return d
 
 

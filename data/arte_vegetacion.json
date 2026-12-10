@@ -7,7 +7,7 @@
   },
   "por_terreno": {
     "_doc": "Terrenos con paisaje propio: todos sus árboles son de esa región, sin importar los pueblos.",
-    "altiplano": "andino", "bosque_templado": "mapuche"
+    "altiplano": "andino", "bosque_templado": "mapuche", "andino": "andino", "mapuche": "mapuche", "atlantico": "guarani", "etiope": "etiopia", "siames": "ayutthaya"
   },
   "arquetipos": {
     "_doc": "Región → especie por arquetipo [aguja, hoja ancha, pisos, palmera, copa plana].",

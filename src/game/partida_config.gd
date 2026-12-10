@@ -35,7 +35,7 @@ static func defecto() -> Dictionary:
 	var js: Array = []
 	for i in MAX:
 		js.append(jugador(i))
-	return {"jugadores": js, "terreno": "", "tamano": "normal", "semilla": -1, "recursos": "normal", "sitios": true, "hitos": true, "maravilla": true, "tiempo": 0, "ubicacion": "juntos"}
+	return {"jugadores": js, "terreno": "", "bioma": "", "tamano": "normal", "semilla": -1, "recursos": "normal", "sitios": true, "hitos": true, "maravilla": true, "tiempo": 0, "ubicacion": "juntos"}
 
 
 ## Aplica un preset: tipo y equipo de cada renglón; pueblo, dificultad y color se conservan.
@@ -207,6 +207,7 @@ static func a_args(cfg: Dictionary) -> Dictionary:
 		"lugares": lugares,
 		"colores": cols,
 		"terreno": str(cfg.get("terreno", "")),
+		"bioma": str(cfg.get("bioma", "")), # --- mapas con pregunta ---
 		"tamano": str(cfg.get("tamano", "normal")),
 		"recursos": str(cfg.get("recursos", "normal")),
 		"sitios": "si" if bool(cfg.get("sitios", true)) else "no",

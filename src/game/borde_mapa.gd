@@ -59,7 +59,7 @@ func _alturas() -> void:
 	_vh.resize(_vn * _vn)
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.seed = hash(view.sim.terrain) ^ 0x5eed
+	noise.seed = hash(view.sim.skin) ^ 0x5eed
 	noise.frequency = float(cfg.get("frecuencia_milesimas", 35)) / 1000.0
 	noise.fractal_octaves = 3
 	var relieve := float(cfg.get("relieve_cm", 260)) / 100.0
@@ -149,7 +149,7 @@ func _arboles_y_piedras() -> void:
 			monte[e.ty * n + e.tx] = 1
 	var manchas := FastNoiseLite.new()
 	manchas.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	manchas.seed = hash(sim.terrain) ^ 0xb05
+	manchas.seed = hash(sim.skin) ^ 0xb05
 	manchas.frequency = 0.06
 	var suelto := float(cfg.get("arboles_pct", 8)) / 100.0
 	var bosque := float(cfg.get("arboles_bosque_pct", 50)) / 100.0

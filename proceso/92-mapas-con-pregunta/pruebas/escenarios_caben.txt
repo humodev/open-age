@@ -1,0 +1,6 @@
+tawantinsuyu-2   OK (4 pedidos)
+tawantinsuyu-3   OK (9 pedidos)
+tawantinsuyu-4   OK (9 pedidos)
+tutorial-1       OK (3 pedidos)
+misiones: 30, con faltantes: 0
+ESCENARIOS: OK
