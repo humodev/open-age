@@ -1,0 +1,2 @@
+TORNEO nivel=experto partidas=20 (de 30) hilos=2
+FIN 20 partidas en 2792 s

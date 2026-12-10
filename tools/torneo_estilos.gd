@@ -7,18 +7,25 @@ extends SceneTree
 ## ganador y cómo, minuto, edades y tiempos, el plan de cada estilo (lo que dice `verifica`),
 ## puntaje al minuto 15 (remontadas), qué decidió la partida y, en el día a día, las trabas.
 ##   godot --headless --path . -s tools/torneo_estilos.gd -- --nivel=experto --minutes=45 --por=24 \
-##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N]
+##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=llano,rio] [--bioma=x] [--registro=f.jsonl]
+## --- proceso/96 --- --terreno: tipo de mapa (data/reglas.json → terrenos); con varios separados por coma,
+## cada cruce se juega en cada uno (mismas semillas). Sin --terreno, la Sim lo elige por semilla, como antes.
+## --bioma: se pasa a la Sim como opts.bioma y queda en el registro. --registro: escribe el registro de
+## cada partida (tools/diversidad.gd) en ese archivo, una línea JSON por partida (tools/diversidad.py).
 ## En paralelo y con el resumen: tools/torneo_estilos.sh. Cada proceso juega `hilos` partidas a la
 ## vez (cada partida es una Sim propia; solo se protege la creación y la salida).
 
 const CIVS := ["ayutthaya", "etiopia", "guaranies", "mapuches", "palmares", "tawantinsuyu"]
 const SAMPLE := 50 # ticks entre mediciones (5 s)
+const Diversidad := preload("res://tools/diversidad.gd")
 
 var _mutex := Mutex.new()
 var _next := 0
 var _games: Array = []
 var _minutes := 45
 var _data: SimData
+var _bioma := ""
+var _reg_file: FileAccess
 
 
 func _init() -> void:
@@ -29,6 +36,19 @@ func _init() -> void:
 	_minutes = int(a["minutes"])
 	_data = SimData.load_default()
 	var all := _schedule(str(a["nivel"]), int(a["por"]), str(a["solo"]))
+	# --- proceso/96 --- tipo de mapa y bioma
+	_bioma = str(a.get("bioma", ""))
+	var terrs: Array = Array(str(a.get("terreno", "")).split(",", false))
+	if not terrs.is_empty():
+		var by_t := []
+		for g in all:
+			for tr in terrs:
+				var g2: Dictionary = g.duplicate()
+				g2["terreno"] = tr
+				by_t.append(g2)
+		all = by_t
+	if str(a.get("registro", "")) != "":
+		_reg_file = FileAccess.open(str(a["registro"]), FileAccess.WRITE)
 	var part := int(str(a["parte"]).split("/")[0])
 	var parts := int(str(a["parte"]).split("/")[1])
 	# --- proceso/69 --- --con=estilo[,estilo]: solo los cruces donde juega alguno de esos estilos (medición dirigida,
@@ -56,6 +76,8 @@ func _init() -> void:
 	for th in threads:
 		th.wait_to_finish()
 	print("FIN %d partidas en %d s" % [_games.size(), (Time.get_ticks_msec() - t0) / 1000])
+	if _reg_file != null:
+		_reg_file.close()
 	quit()
 
 
@@ -100,9 +122,15 @@ func _worker() -> void:
 		_mutex.unlock()
 		if i >= _games.size():
 			return
-		var line := JSON.stringify(_play(_games[i]))
+		var res := _play(_games[i])
+		var reg: Dictionary = res["_registro"]
+		res.erase("_registro")
+		var line := JSON.stringify(res)
 		_mutex.lock()
 		print("PARTIDA ", line)
+		if _reg_file != null:
+			_reg_file.store_line(JSON.stringify(reg))
+			_reg_file.flush()
 		_mutex.unlock()
 
 
@@ -112,7 +140,12 @@ func _name(p: Dictionary) -> String:
 
 func _play(g: Dictionary) -> Dictionary:
 	_mutex.lock()
-	var s := Sim.new(int(g["semilla"]), 2, null, {"civs": g["civs"]})
+	var opts := {"civs": g["civs"]}
+	if g.has("terreno"):
+		opts["terreno"] = g["terreno"]
+	if _bioma != "":
+		opts["bioma"] = _bioma
+	var s := Sim.new(int(g["semilla"]), 2, null, opts)
 	_mutex.unlock()
 	var ais := []
 	for pid in 2:
@@ -123,6 +156,8 @@ func _play(g: Dictionary) -> Dictionary:
 		ais.append(ai)
 	s.ais = ais
 	var names := [_name(g["p"][0]), _name(g["p"][1])]
+	var reg := Diversidad.new(s, {"fuente": "torneo_estilos", "nivel": g["nivel"], "semilla": g["semilla"], "civs": g["civs"],
+		"estilos": names, "minutos": _minutes, "bioma": _bioma if _bioma != "" else s.terrain})
 	var ver := []
 	for pid in 2:
 		ver.append((_data.estilos.get(names[pid], {}) as Dictionary).get("verifica", {}))
@@ -136,6 +171,7 @@ func _play(g: Dictionary) -> Dictionary:
 	var score15 := [0, 0]
 	while s.tick < _minutes * 600 and not s.game_over:
 		s.step()
+		reg.paso()
 		for ev in s.events:
 			if ev.get("t", "") == "died" and int(ev.get("by", -1)) >= 0 and int(ev["by"]) != int(ev["owner"]) and int(ev["owner"]) >= 0:
 				var ud: Dictionary = s.dp(int(ev["owner"])).unidades.get(str(ev["type"]), {})
@@ -159,7 +195,7 @@ func _play(g: Dictionary) -> Dictionary:
 		score15 = [s.score(0), s.score(1)]
 	var final_sc := [s.score(0), s.score(1)]
 	var comeback: bool = winner >= 0 and score15[winner] < score15[1 - winner]
-	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"],
+	var out := {"nivel": g["nivel"], "cruce": g["cruce"], "estilos": names, "civs": g["civs"], "semilla": g["semilla"], "terreno": s.terrain,
 		"ganador": winner, "estilo_ganador": names[winner] if winner >= 0 else "", "civ_ganadora": g["civs"][winner] if winner >= 0 else "",
 		"como": how, "min": s.tick / 600, "edades": [s.players[0]["age"], s.players[1]["age"]],
 		"puntaje": final_sc, "puntaje_15": score15, "remontada": comeback, "decidio": _decided(s, winner, how),
@@ -169,6 +205,7 @@ func _play(g: Dictionary) -> Dictionary:
 		mm.erase("_st")
 		mm["plan_cumplido"] = _plan_ok(ver[pid], mm)
 		out["j%d" % pid] = mm
+	out["_registro"] = reg.cerrar(winner, how)
 	s.soltar()
 	return out
 

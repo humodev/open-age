@@ -1,0 +1,38 @@
+{
+  "_doc": "Medición de la diversidad estratégica (proceso/96, docs/diseno/32 §3.1 N1). Solo lo leen las herramientas (tools/diversidad.gd, tools/diversidad.py); la simulación no lo usa. Distancias en casillas, tiempos en segundos o minutos según la clave.",
+  "_doc_peleas": "Una pelea es un racimo de muertes entre los dos jugadores: cada muerte se suma al racimo abierto más cercano (a menos de radio_casillas del centro y a menos de pausa_s de la última muerte); si no hay, abre otro. Al abrirse se cuenta la tropa de cada lado a menos de tropa_radio_casillas. tipo: incursion si murieron al menos incursion_aldeanos aldeanos y más aldeanos que soldados; pelea_grande si la suma de tropa al empezar llega a grande_tropa o mueren grande_bajas soldados; pelea si mueren pelea_bajas soldados; si no, escaramuza. Gana el que perdió menos valor (costo) cuando el otro perdió al menos ventaja_pct de lo suyo; si no, pareja. zona: base_jN si el centro está a menos de base_radio_casillas del centro inicial de N.",
+  "peleas": {
+    "radio_casillas": 14,
+    "pausa_s": 25,
+    "tropa_radio_casillas": 12,
+    "incursion_aldeanos": 3,
+    "pelea_bajas": 6,
+    "grande_tropa": 40,
+    "grande_bajas": 20,
+    "ventaja_pct": 130,
+    "base_radio_casillas": 25
+  },
+  "_doc_plan": "Plan de cada jugador (sale en el registro): apertura/edad/mezcla. apertura: la primera que cumple, en este orden: rush (llega con llega_tropa soldados a menos de base_radio_casillas del centro rival antes de rush_hasta_s), boom (un centro más antes de boom_hasta_s), castillo (edad III antes de castillo_hasta_s), tortuga (muralla_min tramos de muralla o torres_min torres antes de tortuga_hasta_s); si no, estandar. edad: la edad más alta al minuto edad_corte_min (I a IV). mezcla: ejército sumado minuto a minuto por clase; la clase que pasa de mezcla_dominante_pct, o las dos primeras unidas con +.",
+  "plan": {
+    "llega_tropa": 5,
+    "rush_hasta_s": 480,
+    "boom_hasta_s": 540,
+    "castillo_hasta_s": 780,
+    "tortuga_hasta_s": 900,
+    "muralla_min": 6,
+    "torres_min": 2,
+    "edad_corte_min": 20,
+    "mezcla_dominante_pct": 55
+  },
+  "_doc_aoe4": "Referencias del AoE4 1v1 (docs/analisis/aoe4-videos-1v1-y-civs.md §2 y §3.4), en segundos: [desde, hasta]. Las usa el informe para la tabla de ritmo.",
+  "aoe4": {
+    "edad_ii": [258, 280],
+    "edad_iii": [520, 1020],
+    "edad_iv": [780, 1980],
+    "primera_escaramuza": [80, 290],
+    "primera_pelea_grande": [720, 1500],
+    "pelea_decisiva": [1500, 2100],
+    "duracion": [1613, 3715],
+    "duracion_mediana": 2220
+  }
+}

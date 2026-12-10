@@ -1,0 +1,9 @@
+guaranies    vs mapuches     terreno=montana  8:00  ganador: (guaranies por puntos)  edades 2-2  hitos karai_palabra | rewe_lonko
+guaranies    vs palmares     terreno=llano    8:00  ganador: (palmares por puntos)  edades 1-2  hitos  | quilombo_central
+Victorias por destrucción de hitos:
+  ayutthaya    0 / 0
+  etiopia      0 / 0
+  guaranies    0 / 2
+  mapuches     0 / 1
+  palmares     0 / 1
+  tawantinsuyu 0 / 0

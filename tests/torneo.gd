@@ -2,6 +2,10 @@ extends SceneTree
 ## Torneo de balance: todas contra todas, IA contra IA, con varias semillas (docs/08, "Pruebas").
 ## Uso: godot --headless --path . -s tests/torneo.gd -- --minutes=30 --seeds=2 [--telemetria=carpeta] [--parte=i/n] [--civ=clave]
 ## --civ: solo los cruces de esa civilización (medición dirigida; proceso/51)
+## --- proceso/96 --- [--terreno=llano,rio] [--bioma=x] [--registro=f.jsonl]: tipo de mapa (con varios, cada
+## partida se juega en cada uno), bioma (opts.bioma) y el registro de cada partida (tools/diversidad.gd).
+
+const Diversidad := preload("res://tools/diversidad.gd")
 
 func _init() -> void:
 	var minutes := 30
@@ -10,6 +14,9 @@ func _init() -> void:
 	var part := 0
 	var parts := 1
 	var only := ""
+	var terrs: Array = [""]
+	var bioma := ""
+	var reg_path := ""
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		if kv[0] == "minutes":
@@ -20,9 +27,16 @@ func _init() -> void:
 			tele_dir = kv[1]
 		elif kv[0] == "civ":
 			only = kv[1]
+		elif kv[0] == "terreno":
+			terrs = Array(kv[1].split(",", false))
+		elif kv[0] == "bioma":
+			bioma = kv[1]
+		elif kv[0] == "registro":
+			reg_path = kv[1]
 		elif kv[0] == "parte":
 			part = int(kv[1].split("/")[0])
 			parts = int(kv[1].split("/")[1])
+	var reg_file: FileAccess = FileAccess.open(reg_path, FileAccess.WRITE) if reg_path != "" else null
 	var civs: Array = []
 	var data := SimData.load_default()
 	for k in data.civs:
@@ -38,19 +52,31 @@ func _init() -> void:
 		for j in range(i + 1, civs.size()):
 			if only != "" and civs[i] != only and civs[j] != only:
 				continue
-			for sd in seeds:
+			for k in seeds * terrs.size():
+				var ti := k / seeds
+				var terr: String = terrs[ti]
+				var sd := k % seeds # sin --terreno, las mismas partidas y semillas de siempre
 				# En paralelo (tools/torneo_paralelo.sh): cada proceso juega una parte de los cruces.
-				var game_i := (i * civs.size() + j) * seeds + sd
+				var game_i := ((i * civs.size() + j) * seeds + sd) * terrs.size() + ti
 				if game_i % parts != part:
 					continue
 				# Alterna posiciones para no favorecer un lado.
 				var pair: Array = [civs[i], civs[j]] if sd % 2 == 0 else [civs[j], civs[i]]
 				var sv := 1000 + i * 37 + j * 11 + sd
-				var s := Sim.new(sv, 2, null, {"civs": pair})
+				var opts := {"civs": pair}
+				if terr != "":
+					opts["terreno"] = terr
+				if bioma != "":
+					opts["bioma"] = bioma
+				var s := Sim.new(sv, 2, null, opts)
 				s.ais = [SimAI.new(s, 0), SimAI.new(s, 1)]
+				var reg = Diversidad.new(s, {"fuente": "torneo", "nivel": "normal", "semilla": sv, "civs": pair,
+					"estilos": ["ia_normal", "ia_normal"], "minutos": minutes, "bioma": bioma if bioma != "" else s.terrain}) if reg_file != null else null
 				while s.tick < minutes * 600 and not s.game_over:
 					var t0 := Time.get_ticks_usec()
 					s.step()
+					if reg != null:
+						reg.paso()
 					var us := Time.get_ticks_usec() - t0
 					if us > 25000:
 						s.tele.add(s.tick, "tick_lento", -1, -1, -1, {"ms": us / 1000}, "tl", 50)
@@ -67,6 +93,9 @@ func _init() -> void:
 						var p: Dictionary = s.players[pid]
 						score.append(int(p["age"]) * 1000 + int(p["pop"]) * 10 + int(p["stats"]["bajas"]))
 					w = "(%s por puntos)" % pair[0 if score[0] > score[1] else 1]
+				if reg != null:
+					reg_file.store_line(JSON.stringify(reg.cerrar()))
+					reg_file.flush()
 				played[pair[0]] += 1
 				played[pair[1]] += 1
 				# --- proceso/87 --- los hitos que eligió cada uno (tools/hitos_resumen.py)
@@ -77,6 +106,8 @@ func _init() -> void:
 	print("\nVictorias por destrucción de hitos:")
 	for c in civs:
 		print("  %-12s %d / %d" % [c, wins[c], played[c]])
+	if reg_file != null:
+		reg_file.close()
 	quit()
 
 
