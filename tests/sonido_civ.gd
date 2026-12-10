@@ -155,7 +155,8 @@ func _combate() -> void:
 	au.cam = cam
 	for i in 120:
 		au.combate("golpe", ["metal", "madera", "cuerpo", "piedra"][i % 4], Vector3(20 + (i % 5), 0, 20))
-	var tope := int(sd.get("max_por_clase", {}).get("golpe", 6))
+	# --- grabado (proceso/93) --- los golpes cerca de la cámara traen a veces esfuerzo (su propio tope).
+	var tope := int(sd.get("max_por_clase", {}).get("golpe", 6)) + int(sd.get("max_por_clase", {}).get("esfuerzo", 0))
 	var voces := int(EfectosCombate.cfg().get("mezcla", {}).get("voces", 28))
 	print("   ráfaga: ", au.voces_cuenta, " · sonando ", au.voces_activas())
 	_check(au.voces_activas() <= mini(tope, voces), "combate: ráfaga de 120 golpes → %d voces a la vez (tope %d)" % [au.voces_activas(), tope])
