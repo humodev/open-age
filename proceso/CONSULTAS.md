@@ -916,3 +916,31 @@ Para que cada edad tenga un hito de guerra sin que el monasterio dé combate (C-
 a) Así *(por defecto)* · b) Volver al orden de antes y darle al monasterio de la II un efecto económico (la II quedaría con dos hitos económicos y sin tecla X)
 
 **Respuesta:**
+
+## Mecánicas núcleo y diversidad (2026-12-09, `proceso/90`, `docs/diseno/32`)
+
+> Después de la corrección del autor («los 400 eran del modo; lo que importa es la diversidad»): consejo de expertos, historiadores y un jugador nuevo. Solo diseño. Las C-128 a C-131 siguen abiertas; el consejo recomienda las opciones por defecto, con B1 y B2 juntas.
+
+### C-139 · (modo) ¿Un modo «Mando», la versión respetuosa del regicidio?
+Un modo de partida (como la maravilla, se elige en el menú) en el que cada jugador pierde cuando cae todo su **mando**. Los historiadores no aceptan un «matá al rey» igual para todos: un «matá al Inca» repite el relato de Cajamarca, los mapuches elegían otro *toqui* cuando caía uno, y la muerte de Zumbi es una memoria viva. Por eso el mando es distinto por pueblo y **sin nombres de personas reales**: Etiopía, la corte (*kätäma*) que se muda; Ayutthaya, el jefe sobre un elefante de guerra; Tawantinsuyu, cuatro *apu* (uno por *suyu*); mapuches, un *lonko* por lof; guaraníes, el *mburuvicha* de cada aldea; Palmares, un *capitão* por mocambo. Los centralizados tienen un mando fuerte y único; los descentralizados, varios y más frágiles. Todo [verificar] y con la consulta a comunidades (`docs/diseno/29`).
+a) Sí, como modo de partida, con el mando por pueblo como arriba, después de la consulta a comunidades *(por defecto)* · b) Más simple: el mando es siempre un edificio (la capital o la corte), sin unidades · c) No hacer el modo
+
+**Respuesta:**
+
+### C-140 · (pueblos) La convocatoria: ¿para qué pueblo?
+Un ejército que llega de una vez, con cargas limitadas (el «tema» de los pueblos nuevos del AoE4: le da al castillo rápido algo que cobrar y al relator un momento). Para **un** pueblo (D-003).
+a) **Ayutthaya**: la leva de los *phrai* por su *krom*, desde la III, pagada en alimento; es el pueblo más bajo entre expertos (26 %) *(por defecto)* · b) Etiopía: el *kitet*, el llamado de la corte a las armas · c) Mapuches: la junta del malón · d) Ninguno por ahora
+
+**Respuesta:**
+
+### C-141 · (mapas) ¿Mapas por la pregunta que hacen?
+Hoy los 13 terrenos son biomas, y nunca medimos si un mapa cambia qué plan gana. Propuesta: cinco mapas por función, con el bioma como piel: **Pampa abierta** (¿atacás temprano?), **Cerro del medio** (un solo sitio en la cima, como el rey de la colina), **Río con vados** (¿por dónde se cruza?), **Monte cerrado** (¿dónde te esconden?) y **Riqueza al medio** (casa pobre en riqueza y piedra; vetas ricas y caza lejos y expuestas). En todos, la caza grande y una veta rica lejos rinden más que las de casa.
+a) Los cinco, con el bioma elegible aparte *(por defecto)* · b) Los cinco, pero sin la Riqueza al medio (la casa sigue igual en todos) · c) Solo el Cerro del medio, y el resto queda como está
+
+**Respuesta:**
+
+### C-142 · (tempo) ¿Se anuncia a todos el cimiento del hito de la IV?
+Gana el de más edad 48 de 50 (`proceso/69`). En el AoE4 la regla es «no pelees mientras subís», y el hito en obra es el blanco que todos buscan. Avisar a todos cuando alguien pone el cimiento de la IV (aviso y un punto en el minimapa, sin revelar lo de alrededor) le da una ventana al que va atrás sin regalarle nada: tiene que ganar la pelea.
+a) Sí, aviso y punto en el minimapa para el hito de la IV *(por defecto)* · b) Para los hitos de la III y de la IV · c) No: solo se sabe si se ve
+
+**Respuesta:**
