@@ -1,0 +1,26 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+etiopia      vs ayutthaya    terreno=cerro   30:00  ganador: (etiopia por puntos)  edades 3-3  hitos iglesia,monasterio | kraal_real,fortaleza_rio
+guaranies    vs ayutthaya    terreno=monte   30:00  ganador: (guaranies por puntos)  edades 4-3  hitos karai_palabra,monte,tava | wat,fortaleza_rio
+mapuches     vs ayutthaya    terreno=riqueza 24:00  ganador: mapuches  edades 2-3  hitos rewe_lonko | wat,puerto_real
+palmares     vs ayutthaya    terreno=monte   30:00  ganador: (ayutthaya por puntos)  edades 2-4  hitos mocambo_guerra | wat,puerto_real,guardia_extranjera
+tawantinsuyu vs ayutthaya    terreno=vados   30:00  ganador: (ayutthaya por puntos)  edades 4-4  hitos pukara_mayor,kallanka_real,vilcabamba | kraal_real,fortaleza_rio,junco_tributo
+guaranies    vs etiopia      terreno=vados   30:00  ganador: (guaranies por puntos)  edades 4-3  hitos aty_guasu,monte,tava | iglesia,amba
+mapuches     vs etiopia      terreno=monte   27:14  ganador: etiopia  edades 2-4  hitos rewe_lonko | iglesia,amba,alianza
+palmares     vs etiopia      terreno=monte   30:00  ganador: (etiopia por puntos)  edades 4-4  hitos quilombo_central,cerca_real,guerra_zumbi | remonta,amba,alianza
+tawantinsuyu vs etiopia      terreno=vados   30:00  ganador: (etiopia por puntos)  edades 3-3  hitos pukara_mayor,qorikancha | remonta,amba
+mapuches     vs guaranies    terreno=monte   30:00  ganador: (guaranies por puntos)  edades 3-4  hitos rewe_malon,rewe_monte | karai_palabra,mision,tava
+palmares     vs guaranies    terreno=vados   30:00  ganador: (guaranies por puntos)  edades 3-4  hitos quilombo_central,ferraria | aty_guasu,mision,yvy_marane
+tawantinsuyu vs guaranies    terreno=cerro   30:00  ganador: (tawantinsuyu por puntos)  edades 4-3  hitos ushnu,kallanka_real,aqllawasi | aty_guasu,mision
+palmares     vs mapuches     terreno=pampa   26:35  ganador: mapuches  edades 2-4  hitos mocambo_guerra | rewe_lonko,rewe_caballeria,parlamento
+tawantinsuyu vs mapuches     terreno=riqueza 28:27  ganador: tawantinsuyu  edades 4-2  hitos pukara_mayor,kallanka_real,aqllawasi | rewe_lonko
+tawantinsuyu vs palmares     terreno=pampa   30:00  ganador: (palmares por puntos)  edades 3-3  hitos ushnu,kallanka_real | quilombo_central,cerca_real
+
+Victorias por destrucción de hitos:
+  ayutthaya    0 / 5
+  etiopia      1 / 5
+  guaranies    0 / 5
+  mapuches     2 / 5
+  palmares     0 / 5
+  tawantinsuyu 1 / 5
+exit 0

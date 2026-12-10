@@ -364,15 +364,15 @@ func recibe_pct(a: SimEntity, t: SimEntity) -> int:
 		return 100
 	var pct := 100
 	if t.owner >= 0 and sim.dp(t.owner).civ.get("tiro_cerca", false) and sim.is_ranged(t) and _tras_cerca(a, t):
-		pct = int(sim.data.reglas["tiro_cerca"].get("recibe_distancia_pct", 100))
+		pct = int(sim.data.reglas.get("tiro_cerca", {}).get("recibe_distancia_pct", 100))
 	if not t.def.get("mantelete", false) and _tras_mantelete(a, t):
-		pct = pct * int(sim.data.reglas["mantelete"].get("recibe_pct", 100)) / 100
+		pct = pct * int(sim.data.reglas.get("mantelete", {}).get("recibe_pct", 100)) / 100
 	return pct
 
 
 ## ¿Hay una empalizada o puerta propia junto a `t`, del lado de `a`?
 func _tras_cerca(a: SimEntity, t: SimEntity) -> bool:
-	var r := int(sim.data.reglas["tiro_cerca"].get("radio", 1))
+	var r := int(sim.data.reglas.get("tiro_cerca", {}).get("radio", 1))
 	var tx := t.x / P
 	var ty := t.y / P
 	for yy in range(ty - r, ty + r + 1):
@@ -401,7 +401,7 @@ func _tras_mantelete(a: SimEntity, t: SimEntity) -> bool:
 				_mant.append(u)
 	if _mant.is_empty():
 		return false
-	var r := int(sim.data.reglas["mantelete"].get("radio", 0))
+	var r := int(sim.data.reglas.get("mantelete", {}).get("radio", 0))
 	for m in _mant:
 		if not m.alive or m.owner != t.owner or absi(m.x - t.x) > r or absi(m.y - t.y) > r:
 			continue

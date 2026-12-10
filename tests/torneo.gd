@@ -4,6 +4,7 @@ extends SceneTree
 ## --civ: solo los cruces de esa civilización (medición dirigida; proceso/51)
 ## --- proceso/96 --- [--terreno=llano,rio] [--bioma=x] [--registro=f.jsonl]: tipo de mapa (con varios, cada
 ## partida se juega en cada uno), bioma (opts.bioma) y el registro de cada partida (tools/diversidad.gd).
+## --- proceso/97 --- [--sin=antorcha,carga,...]: juega sin esas claves de reglas.json (el «antes» de una etapa).
 
 const Diversidad := preload("res://tools/diversidad.gd")
 
@@ -17,6 +18,7 @@ func _init() -> void:
 	var terrs: Array = [""]
 	var bioma := ""
 	var reg_path := ""
+	var sin_reglas: Array = [] # --- proceso/97 ---
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		if kv[0] == "minutes":
@@ -33,12 +35,16 @@ func _init() -> void:
 			bioma = kv[1]
 		elif kv[0] == "registro":
 			reg_path = kv[1]
+		elif kv[0] == "sin": # --- proceso/97 --- jugar sin esas reglas (para medir antes y después)
+			sin_reglas = kv[1].split(",")
 		elif kv[0] == "parte":
 			part = int(kv[1].split("/")[0])
 			parts = int(kv[1].split("/")[1])
 	var reg_file: FileAccess = FileAccess.open(reg_path, FileAccess.WRITE) if reg_path != "" else null
 	var civs: Array = []
 	var data := SimData.load_default()
+	for k in sin_reglas:
+		data.reglas.erase(k)
 	for k in data.civs:
 		if not data.civs[k].civ.get("solo_ia", false):
 			civs.append(k)
@@ -68,7 +74,7 @@ func _init() -> void:
 					opts["terreno"] = terr
 				if bioma != "":
 					opts["bioma"] = bioma
-				var s := Sim.new(sv, 2, null, opts)
+				var s := Sim.new(sv, 2, data if not sin_reglas.is_empty() else null, opts)
 				s.ais = [SimAI.new(s, 0), SimAI.new(s, 1)]
 				var reg = Diversidad.new(s, {"fuente": "torneo", "nivel": "normal", "semilla": sv, "civs": pair,
 					"estilos": ["ia_normal", "ia_normal"], "minutos": minutes, "bioma": bioma if bioma != "" else s.terrain}) if reg_file != null else null

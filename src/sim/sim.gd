@@ -3043,7 +3043,7 @@ func _hit(a: SimEntity, t: SimEntity, alojada: bool = false) -> void:
 	if torch >= 0:
 		dmg = torch
 	if a.muro >= 0 and muros.cuerpo(a): # --- muralla (proceso/97) --- el cuerpo a cuerpo de arriba
-		dmg = maxi(1, dmg * int(data.reglas["adarve"].get("cuerpo_pct", 100)) / 100)
+		dmg = maxi(1, dmg * int(data.reglas.get("adarve", {}).get("cuerpo_pct", 100)) / 100)
 	if t.is_unit():
 		var rp := muros.recibe_pct(a, t)
 		if rp != 100:
