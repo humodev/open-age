@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    Ayutthaya: carreta de bueyes en el almacén
+OK    Tawantinsuyu: batán en la casa
+OK    guaraníes: mortero (angu'a) en la casa
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/guaranies_mision
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/guaranies_tava
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_centro
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_wat
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_maravilla
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_fortaleza
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_torre
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_barrio_portugues
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_barrio_chinos
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/ayutthaya_barrio_japones
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/colonial_
+OK    teja solo en Ayutthaya, misiones y lo colonial: local/colonial_casa_taipa
+OK    tawantinsuyu: la casa tiene nodo
+OK    tawantinsuyu: local/tawantinsuyu_casa con el material de capas ({ "muro": "piedra_tosca", "techo": "paja" })
+OK    tawantinsuyu: la casa tiene su utilería (una malla)
+OK    tawantinsuyu: la utilería se deja de dibujar lejos (58)
+OK    mapuches: la casa tiene nodo
+OK    mapuches: local/mapuches_casa con el material de capas ({ "muro": "cana", "techo": "paja" })
+OK    mapuches: la casa tiene su utilería (una malla)
+OK    mapuches: la utilería se deja de dibujar lejos (58)
+OK    guaranies: la casa tiene nodo
+OK    guaranies: local/guaranies_casa con el material de capas ({ "muro": "barro", "techo": "palma" })
+OK    guaranies: la casa tiene su utilería (una malla)
+OK    guaranies: la utilería se deja de dibujar lejos (58)
+OK    etiopia: la casa tiene nodo
+OK    etiopia: local/etiopia_casa con el material de capas ({ "muro": "barro", "techo": "paja" })
+OK    etiopia: la casa tiene su utilería (una malla)
+OK    etiopia: la utilería se deja de dibujar lejos (58)
+OK    palmares: la casa tiene nodo
+OK    palmares: local/palmares_casa con el material de capas ({ "muro": "barro", "techo": "palma" })
+OK    palmares: la casa tiene su utilería (una malla)
+OK    palmares: la utilería se deja de dibujar lejos (58)
+OK    ayutthaya: la casa tiene nodo
+OK    ayutthaya: local/ayutthaya_casa con el material de capas ({ "muro": "bambu", "techo": "palma" })
+OK    ayutthaya: la casa tiene su utilería (una malla)
+OK    ayutthaya: la utilería se deja de dibujar lejos (58)
+OK    nivel 0: sin utilería ni capas
+RESULTADO: OK
+WARNING: 6536 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

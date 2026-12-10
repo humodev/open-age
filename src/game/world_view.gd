@@ -227,17 +227,7 @@ func _build_ground() -> void:
 	ground_mat.set_shader_parameter("calidad", calidad_suelo)
 	var tn: Array = sim.terrain_def().get("tinte", [100, 100, 100]) # porcentajes
 	ground_mat.set_shader_parameter("tint", Color(tn[0] / 100.0, tn[1] / 100.0, tn[2] / 100.0))
-	# Tintes del suelo por bioma (data/ambiente.json → suelo).
-	var su: Dictionary = Ambiente.of(sim.skin)["suelo"]
-	ground_mat.set_shader_parameter("dry_tint", Ambiente.col(su["seco"]))
-	ground_mat.set_shader_parameter("dirt_tint", Ambiente.col(su["tierra"]))
-	ground_mat.set_shader_parameter("rock_tint", Ambiente.col(su["roca"]))
-	ground_mat.set_shader_parameter("lush_col", Ambiente.col(su["alto"]))
-	ground_mat.set_shader_parameter("wet_k", Ambiente.pct(su["humedo"]))
-	ground_mat.set_shader_parameter("suelo_valor", Ambiente.pct(su.get("valor", 100))) # --- proceso 64 ---
-	ground_mat.set_shader_parameter("suelo_sat", Ambiente.pct(su.get("saturacion", 100)))
-	ground_mat.set_shader_parameter("suelo_calvas", Ambiente.pct(su.get("calvas", 0)))
-	ground_mat.set_shader_parameter("lecho_valor", Ambiente.pct(su.get("lecho", 100)))
+	aplicar_suelo_ambiente()
 	# --- realismo (proceso/76) --- borde del mapa: línea pintada y oscurecido hasta el negro
 	ground_mat.set_shader_parameter("borde_desde", float(bc.get("oscuro_desde_cm", 0)) / 100.0)
 	ground_mat.set_shader_parameter("borde_hasta", float(bc.get("oscuro_hasta_cm", 2200)) / 100.0)
@@ -3429,3 +3419,20 @@ func _render_fx(delta: float) -> void:
 
 func set_grid(on: bool) -> void:
 	ground_mat.set_shader_parameter("grid_alpha", Construccion.num("cuadricula_global_alfa", 0.09) if on else 0.0) # --- proceso 80 --- tenue: la fuerte va alrededor del cursor
+
+
+## Tintes del suelo por bioma (data/ambiente.json → suelo). --- luz por bioma (proceso/107) ---
+## aparte para que «Luz suave» (Opciones → Gráficos) cambie el suelo en la partida.
+func aplicar_suelo_ambiente() -> void:
+	if ground_mat == null:
+		return
+	var su: Dictionary = Ambiente.of(sim.skin)["suelo"]
+	ground_mat.set_shader_parameter("dry_tint", Ambiente.col(su["seco"]))
+	ground_mat.set_shader_parameter("dirt_tint", Ambiente.col(su["tierra"]))
+	ground_mat.set_shader_parameter("rock_tint", Ambiente.col(su["roca"]))
+	ground_mat.set_shader_parameter("lush_col", Ambiente.col(su["alto"]))
+	ground_mat.set_shader_parameter("wet_k", Ambiente.pct(su["humedo"]))
+	ground_mat.set_shader_parameter("suelo_valor", Ambiente.pct(su.get("valor", 100))) # --- proceso 64 ---
+	ground_mat.set_shader_parameter("suelo_sat", Ambiente.pct(su.get("saturacion", 100)))
+	ground_mat.set_shader_parameter("suelo_calvas", Ambiente.pct(su.get("calvas", 0)))
+	ground_mat.set_shader_parameter("lecho_valor", Ambiente.pct(su.get("lecho", 100)))

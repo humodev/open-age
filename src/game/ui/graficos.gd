@@ -16,6 +16,9 @@ static var animacion := ""
 static var efectos := ""
 static var vsync := true
 static var tope_fps := 0
+## --- luz por bioma (proceso/107) --- «Luz suave»: la luz de antes (proceso/76–93), sin la viva de
+## cada bioma. Aparte de los presets (es un gusto, no cuesta cuadros).
+static var luz_suave := false
 ## Pisa la sincronización vertical y el tope (mediciones de cuadros: tools/aldeanos_animados.gd).
 static var sin_tope := false
 ## Sube cada vez que algo cambia: las figuras animadas rehacen su nivel de detalle y su sombra.
@@ -34,6 +37,7 @@ static func cfg() -> Dictionary:
 ## Los valores de fábrica: el preset inicial de data/graficos.json.
 static func restablecer() -> void:
 	usar_preset(str(cfg().get("preset_inicial", "alto")))
+	luz_suave = bool(cfg().get("luz_suave_inicial", false)) # --- luz por bioma (proceso/107) ---
 
 
 static func usar_preset(nombre: String) -> void:
@@ -82,6 +86,7 @@ static func cargar(cf: ConfigFile) -> void:
 	efectos = _valido("efectos", str(cf.get_value("graficos", "efectos", efectos)), efectos)
 	vsync = bool(cf.get_value("graficos", "vsync", vsync))
 	tope_fps = maxi(0, int(cf.get_value("graficos", "tope_fps", tope_fps)))
+	luz_suave = bool(cf.get_value("graficos", "luz_suave", luz_suave))
 	preset = preset_actual()
 
 
@@ -99,6 +104,7 @@ static func guardar(cf: ConfigFile) -> void:
 	cf.set_value("graficos", "efectos", efectos)
 	cf.set_value("graficos", "vsync", vsync)
 	cf.set_value("graficos", "tope_fps", tope_fps)
+	cf.set_value("graficos", "luz_suave", luz_suave)
 
 
 # ---------------------------------------------------------------- Aplicar
@@ -108,6 +114,16 @@ static func aplicar(main: Node) -> void:
 	cfg()
 	version += 1
 	var vp := main.get_viewport()
+	# --- luz por bioma (proceso/107) --- luz viva o suave: si cambió en la partida, se rehace el
+	# ambiente (luz, cielo, niebla, posproceso) y el suelo; el pasto toma la nueva en la próxima.
+	if luz_suave == Ambiente.luz_viva:
+		Ambiente.poner_luz_viva(not luz_suave)
+		var s0: Variant = main.get("sim")
+		if s0 != null and main.has_method("_apply_ambiente"):
+			main.call("_apply_ambiente", str(s0.get("skin")))
+			var v0: Variant = main.get("view")
+			if v0 is WorldView:
+				(v0 as WorldView).aplicar_suelo_ambiente()
 	# Sombras del sol.
 	var so := nivel("sombras")
 	var sun: Variant = main.get("_sun")
@@ -253,6 +269,14 @@ static func panel(main: Node) -> VBoxContainer:
 		cambio.call())
 	Opciones._fila(box, "Tope de cuadros por segundo", tp)
 	ctls["tope_fps"] = tp
+	var lz := Opciones._interruptor() # --- luz por bioma (proceso/107) ---
+	lz.name = "LuzSuave"
+	lz.toggled.connect(func(on: bool) -> void:
+		if on != luz_suave:
+			luz_suave = on
+			cambio.call())
+	Opciones._fila(box, "Luz suave (la de antes)", lz)
+	ctls["luz_suave"] = lz
 
 	var fps := Label.new()
 	fps.name = "Cuadros"
@@ -275,6 +299,8 @@ static func panel(main: Node) -> VBoxContainer:
 		(ctls["vsync"] as Button).set_pressed_no_signal(vsync)
 		(ctls["vsync"] as Button).text = "Sí" if vsync else "No"
 		(ctls["tope_fps"] as OptionButton).selected = _cercano(topes, tope_fps)
+		(ctls["luz_suave"] as Button).set_pressed_no_signal(luz_suave)
+		(ctls["luz_suave"] as Button).text = "Sí" if luz_suave else "No"
 	ref.append(refrescar)
 	refrescar.call()
 	box.visibility_changed.connect(func() -> void:
