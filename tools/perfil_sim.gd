@@ -288,8 +288,6 @@ class PAIDet extends PAI:
 		Prof.enter("ia._reserve"); var r = super(p, sign, held); Prof.leave(); return r
 	func _ally_threat(centro: SimEntity) -> SimEntity:
 		Prof.enter("ia._ally_threat"); var r = super(centro); Prof.leave(); return r
-	func _enemy_military() -> Array[SimEntity]:
-		Prof.enter("ia._enemy_military"); var r = super(); Prof.leave(); return r
 
 
 class PMap extends SimMap:
