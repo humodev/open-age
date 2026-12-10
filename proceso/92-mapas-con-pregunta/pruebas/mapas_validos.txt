@@ -1,0 +1,18 @@
+
+mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms
+pampa         2        10                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  580
+pampa         4        10                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 1  4 vetas, 1000              0  1522
+pampa         8        10                1              0         9               4                    2  comida 0, roca 0, riqueza 0, arbol 65  8 vetas, 1000              0  4592
+cerro         2        10                0              0         1               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  354
+cerro         4        10                0              0         1               2                    0  comida 0, roca 0, riqueza 0, arbol 3  4 vetas, 1000              0  739
+cerro         8        10                1              0         1               4                    0  comida 0, roca 0, riqueza 0, arbol 15  8 vetas, 1000              0  1455
+vados         2        10                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  494
+vados         4        10                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 0  4 vetas, 1000              0  1185
+vados         8        10                1              2         9               4                    3  comida 0, roca 0, riqueza 0, arbol 60  8 vetas, 1000              0  3945
+monte         2        10                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  546
+monte         4        10                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 2  4 vetas, 1000              0  1281
+monte         8        10                1              1         9               4                    2  comida 0, roca 0, riqueza 0, arbol 21  8 vetas, 1000              0  4032
+riqueza       2        10                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  6 vetas, 3750              0  398
+riqueza       4        10                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 4  12 vetas, 3750              0  907
+riqueza       8        10                1              0         9               4                    1  comida 0, roca 0, riqueza 0, arbol 26  24 vetas, 3750              0  2840
+MAPAS VALIDOS: OK
