@@ -49,6 +49,7 @@ func _init() -> void:
 		if s.game_over:
 			line += "  ganó " + str(pair[s.winner])
 		print(line)
+		s.soltar() # --- proceso/104 --- una partida jugada por terreno: sin esto quedan todas vivas (1 GB)
 	print("MAPAS: ", "OK" if fails == 0 else "%d jugadores trabados" % fails)
 	quit()
 

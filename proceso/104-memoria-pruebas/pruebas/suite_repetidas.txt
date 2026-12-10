@@ -1,0 +1,25 @@
+== campaign_smoke rc=0 t=101s pico_mb=257 script_errors=0
+  tawantinsuyu-3   El agua de Ollantaytambo      3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:oculto o5:activo o6:activo
+  tawantinsuyu-4   Tinta                         3:00 resultado=(abierta) o1:activo o2:activo o3:activo o4:activo o5:activo o6:oculto
+  tutorial-1       Primeros pasos                3:00 resultado=(abierta) o1:activo o2:oculto o15:oculto o3:oculto o4:oculto o5:oculto o6:oculto o7:oculto o8:oculto o9:oculto o10:oculto o11:oculto o12:oculto o13:oculto o14
+== escenarios_caben rc=0 t=8s pico_mb=256 script_errors=0
+  tutorial-1       OK (3 pedidos)
+  misiones: 30, con faltantes: 0
+  ESCENARIOS: OK
+== guardado rc=0 t=146s pico_mb=688 script_errors=0
+  foto en medio de la carga              tick 40 (8 en carrera) · T+300 443357891 / 443357891 → OK
+  foto con la antorcha contra una casa   tick 73 (casa en 329/450) · T+300 802067109 / 802067109 → OK
+  GUARDADO: OK
+== mapas_smoke rc=0 t=750s pico_mb=239 script_errors=0
+  islas            palmares     vs mapuches     18:15  | edad 2 pob 102 edif 38  | edad 1 pob 2 edif 12  ganó palmares
+  fortines         ayutthaya    vs guaranies    20:00  | edad 2 pob 68 edif 58  | edad 3 pob 94 edif 65
+  MAPAS: OK
+== materiales_utileria rc=0 t=32s pico_mb=1134 script_errors=0
+  OK    ayutthaya: la utilería se deja de dibujar lejos (58)
+  OK    nivel 0: sin utilería ni capas
+  RESULTADO: OK
+== opciones_partida rc=0 t=60s pico_mb=1432 script_errors=0
+    ok    empate en 0 puntos al minuto: sin ganador
+    ok    sin tiempo límite, sigue después del minuto
+  OPCIONES DE PARTIDA: OK
+FIN

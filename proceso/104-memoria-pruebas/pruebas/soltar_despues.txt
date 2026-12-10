@@ -1,0 +1,20 @@
+Running as unit: memtest-a124-12857.scope; invocation ID: 87bf552ded6b4443bf59c737566bb3b0
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    llano      sin IA
+OK    llano      con IA
+OK    islas      sin IA
+OK    islas      con IA
+OK    fortines   sin IA
+OK    fortines   con IA
+OK    pampa      sin IA
+OK    pampa      con IA
+OK    cerro      sin IA
+OK    cerro      con IA
+OK    vados      sin IA
+OK    vados      con IA
+OK    monte      sin IA
+OK    monte      con IA
+OK    riqueza    sin IA
+OK    riqueza    con IA
+SOLTAR PARTIDA: OK

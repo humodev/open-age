@@ -52,6 +52,7 @@ func _init() -> void:
 			else:
 				fallas += 1
 				print("%-16s FALTAN %s" % [m["id"], ", ".join(faltan)])
+			s.soltar() # --- proceso/104 --- sin esto las 30 misiones quedan vivas a la vez (1,4 GB)
 	print("misiones: %d, con faltantes: %d" % [revisadas, fallas])
 	print("ESCENARIOS: %s" % ("OK" if fallas == 0 else "FALLA"))
 	quit(0 if fallas == 0 else 1)

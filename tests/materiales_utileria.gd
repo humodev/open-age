@@ -78,6 +78,7 @@ func _run() -> void:
 			_check(ut.visibility_range_end > 0.0, "%s: la utilería se deja de dibujar lejos (%.0f)" % [civ, ut.visibility_range_end])
 		view.queue_free()
 		await process_frame
+		s.soltar() # --- proceso/104 --- una partida por pueblo: sin esto quedan todas vivas
 	# 3. Nivel 0: nada.
 	Utileria.calidad(0)
 	MaterialEdificio.calidad(0)

@@ -1523,6 +1523,12 @@ func _cmd_rally(pid: int, bid: int, x: int, y: int, target_id: int) -> void:
 func soltar() -> void:
 	for ai in ais:
 		ai.sim = null
+		# --- proceso/104 --- la IA de muro (proceso/97) guarda la IA y la partida: ciclo IA <-> muro_ia
+		# que dejaba viva la partida entera en cada reinicio (y las pruebas de mapas pasaban los 8 GB).
+		if ai.muro_ia != null:
+			ai.muro_ia.sim = null
+			ai.muro_ia.ai = null
+			ai.muro_ia = null
 	ais = []
 	if mods != null:
 		mods.sim = null
@@ -1532,6 +1538,13 @@ func soltar() -> void:
 		scenario.sim = null
 	if comercio != null: # --- soltar --- comercio guarda la partida: sin esto la campaña quedaba viva al salir
 		comercio.sim = null
+	if muros != null: # --- proceso/104 --- muros y carga (proceso/97) también guardan la partida
+		muros.sim = null
+	if carga != null:
+		carga.sim = null
+	if _formas != null:
+		_formas.sim = null
+		_formas = null
 
 
 ## Las partidas creadas desde que arrancó el programa (referencias débiles: no las retienen).

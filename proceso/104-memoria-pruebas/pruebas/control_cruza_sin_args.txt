@@ -1,0 +1,19 @@
+Running as unit: suite-a124-control_cruza-30727.scope; invocation ID: c5fdc279ac5446fbb16ba5635703bf1f
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+SIMULACION: en hilo, entre cuadros
+soldado: lancero · muro: muralla · base (22, 22)
+cursor: aldeanos, junto al centro              0 iguales · 164 no se sabe · 0 distintos 
+cursor: aldeanos, junto a la muralla           0 iguales · 163 no se sabe · 0 distintos 
+cursor: tropas, junto a las enemigas           0 iguales · 164 no se sabe · 0 distintos 
+cursor: tropas, junto a la muralla (adarve)    0 iguales · 163 no se sabe · 0 distintos 
+obra: casa                                     0 iguales · 164 no se sabe · 0 distintos 
+obra: granja                                   0 iguales · 164 no se sabe · 0 distintos 
+obra: cuartel                                  0 iguales · 164 no se sabe · 0 distintos 
+obra: obra_ariete                              0 iguales · 164 no se sabe · 0 distintos 
+trazo: empalizada (10 casillas)                0 iguales ·  25 no se sabe · 0 distintos 
+trazo: muralla (11 casillas)                   0 iguales ·  25 no se sabe · 0 distintos 
+CONTROL_CRUZA: 0 iguales, 1360 no se sabe, 0 distintos · al_publicar 0 µs en total
+ok    lo guardado coincide con la simulación viva
+FALLA casi todo lo que rodea al mouse quedó guardado
+CONTROL_CRUZA: FALLAS 1
