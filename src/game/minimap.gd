@@ -95,7 +95,7 @@ var _suelo := PackedByteArray() # el suelo sin recursos (RGBA8), armado una vez
 var _suelo_ver := -1
 
 
-func _draw_fondo() -> void:
+func _draw_fondo() -> void: # --- proceso/98 --- sin esperar al hilo: solo `sim.map.n`, que no cambia
 	# --- interfaz como AoE4 --- (proceso/67) el marco de la banda de abajo; pegado a la esquina
 	var m := Hud.MARCO.num("minimapa_margen", 12, "banda")
 	Hud.MARCO.panel(_fondo, Rect2(Vector2.ZERO, size), ["abajo", "izq"] if m <= 0.0 else [])
@@ -106,7 +106,7 @@ func _draw_fondo() -> void:
 
 ## La niebla del jugador: la textura de la vista (R8: 0 sin explorar, 1 explorado, 2 a la vista),
 ## pasada a transparencia en el sombreador (235, 120 y 0 de 255, como antes).
-func _draw_niebla() -> void:
+func _draw_niebla() -> void: # --- proceso/98 --- sin esperar al hilo: la textura de la vista y `sim.map.n`
 	var view: WorldView = ctrl.view if ctrl != null else null
 	if view == null or not view.fog_on or view._fog_tex == null:
 		return
@@ -204,11 +204,41 @@ func _xf() -> Transform2D:
 	return Transform2D(xa, ya, origin)
 
 
-func _process(delta: float) -> void:
-	_refresh -= delta
+## --- proceso/98 --- Lo que lee la simulación (el suelo con los recursos cada 2 s, las marcas del
+## mundo), con la simulación quieta: Hud.al_publicar lo llama una vez por cuadro. `_process` no
+## toca `sim` (solo `sim.map.n`, que no cambia en la partida).
+func al_publicar(_i: Instantanea) -> void:
 	if _refresh <= 0.0:
 		_refresh = 2.0
 		_rebuild()
+	_extra.process(_extra_dt) # --- mundo ---
+	_extra_dt = 0.0
+	var mv: Array[SimEntity] = []
+	var rivales := {}
+	for p in sim.players:
+		var w := sim.wonder_of(int(p["id"]))
+		if w != null:
+			mv.append(w)
+			if sim.enemies(local, w.owner):
+				rivales[w.id] = true
+	_maravillas = mv
+	_maravillas_rivales = rivales
+	# las capas que leen la simulación se redibujan con ella quieta (su _draw corre al final de
+	# este cuadro, antes de la largada del hilo)
+	if _redibujo_t <= 0.0:
+		_redibujo_t = _redibujo_s
+		queue_redraw()
+
+
+var _maravillas: Array[SimEntity] = [] # las maravillas, para la capa de cada cuadro (sin leer `sim`)
+var _maravillas_rivales := {}
+
+
+var _extra_dt := 0.0
+
+
+func _process(delta: float) -> void:
+	_refresh -= delta
 	# --- proceso 79 --- la niebla es la textura de la vista (se sube cada 0,1 s): solo se
 	# redibujan las capas de atrás si el minimapa giró o cambió de tamaño.
 	var xf := _xf()
@@ -223,11 +253,8 @@ func _process(delta: float) -> void:
 		senalado["t"] = float(senalado["t"]) - delta
 		if float(senalado["t"]) <= 0.0:
 			senalado = {}
-	_extra.process(delta) # --- mundo ---
-	_redibujo_t -= delta # --- rendimiento 70 ---
-	if _redibujo_t <= 0.0:
-		_redibujo_t = _redibujo_s
-		queue_redraw()
+	_extra_dt += delta # --- proceso/98 --- (MundoMinimapa.process va en al_publicar)
+	_redibujo_t -= delta # --- rendimiento 70 --- (proceso/98: el redibujo, en al_publicar)
 	if _vivo != null:
 		_vivo.queue_redraw()
 
@@ -238,6 +265,7 @@ var _redibujo_t := 0.0
 
 
 func _draw() -> void:
+	SimHilo.quieta("minimap") # --- proceso/98 ---
 	# (el marco, el suelo y la niebla van en las capas de atrás: _draw_fondo y _draw_niebla)
 	var xf := _xf()
 	var n := float(sim.map.n)
@@ -292,7 +320,7 @@ func _draw() -> void:
 
 ## --- rendimiento 70 --- La capa de arriba, en cada cuadro: lo que ve la cámara, las maravillas,
 ## los avisos de ataque, lo señalado y las bengalas.
-func _draw_vivo() -> void:
+func _draw_vivo() -> void: # --- proceso/98 --- cada cuadro, sin leer `sim` (las maravillas, de al_publicar)
 	var c := _vivo
 	if sim == null or c == null:
 		return
@@ -333,10 +361,7 @@ func _draw_wonders(xf: Transform2D, ci: CanvasItem = null) -> void:
 	if ci == null:
 		ci = self
 	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
-	for p in sim.players:
-		var w := sim.wonder_of(int(p["id"]))
-		if w == null:
-			continue
+	for w: SimEntity in _maravillas: # --- proceso/98 --- (las arma al_publicar)
 		var c: Vector2 = xf * Vector2(w.tx + w.w / 2.0, w.ty + w.h / 2.0)
 		var col := Palette.team(w.owner)
 		var r := 6.0
@@ -344,7 +369,7 @@ func _draw_wonders(xf: Transform2D, ci: CanvasItem = null) -> void:
 		ci.draw_colored_polygon(dia, Color(0, 0, 0, 0.75))
 		var r2 := r - 1.8
 		ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r2), c + Vector2(r2, 0), c + Vector2(0, r2), c + Vector2(-r2, 0)]), col if w.built else Color(col, 0.6))
-		if sim.enemies(local, w.owner):
+		if _maravillas_rivales.has(w.id):
 			ci.draw_arc(c, 9.0 + beat * 3.0, 0, TAU, 24, Color(Palette.UI_BAD, 0.5 + 0.5 * beat), 2.0, true)
 
 

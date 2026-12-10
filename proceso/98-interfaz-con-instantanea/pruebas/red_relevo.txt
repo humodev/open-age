@@ -1,0 +1,57 @@
+Running as unit: run-p3929810-i3922421.scope; invocation ID: fb972e6113254846bd103ac89664a15b
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-10 06:21:59,298 relevo en 127.0.0.1:47990 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47990 (TCP; UDP también)
+2026-12-10 06:21:59,933 ('127.0.0.1', 55288) en la sala UMMMRE como 0 (1 salas)
+2026-12-10 06:21:59,940 ('127.0.0.1', 38676): UDP de la sala UMMMRE, lado 0
+relevo: canal UDP andando
+2026-12-10 06:21:59,948 ('127.0.0.1', 55290) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+2026-12-10 06:21:59,948 ('127.0.0.1', 55300) rechazado: no hay ninguna sala ZZZZZZ
+RED: Entrando a la sala UMMMRE…
+2026-12-10 06:21:59,962 ('127.0.0.1', 55306) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+RED: Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.
+2026-12-10 06:21:59,975 ('127.0.0.1', 55310) en la sala MFFYVP como 0 (2 salas)
+relevo: sin respuesta por UDP: todo por TCP
+relevo: UDP del anfitrión ok · UDP sin respuesta: bloqueado (sala MFFYVP por TCP)
+2026-12-10 06:22:01,493 ('127.0.0.1', 55310) dejó la sala MFFYVP
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+relevo: sala UMMMRE · otra versión: «versión distinta de la del anfitrión: actualicen los dos a la última versión» · código falso: «no hay ninguna sala ZZZZZZ» · mensaje gigante cortado: true · otra versión no se cuela: true
+2026-12-10 06:22:01,500 ('127.0.0.1', 55288) dejó la sala UMMMRE
+RED: Pidiendo sala al relevo…
+2026-12-10 06:22:01,502 ('127.0.0.1', 55326) en la sala ZZLHFD como 0 (3 salas)
+RED: Sala ZZLHFD: pasale el código al rival
+2026-12-10 06:22:01,507 ('127.0.0.1', 52123): UDP de la sala ZZLHFD, lado 0
+anfitrión: sala ZZLHFD en el relevo
+relevo: canal UDP andando
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala ZZLHFD…
+2026-12-10 06:22:08,747 ('127.0.0.1', 33740) en la sala ZZLHFD como 1 (3 salas)
+2026-12-10 06:22:08,754 ('127.0.0.1', 39145): UDP de la sala ZZLHFD, lado 1
+RED: Se unió un rival
+relevo: canal UDP andando
+RED: ping 42 ms · retardo de entrada 3 → 2 turnos
+RED: ping 14 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-10 06:22:12,721 ('127.0.0.1', 33740) dejó la sala ZZLHFD
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala ZZLHFD…
+2026-12-10 06:22:14,248 ('127.0.0.1', 33746) en la sala ZZLHFD como 1 (3 salas)
+2026-12-10 06:22:14,252 ('127.0.0.1', 33121): UDP de la sala ZZLHFD, lado 1
+relevo: canal UDP andando
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 204 ms)
+RED: ping 208 ms · retardo de entrada 3 → 2 turnos
+anfitrión: tick 1200 hash 1819246809 · cliente 1819246809 · comandos por el relevo [26, 26] · retardo 2 turnos (ping 14 ms) · UDP ok: 1213 recibidos, 1216 mandados
+cliente: tick 1200 hash 1819246809 · anfitrión 1819246809 · recuperada por foto en el tick 402
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-10 06:22:18,492 ('127.0.0.1', 33746) dejó la sala ZZLHFD
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-10 06:22:18,607 ('127.0.0.1', 55326) dejó la sala ZZLHFD
+RELEVO: partida de 1200 ticks en 17.1 s
+RED RELEVO: OK
+salida: 0

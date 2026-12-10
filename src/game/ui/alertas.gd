@@ -248,10 +248,15 @@ func _process(delta: float) -> void:
 	if not activo():
 		return
 	_scan -= delta
-	if _scan <= 0.0:
+	queue_redraw()
+
+
+## --- proceso/98 --- La revisión (lee la simulación) va con la simulación quieta: Hud.al_publicar
+## la llama una vez por cuadro y acá se mira si toca. `_process` solo cuenta el tiempo y redibuja.
+func al_publicar(_i: Instantanea) -> void:
+	if activo() and _scan <= 0.0:
 		_scan = float(cfg.get("revisar_s", 1.0))
 		revisar()
-	queue_redraw()
 
 
 func revisar() -> void:
@@ -421,7 +426,7 @@ func llenar_granjas() -> int:
 	return n
 
 
-func _draw() -> void:
+func _draw() -> void: # --- proceso/98 --- solo lee x, y y alive de las granjas de `vacias` (enteros: sin esperar al hilo)
 	if vacias.is_empty() or not bool(cfg.get("marcar_granjas", true)):
 		return
 	var cam: Camera3D = hud.cam.cam

@@ -1036,6 +1036,9 @@ func missing_text(cost: Dictionary) -> String:
 # ---------------------------------------------------------------- Entrada
 
 func _process(_delta: float) -> void:
+	_delta = SimHilo.lista(self, _delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _delta < 0.0:
+		return
 	if not enabled:
 		return
 	_prune()

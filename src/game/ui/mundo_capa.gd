@@ -59,6 +59,9 @@ func setup(s: Sim, c: Controller, camera: RtsCamera, minimap: Control) -> void:
 
 
 func _process(delta: float) -> void:
+	delta = SimHilo.lista(self, delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if delta < 0.0:
+		return
 	_time += delta
 	# --- proceso 72 --- cuánto hace que el mouse está sobre lo mismo (tooltip rápido)
 	var hv := view.hovered if view != null else -1
@@ -229,6 +232,7 @@ static func _reach_of(sim_: Sim, e: SimEntity) -> float:
 # ---------------------------------------------------------------- Dibujo
 
 func _draw() -> void:
+	SimHilo.quieta("mundo_capa") # --- proceso/98 ---
 	if sim == null or not is_visible_in_tree():
 		return
 	var info := Input.is_key_pressed(TECLA_INFO) and ctrl.enabled
@@ -609,6 +613,7 @@ func _draw_obras() -> void:
 
 ## Recuadro de la vista previa junto al cursor (encima de la interfaz).
 func _draw_tip() -> void:
+	SimHilo.quieta("mundo_capa") # --- proceso/98 ---
 	var lines := _tip_lines
 	if lines.is_empty() or (ctrl.mode != "place" and not _tip_ruta): # --- comercio --- (la ganancia esperada)
 		return

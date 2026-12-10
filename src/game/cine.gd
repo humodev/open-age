@@ -174,6 +174,9 @@ func _origen(desde: String) -> Vector2:
 
 
 func _process(delta: float) -> void:
+	delta = SimHilo.lista(self, delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if delta < 0.0:
+		return
 	if _fin or main.sim == null:
 		return
 	_t += delta

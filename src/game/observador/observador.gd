@@ -65,6 +65,7 @@ class Lienzo:
 	var hits: Array = [] ## [Rect2, Callable, ayuda]
 
 	func _draw() -> void:
+		SimHilo.quieta("observador") # --- proceso/98 ---
 		var t0 := Time.get_ticks_usec()
 		hits.clear()
 		pintar.call(self)
@@ -231,27 +232,42 @@ func on_events(evs: Array) -> void:
 			_calor[key] = c
 
 
-func _process(delta: float) -> void:
+## --- proceso/98 --- El resumen por jugador y la cámara (leen la simulación), con la simulación
+## quieta: main._instantanea lo llama una vez por cuadro, con el tiempo que juntó `_process`.
+var _dt := 0.0
+
+
+func al_publicar(_i: Instantanea) -> void:
 	if sim == null:
 		return
-	_ocultar_hud()
+	var delta := _dt
+	_dt = 0.0
 	var t0 := Time.get_ticks_usec()
 	if res.vieja():
 		res.actualizar()
 		if _ejercitos != null:
 			_ejercitos.queue_redraw()
 	_camara(delta)
+	# los lienzos leen la simulación al dibujarse: se redibujan acá (su _draw corre al final de
+	# este cuadro, antes de la largada del hilo)
 	if _tarjetas_t > 0.0:
 		_tarjetas_t -= delta
 		_tarjetas.queue_redraw()
-	if _leyenda_t > 0.0:
-		_leyenda_t -= delta
 	_redibujo -= delta
 	if _redibujo <= 0.0:
 		_redibujo = float(cfg.get("redibujo_s", 0.25))
 		for l: Lienzo in [_barra, _relojes, _paginas, _vision_ui, _linea, _tarjetas]:
 			l.queue_redraw()
 	dibujo_us += Time.get_ticks_usec() - t0
+
+
+func _process(delta: float) -> void:
+	if sim == null:
+		return
+	_dt += delta
+	_ocultar_hud()
+	if _leyenda_t > 0.0:
+		_leyenda_t -= delta
 	if main.get("_args") != null and (main._args as Dictionary).has("perf"):
 		_perf_t += delta
 		if _perf_t >= 5.0:

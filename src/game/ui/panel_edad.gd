@@ -21,12 +21,16 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(_d: float) -> void:
+	_d = SimHilo.lista(self, _d) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _d < 0.0:
+		return
 	if size.y != _h:
 		size.y = _h
 	queue_redraw()
 
 
 func _draw() -> void:
+	SimHilo.quieta("panel_edad") # --- proceso/98 ---
 	var sim := hud.sim
 	var pid := hud.local
 	var p: Dictionary = sim.players[pid]

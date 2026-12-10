@@ -158,6 +158,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## --- proceso/98 --- Hud.al_publicar: lo de los paneles que lee la simulación, con ella quieta.
+func al_publicar(i: Instantanea) -> void:
+	for n: Node in [puntaje, sucesos, economia, edad, fin]:
+		if n != null and n.has_method("al_publicar"):
+			n.al_publicar(i)
+
+
 func _process(_d: float) -> void:
 	# El registro va debajo del puntaje (si está a la vista).
 	var y := puntaje.offset_top + (puntaje.size.y + 6 if puntaje.visible else 0.0)

@@ -853,6 +853,9 @@ func on_events(events: Array) -> void:
 
 ## Ruido de trabajo: aldeanos cerca de la cámara talando, picando, recolectando o construyendo.
 func _process(delta: float) -> void:
+	delta = SimHilo.lista(self, delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if delta < 0.0:
+		return
 	_clock += delta
 	if sim == null:
 		return

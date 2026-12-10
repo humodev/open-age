@@ -3,6 +3,8 @@
 	"simulacion_en_hilo": true,
 	"_nota_solapa": "Proceso 89: con true, los ticks corren mientras el motor dibuja (de frame_pre_draw a frame_post_draw) en lugar de mientras se mueve la vista. Medido en el 4 contra 4 tardío: el dibujo del motor en el hilo principal cuesta ~5 ms y mover la vista ~11, así que no gana (8,0 contra 7,9 fps); queda apagado hasta que la interfaz lea una foto. --sim-solapa=dibujo|vista lo cambia.",
 	"simulacion_mientras_dibuja": false,
+	"_nota_cruza": "Proceso 98: con true, el lote de ticks se larga al final de un cuadro y corre durante el siguiente (la interfaz lee la Instantanea; lo que todavía lee la simulación viva se saltea mientras el hilo corre y un clic o una tecla lo esperan). Medido en el 4 contra 4 tardío: 19,7 a 36 fps. No en red. --sim-cruza=0|1 lo cambia.",
+	"simulacion_entre_cuadros": true,
 	"vista": {
 		"_nota": "WorldView: las unidades fuera de la pantalla se mueven una vez por tick y no se animan; el margen (en casillas) es cuánto fuera del borde se sigue dibujando cada cuadro.",
 		"margen_pantalla": 2.5

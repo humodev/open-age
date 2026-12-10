@@ -76,10 +76,14 @@ var _barras_prev := 0 # --- proceso 72 --- barras de unidad dibujadas en el cuad
 
 
 func _process(_delta: float) -> void:
+	_delta = SimHilo.lista(self, _delta) # --- proceso/98 --- (-1: el hilo sigue corriendo, este cuadro se saltea)
+	if _delta < 0.0:
+		return
 	queue_redraw()
 
 
 func _draw() -> void:
+	SimHilo.quieta("overlay") # --- proceso/98 ---
 	var view := ctrl.view
 	var zoom_k := clampf(40.0 / cam.zoom, 0.6, 1.6)
 	var all_bars := Input.is_key_pressed(KEY_ALT) and ctrl.enabled # --- mundo --- Alt: todas las barras

@@ -1,0 +1,24 @@
+Running as unit: run-p3930473-i3944645.scope; invocation ID: 98adeb2ea5ac40d9bc046894d9e21993
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Esperando rival en el puerto 47930
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Conectando con 127.0.0.1:47930…
+RED: Se unió un rival
+RED: ping 15 ms · retardo de entrada 3 → 2 turnos
+RED: ping 7 ms · retardo de entrada 3 → 2 turnos
+WARNING: Sending 1400 bytes unreliably which is above the MTU (1392), this will result in higher packet loss
+     at: put_packet (modules/enet/enet_multiplayer_peer.cpp:365)
+     GDScript backtrace (most recent call first):
+         [0] enviar_rapido (res://src/net/transporte.gd:97)
+         [1] _enviar_salida (res://src/net/sesion_red.gd:437)
+         [2] antes_del_paso (res://src/net/sesion_red.gd:368)
+         [3] _cuadro (res://tests/red_condiciones.gd:92)
+         [4] _anfitrion (res://tests/red_condiciones.gd:161)
+cliente: tick 900 hash 1188809592 · anfitrión 1188809592 · retardo 2 · recuperada por foto en el tick -1 · frenado 0.0 s
+RED: jugador 1 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+RED: Se cortó la conexión: esperando hasta 60 s
+CONDICIONES ?: OK · hash igual · 900 ticks en 90.0 s (ideal 90.0, velocidad 100 %) · frenado 0.0 s en 0 tramos (peor 0 ms) · retardo de entrada 2..3 turnos, al final 2 (200 ms) · ping 7 ms
+RED: jugador 0 · tick 900 · hashes iguales hasta el tick 900 · desincronización no · pausas { 0: 0, 1: 0 }
+salida: 0

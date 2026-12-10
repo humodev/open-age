@@ -1,0 +1,9 @@
+Running as unit: run-p3920899-i3926226.scope; invocation ID: a3477f4e6049442281c005452c1b854f
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ticks=3000 hash=599034214
+J0 edad=2 pob=28/45 res={ "alimento": 15, "madera": 36, "piedra": 100, "riqueza": 20 } stats={ "recolectado": 2886, "entrenadas": 21, "bajas": 0, "muertes": 0, "edificios_destruidos": 0, "ordenes": { "target": 26, "build:casa": 3, "train:aldeano": 15, "move": 6, "build:deposito": 1, "build:cuartel": 1, "rally": 2, "train:guerrero": 1, "train:lancero": 7, "build:hito_guerra": 1, "train:hondero": 2, "research": 4 }, "origen": { "casa": { "alimento": 1850, "madera": 666, "riqueza": 360 }, "recoleccion": { "madera": 10 } } }
+J1 edad=1 pob=25/30 res={ "alimento": 124, "madera": 181, "piedra": 100, "riqueza": 34 } stats={ "recolectado": 2529, "entrenadas": 18, "bajas": 0, "muertes": 0, "edificios_destruidos": 0, "ordenes": { "target": 24, "build:casa": 3, "train:aldeano": 14, "build:deposito": 2, "research": 2, "build:cuartel": 1, "rally": 1, "train:guerrero": 2, "train:lancero": 1, "build:hito_guerra": 1, "train:hondero": 3 }, "origen": { "casa": { "alimento": 1455, "madera": 716, "riqueza": 294 }, "recoleccion": { "alimento": 64 } } }
+game_over=false winner=-1 entidades=2203
+DETERMINISMO: OK
+salida: 0
