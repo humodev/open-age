@@ -17,10 +17,23 @@ extends RefCounted
 const O := SimEntity.Order
 
 var sim: Sim
+var acel_on := false # reglas.aceleracion presente (se lee una vez: corre en cada paso)
+var carga_on := false
+var _acc := {} # clase -> [acel_pct, giro_coseno, giro_pct, frena_dist, frena_pct, pierde_pct]
+var _recta := 900
+var _libre := 2000
 
 
 func _init(s: Sim) -> void:
 	sim = s
+	var acc: Dictionary = s.data.reglas.get("aceleracion", {})
+	acel_on = not acc.is_empty()
+	for k in ["pie", "montado", "elefante"]:
+		var c: Dictionary = acc.get(k, {})
+		_acc[k] = [int(c.get("acel_pct", 100)), int(c.get("giro_coseno", -1000)), int(c.get("giro_pct", 100)), int(c.get("frena_dist", 0)), int(c.get("frena_pct", 100)), int(c.get("pierde_pct", 100))]
+	carga_on = s.data.reglas.has("carga")
+	_recta = int(s.data.reglas.get("carga", {}).get("recta_coseno", 900))
+	_libre = int(s.data.reglas.get("carga", {}).get("libre_dist", 2000))
 
 
 func _clase(e: SimEntity) -> String:
@@ -33,26 +46,28 @@ func _clase(e: SimEntity) -> String:
 
 ## Velocidad del paso propio de `e` hacia (dx, dy), a `d` de su punto, con `spd` pedida.
 func vel(e: SimEntity, spd: int, dx: int, dy: int, d: int) -> int:
-	var acc: Dictionary = sim.data.reglas.get("aceleracion", {})
-	if acc.is_empty() or spd <= 0 or d <= 0:
+	if spd <= 0 or d <= 0:
 		e.vel = spd
 		return spd
-	var c: Dictionary = acc.get(_clase(e), {})
-	var v := e.vel if e.mv_tick >= sim.tick - 1 else 0
+	var c: Array = _acc[_clase(e)]
+	var v := e.vel
+	var quieta := sim.tick - 1 - e.mv_tick # ticks sin paso propio: frena `pierde_pct` por tick
+	if quieta > 0:
+		v = v * maxi(0, 100 - quieta * int(c[5])) / 100
+		if v == 0:
+			e.carga_d = 0 # parada: la carrera de la carga vuelve a empezar
 	# Giro: el paso nuevo contra el anterior.
-	if v > 0 and (e.mv_x != 0 or e.mv_y != 0):
+	if v > 0 and int(c[1]) > -1000 and (e.mv_x != 0 or e.mv_y != 0):
 		var lm := Sim.isqrt(e.mv_x * e.mv_x + e.mv_y * e.mv_y)
-		if lm > 0:
-			var cs := (e.mv_x * dx + e.mv_y * dy) * 1000 / (lm * d)
-			if cs < int(c.get("giro_coseno", 700)):
-				v = v * int(c.get("giro_pct", 100)) / 100
-	v = mini(spd, v + maxi(1, spd * int(c.get("acel_pct", 100)) / 100))
+		if lm > 0 and (e.mv_x * dx + e.mv_y * dy) * 1000 / (lm * d) < int(c[1]):
+			v = v * int(c[2]) / 100
+	v = mini(spd, v + maxi(1, spd * int(c[0]) / 100))
 	# Frenado: el que llega al final de su camino con orden de mover no se pasa.
-	var fd := int(c.get("frena_dist", 0))
-	if fd > 0 and d <= fd and e.order == O.MOVE and e.path_i >= e.path.size() - 1:
-		v = mini(v, maxi(1, spd * int(c.get("frena_pct", 100)) / 100))
+	if int(c[3]) > 0 and d <= int(c[3]) and e.order == O.MOVE and e.path_i >= e.path.size() - 1:
+		v = mini(v, maxi(1, spd * int(c[4]) / 100))
 	e.vel = v
-	_carga_paso(e, dx, dy, d, v)
+	if carga_on:
+		_carga_paso(e, dx, dy, d, v)
 	return v
 
 
@@ -73,9 +88,9 @@ func _carga_paso(e: SimEntity, dx: int, dy: int, d: int, v: int) -> void:
 	if lt <= 0:
 		return
 	var cs := (tx * dx + ty * dy) * 1000 / (lt * d)
-	if cs >= int(sim.data.reglas.get("carga", {}).get("recta_coseno", 900)):
+	if cs >= _recta:
 		e.carga_d += v
-	else:
+	elif lt > _libre: # cerca del blanco puede abrirse a su puesto sin perder la carrera
 		e.carga_d = 0
 
 

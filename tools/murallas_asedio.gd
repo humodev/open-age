@@ -295,17 +295,20 @@ func caso_carga() -> void:
 		var first := -1
 		var dmg_first := 0
 		var cargas := 0
+		var frenadas := 0
 		for k in 600:
 			s.step()
 			for ev in s.events:
-				if ev["t"] == "carga":
+				if ev["t"] == "carga" or ev["t"] == "pisoton":
 					cargas += 1
+				if ev["t"] == "carga_frenada":
+					frenadas += 1
 				if ev["t"] == "hit" and s.by_id.has(int(ev["a"])) and (s.by_id[int(ev["a"])] as SimEntity).owner == 0 and first < 0:
 					first = s.tick
 					dmg_first = int(ev["dmg"])
 			if _alive(cav) == 0 or _alive(foot) == 0:
 				break
-		print("  %s · %d %s %s contra 10 %s: cargas %d, 1.er golpe %d a los %.1f s, vivos %d contra %d (%.0f s)" % [tag, n, spec[0], spec[1], spec[2], cargas, dmg_first, first / 10.0, _alive(cav), _alive(foot), s.tick / 10.0])
+		print("  %s · %d %s %s contra 10 %s: cargas %d, frenadas por lanceros %d, 1.er golpe %d a los %.1f s, vivos %d contra %d (%.0f s)" % [tag, n, spec[0], spec[1], spec[2], cargas, frenadas, dmg_first, first / 10.0, _alive(cav), _alive(foot), s.tick / 10.0])
 
 
 func _init() -> void:

@@ -2157,9 +2157,9 @@ func _al_contacto(e: SimEntity, _t: SimEntity) -> void:
 		e.cooldown = maxi(e.cooldown, int(e.def["desmonta_ms"]))
 
 
-## --- batalla (proceso/84) --- Gancho del estado de movimiento: la velocidad de un paso propio. Hoy
-## es la de la unidad; la aceleración y el frenado de montados y elefantes (A5, C-129) y la carrera
-## de la carga (A4) entran acá, sin tocar a quien camina.
+## --- batalla (proceso/84) --- Gancho del estado de movimiento: la velocidad pedida de un paso propio.
+## --- proceso/97 --- la aceleración, el giro, el frenado (A5) y la carrera de la carga (A4) se aplican
+## en `step_toward_speed` (SimCarga.vel), así valen también para la marcha en grupo.
 func paso_vel(e: SimEntity) -> int:
 	return mods.speed(e)
 
@@ -3905,6 +3905,8 @@ func step_toward_speed(e: SimEntity, px: int, py: int, spd: int) -> bool:
 	var d := isqrt(dx * dx + dy * dy)
 	if d == 0:
 		return true
+	if carga.acel_on or carga.carga_on: # --- proceso/97 (A5, A4) --- aceleración, giro, frenado y la carrera de la carga
+		spd = carga.vel(e, spd, dx, dy, d)
 	var nx := px
 	var ny := py
 	if d > spd:

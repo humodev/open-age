@@ -249,33 +249,37 @@
     "max": 8
   },
   "carga": {
-    "_doc": "proceso/97 (A4, C-128 a): carga de caballería como el AoE4. Quien tiene `carga_monta` en sus datos (extra al golpe, frena_ms al blanco; puede pisar min_dist y recarga_ms) suma la distancia de sus pasos casi derechos hacia el blanco (coseno × 1000 ≥ `recta_coseno`); con `min_dist` o más y `recarga_ms` sin pelear, el primer golpe suma `extra`. El lancero a pie plantado (función línea, sin caminar) la anula y devuelve un golpe (`lancero_devuelve_pct` del suyo). El elefante de guerra (`pisoton`) en lugar del golpe de más reparte `pct` % de su golpe a los enemigos a `radio` de él.",
+    "_doc": "proceso/97 (A4, C-128 a): carga de caballería como el AoE4. Quien tiene `carga_monta` en sus datos (extra al golpe, frena_ms al blanco; puede pisar min_dist y recarga_ms) suma la distancia de sus pasos casi derechos hacia el blanco (coseno × 1000 ≥ `recta_coseno`); con `min_dist` o más y `recarga_ms` sin pelear, el primer golpe suma `extra`. El lancero a pie plantado (función línea, sin caminar) la anula y devuelve un golpe (`lancero_devuelve_pct` del suyo). El elefante de guerra (`pisoton`) en lugar del golpe de más reparte `pct` % de su golpe a los enemigos a `radio` de él. A menos de `libre_dist` del blanco puede abrirse hacia su puesto alrededor sin perder la carrera.",
     "recta_coseno": 900,
     "min_dist": 3000,
     "recarga_ms": 10000,
     "lancero_anula": true,
-    "lancero_devuelve_pct": 100
+    "lancero_devuelve_pct": 100,
+    "libre_dist": 2000
   },
   "aceleracion": {
-    "_doc": "proceso/97 (A5, C-129 b): aceleración y frenado para todos (SimCarga.vel). Por clase: `acel_pct` de la velocidad pedida que se gana por tick (a pie, casi de una; montados y elefantes, más lentos); un paso que gira más que `giro_coseno` (coseno × 1000 entre el paso nuevo y el anterior) deja la velocidad en `giro_pct` %; `frena_dist`: a esa distancia del final del camino frena hasta `frena_pct` % (el que llega a su lugar no se pasa).",
+    "_doc": "proceso/97 (A5, C-129 b): aceleración y frenado para todos (SimCarga.vel, en cada paso propio). Por clase: `acel_pct` de la velocidad pedida que se gana por tick (a pie, casi de una; montados y elefantes, más lentos); `pierde_pct` de la velocidad que se pierde por cada tick sin paso propio (el frenado: a pie se para de una; el montado y el elefante tardan, y si vuelven a caminar enseguida conservan algo); un paso que gira más que `giro_coseno` (coseno × 1000 entre el paso nuevo y el anterior) deja la velocidad en `giro_pct` %; a `frena_dist` del final de su camino, con orden de mover, frena hasta `frena_pct` % (no se pasa del lugar).",
     "pie": {
-      "acel_pct": 50,
+      "acel_pct": 60,
+      "pierde_pct": 100,
       "giro_coseno": 0,
-      "giro_pct": 70,
+      "giro_pct": 85,
       "frena_dist": 0,
       "frena_pct": 100
     },
     "montado": {
-      "acel_pct": 15,
+      "acel_pct": 20,
+      "pierde_pct": 35,
       "giro_coseno": 500,
-      "giro_pct": 55,
+      "giro_pct": 60,
       "frena_dist": 600,
       "frena_pct": 50
     },
     "elefante": {
-      "acel_pct": 9,
+      "acel_pct": 14,
+      "pierde_pct": 25,
       "giro_coseno": 600,
-      "giro_pct": 40,
+      "giro_pct": 45,
       "frena_dist": 900,
       "frena_pct": 40
     }
