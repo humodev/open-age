@@ -53,6 +53,9 @@ static var aviso_parados := true
 ## Nombre debajo del glifo en la grilla de órdenes. Prendido la primera vez: es lo que necesita
 ## alguien nuevo y estaba escondido en Opciones → Ayuda (jugador nuevo, ronda 4).
 static var nombres_grilla := true
+## --- proceso 91 --- (C-133 b) Colores del HUD en la partida: "claro" (algodón y tinta, como el menú)
+## u "oscuro" (el de antes). Vacío: el de data/interfaz.json → hud_estilo.tema_hud.
+static var tema_hud := ""
 ## Última dificultad elegida en el menú; la primera vez, Fácil.
 static var dificultad := "facil"
 ## Últimas opciones de partida del menú (sitios, hitos, tiempo_limite_min, recursos,
@@ -69,6 +72,15 @@ static var solo_lectura := false
 
 
 # ---------------------------------------------------------------- Archivo
+
+
+## --- proceso 91 --- Tema del HUD: el que eligió el jugador o el de los datos.
+static func tema_hud_efectivo() -> String:
+	if tema_hud == "claro" or tema_hud == "oscuro":
+		return tema_hud
+	var path := "res://data/interfaz.json"
+	var all: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+	return str((all as Dictionary).get("hud_estilo", {}).get("tema_hud", "claro")) if all is Dictionary else "claro"
 
 
 ## --- ronda 8 --- Recalcula `consejos` para la partida. `auto_on` (tutorial o IA fácil) lo fija
@@ -89,6 +101,7 @@ static func cargar(ruta: String = RUTA) -> void:
 	barras_siempre = bool(cf.get_value("interfaz", "barras_siempre", barras_siempre))
 	barras_pelea = bool(cf.get_value("interfaz", "barras_pelea", barras_pelea)) # --- veterano ronda 5 ---
 	banderas = str(cf.get_value("interfaz", "banderas", banderas)) # --- fluidez 7 ---
+	tema_hud = str(cf.get_value("interfaz", "tema_hud", tema_hud)) # --- proceso 91 ---
 	general = float(cf.get_value("sonido", "general", general))
 	musica = float(cf.get_value("sonido", "musica", musica))
 	efectos = float(cf.get_value("sonido", "efectos", efectos))
@@ -128,6 +141,7 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("interfaz", "barras_siempre", barras_siempre)
 	cf.set_value("interfaz", "barras_pelea", barras_pelea) # --- veterano ronda 5 ---
 	cf.set_value("interfaz", "banderas", banderas) # --- fluidez 7 ---
+	cf.set_value("interfaz", "tema_hud", tema_hud) # --- proceso 91 ---
 	cf.set_value("sonido", "general", general)
 	cf.set_value("sonido", "musica", musica)
 	cf.set_value("sonido", "efectos", efectos)
@@ -320,6 +334,16 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		pal.add_item(Palette.MODOS[m]["nombre"])
 	pal.selected = maxi(0, Palette.MODOS_ORDEN.find(paleta))
 	_fila(izq, "Colores", pal)
+	# --- proceso 91 --- (C-133 b) el HUD claro por defecto; el oscuro de antes queda como opción.
+	# Se aplica en la próxima partida (el HUD se arma al empezar).
+	var th := OptionButton.new()
+	th.name = "TemaHud"
+	th.add_item("Claro (algodón y tinta)")
+	th.add_item("Oscuro (el de antes)")
+	th.selected = 1 if tema_hud_efectivo() == "oscuro" else 0
+	th.tooltip_text = "Los colores del HUD de la partida. Cambia en la próxima partida."
+	th.item_selected.connect(func(i: int) -> void: tema_hud = "oscuro" if i == 1 else "claro")
+	_fila(izq, "HUD de la partida", th)
 	var muestra := Muestra.new()
 	muestra.custom_minimum_size = Vector2(530, 92)
 	izq.add_child(muestra)
@@ -549,6 +573,19 @@ static func _panel_teclas() -> VBoxContainer:
 	dx.toggled.connect(func(on: bool) -> void: Teclas.numeros_danio = on)
 	arriba.add_child(dx)
 	# --- fin fluidez 5 ---
+	# --- proceso 91 --- (C-132 b) construir por edad (Q W E R = edades I a IV, como el AoE4) o por
+	# función (Q economía, W militar, como antes)
+	var el := Label.new()
+	el.text = "Construir por edad"
+	el.tooltip_text = "Sí: con aldeanos, Q W E R abren los edificios de la edad I, II, III y IV, como el AoE4.\nNo: Q abre Economía y W Militar y Defensa, como antes (cada edificio con su tecla fija toda la partida)."
+	el.mouse_filter = Control.MOUSE_FILTER_PASS
+	arriba.add_child(el)
+	var ex := _interruptor()
+	ex.name = "PorEdad"
+	ex.button_pressed = Teclas.construir_por_edad
+	ex.toggled.connect(func(on: bool) -> void: Teclas.construir_por_edad = on)
+	arriba.add_child(ex)
+	# --- fin proceso 91 ---
 	var fab := Button.new()
 	fab.name = "Fabrica"
 	fab.text = "Volver a las de fábrica"
@@ -587,6 +624,8 @@ static func _panel_teclas() -> VBoxContainer:
 		gx.text = "Sí" if Teclas.grupos_exclusivos else "No"
 		dx.set_pressed_no_signal(Teclas.numeros_danio) # --- fluidez 5 ---
 		dx.text = "Sí" if Teclas.numeros_danio else "No"
+		ex.set_pressed_no_signal(Teclas.construir_por_edad) # --- proceso 91 ---
+		ex.text = "Sí" if Teclas.construir_por_edad else "No"
 	var seccion := ""
 	for a: Array in Teclas.acciones():
 		var v: VBoxContainer = colv[int(reparto.get(a[2], 2))]

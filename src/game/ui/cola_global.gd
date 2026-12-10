@@ -276,20 +276,20 @@ func _draw() -> void:
 				cell.border_color = Color(Palette.UI_BAD, 0.45 + 0.5 * pulso)
 				cell.set_border_width_all(2)
 				draw_style_box(cell, r)
-				Glyphs.draw(self, Glyphs.resolve(b.def, b.type), r.grow(-8), Color(Palette.UI_BAD.lightened(0.45), 0.75 + 0.25 * pulso))
+				Glyphs.draw(self, Glyphs.resolve(b.def, b.type), r.grow(-8), Color(Palette.UI_BAD if Palette.claro() else Palette.UI_BAD.lightened(0.45), 0.75 + 0.25 * pulso))
 			else:
 				cell.bg_color = Color(0.5, 0.5, 0.5, 0.16 if i == _hover else 0.08)
-				cell.border_color = Color(Palette.UI_ACCENT, 0.25 + 0.6 * pulso) if late else Color(1, 1, 1, 0.12)
+				cell.border_color = Color(Palette.UI_ACCENT, 0.25 + 0.6 * pulso) if late else Palette.filete(0.12)
 				cell.set_border_width_all(2 if late else 1)
 				draw_style_box(cell, r)
 				Glyphs.draw(self, Glyphs.resolve(b.def, b.type), r.grow(-8), Color(Palette.UI_DIM, (0.55 + 0.35 * pulso) if late else 0.6))
 		else:
-			cell.bg_color = Color(1, 1, 1, 0.14 if i == _hover else 0.06)
+			cell.bg_color = Color(Palette.PAPEL_PASTILLA, 0.95 if i == _hover else 0.7) if Palette.claro() else Color(1, 1, 1, 0.14 if i == _hover else 0.06) # --- proceso 91 ---
 			draw_style_box(cell, r)
 			var item: String = b.queue[0]
 			Glyphs.draw(self, hud.queue_icon(item), r.grow(-7), Palette.UI_ACCENT if item.begins_with("@") else Palette.UI_TEXT)
 			var k := float(b.queue_progress) / float(maxi(1, hud.sim.dp(b.owner).queue_time(item)))
-			draw_rect(Rect2(r.position.x + 3, r.end.y - 5, r.size.x - 6, 3), Color(0, 0, 0, 0.5))
+			draw_rect(Rect2(r.position.x + 3, r.end.y - 5, r.size.x - 6, 3), Palette.sombra(0.5))
 			draw_rect(Rect2(r.position.x + 3, r.end.y - 5, (r.size.x - 6) * clampf(k, 0, 1), 3), Palette.UI_ACCENT)
 			if b.queue.size() > 1:
 				draw_string(Hud.font_b, r.position + Vector2(0, 13), str(b.queue.size()), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4, Hud.ts(11), Palette.UI_ACCENT)
@@ -301,6 +301,6 @@ func _draw() -> void:
 
 ## --- ronda 8 --- Candado chico (trabada).
 func _candado(c: Vector2) -> void:
-	draw_circle(c, 8.0, Color(0, 0, 0, 0.7))
-	draw_arc(c + Vector2(0, -2), 3.2, PI, TAU, 10, Palette.UI_BAD.lightened(0.3), 1.6, true)
-	draw_rect(Rect2(c + Vector2(-4.5, -1.5), Vector2(9, 6.5)), Palette.UI_BAD.lightened(0.3))
+	draw_circle(c, 8.0, Palette.pastilla(0.7))
+	draw_arc(c + Vector2(0, -2), 3.2, PI, TAU, 10, Palette.UI_BAD if Palette.claro() else Palette.UI_BAD.lightened(0.3), 1.6, true)
+	draw_rect(Rect2(c + Vector2(-4.5, -1.5), Vector2(9, 6.5)), Palette.UI_BAD if Palette.claro() else Palette.UI_BAD.lightened(0.3))

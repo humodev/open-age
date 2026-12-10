@@ -341,7 +341,7 @@ func _store_coming(kind: String, t: SimEntity, lim: int) -> bool:
 
 
 ## Texto del aviso: "Tus aldeanos llevan la comida hasta el centro (25 casillas)\nLevantá un
-## Tapyi junto a la caza (Q Economía → E): recibe alimento y madera." Vacío si el pueblo no tiene
+## Tapyi junto a la caza (Q Edad I → E): recibe alimento y madera." Vacío si el pueblo no tiene
 ## con qué recibir ese recurso lejos.
 func far_text(kind: String, src: SimEntity, drop: SimEntity) -> String:
 	var sim: Sim = hud.sim
@@ -412,18 +412,10 @@ static func walking_store(dd: SimData, kind: String) -> Array:
 	return []
 
 
-## Dónde está en la grilla del aldeano: "Q Economía → E".
+## Dónde está en la grilla del aldeano: "Q Edad I → E" (o "Q Economía → E" con la grilla por
+## función; --- proceso 91 ---).
 static func grid_path(dd: SimData, type: String) -> String:
-	var menu := Grilla.menu_de(dd, type)
-	var slots := Grilla.edificios(dd, menu)
-	var labels: Array[String] = [] # --- veterano ronda 4 --- las teclas asignadas
-	for i in 12:
-		labels.append(Controller.etiqueta(i))
-	var m := "%s %s" % [labels[Grilla.fija(menu, 0 if menu == Grilla.ECONOMIA else 1)], "Economía" if menu == Grilla.ECONOMIA else "Militar"]
-	for s in slots:
-		if slots[s] == type:
-			return "%s → %s" % [m, labels[s]]
-	return m
+	return Grilla.ruta_texto(dd, type)
 
 
 # ---------------------------------------------------------------- Pelea perdida

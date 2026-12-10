@@ -204,6 +204,19 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, col: Color) -> void:
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.42, -s * 0.42), c + Vector2(s * 0.26, -s * 0.36), c + Vector2(s * 0.36, -s * 0.26)]), col)
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.42, -s * 0.42), c + Vector2(-s * 0.26, -s * 0.36), c + Vector2(-s * 0.36, -s * 0.26)]), col)
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.22, -s * 0.2), c + Vector2(s * 0.22, -s * 0.2), c + Vector2(s * 0.22, s * 0.06), c + Vector2(0, s * 0.3), c + Vector2(-s * 0.22, s * 0.06)]), Palette.UI_BAD)
+		# --- proceso 91 --- (C-132 b) paneles por edad: el número romano en un medallón del color
+		# de la edad, como el I II III IV del AoE4 sobre cada panel.
+		"menu_edad_1", "menu_edad_2", "menu_edad_3", "menu_edad_4":
+			var n := int(kind.substr(kind.length() - 1))
+			var rom: String = ["", "I", "II", "III", "IV"][n]
+			var ec := Iconos.color_edad(n)
+			if col == EstadoCasilla.glifo_bloqueo(): # bloqueado: apagado, sin el color de la edad
+				ec = Color(ec.get_luminance(), ec.get_luminance(), ec.get_luminance()).lerp(col, 0.5)
+			ci.draw_circle(c, s * 0.42, ec)
+			ci.draw_arc(c, s * 0.42, 0, TAU, 28, col, maxf(1.2, w * 0.7), true)
+			var fs := int(s * (0.5 if n < 3 else 0.4))
+			var tw := Hud.font_b.get_string_size(rom, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			ci.draw_string(Hud.font_b, c + Vector2(-tw * 0.5, fs * 0.36), rom, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Iconos.texto_sobre(ec))
 		"volver":
 			ci.draw_arc(c + Vector2(s * 0.04, s * 0.04), s * 0.24, -PI * 0.5, PI * 0.5, 12, col, w * 1.3)
 			ci.draw_line(c + Vector2(s * 0.04, -s * 0.2), c + Vector2(-s * 0.2, -s * 0.2), col, w * 1.3)

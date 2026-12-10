@@ -92,7 +92,7 @@ func _draw() -> void:
 		var sb := StyleBoxFlat.new()
 		sb.set_corner_radius_all(6)
 		sb.bg_color = Color(Palette.UI_ACCENT, 0.28) if activo else Color(Palette.UI_BG, 0.92)
-		sb.border_color = Color(Palette.UI_ACCENT, 0.8) if activo else Color(1, 1, 1, 0.12)
+		sb.border_color = Color(Palette.UI_ACCENT, 0.8) if activo else Palette.filete(0.12)
 		sb.set_border_width_all(1)
 		draw_style_box(sb, r)
 		draw_string(Hud.font_b, r.position + Vector2(6, 15), str(g[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13), Palette.UI_ACCENT)

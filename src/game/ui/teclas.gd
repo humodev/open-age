@@ -19,6 +19,9 @@ static var _por_tecla: Dictionary = {}
 static var grupos_exclusivos := false
 ## --- fluidez 5 --- Números de daño sobre los golpes fuertes (MundoCapa). El perfil «aoe4» los apaga.
 static var numeros_danio := true
+## --- proceso 91 --- (C-132 b) El aldeano construye por edad, como el AoE4: Q abre lo de la edad I,
+## W la II, E la III y R la IV. Apagado vuelve a la grilla por función (Q economía, W militar).
+static var construir_por_edad := true
 
 
 static func cfg() -> Dictionary:
@@ -102,6 +105,7 @@ static func de_fabrica() -> void:
 		mapa[a[0]] = codigo(a[3])
 	grupos_exclusivos = bool((cfg().get("perfiles", {}) as Dictionary).get("fabrica", {}).get("grupos_exclusivos", false))
 	numeros_danio = bool((cfg().get("perfiles", {}) as Dictionary).get("fabrica", {}).get("numeros_danio", true)) # --- fluidez 5 ---
+	construir_por_edad = bool((cfg().get("perfiles", {}) as Dictionary).get("fabrica", {}).get("construir_por_edad", true)) # --- proceso 91 ---
 	_reindexar()
 
 
@@ -115,6 +119,7 @@ static func perfil(clave: String) -> void:
 		mapa[k] = codigo(cambios[k])
 	grupos_exclusivos = bool(p.get("grupos_exclusivos", grupos_exclusivos))
 	numeros_danio = bool(p.get("numeros_danio", numeros_danio)) # --- fluidez 5 ---
+	construir_por_edad = bool(p.get("construir_por_edad", construir_por_edad)) # --- proceso 91 ---
 	_reindexar()
 
 
@@ -181,6 +186,7 @@ static func cargar(cf: ConfigFile) -> void:
 		_migrar(cf)
 	grupos_exclusivos = bool(cf.get_value("controles", "grupos_exclusivos", grupos_exclusivos))
 	numeros_danio = bool(cf.get_value("controles", "numeros_danio", numeros_danio)) # --- fluidez 5 ---
+	construir_por_edad = bool(cf.get_value("controles", "construir_por_edad", construir_por_edad)) # --- proceso 91 ---
 	_reindexar()
 
 
@@ -214,4 +220,5 @@ static func guardar(cf: ConfigFile) -> void:
 		cf.set_value("teclas", a[0], "" if c == 0 else OS.get_keycode_string(c))
 	cf.set_value("controles", "grupos_exclusivos", grupos_exclusivos)
 	cf.set_value("controles", "numeros_danio", numeros_danio) # --- fluidez 5 ---
+	cf.set_value("controles", "construir_por_edad", construir_por_edad) # --- proceso 91 ---
 # --- fin veterano ronda 4 ---

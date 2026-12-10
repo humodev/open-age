@@ -67,7 +67,7 @@
     },
     {
      "id": "o3",
-     "texto": "Construí un almacén de madera junto al bosque (Q abre Economía, E elige el almacén).",
+     "texto": "Construí un almacén de madera junto al bosque ({construir:almacen_madera} el almacén).",
      "tipo": "construir",
      "params": {
       "tipo": "almacen_madera",

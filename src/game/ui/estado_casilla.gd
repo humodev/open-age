@@ -9,8 +9,19 @@ extends RefCounted
 ## La letra del atajo va en una pastilla oscura propia, arriba a la izquierda.
 ## Todos los textos y glifos quedan a 4,5:1 o más contra su fondo (tests/test_paleta.gd).
 
-const FONDO_BLOQUEO := Color(0, 0, 0, 0.5) # --- iconos --- más oscuro: se lee apagado (proceso/28)
-const FONDO_PASTILLA := Color(0, 0, 0, 0.62)
+## --- proceso 91 --- (C-133 b) los fondos siguen al tema (Palette.sombra y Palette.pastilla): con el
+## HUD claro, lo bloqueado se apaga con un gris de tinta y las pastillas son de papel con tinta.
+static func fondo_bloqueo() -> Color: # --- iconos --- más oscuro: se lee apagado (proceso/28)
+	return Palette.sombra(0.3 if Palette.claro() else 0.5)
+
+
+static func fondo_pastilla() -> Color:
+	return Palette.pastilla(0.62)
+
+
+## Texto atenuado de la casilla: en el oscuro, algo más claro; en el claro, la tinta atenuada tal cual.
+static func _dim() -> Color:
+	return Palette.UI_DIM.darkened(0.12) if Palette.claro() else Palette.UI_DIM.lightened(0.2)
 ## --- aprender --- Opción "Mostrar nombres en la grilla" (src/game/ui/opciones.gd): el glifo
 ## se achica y el nombre va debajo, en dos renglones (uno si abajo hay franja o edad). Si el
 ## propio no es el común ("Oga"), arriba va el común ("Casa") y abajo el propio, más tenue.
@@ -29,10 +40,10 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 	var afford := falta.is_empty()
 	var sb := StyleBoxFlat.new()
 	sb.set_corner_radius_all(6)
-	sb.bg_color = Color(1, 1, 1, 0.13 if hover else 0.075)
+	sb.bg_color = Color(Palette.PAPEL_PASTILLA, 0.9 if hover else 0.55) if Palette.claro() else Color(1, 1, 1, 0.13 if hover else 0.075) # --- proceso 91 ---
 	if active:
 		sb.bg_color = Color(Palette.UI_ACCENT, 0.3)
-	sb.border_color = Color(1, 1, 1, 0.1)
+	sb.border_color = Palette.filete(0.1)
 	sb.set_border_width_all(1)
 	var borde := _color_borde(est, c)
 	if borde.a > 0.0:
@@ -54,18 +65,18 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 	if locked:
 		var dark := StyleBoxFlat.new()
 		dark.set_corner_radius_all(6)
-		dark.bg_color = FONDO_BLOQUEO
+		dark.bg_color = fondo_bloqueo()
 		ci.draw_style_box(dark, r)
 		_rayado(ci, r.grow(-2))
 	_franja_edad(ci, r, c)
 	var col := Palette.UI_TEXT
 	if locked:
-		col = GLIFO_BLOQUEO
+		col = glifo_bloqueo()
 	elif not afford:
 		# --- ronda 7 --- (jugador nuevo: «en ámbar, el texto queda muy apagado») el glifo en ámbar
 		# claro y el nombre en el color de siempre: lo que falta ya lo dicen el borde y la franja.
 		col = Palette.UI_TEXT.lerp(Iconos.color_estado("falta", Palette.UI_ACCENT), 0.6)
-	var tcol := Palette.UI_DIM.lightened(0.2) if locked else Palette.UI_TEXT
+	var tcol := _dim() if locked else Palette.UI_TEXT
 	# --- fin iconos ---
 	# --- aprender ---
 	var nombre := str(c.get("name", "")).trim_prefix("Construir: ") if nombres else ""
@@ -101,10 +112,10 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		# --- ronda 6 --- glifo más chico y dos renglones: «Hito» (tenue) y «Edad II»
 		Glyphs.draw(ci, c["icon"], Rect2(r.position.x + (r.size.x - 18) / 2.0 + 2, r.position.y + 3, 18, 18), col)
 		var tcol2 := tcol
-		ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 30), str(dos[0]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, _fit(Hud.font_b, str(dos[0]), Hud.ts(10), r.size.x - 4), Palette.UI_DIM.lightened(0.2))
+		ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 30), str(dos[0]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, _fit(Hud.font_b, str(dos[0]), Hud.ts(10), r.size.x - 4), _dim())
 		ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 40.5), str(dos[1]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, _fit(Hud.font_b, str(dos[1]), Hud.ts(11), r.size.x - 4), tcol2)
 	elif nombre != "":
-		var lines := 1 if (locked and (edad_pedida(str(c["locked"])) != "" or est == "tope")) or (not afford and not locked) else 2
+		var lines := 1 if (locked and (edad_pedida(motivo(c)) != "" or est == "tope")) or (not afford and not locked) else 2
 		# Compacto (jugador nuevo, ronda 4): sin común, un renglón no alcanza («Trabajo de la
 		# riqueza» con la edad abajo) → glifo chico y dos renglones arriba de la pastilla.
 		# --- ronda 7 --- también el común («Taller de asedio» con la edad abajo se cortaba por la
@@ -130,7 +141,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 			ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 39), aj1[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, aj1[1], tcol)
 			if lines == 2:
 				var aj2 := _ajuste(Hud.font, nombre, 10, r.size.x - 4, 1)
-				ci.draw_string(Hud.font, Vector2(r.position.x + 2, r.position.y + 51), aj2[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, aj2[1], Palette.UI_DIM.lightened(0.2))
+				ci.draw_string(Hud.font, Vector2(r.position.x + 2, r.position.y + 51), aj2[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, aj2[1], _dim())
 		else:
 			# Achicado hasta que entre entero en sus renglones (jugador nuevo, ronda 4: «Mamposteri»,
 			# «Trabajo de»): una palabra larga no se corta por la mitad ni se pierde un renglón.
@@ -143,7 +154,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 	if locked:
 		# --- iconos --- candado chico (ya no es lo único que avisa) y la edad en su color, o el tope
 		_candado(ci, Rect2(r.end.x - 17, r.position.y + 4, 13, 14), Palette.UI_DIM)
-		var edad := edad_pedida(str(c["locked"]))
+		var edad := edad_pedida(motivo(c))
 		if est == "tope":
 			_pastilla_color(ci, r, "Máx. " + str(c["locked"]).get_slice(":", 1).strip_edges(), Iconos.color_estado("tope", Palette.UI_NEUTRAL))
 		elif edad != "":
@@ -161,7 +172,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		var items := faltan_textos(falta)
 		var band := Rect2(r.position.x + 2, r.end.y - 2 - _alto_franja(items.size()), r.size.x - 4, _alto_franja(items.size()))
 		var bsb := StyleBoxFlat.new()
-		bsb.bg_color = FONDO_PASTILLA
+		bsb.bg_color = fondo_pastilla()
 		bsb.corner_radius_bottom_left = 5
 		bsb.corner_radius_bottom_right = 5
 		ci.draw_style_box(bsb, band)
@@ -187,7 +198,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		var tw := Hud.font_b.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + 8
 		var pr := Rect2(r.end.x - tw - 3, r.position.y + 3, tw, 17)
 		var psb := StyleBoxFlat.new()
-		psb.bg_color = FONDO_PASTILLA
+		psb.bg_color = fondo_pastilla()
 		psb.set_corner_radius_all(4)
 		ci.draw_style_box(psb, pr)
 		ci.draw_string(Hud.font_b, Vector2(pr.position.x, pr.end.y - 4), txt, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, Hud.ts(12), Palette.UI_ACCENT)
@@ -205,7 +216,7 @@ static func estado(c: Dictionary, res: Dictionary) -> String:
 		return "en_curso"
 	if c.get("tope", false):
 		return "tope"
-	if str(c.get("locked", "")) != "":
+	if motivo(c) != "": # --- proceso 91 --- también lo «gris» (un panel de edad que no llegó)
 		return "bloqueado"
 	if not faltante(c.get("cost", {}), res).is_empty():
 		return "falta"
@@ -214,7 +225,19 @@ static func estado(c: Dictionary, res: Dictionary) -> String:
 	return "disponible"
 
 
+## --- proceso 91 --- Por qué se ve bloqueada: `locked` (no se puede) o `gris` (se ve apagada pero
+## se puede abrir, como el panel de una edad que todavía no llegó).
+static func motivo(c: Dictionary) -> String:
+	var l := str(c.get("locked", ""))
+	return l if l != "" else str(c.get("gris", ""))
+
+
 const GLIFO_BLOQUEO := Color("6f6b64")
+const GLIFO_BLOQUEO_CLARO := Color("5a534a") # --- proceso 91 --- sobre el gris de tinta del papel
+
+
+static func glifo_bloqueo() -> Color:
+	return GLIFO_BLOQUEO_CLARO if Palette.claro() else GLIFO_BLOQUEO
 
 
 static func _color_borde(est: String, c: Dictionary) -> Color:
@@ -234,7 +257,7 @@ static func _color_borde(est: String, c: Dictionary) -> Color:
 ## Rayas diagonales finas: lo bloqueado se distingue de lo que solo no alcanza también en grises.
 static func _rayado(ci: CanvasItem, r: Rect2) -> void:
 	var paso := 7.0
-	var col := Color(1, 1, 1, 0.07)
+	var col := Palette.filete(0.07)
 	var d := 0.0
 	while d < r.size.x + r.size.y:
 		# Recta x + y = d (en coordenadas de r), recortada al rectángulo.
@@ -265,7 +288,10 @@ static func _nombre_arte(ci: CanvasItem, r: Rect2, label: String, corto: String,
 	ci.draw_style_box(bsb, band)
 	var w := band.size.x - 4 - menos
 	var aj := _ajuste(Hud.font_b, label, 10, w, 1, corto)
-	ci.draw_string(Hud.font_b, Vector2(band.position.x + 2, band.end.y - 4), aj[0], HORIZONTAL_ALIGNMENT_CENTER, w, aj[1], tcol)
+	var col := tcol
+	if Palette.claro(): # --- proceso 91 --- la franja es oscura en los dos temas: la letra, clara
+		col = Color(Palette.UI_SOBRE, 0.75 if tcol == _dim() else 1.0)
+	ci.draw_string(Hud.font_b, Vector2(band.position.x + 2, band.end.y - 4), aj[0], HORIZONTAL_ALIGNMENT_CENTER, w, aj[1], col)
 
 
 ## Pastilla de color abajo a la derecha («III» en el color de la edad, «Máx. 2»); si no entra,
@@ -309,7 +335,7 @@ static func lineas_ayuda(c: Dictionary, res: Dictionary, falta_txt: String) -> A
 	var rojo := Iconos.color_estado("bloquea", Palette.UI_BAD)
 	var ambar := Iconos.color_estado("falta", Palette.UI_ACCENT)
 	var verde := Iconos.color_estado("puede", Palette.UI_GOOD)
-	var locked := str(c.get("locked", ""))
+	var locked := motivo(c)
 	match estado(c, res):
 		"en_curso":
 			return [[["Ya está en investigación", Iconos.color_estado("hecho", Palette.UI_GOOD)]]]
@@ -317,6 +343,8 @@ static func lineas_ayuda(c: Dictionary, res: Dictionary, falta_txt: String) -> A
 			return [[["No se puede: " + locked.to_lower(), rojo]]]
 		"bloqueado":
 			var edad := edad_pedida(locked)
+			if edad != "" and str(c.get("locked", "")) == "": # --- proceso 91 --- panel de una edad que no llegó
+				return [[["Se construye desde la ", ambar], ["edad " + edad, Iconos.texto_edad(Iconos.edad_de_romano(edad))], [": se abre para mirar", ambar]]]
 			if edad != "":
 				return [[["Necesita la ", rojo], ["edad " + edad, Iconos.texto_edad(Iconos.edad_de_romano(edad))]]]
 			return [[["No se puede: " + locked.left(1).to_lower() + locked.substr(1), rojo]]]
@@ -348,6 +376,12 @@ static func dibujar_lineas(ci: CanvasItem, at: Vector2, lineas: Array, fs0: int,
 ## Color de recurso aclarado para que el número se lea sobre la franja oscura (4,5:1 o más).
 static func _texto_recurso(c: Color) -> Color:
 	var t := c
+	if Palette.claro(): # --- proceso 91 --- sobre la pastilla de papel: oscurecido hasta 4,5:1
+		for i in 8:
+			if Iconos.luminancia(t) <= 0.1:
+				break
+			t = t.darkened(0.18)
+		return t
 	for i in 6:
 		if Iconos.luminancia(t) >= 0.3:
 			break
@@ -481,15 +515,18 @@ static func edad_pedida(motivo: String) -> String:
 
 static func _pastilla(ci: CanvasItem, r: Rect2, txt: String, col: Color) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = FONDO_PASTILLA
+	sb.bg_color = fondo_pastilla()
 	sb.set_corner_radius_all(4)
+	if Palette.claro(): # --- proceso 91 --- la letra de la tecla: papel con filete y tinta
+		sb.border_color = Palette.filete(0.14)
+		sb.set_border_width_all(1)
 	ci.draw_style_box(sb, r)
 	ci.draw_string(Hud.font_b, Vector2(r.position.x, r.end.y - 4), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Hud.ts(13), col)
 
 
 static func _candado(ci: CanvasItem, r: Rect2, col: Color) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = FONDO_PASTILLA
+	sb.bg_color = fondo_pastilla()
 	sb.set_corner_radius_all(4)
 	ci.draw_style_box(sb, r.grow(1))
 	var body := Rect2(r.position.x + 2.5, r.position.y + r.size.y * 0.45, r.size.x - 5, r.size.y * 0.45)
@@ -498,4 +535,4 @@ static func _candado(ci: CanvasItem, r: Rect2, col: Color) -> void:
 	ci.draw_arc(c, r.size.x * 0.24, PI, TAU, 10, col, 1.8, true)
 	ci.draw_line(c + Vector2(-r.size.x * 0.24, 0), c + Vector2(-r.size.x * 0.24, 1), col, 1.8)
 	ci.draw_line(c + Vector2(r.size.x * 0.24, 0), c + Vector2(r.size.x * 0.24, 1), col, 1.8)
-	ci.draw_circle(Vector2(c.x, body.position.y + body.size.y * 0.45), 1.4, FONDO_PASTILLA)
+	ci.draw_circle(Vector2(c.x, body.position.y + body.size.y * 0.45), 1.4, fondo_pastilla())

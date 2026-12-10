@@ -144,6 +144,7 @@ func _draw() -> void:
 	var espacio := false # solo el más nuevo con lugar dice "Espacio"; los demás, "clic"
 	for a in lista:
 		var col := color(a["tipo"])
+		var col_t := Palette.legible(col) # --- proceso 91 --- el ícono y «Espacio» sobre el papel claro
 		var alpha := clampf(float(a["t"]) / 0.4, 0.0, 1.0)
 		var texto: String = a["texto"]
 		var cut := texto.find("\n")
@@ -159,7 +160,7 @@ func _draw() -> void:
 		# del tipo a la izquierda; sin texturas, el de antes.
 		if not Hud.MARCO.aviso(self, r, col, alpha):
 			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(0.06, 0.065, 0.075, 0.9 * alpha)
+			sb.bg_color = Palette.fondo_hud(0.9 * alpha)
 			sb.set_corner_radius_all(7)
 			sb.border_color = Color(col, 0.55 * alpha)
 			sb.set_border_width_all(1)
@@ -167,7 +168,7 @@ func _draw() -> void:
 			sb.shadow_color = Color(0, 0, 0, 0.3 * alpha)
 			sb.shadow_size = 6
 			draw_style_box(sb, r)
-		Glyphs.draw(self, TIPOS[a["tipo"]]["icono"], Rect2(r.position + Vector2(14, 8), Vector2(22, 22)), Color(col, alpha))
+		Glyphs.draw(self, TIPOS[a["tipo"]]["icono"], Rect2(r.position + Vector2(14, 8), Vector2(22, 22)), Color(col_t, alpha))
 		# Un título largo achica la letra (hasta 14) antes que cortarse ("…atacá o subí de edad", 4j).
 		var ts := maxi(14, EstadoCasilla._fit(Hud.font_b, titulo, Hud.ts(17), ANCHO - 140))
 		draw_string(Hud.font_b, Vector2(r.position.x + 46, r.position.y + 25), titulo, HORIZONTAL_ALIGNMENT_LEFT, ANCHO - 140, ts, Color(Palette.UI_TEXT, alpha))
@@ -176,11 +177,11 @@ func _draw() -> void:
 			for line: String in renglones:
 				var lh := Hud.font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, ANCHO - 70, RENGLON_PX).y
 				var base := ry + RENGLON_PX * 0.85
-				draw_circle(Vector2(r.position.x + 52, base - RENGLON_PX * 0.3), 3.0, Color(col, alpha))
+				draw_circle(Vector2(r.position.x + 52, base - RENGLON_PX * 0.3), 3.0, Color(col_t, alpha))
 				draw_multiline_string(Hud.font, Vector2(r.position.x + 62, base), line, HORIZONTAL_ALIGNMENT_LEFT, ANCHO - 70, RENGLON_PX, -1, Color(Palette.UI_TEXT.darkened(0.08), alpha))
 				ry += lh + RENGLON_SEP
 		elif resto != "":
-			draw_multiline_string(Hud.font, Vector2(r.position.x + 46, r.position.y + 45), resto, HORIZONTAL_ALIGNMENT_LEFT, ANCHO - 60, Hud.ts(14), -1, Color(Palette.UI_DIM.lightened(0.15), alpha))
+			draw_multiline_string(Hud.font, Vector2(r.position.x + 46, r.position.y + 45), resto, HORIZONTAL_ALIGNMENT_LEFT, ANCHO - 60, Hud.ts(14), -1, Color(Palette.UI_DIM if Palette.claro() else Palette.UI_DIM.lightened(0.15), alpha))
 		var right := ""
 		if int(a["n"]) > 1:
 			right = "×%d" % int(a["n"])
@@ -188,7 +189,7 @@ func _draw() -> void:
 			right = ("%s  " % right if right != "" else "") + ("clic" if espacio else "Espacio")
 			espacio = true
 		if right != "":
-			draw_string(Hud.font_b, Vector2(r.position.x, r.position.y + 24), right, HORIZONTAL_ALIGNMENT_RIGHT, ANCHO - 14, Hud.ts(13), Color(col if a.get("lugar") is Vector3 else Palette.UI_DIM, alpha))
+			draw_string(Hud.font_b, Vector2(r.position.x, r.position.y + 24), right, HORIZONTAL_ALIGNMENT_RIGHT, ANCHO - 14, Hud.ts(13), Color(col_t if a.get("lugar") is Vector3 else Palette.UI_DIM, alpha))
 		_hits.append([r, a])
 		y += h + SEP
 

@@ -125,7 +125,7 @@ static func correr(m: Node, check: Callable) -> void:
 	check.call("fluidez 2: hay lugar para tres casas (%s)" % str(lugares), lugares.all(func(t: Vector2i) -> bool: return t.x >= 0))
 	var tres: Array[int] = [vs[0], vs[1], vs[2]]
 	ctrl.select_ids(tres)
-	ctrl.open_submenu(Grilla.ECONOMIA)
+	ctrl.open_submenu(Grilla.panel_de(sim.dp(local), casa)) # --- proceso 91 ---
 	await m._frames(2)
 	ctrl.run_command({"kind": "build", "id": casa, "cost": sim.build_cost(local, casa)})
 	cam.look_at_point(Vector3(base.x + 1, 0, base.y + 4))

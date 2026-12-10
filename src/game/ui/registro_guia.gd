@@ -38,12 +38,22 @@ static func data() -> Dictionary:
 
 ## Reemplaza los marcadores {reglas:a.b}, {casillas:a.b}, {min:a.b} y {edad:a.b} por los
 ## valores de data/reglas.json (así el texto sigue al balance), y {tecla:acción} por su tecla.
+## --- proceso 91 --- {construir:tipo} → «Q abre la edad I y Q otra vez elige» (o «Q abre Economía y
+## …» con la grilla por función) y {panel:tipo} → «la edad II (W)» o «Militar (W)»: los textos de
+## la Guía, el tutorial y las lecciones siguen al modo de construir y a las teclas del jugador.
+## Usan los datos del pueblo local (`pueblo`, lo fija el HUD); sin ellos, los del común.
+static var pueblo: SimData = null
+
+
 static func texto(s: String, reglas: Dictionary) -> String:
-	var re := RegEx.create_from_string("\\{(reglas|casillas|min|edad|tecla):([a-z0-9_.]+)\\}")
+	var re := RegEx.create_from_string("\\{(reglas|casillas|min|edad|tecla|construir|panel):([a-z0-9_.]+)\\}")
 	var out := s
 	for m in re.search_all(s):
 		if m.get_string(1) == "tecla": # --- ronda 9 --- la tecla que el jugador tiene ahora
 			out = out.replace(m.get_string(0), Teclas.texto(m.get_string(2)))
+			continue
+		if m.get_string(1) == "construir" or m.get_string(1) == "panel": # --- proceso 91 ---
+			out = out.replace(m.get_string(0), _construir(m.get_string(1), m.get_string(2)))
 			continue
 		var v: Variant = reglas
 		for k in m.get_string(2).split("."):
@@ -61,6 +71,22 @@ static func texto(s: String, reglas: Dictionary) -> String:
 				rep = ["0", "I", "II", "III", "IV", "V"][clampi(n, 0, 5)]
 		out = out.replace(m.get_string(0), rep)
 	return out
+
+
+## --- proceso 91 --- Texto de {construir:tipo} y {panel:tipo}.
+static func _construir(que: String, tipo: String) -> String:
+	var dd := pueblo if pueblo != null else SimData.load_default()
+	if not dd.edificios.has(tipo):
+		return tipo
+	var r := Grilla.ruta(dd, tipo)
+	var menu := String(r[1])
+	var panel: String = ("la edad " + Grilla.ROMANOS[Grilla.edad_de(menu)]) if Grilla.es_edad(menu) else Grilla.nombre_panel(menu)
+	if que == "panel":
+		return "%s (%s)" % [panel, Controller.etiqueta(int(r[0]))]
+	var abre := "%s abre %s" % [Controller.etiqueta(int(r[0])), panel]
+	if int(r[2]) < 0:
+		return abre + " y elige"
+	return "%s y %s%s elige" % [abre, Controller.etiqueta(int(r[2])), " otra vez" if int(r[2]) == int(r[0]) else ""]
 
 
 func setup(h) -> void:
@@ -88,7 +114,7 @@ func setup(h) -> void:
 	boton_como.add_theme_color_override("font_hover_color", Palette.UI_ACCENT)
 	for st in ["normal", "hover", "pressed"]:
 		var bs := StyleBoxFlat.new()
-		bs.bg_color = Color(0.07, 0.075, 0.085, 0.94) if st == "normal" else Color(Palette.UI_ACCENT, 0.22)
+		bs.bg_color = Palette.fondo_hud(0.94) if st == "normal" else Palette.fondo_hud(0.94).blend(Color(Palette.UI_ACCENT, 0.22)) # --- proceso 91 ---
 		bs.border_color = Color(Palette.UI_ACCENT, 0.75 if st == "normal" else 1.0)
 		bs.set_border_width_all(1)
 		bs.set_corner_radius_all(5)
@@ -102,7 +128,7 @@ func setup(h) -> void:
 	add_child(boton_como)
 	_panel = PanelContainer.new()
 	var sb := Hud.panel_box(10)
-	sb.bg_color = Color(0.07, 0.075, 0.085, 0.97)
+	sb.bg_color = Palette.fondo_hud(0.97) # --- proceso 91 ---
 	sb.content_margin_left = 26
 	sb.content_margin_right = 26
 	sb.content_margin_top = 18
@@ -466,13 +492,13 @@ func _dibujar_como() -> void:
 	var f: Font = Hud.font_b
 	b.draw_circle(Vector2(15, cy), 9.0, Palette.UI_ACCENT)
 	var q := f.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13))
-	b.draw_string(f, Vector2(15 - q.x * 0.5, cy + 5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13), Color(0.07, 0.075, 0.085))
+	b.draw_string(f, Vector2(15 - q.x * 0.5, cy + 5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13), Iconos.texto_sobre(Palette.UI_ACCENT))
 	var t := Teclas.texto("como_se_usa")
 	if t == "—":
 		return
 	var tw := maxf(18.0, f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12)).x + 8)
 	var kr := Rect2(b.size.x - tw - 7, cy - 9, tw, 18)
-	b.draw_rect(kr, Color(1, 1, 1, 0.08))
+	b.draw_rect(kr, Palette.velo(0.08))
 	b.draw_rect(kr, Color(Palette.UI_DIM, 0.8), false, 1.0)
 	b.draw_string(f, Vector2(kr.position.x + (tw - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) * 0.5, cy + 4.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12), Palette.UI_DIM)
 

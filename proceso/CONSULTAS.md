@@ -883,19 +883,19 @@ a) La infantería de todos arma **el ariete común**; incas y guaraníes, en lug
 El AoE4 agrupa lo que el aldeano construye por edad (I, II, III, IV) y elige el grupo con Q/W/E/R. Nuestra grilla (`proceso/52`) los agrupa por función: Q economía, W militar y defensa, y cada edificio tiene su casilla fija (Q W E R / A S D F / Z X C V), con lo que todavía no se puede en gris. Por edad se aprende rápido qué sale en cada una; por función, la tecla de un edificio no cambia en toda la partida.
 a) Dejarla por función, como ahora *(por defecto)* · b) Por edad como el AoE4 (Q = edad I, W = II, E = III, R = IV), con una opción en Teclas para volver a la de ahora · c) Las dos: una pestaña arriba de la grilla elige por función o por edad
 
-**Respuesta:** b) Por edad como el AoE4 (Q = edad I, W = II, E = III, R = IV), con una opción en Teclas para volver a la de ahora (2026-12-10, página de consultas).
+**Respuesta:** b) Por edad como el AoE4 (Q = edad I, W = II, E = III, R = IV), con una opción en Teclas para volver a la de ahora (2026-12-10, página de consultas). **Aplicado** (proceso/91): Q W E R abren las edades I a IV (las que no llegaron, en gris y se abren para mirar), comunes en casilla fija; Opciones → Teclas → «Construir por edad» vuelve a la grilla por función. Textos, hoja de atajos, F9 y autotest al día.
 
 ### C-133 · (interfaz) ¿HUD claro en la partida?
 El menú y sus pantallas pasaron al tema claro (algodón y tinta, `proceso/80`). Hay una variante clara del HUD detrás de `data/interfaz.json → hud_estilo.tema_hud` (o `--tema_hud=claro`), apagada; la captura está en el README. Si se elige, falta pulir las letras de las teclas en las casillas, la ayuda «¿Cómo se usa?», el minimapa y algunos fondos fijos.
 a) HUD oscuro como ahora; claro solo el menú *(por defecto)* · b) HUD claro por defecto, después de pulirlo · c) Las dos, elegibles en Opciones
 
-**Respuesta:** b) HUD claro por defecto, después de pulirlo (2026-12-10, página de consultas).
+**Respuesta:** b) HUD claro por defecto, después de pulirlo (2026-12-10, página de consultas). **Aplicado** (proceso/91): claro de fábrica (teclas, «¿Cómo se usa?», minimapa en sepia, avisos, ayudas, cola, pastillas y selección pulidos; `test_paleta` en los cinco modos); el oscuro, en Opciones → Interfaz → «HUD de la partida».
 
 ### C-134 · (arte) Fondo del menú de Palmares
 En el fondo pintado de Palmares las casas salieron de madera con techo a dos aguas; las de los mocambos eran de *pau-a-pique* con techo de palma. Se eligió la versión con las casas chicas y lejos.
 a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda *(por defecto)* · b) Sacarlo de la rotación hasta tenerlo · c) Está bien así
 
-**Respuesta:** a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda (2026-12-10, página de consultas).
+**Respuesta:** a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda (2026-12-10, página de consultas). **Aplicado** (proceso/91): una tanda de cuatro; elegida la que muestra casas chicas de *pau-a-pique* con techo de palma y la roza.
 
 ## Defensa del centro (2026-12-08, `proceso/86`)
 

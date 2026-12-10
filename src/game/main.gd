@@ -1771,6 +1771,17 @@ func _maybe_shot() -> void:
 			if e.owner == local and e.type == sp[0] and (sp.size() < 2 or ids.size() < int(sp[1])):
 				ids.append(e.id)
 		ctrl.select_ids(ids)
+		if _args.has("cola") and not ids.is_empty(): # --- proceso 91 --- --cola=N: N en la cola de lo elegido (capturas)
+			var pb: SimEntity = sim.by_id[ids[0]]
+			for k in int(_args["cola"]):
+				for r in ["alimento", "madera", "piedra", "riqueza"]:
+					sim.players[local]["res"][r] = int(sim.players[local]["res"].get(r, 0)) + 200
+				sim.push_command({"t": "train", "player": local, "building": pb.id, "type": (pb.def.get("produce", ["aldeano"]) as Array)[0]})
+			await get_tree().create_timer(1.5).timeout # que la simulación los tome
+	if _args.has("avisos"): # --- proceso 91 --- avisos de muestra para las capturas del HUD
+		hud.notify("Tu aldeano está inactivo", -1.0, "info")
+		hud.notify("Te atacan cerca del centro\nLos aldeanos pueden refugiarse con la campana.", -1.0, "ataque", Vector3(sim.bases[local].x + 6, 0, sim.bases[local].y + 4))
+		hud.notify("Sitio sagrado tomado por tu pueblo", -1.0, "hito")
 	# --- órdenes ---
 	if _args.has("formacion"):
 		ctrl.formacion = _args["formacion"]
@@ -2965,12 +2976,33 @@ func _autotest() -> void:
 		for d in range(-r, r + 1):
 			if spot.x < 0 and sim.can_place("casa", base.x + d, base.y + r):
 				spot = Vector2i(base.x + d, base.y + r)
+	# --- proceso 91 --- (C-132 b) por edad, como el AoE4: Q edad I, W II (gris, se abre para mirar)
+	Teclas.construir_por_edad = true
 	_key_tap(KEY_Q)
 	await _frames(2)
-	check.call("Q abre el submenú de economía", ctrl.submenu == "economia")
+	check.call("Q abre el panel de la edad I", ctrl.submenu == "edad_1")
+	check.call("en la edad I, Q es la casa y no hay nada de la edad II", Controller.cmd_at(ctrl.commands(), 0).get("id", "") == "casa" and not ctrl.commands().any(func(c: Dictionary) -> bool: return c.get("kind", "") == "build" and int(sim.dp(local).edificios[c["id"]].get("edad_min", 1)) != 1))
+	_key_tap(KEY_ESCAPE)
+	await _frames(2)
+	var raiz_e2 := Controller.cmd_at(ctrl.commands(), 1)
+	check.call("en la raíz, W es la edad II en gris con la edad que pide (%s)" % raiz_e2.get("gris", ""), raiz_e2.get("menu", "") == "edad_2" and EstadoCasilla.estado(raiz_e2, sim.players[local]["res"]) == "bloqueado" and String(raiz_e2.get("locked", "")) == "")
+	_key_tap(KEY_W)
+	await _frames(3)
+	get_viewport().get_texture().get_image().save_png("screenshots/autotest_panel_edad2.png")
+	var e2_build := ctrl.commands().filter(func(c: Dictionary) -> bool: return c.get("kind", "") == "build")
+	check.call("W abre la edad II para mirar: sus %d edificios, todos con «Requiere edad II»" % e2_build.size(), ctrl.submenu == "edad_2" and not e2_build.is_empty() and e2_build.all(func(c: Dictionary) -> bool: return String(c.get("locked", "")).contains("II")))
+	_key_tap(KEY_ESCAPE)
+	await _frames(2)
+	# Y la grilla por función de antes (Opciones → Teclas → «Construir por edad»: No).
+	Teclas.construir_por_edad = false
+	_key_tap(KEY_Q)
+	await _frames(2)
+	check.call("por función: Q abre el submenú de economía", ctrl.submenu == "economia")
 	_key_tap(KEY_ESCAPE)
 	await _frames(2)
 	check.call("Esc vuelve a la raíz sin deseleccionar", ctrl.submenu == "" and not ctrl.selection.is_empty())
+	Teclas.construir_por_edad = true
+	# --- fin proceso 91 ---
 	_key_tap(KEY_Q)
 	await _frames(2)
 	_key_tap(KEY_Q)
@@ -3056,12 +3088,12 @@ func _autotest() -> void:
 			vill_ids.append(e.id)
 	ctrl.select_ids(vill_ids)
 	await _frames(2)
-	# --- grilla --- (W militar y la casilla fija de la empalizada)
-	var wall_slot: Variant = ctrl.villager_slots("militar").find_key("empalizada")
-	if wall_slot != null:
-		_key_tap(KEY_W)
+	# --- grilla --- (el panel de la empalizada y su casilla: --- proceso 91 --- edad I o militar)
+	var wall_ruta := Grilla.ruta(sim.dp(local), "empalizada")
+	if int(wall_ruta[2]) >= 0:
+		_key_tap(Controller.SLOT_KEYS[int(wall_ruta[0])])
 		await _frames(2)
-		_key_tap(Controller.SLOT_KEYS[wall_slot])
+		_key_tap(Controller.SLOT_KEYS[int(wall_ruta[2])])
 	# --- fin grilla ---
 	await _frames(2)
 	# Una fila libre delante de la base (lejos del panel inferior).
@@ -3088,7 +3120,7 @@ func _autotest() -> void:
 	for e in sim.actives:
 		if e.owner == local and e.type == "empalizada":
 			walls += 1
-	if wall_slot != null:
+	if int(wall_ruta[2]) >= 0:
 		check.call("arrastrar coloca una línea de empalizada (%d)" % walls, walls >= 5)
 
 	# 7. Campana desde el centro (Z): los aldeanos se refugian y el centro dispara más.
@@ -3262,13 +3294,13 @@ func _autotest() -> void:
 	await _frames(3)
 	get_viewport().get_texture().get_image().save_png("screenshots/autotest_nombres.png")
 	check.call("nombres en la grilla sin errores", hud._card.visible)
-	# --- depósitos de comida --- (4m) el submenú Economía con nombres: el almacén dice qué recibe.
-	ctrl.open_submenu(Grilla.ECONOMIA)
+	# --- depósitos de comida --- (4m) el panel de la edad I con nombres: el almacén dice qué recibe.
+	ctrl.open_submenu(Grilla.panel_de(sim.dp(local), "casa")) # --- proceso 91 ---
 	await _frames(3)
 	get_viewport().get_texture().get_image().save_png("screenshots/autotest_grilla_economia.png")
 	var food_store: String = hud.CONSEJOS.best_store(sim.dp(local), "alimento", int(sim.players[local]["age"]))
 	if food_store != "":
-		ctrl.open_submenu(Grilla.menu_de(sim.dp(local), food_store)) # la qollqa va en Militar
+		ctrl.open_submenu(Grilla.panel_de(sim.dp(local), food_store)) # --- proceso 91 --- su panel (edad o función)
 		await _frames(2)
 		var cmd_food: Dictionary = {}
 		for cmd in ctrl.commands():

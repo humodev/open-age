@@ -230,8 +230,8 @@ func _draw() -> void:
 	if _key == "":
 		return
 	var sb := Hud.panel_box(9)
-	sb.bg_color = Color(0.06, 0.065, 0.075, 0.96)
-	sb.border_color = Color(Palette.UI_ACCENT, 0.28)
+	sb.bg_color = Palette.fondo_hud(0.96) # --- proceso 91 --- papel con el HUD claro
+	sb.border_color = Color(Palette.UI_ACCENT, 0.28 if not Palette.claro() else 0.5)
 	sb.shadow_size = 14
 	draw_style_box(sb, Rect2(Vector2.ZERO, size))
 	_paint(true)
@@ -923,7 +923,7 @@ func _paint(paint: bool) -> float:
 		bars.append([c["bar"][0], c["bar"][1], 3.0 if not bars.is_empty() else 5.0])
 	for bar: Array in bars:
 		if paint:
-			draw_rect(Rect2(x0, y, tw, bar[2]), Color(0, 0, 0, 0.5))
+			draw_rect(Rect2(x0, y, tw, bar[2]), Palette.sombra(0.5))
 			draw_rect(Rect2(x0, y, tw * clampf(bar[0], 0, 1), bar[2]), bar[1])
 		y += bar[2] + 3
 	if not bars.is_empty():
@@ -982,7 +982,7 @@ func _paint(paint: bool) -> float:
 		var txt: String = "%s: %s" % [pair[0], pair[1]]
 		var th := Hud.font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(13)).y
 		if paint:
-			draw_multiline_string(Hud.font, Vector2(x0, y + 13), txt, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(13), -1, Color(pair[2], 0.9))
+			draw_multiline_string(Hud.font, Vector2(x0, y + 13), txt, HORIZONTAL_ALIGNMENT_LEFT, tw, Hud.ts(13), -1, Color(Palette.legible(pair[2]), 0.9))
 		y += th + 4
 	# Pie: atajos y bloqueos.
 	for f: Array in c["foot"]:
@@ -1005,7 +1005,7 @@ func _people_line(c: Dictionary) -> String:
 
 func _rule(y: float, paint: bool) -> float:
 	if paint:
-		draw_line(Vector2(PAD, y + 2), Vector2(_w - PAD, y + 2), Color(1, 1, 1, 0.07), 1)
+		draw_line(Vector2(PAD, y + 2), Vector2(_w - PAD, y + 2), Palette.filete(0.07), 1)
 	return y + 8
 
 
@@ -1020,7 +1020,7 @@ func _draw_portrait(r: Rect2, c: Dictionary, team: Color) -> void:
 	var tint: Color = team if owner >= 0 else (Palette.RES.get(c["def"].get("recurso", ""), Palette.UI_DIM) if c["is_res"] else Palette.UI_DIM)
 	var sb := StyleBoxFlat.new()
 	sb.set_corner_radius_all(8)
-	sb.bg_color = Color(0.09, 0.095, 0.105, 1)
+	sb.bg_color = Color("e9dcc2") if Palette.claro() else Color(0.09, 0.095, 0.105, 1) # --- proceso 91 ---
 	draw_style_box(sb, r)
 	# Degradado sobrio: luz del color del dueño arriba, oscuro abajo.
 	var g := r.grow(-2)

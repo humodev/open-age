@@ -156,7 +156,7 @@ func _draw() -> void:
 		return
 	var r := Rect2((size.x - ANCHO) / 2.0, 0, ANCHO, ALTO)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.065, 0.075, 0.92)
+	sb.bg_color = Palette.fondo_hud(0.92) # --- proceso 91 ---
 	sb.set_corner_radius_all(8)
 	sb.border_color = col
 	sb.set_border_width_all(2)
@@ -165,8 +165,8 @@ func _draw() -> void:
 	sb.shadow_size = 8
 	draw_style_box(sb, r)
 	# En el último minuto, el número late.
-	var big := col.lightened(0.25)
+	var big := Palette.legible(col) if Palette.claro() else col.lightened(0.25) # --- proceso 91 ---
 	if secs <= 60:
-		big = big.lerp(Color.WHITE, 0.35 + 0.35 * sin(Time.get_ticks_msec() / 160.0))
+		big = big.lerp(Palette.UI_BAD if Palette.claro() else Color.WHITE, 0.35 + 0.35 * sin(Time.get_ticks_msec() / 160.0))
 	draw_string(Hud.font_b, Vector2(r.position.x, r.position.y + 20), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Hud.ts(12), Palette.UI_TEXT)
 	draw_string(Hud.font_b, Vector2(r.position.x, r.position.y + 55), "PARADA" if paused else Hud._fmt_time(secs), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Hud.ts(34), big)

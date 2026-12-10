@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+cola         La cola de producción · 476 letras
+repeticion   Producción que se repite · 427 letras
+herreria     Herrería: ataque y armadura · 441 letras
+sitios       Sitios sagrados con guardia · 642 letras
+niveles      Veterano y élite · 416 letras
+mercado      El mercado: lo que sobra · 420 letras
+comercio     Comercio y rutas · 424 letras
+muralla      Muralla de piedra · 435 letras
+asedio_area  Asedio de área y ataque al suelo · 416 letras
+escuela      La escuela de la edad IV · 387 letras
+maravilla    La maravilla y cómo frenarla · 474 letras
+¿Cómo se usa? 0 centro         → cola, repeticion, escuela
+¿Cómo se usa? 0 cuartel        → cola, repeticion, herreria, niveles
+¿Cómo se usa? 0 centro         → cola, repeticion, escuela
+¿Cómo se usa? 0 mercado        → mercado, comercio
+¿Cómo se usa? 0 sitio_sagrado  → sitios
+¿Cómo se usa? 0 maravilla      → maravilla
+¿Cómo se usa? 0 catapulta      → asedio_area
+¿Cómo se usa? 0 comerciante    → comercio
+¿Cómo se usa? 0 aldeano        → mercado, maravilla
+¿Cómo se usa? 0 aldeano        → mercado, maravilla
+¿Cómo se usa? 1 aldeano        → mercado, muralla, maravilla
+¿Cómo se usa? 1 muralla        → muralla
+Índice 0: cola, repeticion, herreria, sitios, mercado, niveles, comercio, asedio_area, escuela, maravilla
+Índice 1: cola, repeticion, herreria, sitios, mercado, muralla, niveles, comercio, asedio_area, escuela, maravilla
+OK
