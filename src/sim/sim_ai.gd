@@ -152,8 +152,8 @@ var _held_last := {}
 
 ## --- proceso/89 --- Entre pensadas completas: lo que no puede esperar un segundo. El reparto de
 ## aldeanos ociosos, los aldeanos de los centros (con lo apartado en la última completa fuera del
-## presupuesto) y la campana. El resto (edificios, tropa, investigaciones) va en la completa.
-func _think_light(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity) -> void:
+## presupuesto), las casas y la campana. El resto (edificios, tropa, investigaciones) va en la completa.
+func _think_light(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity, by_type: Dictionary) -> void:
 	_army_n = army.size()
 	_n_vill = vill.size()
 	_centro_now = centro
@@ -163,6 +163,8 @@ func _think_light(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity],
 	for k in _held_last:
 		budget[k] = int(budget.get(k, 0)) - int(_held_last[k])
 	_train_villagers(p, vill, centro, budget)
+	if not vill.is_empty():
+		_houses(p, vill, centro, by_type)
 	_alarm(p, vill, army, centro)
 
 
@@ -225,7 +227,7 @@ func think() -> void:
 	# --- proceso/89 --- Pensada liviana (reglas.ia_turnos): con muchas IA, la mitad de las veces.
 	_turno += 1
 	if completa_cada > 1 and _turno % completa_cada != 0:
-		_think_light(p, vill, army, centro)
+		_think_light(p, vill, army, centro, by_type)
 		return
 	# --- equipos ronda 3 --- lo pedido por un aliado se aparta antes de gastar (ver _reserve)
 	_requests(p)
@@ -1283,9 +1285,9 @@ func _keeps_reserve(p: Dictionary, cost: Dictionary) -> bool:
 	return true
 
 
-func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
-	if vill.is_empty():
-		return
+## Casas (la primera parte de `_buildings`; --- proceso/89 --- también en la pensada liviana).
+## Devuelve los tipos con alguno en obra.
+func _houses(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Dictionary) -> Dictionary:
 	var unbuilt := {}
 	var houses_unbuilt := 0
 	for k in by_type:
@@ -1301,6 +1303,13 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 	var at_once: int = int(level.get("casas_a_la_vez", 1)) if extra > 0 else 1
 	if p["pop_cap"] < sim.pob_max() and p["pop_cap"] - p["pop"] <= margin and houses_unbuilt < at_once:
 		_try_build("casa", p, vill, centro, 1)
+	return unbuilt
+
+
+func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
+	if vill.is_empty():
+		return
+	var unbuilt := _houses(p, vill, centro, by_type)
 	# Expansión (experta): segundo y tercer centro, aunque se esté ahorrando para el hito.
 	_expand(p, vill, centro, by_type, saving, unbuilt)
 	# Hito.
