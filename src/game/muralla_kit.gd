@@ -123,6 +123,25 @@ static func modelo_de_prop(tipo: String) -> String:
 	return ""
 
 
+## --- proceso 100 (segunda tanda) --- El modelo hecho a mano que reemplaza a una pieza GLB de
+## los recintos (local/tawantinsuyu_kallanka, local/adal_casa…), o "" (data/arte_kit_murallas.json →
+## modelos.<nombre>.reemplaza; borrar el renglón vuelve al GLB del pipeline). En el preset bajo
+## quedan los GLB de antes, más livianos.
+static func modelo_de_pieza(pieza: String) -> String:
+	if not en_preset or not bool(cfg().get("activo", false)) or not pieza.begins_with("local/"):
+		return ""
+	if not _reemplazos.has(pieza):
+		var r := ""
+		for n: String in cfg().get("modelos", {}):
+			if not n.begins_with("_") and String((cfg()["modelos"][n] as Dictionary).get("reemplaza", "")) == pieza and not mallas("arq/" + n).is_empty():
+				r = n
+		_reemplazos[pieza] = r
+	return _reemplazos[pieza]
+
+
+static var _reemplazos := {}
+
+
 ## Una malla del kit; "<pieza>_sin_equipo": la misma sin los paños (lo sagrado no lleva color).
 static func malla(estilo: String, pieza: String) -> Mesh:
 	var k := mallas(estilo)

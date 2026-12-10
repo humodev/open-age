@@ -24,11 +24,11 @@ Con las debilidades del catálogo (`docs/catalogo-3d.md`) y capturas nuevas de c
 | 15 | Almacén colonial (6 pueblos) | Paint agrisó el encalado, caja simple | a mano en Blender | hecho |
 | 16 | Lalibela | cajas en un foso pintado | a mano en Blender | hecho |
 | 17 | Fortaleza de la isla (Ayutthaya) | Hunyuan de una vista | recinto armado con el kit (kitbash) | hecho |
-| 18 | Maravillas inca y etíope estiradas a 4×4 | más altas que anchas | — | pendiente |
-| 19 | Rewe del malón y weichan | ruka agrandada | — | pendiente |
-| 20 | Mezquita de Harar (hito y maravilla de Adal) | sin mezquita | — | pendiente |
+| 18 | Maravillas inca y etíope estiradas a 4×4 | más altas que anchas | a mano en Blender | hecho (segunda tanda) |
+| 19 | Rewe del malón y weichan | ruka agrandada | a mano en Blender | hecho (segunda tanda) |
+| 20 | Mezquita de Harar (hito y maravilla de Adal) | sin mezquita | a mano en Blender | hecho (segunda tanda) |
 
-Los tres pendientes piden modelos nuevos de cuerpo entero (Hunyuan 2mv con dos vistas o Blender); no entraron en esta etapa.
+Los tres pendientes piden modelos nuevos de cuerpo entero; se hicieron a mano en Blender en la segunda tanda (abajo).
 
 ## 2. Murallas y empalizadas: el kit
 
@@ -131,6 +131,91 @@ El kit suma ≈ 5 MB de video (mallas compartidas) y no baja los fps en alto: m�
 - `civ_smoke`, `iconos`, `grilla`, `test_paleta`, `materiales_utileria`: OK ([salidas](pruebas/)).
 - Autotest con ventana (`--civ=tawantinsuyu --terreno=cerro`): 269 OK y **1 FALLO, «guardar en el tick 21 y cargar llega al mismo hash»**, que ya falla igual sin cambios en el `main` de hoy (lo registró `proceso/101`, «igual sin la etapa»); esta etapa no toca la simulación ([salida](pruebas/autotest.txt)).
 
+## 8. Segunda tanda
+
+> **Pedido:** terminar los tres pendientes del triage (maravillas inca y etíope estiradas, rewe del malón y weichan, la mezquita de Harar) y después rehacer los ~6 edificios más flojos y más a la vista de un triage nuevo. Solo imagen: **hash 827098674 igual**.
+
+### Triage nuevo
+
+Hitos y maravilla (arriba) y edificios del aldeano (abajo) de los seis pueblos en la edad IV, con la cámara de la demo (`capturas.py hitos|edificios`):
+
+![Triage: hitos](img/triage2_hitos.jpg)
+![Triage: edificios](img/triage2_edificios.jpg)
+
+| # | Pieza | Problema | Camino | Estado |
+|---|---|---|---|---|
+| 21 | Kallanka (en la kallanka real, el aqllawasi y los recintos que la usan) | galpón europeo de ventanas con marco y teja naranja | a mano en Blender | hecho |
+| 22 | Casa de Adal (sola y en todos los recintos de Harar) | Paint corrió el ocre al naranja; techo a cuatro aguas en vez de plano | a mano en Blender | hecho |
+| 23 | Torre de Ayutthaya | recinto chico con almenas europeas (el pipeline no dio el encalado) | kit de ladrillo + pabellón en Blender | hecho |
+| 24 | Kawellu (rewe de la caballería) | galpón bajo y largo, chato en 4×4 | recinto armado (corral de palos, caballada, ruka) | hecho |
+| 25 | Casa birmana | techo azul oscuro: se confunde con el equipo azul | a mano en Blender | hecho |
+| — | Centro de Etiopía, alianza etíope | caja blanca con cúpulas; carpa alta | — | quedan (la alianza es alta por el modelo, no por el estiramiento: el tope por modelo no cambió nada y se sacó) |
+
+### Cómo
+
+`tools/murallas/arquitectura_2.py` (Blender 5.3, bmesh, mismo kit: piedra biselada, revoque gastado, oclusión horneada por vértice, superficies con nombre que el juego pinta con las capas de material real de proceso/93 — relieve, rugosidad y mugre al pie — y el color del equipo solo en la superficie `equipo`). Godot genera los LOD al importar. Hunyuan 2mv no hizo falta: los diez son arquitectura de formas claras que sale mejor a mano.
+
+| Modelo | Qué es | Triángulos |
+|---|---|---|
+| `ollantaytambo` | cinco andenes de pirca con lajas de remate y tierra de cultivo, escalera al medio, portada trapezoidal de jambas monolíticas, el muro de los seis monolitos de riolita rosada con las lajas entre ellos y las protuberancias de tallado, bloques sin terminar, dos salas de pirca con techo de ichu | 51 k |
+| `fasil` | castillo de Fasilädäs: dos pisos de piedra parda, impostas claras, ventanas en arco, torres redondas con cúpula, torre cuadrada alta, almenas toscas, escalera de afuera, toldos y gallardete del equipo | 50 k |
+| `toqui_ruka` | ruka grande con la paja hasta el suelo en hileras, fleco, puerta baja con alero, caballetes con lanzas de colihue y banderolas, monturas, fogón | 3 k |
+| `weichan` | ramada de postes con techo cónico de paja, ruedo de troncos, fogón, anillo de 22 lanzas clavadas con banderolas | 2 k |
+| `harar_mezquita` | sala encalada de techo plano con pretil y gárgolas, puerta en arco, postigos, alminar cuadrado con galería y remate cerrado, pila de abluciones | 19 k |
+| `harar_casa` | piedra revocada de ocre claro, dos cuerpos de techo plano con pretil y vigas que asoman, toldo del equipo | 21 k |
+| `kallanka` | galpón de pirca sin ventanas, cuatro puertas trapezoidales con dintel, hornacinas en los hastiales de piedra, ichu a dos aguas grueso con la cumbrera atada, cortinas del equipo | 16 k |
+| `pom_torre` | la torre de ladrillo encalado del kit (bai sema, paños del equipo) más baja, zócalo, pabellón de vigía con techo de teja oscura en dos tramos | 18 k |
+| `birmana_casa` | pilotes de teca, piso y galería de tablas, esterillas de caña con montantes, techo de paja pardo, escalera, toldo del equipo | 3 k |
+
+**Interruptores de una línea:**
+
+- Cada pueblo: `data/civs/<pueblo>.json → estilo.modelos` apunta al recinto nuevo (`tawantinsuyu_maravilla_kit`, `etiopia_maravilla_kit`, `mapuches_rewe_malon_kit`, `mapuches_weichan_kit`, `mapuches_kawellu_kit`, `adal_hito_economia_kit`, `adal_maravilla_kit`, `adal_casa_kit`, `ayutthaya_torre_kit`, `birmanos_casa_kit`); volver al renglón de antes vuelve al GLB del pipeline.
+- Piezas de recinto: `data/arte_kit_murallas.json → modelos.<nombre>.reemplaza` cambia una pieza GLB (`local/tawantinsuyu_kallanka`, `local/adal_casa`, `local/birmanos_casa`) en **todos** los recintos que la usan (`MurallaKit.modelo_de_pieza`). En el preset bajo se quedan los GLB de antes (como el kit de muros).
+- Los recintos no se estiran: el ancho y el alto son los del modelo.
+
+### Antes y después
+
+![Ollantaytambo](img/cmp2_tawantinsuyu_maravilla.jpg)
+![Fasil Gəbbi](img/cmp2_etiopia_maravilla.jpg)
+![Malón del toqui](img/cmp2_mapuches_rewe_malon.jpg)
+![Gran weichan](img/cmp2_mapuches_weichan.jpg)
+![Hito de la abundancia de Harar, con la mezquita](img/cmp2_adal_hito_economia.jpg)
+![Harar, con la mezquita](img/cmp2_adal_maravilla.jpg)
+![Kallanka real](img/cmp2_tawantinsuyu_kallanka_real.jpg)
+![Aqllawasi](img/cmp2_tawantinsuyu_aqllawasi.jpg)
+![Casa de Adal](img/cmp2_adal_casa.jpg)
+![Kawellu](img/cmp2_mapuches_rewe_caballeria.jpg)
+![Torre de Ayutthaya](img/cmp2_ayutthaya_torre.jpg)
+![Casa birmana](img/cmp2_birmanos_casa.jpg)
+
+### Notas de los historiadores
+
+- **Lo sagrado sin color:** el muro de los seis monolitos y la portada de Ollantaytambo no llevan la superficie `equipo` (las cortinas van solo en las dos salas). La mezquita de Harar entra con `"equipo": false` y **sin símbolos** (ni media luna ni nada que FLUX pudiera volver cruz): el alminar remata con una cúpula cerrada y una aguja lisa.
+- **Nada sagrado en uso de guerra:** el Malón del toqui y el Gran weichan **no tienen rewe** (es el altar de la rogativa) ni kultrun (es de la machi); las lanzas van en caballetes y clavadas en el campo, lejos de todo lo ceremonial.
+- **Inca:** sin almenas ni ventanas; puertas y hornacinas trapezoidales; ichu grueso. La kallanka a dos aguas con hastiales de piedra (como las de Huánuco Pampa) [verificar el techo a dos aguas frente al de cuatro aguas en las kallanka grandes].
+- **Fasil Gəbbi:** almenas toscas, de la edad de Gondar, como se aceptó para el muro; sin las iglesias del recinto (lo dice la ficha).
+- **Harar:** un solo alminar cuadrado y bajo [verificar la forma en el siglo XVI: los alminares de la Jami de hoy son posteriores].
+- **Birmania y Ayutthaya:** techos pardos o de teja oscura; nunca azul ni rojo (son colores de equipo).
+
+### Rendimiento
+
+Los modelos van en una malla compartida por recinto con los LOD del importador; los más pesados (Ollantaytambo y Fasil, ≈ 50 k triángulos) hay uno por jugador. Las casas de Harar (21 k) se repiten hasta nueve en la maravilla de Adal: con el LOD caen a una fracción a la distancia de la cámara. En el preset bajo, los reemplazos de pieza (`reemplaza`) se apagan y vuelven los GLB del pipeline. No se midieron fps nuevos en esta tanda (la GPU la usaban el juego del autor y otro agente).
+
+### Pruebas ([salidas](pruebas/segunda/))
+
+- `test_determinism`: hash **827098674**, OK.
+- `civ_smoke`, `iconos`, `grilla`, `test_paleta`, `materiales_utileria`: OK.
+- Autotest con ventana (`--civ=mapuches --terreno=llano`): **AUTOTEST: OK**, 241 OK y ningún fallo (esta vez también pasó «guardar y cargar llega al mismo hash»).
+
+### Tropiezos de la segunda tanda
+
+- La primera captura de cerca (zoom 11) mostraba solo una pared de la maravilla: se pasó a zoom 20 con `--cam=demo,dx,dz,zoom,inclinación` (cámara relativa a la de la demo, nuevo en `main.gd`).
+- Un «antes» del Kawellu salió con los datos nuevos (se conectaron mientras corrían las capturas); se repitió con el renglón viejo.
+- La primera ruka del malón y la ramada del weichan quedaban chicas en 4×4: se agrandaron y las lanzas engrosaron (de 3 a 4,5 mm del modelo).
+- La torre de Ayutthaya del kit mide lo de una torre de muralla: suelta en 2×2 quedaba un palo; se bajó `torre_extra` solo para este modelo.
+- Los techos planos salían del color de la junta (casi negros): pasan a la superficie `tierra`.
+- El tope de estiramiento por modelo para la alianza etíope no cambió nada (la carpa es alta en el modelo): se sacó.
+
 ## Tropiezos
 
 - El primer encogido de las piedras (intersección de lados corridos) daba púas con lados casi paralelos: se cambió por la intersección de semiplanos y los anillos se proyectan desde el centro (misma cantidad de vértices).
@@ -143,8 +228,10 @@ El kit suma ≈ 5 MB de video (mallas compartidas) y no baja los fps en alto: m�
 ## Herramientas
 
 - `tools/murallas/kit_murallas.py`, `tools/murallas/arquitectura.py` (Blender 5.3, `lanzar.sh 900 blender -b --factory-startup -P …`).
-- `capturas.py` (lotes muros, bases, rivales, nuevos, colores), `perf.sh`, `pruebas.sh`, `lanzar.sh` (tope de 4 GB, espera 6 GB libres).
+- `capturas.py` (lotes muros, bases, rivales, nuevos, colores; segunda tanda: hitos, edificios, cerca), `hoja.py` (hojas de contacto y comparaciones), `perf.sh`, `pruebas.sh`, `lanzar.sh` (tope de 4 GB, espera 6 GB libres).
+- `tools/murallas/arquitectura_2.py` (segunda tanda: ollantaytambo, fasil, toqui_ruka, weichan, harar_mezquita, harar_casa, kallanka, pom_torre, birmana_casa).
 
 ## Commits
 
 - (este) Proceso 100: kit de murallas y empalizadas en Blender, recintos con el kit, casa, capilla y almacén coloniales, Lalibela, sala del Qorikancha y fortaleza de la isla.
+- (segunda tanda) Proceso 100, segunda tanda: Ollantaytambo, Fasil Gəbbi, malón y weichan mapuches, mezquita y casas de Harar, kallanka, torre de Ayutthaya, Kawellu y casa birmana.

@@ -3,54 +3,6 @@
  "piezas": [
   {
    "grupo": "edificio",
-   "modelo": "local/adal_casa",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "adal",
-     "tipo": "casa",
-     "nombre": "Casa de patio",
-     "hito": false
-    }
-   ],
-   "glb": "assets/generados/modelos/local/adal_casa.glb",
-   "receta": {
-    "clave": "adal_casa",
-    "archivo_piezas": "proceso/66-todo-en-3d-local/piezas_66.json",
-    "proceso": "66",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_66/adal_casa_41.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A two-storey Harari stone house (gey gar): a plain rectangular block of rough stone plastered in ochre and white, a flat roof with a low parapet, a small carved wooden door and two tiny windows. Architecture of Harar and the Adal Sultanate in the Horn of Africa, 16th century: rectangular houses of rough stone set in mud, plastered in ochre and white, flat roofs with a low parapet, small wooden doors and tiny windows; tents of woven goat hair for the army. No domes on houses, no gothic arches, no tiles. Team-color details, large and clearly visible from above: a cloth curtain in the doorway and a cloth band under the roof parapet, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.",
-    "semilla": 41,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 4500,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 15,
-     "faja": 0.15
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 16.7,
-    "luz_ref": 0.1318
-   },
-   "rig": null,
-   "debilidades": "Paint corrió el revoque ocre al naranja y el techo plano salió a cuatro aguas",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "Paint corrió el revoque ocre al naranja y el techo plano salió a cuatro aguas"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
    "modelo": "local/adal_cuartel",
    "fuente": "pipeline_local",
    "usos": [
@@ -1066,54 +1018,6 @@
   },
   {
    "grupo": "edificio",
-   "modelo": "local/birmanos_casa",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "birmanos",
-     "tipo": "casa",
-     "nombre": "Ein",
-     "hito": false
-    }
-   ],
-   "glb": "assets/generados/modelos/local/birmanos_casa.glb",
-   "receta": {
-    "clave": "birmanos_casa",
-    "archivo_piezas": "proceso/66-todo-en-3d-local/piezas_66.json",
-    "proceso": "66",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_66/birmanos_casa_41.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A Burmese house (ein) of dark brown teak raised on wooden stilts, walls of woven bamboo mats, a steep gable roof of dark thatch, a wooden ladder up to the door, a small veranda. Burmese architecture of the Toungoo and Konbaung kingdoms on the Irrawaddy: dark brown teak wood, houses raised on stilts, steep gable roofs of dark wooden shingles or thatch, tiered roofs (pyatthat) with carved wooden finials, white and gold bell-shaped stupas. Not Thai: no prang towers. Roofs never red or orange. Team-color details, large and clearly visible from above: a cloth curtain in the doorway and a cloth hanging over the veranda rail, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.",
-    "semilla": 41,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 4500,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 15,
-     "faja": 0.15
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 27.4,
-    "luz_ref": 0.0442
-   },
-   "rig": null,
-   "debilidades": "el techo salió azul oscuro (se puede confundir con el equipo azul)",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "el techo salió azul oscuro (se puede confundir con el equipo azul)"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
    "modelo": "local/birmanos_cuartel",
    "fuente": "pipeline_local",
    "usos": [
@@ -1994,55 +1898,6 @@
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
-   "modelo": "local/etiopia_maravilla",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "etiopia",
-     "tipo": "maravilla",
-     "nombre": "Fasil Gəbbi",
-     "hito": false
-    }
-   ],
-   "glb": "assets/generados/modelos/local/etiopia_maravilla.glb",
-   "receta": {
-    "clave": "etiopia_maravilla",
-    "archivo_piezas": "data/gen3d_piezas.json",
-    "proceso": "58",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/etiopia_maravilla_21.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Fasil Ghebbi: a large two-story castle of brown stone with round domed corner towers and a tall square tower with a flat roof. Ethiopian highland architecture of the 16th and 17th centuries: round houses with walls of brown fieldstone or wattle and daub and steep conical grass thatch roofs; royal tents; in Gondar, castles of brown stone with round corner towers topped by small domes. No gothic arches, no roof tiles, no European crenellated keeps. Team-color details, large and clearly visible from above: cloth awnings over the upper windows and pennants on the towers, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
-    "semilla": 21,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 6000,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 18,
-     "faja": 0.15,
-     "cumbrera": 0.08
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 24.1,
-    "luz_ref": 0.052
-   },
-   "rig": null,
-   "debilidades": "al pasar a 4×4 queda más alta que ancha",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "al pasar a 4×4 queda más alta que ancha"
    },
    "en_uso": true
   },
@@ -3290,55 +3145,6 @@
   },
   {
    "grupo": "edificio",
-   "modelo": "local/mapuches_rewe_caballeria_65b",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "mapuches",
-     "tipo": "rewe_caballeria",
-     "nombre": "Kawellu",
-     "hito": true
-    }
-   ],
-   "glb": "assets/generados/modelos/local/mapuches_rewe_caballeria_65b.glb",
-   "receta": {
-    "clave": "mapuches_rewe_caballeria_65b",
-    "archivo_piezas": "proceso/65-recintos-locales/piezas_65.json",
-    "proceso": "65",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_65/mapuches_rewe_caballeria_32.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Mapuche horse shelter of southern Chile: a long low open-sided shelter of rough unworked wooden poles with a thick rounded roof of golden grass thatch, the roof ridge smooth and plain; in front, a hitching rail of rough poles with sheepskin saddle pads and rawhide ropes. No cross, no religious symbol, no finial, no pole or ornament on top of the roof, no stone, no tiles, no planks, no windows. Team-color details, large and clearly visible from above: woolen saddle blankets hanging over the hitching rail, painted in one flat uniform pure bright red, the only red in the picture; everything else keeps its natural tones. One single building as a 3D model reference: three-quarter view from above at about 40 degrees, so the top, the front and one side are all visible and the depth reads clearly; the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.",
-    "semilla": 32,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 6000,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 15,
-     "faja": 0.15,
-     "cumbrera": 0.08
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 23.7,
-    "luz_ref": 0.1031
-   },
-   "rig": null,
-   "debilidades": "galpón bajo y largo: con el tope de estiramiento queda bajo para un hito de 4×4",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "galpón bajo y largo: con el tope de estiramiento queda bajo para un hito de 4×4"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
    "modelo": "local/mapuches_rewe_lonko",
    "fuente": "pipeline_local",
    "usos": [
@@ -3381,54 +3187,6 @@
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
-   "modelo": "local/mapuches_rewe_malon",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "mapuches",
-     "tipo": "rewe_malon",
-     "nombre": "Malón del toqui",
-     "hito": true
-    }
-   ],
-   "glb": "assets/generados/modelos/local/mapuches_rewe_malon.glb",
-   "receta": {
-    "clave": "mapuches_rewe_malon",
-    "archivo_piezas": "data/gen3d_piezas.json",
-    "proceso": "58",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/mapuches_rewe_malon_21.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A large oval ruka with a thick grass thatch roof and a tall bundle of colihue cane lances leaning against it. Mapuche architecture of southern Chile: oval ruka houses of wooden poles and woven branches with a thick rounded roof of golden grass thatch reaching almost to the ground, one low doorway; rough unworked wooden pole fences. No stone masonry, no roof tiles, no gable roofs of planks, no crenellations, no windows. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
-    "semilla": 21,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 6000,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 18,
-     "faja": 0.2
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 16.7,
-    "luz_ref": 0.0633
-   },
-   "rig": null,
-   "debilidades": "ruka suelta agrandada parejo: se lee como una casa gigante",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "ruka suelta agrandada parejo: se lee como una casa gigante"
    },
    "en_uso": true
   },
@@ -3477,54 +3235,6 @@
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
-   "modelo": "local/mapuches_weichan",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "mapuches",
-     "tipo": "weichan",
-     "nombre": "Gran weichan",
-     "hito": true
-    }
-   ],
-   "glb": "assets/generados/modelos/local/mapuches_weichan.glb",
-   "receta": {
-    "clave": "mapuches_weichan",
-    "archivo_piezas": "data/gen3d_piezas.json",
-    "proceso": "58",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/mapuches_weichan_21.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A war council shelter: a round open-sided shelter on posts with a conical grass thatch roof, a ring of tall colihue lances standing upright around it. Mapuche architecture of southern Chile: oval ruka houses of wooden poles and woven branches with a thick rounded roof of golden grass thatch reaching almost to the ground, one low doorway; rough unworked wooden pole fences. No stone masonry, no roof tiles, no gable roofs of planks, no crenellations, no windows. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
-    "semilla": 21,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 6000,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 18,
-     "faja": 0.2
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 29.7,
-    "luz_ref": 0.0312
-   },
-   "rig": null,
-   "debilidades": "ruka suelta agrandada parejo: se lee como una casa gigante",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "ruka suelta agrandada parejo: se lee como una casa gigante"
    },
    "en_uso": true
   },
@@ -4510,55 +4220,6 @@
   },
   {
    "grupo": "edificio",
-   "modelo": "local/tawantinsuyu_maravilla",
-   "fuente": "pipeline_local",
-   "usos": [
-    {
-     "civ": "tawantinsuyu",
-     "tipo": "maravilla",
-     "nombre": "Ollantaytambo",
-     "hito": false
-    }
-   ],
-   "glb": "assets/generados/modelos/local/tawantinsuyu_maravilla.glb",
-   "receta": {
-    "clave": "tawantinsuyu_maravilla",
-    "archivo_piezas": "data/gen3d_piezas.json",
-    "proceso": "58",
-    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/tawantinsuyu_maravilla_21.png",
-    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Ollantaytambo as one compact monument: long stepped agricultural stone terraces climbing to a top platform with a wall of six enormous pink granite monoliths, a fieldstone storehouse with steep ichu thatch on one side. Inca architecture: walls of grey fieldstone or finely fitted polygonal stone blocks, trapezoidal doorways and trapezoidal niches, steep roofs of thick bundled golden ichu straw thatch with visible thickness and ragged edges. No crenellations, no battlements, no round towers, no conical tower caps, no timber framing, no wooden shingles, no roof tiles, no chimneys, no windows with frames. Team-color details, large and clearly visible from above: cloth bands along the terrace edges, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
-    "semilla": 21,
-    "forma": {
-     "modelo": "hy-mini-turbo",
-     "semilla": 12345,
-     "octree": 256
-    },
-    "caras": 6000,
-    "textura_px": 2048,
-    "mezcla": true,
-    "mascara": {
-     "tono": 22,
-     "faja": 0.15,
-     "cumbrera": 0.12
-    },
-    "rig": null,
-    "tipo": "edificio"
-   },
-   "color_equipo": {
-    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
-    "cobertura_pct": 4.1,
-    "luz_ref": 0.153
-   },
-   "rig": null,
-   "debilidades": "al pasar a 4×4 queda más alta que ancha",
-   "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "al pasar a 4×4 queda más alta que ancha"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "edificio",
    "modelo": "local/tawantinsuyu_qollqa",
    "fuente": "pipeline_local",
    "usos": [
@@ -4803,6 +4464,41 @@
   },
   {
    "grupo": "recinto",
+   "modelo": "recinto/adal_casa_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "adal",
+     "tipo": "casa",
+     "nombre": "Casa de patio",
+     "hito": false
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.adal_casa_kit",
+    "nota": "Casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): piedra revocada en ocre claro, dos cuerpos de techo plano con pretil y vigas que asoman, puerta de tablas con el toldo del equipo.",
+    "proceso": "100",
+    "piezas": [
+     "kit/harar_casa"
+    ],
+    "materiales": [],
+    "utileria": []
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): revoque ocre gastado, techo plano con pretil",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "casa de Harar hecha a mano en Blender (proceso/100, segunda tanda): revoque ocre gastado, techo plano con pretil"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
    "modelo": "recinto/adal_centro",
    "fuente": "recinto",
    "usos": [
@@ -4926,7 +4622,7 @@
   },
   {
    "grupo": "recinto",
-   "modelo": "recinto/adal_hito_economia",
+   "modelo": "recinto/adal_hito_economia_kit",
    "fuente": "recinto",
    "usos": [
     {
@@ -4938,10 +4634,11 @@
    ],
    "glb": null,
    "receta": {
-    "datos": "data/arte_recintos.json → recintos.adal_hito_economia",
-    "nota": "Hito de la abundancia: barrio de Harar con casas de piedra de techo plano y el mercado; el color del equipo, en la faja del muro. Sin mezquita: FLUX la pintó dos veces con cruz (proceso/66).",
-    "proceso": "66",
+    "datos": "data/arte_recintos.json → recintos.adal_hito_economia_kit",
+    "nota": "Hito de la abundancia (proceso/100, segunda tanda): barrio de Harar con casas de piedra revocada de techo plano hechas a mano (kit/harar_casa por reemplazo de local/adal_casa), el mercado y la mezquita encalada con su alminar (sagrada: sin color del equipo ni símbolos).",
+    "proceso": "100",
     "piezas": [
+     "kit/harar_mezquita",
      "local/adal_casa"
     ],
     "materiales": [
@@ -4958,10 +4655,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "sin mezquita: FLUX la pintó con cruz; Meshy con una referencia propia la daría",
+   "debilidades": "barrio de Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda)",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "sin mezquita: FLUX la pintó con cruz; Meshy con una referencia propia la daría"
+    "prioridad": "baja",
+    "motivo": "barrio de Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda)"
    },
    "en_uso": true
   },
@@ -5010,7 +4707,7 @@
   },
   {
    "grupo": "recinto",
-   "modelo": "recinto/adal_maravilla",
+   "modelo": "recinto/adal_maravilla_kit",
    "fuente": "recinto",
    "usos": [
     {
@@ -5022,10 +4719,11 @@
    ],
    "glb": null,
    "receta": {
-    "datos": "data/arte_recintos.json → recintos.adal_maravilla",
-    "nota": "Harar: el Jugol en anillo irregular con torres, la puerta torre y el caserío de techos planos alrededor del mercado (sin mezquita hasta tener una que no salga con cruz).",
-    "proceso": "66",
+    "datos": "data/arte_recintos.json → recintos.adal_maravilla_kit",
+    "nota": "Harar (proceso/100, segunda tanda): el Jugol en anillo irregular con torres, la puerta torre, la mezquita encalada con su alminar al medio (sagrada: sin color del equipo ni símbolos) y el caserío de techos planos (kit/harar_casa) alrededor del mercado.",
+    "proceso": "100",
     "piezas": [
+     "kit/harar_mezquita",
      "local/adal_casa",
      "local/adal_torre"
     ],
@@ -5041,10 +4739,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "Harar sin su mezquita (FLUX la pintó con cruz)",
+   "debilidades": "Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda); el alminar es uno solo y cuadrado [verificar la forma del siglo XVI]",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "Harar sin su mezquita (FLUX la pintó con cruz)"
+    "prioridad": "baja",
+    "motivo": "Harar con la mezquita y las casas hechas a mano en Blender (proceso/100, segunda tanda); el alminar es uno solo y cuadrado [verificar la forma del siglo XVI]"
    },
    "en_uso": true
   },
@@ -5178,7 +4876,7 @@
   },
   {
    "grupo": "recinto",
-   "modelo": "recinto/ayutthaya_torre",
+   "modelo": "recinto/ayutthaya_torre_kit",
    "fuente": "recinto",
    "usos": [
     {
@@ -5190,29 +4888,59 @@
    ],
    "glb": null,
    "receta": {
-    "datos": "data/arte_recintos.json → recintos.ayutthaya_torre",
-    "nota": "Fortín de río (2×2): cuadrado de ladrillo encalado con almenas en hoja y baluartes en las esquinas, la sala de la guardia adentro, un cañón y dos banderas. El pipeline lo cerró dos veces en una caja oscura (proceso/65).",
-    "proceso": "65",
+    "datos": "data/arte_recintos.json → recintos.ayutthaya_torre_kit",
+    "nota": "Torre de Ayutthaya (proceso/100, segunda tanda): la torre de ladrillo encalado del kit con bai sema, revoque gastado y paños del equipo, sobre un zócalo, con el pabellón de vigía de madera y techo de teja oscura en dos tramos. Reemplaza al recinto chico del pipeline que no daba el encalado.",
+    "proceso": "100",
     "piezas": [
-     "local/ayutthaya_almacen_mina"
+     "kit/pom_torre"
     ],
-    "materiales": [
-     "ladrillo_encalado"
-    ],
-    "utileria": [
-     "canon",
-     "estandarte"
-    ]
+    "materiales": [],
+    "utileria": []
    },
    "color_equipo": {
-    "metodo": "faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara",
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "el pipeline no da el encalado: dos intentos fallaron y quedó un recinto chico",
+   "debilidades": "torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella",
    "rehacer_meshy": {
-    "prioridad": "alta",
-    "motivo": "el pipeline no da el encalado: dos intentos fallaron y quedó un recinto chico"
+    "prioridad": "baja",
+    "motivo": "torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/birmanos_casa_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "birmanos",
+     "tipo": "casa",
+     "nombre": "Ein",
+     "hito": false
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.birmanos_casa_kit",
+    "nota": "Casa birmana sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda): postes de teca, piso de tablas con galería, paredes de esterilla de caña, techo de paja pardo a dos aguas (el de antes salió azul oscuro y se confundía con el equipo azul) y el toldo del equipo.",
+    "proceso": "100",
+    "piezas": [
+     "kit/birmana_casa"
+    ],
+    "materiales": [],
+    "utileria": []
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve"
    },
    "en_uso": true
   },
@@ -7176,6 +6904,47 @@
   },
   {
    "grupo": "recinto",
+   "modelo": "recinto/etiopia_maravilla_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "etiopia",
+     "tipo": "maravilla",
+     "nombre": "Fasil Gəbbi",
+     "hito": false
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.etiopia_maravilla_kit",
+    "nota": "Fasil Gəbbi (proceso/100, segunda tanda): el castillo de Fasilädäs hecho a mano en Blender (dos pisos de piedra parda, torres redondas con cúpula, la torre cuadrada alta, almenas de la edad de Gondar, ventanas en arco, escalera de afuera, toldos y gallardete del equipo) dentro del muro del recinto con el kit de la amba. Sin las iglesias del recinto.",
+    "proceso": "100",
+    "piezas": [
+     "kit/fasil"
+    ],
+    "materiales": [
+     "pirca_parda"
+    ],
+    "utileria": [
+     "caballo",
+     "fardos",
+     "tienda"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "castillo de Fasilädäs hecho a mano en Blender dentro del muro del kit (proceso/100, segunda tanda); falta el castillo de Iyasu I y los balcones de madera",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "castillo de Fasilädäs hecho a mano en Blender dentro del muro del kit (proceso/100, segunda tanda); falta el castillo de Iyasu I y los balcones de madera"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
    "modelo": "recinto/etiopia_remonta",
    "fuente": "recinto",
    "usos": [
@@ -8070,6 +7839,47 @@
   },
   {
    "grupo": "recinto",
+   "modelo": "recinto/mapuches_kawellu_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "rewe_caballeria",
+     "nombre": "Kawellu",
+     "hito": true
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_kawellu_kit",
+    "nota": "Kawellu (proceso/100, segunda tanda): el corral grande de la caballada con su cerco de palos sin labrar y los paños del equipo en la tranquera, una ruka chica del cuidador, bebedero y forraje. Reemplaza al galpón bajo que quedaba chato en 4×4.",
+    "proceso": "100",
+    "piezas": [
+     "local/mapuches_casa"
+    ],
+    "materiales": [
+     "palos"
+    ],
+    "utileria": [
+     "abrevadero",
+     "caballo",
+     "fardos"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "faja en el muro y paños de la puerta (Recintos._mat_equipo); piezas con su máscara",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "corral de la caballada armado con utilería del juego y la ruka del pipeline (proceso/100, segunda tanda)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "corral de la caballada armado con utilería del juego y la ruka del pipeline (proceso/100, segunda tanda)"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
    "modelo": "recinto/mapuches_maravilla",
    "fuente": "recinto",
    "usos": [
@@ -8151,6 +7961,80 @@
    "rehacer_meshy": {
     "prioridad": "media",
     "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/mapuches_rewe_malon_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "rewe_malon",
+     "nombre": "Malón del toqui",
+     "hito": true
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_rewe_malon_kit",
+    "nota": "Malón del toqui (proceso/100, segunda tanda): la ruka grande del toqui hecha a mano en Blender (paja hasta el suelo, en hileras, puerta baja con alero), caballetes con las lanzas de colihue y sus banderolas del equipo, monturas, el fogón de afuera y la caballada. Sin rewe: el altar es sagrado y no va junto a las armas.",
+    "proceso": "100",
+    "piezas": [
+     "kit/toqui_ruka"
+    ],
+    "materiales": [],
+    "utileria": [
+     "caballo"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "ruka del toqui y caballetes de lanzas hechos a mano en Blender (proceso/100, segunda tanda); la paja es una superficie lisa con hileras, sin mechones",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "ruka del toqui y caballetes de lanzas hechos a mano en Blender (proceso/100, segunda tanda); la paja es una superficie lisa con hileras, sin mechones"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/mapuches_weichan_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "weichan",
+     "nombre": "Gran weichan",
+     "hito": true
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_weichan_kit",
+    "nota": "Gran weichan (proceso/100, segunda tanda): el campo del alzamiento hecho a mano en Blender: ramada redonda de postes con techo cónico de paja, el ruedo de troncos alrededor del fogón y el anillo de lanzas de colihue clavadas con banderolas del equipo; la caballada afuera. Sin kultrun ni rewe (son de la machi y de la rogativa).",
+    "proceso": "100",
+    "piezas": [
+     "kit/weichan"
+    ],
+    "materiales": [],
+    "utileria": [
+     "caballo"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "ramada, ruedo y anillo de lanzas hechos a mano en Blender (proceso/100, segunda tanda)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "ramada, ruedo y anillo de lanzas hechos a mano en Blender (proceso/100, segunda tanda)"
    },
    "en_uso": true
   },
@@ -8980,10 +8864,10 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "la kallanka de adentro tiene ventanas de aire europeo",
+   "debilidades": "kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline",
    "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "la kallanka de adentro tiene ventanas de aire europeo"
+    "prioridad": "baja",
+    "motivo": "kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline"
    },
    "en_uso": true
   },
@@ -9064,10 +8948,48 @@
     "cobertura_pct": null
    },
    "rig": null,
-   "debilidades": "muros, torres y puertas del kit de murallas de Blender (proceso/100); las piezas de adentro siguen siendo modelos del pipeline más chicos",
+   "debilidades": "la kallanka de adentro es la hecha a mano en Blender (proceso/100, segunda tanda; reemplazo de local/tawantinsuyu_kallanka): pirca, puertas trapezoidales, sin ventanas, ichu a dos aguas",
    "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural"
+    "prioridad": "baja",
+    "motivo": "la kallanka de adentro es la hecha a mano en Blender (proceso/100, segunda tanda; reemplazo de local/tawantinsuyu_kallanka): pirca, puertas trapezoidales, sin ventanas, ichu a dos aguas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/tawantinsuyu_maravilla_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "maravilla",
+     "nombre": "Ollantaytambo",
+     "hito": false
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.tawantinsuyu_maravilla_kit",
+    "nota": "Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): cinco andenes de pirca con la escalera al medio, la portada trapezoidal, el muro de los seis monolitos de riolita rosada con las lajas entre ellos (sagrado: sin color), bloques sin terminar y dos salas de pirca con techo de ichu (cortinas del equipo). Ancho y bajo para la huella de 4×4, sin estirar.",
+    "proceso": "100",
+    "piezas": [
+     "kit/ollantaytambo"
+    ],
+    "materiales": [],
+    "utileria": [
+     "llama",
+     "vasijas"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): andenes, escalera, portada, los seis monolitos y salas de ichu; ancho y bajo para 4×4. Falta el pueblo de abajo (las kancha del llano) y los depósitos del cerro",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Ollantaytambo hecho a mano en Blender (proceso/100, segunda tanda): andenes, escalera, portada, los seis monolitos y salas de ichu; ancho y bajo para 4×4. Falta el pueblo de abajo (las kancha del llano) y los depósitos del cerro"
    },
    "en_uso": true
   },
@@ -13013,6 +12935,47 @@
   },
   {
    "grupo": "sin_uso",
+   "modelo": "local/adal_casa",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/adal_casa.glb",
+   "receta": {
+    "clave": "adal_casa",
+    "archivo_piezas": "proceso/66-todo-en-3d-local/piezas_66.json",
+    "proceso": "66",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_66/adal_casa_41.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A two-storey Harari stone house (gey gar): a plain rectangular block of rough stone plastered in ochre and white, a flat roof with a low parapet, a small carved wooden door and two tiny windows. Architecture of Harar and the Adal Sultanate in the Horn of Africa, 16th century: rectangular houses of rough stone set in mud, plastered in ochre and white, flat roofs with a low parapet, small wooden doors and tiny windows; tents of woven goat hair for the army. No domes on houses, no gothic arches, no tiles. Team-color details, large and clearly visible from above: a cloth curtain in the doorway and a cloth band under the roof parapet, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.",
+    "semilla": 41,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 4500,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 15,
+     "faja": 0.15
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 16.7,
+    "luz_ref": 0.1318
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
    "modelo": "local/adal_tienda",
    "fuente": "pipeline_local",
    "usos": [],
@@ -13314,6 +13277,47 @@
     "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
     "cobertura_pct": 17.0,
     "luz_ref": 0.1681
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
+   "modelo": "local/birmanos_casa",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/birmanos_casa.glb",
+   "receta": {
+    "clave": "birmanos_casa",
+    "archivo_piezas": "proceso/66-todo-en-3d-local/piezas_66.json",
+    "proceso": "66",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_66/birmanos_casa_41.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A Burmese house (ein) of dark brown teak raised on wooden stilts, walls of woven bamboo mats, a steep gable roof of dark thatch, a wooden ladder up to the door, a small veranda. Burmese architecture of the Toungoo and Konbaung kingdoms on the Irrawaddy: dark brown teak wood, houses raised on stilts, steep gable roofs of dark wooden shingles or thatch, tiered roofs (pyatthat) with carved wooden finials, white and gold bell-shaped stupas. Not Thai: no prang towers. Roofs never red or orange. Team-color details, large and clearly visible from above: a cloth curtain in the doorway and a cloth hanging over the veranda rail, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.",
+    "semilla": 41,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 4500,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 15,
+     "faja": 0.15
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 27.4,
+    "luz_ref": 0.0442
    },
    "debilidades": "versión vieja o intento descartado",
    "rehacer_meshy": {
@@ -13830,6 +13834,48 @@
   },
   {
    "grupo": "sin_uso",
+   "modelo": "local/etiopia_maravilla",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/etiopia_maravilla.glb",
+   "receta": {
+    "clave": "etiopia_maravilla",
+    "archivo_piezas": "data/gen3d_piezas.json",
+    "proceso": "58",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/etiopia_maravilla_21.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Fasil Ghebbi: a large two-story castle of brown stone with round domed corner towers and a tall square tower with a flat roof. Ethiopian highland architecture of the 16th and 17th centuries: round houses with walls of brown fieldstone or wattle and daub and steep conical grass thatch roofs; royal tents; in Gondar, castles of brown stone with round corner towers topped by small domes. No gothic arches, no roof tiles, no European crenellated keeps. Team-color details, large and clearly visible from above: cloth awnings over the upper windows and pennants on the towers, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
+    "semilla": 21,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 6000,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 18,
+     "faja": 0.15,
+     "cumbrera": 0.08
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 24.1,
+    "luz_ref": 0.052
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
    "modelo": "local/etiopia_remonta",
    "fuente": "pipeline_local",
    "usos": [],
@@ -14296,6 +14342,89 @@
   },
   {
    "grupo": "sin_uso",
+   "modelo": "local/mapuches_rewe_caballeria_65b",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/mapuches_rewe_caballeria_65b.glb",
+   "receta": {
+    "clave": "mapuches_rewe_caballeria_65b",
+    "archivo_piezas": "proceso/65-recintos-locales/piezas_65.json",
+    "proceso": "65",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_65/mapuches_rewe_caballeria_32.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Mapuche horse shelter of southern Chile: a long low open-sided shelter of rough unworked wooden poles with a thick rounded roof of golden grass thatch, the roof ridge smooth and plain; in front, a hitching rail of rough poles with sheepskin saddle pads and rawhide ropes. No cross, no religious symbol, no finial, no pole or ornament on top of the roof, no stone, no tiles, no planks, no windows. Team-color details, large and clearly visible from above: woolen saddle blankets hanging over the hitching rail, painted in one flat uniform pure bright red, the only red in the picture; everything else keeps its natural tones. One single building as a 3D model reference: three-quarter view from above at about 40 degrees, so the top, the front and one side are all visible and the depth reads clearly; the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people, no cast shadow.",
+    "semilla": 32,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 6000,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 15,
+     "faja": 0.15,
+     "cumbrera": 0.08
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 23.7,
+    "luz_ref": 0.1031
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
+   "modelo": "local/mapuches_rewe_malon",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/mapuches_rewe_malon.glb",
+   "receta": {
+    "clave": "mapuches_rewe_malon",
+    "archivo_piezas": "data/gen3d_piezas.json",
+    "proceso": "58",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/mapuches_rewe_malon_21.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A large oval ruka with a thick grass thatch roof and a tall bundle of colihue cane lances leaning against it. Mapuche architecture of southern Chile: oval ruka houses of wooden poles and woven branches with a thick rounded roof of golden grass thatch reaching almost to the ground, one low doorway; rough unworked wooden pole fences. No stone masonry, no roof tiles, no gable roofs of planks, no crenellations, no windows. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
+    "semilla": 21,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 6000,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 18,
+     "faja": 0.2
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 16.7,
+    "luz_ref": 0.0633
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
    "modelo": "local/mapuches_weichafe",
    "fuente": "pipeline_local",
    "usos": [],
@@ -14323,6 +14452,47 @@
    "color_equipo": {
     "metodo": "sin máscara: solo el estandarte del juego (CivMeshes.bandera_para)",
     "cobertura_pct": 0
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
+   "modelo": "local/mapuches_weichan",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/mapuches_weichan.glb",
+   "receta": {
+    "clave": "mapuches_weichan",
+    "archivo_piezas": "data/gen3d_piezas.json",
+    "proceso": "58",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/mapuches_weichan_21.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A war council shelter: a round open-sided shelter on posts with a conical grass thatch roof, a ring of tall colihue lances standing upright around it. Mapuche architecture of southern Chile: oval ruka houses of wooden poles and woven branches with a thick rounded roof of golden grass thatch reaching almost to the ground, one low doorway; rough unworked wooden pole fences. No stone masonry, no roof tiles, no gable roofs of planks, no crenellations, no windows. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
+    "semilla": 21,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 6000,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 18,
+     "faja": 0.2
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 29.7,
+    "luz_ref": 0.0312
    },
    "debilidades": "versión vieja o intento descartado",
    "rehacer_meshy": {
@@ -14821,6 +14991,48 @@
     "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
     "cobertura_pct": 2.4,
     "luz_ref": 0.0622
+   },
+   "debilidades": "versión vieja o intento descartado",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "no se usa"
+   },
+   "en_uso": false
+  },
+  {
+   "grupo": "sin_uso",
+   "modelo": "local/tawantinsuyu_maravilla",
+   "fuente": "pipeline_local",
+   "usos": [],
+   "glb": "assets/generados/modelos/local/tawantinsuyu_maravilla.glb",
+   "receta": {
+    "clave": "tawantinsuyu_maravilla",
+    "archivo_piezas": "data/gen3d_piezas.json",
+    "proceso": "58",
+    "referencia": "/mnt/games/01_Projects/comfyui/output/edificios_58_v2/tawantinsuyu_maravilla_21.png",
+    "prompt": "Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. Ollantaytambo as one compact monument: long stepped agricultural stone terraces climbing to a top platform with a wall of six enormous pink granite monoliths, a fieldstone storehouse with steep ichu thatch on one side. Inca architecture: walls of grey fieldstone or finely fitted polygonal stone blocks, trapezoidal doorways and trapezoidal niches, steep roofs of thick bundled golden ichu straw thatch with visible thickness and ragged edges. No crenellations, no battlements, no round towers, no conical tower caps, no timber framing, no wooden shingles, no roof tiles, no chimneys, no windows with frames. Team-color details, large and clearly visible from above: cloth bands along the terrace edges, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.",
+    "semilla": 21,
+    "forma": {
+     "modelo": "hy-mini-turbo",
+     "semilla": 12345,
+     "octree": 256
+    },
+    "caras": 6000,
+    "textura_px": 2048,
+    "mezcla": true,
+    "mascara": {
+     "tono": 22,
+     "faja": 0.15,
+     "cumbrera": 0.12
+    },
+    "rig": null,
+    "tipo": "edificio"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader",
+    "cobertura_pct": 4.1,
+    "luz_ref": 0.153
    },
    "debilidades": "versión vieja o intento descartado",
    "rehacer_meshy": {

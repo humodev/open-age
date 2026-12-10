@@ -100,6 +100,9 @@ static func _mat_equipo(team: Color) -> StandardMaterial3D:
 ## Una pieza GLB del pipeline local, escalada a `lado` × size en su lado horizontal mayor.
 static func _pieza(pz: Dictionary, size: float, team: Color, suelo_y: Callable) -> Node3D:
 	var nombre := str(pz.get("modelo", ""))
+	var rem := MurallaKit.modelo_de_pieza(nombre) # --- proceso 100 (segunda tanda) --- la pieza GLB rehecha a mano
+	if not rem.is_empty():
+		nombre = "kit/" + rem
 	if nombre.begins_with("kit/"): # --- proceso 100 --- edificio hecho a mano (assets/generados/arquitectura)
 		return _pieza_kit(pz, nombre.trim_prefix("kit/"), size, team, suelo_y)
 	var eq: Variant = pz.get("equipo", true)

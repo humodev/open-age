@@ -28,7 +28,7 @@
    "monasterio": "local/etiopia_monasterio",
    "amba": "local/etiopia_amba",
    "gondar": "local/etiopia_gondar",
-   "maravilla": "local/etiopia_maravilla",
+   "maravilla": "recinto/etiopia_maravilla_kit",
    "fortaleza": "recinto/etiopia_fortaleza",
    "remonta": "recinto/etiopia_remonta",
    "alianza": "local/etiopia_alianza_65a",

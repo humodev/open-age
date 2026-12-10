@@ -19,7 +19,7 @@
   "techo": "#4e3322",
   "acento": "#d9a92b",
   "modelos": {
-   "casa": "local/birmanos_casa",
+   "casa": "recinto/birmanos_casa_kit",
    "cuartel": "local/birmanos_cuartel",
    "centro": "recinto/birmanos_centro",
    "torre": "recinto/birmanos_torre",
