@@ -1,4 +1,4 @@
-Running as unit: run-p3796734-i3810918.scope; invocation ID: 002c2b7738f44adcbad5df7b1d219739
+Running as unit: run-p3888815-i3893742.scope; invocation ID: 77ddc33b8add4f8e8419e1d36848f78f
 Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
 
 OK    tawantinsuyu: tres pares de hitos 

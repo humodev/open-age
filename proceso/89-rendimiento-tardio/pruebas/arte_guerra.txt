@@ -1,4 +1,4 @@
-Running as unit: run-p3796527-i3810877.scope; invocation ID: 1a7b082b5a8b466aa5af39d66401f9bb
+Running as unit: run-p3888652-i3887676.scope; invocation ID: 23d7902bcba1462183c8b320b3bb0a9a
 Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
 
 arte-1 · Economía temprana
@@ -10,9 +10,9 @@ arte-1: victoria a los 4:23 · medalla: oro
 arte-2 · Defensa
   1:29 objetivo hecho o1
   2:59 objetivo hecho o2
-  5:01 objetivo hecho o3
-  5:01 MISIÓN victoria 
-arte-2: victoria a los 5:01 · medalla: oro 
+  4:57 objetivo hecho o3
+  4:57 MISIÓN victoria 
+arte-2: victoria a los 4:57 · medalla: oro 
 arte-3 · Contadores
   1:09 objetivo hecho o1
   2:23 objetivo hecho o2

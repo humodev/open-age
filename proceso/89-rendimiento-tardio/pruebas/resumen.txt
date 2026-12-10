@@ -1,0 +1,13 @@
+civ_smoke exit 0
+campaign_smoke exit 0
+arte_guerra exit 0
+hitos_unicos exit 0
+red exit 0
+red_relevo exit 0
+red_condiciones exit 0
+guardado exit 0
+salud_ia exit 0
+tutorial_letra exit 0
+tutorial_indefenso exit 0
+movimiento_qol exit 0
+FIN

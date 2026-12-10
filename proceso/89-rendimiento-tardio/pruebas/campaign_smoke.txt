@@ -1,4 +1,4 @@
-Running as unit: run-p3795570-i3792242.scope; invocation ID: 02437289d61349f1b36328d23a8dd14d
+Running as unit: run-p3887996-i3887673.scope; invocation ID: a97391b3f1714613adb9b07b289ac458
 Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
 
 arte-1           Economía temprana             3:00 resultado=(abierta) o1:activo o2:activo o3:activo

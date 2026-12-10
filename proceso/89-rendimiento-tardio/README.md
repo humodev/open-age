@@ -8,24 +8,32 @@ Del equipo técnico, tras el análisis del FFA de AoE4 (`docs/analisis/aoe4-vide
 
 ## Resumen
 
-| | Antes | Después |
+Medido sobre `main` después de mezclarlo (mapas de `proceso/92`, observador): «antes» es la simulación de `main`, «después» la de esta rama, las dos con `tools/perfil_sim.gd --plano` (solo la simulación) en la misma tanda, con la máquina más tranquila (carga 4: un torneo de otro agente y el menú del autor).
+
+| | Antes (`main`) | Después |
 |---|---|---|
-| **FFA de 8 con 200, minuto 40** (mediana / p95 del minuto) | 96 / 117 ms | **58 / 79 ms** |
-| FFA de 8, el peor minuto (mediana / p95) | 96 / 117 (m40) | **58 / 85** (m35 / m29) |
-| FFA de 8, toda la partida (promedio · p95 · peor) | 52,9 · 102,4 · 230 ms | **32,8 · 68,2 · 164 ms** |
-| FFA de 8, ×4 alcanza hasta | minuto 12 | **minuto 17** |
-| **4 contra 4, minuto 40** (mediana / p95) | 89 / 121 ms | **55 / 85 ms** |
-| 4 contra 4, ×4 alcanza hasta | minuto 11 | **minuto 16** |
-| 4 contra 4 tardío en pantalla (fps) | PENDIENTE | PENDIENTE |
-| `bench` (200 peleando) | 12,6 ms | PENDIENTE |
-| Hash de `test_determinism` (1 contra 1) | 960404 | **960404** |
+| **FFA de 8 con 200, minuto 40** (mediana / p95 del minuto) | 94 / 117 ms | **59 / 76 ms** |
+| FFA de 8, minutos 10 · 20 · 30 (mediana / p95) | 19/26 · 51/65 · 74/95 | **12/17 · 30/39 · 52/70** |
+| FFA de 8, el peor minuto (mediana / p95) | 94 / 117 (m40) | **62 / 85** (m34) |
+| FFA de 8, toda la partida (promedio · p95 · peor tick) | 51,9 · 101,0 · 216 ms | **33,0 · 69,1 · 231 ms** |
+| FFA de 8, ×4 alcanza hasta | minuto 12 | **minuto 16** |
+| **4 contra 4, minuto 40** (mediana / p95) | 83 / 110 ms | **49 / 74 ms** |
+| 4 contra 4, el peor minuto (mediana / p95) | 83 / 110 (m40) | **57 / 86** (m35) |
+| 4 contra 4, ×4 alcanza hasta | minuto 11 | **minuto 17** |
+| 4 contra 4 tardío en pantalla, ×1 (`tools/fps_partida.gd`, antes de mezclar) | 5,9 fps · simulación 105 ms por cuadro | **8,0 fps** · 61 ms |
+| `bench` (200 peleando) | 5,10 ms | **4,11 ms** |
+| Hash de `test_determinism` | 599034214 | **599034214** |
 
-Medido con `tools/perfil_sim.gd --plano` (solo la simulación, sin envoltorios) en la máquina del autor (12 hilos). **Ojo con el ruido:** desde la segunda hora corrían a la par pruebas y torneos de otros agentes (`carga_4v4`, `torneo_estilos`, `economia`, `equipos`); las cifras de «después» se tomaron con la máquina más cargada que las de «antes», así que la mejora real es igual o mayor.
+**La meta del FFA** (mediana bajo 60, p95 bajo 100): el p95 queda bajo 100 en toda la partida (el peor minuto, 85); la mediana, bajo 60 en el minuto 40 y en todo lo anterior al 32, y en **60–62 entre el 32 y el 35** (la partida tiene ahí ~1300 unidades y ~1000 edificios). El 4 contra 4 queda bajo 60 de mediana en toda la partida.
 
-En dos pasos:
+Dos pasos:
 
-1. **Resultados idénticos** (pasos 1 y 2): el mismo hash a los 40 minutos en el FFA de 8 (3556673219) y en `test_determinism` (960404). Minuto 40: mediana **96 → 69 ms**, p95 117 → 96.
-2. **La pensada liviana de la IA** (paso 3, `reglas.ia_turnos`): con 6 IA o más, una de cada dos pensadas es completa y la otra solo reparte aldeanos, entrena aldeanos, levanta casas y mira la campana. **Cambia el resultado** de las partidas de 6 o más IA (hash nuevo del FFA de 8: 2847384268; del 4 contra 4: 2473846138); en 1 contra 1 y hasta 5 IA no cambia nada (960404). Minuto 40: **69 → 58 ms**.
+1. **Resultados idénticos** (cambios 1 a 11 de la sección 2): el mismo hash que `main` en el FFA de 8 a 15 minutos (4138529596) y, antes de mezclar, a 40 (3556673219), y 599034214 en `test_determinism`. Solo eso: FFA minuto 40 de 96 a 69 ms, el promedio de 15 minutos de 16,6 a 12,8.
+2. **Lo que cambia resultados:**
+   - **la pensada liviana de la IA** (`reglas.ia_turnos`, solo con 6 IA o más): una de cada dos pensadas es completa;
+   - **la caché de caminos guarda una copia** (arregla una diferencia entre la partida continua y la cargada de una foto, sección 4).
+
+   Hash nuevo del FFA de 8: 2696431502; del 4 contra 4: 2130169221. El 1 contra 1 no cambia: 599034214.
 
 ## 1. Medida inicial
 
@@ -91,17 +99,41 @@ Con eso la IA seguía siendo un cuarto del tick ([perfil del paso 1](datos/paso1
 
 La liviana (`SimAI._think_light`) hace lo que no puede esperar medio segundo más: reparte los aldeanos ociosos, entrena aldeanos en los centros (con lo apartado en la última completa fuera del presupuesto), levanta casas y mira la campana. Edificios, tropa, investigaciones, mercado, comercio, sitios y el resto van en la completa, una de cada dos (`reglas.ia_turnos.completa_cada`). Solo desde 6 IA (`desde_ias`): el 1 contra 1, el 2 contra 2 y el 1 contra 4 no cambian.
 
-La población del minuto 20 es más baja en las dos partidas «después», pero es otra partida (otro hash): en el minuto 40 los ocho llegan a 1372 de población contra 1459. PENDIENTE salud y civ_smoke.
+La población del minuto 20 es más baja en las partidas «después», pero es otra partida (otro hash); en el minuto 40 los ocho suman 1372 de población contra 1459. Las IA siguen sanas: `civ_smoke`, `hitos_unicos` y `salud_ia` dan lo mismo que en `main` (`salud_ia` marca los mismos 4 avisos que en `main`, que ya estaban). Esas pruebas tienen menos de 6 IA, así que no pasan por la liviana. En partidas de 6 o más IA, la medida está en la tabla de arriba.
 
 ## 3. La otra mitad del hilo
 
-`proceso/79` dejó la simulación en un hilo que corre mientras la vista se mueve con la foto (`dibujar`, ~8 ms) y se espera dentro del cuadro, porque la interfaz lee la simulación viva desde unos treinta lugares (y en realidad son más: `main.gd` la nombra 364 veces, `controller.gd` 190, `hud.gd` 98).
+`proceso/79` dejó la simulación en un hilo que corre mientras la vista se mueve con la foto (`dibujar`, ~11 ms) y se espera dentro del cuadro, porque la interfaz lee la simulación viva. Contado ahora: **1625 lecturas de `sim.` en 54 archivos** de `src/game` (`main` 381, `controller` 191, `world_view` 124, `hud` 100, `panel_fin` 59, `consejos` 58, las capas del mundo, la ficha, los paneles y el observador nuevo). Pasar todo eso a una foto no entra en esta etapa.
 
-PENDIENTE
+Lo que se probó, en `main.gd` y `SimHilo` (`--sim-solapa=dibujo|vista`, `data/rendimiento.json → simulacion_mientras_dibuja`):
+
+- **Lanzar los ticks en `RenderingServer.frame_pre_draw` y esperarlos en `frame_post_draw`.** Para entonces ya corrieron los procesos, las llamadas diferidas, los `_draw` y los temporizadores, y hasta el cuadro siguiente nada de la interfaz lee `sim`. Así la simulación corre mientras el motor dibuja. Se publica al terminar el dibujo, antes de la entrada del cuadro siguiente.
+- **Si el motor no dibuja** (ventana minimizada o sin ventana), el lote corre al cuadro siguiente como antes.
+
+Medido en el 4 contra 4 tardío ([con dibujo](pruebas/fps_despues_dibujo.txt), [con vista](pruebas/fps_despues_vista.txt)): **8,0 contra 7,9 fps**. En el hilo principal el dibujo del motor cuesta ~5 ms (la GPU va aparte) y mover la vista ~11, así que no se gana nada. Queda apagado por defecto y como opción.
+
+Lo que sí subió los cuadros fue la simulación: [antes](pruebas/fps_antes.txt) 5,9 fps con 105 ms de simulación por cuadro, [después](pruebas/fps_despues_vista.txt) 8,0 con 61 ms. La espera al hilo bajó de 95 a 54 ms por cuadro. El cuadro sigue esperando a la simulación, y para pasar de ahí hace falta que la interfaz lea una foto.
+
+**Paso siguiente** (una etapa propia): una foto por sistema de la interfaz, armada al publicar el tick. El hud necesita recursos, población, edad, colas y avisos. El control, lo elegido y lo que está bajo el mouse (ya usa las sombras de la vista). Los paneles y el observador, las cuentas por jugador. El minimapa ya lee la vista. Las órdenes ya van por el buzón. Con eso el hilo puede seguir de un cuadro al otro.
 
 ## 4. Pruebas
 
-PENDIENTE
+Todas sobre la rama mezclada con `main` ([salidas](pruebas/)):
+
+| Prueba | Resultado |
+|---|---|
+| `test_determinism` | OK, hash **599034214** (igual que `main`) |
+| `bench` | 4,11 ms por tick (`main`: 5,10) |
+| `civ_smoke`, `campaign_smoke`, `arte_guerra`, `hitos_unicos` (0 fallas) | OK |
+| `tutorial_letra` (letra e indefenso), `movimiento_qol --estricto` | OK |
+| `red`, `red_relevo`, `red_condiciones` | OK, sin desincronizaciones |
+| `guardado` | **OK, todas**: también «foto campaña etiopía 1», que fallaba desde `proceso/79` (la caché de caminos, ver Tropiezos) |
+| `salud_ia` | Los mismos 4 avisos que en `main` (ejército chico o sin mercado al minuto 15) |
+| Autotest con ventana, `--civ=tawantinsuyu --terreno=llano` | **AUTOTEST: OK** |
+
+Captura de una partida normal (tawantinsuyu, llano):
+
+![Captura](img/captura.jpg)
 
 ## Tropiezos
 
@@ -110,7 +142,10 @@ PENDIENTE
 - Los envoltorios del perfil cuestan: con `--detalle` (unos 2,5 µs por llamada envuelta, cinco por aldeano) la recolección parecía el doble. Las comparaciones de tiempo van sin envoltorios (`--plano`).
 - El cambio de alcance (200 en lugar de 400) llegó con la primera medida de 400 hecha: se rehízo todo con 200.
 - Otros agentes corrían pruebas pesadas a la par desde la segunda hora (ver Resumen).
-- Pensar todo cada 10 ticks bajaba el tick a 52 ms pero dejaba a las IA con 18 % menos población al minuto 20 (entrenaban aldeanos y casas cada un segundo): se descartó por la liviana.
+- Pensar todo cada 10 ticks bajaba el tick a 52 ms, pero dejaba a las IA con 18 % menos población al minuto 20 (entrenaban aldeanos y casas cada un segundo). Se descartó por la liviana. La primera liviana no levantaba casas, y las IA quedaban topadas.
+- **`tests/guardado.gd` falló en «foto 4v4»** (la foto de la partida continua y la de la cargada no daban los mismos bytes, aunque sí el mismo hash). `tools/foto_diff.gd` (nueva) compara las dos fotos variable por variable y encontró la caché de caminos de `SimMap`. El camino que se guarda es el mismo arreglo que pasa a ser `e.path` de quien lo pidió, y `e.path.clear()` vaciaba el guardado. En la partida cargada de una foto son dos arreglos distintos, así que siguen distinto. El error venía de antes: es el mismo de «foto campaña etiopía 1», que fallaba en `main` desde `proceso/79`. Con una copia en la caché, las dos dan OK. Es un riesgo real de desincronización al reconectar en red.
+- Un corte por límite de uso detuvo la última tanda de medidas. Mientras tanto, `main` sumó los mapas de `proceso/92`, el observador, los materiales y los paneles: se mezcló y se volvió a medir todo sobre `main`. El FFA de 8 y el 4 contra 4 de `perfil_sim` dan en `main` el mismo hash que antes (los mapas nuevos no tocan el llano grande).
+- `perfil_sim` envolvía `_enemy_military`, que `main` no tiene, y no cargaba con la simulación de `main`: se sacó ese envoltorio.
 
 ## Cómo repetirlo
 
@@ -119,6 +154,8 @@ godot --headless --path . -s tools/perfil_sim.gd -- --partida=ffa8 --minutos=40 
 godot --headless --path . -s tools/perfil_sim.gd -- --partida=ffa8 --minutos=40 --ia-detalle  # por sistema
 godot --headless --path . -s tools/perfil_sim.gd -- --partida=ffa8 --pob=400 --minutos=40      # la de proceso/88
 godot --headless --path . -s tools/perfil_sim.gd -- --partida=4v4 --minutos=40 --plano
+godot --path . -s tools/fps_partida.gd -- --cargar=user://pruebas/p89_tardia_4v4.json --mute --rondas=4 [--sim-solapa=dibujo]
+godot --headless --path . -s tools/foto_diff.gd     # qué variable hace distintas dos fotos del mismo estado
 ```
 
 ## Commits
