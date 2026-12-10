@@ -8,7 +8,7 @@ extends RefCounted
 ##   si no caminó en el tick anterior, arranca de cero (los de a pie arrancan casi de una). Al
 ##   acercarse al final del paso (la distancia que queda), frena con `frena_pct` (A5: el frenado).
 ##   Clases en `reglas.aceleracion`: pie, montado, elefante.
-## - **Carga**: quien tiene `carga` en sus datos suma la distancia que recorre en línea casi recta
+## - **Carga**: quien tiene `carga_monta` en sus datos suma la distancia que recorre en línea casi recta
 ##   hacia su blanco (`reglas.carga.recta_coseno`); si llega con `min_dist` o más y lleva
 ##   `recarga_ms` sin pelear, el primer golpe suma `extra` (y frena al blanco `frena_ms`). El
 ##   lancero (función `linea`, a pie) plantado la anula y devuelve un golpe. El elefante de guerra
@@ -58,7 +58,7 @@ func vel(e: SimEntity, spd: int, dx: int, dy: int, d: int) -> int:
 
 ## Suma la carrera de la carga: pasos casi derechos hacia el blanco.
 func _carga_paso(e: SimEntity, dx: int, dy: int, d: int, v: int) -> void:
-	if not e.def.has("carga") and not e.def.has("pisoton"):
+	if not e.def.has("carga_monta") and not e.def.has("pisoton"):
 		return
 	if e.order != O.ATTACK and e.order != O.ATTACK_MOVE:
 		e.carga_d = 0
@@ -81,7 +81,7 @@ func _carga_paso(e: SimEntity, dx: int, dy: int, d: int, v: int) -> void:
 
 ## ¿Está lista la carga? Recorrió la distancia y viene de un rato sin pelear.
 func lista(a: SimEntity) -> bool:
-	var c: Dictionary = a.def.get("carga", a.def.get("pisoton", {}))
+	var c: Dictionary = a.def.get("carga_monta", a.def.get("pisoton", {}))
 	if c.is_empty() or not sim.data.reglas.has("carga"):
 		return false
 	var rg: Dictionary = sim.data.reglas["carga"]
@@ -115,7 +115,7 @@ func golpe(a: SimEntity, t: SimEntity) -> int:
 	if a.def.has("pisoton"):
 		_pisoton(a, t)
 		return 0
-	var c: Dictionary = a.def["carga"]
+	var c: Dictionary = a.def["carga_monta"]
 	t.slow_until = maxi(t.slow_until, sim.tick + int(c.get("frena_ms", 0)) / sim.tick_ms)
 	sim.events.append({"t": "carga", "a": a.id, "b": t.id})
 	return int(c.get("extra", 0))

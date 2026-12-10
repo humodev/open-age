@@ -3024,7 +3024,7 @@ func _hit(a: SimEntity, t: SimEntity, alojada: bool = false) -> void:
 	if a.def.has("carga_golpe") and t.is_unit() and tick - a.last_combat >= int(a.def["carga_golpe"]["espera_ms"]) / tick_ms:
 		atk += int(a.def["carga_golpe"]["extra"])
 		t.slow_until = maxi(t.slow_until, tick + int(a.def["carga_golpe"]["frena_ms"]) / tick_ms)
-	elif a.is_unit() and (a.def.has("carga") or a.def.has("pisoton")): # --- proceso/97 (A4) --- carga, lancero, pisotón
+	elif a.is_unit() and (a.def.has("carga_monta") or a.def.has("pisoton")): # --- proceso/97 (A4) --- carga, lancero, pisotón
 		atk += carga.golpe(a, t)
 		if not a.alive:
 			return

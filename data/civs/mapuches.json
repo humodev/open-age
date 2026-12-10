@@ -115,7 +115,7 @@
    },
    "edad_min": 1
   },
-  "jinete": { "carga": {"extra": 10, "frena_ms": 500}, "nombre": "Kona montado", "edad_min": 2, "costo": {"alimento": 80, "riqueza": 55}}
+  "jinete": { "carga_monta": {"extra": 10, "frena_ms": 500}, "nombre": "Kona montado", "edad_min": 2, "costo": {"alimento": 80, "riqueza": 55}}
  },
  "edificios": {
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
