@@ -1,8 +1,8 @@
 {
 	"_nota": "Proceso 79 (C-122 a): la simulación en su propio hilo. --sim-hilo=0|1 lo cambia sin tocar este archivo.",
 	"simulacion_en_hilo": true,
-	"_nota_solapa": "Proceso 89: con el hilo, los ticks corren mientras el motor dibuja (de frame_pre_draw a frame_post_draw) y no solo mientras se mueve la vista. --sim-solapa=dibujo|vista lo cambia.",
-	"simulacion_mientras_dibuja": true,
+	"_nota_solapa": "Proceso 89: con true, los ticks corren mientras el motor dibuja (de frame_pre_draw a frame_post_draw) en lugar de mientras se mueve la vista. Medido en el 4 contra 4 tardío: el dibujo del motor en el hilo principal cuesta ~5 ms y mover la vista ~11, así que no gana (8,0 contra 7,9 fps); queda apagado hasta que la interfaz lea una foto. --sim-solapa=dibujo|vista lo cambia.",
+	"simulacion_mientras_dibuja": false,
 	"vista": {
 		"_nota": "WorldView: las unidades fuera de la pantalla se mueven una vez por tick y no se animan; el margen (en casillas) es cuánto fuera del borde se sigue dibujando cada cuadro.",
 		"margen_pantalla": 2.5
