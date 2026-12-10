@@ -17,10 +17,16 @@ func _init() -> void:
 		var kv := a.trim_prefix("--").split("=")
 		if kv[0] == "minutos":
 			minutes = int(kv[1])
+	# --- proceso/104 --- cada parte suelta sus partidas al terminar: sin esto quedaban todas vivas
+	# a la vez (ciclos de referencias) y la prueba llegaba a 1,9 GB.
 	_recursos()
+	Sim.soltar_todas()
 	_ubicacion()
+	Sim.soltar_todas()
 	_hitos()
+	Sim.soltar_todas()
 	_sitios()
+	Sim.soltar_todas()
 	_tiempo(minutes)
 	print("OPCIONES DE PARTIDA: ", "OK" if fails == 0 else "%d fallas" % fails)
 	quit(1 if fails > 0 else 0)

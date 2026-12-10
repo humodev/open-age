@@ -1,0 +1,18 @@
+Running as unit: memtest-a124-114173.scope; invocation ID: 53e623f001104a65a99d6f1dbcf5bbe3
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+SIMULACION: en hilo, entre cuadros
+soldado: lancero · muro: empalizada · base (22, 22)
+cursor: aldeanos, junto al centro            164 iguales ·   0 no se sabe · 0 distintos 
+cursor: aldeanos, junto a la muralla         164 iguales ·   0 no se sabe · 0 distintos 
+cursor: tropas, junto a las enemigas         163 iguales ·   0 no se sabe · 0 distintos 
+cursor: tropas, junto a la muralla (adarve)  164 iguales ·   0 no se sabe · 0 distintos 
+obra: casa                                   119 iguales ·  45 no se sabe · 0 distintos 
+obra: granja                                 129 iguales ·  35 no se sabe · 0 distintos 
+obra: cuartel                                121 iguales ·  43 no se sabe · 0 distintos 
+obra: obra_mantelete                         121 iguales ·  42 no se sabe · 0 distintos 
+trazo: empalizada (10 casillas)               25 iguales ·   0 no se sabe · 0 distintos 
+CONTROL_CRUZA: 1170 iguales, 165 no se sabe, 0 distintos · al_publicar 73596 µs en total
+ok    lo guardado coincide con la simulación viva
+ok    casi todo lo que rodea al mouse quedó guardado
+CONTROL_CRUZA: OK

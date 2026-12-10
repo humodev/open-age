@@ -1,0 +1,20 @@
+Running as unit: memtest-a124-19599.scope; invocation ID: c9b762af1ed6401b9f2519bca17bc370
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms
+pampa         2        15                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  576
+pampa         4        15                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 1  4 vetas, 1000              0  1593
+pampa         8        15                1              0         9               4                    2  comida 0, roca 0, riqueza 0, arbol 65  8 vetas, 1000              0  4679
+cerro         2        15                0              0         1               0                    0  comida 0, roca 0, riqueza 0, arbol 1  2 vetas, 1000              0  382
+cerro         4        15                0              0         1               2                    0  comida 0, roca 0, riqueza 0, arbol 7  4 vetas, 1000              0  765
+cerro         8        15                1              0         1               4                    0  comida 0, roca 0, riqueza 0, arbol 20  8 vetas, 1000              0  1358
+vados         2        15                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  487
+vados         4        15                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 0  4 vetas, 1000              0  1215
+vados         8        15                1              2         9               4                    3  comida 0, roca 0, riqueza 0, arbol 60  8 vetas, 1000              0  4088
+monte         2        15                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  579
+monte         4        15                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 2  4 vetas, 1000              0  1345
+monte         8        15                1              1         9               4                    2  comida 0, roca 0, riqueza 0, arbol 21  8 vetas, 1000              0  4405
+riqueza       2        15                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  6 vetas, 3750              0  414
+riqueza       4        15                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 5  12 vetas, 3750              0  953
+riqueza       8        15                1              0         9               4                    1  comida 0, roca 0, riqueza 0, arbol 47  24 vetas, 3750              0  3031
+MAPAS VALIDOS: OK

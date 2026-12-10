@@ -36,6 +36,7 @@ func _init() -> void:
 			for o in sc.objectives:
 				states.append("%s:%s" % [o["id"], o["estado"]])
 			print("%-16s %-28s %5s resultado=%-9s %s" % [m["id"], m["titulo"].substr(0, 28), "%d:%02d" % [s.tick / 600, (s.tick / 10) % 60], sc.result if sc.result != "" else "(abierta)", " ".join(states)])
+			s.soltar() # --- proceso/104 --- sin esto las 31 misiones quedan vivas a la vez (1,5 GB)
 	quit()
 
 

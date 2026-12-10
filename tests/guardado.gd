@@ -118,6 +118,7 @@ func _comparar(nombre: String, a: Sim, t: int, meta: Dictionary, t2: int) -> voi
 	print("%-34s comandos=%d · hash en T %d / cargada %d · carga %d ms · en T2 %d / %d → %s" % [nombre, (back["comandos"] as Array).size(), int(back["hash"]), hb, ms, a.state_hash(), b.state_hash(), "OK" if ok and ok2 else "FALLO"])
 	if not (ok and ok2):
 		_fallas += 1
+	_soltar([a, b])
 
 
 ## Juega hasta T, saca la foto, la vuelca en la partida armada de nuevo y sigue las dos
@@ -143,6 +144,7 @@ func _foto(nombre: String, meta: Dictionary, t: int) -> void:
 	print("%-38s %d entidades · foto %d KB en %d ms · carga %d ms (armar %d) · T+600 %d / %d · foto igual %s → %s" % [nombre, a.entities.size(), bytes.size() / 1024, ms_tomar, ms_cargar, ms_armar, ha, hb, igual, "OK" if bien else "FALLO"])
 	if not bien:
 		_fallas += 1
+	_soltar([a, b])
 
 
 func _archivo(nombre: String, meta: Dictionary, t: int, salto: int) -> void:
@@ -177,6 +179,7 @@ func _archivo(nombre: String, meta: Dictionary, t: int, salto: int) -> void:
 	Guardado.borrar(path)
 	if not (ok and ok2 and ok3):
 		_fallas += 1
+	_soltar([a, b, c])
 
 
 ## Las mismas órdenes en las dos: entrenar aldeanos en la capital.
@@ -291,6 +294,14 @@ func _foto_escena(nombre: String, que: String) -> void:
 	print("%-38s tick %d (%s) · T+300 %d / %d → %s" % [nombre, s.tick - 300, listo if listo != "" else "no llegó", s.state_hash(), b.state_hash(), "OK" if bien else "FALLO"])
 	if not bien:
 		_fallas += 1
+	_soltar([s, b])
+
+
+## --- proceso/104 --- Suelta las partidas ya medidas: sin esto quedan todas vivas a la vez
+## (ciclos de referencias) y la prueba llega a casi 2 GB.
+func _soltar(lista: Array) -> void:
+	for x: Sim in lista:
+		x.soltar()
 
 
 func _bloque(s: Sim, tipo: String, pid: int, x0: int, y0: int, n: int, cols: int) -> Array:
