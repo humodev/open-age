@@ -144,6 +144,28 @@ func thinks_now() -> bool:
 	return (sim.tick + player * 5) % int(level["piensa_cada_ticks"]) == 0
 
 
+var completa_cada := 1 # --- proceso/89 --- lo pone Sim._spread_ai (reglas.ia_turnos)
+var _turno := 0
+var _saving_last := false
+var _held_last := {}
+
+
+## --- proceso/89 --- Entre pensadas completas: lo que no puede esperar un segundo. El reparto de
+## aldeanos ociosos, los aldeanos de los centros (con lo apartado en la última completa fuera del
+## presupuesto) y la campana. El resto (edificios, tropa, investigaciones) va en la completa.
+func _think_light(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity) -> void:
+	_army_n = army.size()
+	_n_vill = vill.size()
+	_centro_now = centro
+	if int(plan.get("economia_cada", 1)) <= 1 or (sim.tick / int(level["piensa_cada_ticks"])) % int(plan["economia_cada"]) == 0:
+		_economy(p, vill, centro, _saving_last)
+	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
+	for k in _held_last:
+		budget[k] = int(budget.get(k, 0)) - int(_held_last[k])
+	_train_villagers(p, vill, centro, budget)
+	_alarm(p, vill, army, centro)
+
+
 func think() -> void:
 	var p: Dictionary = sim.players[player]
 	var vill: Array[SimEntity] = []
@@ -200,6 +222,11 @@ func think() -> void:
 					break
 			rally = Vector2i(rally.x + (centro.x - rally.x) / 4, rally.y + (centro.y - rally.y) / 4)
 
+	# --- proceso/89 --- Pensada liviana (reglas.ia_turnos): con muchas IA, la mitad de las veces.
+	_turno += 1
+	if completa_cada > 1 and _turno % completa_cada != 0:
+		_think_light(p, vill, army, centro)
+		return
 	# --- equipos ronda 3 --- lo pedido por un aliado se aparta antes de gastar (ver _reserve)
 	_requests(p)
 	var held := _reserve(p, 1)
@@ -220,6 +247,7 @@ func think() -> void:
 		_goal = _wonder_type()
 	else:
 		_wonder_on = false
+	_saving_last = saving
 	# --- proceso/35 --- `economia_cada`: el jugador que no es pro reparte aldeanos de vez en cuando.
 	if int(plan.get("economia_cada", 1)) <= 1 or (sim.tick / int(level["piensa_cada_ticks"])) % int(plan["economia_cada"]) == 0:
 		_economy(p, vill, centro, saving)
@@ -233,6 +261,10 @@ func think() -> void:
 	_research(p, by_type, saving)
 	_sink(p, by_type, saving) # --- ronda 8, 05 ---
 	_engine(p, vill, centro, by_type, saving)
+	_held_last = {} # --- proceso/89 --- lo apartado en esta pensada (la liviana no lo gasta)
+	for hd: Dictionary in [held, held_levels, held_late, held_own, held_smith]:
+		for k in hd:
+			_held_last[k] = int(_held_last.get(k, 0)) + int(hd[k])
 	_reserve(p, -1, held_levels)
 	_reserve(p, -1, held_late) # --- paso 3 ---
 	_reserve(p, -1, held_own) # --- paso 6 ---
@@ -2112,10 +2144,9 @@ func _site_near(type: String, c: Vector2i, margin: int, min_r: int = 1) -> Vecto
 
 # ---------------------------------------------------------------- Producción
 
-func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
-	# Las órdenes se aplican en el tick siguiente: cada una gasta de este presupuesto, así
-	# el segundo edificio no pide con la misma plata (telemetría: ~80 rechazos por partida).
-	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
+## --- proceso/89 --- Los aldeanos de los centros (la primera parte de `_production`; también en la
+## pensada liviana).
+func _train_villagers(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, budget: Dictionary) -> void:
 	if level.get("aldeanos_en_todos_los_centros", false):
 		# Experta: aldeanos sin parar desde todos los centros (también ahorrando).
 		var queued := 0
@@ -2128,6 +2159,13 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 	elif centro.queue.is_empty() and vill.size() < max_villagers and (centro.def.get("produce", []) as Array).has("aldeano"):
 		if _spend(budget, sim.dp(player).cost_of("aldeano", p["age"])):
 			sim.push_command({"t": "train", "player": player, "building": centro.id, "type": "aldeano"})
+
+
+func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
+	# Las órdenes se aplican en el tick siguiente: cada una gasta de este presupuesto, así
+	# el segundo edificio no pide con la misma plata (telemetría: ~80 rechazos por partida).
+	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
+	_train_villagers(p, vill, centro, budget)
 	var threatened := _threat(centro) != null
 	# Tope de ejército por dificultad (la fácil: 15). Si atacan la base, el de emergencia
 	# (`ejercito_max_amenazada`; sin él, ninguno): la fácil atacada pasaba de 39 a 147 de

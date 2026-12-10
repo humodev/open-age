@@ -1592,6 +1592,12 @@ func _spread_ai() -> void:
 	_ai_phase.resize(ais.size())
 	_ai_every.resize(ais.size())
 	var span := 10 # el ciclo de «cada segundo»
+	# --- proceso/89 --- Con muchas IA (reglas.ia_turnos), solo una de cada `completa_cada`
+	# pensadas es completa; las otras, livianas (economía, aldeanos, campana: `SimAI._think_light`).
+	var turnos: Dictionary = data.reglas.get("ia_turnos", {})
+	var desde := int(turnos.get("desde_ias", 0))
+	for ai in ais:
+		ai.completa_cada = int(turnos.get("completa_cada", 1)) if desde > 0 and ais.size() >= desde else 1
 	for k in ais.size():
 		var ev := maxi(1, int(ais[k].level["piensa_cada_ticks"]))
 		_ai_every[k] = ev
@@ -1735,9 +1741,21 @@ func _aura_heal() -> void:
 			if not a.has("cura_por_s"):
 				continue
 			var r := int(a["radio"])
-			for u in military():
-				if u.alive and u.is_unit() and u.inside < 0 and u.owner >= 0 and u.is_military() and u.hp < u.hp_max and not enemies(pid, u.owner) and dist_to(u, h) <= r:
-					u.hp = mini(u.hp_max, u.hp + int(a["cura_por_s"]))
+			# --- proceso/89 --- Por los dueños que no son enemigos (`fighters_of`: sus militares, más
+			# los exploradores, que no cuentan) y descartando por la caja: cada unidad recibe lo mismo.
+			var bx0 := h.tx * P - r
+			var bx1 := (h.tx + h.w) * P + r
+			var by0 := h.ty * P - r
+			var by1 := (h.ty + h.h) * P + r
+			var cura := int(a["cura_por_s"])
+			for q in players.size():
+				if enemies(pid, q):
+					continue
+				for u in fighters_of(q):
+					if u.x < bx0 or u.x > bx1 or u.y < by0 or u.y > by1:
+						continue
+					if u.alive and u.is_unit() and u.inside < 0 and u.is_military() and u.hp < u.hp_max and dist_to(u, h) <= r:
+						u.hp = mini(u.hp_max, u.hp + cura)
 
 
 # --- paso 4 --- Hitos militares con aura (C-76 a, docs/diseno/27 §4.2)

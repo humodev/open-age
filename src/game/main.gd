@@ -1553,6 +1553,7 @@ func _armar_hilo() -> void:
 		_lanzador.process_priority = 1000 # después de todos los demás nodos
 		add_child(_lanzador)
 	# --- proceso/89 --- La simulación corre mientras el motor dibuja (ver `_cuadro_en_hilo`).
+	_lanzar_al_dibujar = 0
 	_solapa_dibujo = _hilo != null and SimHilo.solapa_dibujo(_args)
 	if _solapa_dibujo and not RenderingServer.frame_pre_draw.is_connected(_hilo_al_dibujar):
 		RenderingServer.frame_pre_draw.connect(_hilo_al_dibujar)
