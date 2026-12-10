@@ -147,6 +147,30 @@ func thinks_now() -> bool:
 	return (sim.tick + player * 5) % int(level["piensa_cada_ticks"]) == 0
 
 
+var completa_cada := 1 # --- proceso/89 --- lo pone Sim._spread_ai (reglas.ia_turnos)
+var _turno := 0
+var _saving_last := false
+var _held_last := {}
+
+
+## --- proceso/89 --- Entre pensadas completas: lo que no puede esperar un segundo. El reparto de
+## aldeanos ociosos, los aldeanos de los centros (con lo apartado en la última completa fuera del
+## presupuesto), las casas y la campana. El resto (edificios, tropa, investigaciones) va en la completa.
+func _think_light(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity, by_type: Dictionary) -> void:
+	_army_n = army.size()
+	_n_vill = vill.size()
+	_centro_now = centro
+	if int(plan.get("economia_cada", 1)) <= 1 or (sim.tick / int(level["piensa_cada_ticks"])) % int(plan["economia_cada"]) == 0:
+		_economy(p, vill, centro, _saving_last)
+	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
+	for k in _held_last:
+		budget[k] = int(budget.get(k, 0)) - int(_held_last[k])
+	_train_villagers(p, vill, centro, budget)
+	if not vill.is_empty():
+		_houses(p, vill, centro, by_type)
+	_alarm(p, vill, army, centro)
+
+
 func think() -> void:
 	var p: Dictionary = sim.players[player]
 	var vill: Array[SimEntity] = []
@@ -203,6 +227,11 @@ func think() -> void:
 					break
 			rally = Vector2i(rally.x + (centro.x - rally.x) / 4, rally.y + (centro.y - rally.y) / 4)
 
+	# --- proceso/89 --- Pensada liviana (reglas.ia_turnos): con muchas IA, la mitad de las veces.
+	_turno += 1
+	if completa_cada > 1 and _turno % completa_cada != 0:
+		_think_light(p, vill, army, centro, by_type)
+		return
 	# --- equipos ronda 3 --- lo pedido por un aliado se aparta antes de gastar (ver _reserve)
 	_requests(p)
 	var held := _reserve(p, 1)
@@ -223,6 +252,7 @@ func think() -> void:
 		_goal = _wonder_type()
 	else:
 		_wonder_on = false
+	_saving_last = saving
 	# --- proceso/35 --- `economia_cada`: el jugador que no es pro reparte aldeanos de vez en cuando.
 	if int(plan.get("economia_cada", 1)) <= 1 or (sim.tick / int(level["piensa_cada_ticks"])) % int(plan["economia_cada"]) == 0:
 		_economy(p, vill, centro, saving)
@@ -236,6 +266,10 @@ func think() -> void:
 	_research(p, by_type, saving)
 	_sink(p, by_type, saving) # --- ronda 8, 05 ---
 	_engine(p, vill, centro, by_type, saving)
+	_held_last = {} # --- proceso/89 --- lo apartado en esta pensada (la liviana no lo gasta)
+	for hd: Dictionary in [held, held_levels, held_late, held_own, held_smith]:
+		for k in hd:
+			_held_last[k] = int(_held_last.get(k, 0)) + int(hd[k])
 	_reserve(p, -1, held_levels)
 	_reserve(p, -1, held_late) # --- paso 3 ---
 	_reserve(p, -1, held_own) # --- paso 6 ---
@@ -376,7 +410,7 @@ func _levels(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving:
 				if techs[k].get("linea", "") == l and int(techs[k].get("nivel", 0)) == lvl:
 					want.append(k)
 	for tech in want:
-		if sim.research_block(player, tech) != "":
+		if not sim.can_research(player, tech):
 			continue
 		var cost: Dictionary = techs[tech]["costo"]
 		var ok := true
@@ -435,8 +469,8 @@ func _smith(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving: 
 	melee -= ranged
 	var foe_ranged := 0
 	var foe_melee := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.is_military() and sim.enemies(player, e.owner) and sim.fog.is_visible(player, e):
+	for e in _enemy_military(): # --- proceso/89 ---
+		if e.is_unit() and sim.fog.is_visible(player, e):
 			if sim.is_ranged(e):
 				foe_ranged += 1
 			else:
@@ -447,7 +481,7 @@ func _smith(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving: 
 	var techs: Dictionary = sim.dp(player).tecnologias
 	for g in groups:
 		for tech: String in techs:
-			if techs[tech].get("herreria", "") != g or sim.research_block(player, tech) != "":
+			if techs[tech].get("herreria", "") != g or not sim.can_research(player, tech):
 				continue
 			var cost: Dictionary = techs[tech]["costo"]
 			var ok := true
@@ -469,16 +503,21 @@ func _smith(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, saving: 
 	return {}
 
 
+var _techs_sorted: Array = [] # --- proceso/89 ---
 func _research(p: Dictionary, by_type: Dictionary, saving: bool) -> void:
 	if saving or not level["investiga"]:
 		return
 	var reserve := 150
-	var techs: Array = sim.dp(player).tecnologias.keys()
 	# La tecnología del motor va primero (crítica 03, regla 5).
-	techs.sort_custom(func(a: String, b: String) -> bool: return bool(sim.dp(player).tecnologias[a].get("motor", false)) and not bool(sim.dp(player).tecnologias[b].get("motor", false)))
+	# --- proceso/89 --- el orden se arma una vez: los datos no cambian y el orden de sort_custom,
+	# con la misma entrada, es siempre el mismo.
+	if _techs_sorted.is_empty():
+		_techs_sorted = sim.dp(player).tecnologias.keys()
+		_techs_sorted.sort_custom(func(a: String, b: String) -> bool: return bool(sim.dp(player).tecnologias[a].get("motor", false)) and not bool(sim.dp(player).tecnologias[b].get("motor", false)))
+	var techs: Array = _techs_sorted
 	for tech: String in techs:
 		var t: Dictionary = sim.dp(player).tecnologias[tech]
-		if sim.research_block(player, tech) != "" or t.get("propia", false): # --- paso 6 --- las propias, en _own_buys
+		if not sim.can_research(player, tech) or t.get("propia", false): # --- paso 6 --- las propias, en _own_buys
 			continue
 		if t.has("camino_de") or t.has("repite"): # --- ronda 8, 05 --- el camino y el sumidero, en _late_buys y _sink
 			continue
@@ -508,7 +547,7 @@ func _late_buys(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, savi
 	var reserve := int(cfg.get("reserva", 0))
 	for tech0: String in cfg.get("orden", []):
 		var tech := _pick_path() if tech0 == "@camino" else tech0 # --- ronda 8, 05 ---
-		if not techs.has(tech) or sim.research_block(player, tech) != "":
+		if not techs.has(tech) or not sim.can_research(player, tech):
 			continue
 		if not _late_useful(techs[tech], army):
 			continue
@@ -590,10 +629,10 @@ func _sink_buys(p: Dictionary, by_type: Dictionary, cfg: Dictionary, keep: Dicti
 		rep = _pick_path()
 	else:
 		for tech: String in techs:
-			if techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.research_block(player, tech) == "":
+			if techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.can_research(player, tech):
 				rep = tech
 				break
-	if rep != "" and sim.research_block(player, rep) != "":
+	if rep != "" and not sim.can_research(player, rep):
 		rep = ""
 	if rep != "" and _sink_affords(p, sim.tech_cost(player, rep), keep):
 		var where: SimEntity = null
@@ -673,7 +712,7 @@ func _own_buys(p: Dictionary, army: Array[SimEntity], by_type: Dictionary, savin
 			for b: SimEntity in by_type[k]:
 				if b.built and b.queue.size() < 2 and sim.tech_here(techs[tech], b) and where == null:
 					where = b
-		if where == null or sim.research_block(player, tech) != "":
+		if where == null or not sim.can_research(player, tech):
 			continue
 		var cost := sim.tech_cost(player, tech)
 		if first.is_empty():
@@ -807,13 +846,29 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 	for q in sim.buildings_of(player): # --- C-115 a --- y los puestos de vigía (sus aldeanos se refugian ahí)
 		if q.alive and q.built and (q.def.get("vigia", false) or (at_depots and q.def.has("deposito") and not centers.has(q))):
 			watch.append(q)
+	# --- proceso/89 --- Los militares enemigos se juntan una vez (antes, la lista de todos por
+	# cada edificio mirado) y se descarta por la caja antes de medir: la distancia a un edificio
+	# nunca es menor que la de cada eje. Las mismas cuentas.
+	var foes := _enemy_military()
 	for c in watch:
 		var en := 0
-		for e in sim.military():
-			if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and sim.dist_to(e, c) < watch_r:
+		var bx0 := c.tx * P - watch_r
+		var bx1 := (c.tx + c.w) * P + watch_r
+		var by0 := c.ty * P - watch_r
+		var by1 := (c.ty + c.h) * P + watch_r
+		for e in foes:
+			if e.x <= bx0 or e.x >= bx1 or e.y <= by0 or e.y >= by1:
+				continue
+			if sim.dist_to(e, c) < watch_r:
 				en += 1
 		var de := 0
+		bx0 = c.tx * P - def_r
+		bx1 = (c.tx + c.w) * P + def_r
+		by0 = c.ty * P - def_r
+		by1 = (c.ty + c.h) * P + def_r
 		for u in army:
+			if u.x <= bx0 or u.x >= bx1 or u.y <= by0 or u.y >= by1:
+				continue
 			if sim.dist_to(u, c) < def_r:
 				de += 1
 		if c == centro or en - de > enemies - defenders:
@@ -1235,9 +1290,9 @@ func _keeps_reserve(p: Dictionary, cost: Dictionary) -> bool:
 	return true
 
 
-func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
-	if vill.is_empty():
-		return
+## Casas (la primera parte de `_buildings`; --- proceso/89 --- también en la pensada liviana).
+## Devuelve los tipos con alguno en obra.
+func _houses(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Dictionary) -> Dictionary:
 	var unbuilt := {}
 	var houses_unbuilt := 0
 	for k in by_type:
@@ -1253,6 +1308,13 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 	var at_once: int = int(level.get("casas_a_la_vez", 1)) if extra > 0 else 1
 	if p["pop_cap"] < sim.pob_max() and p["pop_cap"] - p["pop"] <= margin and houses_unbuilt < at_once:
 		_try_build("casa", p, vill, centro, 1)
+	return unbuilt
+
+
+func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
+	if vill.is_empty():
+		return
+	var unbuilt := _houses(p, vill, centro, by_type)
 	# Expansión (experta): segundo y tercer centro, aunque se esté ahorrando para el hito.
 	_expand(p, vill, centro, by_type, saving, unbuilt)
 	# Hito.
@@ -1461,9 +1523,17 @@ func _watch_rival_army() -> void:
 	if cfg.is_empty():
 		return
 	var n := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.is_military() and sim.enemies(player, e.owner) and sim.fog.is_visible(player, e):
-			n += 1
+	# --- proceso/89 --- Por dueño enemigo (`fighters_of` tiene a los militares de cada uno, más los
+	# exploradores, que no cuentan) y la niebla leída directo: la misma cuenta.
+	var g: PackedByteArray = sim.fog.grids[player]
+	var fn := sim.fog.n
+	for pid in _enemy_pids():
+		for e in sim.fighters_of(pid):
+			if e.alive and e.is_unit() and e.is_military():
+				var tx := e.x / P
+				var ty := e.y / P
+				if tx >= 0 and ty >= 0 and tx < fn and ty < fn and g[ty * fn + tx] == 2:
+					n += 1
 	if n >= _seen or sim.tick - _seen_tick > int(cfg["memoria_ticks"]):
 		_seen = n
 		_seen_tick = sim.tick
@@ -1560,37 +1630,62 @@ func _dropsite_for(kind: String) -> String:
 
 
 ## Recursos que trabajan los aldeanos de `kind` lejos de todo depósito.
+var _far_memo := {} # --- proceso/89 --- tipo -> [tick, aldeanos, resultado] (dentro de una pensada nada cambia)
 func _far_gatherers(vill: Array[SimEntity], kind: String) -> Array:
+	var memo: Array = _far_memo.get(kind, [])
+	if not memo.is_empty() and int(memo[0]) == sim.tick and memo[1] == vill:
+		return memo[2]
+	var far := _far_gatherers_calc(vill, kind)
+	_far_memo[kind] = [sim.tick, vill, far]
+	return far
+
+
+func _far_gatherers_calc(vill: Array[SimEntity], kind: String) -> Array:
 	var far := []
 	var lim := int(sim.data.reglas["ia_economia"]["almacen_lejos"])
 	# Los depósitos de `kind` se juntan una vez (con 100 aldeanos, `Sim.nearest_dropoff` por
-	# aldeano recorría todas las entidades cien veces por pensada). Mismo filtro, mismo orden y
-	# mismo desempate que `Sim.nearest_dropoff`: el resultado no cambia.
+	# aldeano recorría todas las entidades cien veces por pensada).
 	var drops: Array[SimEntity] = []
 	for b in sim.owned(player):
 		if not b.alive or b.owner != player:
 			continue
 		if b.is_unit():
-			if (b.def.get("deposito", []) as Array).has(kind) and b.inside < 0:
+			if (b.def.get("deposito", Sim._NONE) as Array).has(kind) and b.inside < 0:
 				drops.append(b)
-		elif b.is_building() and b.built and (b.def.get("deposito", []) as Array).has(kind):
+		elif b.is_building() and b.built and (b.def.get("deposito", Sim._NONE) as Array).has(kind):
 			drops.append(b)
+	# --- proceso/89 --- Lejos es «el depósito más cercano está a más de `lim`» (la distancia de la
+	# fuente a ese depósito es la misma con la que se lo eligió): alcanza con saber si alguno está a
+	# `lim` o menos, sin buscar el más cercano. Se descarta por la caja antes de medir. Mismo resultado.
 	var probe := SimEntity.new()
+	var near_of := {} # id del recurso -> ¿tiene un depósito cerca? (varios aldeanos en la misma fuente)
 	for v in vill:
 		if v.order == O.GATHER and v.gather_kind == kind:
 			var t: SimEntity = sim.by_id.get(v.target)
 			if t == null or t.is_building():
 				continue
-			probe.x = t.x
-			probe.y = t.y
-			var d: SimEntity = null
-			var best_d := 1 << 60
-			for b in drops:
-				var dd := sim.dist_to(probe, b)
-				if dd < best_d or (dd == best_d and d != null and b.id < d.id):
-					d = b
-					best_d = dd
-			if d == null or sim.dist_to(t, d) > lim:
+			var near := false
+			if near_of.has(t.id):
+				near = near_of[t.id]
+			else:
+				probe.x = t.x
+				probe.y = t.y
+				for b in drops:
+					var ax := 0
+					var ay := 0
+					if b.is_unit():
+						ax = absi(b.x - t.x) - b.radius
+						ay = absi(b.y - t.y) - b.radius
+					else:
+						ax = maxi(b.tx * P - t.x, t.x - (b.tx + b.w) * P)
+						ay = maxi(b.ty * P - t.y, t.y - (b.ty + b.h) * P)
+					if ax > lim or ay > lim:
+						continue
+					if sim.dist_to(probe, b) <= lim:
+						near = true
+						break
+				near_of[t.id] = near
+			if not near:
 				far.append(t)
 	return far
 
@@ -1856,7 +1951,7 @@ func _watch_posts(p: Dictionary, vill: Array[SimEntity], by_type: Dictionary, un
 		return
 	var tec := str(cfg.get("tec", ""))
 	var reserve := int(cfg.get("reserva", 0))
-	if level.get("investiga", false) and dd.tecnologias.has(tec) and sim.research_block(player, tec) == "":
+	if level.get("investiga", false) and dd.tecnologias.has(tec) and sim.can_research(player, tec):
 		var t: Dictionary = dd.tecnologias[tec]
 		var ok := true
 		for k in t["costo"]:
@@ -2063,10 +2158,9 @@ func _site_near(type: String, c: Vector2i, margin: int, min_r: int = 1) -> Vecto
 
 # ---------------------------------------------------------------- Producción
 
-func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
-	# Las órdenes se aplican en el tick siguiente: cada una gasta de este presupuesto, así
-	# el segundo edificio no pide con la misma plata (telemetría: ~80 rechazos por partida).
-	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
+## --- proceso/89 --- Los aldeanos de los centros (la primera parte de `_production`; también en la
+## pensada liviana).
+func _train_villagers(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, budget: Dictionary) -> void:
 	if level.get("aldeanos_en_todos_los_centros", false):
 		# Experta: aldeanos sin parar desde todos los centros (también ahorrando).
 		var queued := 0
@@ -2079,6 +2173,13 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 	elif centro.queue.is_empty() and vill.size() < max_villagers and (centro.def.get("produce", []) as Array).has("aldeano"):
 		if _spend(budget, sim.dp(player).cost_of("aldeano", p["age"])):
 			sim.push_command({"t": "train", "player": player, "building": centro.id, "type": "aldeano"})
+
+
+func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centro: SimEntity, by_type: Dictionary, saving: bool) -> void:
+	# Las órdenes se aplican en el tick siguiente: cada una gasta de este presupuesto, así
+	# el segundo edificio no pide con la misma plata (telemetría: ~80 rechazos por partida).
+	var budget: Dictionary = (p["res"] as Dictionary).duplicate()
+	_train_villagers(p, vill, centro, budget)
 	var threatened := _threat(centro) != null
 	# Tope de ejército por dificultad (la fácil: 15). Si atacan la base, el de emergencia
 	# (`ejercito_max_amenazada`; sin él, ninguno): la fácil atacada pasaba de 39 a 147 de
@@ -2114,6 +2215,9 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 		for k in _holding:
 			budget[k] = maxi(0, int(budget.get(k, 0)) - int(_holding[k]))
 	var order := _counter_order(p)
+	var army_types := {} # --- proceso/89 --- cuántos de cada tipo (antes, `_count` por edificio)
+	for u in army:
+		army_types[u.type] = int(army_types.get(u.type, 0)) + 1
 	var producers: Array = []
 	for k in by_type:
 		for b: SimEntity in by_type[k]:
@@ -2134,11 +2238,11 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 		var siege := _siege_units(makes, int(p["age"]))
 		var ram: String = siege[0]
 		var area: String = siege[1]
-		var want_ram: bool = p["age"] >= 2 and ram != "" and _count(army, ram) < maxi(1 + wave / 2, int(plan.get("asedio_para_atacar", 0))) and army.size() >= 6
-		var want_area: bool = area != "" and area != ram and _wants_area_siege(army, area)
+		var want_ram: bool = p["age"] >= 2 and ram != "" and int(army_types.get(ram, 0)) < maxi(1 + wave / 2, int(plan.get("asedio_para_atacar", 0))) and army.size() >= 6
+		var want_area: bool = area != "" and area != ram and _wants_area_siege(army, area, int(army_types.get(area, 0)))
 		# Con las dos, la que falta más (el ariete solo, sin el de área, llenaba el taller).
 		var pick := ""
-		if want_area and (not want_ram or _count(army, area) < _count(army, ram)):
+		if want_area and (not want_ram or int(army_types.get(area, 0)) < int(army_types.get(ram, 0))):
 			pick = area
 		elif want_ram:
 			pick = ram
@@ -2217,19 +2321,15 @@ func _aim_ground(army: Array[SimEntity]) -> void:
 
 ## Asedio de área (reglas.ia_asedio): con ejército propio y tropa rival que valga la pena, hasta
 ## 1 + oleada / oleadas_por_unidad (tope).
-func _wants_area_siege(army: Array[SimEntity], type: String) -> bool:
+func _wants_area_siege(army: Array[SimEntity], type: String, n_type: int = -1) -> bool:
 	var cfg: Dictionary = sim.data.reglas.get("ia_asedio", {})
 	if cfg.is_empty() or army.size() < int(cfg["ejercito_min"]):
 		return false
-	if _count(army, type) >= mini(int(cfg["tope"]), 1 + wave / maxi(1, int(cfg["oleadas_por_unidad"]))):
+	if (n_type if n_type >= 0 else _count(army, type)) >= mini(int(cfg["tope"]), 1 + wave / maxi(1, int(cfg["oleadas_por_unidad"]))):
 		return false
-	var foes := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.is_military() and sim.enemies(player, e.owner):
-			foes += 1
-			if foes >= int(cfg["enemigos_min"]):
-				return true
-	return false
+	# --- proceso/89 --- la lista de enemigos del tick (los militares son unidades)
+	var nf := _enemy_military().size()
+	return nf > 0 and nf >= int(cfg["enemigos_min"])
 
 
 ## Fortaleza (reglas.ia_asedio): desde su edad, junto al centro del lado del rival, cuando no
@@ -2434,8 +2534,8 @@ func _spend(budget: Dictionary, cost: Dictionary) -> bool:
 
 func _counter_order(p: Dictionary) -> Array[String]:
 	var counts := {"choque": 0, "distancia": 0, "linea": 0}
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and sim.enemies(player, e.owner) and e.is_military() and counts.has(e.fn):
+	for e in _enemy_military(): # --- proceso/89 ---
+		if counts.has(e.fn):
 			counts[e.fn] += 1
 	var top := "choque"
 	for k in counts:
@@ -2452,13 +2552,13 @@ func _counter_order(p: Dictionary) -> Array[String]:
 		var mine := {}
 		var army_n := 0
 		var foe_mounted := 0
-		for e in sim.military():
-			if not e.alive or not e.is_unit() or not e.is_military():
-				continue
-			if e.owner == player:
+		# --- proceso/89 --- los propios por su lista y los enemigos por la del tick: las mismas cuentas
+		for e in sim.fighters_of(player):
+			if e.alive and e.is_unit() and e.is_military():
 				army_n += 1
 				mine[e.type] = int(mine.get(e.type, 0)) + 1
-			elif e.owner >= 0 and sim.enemies(player, e.owner) and (e.def.get("montado", false) or e.def.get("elefante", false)):
+		for e in _enemy_military():
+			if e.is_unit() and (e.def.get("montado", false) or e.def.get("elefante", false)):
 				foe_mounted += 1
 		for it: Dictionary in own.get("unidades", []):
 			var ty: String = it["tipo"]
@@ -2517,6 +2617,8 @@ func _threat(centro: SimEntity) -> SimEntity:
 	return _threat_res
 
 
+var _near_key: Array = [] # --- proceso/89 --- (versión de edificios, centro, radio, hito) de `_near_cells`
+var _near_cells := {}
 func _threat_calc(centro: SimEntity) -> SimEntity:
 	var eco: Dictionary = sim.data.reglas["ia_economia"]
 	var near_cap := int(eco["amenaza_capital"])
@@ -2525,16 +2627,23 @@ func _threat_calc(centro: SimEntity) -> SimEntity:
 	# vez (comparar todos contra todos costaba 7 ms por tick con 6 jugadores).
 	var cell := 4 * P
 	var r := near_b / cell + 1
-	var near_cells := {}
 	# El hito propio en obra también se defiende (`ataca_hito_en_obra`: quien ataca el ajeno cuida el suyo).
 	var guard_hito: bool = level.get("ataca_hito_en_obra", false)
-	for b in sim.buildings_of(player):
-		if b.alive and b.owner == player and b.is_building() and (b.built or guard_hito and (b.def.get("hito", false) or b.def.get("maravilla", false))) and b != centro and b.def.get("fuente", "") == "":
-			var bx := b.x / cell
-			var by := b.y / cell
-			for dy in range(-r, r + 1):
-				for dx in range(-r, r + 1):
-					near_cells[(bx + dx) * 4096 + by + dy] = true
+	# --- proceso/89 --- Las celdas dependen solo de los edificios propios (cuáles hay, cuáles están
+	# terminados) y del centro: se guardan mientras `Sim.bver_of` no cambie (antes se rearmaban
+	# en cada pensada: ~10.000 escrituras con 120 edificios). Las mismas celdas.
+	var key := [sim.bver_of(player), centro.id, r, guard_hito]
+	if key != _near_key:
+		_near_key = key
+		_near_cells = {}
+		for b in sim.buildings_of(player):
+			if b.alive and b.owner == player and b.is_building() and (b.built or guard_hito and (b.def.get("hito", false) or b.def.get("maravilla", false))) and b != centro and b.def.get("fuente", "") == "":
+				var bx := b.x / cell
+				var by := b.y / cell
+				for dy in range(-r, r + 1):
+					for dx in range(-r, r + 1):
+						_near_cells[(bx + dx) * 4096 + by + dy] = true
+	var near_cells: Dictionary = _near_cells
 	var best: SimEntity = null
 	var best_d := 1 << 60
 	# Por dueño enemigo (Sim.fighters_of); a igual distancia gana el de menor id, como al recorrer actives.
@@ -2999,8 +3108,8 @@ func _foes_hp(st: SimEntity, r: int) -> int:
 ## Vida de los militares enemigos a `r` de un punto (cuadro, como la captura de los sitios).
 func _foes_hp_at(x: int, y: int, r: int) -> int:
 	var hp := 0
-	for e in sim.military():
-		if e.alive and e.owner >= 0 and e.is_unit() and e.inside < 0 and e.is_military() and sim.enemies(player, e.owner) and absi(e.x - x) <= r and absi(e.y - y) <= r:
+	for e in _enemy_military(): # --- proceso/89 ---
+		if e.is_unit() and e.inside < 0 and absi(e.x - x) <= r and absi(e.y - y) <= r:
 			hp += e.hp
 	return hp
 
@@ -3218,8 +3327,8 @@ func _goal_builders() -> int:
 func _rival_wonder() -> SimEntity:
 	var best: SimEntity = null
 	var best_d := 1 << 60
-	for e in sim.all_buildings():
-		if e.alive and e.is_building() and e.owner >= 0 and sim.enemies(player, e.owner) and e.def.get("maravilla", false):
+	for e in sim.wonder_buildings(): # --- proceso/89 --- las maravillas, no los ~1000 edificios
+		if e.alive and e.is_building() and e.owner >= 0 and sim.enemies(player, e.owner):
 			var d := Sim.dist(e.x, e.y, rally.x, rally.y)
 			if d < best_d:
 				best_d = d
@@ -3571,13 +3680,19 @@ func _ally_threat(centro: SimEntity) -> SimEntity:
 	var near := int(eq.get("ia_ayuda_amenaza", 22000))
 	if radius <= 0:
 		return null
+	var any_ally := false # --- proceso/89 --- sin aliados (todos contra todos) no hay a quién ayudar
+	for j in sim.players.size():
+		if j != player and not sim.enemies(player, j):
+			any_ally = true
+	if not any_ally:
+		return null
 	for e in sim.all_buildings():
 		if not e.alive or not e.is_building() or not e.capital or e.owner == player or e.owner < 0 or sim.enemies(player, e.owner):
 			continue
 		if Sim.dist(e.x, e.y, centro.x, centro.y) > radius:
 			continue
-		for t in sim.military():
-			if t.alive and t.owner >= 0 and sim.enemies(player, t.owner) and t.is_military() and sim.dist_to(t, e) < near:
+		for t in _enemy_military(): # --- proceso/89 --- en el mismo orden: el primero que esté cerca
+			if sim.dist_to(t, e) < near:
 				return t
 	return null
 
@@ -3905,7 +4020,7 @@ func _trade(p: Dictionary, by_type: Dictionary) -> void:
 		var path := sim.school_path(player)
 		var techs: Dictionary = sim.dp(player).tecnologias
 		for tech: String in techs:
-			if path != "" and techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.research_block(player, tech) == "":
+			if path != "" and techs[tech].has("repite") and String(techs[tech].get("camino", "")) == path and sim.can_research(player, tech):
 				rep_cost = sim.tech_cost(player, tech)
 				break
 		for k: String in over:
@@ -4109,6 +4224,22 @@ func _no_resend() -> void:
 
 
 ## Jugadores enemigos de este, en orden (para recorrer sus listas en Sim en lugar de actives).
+## --- proceso/89 --- Los militares enemigos vivos (`sim.military()` filtrado por enemigo, en su
+## orden), juntados una vez por tick: antes cada parte de la pensada recorría a todos los
+## militares del mapa (los de los 8 jugadores) por su cuenta.
+var _foes_key := PackedInt64Array([-1, -1, -1])
+var _foes: Array[SimEntity] = []
+func _enemy_military() -> Array[SimEntity]:
+	# vale mientras no cambie el tick, ni muera ni nazca nadie (dentro de una pensada, nunca)
+	if _foes_key[0] != sim.tick or _foes_key[1] != sim.deaths or _foes_key[2] != sim.next_id:
+		_foes_key = PackedInt64Array([sim.tick, sim.deaths, sim.next_id])
+		_foes = []
+		for e in sim.military():
+			if e.alive and e.owner >= 0 and e.is_military() and sim.enemies(player, e.owner):
+				_foes.append(e)
+	return _foes
+
+
 func _enemy_pids() -> Array[int]:
 	var out: Array[int] = []
 	for pid in sim.players.size():

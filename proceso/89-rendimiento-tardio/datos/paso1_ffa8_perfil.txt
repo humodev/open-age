@@ -1,0 +1,60 @@
+Running as unit: run-p3727056-i3736315.scope; invocation ID: 58ed91652c144dc09355c4fc064a7ac2
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ffa8: ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya", "ayutthaya", "guaranies"]
+
+pob_max 200
+=== ffa8 · semilla 11 · 24000 ticks (40.0 min de juego) en 1158 s de reloj ===
+hash final 3556673219 · unidades vivas 1388 · fin: sigue (ganador equipo -1)
+TICK      promedio  48.16 ms · p95  94.65 · peor  289.61 (tick 22300, min 37.2) · >25 ms: 16550 · >40: 13503 · >100: 792
+sistema         prom ms   p95 ms  peor ms  % total
+ia                12.33    26.19   102.22    25.6%
+recoleccion        8.36    15.62    47.30    17.4%
+separacion         4.81     8.94    34.67    10.0%
+movimiento         4.09     7.63    35.43     8.5%
+resto              2.92     5.27    18.22     6.1%
+combate            2.64     6.17    16.31     5.5%
+find_resource      2.23     6.00    91.43     4.6%
+niebla             2.11     5.24    19.55     4.4%
+edificios          1.98     3.62    13.90     4.1%
+tablas             1.75     3.41    13.44     3.6%
+segundo            1.50    14.51    78.02     3.1%
+blancos            1.42     3.65    31.80     3.0%
+jugadores          1.12     2.30     8.38     2.3%
+caminos            0.48     1.24    71.03     1.0%
+ordenes            0.19     0.32   103.18     0.4%
+grupos             0.13     0.33     5.59     0.3%
+victoria           0.10     1.04     7.72     0.2%
+telemetria         0.01     0.00     4.44     0.0%
+animales           0.01     0.00     1.10     0.0%
+Detalle (prom ms/tick · peor ms): ia._hit_wonder 1.42·14.1 ia._far_gatherers 1.34·12.2 ia._research 1.04·8.0 ia._buildings 0.63·5.5 ia._threat 0.60·6.1 ia._levels 0.53·4.6 ia._alarm 0.51·6.9 ia._hito_type 0.45·10.9 ia._enemy_military 0.45·5.2 ia._late_buys 0.42·5.6 ia._own_buys 0.40·3.8 ia._counter_order 0.38·3.7 ia._watch_rival_army 0.38·4.2 ia._smith 0.38·4.6 ia._production 0.32·3.4 ia._defend_some 0.17·2.6 ia._economy 0.16·5.4 ia._surrenders 0.14·2.6 ia._trade 0.14·2.3 ia._squad_step 0.14·2.7 ia._military 0.11·4.6 ia._hit_hito 0.10·4.7 ia._wants_hito 0.09·2.5 ia._engine 0.08·7.5 ia._garrison_step 0.06·1.7 ia._contest_sites 0.06·4.7 ia._expansion_need 0.06·1.0 ia._center_towers 0.05·1.2 ia._animals 0.04·7.4 ia._site_near 0.04·5.4
+Detalle por peor tick (peor ms · prom ms/tick): ia._hit_wonder 14.1·1.42 ia._farm_site 12.4·0.01 ia._expand 12.3·0.02 ia._far_gatherers 12.2·1.34 ia._hito_type 10.9·0.45 ia._research 8.0·1.04 ia._engine 7.5·0.08 ia._animals 7.4·0.04 ia._alarm 6.9·0.51 ia._threat 6.1·0.60 ia._late_buys 5.6·0.42 ia._buildings 5.5·0.63 ia._wants_wonder 5.5·0.03 ia._economy 5.4·0.16 ia._site_near 5.4·0.04 ia._enemy_military 5.2·0.45 ia._contest_sites 4.7·0.06 ia._hit_hito 4.7·0.10 ia._smith 4.6·0.38 ia._levels 4.6·0.53
+Picos (tick · min · total ms · sistema que más pesó · segundo):
+   22300   37.2   289.61  segundo           78.02 · ia 44.98
+   22290   37.1   289.38  segundo           59.23 · ia 51.43
+   22304   37.2   253.32  ia (j5)           60.70 · recoleccion 47.30
+   22305   37.2   250.16  ia (j0)           52.30 · recoleccion 38.33
+   22284   37.1   233.27  ia (j1)           68.42 · recoleccion 40.11
+   22733   37.9   229.53  ia (j2)           62.84 · recoleccion 31.61
+   22389   37.3   225.31  ordenes           89.41 · ia 39.18
+   22287   37.1   224.18  ia (j3)           75.78 · recoleccion 44.41
+   22616   37.7   222.99  ia (j4)           58.15 · recoleccion 41.41
+   22732   37.9   216.61  ia (j3)           63.24 · recoleccion 38.08
+por minuto (prom/peor ms): m5 9.0/21 m10 19.3/34 m15 30.9/54 m20 46.9/80 m25 66.8/119 m30 69.2/118 m35 78.6/211 m40 83.2/154
+×4 alcanza (promedio del minuto < 25 ms) hasta el minuto 13 de 40
+por minuto (mediana/p95/peor ms): m1 6/10/15 m2 7/11/17 m3 7/11/18 m4 7/13/20 m5 9/14/21 m6 11/17/22 m7 14/21/27 m8 17/24/30 m9 17/23/34 m10 19/25/34 m11 20/26/35 m12 23/29/44 m13 25/32/40 m14 28/37/49 m15 30/41/54 m16 33/45/61 m17 35/49/61 m18 41/51/63 m19 44/59/74 m20 46/61/80 m21 56/86/146 m22 57/87/134 m23 56/72/97 m24 58/79/95 m25 66/88/119 m26 72/101/149 m27 73/97/129 m28 75/100/160 m29 68/89/135 m30 68/90/118 m31 71/95/122 m32 72/97/158 m33 74/98/133 m34 74/96/141 m35 77/103/211 m36 76/99/172 m37 78/101/132 m38 108/167/290 m39 83/109/184 m40 82/109/154
+cuentas min 5: unidades 190 (militares 15) · edificios 114 · recursos 5538 · proyectiles 0 · pob 31/40 22/58 23/30 21/20 18/28 24/30 24/30 23/30
+cuentas min 10: unidades 358 (militares 72) · edificios 209 · recursos 5406 · proyectiles 0 · pob 62/85 54/91 42/55 40/50 33/43 44/55 37/55 50/55
+cuentas min 15: unidades 586 (militares 148) · edificios 466 · recursos 5212 · proyectiles 0 · pob 113/130 74/126 75/85 72/90 64/78 66/75 60/75 77/95
+cuentas min 20: unidades 859 (militares 238) · edificios 623 · recursos 4951 · proyectiles 0 · pob 166/170 117/164 114/140 97/120 66/94 93/115 89/105 149/160
+cuentas min 25: unidades 1104 (militares 301) · edificios 840 · recursos 4660 · proyectiles 0 · pob 153/200 147/200 122/150 166/175 141/154 109/140 114/140 176/200
+cuentas min 30: unidades 1161 (militares 286) · edificios 907 · recursos 4396 · proyectiles 0 · pob 189/200 83/200 146/180 154/195 162/189 169/190 146/170 155/200
+cuentas min 35: unidades 1342 (militares 382) · edificios 940 · recursos 4114 · proyectiles 0 · pob 184/200 143/200 128/190 195/200 203/200 197/200 153/180 212/200
+cuentas min 40: unidades 1388 (militares 401) · edificios 1012 · recursos 3807 · proyectiles 0 · pob 206/200 196/200 151/190 142/200 201/200 193/200 164/200 206/200
+min 10 (mediana 19.0 · p95 25.2): ia 6.14 · recoleccion 3.47 · separacion 1.95 · movimiento 1.76 · resto 1.08 · edificios 0.75 · segundo 0.74 · niebla 0.72 · tablas 0.70 · blancos 0.55 · find_resource 0.45 · combate 0.40 · jugadores 0.36 · grupos 0.11 · caminos 0.09 · 
+min 20 (mediana 46.2 · p95 61.1): ia 12.18 · recoleccion 7.86 · separacion 4.84 · movimiento 4.20 · resto 2.94 · combate 2.88 · edificios 2.17 · niebla 2.09 · tablas 1.72 · find_resource 1.46 · segundo 1.42 · blancos 1.27 · jugadores 1.09 · caminos 0.47 · grupos 0.12 · ordenes 0.10 · victoria 0.10 · 
+min 30 (mediana 67.8 · p95 90.3): ia 18.10 · recoleccion 12.52 · separacion 6.93 · movimiento 6.20 · resto 4.29 · find_resource 3.30 · edificios 2.85 · niebla 2.77 · blancos 2.57 · tablas 2.41 · segundo 2.11 · combate 2.04 · jugadores 1.71 · caminos 0.79 · grupos 0.26 · ordenes 0.20 · victoria 0.15 · 
+min 40 (mediana 81.6 · p95 109.0): ia 20.26 · recoleccion 13.44 · separacion 7.83 · movimiento 6.72 · combate 6.31 · resto 5.02 · find_resource 4.66 · niebla 3.85 · edificios 3.34 · tablas 2.95 · blancos 2.78 · segundo 2.48 · jugadores 2.04 · caminos 0.90 · ordenes 0.28 · victoria 0.18 · grupos 0.14 · 
+caminos por resultado (llamadas · ms): llega 191034 · 8920; parcial 71 · 528; a_solido 68 · 1052;
+caminos por orden (órdenes · caminos · ms): [move] 1932 · 2023 · 455; [move suelto] 111 · 545 · 63; [move amove] 5313 · 9297 · 1969; [alarm] 42 · 2850 · 232; [build] 9 · 9 · 6; [move suelto amove] 30 · 30 · 2;
+caché de caminos: 19526 aciertos, 18017 búsquedas · destinos encerrados resueltos sin recorrer: 29

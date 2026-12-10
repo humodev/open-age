@@ -80,6 +80,10 @@ var _auras: Array = [] # por jugador: hitos terminados con aura (reglas.aura_hit
 var _dirty := false
 var _teams := PackedInt32Array() # equipo de cada jugador (copia de players[i].equipo)
 var _emask := {} # celda de `_ehash` -> bits de dueños presentes (bit 0: naturaleza)
+var _bhash := {} # --- proceso/89 --- celda de EC -> edificios (se rehace con `_b_ver`)
+var _bmask := {}
+var _b_ver := 0 # sube cuando aparece o muere un edificio
+var _bhash_ver := -1
 var _foe_bits := PackedInt32Array() # por jugador: bits de quienes le pueden ser blanco
 var _arr_ticks := 20 # --- movimiento 60 --- reglas.movimiento.llegada (se leen una vez: corren por cada paso)
 var _arr_min := 150
@@ -97,6 +101,7 @@ var _caminos_tick := 0
 var _recta_dist := 0 # reglas.movimiento.rodear.recta_dist: hasta esa distancia, con la línea despejada, va derecho al blanco
 var _retarget_every := 3 # reglas.blancos.rebusca_cada_ticks (se lee una vez: corre por cada unidad que ataca)
 const _NONE: Array = [] # celda vacía de las grillas: sin crear un arreglo por consulta
+const _NO_MODS: Dictionary = {} # --- proceso/89 --- los modificadores de la naturaleza (ninguno)
 const RC := 8
 
 
@@ -936,6 +941,30 @@ func research_block(pid: int, tech: String) -> String:
 	return ""
 
 
+## --- proceso/89 --- `research_block(pid, tech) == ""` sin armar el texto del motivo (la IA lo
+## pregunta por cada tecnología en cada pensada) y mirando el camino de la escuela solo si hace falta.
+func can_research(pid: int, tech: String) -> bool:
+	var t: Dictionary = dp(pid).tecnologias.get(tech, _NO_MODS)
+	if t.is_empty():
+		return false
+	var p := players[pid]
+	if p["techs"].has(tech) or p["pending"].has(tech):
+		return false
+	if t.has("requiere") and not p["techs"].has(t["requiere"]):
+		return false
+	if p["age"] < t.get("edad_min", 1):
+		return false
+	if t.has("requiere_hito") and not has_done_hito(pid, t["requiere_hito"]):
+		return false
+	if t.has("camino_de") or t.has("camino"):
+		var chosen := school_path(pid)
+		if t.has("camino_de") and chosen != "":
+			return false
+		if t.has("camino") and chosen != String(t["camino"]):
+			return false
+	return true
+
+
 ## --- ronda 8, 05 --- Camino de la escuela que eligió `pid` ("guerra", "asedio", "defensa"),
 ## también si está en investigación; "" si ninguno.
 func school_path(pid: int) -> String:
@@ -1544,7 +1573,7 @@ func step() -> void:
 		_land_shells()
 	_update_players()
 	for b in all_buildings():
-		if b.is_building() and not b.built:
+		if not b.built:
 			b.workers_prev = b.workers_now
 			b.workers_now = 0
 	var count := actives.size()
@@ -1552,10 +1581,10 @@ func step() -> void:
 		var e := actives[i]
 		if not e.alive:
 			continue
-		if e.is_unit():
+		if e.cat == SimEntity.Cat.UNIT: # --- proceso/89 --- sin llamar a is_unit/is_building por entidad
 			if e.inside < 0:
 				_update_unit(e)
-		elif e.is_building():
+		elif e.cat == SimEntity.Cat.BUILDING:
 			_update_building(e)
 	_separate()
 	if _rodear_on and tick % int(_rod["limpia_cada_ticks"]) == 0: # --- batalla (proceso/84, A2) ---
@@ -1599,6 +1628,12 @@ func _spread_ai() -> void:
 	_ai_phase.resize(ais.size())
 	_ai_every.resize(ais.size())
 	var span := 10 # el ciclo de «cada segundo»
+	# --- proceso/89 --- Con muchas IA (reglas.ia_turnos), solo una de cada `completa_cada`
+	# pensadas es completa; las otras, livianas (economía, aldeanos, campana: `SimAI._think_light`).
+	var turnos: Dictionary = data.reglas.get("ia_turnos", {})
+	var desde := int(turnos.get("desde_ias", 0))
+	for ai in ais:
+		ai.completa_cada = int(turnos.get("completa_cada", 1)) if desde > 0 and ais.size() >= desde else 1
 	for k in ais.size():
 		var ev := maxi(1, int(ais[k].level["piensa_cada_ticks"]))
 		_ai_every[k] = ev
@@ -1649,30 +1684,37 @@ func _expire_calls() -> void:
 
 
 func _update_players() -> void:
-	for p in players:
-		p["pop"] = 0
-		p["pop_cap"] = 0
-	for e in actives:
-		if not e.alive or e.owner < 0:
-			continue
-		if e.is_unit():
-			players[e.owner]["pop"] += e.def.get("pob", 1)
-		elif e.is_building() and e.built:
-			players[e.owner]["pop_cap"] += e.def.get("pob", 0)
-	for p in players:
-		p["pop_cap"] = mini(p["pop_cap"] + int(p.get("pob_extra", 0)), pob_max())
+	# --- proceso/89 --- Por las listas de cada dueño (`owned`, `buildings_of`: `actives` filtrado
+	# por dueño, en el mismo orden) en lugar de recorrer `actives` dos veces: las mismas sumas y
+	# las mismas listas de auras, en el mismo orden por dueño.
+	var pmax := pob_max()
 	_auras.resize(players.size())
-	for pid in players.size():
-		_auras[pid] = []
 	_aura_g.resize(players.size())
 	for pid in players.size():
-		_aura_g[pid] = []
-	for e in actives:
-		if e.alive and e.owner >= 0 and e.built and e.def.get("hito", false) and not aura_of(e).is_empty():
-			_auras[e.owner].append(e)
-			var a := aura_of(e)
-			if a.has("recoleccion_pct"):
-				_aura_g[e.owner].append([e, int(a["recoleccion_pct"]), a.get("recursos", null), int(a["radio"])])
+		var p: Dictionary = players[pid]
+		var pop := 0
+		var cap := 0
+		for e in owned(pid):
+			if not e.alive:
+				continue
+			if e.cat == SimEntity.Cat.UNIT:
+				pop += e.def.get("pob", 1)
+			elif e.cat == SimEntity.Cat.BUILDING and e.built:
+				cap += e.def.get("pob", 0)
+		p["pop"] = pop
+		p["pop_cap"] = mini(cap + int(p.get("pob_extra", 0)), pmax)
+		var au: Array = []
+		var ag: Array = []
+		for e in buildings_of(pid):
+			if e.alive and e.built and e.def.get("hito", false):
+				var a := aura_of(e)
+				if a.is_empty():
+					continue
+				au.append(e)
+				if a.has("recoleccion_pct"):
+					ag.append([e, int(a["recoleccion_pct"]), a.get("recursos", null), int(a["radio"])])
+		_auras[pid] = au
+		_aura_g[pid] = ag
 	# --- rendimiento 3 --- Los hitos no se mueven: si las auras son las mismas que en el tick
 	# anterior, valen los valores guardados por fuente (`_aura_cache`).
 	var sig := []
@@ -1735,9 +1777,21 @@ func _aura_heal() -> void:
 			if not a.has("cura_por_s"):
 				continue
 			var r := int(a["radio"])
-			for u in military():
-				if u.alive and u.is_unit() and u.inside < 0 and u.owner >= 0 and u.is_military() and u.hp < u.hp_max and not enemies(pid, u.owner) and dist_to(u, h) <= r:
-					u.hp = mini(u.hp_max, u.hp + int(a["cura_por_s"]))
+			# --- proceso/89 --- Por los dueños que no son enemigos (`fighters_of`: sus militares, más
+			# los exploradores, que no cuentan) y descartando por la caja: cada unidad recibe lo mismo.
+			var bx0 := h.tx * P - r
+			var bx1 := (h.tx + h.w) * P + r
+			var by0 := h.ty * P - r
+			var by1 := (h.ty + h.h) * P + r
+			var cura := int(a["cura_por_s"])
+			for q in players.size():
+				if enemies(pid, q):
+					continue
+				for u in fighters_of(q):
+					if u.x < bx0 or u.x > bx1 or u.y < by0 or u.y > by1:
+						continue
+					if u.alive and u.is_unit() and u.inside < 0 and u.is_military() and u.hp < u.hp_max and dist_to(u, h) <= r:
+						u.hp = mini(u.hp_max, u.hp + cura)
 
 
 # --- paso 4 --- Hitos militares con aura (C-76 a, docs/diseno/27 §4.2)
@@ -1836,10 +1890,27 @@ func _rebuild_hashes() -> void:
 	_cell_ent.clear()
 	_ehash.clear()
 	_emask.clear()
-	for e in actives:
+	# --- proceso/89 --- Los edificios no se mueven: su tabla (`_bhash`, `_bmask`) se rehace solo
+	# cuando aparece o muere uno (`_b_ver`). `_ehash` queda con las unidades, en el mismo orden
+	# que antes entre ellas (quien la recorre buscando unidades ve lo mismo); `find_enemy` mira las dos.
+	if _bhash_ver != _b_ver:
+		_bhash_ver = _b_ver
+		_bhash.clear()
+		_bmask.clear()
+		for e in _buildings:
+			if not e.alive or e.inside >= 0:
+				continue
+			for cx in range(e.tx * P / EC, ((e.tx + e.w) * P - 1) / EC + 1):
+				for cy in range(e.ty * P / EC, ((e.ty + e.h) * P - 1) / EC + 1):
+					var ek := cx * 1024 + cy
+					if not _bhash.has(ek):
+						_bhash[ek] = []
+					_bhash[ek].append(e)
+					_bmask[ek] = int(_bmask.get(ek, 0)) | (1 << (e.owner + 1))
+	for e in _units:
 		if not e.alive or e.inside >= 0:
 			continue
-		if e.is_unit():
+		if true:
 			var k := (e.x / P) * nn + e.y / P
 			var slot := _cell_ent.size()
 			_cell_ent.append(e)
@@ -1854,14 +1925,6 @@ func _rebuild_hashes() -> void:
 				_ehash[ek] = []
 			_ehash[ek].append(e)
 			_emask[ek] = int(_emask.get(ek, 0)) | (1 << (e.owner + 1))
-		elif e.is_building():
-			for cx in range(e.tx * P / EC, ((e.tx + e.w) * P - 1) / EC + 1):
-				for cy in range(e.ty * P / EC, ((e.ty + e.h) * P - 1) / EC + 1):
-					var ek := cx * 1024 + cy
-					if not _ehash.has(ek):
-						_ehash[ek] = []
-					_ehash[ek].append(e)
-					_emask[ek] = int(_emask.get(ek, 0)) | (1 << (e.owner + 1))
 
 
 func _update_fog(pid: int) -> void:
@@ -2281,12 +2344,22 @@ func _clean_slots() -> void:
 
 
 func _do_gather(e: SimEntity) -> void:
-	var cap: int = int(e.def.get("carga", 10)) + mod(e.owner, "carga")
+	# --- proceso/89 --- Corre por cada aldeano en cada tick: los modificadores del dueño se leen
+	# una vez, y `_valid_source`, `resource_kind_of` y el «ya está al alcance» de `_approach` van
+	# en línea. Lo mismo que antes.
+	var md: Dictionary = players[e.owner]["mods"] if e.owner >= 0 else _NO_MODS
+	var cap: int = int(e.def.get("carga", 10)) + int(md.get("carga", 0))
 	var t: SimEntity = by_id.get(e.target)
 	# --- paso 6 --- Ygá (guaraníes): el que junta junto al agua carga más.
-	if t != null and e.owner >= 0 and mod(e.owner, "carga_rio") > 0 and _res_near_water(t, int(players[e.owner].get("carga_rio_radio", 2))):
-		cap += mod(e.owner, "carga_rio")
-	if not _valid_source(e, t):
+	if t != null and e.owner >= 0 and int(md.get("carga_rio", 0)) > 0 and _res_near_water(t, int(players[e.owner].get("carga_rio_radio", 2))):
+		cap += int(md.get("carga_rio", 0))
+	var valid := false
+	if t != null and t.alive:
+		if t.cat == SimEntity.Cat.RESOURCE:
+			valid = t.amount > 0
+		else:
+			valid = t.cat == SimEntity.Cat.BUILDING and t.owner == e.owner and t.built and t.def.get("fuente", "") != "" and _farm_free(t, e.id)
+	if not valid:
 		# Como las ovejas de AoE4: si hay un animal propio cerca, se carnea antes que buscar
 		# otra cosa. Cubre la carne que se terminó (carnear en cadena) y el animal suelto que
 		# el mismo aldeano reclamó al llegar (jugadores de prueba, ronda 2).
@@ -2327,7 +2400,8 @@ func _do_gather(e: SimEntity) -> void:
 		e.target = t.id
 		e.path_target = -1
 		e.anchored = false # --- movimiento 60 --- otra fuente: sin la holgura del que ya trabajaba
-	var kind := resource_kind_of(t)
+	var t_res := t.cat == SimEntity.Cat.RESOURCE
+	var kind: String = t.res_kind if t_res else String(t.def.get("fuente", ""))
 	if e.carry >= cap or (e.carry > 0 and e.carry_res != kind):
 		if tele.on and e.carry >= cap:
 			var drop := nearest_dropoff(e.owner, e.carry_res, e.x, e.y)
@@ -2339,12 +2413,21 @@ func _do_gather(e: SimEntity) -> void:
 		return
 	var in_range: bool
 	var fresh := e.path_target != t.id # elige camino en este tick
-	if t.def.get("transitable", false):
-		in_range = _approach(e, t, 0)
+	# --- movimiento 60 --- el que ya trabaja aguanta `trabajo_holgura` más antes de volver a
+	# acercarse: un empujón no lo hace caminar de nuevo (el baile alrededor del árbol).
+	var reach := 0 if t.def.get("transitable", false) else e.radius + INTERACT + (_work_slack if e.anchored else 0)
+	# --- proceso/89 --- `_approach` en línea cuando ya está al alcance (la fuente no es una unidad).
+	var cxr := clampi(e.x, t.tx * P, (t.tx + t.w) * P)
+	var cyr := clampi(e.y, t.ty * P, (t.ty + t.h) * P)
+	var dxr := cxr - e.x
+	var dyr := cyr - e.y
+	if t.cat != SimEntity.Cat.UNIT and isqrt(dxr * dxr + dyr * dyr) <= reach:
+		e.path.clear()
+		e.path_i = 0
+		e.stuck = 0
+		in_range = true
 	else:
-		# --- movimiento 60 --- el que ya trabaja aguanta `trabajo_holgura` más antes de volver a
-		# acercarse: un empujón no lo hace caminar de nuevo (el baile alrededor del árbol).
-		in_range = _approach(e, t, e.radius + INTERACT + (_work_slack if e.anchored else 0))
+		in_range = _approach(e, t, reach)
 	if not in_range:
 		if fresh:
 			e.prog_d = 1 << 60
@@ -2382,7 +2465,7 @@ func _do_gather(e: SimEntity) -> void:
 		return
 	e.prog_d = 1 << 60 # si lo empujan fuera de alcance, vuelve a contar desde ahí
 	e.anchored = true
-	if t.is_building():
+	if t.cat == SimEntity.Cat.BUILDING:
 		t.farmer = e.id
 	# --- rendimiento 3 --- La tasa se guarda en el aldeano mientras no cambie nada de lo que la
 	# arma: la fuente, los modificadores (`_add_mod`), las auras (`_update_players`) y el agua del
@@ -2392,29 +2475,29 @@ func _do_gather(e: SimEntity) -> void:
 	if e.rate_t == t.id and e.rate_ep == ep:
 		rate = e.rate_v
 	else:
-		var rate_key: String = String(t.def.get("tasa_clave", "granja")) if t.is_building() else String(t.def.get("tasa_clave", kind))
-		var clay := mods.clay_bonus(e.owner, t) if t.is_resource() and t.type == "riqueza" else 0
+		var rate_key: String = String(t.def.get("tasa_clave", "granja")) if t.cat == SimEntity.Cat.BUILDING else String(t.def.get("tasa_clave", kind))
+		var clay := mods.clay_bonus(e.owner, t) if t_res and t.type == "riqueza" else 0
 		var tkey: String = _tasa_keys.get(rate_key, "")
 		if tkey == "":
 			tkey = "tasa:" + rate_key
 			_tasa_keys[rate_key] = tkey
 		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
-		if t.is_resource() and t.type == "riqueza":
+		if t_res and t.type == "riqueza":
 			e.rate_t = -1
 		else:
 			e.rate_t = t.id
 			e.rate_ep = ep
 			e.rate_v = rate
 	e.carry_res = kind
-	e.carry_src = "granja" if t.is_building() else t.type
+	e.carry_src = "granja" if t.cat == SimEntity.Cat.BUILDING else t.type
 	# Arcilla ajena o del centro: con el techo de lo disputado lleno, no se extrae.
-	if kind == "riqueza" and t.is_resource() and t.res_owner != e.owner and disputed_room(e.owner) - e.carry <= 0:
+	if kind == "riqueza" and t_res and t.res_owner != e.owner and disputed_room(e.owner) - e.carry <= 0:
 		return
 	e.gather_acc += rate * tick_ms / 1000
 	while e.gather_acc >= 1000 and e.carry < cap:
 		e.gather_acc -= 1000
 		e.carry += 1
-		if t.is_resource() or t.def.has("cantidad"):
+		if t_res or t.def.has("cantidad"):
 			t.amount -= 1
 			if t.amount <= 0:
 				_exhaust(t)
@@ -2706,7 +2789,7 @@ func spawn_near(b: SimEntity, type: String, owner: int = -2) -> SimEntity:
 
 func _do_return(e: SimEntity) -> void:
 	var d: SimEntity = by_id.get(e.aux)
-	var d_ok := d != null and d.alive and (_accepts(d, e.carry_res) if d.is_building() else (d.def.get("deposito", []) as Array).has(e.carry_res))
+	var d_ok := d != null and d.alive and (_accepts(d, e.carry_res) if d.is_building() else (d.def.get("deposito", _NONE) as Array).has(e.carry_res))
 	if not d_ok:
 		d = nearest_dropoff(e.owner, e.carry_res, e.x, e.y)
 		if d == null:
@@ -2811,6 +2894,7 @@ func _obra_top(b: SimEntity) -> int:
 
 func _complete(b: SimEntity) -> void:
 	b.built = true
+	_bver_of[b.owner] = int(_bver_of.get(b.owner, 0)) + 1 # --- proceso/89 ---
 	b.progress = b.build_time
 	events.append({"t": "built", "id": b.id, "player": b.owner})
 	_apply_stats(b)
@@ -3318,6 +3402,7 @@ func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 	e.alive = false
 	e.hp = 0
 	_dirty = true
+	_died(e)
 	if e.is_unit() and e.def.get("comerciante", false):
 		comercio.on_died(e) # --- comercio --- (mediciones)
 	if e.is_unit() and e.muro >= 0: # --- muralla (proceso/97) ---
@@ -3343,8 +3428,50 @@ func _kill(e: SimEntity, killer: SimEntity = null) -> void:
 		events.append({"t": "maravilla_cae", "id": e.id, "player": e.owner, "terminada": e.built, "tipo": e.type, "x": e.x, "y": e.y})
 
 
+## --- proceso/89 --- Lo que murió en el tick (los tres lugares que ponen `alive = false`).
+var _dead: Array[SimEntity] = []
+var deaths := 0 # muertes desde el principio (la IA guarda listas mientras no cambie)
+func _died(e: SimEntity) -> void:
+	deaths += 1
+	_dead.append(e)
+	if e.cat == SimEntity.Cat.BUILDING:
+		_b_ver += 1
+		_bver_of[e.owner] = int(_bver_of.get(e.owner, 0)) + 1
+
+
+## --- proceso/89 --- Sube cuando un dueño gana, termina o pierde un edificio (la IA guarda lo que
+## arma con sus edificios mientras no cambie).
+var _bver_of := {}
+func bver_of(pid: int) -> int:
+	return int(_bver_of.get(pid, 0))
+
+
 func _cleanup() -> void:
 	_dirty = false
+	# --- proceso/89 --- Con pocas muertes se sacan de cada lista (`erase` es nativo y mantiene el
+	# orden) en lugar de rearmar las ~7000 entidades por tick: las mismas listas, en el mismo orden.
+	if not _dead.is_empty() and _dead.size() <= 48:
+		for e in _dead:
+			if e.alive:
+				continue
+			by_id.erase(e.id)
+			entities.erase(e)
+			if e.cat == SimEntity.Cat.RESOURCE:
+				continue
+			actives.erase(e)
+			(_owned.get(e.owner, _no_ent) as Array).erase(e)
+			if e.cat == SimEntity.Cat.BUILDING:
+				_buildings.erase(e)
+				(_owned_b.get(e.owner, _no_ent) as Array).erase(e)
+				_sacred.erase(e)
+				_wonders_b.erase(e)
+			else:
+				_units.erase(e)
+				_military.erase(e)
+				(_fighters.get(e.owner, _no_ent) as Array).erase(e)
+		_dead.clear()
+		return
+	_dead.clear()
 	var keep: Array[SimEntity] = []
 	for e in entities:
 		if e.alive:
@@ -3377,6 +3504,11 @@ func _cleanup() -> void:
 		if e.alive:
 			keep_s.append(e)
 	_sacred = keep_s
+	var keep_w: Array[SimEntity] = []
+	for e in _wonders_b:
+		if e.alive:
+			keep_w.append(e)
+	_wonders_b = keep_w
 	for d: Dictionary in [_owned, _owned_b, _fighters]:
 		for k in d:
 			var keep_o: Array[SimEntity] = []
@@ -4100,49 +4232,58 @@ func find_enemy(e: SimEntity, radius: int, units_only: bool) -> SimEntity:
 	var y0 := maxi(0, (e.y - radius - ext) / EC)
 	var y1 := (e.y + radius + ext) / EC
 	var foes := _foe_bits[e.owner] if e.owner >= 0 and e.owner < _foe_bits.size() else -1
+	var abajo: bool = by_unit and e.muro < 0 and int(e.def.get("alcance", 0)) <= _ranged_min
 	for cx in range(x0, x1 + 1):
 		for cy in range(y0, y1 + 1):
-			if int(_emask.get(cx * 1024 + cy, 0)) & foes == 0:
+			var ck := cx * 1024 + cy
+			var mu := int(_emask.get(ck, 0)) & foes
+			var mb := 0 if units_only else int(_bmask.get(ck, 0)) & foes
+			if mu == 0 and mb == 0:
 				continue
-			var cell: Array = _ehash.get(cx * 1024 + cy, _NONE)
-			for o: SimEntity in cell:
-				if not o.alive or o.owner == e.owner:
-					continue
-				if o.owner >= 0 and e.owner >= 0 and not enemies(e.owner, o.owner):
-					continue # aliado
-				# Neutrales: solo los hostiles, y nunca entre neutrales.
-				if o.owner < 0 and (e.owner < 0 or not bool(o.def.get("hostil", false))):
-					continue
-				if e.owner < 0 and o.type == "comerciante": # --- comercio --- el ingenio no le tira al comerciante
-					continue
-				if units_only and not o.is_unit():
-					continue
-				if o.muro >= 0 and by_unit and e.muro < 0 and int(e.def.get("alcance", 0)) <= _ranged_min: # --- muralla (proceso/97) ---
-					continue
-				if buildings_only and not o.is_building():
-					continue
-				# Caminos: solo con orden directa (5d).
-				if by_unit and o.is_building() and o.def.get("sin_blanco_automatico", false):
-					continue
-				if mods.is_hidden_now(o) and not mods.detected_by(o, e.owner):
-					continue
-				var d := dist_to(e, o) if by_unit else maxi(0, dist_to(o, e) - (o.radius if o.is_unit() else 0))
-				if d > radius:
-					continue
-				var score := d
-				if by_unit:
-					# target_class(e, o) en línea: esto corre por cada candidato.
-					if o.cat == SimEntity.Cat.UNIT:
-						score += (TC_MILITARY if o.is_military() else TC_CIVIL) * TC_STEP
-					else:
-						score += _building_class(e, o, d) * TC_STEP
-				elif not o.is_unit():
-					score += 6000
-				elif not o.is_military():
-					score += 3000
-				if score < best_score or (score == best_score and o.id < best.id):
-					best = o
-					best_score = score
+			for part in 2:
+				var cell: Array = _NONE
+				if part == 0 and mu != 0:
+					cell = _ehash.get(ck, _NONE)
+				elif part == 1 and mb != 0:
+					cell = _bhash.get(ck, _NONE)
+				for o: SimEntity in cell:
+					if not o.alive or o.owner == e.owner:
+						continue
+					if o.owner >= 0 and e.owner >= 0 and not enemies(e.owner, o.owner):
+						continue # aliado
+					# Neutrales: solo los hostiles, y nunca entre neutrales.
+					if o.owner < 0 and (e.owner < 0 or not bool(o.def.get("hostil", false))):
+						continue
+					if e.owner < 0 and o.type == "comerciante": # --- comercio --- el ingenio no le tira al comerciante
+						continue
+					if units_only and not o.is_unit():
+						continue
+					if abajo and o.muro >= 0: # --- muralla (proceso/97) --- el cuerpo a cuerpo de abajo no alcanza al adarve
+						continue
+					if buildings_only and not o.is_building():
+						continue
+					# Caminos: solo con orden directa (5d).
+					if by_unit and o.is_building() and o.def.get("sin_blanco_automatico", false):
+						continue
+					if mods.is_hidden_now(o) and not mods.detected_by(o, e.owner):
+						continue
+					var d := dist_to(e, o) if by_unit else maxi(0, dist_to(o, e) - (o.radius if o.is_unit() else 0))
+					if d > radius:
+						continue
+					var score := d
+					if by_unit:
+						# target_class(e, o) en línea: esto corre por cada candidato.
+						if o.cat == SimEntity.Cat.UNIT:
+							score += (TC_MILITARY if o.is_military() else TC_CIVIL) * TC_STEP
+						else:
+							score += _building_class(e, o, d) * TC_STEP
+					elif not o.is_unit():
+						score += 6000
+					elif not o.is_military():
+						score += 3000
+					if score < best_score or (score == best_score and o.id < best.id):
+						best = o
+						best_score = score
 	return best
 
 
@@ -4208,7 +4349,7 @@ func nearest_dropoff(owner: int, kind: String, x: int, y: int) -> SimEntity:
 			continue
 		# Depósitos que caminan (elefante del rey de Ayutthaya): unidades con "deposito".
 		if b.is_unit():
-			if not (b.def.get("deposito", []) as Array).has(kind) or b.inside >= 0:
+			if not (b.def.get("deposito", _NONE) as Array).has(kind) or b.inside >= 0:
 				continue
 		elif not b.is_building() or not b.built or not _accepts(b, kind):
 			continue
@@ -4281,7 +4422,7 @@ func _farm_free(farm: SimEntity, worker: int) -> bool:
 
 
 func _accepts(b: SimEntity, kind: String) -> bool:
-	return b.built and (b.def.get("deposito", []) as Array).has(kind)
+	return b.built and (b.def.get("deposito", _NONE) as Array).has(kind)
 
 
 func resource_kind_of(t: SimEntity) -> String:
@@ -4669,6 +4810,7 @@ func _claim_animals() -> void:
 		w.alive = false
 		map.clear(w.tx, w.ty, w.w, w.h)
 		_dirty = true
+		_died(w)
 		events.append({"t": "absorbed", "id": w.id, "owner": -1})
 		spawn_unit("rebano", best.owner, x, y)
 		events.append({"t": "animal_reclamado", "player": best.owner, "x": x, "y": y})
@@ -4910,6 +5052,7 @@ func remove_quietly(e: SimEntity) -> void:
 		return
 	e.alive = false
 	_dirty = true
+	_died(e)
 	events.append({"t": "absorbed", "id": e.id, "owner": e.owner})
 
 
@@ -5147,10 +5290,14 @@ func _new_entity(cat: int, type: String, owner: int, def: Dictionary) -> SimEnti
 		actives.append(e)
 		_own_list(_owned, owner).append(e)
 		if cat == SimEntity.Cat.BUILDING:
+			_b_ver += 1 # --- proceso/89 --- la tabla de edificios se rehace
+			_bver_of[owner] = int(_bver_of.get(owner, 0)) + 1
 			_own_list(_owned_b, owner).append(e)
 			_buildings.append(e)
 			if def.get("sagrado", false):
 				_sacred.append(e)
+			if def.get("maravilla", false): # --- proceso/89 ---
+				_wonders_b.append(e)
 		elif cat == SimEntity.Cat.UNIT:
 			_units.append(e)
 			if SimEntity.MILITARY_FNS.has(String(def.get("funcion", ""))):
@@ -5189,6 +5336,11 @@ func owned(pid: int) -> Array[SimEntity]:
 
 func buildings_of(pid: int) -> Array[SimEntity]:
 	return _owned_b.get(pid, _no_ent)
+
+
+var _wonders_b: Array[SimEntity] = [] # --- proceso/89 --- maravillas (en obra o terminadas), en orden de id
+func wonder_buildings() -> Array[SimEntity]:
+	return _wonders_b
 
 
 var _sacred: Array[SimEntity] = [] # sitios sagrados, en orden de id
