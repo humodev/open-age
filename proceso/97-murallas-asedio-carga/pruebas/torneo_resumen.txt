@@ -1,0 +1,16 @@
+== antes 30 partidas
+  ayutthaya     4 de 10 (40 %)
+  etiopia       7 de 10 (70 %)
+  guaranies     5 de 10 (50 %)
+  mapuches      6 de 10 (60 %)
+  palmares      1 de 10 (10 %)
+  tawantinsuyu  7 de 10 (70 %)
+  por destrucción: 9 de 30 (minuto 25.2)
+== despues 30 partidas
+  ayutthaya     3 de 10 (30 %)
+  etiopia       6 de 10 (60 %)
+  guaranies     5 de 10 (50 %)
+  mapuches      5 de 10 (50 %)
+  palmares      4 de 10 (40 %)
+  tawantinsuyu  7 de 10 (70 %)
+  por destrucción: 8 de 30 (minuto 22.9)

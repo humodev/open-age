@@ -148,11 +148,11 @@ func caso_ariete() -> void:
 		var m: SimEntity = null
 		if mant:
 			m = s.spawn_unit("mantelete", 1, (c + 10) * P, c * P + P / 2)
-			s.push_command({"t": "move", "player": 1, "ids": [m.id], "x": (c + 2) * P, "y": c * P + P / 2})
+			s.push_command({"t": "move", "player": 1, "ids": [m.id], "x": (c + 3) * P, "y": (c + 3) * P}) # al costado del paso de los arietes
 		var gate: SimEntity = w[1]
 		for r in rams:
 			s.push_command({"t": "target", "player": 1, "ids": [r.id], "target": gate.id})
-		s.push_command({"t": "move", "player": 1, "ids": _ids(foes), "x": (c + 2) * P, "y": c * P + P / 2, "suelto": true})
+		s.push_command({"t": "move", "player": 1, "ids": _ids(foes), "x": (c + 2) * P, "y": (c + 3) * P, "suelto": true})
 		var broke := -1
 		var dmg_foes := 0
 		for k in 900:

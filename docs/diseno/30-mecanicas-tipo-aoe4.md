@@ -102,6 +102,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Costo.** M. Simulación (entero: distancia recorrida y un contador por unidad), datos por unidad (`carga` en `unidades.json` y en las civs), vista (pose de carga) y un poco de IA (que la experta retire y vuelva a cargar).
 **Recomendación:** **hacer ya**. Consulta **C-128** (quiénes cargan y si el elefante pisotea).
 
+> **Aplicada (2026-12-10, `proceso/97`, C-128 a).** Carga por distancia en línea casi recta (3 casillas) y 10 s sin pelear, +10 a +12 al primer golpe; el lancero plantado la anula y devuelve un golpe; el elefante de guerra pisotea (60 % de su golpe en una casilla alrededor). Lanza baja en la carrera, polvo y golpe fuerte al chocar.
+
 ## A5. Aceleración, frenado y giro
 
 **Qué hace el AoE4.** Casi todas las unidades arrancan y frenan rápido; la caballería y sobre todo los elefantes tardan más en acelerar y en girar. A pie, el arquero puede pegar y moverse sin castigo (el *micro* de la distancia).
@@ -111,6 +113,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Valor.** Diversión: medio-alto (peso de las unidades grandes). Competencia: medio; mal hecha, empeora el control.
 **Costo.** M. Simulación (todo el movimiento: el hash cambia, y `movimiento_qol` hay que volver a pasarla), vista (la animación ya sigue a la distancia recorrida).
 **Recomendación:** **hacer ya**, solo montados y elefantes (por defecto). Consulta **C-129**.
+
+> **Aplicada (2026-12-10, `proceso/97`, C-129 b, la elegida por el autor: todos).** A pie casi inmediata (60 % por tick), montados (20 %) y elefantes (14 %) más pesados, con giro y frenado. `movimiento_qol --estricto` OK.
 
 ---
 
@@ -133,7 +137,7 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Costo.** M con la forma a): simulación (guarnición en tramos y viaje por la cadena), IA (la tortuga sube distancia al muro cuando la atacan), interfaz (botón y figura arriba), arte (posición de la gente sobre las piezas modulares de `proceso/64`). La b) es L.
 **Recomendación:** **hacer ya**, forma a). Consulta **C-130**.
 
-> **Aplicada (2026-12-10, `proceso/97-murallas-asedio-carga`, C-130 a).** Adarve visible en muralla, puerta y torre de piedra (2, 2 y 3 lugares): se sube con clic derecho, se camina por la cadena de tramos (búsqueda en anchura sobre los tramos propios, sin otro mapa de caminos), la distancia tira +1 casilla y recibe 75 % de la distancia y 50 % del asedio, el cuerpo a cuerpo de abajo no la alcanza y el de arriba defiende la puerta. Los de empalizada tienen tiro desde la cerca. La IA sube su distancia cuando la atacan. En el muro de Ayutthaya, 8 arqueros arriba le ganan a 8 de abajo (2 vivos y 8 muertos; abajo, 0 y 5).
+> **Aplicada (2026-12-10, `proceso/97-murallas-asedio-carga`, C-130 a).** Adarve visible en muralla, puerta y torre de piedra (2, 2 y 3 lugares): se sube con clic derecho, se camina por la cadena de tramos (búsqueda en anchura sobre los tramos propios, sin otro mapa de caminos), la distancia tira +1 casilla y recibe 75 % de la distancia y 50 % del asedio, el cuerpo a cuerpo de abajo no la alcanza y el de arriba defiende la puerta. Los de empalizada tienen tiro desde la cerca. La IA sube su distancia cuando la atacan. En el muro de Ayutthaya, 8 arqueros arriba le ganan a 8 de abajo (2 vivos y los 8 rivales muertos; abajo, 0 vivos y 4 muertos).
 
 ## B2. Ingenieros de asedio: armar el asedio en el campo
 
@@ -146,7 +150,7 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 **Costo.** M. Simulación (obra puesta por soldados, no por aldeanos), IA (rush y castillo rápido la usan contra torres y muros), interfaz (botón en la grilla del soldado), arte (la obra del ariete en etapas, ya existe el andamio de `proceso/71`).
 **Recomendación:** **hacer ya**. Consulta **C-131**.
 
-> **Aplicada (2026-12-10, `proceso/97`, C-131 a).** Mejora *Ingeniería de asedio* (II, cuartel). La infantería de a pie arma el ariete de campo (150 de madera, 15 s con cuatro) o, incas y guaraníes, el mantelete, que cubre de las flechas a los que van detrás (la puerta cae 16 s antes y llegan 5 de 6 en lugar de 3). Entró junto con B1. La IA la usa contra bases amuralladas.
+> **Aplicada (2026-12-10, `proceso/97`, C-131 a).** Mejora *Ingeniería de asedio* (II, cuartel). La infantería de a pie arma el ariete de campo (150 de madera, 15 s con cuatro) o, incas y guaraníes, el mantelete, que cubre de las flechas a los que van detrás (con la puerta cayendo a los mismos 49 s, llegan 5 de 6 guerreros en lugar de 1, con 350 de daño en lugar de 794). Entró junto con B1. La IA la usa contra bases amuralladas.
 
 ## B3. Emplazamientos en torres y muros
 
@@ -301,8 +305,8 @@ Para no proponer dos veces lo mismo, lo que el AoE4 tiene y Raíces ya hizo:
 | 1 | **A1** · ✔ aplicada (`proceso/84`) · Arreglar el baile entre enemigos (esquive solo entre aliados, mano fija, el que pelea no se corre, la vista mira al blanco) | M | — (es una falla) |
 | 2 | **A2** · ✔ aplicada (`proceso/84`) · El cuerpo a cuerpo rodea al blanco (puestos alrededor) | M | — |
 | 3 | **A3** · ✔ aplicada (`proceso/84`) · Formación que se suelta al contacto y vuelve a formar | S–M | — |
-| 4 | **A4** · Carga de caballería, con el lancero que la frena y el pisotón del elefante | M | **C-128** |
-| 5 | **A5** · Aceleración, frenado y giro (por defecto, solo montados y elefantes) | M | **C-129** |
+| 4 | **A4** · ✔ aplicada (`proceso/97`) · Carga de caballería, con el lancero que la frena y el pisotón del elefante | M | **C-128** |
+| 5 | **A5** · ✔ aplicada (`proceso/97`) · Aceleración, frenado y giro (por defecto, solo montados y elefantes) | M | **C-129** |
 | 6 | **B1** · ✔ aplicada (`proceso/97`) · Gente sobre la muralla (adarve visible) y tiro desde la cerca | M | **C-130** |
 | 7 | **B2** · ✔ aplicada (`proceso/97`) · Ingenieros de asedio: la infantería arma el ariete en el campo | M | **C-131** |
 

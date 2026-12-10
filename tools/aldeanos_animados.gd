@@ -20,6 +20,9 @@ extends SceneTree
 ##   godot --path . -s tools/aldeanos_animados.gd -- --modo=muralla --civ=etiopia --rival=guaranies --terreno=llano --nofog --mute [--zoom=9]
 ##       Muralla y asedio de campo (proceso/97): un muro con su puerta, la distancia de pie en el
 ##       adarve, la infantería rival armando el ariete (o el mantelete) y el asalto; capturas.
+##   godot --path . -s tools/aldeanos_animados.gd -- --modo=carga --civ=mapuches --rival=palmares --terreno=llano --nofog --mute [--tipo=jinete] [--contra=guerrero]
+##       Carga de caballería (proceso/97, A4): 8 montados que llegan al galope contra una fila a pie;
+##       capturas en la carrera, al chocar y después. Con --tipo=chang_suek (Ayutthaya), el pisotón.
 ##   godot --path . -s tools/aldeanos_animados.gd -- --modo=base --civ=tawantinsuyu --rival=tawantinsuyu --terreno=llano --nofog --mute [--zoom=8]
 ##       La base con aldeanos de los dos equipos talando, picando, cosechando en la granja,
 ##       construyendo y llevando la carga (proceso/57-aldeanos-meshy); capturas de cada trabajo.
@@ -325,6 +328,10 @@ func _partida() -> void:
 		await _base(sim, b)
 		quit(0)
 		return
+	if args.get("modo") == "carga": # --- proceso/97 ---
+		await _carga(sim)
+		quit(0)
+		return
 	if args.get("modo") == "muralla": # --- proceso/97 ---
 		await _muralla(sim)
 		quit(0)
@@ -459,6 +466,40 @@ func _batalla(sim: Sim) -> void:
 
 
 var _last_t := 0.0
+
+
+## --- proceso/97 --- Carga: montados al galope contra una fila a pie.
+func _carga(sim: Sim) -> void:
+	sim.ais = []
+	for p in sim.players:
+		p["age"] = int(args.get("edad", "3"))
+	var c := _campo(sim, 12, 6)
+	var tipo: String = args.get("tipo", "jinete")
+	var contra: String = args.get("contra", "guerrero")
+	var cav := []
+	var n := 4 if tipo == "chang_suek" else 8
+	for i in n:
+		var t := sim.map.nearest_free(c.x - 11 - i % 2, c.y - n / 4 + i / 2, 4, 0)
+		cav.append(sim.spawn_unit(tipo, 0, t.x * 1000 + 500, t.y * 1000 + 500).id)
+	var foot := []
+	for i in 10:
+		var t := sim.map.nearest_free(c.x + 1 + i / 5, c.y - 2 + i % 5, 4, 1)
+		foot.append(sim.spawn_unit(contra, 1, t.x * 1000 + 500, t.y * 1000 + 500).id)
+	if args.has("sin_hud"):
+		(main.get_node("UI") as CanvasLayer).visible = false
+	_mirar(Vector3(c.x - 3.0, 0, c.y + 0.5))
+	await _game_secs(sim, 0.5)
+	sim.push_command({"t": "move", "player": 0, "ids": cav, "x": (c.x + 2) * 1000, "y": c.y * 1000, "amove": true})
+	var tag := "%s_%s_%s" % [sim.players[0].get("civ", ""), tipo, contra]
+	var last := 0.0
+	for t in [float(args.get("t1", "2.5")), float(args.get("t2", "4.0")), float(args.get("t3", "4.6")), float(args.get("t4", "6.5"))]:
+		await _game_secs(sim, t - last)
+		last = t
+		_mirar(Vector3(c.x - 1.0, 0, c.y + 0.5))
+		await _shot("carga_%s_%04.1f" % [tag, t])
+	if args.has("seguir"):
+		print("video desde el cuadro ", Engine.get_frames_drawn())
+		await _game_secs(sim, float(args["seguir"]))
 
 
 ## --- proceso/97 --- Muralla con gente arriba, la obra del ariete o del mantelete y el asalto.

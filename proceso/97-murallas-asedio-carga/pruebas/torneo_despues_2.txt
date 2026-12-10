@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ayutthaya    vs etiopia      terreno=pampa   30:00  ganador: (etiopia por puntos)  edades 3-3  hitos wat,puerto_real | iglesia,monasterio
+guaranies    vs ayutthaya    terreno=monte   30:00  ganador: (guaranies por puntos)  edades 4-3  hitos karai_palabra,monte,yvy_marane | wat,fortaleza_rio
+ayutthaya    vs palmares     terreno=monte   30:00  ganador: (palmares por puntos)  edades 3-4  hitos kraal_real,fortaleza_rio | quilombo_central,cerca_real,pacto_cucau
+tawantinsuyu vs ayutthaya    terreno=vados   30:00  ganador: (tawantinsuyu por puntos)  edades 4-3  hitos pukara_mayor,kallanka_real,vilcabamba | kraal_real,fortaleza_rio
+guaranies    vs etiopia      terreno=vados   30:00  ganador: (etiopia por puntos)  edades 2-4  hitos aty_guasu | iglesia,amba,alianza
+etiopia      vs palmares     terreno=riqueza 30:00  ganador: (etiopia por puntos)  edades 4-3  hitos iglesia,amba,alianza | quilombo_central,cerca_real
+tawantinsuyu vs etiopia      terreno=vados   30:00  ganador: (tawantinsuyu por puntos)  edades 3-3  hitos pukara_mayor,qorikancha | remonta,monasterio
+guaranies    vs palmares     terreno=vados   30:00  ganador: (guaranies por puntos)  edades 4-3  hitos karai_palabra,mision,yvy_marane | quilombo_central,cerca_real
+tawantinsuyu vs guaranies    terreno=cerro   25:03  ganador: guaranies  edades 2-3  hitos ushnu | aty_guasu,mision
+mapuches     vs palmares     terreno=monte   30:00  ganador: (palmares por puntos)  edades 3-4  hitos rewe_lonko,rewe_monte | quilombo_central,ferraria,pacto_cucau
+tawantinsuyu vs mapuches     terreno=riqueza 18:50  ganador: tawantinsuyu  edades 3-2  hitos pukara_mayor,kallanka_real | rewe_lonko
+tawantinsuyu vs palmares     terreno=pampa   30:00  ganador: (palmares por puntos)  edades 4-4  hitos ushnu,kallanka_real,aqllawasi | quilombo_central,ferraria,guerra_zumbi
+
+Victorias por destrucción de hitos:
+  ayutthaya    0 / 4
+  etiopia      0 / 4
+  guaranies    1 / 4
+  mapuches     0 / 2
+  palmares     0 / 5
+  tawantinsuyu 1 / 5
+exit 0

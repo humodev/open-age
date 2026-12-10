@@ -1,0 +1,33 @@
+== muro: 8 arqueros de Ayutthaya contra 8 arqueros y 0 de infantería de Ayutthaya, 60 s
+  abajo  (0 arriba): defensores vivos 0 de 8, atacantes muertos 4 de 8, puerta 2400/2400, golpes 58 contra 147
+  arriba (8 arriba): defensores vivos 2 de 8, atacantes muertos 8 de 8, puerta 2400/2400, golpes 79 contra 83
+== muro: 8 arqueros de Ayutthaya contra 8 arqueros y 6 de infantería de Ayutthaya, 60 s
+  abajo  (0 arriba): defensores vivos 0 de 8, atacantes muertos 1 de 14, puerta 2316/2400, golpes 41 contra 386
+  arriba (8 arriba): defensores vivos 0 de 8, atacantes muertos 5 de 14, puerta 2387/2400, golpes 87 contra 329
+== puerta: 4 lanceros etíopes contra 1 ariete y 4 guerreros mapuches, 60 s
+  abajo  (0 arriba): ariete vivo 331/340, puerta en pie 1223, lanceros vivos 0 de 4, guerreros muertos 1 de 4
+  arriba (4 arriba): ariete vivo 70/340, puerta rota a los 64 s, lanceros vivos 4 de 4, guerreros muertos 4 de 4
+== ariete: 2 arietes de campo y 6 guerreros guaraníes contra la puerta, 6 arqueros etíopes en el muro, 90 s
+  sin mantelete (6 arriba): puerta rota a los 49 s, arietes vivos 2 de 2, guerreros vivos 1 de 6, daño recibido 794
+  con mantelete (6 arriba): puerta rota a los 49 s, arietes vivos 2 de 2, guerreros vivos 5 de 6, daño recibido 350
+== antorcha (90 s)
+  ahora · 6 × jinete contra centro (2400 pv): le sacan 1036 en 90 s
+  ahora · 6 × jinete contra casa (450 pv): cae a los 15 s
+  ahora · 6 × guerrero contra centro (2400 pv): le sacan 688 en 90 s
+  ahora · 6 × hondero contra centro (2400 pv): le sacan 73 en 90 s
+== armar en el campo
+  etiopia: sin la mejora, 0 obras; con la mejora, 4 lanceros arman «Ariete de campo» en 16 s
+  tawantinsuyu: sin la mejora, 0 obras; con la mejora, 4 lanceros arman «Mantelete» en 11 s
+== IA
+  sin IA · campamento con puesto: aldeanos vivos 1 de 8, refugiados en el puesto hasta 0, tropa mandada 0, jinetes muertos 4 de 4, puesto en pie
+  sin IA · ariete contra el almacén, 8 aldeanos: ariete vivo 340/340, almacén 0/600
+  sin IA · adarve con amenaza: 0 de 6 jabalineros subieron
+  con IA · campamento con puesto: aldeanos vivos 7 de 8, refugiados en el puesto hasta 3, tropa mandada 3, jinetes muertos 4 de 4, puesto en pie
+  con IA · ariete contra el almacén, 8 aldeanos: ariete quemado a los 16 s, almacén 600/600
+  con IA · adarve con amenaza: 6 de 6 jabalineros subieron
+== carga (60 s)
+  ahora · 10 mapuches jinete contra 10 lancero: cargas 0, frenadas por lanceros 8, 1.er golpe 10 a los 5.3 s, vivos 0 contra 10 (20 s)
+  ahora · 10 mapuches jinete contra 10 guerrero: cargas 9, frenadas por lanceros 0, 1.er golpe 12 a los 5.1 s, vivos 7 contra 0 (27 s)
+  ahora · 10 etiopia guerrero contra 10 lancero: cargas 0, frenadas por lanceros 8, 1.er golpe 10 a los 5.8 s, vivos 0 contra 6 (24 s)
+  ahora · 10 etiopia guerrero contra 10 guerrero: cargas 8, frenadas por lanceros 0, 1.er golpe 12 a los 5.4 s, vivos 8 contra 0 (25 s)
+  ahora · 4 ayutthaya chang_suek contra 10 guerrero: cargas 3, frenadas por lanceros 0, 1.er golpe 21 a los 9.7 s, vivos 3 contra 0 (31 s)

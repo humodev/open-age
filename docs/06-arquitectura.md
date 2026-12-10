@@ -29,6 +29,9 @@ src/sim/         Simulación determinista (sin nodos)
   sim_fog.gd     Visión y niebla por jugador
   sim_mods.gd    Módulos de civilización (recurso propio, caminos, saqueo, liberación, acogida, sigilo, relevo, obra colectiva, defensa en altura)
   sim_ai.gd      IA de escaramuza (emite comandos como un jugador)
+  sim_muro.gd    Adarve, tiro desde la cerca, asedio de campo, mantelete y antorcha (proceso/97)
+  sim_carga.gd   Carga de caballería, pisotón y aceleración de cada paso (proceso/97)
+  sim_ai_muro.gd La IA con muros, asedio de campo, campamentos y contra el ariete (proceso/97)
   sim_buzon.gd   Comandos del hilo principal mientras la simulación corre en su hilo (proceso/79)
 src/game/        Presentación
   main.gd        Arranque, bucle de ticks, argumentos de línea de comandos

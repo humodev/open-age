@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+etiopia      vs ayutthaya    terreno=cerro   30:00  ganador: (etiopia por puntos)  edades 4-3  hitos iglesia,monasterio,gondar | kraal_real,fortaleza_rio
+ayutthaya    vs mapuches     terreno=riqueza 25:55  ganador: mapuches  edades 3-4  hitos wat,fortaleza_rio | rewe_lonko,rewe_monte,parlamento
+palmares     vs ayutthaya    terreno=monte   30:00  ganador: (ayutthaya por puntos)  edades 2-4  hitos mocambo_guerra | wat,puerto_real,guardia_extranjera
+etiopia      vs mapuches     terreno=monte   30:00  ganador: (etiopia por puntos)  edades 3-3  hitos iglesia,monasterio | rewe_malon,rewe_monte
+palmares     vs etiopia      terreno=monte   30:00  ganador: (etiopia por puntos)  edades 3-4  hitos quilombo_central,cerca_real | remonta,amba,gondar
+guaranies    vs mapuches     terreno=riqueza 30:00  ganador: (mapuches por puntos)  edades 3-4  hitos karai_palabra,monte | rewe_lonko,rewe_monte,parlamento
+palmares     vs guaranies    terreno=vados   30:00  ganador: (guaranies por puntos)  edades 3-4  hitos quilombo_central,ferraria | aty_guasu,mision,yvy_marane
+palmares     vs mapuches     terreno=pampa   30:00  ganador: (mapuches por puntos)  edades 2-4  hitos mocambo_guerra | rewe_lonko,rewe_caballeria,parlamento
+
+Victorias por destrucción de hitos:
+  ayutthaya    0 / 3
+  etiopia      0 / 3
+  guaranies    0 / 2
+  mapuches     1 / 4
+  palmares     0 / 4
+  tawantinsuyu 0 / 0
+exit 0
