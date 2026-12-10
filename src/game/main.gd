@@ -395,14 +395,14 @@ func _new_game() -> void:
 			sim.ais.append(ai)
 			ai_ids.append(pid)
 			ai_cfg[str(pid)] = {"dificultad": sl.get("dificultad", "normal"), "estilo": ai.style_key if ai.style_key != "" else ai.personality}
-	opts["terreno"] = sim.terrain
-	if sim.biome != "": # --- mapas con pregunta --- la repetición rearma el mismo bioma
-		opts["bioma"] = sim.biome
+	# --- proceso/102 --- La meta lleva las opciones como se pidieron, no lo que Sim.new sorteó
+	# (terreno y bioma): con lo sorteado escrito, al cargar no se sorteaba y el rng quedaba corrido.
 	var colores_arg: Variant = _args.get("colores", []) # --- partida a medida --- (y --colores=1,0 en la línea de comandos)
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
 	Palette.colores = Array(colores_arg)
-	_replay_meta = {"semilla": _seed, "opciones": opts, "ias": ai_ids, "ia_cfg": ai_cfg, "dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores}
+	_replay_meta = Guardado.meta_escaramuza(_seed, opts, ai_ids, ai_cfg)
+	_replay_meta.merge({"dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores})
 	_replay_meta["args"] = Guardado.args_limpios(_args) # --- fluidez 6 --- (para «Nueva partida» después de cargar)
 	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto
 		SesionRed.activa.volcar_foto()
@@ -1559,9 +1559,8 @@ func args_revancha(dif: String) -> Dictionary:
 	for k in ["autotest", "shot", "shot-at", "panel", "select", "cam", "abrir", "ayuda", "grilla", "edad"]:
 		a.erase(k)
 	a["seed"] = str(_seed)
-	a["terreno"] = sim.terrain
-	if sim.biome != "": # --- mapas con pregunta ---
-		a["bioma"] = sim.biome
+	# --- proceso/102 --- el terreno y el bioma quedan como se pidieron: con la misma semilla se
+	# sortean igual; pedir lo sorteado saltea el sorteo, corre el rng y arma otro mapa.
 	a["dificultad"] = dif
 	var civs: Array = []
 	for p in sim.players:
@@ -3054,7 +3053,7 @@ func _autotest_primera_victoria(check: Callable, fin) -> void:
 	var btn := fin.find_child("Revancha", true, false) as Button
 	check.call("botón «Jugar contra Normal» (%s)" % (btn.text if btn != null else "no está"), btn != null and btn.text == "Jugar contra Normal")
 	var ra: Dictionary = args_revancha(fin.siguiente)
-	check.call("«Jugar contra Normal» arma la misma partida: civ, semilla y terreno", ra.get("dificultad", "") == "normal" and ra.get("civ", "") == sim.players[local]["civ"] and ra.get("seed", "") == str(_seed) and ra.get("terreno", "") == sim.terrain and not ra.has("autotest"))
+	check.call("«Jugar contra Normal» arma la misma partida: civ, semilla y terreno", ra.get("dificultad", "") == "normal" and ra.get("civ", "") == sim.players[local]["civ"] and ra.get("seed", "") == str(_seed) and ra.get("terreno", "") == _args.get("terreno", "") and ra.get("bioma", "") == _args.get("bioma", "") and not ra.has("autotest"))
 	await _frames(6)
 	get_viewport().get_texture().get_image().save_png("screenshots/autotest_primera_victoria.png")
 	fin._anotada = false
