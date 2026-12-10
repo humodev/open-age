@@ -12,7 +12,7 @@ extends RefCounted
 
 const DIR_PARTIDAS := "user://partidas/"
 const DIR_REPES := "user://repeticiones/"
-const VERSION := 2 # 2: con .foto al lado
+const VERSION := 3 # 2: con .foto al lado; 3: opciones como se pidieron (proceso/102)
 ## Lo que no tiene que volver a pasar al cargar (capturas, pruebas, la carga misma).
 const ARGS_FUERA := ["autotest", "shot", "shot-at", "panel", "select", "cam", "abrir", "ayuda", "grilla", "cargar", "replay", "desde", "velocidad", "salir-a", "perf", "contar-avisos", "menu"]
 
@@ -33,6 +33,15 @@ static func args_limpios(args: Dictionary) -> Dictionary:
 	for k in ARGS_FUERA:
 		a.erase(k)
 	return a
+
+
+## --- proceso/102 --- La meta de una escaramuza recién armada (main.gd → _new_game): las
+## opciones van como se pidieron, no con lo que Sim.new sorteó (el terreno si no se pidió; el
+## bioma de los mapas con forma). Sortear usa el rng de la simulación: con lo sorteado escrito
+## en la meta, al armar no se sortea, el rng queda corrido y la partida es otra desde el tick 0
+## (guardar y cargar en pampa no llegaba al mismo hash). Lo sorteado va aparte en datos().
+static func meta_escaramuza(semilla: int, opts: Dictionary, ias: Array, ia_cfg: Dictionary) -> Dictionary:
+	return {"semilla": semilla, "opciones": opts.duplicate(true), "ias": ias.duplicate(), "ia_cfg": ia_cfg.duplicate(true)}
 
 
 ## El guardado: la meta de la partida, el tick, los comandos hasta ahí y el hash del estado
