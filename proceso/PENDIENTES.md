@@ -30,7 +30,9 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 |---|---|---|---|
 | P1 | **Aprobar el plan (C-148)** y las firmas por pueblo (C-149 a C-159). Sin eso no arranca ninguna de las 5 etapas | — | **sí** |
 | P2 | Etapa 1: sacar el ruido (solo datos: 56 diferencias que no pagan) | M | — |
-| P3 | Etapa 3: siluetas (11 modelos a re-siluetear, cartel de función en 50) | L | — |
+| P3 | ~~Etapa 3: siluetas~~ hecha en `118` (41 → 87 → 100 % en la prueba a ciegas). Queda: que el autor apruebe la hoja (C-163) | — | **sí** |
+| P4 | Etapa 2: conectar los modelos nuevos de `118` (`arte_siluetas.json → nuevos`: campos de tiro M/E/Pa, talleres T/M/Pa, establo guaraní si hace falta) y pasar el hondero de Palmares del mocambo a su campo de tiro (el mocambo queda con las pilas) | — | — |
+| P5 | Siluetas, lo que quedó: el armero se lee con menos seguridad que las dianas y el mástil; los toldos del mercado y el zócalo de los hitos (las otras dos señales del plan); la señal del mocambo queda adentro de su estacada doble; el granero guaraní (tapyi) si la etapa 2 lo separa | C–M | — |
 
 ## 4. Brecha AAA (de `110`, ítems 6 a 15 sin empezar)
 
@@ -55,7 +57,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | T2 | Granja: el lindero de cerca parece un murito; en el arrozal la canopia tapa el agua; las matas son tarjetas planas de muy cerca (tef) | 109 |
 | T3 | Granjeros: sin herramienta propia (chakitaqlla, hoz) y se deslizan entre puestos | 109 |
 | T4 | Ariete: de lejos es una caja marrón plana, sin detalle ni paño del equipo | 116 |
-| T5 | Centro etíope IV: chico y alto, se lee como torre (va con la silueta de centro de 112) | 116 |
+| T5 | ~~Centro etíope IV: chico y alto, se lee como torre~~ hecho en `118` (sala ancha) | 116 |
 | T6 | Andamio chico del recinto de Castilla que no aparece | 114 |
 | T7 | Fps de las granjas en preset alto, a medir sin otra ventana en la GPU | 109 |
 | T8 | Tira de la tropa que sale y un video con sonido para escuchar la mezcla | 113 |

@@ -67,7 +67,7 @@ const RES_NAMES: Dictionary = {
 
 
 static func team(pid: int) -> Color:
-	if pid < 0:
+	if pid < 0 or equipo_neutro:
 		return Color("c8c2b4")
 	# --- paleta --- modo "yo, aliados y rivales": el color dice el bando, no el jugador
 	if modo == "relativa":
@@ -83,6 +83,9 @@ static func team(pid: int) -> Color:
 # --- partida a medida --- color elegido por jugador (índice de TEAM); vacío = el de siempre.
 ## Lo fija main.gd al armar la partida; no es estado de la simulación.
 static var colores: Array = []
+## --- proceso/118 --- `--equipo_neutro`: todos los equipos con el color de los neutrales (las hojas
+## de lectura de la gramática de siluetas, que no pueden apoyarse en el color). Solo imagen.
+static var equipo_neutro := false
 
 
 ## Índice de color de un jugador: el elegido en la partida a medida o su número.
