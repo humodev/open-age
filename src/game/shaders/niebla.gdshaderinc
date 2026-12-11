@@ -18,6 +18,11 @@ uniform float niebla_papel = 0.35;
 uniform vec3 niebla_velo : source_color = vec3(0.29, 0.24, 0.18);
 uniform float niebla_velo_k = 0.55;
 uniform float niebla_velo_r = 3.0;
+// --- proceso 115 --- (niebla como el AoE4) un segundo anillo de muestras para el borde blando y
+// ancho, y el quiebre que se corre despacio (el borde respira). data/vista_combate.json → niebla.estilos.
+uniform float niebla_borde2 = 0.0;
+uniform float niebla_anim = 0.0;
+uniform float niebla_linea = 0.3; // la línea del borde del mapa en lo no explorado (el suelo)
 
 float niebla_luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -25,7 +30,9 @@ float niebla_luma(vec3 c) {
 
 // Estado de niebla suavizado en p (casillas): 0 sin explorar, 0,5 explorado, 1 visible.
 float niebla_f(vec2 p, float ms) {
-	vec2 j = (texture(niebla_ruido, p * niebla_escala).rg - 0.5) * 2.0 * niebla_quiebre;
+	vec2 dr = vec2(TIME * niebla_anim, TIME * niebla_anim * 0.61);
+	vec2 j = vec2(texture(niebla_ruido, p * niebla_escala + dr).r, texture(niebla_ruido, p * niebla_escala - dr.yx + 0.43).r);
+	j = (j - 0.5) * 2.0 * niebla_quiebre;
 	vec2 q = (p + j) / ms;
 	float o = niebla_borde / ms;
 	float f = texture(fog_tex, q).r * 2.0;
@@ -33,6 +40,13 @@ float niebla_f(vec2 p, float ms) {
 	f += texture(fog_tex, q - vec2(o, 0.0)).r;
 	f += texture(fog_tex, q + vec2(0.0, o)).r;
 	f += texture(fog_tex, q - vec2(0.0, o)).r;
+	if (niebla_borde2 > 0.0) {
+		// Segundo anillo, en diagonal: el borde se abre a unas casillas más y queda blando.
+		float o2 = niebla_borde2 * 0.7071 / ms;
+		float g = texture(fog_tex, q + vec2(o2, o2)).r + texture(fog_tex, q - vec2(o2, o2)).r
+			+ texture(fog_tex, q + vec2(o2, -o2)).r + texture(fog_tex, q - vec2(o2, -o2)).r;
+		return (f + g) / 10.0 * 255.0 / 2.0;
+	}
 	return f / 6.0 * 255.0 / 2.0;
 }
 

@@ -21,8 +21,28 @@ uniform float altura_k = 1.4; // cuánto manda la altura de cada capa en los bor
 uniform float macro_k = 0.16; // variación grande de valor (rompe la repetición de lejos)
 // Mezcla por casilla: R tierra pisada, G barro (cerca del agua), B pasto seco.
 uniform sampler2D splat : filter_linear;
-// R manchas de pasto alto, G pedregal al pie de los peñascos.
+// R manchas de pasto alto, G pedregal al pie de los peñascos; B cascajo alrededor de la piedra y la
+// riqueza, A suelo desnudo alrededor de árboles y bayas (proceso/115).
 uniform sampler2D splat2 : filter_linear;
+// --- proceso 115 --- (suelo en mosaico, como el AoE4) manchas grandes de cuatro materiales sobre
+// el pasto: tierra húmeda oscura, arena, musgo y ocre seco. mos_k: cuánto cubre cada uno (0–1);
+// cada color tiñe una capa del arreglo (barro, arena, pasto, pasto seco). data/ambiente.json → mosaico.
+uniform vec4 mos_k = vec4(0.0);
+uniform vec3 mos_humeda : source_color = vec3(1.0);
+uniform vec3 mos_arena : source_color = vec3(1.0);
+uniform vec3 mos_musgo : source_color = vec3(1.0);
+uniform vec3 mos_ocre : source_color = vec3(1.0);
+uniform vec4 mos_v = vec4(1.0); // valor de cada material (más claro o más oscuro que su capa)
+uniform float mos_escala = 0.025; // 1 / tamaño de las manchas en casillas
+uniform float mos_borde = 0.12;
+uniform vec3 casc_col : source_color = vec3(1.0);
+uniform float casc_k = 0.0;
+uniform vec3 desn_col : source_color = vec3(1.0);
+uniform float desn_k = 0.0;
+// Sendas que se forman con el tránsito (splat.a; BaseLinda): tierra apisonada.
+uniform vec3 senda_col : source_color = vec3(1.0);
+uniform float senda_k = 0.0;
+uniform float senda_umbral = 0.18;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 // Niebla: 0 sin explorar, 1 explorado, 2 visible (bytes crudos de SimFog); proceso/72.
 #include "res://src/game/shaders/niebla.gdshaderinc"
@@ -64,6 +84,17 @@ varying vec3 wnorm;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+// --- proceso 115 --- Máscara de una mancha del mosaico: ruido a dos escalas, cubre más o menos k.
+float mancha(vec2 p, float k, vec2 off, float nf) {
+	if (k <= 0.001) {
+		return 0.0;
+	}
+	float m = texture(noise_tex, p * mos_escala + off).r * 0.72 + texture(noise_tex, p * mos_escala * 2.9 + off.yx).r * 0.28;
+	m = (m - 0.5) * 2.4 + 0.5 + (nf - 0.5) * 0.14; // la mezcla de dos ruidos se junta cerca de 0,5: se abre
+	float t = 0.85 - k * 0.9;
+	return smoothstep(t, t + mos_borde, m);
 }
 
 // Muestra de una capa a dos escalas mezcladas por ruido para disimular la repetición; de lejos
@@ -132,7 +163,8 @@ void fragment() {
 	float n_mid = texture(noise_tex, p * 0.06 + vec2(0.5)).r;
 	float n_fine = texture(noise_tex, p * 0.35).r;
 	vec4 sp = texture(splat, p / map_size);
-	vec2 sp2 = texture(splat2, p / map_size).rg;
+	vec4 sp2f = texture(splat2, p / map_size);
+	vec2 sp2 = sp2f.rg;
 	// Afuera del mapa las mezclas se estiran desde la orilla: se apagan de a poco (la tierra
 	// pisada y el barro no siguen en rayas; el pasto seco sí, que es paisaje).
 	vec2 o_out = max(max(-p, p - vec2(map_size)), vec2(0.0));
@@ -140,6 +172,8 @@ void fragment() {
 	float k_out = smoothstep(0.0, 5.0, d_out);
 	sp.rg *= 1.0 - k_out;
 	sp2 *= 1.0 - k_out;
+	sp2f.ba *= 1.0 - k_out;
+	sp.a *= 1.0 - k_out;
 
 	vec4 c0 = capa(0.0, uv, n_mid, far);
 	vec3 col = c0.rgb;
@@ -161,6 +195,62 @@ void fragment() {
 	// Variación grande de tono, para que el llano no sea un solo verde, y de valor (macro).
 	col *= mix(vec3(0.86, 0.9, 0.86), vec3(1.08, 1.06, 0.98), n_mac);
 	col *= 1.0 + (n_big - 0.5) * 2.0 * macro_k;
+	// --- proceso 115 --- mosaico: tierra húmeda, arena, musgo y ocre en manchas grandes. En calidad
+	// 0 (preset bajo) solo tiñe lo que ya hay, sin leer más texturas.
+	vec4 mw = vec4(mancha(p, mos_k.x, vec2(0.11, 0.53), n_fine), mancha(p, mos_k.y, vec2(0.67, 0.29), n_fine),
+		mancha(p, mos_k.z, vec2(0.37, 0.83), n_fine), mancha(p, mos_k.w, vec2(0.91, 0.07), n_fine)) * (1.0 - lush * 0.6);
+	if (mw.x + mw.y + mw.z + mw.w > 0.001) {
+		if (calidad == 0) {
+			vec3 gl = vec3(luma(col)) * 2.2;
+			col = mix(col, gl * mos_musgo * mos_v.z, mw.z);
+			col = mix(col, gl * mos_ocre * mos_v.w, mw.w);
+			col = mix(col, gl * mos_arena * mos_v.y, mw.y);
+			col = mix(col, gl * mos_humeda * mos_v.x, mw.x);
+		} else {
+			if (mw.z > 0.001) {
+				col = mix(col, c0.rgb * mos_musgo * mos_v.z, mw.z);
+			}
+			if (mw.w > 0.001) {
+				vec4 cw = capa(1.0, uv * 1.07, n_mid, far);
+				float w = por_altura(mw.w, hgt, cw.a);
+				col = mix(col, cw.rgb * mos_ocre * mos_v.w, w);
+				nr = mix(nr, capa_n(1.0, uv * 1.07), w);
+				hgt = mix(hgt, cw.a, w);
+			}
+			if (mw.y > 0.001) {
+				vec4 ca = capa(5.0, uv * 0.8, n_mid, far);
+				float w = por_altura(mw.y, hgt, ca.a);
+				col = mix(col, ca.rgb * mos_arena * mos_v.y, w);
+				nr = mix(nr, capa_n(5.0, uv * 0.8), w);
+				hgt = mix(hgt, ca.a, w);
+			}
+			if (mw.x > 0.001) {
+				vec4 ch = capa(6.0, uv * 0.9, n_mid, far);
+				float w = por_altura(mw.x, hgt, ch.a);
+				col = mix(col, ch.rgb * mos_humeda * mos_v.x, w);
+				nr = mix(nr, capa_n(6.0, uv * 0.9), w);
+				hgt = mix(hgt, ch.a, w);
+			}
+		}
+	}
+	// --- proceso 115 --- suelo desnudo (hojarasca y tierra) junto a árboles y bayas, y cascajo
+	// alrededor de la piedra y la riqueza, con borde roto.
+	float desn = smoothstep(0.3, 0.72, sp2f.a + (n_fine - 0.5) * 0.45 + (n_mid - 0.5) * 0.2) * desn_k;
+	if (desn > 0.001) {
+		vec4 cd = capa(2.0, uv * 1.15, n_mid, far);
+		float w = por_altura(desn, hgt, cd.a);
+		col = mix(col, cd.rgb * desn_col, w);
+		nr = mix(nr, capa_n(2.0, uv * 1.15), w);
+		hgt = mix(hgt, cd.a, w);
+	}
+	float casc = smoothstep(0.25, 0.65, sp2f.b + (n_fine - 0.5) * 0.4) * casc_k;
+	if (casc > 0.001) {
+		vec4 cc = capa(7.0, uv * 1.6, n_mid, far);
+		float w = por_altura(casc, hgt, cc.a);
+		col = mix(col, cc.rgb * casc_col, w);
+		nr = mix(nr, capa_n(7.0, uv * 1.6), w);
+		hgt = mix(hgt, cc.a, w);
+	}
 	// --- realismo (proceso/76) --- calvas de tierra entre el pasto, como el AoE4: manchas grandes
 	// de borde roto donde el pasto ralea y asoma la tierra (suelo_calvas, data/ambiente.json).
 	if (suelo_calvas > 0.001) {
@@ -196,6 +286,15 @@ void fragment() {
 		col = mix(col, dirt_c, dirt);
 		nr = mix(nr, capa_n(3.0, uv * 1.1), dirt);
 		hgt = mix(hgt, c3.a, dirt);
+	}
+	// --- proceso 115 --- sendas: tierra apisonada por donde más se camina (se borran sin uso).
+	float senda = smoothstep(senda_umbral, senda_umbral + 0.22, sp.a + (n_fine - 0.5) * 0.16 + (n_mid - 0.5) * 0.08) * senda_k;
+	if (senda > 0.001) {
+		vec4 cs = capa(3.0, uv * 1.25, n_mid, far);
+		float w = por_altura(senda, hgt, cs.a);
+		col = mix(col, cs.rgb * senda_col, w);
+		nr = mix(nr, capa_n(3.0, uv * 1.25), w);
+		hgt = mix(hgt, cs.a, w);
 	}
 	// Roca triplanar en laderas y barrancos, mezclada por la altura de la piedra
 	// para que el borde siga las grietas; pedregal al pie de los peñascos.
@@ -304,17 +403,19 @@ void fragment() {
 	col = mix(col, vec3(luma(col)), borde_desaturar * smoothstep(0.0, 3.0, d_out));
 	col *= (1.0 - dark) * (1.0 - dark) * (1.0 - borde_salto * smoothstep(0.0, 1.2, d_out));
 	float line_light = 1.0;
+	float relieve = 1.0; // --- proceso 115 --- sin explorar, sin relieve ni brillo: negro parejo
 	if (fog_on) {
 		float luz;
 		col = niebla_aplicar(col, p, map_size, luz);
-		line_light = max(luz, 0.3); // el límite se adivina también en lo no explorado
+		relieve = smoothstep(0.04, 0.45, luz);
+		line_light = max(luz, niebla_linea); // el límite se adivina en lo no explorado (proceso/115: apenas)
 	}
 	col = mix(col, borde_linea.rgb * mix(0.6, 1.0, pres2) * line_light, stroke * borde_linea.a);
 	ALBEDO = col;
 	NORMAL_MAP = vec3(clamp(nxy, 0.0, 1.0), 1.0);
-	NORMAL_MAP_DEPTH = mix(1.0, 0.45, far);
-	ROUGHNESS = mix(clamp(nr.b * 1.05, 0.55, 1.0), 0.32, wet);
-	SPECULAR = mix(0.45, 0.65, wet);
+	NORMAL_MAP_DEPTH = mix(1.0, 0.45, far) * relieve;
+	ROUGHNESS = mix(1.0, mix(clamp(nr.b * 1.05, 0.55, 1.0), 0.32, wet), relieve);
+	SPECULAR = mix(0.45, 0.65, wet) * relieve;
 	AO = mix(nr.a, 1.0, far * 0.5);
 	AO_LIGHT_AFFECT = 0.35;
 }

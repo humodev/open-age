@@ -42,12 +42,26 @@
     "_doc_modelos": "Detalle de la superficie de los modelos (proceso/78-realismo-2): normal_pct, fuerza de la normal derivada del color (tools/normales_modelos.py, <textura>_n.jpg); mugre, calcomanía de tierra al pie de cada edificio que pinta las paredes y se apaga hacia arriba: alto_cm (en centésimos de casilla), color, alfa (%) y bajo_cm (cuánto baja el centro de la calcomanía); contacto (proceso/81): la sombra de contacto en el suelo al pie de cada edificio, color, alfa (%) y escala_pct (tamaño respecto de la huella; era negra al 55 % y al 125 %, y bajo el lof se veía como una mancha negra).",
     "modelos": { "normal_pct": 60, "mugre": { "alto_cm": 30, "color": "4a3a2a", "alfa": 40, "bajo_cm": 2 }, "contacto": { "color": "2e241a", "alfa": 30, "escala_pct": 104 } },
     "_doc_borde":"Proceso 76 (realismo, como AoE4): el paisaje sigue fuera del mapa (src/game/borde_mapa.gd) y se oscurece hasta el negro. ancho: casillas de paisaje afuera; trozo: casillas por malla; relieve_cm y frecuencia_milesimas: lomas de afuera (centésimas de casilla de alto, frecuencia del ruido); oscuro_desde_cm y oscuro_hasta_cm: dónde empieza y dónde ya es negro (centésimas de casilla fuera del mapa); salto: cuánto se oscurece de una al cruzar la línea (%); desaturar: cuánto color pierde afuera (%); linea, linea_alfa y linea_ancho_cm: la pincelada del límite; arboles_pct (sueltos), arboles_bosque_pct (en manchas), arboles_monte_pct (siguiendo el monte del mapa cerca de la orilla), rocas_pct y arboles_hasta_cm: lo que se siembra afuera; trozo_arboles: casillas por grupo de árboles (lo que queda fuera de cámara no se dibuja).",
-    "borde": {"ancho": 40, "trozo": 32, "relieve_cm": 260, "frecuencia_milesimas": 35, "oscuro_desde_cm": 0, "oscuro_hasta_cm": 1500, "salto": 50, "desaturar": 55, "linea": "f4e8c8", "linea_alfa": 70, "linea_ancho_cm": 18, "arboles_pct": 4, "arboles_bosque_pct": 35, "arboles_monte_pct": 50, "rocas_pct": 1, "arboles_hasta_cm": 1100, "trozo_arboles": 16}
+    "borde": {"ancho": 40, "trozo": 32, "relieve_cm": 260, "frecuencia_milesimas": 35, "oscuro_desde_cm": 0, "oscuro_hasta_cm": 1500, "salto": 50, "desaturar": 55, "linea": "f4e8c8", "linea_alfa": 70, "linea_ancho_cm": 18, "arboles_pct": 4, "arboles_bosque_pct": 35, "arboles_monte_pct": 50, "rocas_pct": 1, "arboles_hasta_cm": 1100, "trozo_arboles": 16},
+    "_doc_mosaico": "Proceso 115 (suelo en mosaico, como el AoE4): manchas grandes de cuatro materiales sobre el pasto (src/game/shaders/ground.gdshader). tam_casillas: escala de las manchas (una mancha mide más o menos un cuarto de eso); borde_pct: qué tan blando es su borde; humeda (tierra húmeda oscura, capa barro), arena (capa arena), musgo (el pasto, más oscuro y verde) y ocre (pasto seco): color que tiñe la capa pct, cuánto del suelo cubre (aproximado), y valor (%: más claro o más oscuro que la capa; da el contraste). cascajo: canto y piedritas alrededor de los recursos de tipos (radio en casillas, fuerza en %); desnudo: tierra con hojarasca junto a los de sus tipos; desgaste: pasto gastado (más seco) alrededor de cada edificio, radio_pct de su lado y fuerza_pct. Cada bioma pisa lo suyo.",
+    "mosaico": {
+      "tam_casillas": 110, "borde_pct": 16,
+      "humeda": {"color": "5e4f40", "pct": 30, "valor": 74},
+      "arena": {"color": "e6d8b8", "pct": 32, "valor": 215},
+      "musgo": {"color": "5a7a40", "pct": 34, "valor": 80},
+      "ocre": {"color": "e0c48a", "pct": 30, "valor": 150},
+      "cascajo": {"color": "c4bcae", "fuerza": 90, "radio_casillas": 3.2, "tipos": ["roca", "riqueza"]},
+      "desnudo": {"color": "8a7258", "fuerza": 80, "radio_casillas": 1.6, "tipos": ["arbol", "arbusto", "yerbal", "yerbal_silvestre", "capuera"]},
+      "desgaste": {"radio_pct": 175, "fuerza_pct": 55}
+    },
+    "_doc_sendas": "Proceso 115 (caminos que se forman): mapa de tránsito de la vista (src/game/base_linda.gd; no lo lee la simulación) en píxeles de mezcla del suelo (2 por casilla). Cada muestreo_ms suma por_paso en el píxel de cada unidad visible que se movió (aldeanos al 100 %, el resto a militar_pct) y vecino_pct de eso en los ocho vecinos (el ancho mínimo). Debajo de umbral no se ve; en lleno llega a la senda entera; tope_pct de lleno es lo más que se acumula (así una senda vieja también se borra). Cada decae_ms lo acumulado pierde decae_pct (se borra si no se usa). La textura se sube cada subir_ms si cambió algo. color: tinte de la tierra apisonada; fuerza: cuánto se ve (%); umbral_suelo: desde qué valor del mapa se ve en el sombreador (%).",
+    "sendas": {"muestreo_ms": 300, "por_paso": 10, "vecino_pct": 45, "militar_pct": 30, "umbral": 40, "lleno": 420, "tope_pct": 160, "decae_ms": 4000, "decae_pct": 4, "subir_ms": 1500, "color": "a4825e", "fuerza": 95, "umbral_suelo": 22}
   },
   "rio": {
     "agua": {"turbidez": 40, "turbio": "6e6a48"}
   },
   "selva": {
+    "mosaico": {"humeda": {"color": "6a5444", "pct": 34}, "arena": {"color": "c9a27c", "pct": 22}, "musgo": {"color": "5f8a44", "pct": 40}, "ocre": {"color": "c8b070", "pct": 18}, "desnudo": {"color": "8a6046"}},
     "viva": {"sol": {"color": "fff0d0", "energia": 175}, "saturacion": 118, "ambiente_color": "7aa0b0", "niebla": {"color": "c2d8a8", "maxima": 20}, "suelo": {"alto": "4f9a3c"}, "detalle": {"pasto": ["3a8a2a", "4ea236"], "alto": ["3a7f22", "5a9a30"]}},
     "sol": {"color": "ffe4b8", "energia": 140, "altura": 48},
     "cielo": {"cenit": "6f97b8", "horizonte": "d6dbc8", "suelo": "6e7a5c"},
@@ -66,6 +80,7 @@
     }
   },
   "delta": {
+    "mosaico": {"humeda": {"color": "6e6250", "pct": 36}, "arena": {"color": "dccaa0", "pct": 26}, "musgo": {"color": "6f8a4e", "pct": 26}, "ocre": {"color": "e2c888", "pct": 30}},
     "viva": {"sol": {"color": "ffd28c", "energia": 160, "desenfoque": 300}, "niebla": {"color": "f2dcae", "desde": 0, "hasta": 70, "maxima": 30, "curva": 100}, "ambiente": 66, "ambiente_color": "8e9ab0", "saturacion": 114, "detalle": {"pasto": ["4f8f34", "66a040"]}, "realismo": {"post": {"dispersion_sol": 30, "perspectiva_aerea": 10}}},
     "sol": {"color": "ffeccc"},
     "cielo": {"horizonte": "d2d8d0"},
@@ -78,6 +93,7 @@
     "agua": {"hondo": "0f3d52", "bajo": "2f7f7a", "turbidez": 15, "reflejo": 60}
   },
   "altiplano": {
+    "mosaico": {"humeda": {"color": "6e6052", "pct": 24}, "arena": {"color": "dcc8a4", "pct": 30}, "musgo": {"color": "7a8a56", "pct": 22}, "ocre": {"color": "e8cc8e", "pct": 40}, "cascajo": {"color": "c8c2b8"}},
     "viva": {"sol": {"color": "fffaf2", "energia": 200, "desenfoque": 50}, "cielo": {"cenit": "1a4a9a", "horizonte": "9fbde0"}, "ambiente": 60, "ambiente_cielo": 30, "ambiente_color": "4f78d0", "relleno": {"energia": 10}, "contraste": 114, "saturacion": 106, "niebla": {"color": "b8cce6", "maxima": 10}, "suelo": {"seco": "eed6a6"}},
     "sol": {"color": "fffaf0", "energia": 160, "altura": 62, "desenfoque": 130},
     "relleno": {"color": "a8c4ff", "energia": 20},
@@ -102,6 +118,7 @@
     }
   },
   "valle": {
+    "mosaico": {"humeda": {"color": "7a6450", "pct": 28}, "arena": {"color": "dcc49a", "pct": 26}, "musgo": {"color": "7a8650", "pct": 20}, "ocre": {"color": "ecca88", "pct": 42}, "desnudo": {"color": "94704e"}},
     "viva": {"sol": {"color": "ffdcaa", "energia": 185}, "cielo": {"horizonte": "e2d4b0"}, "ambiente_color": "8a98c0", "niebla": {"color": "d9c9a2", "maxima": 22}, "suelo": {"seco": "f4d8a0", "alto": "c2ac50"}, "detalle": {"seco": ["c9a64e", "d8b65a"], "pasto": ["7f8a3a", "94963f"]}, "saturacion": 100, "exposicion": 120},
     "sol": {"color": "fff6e6", "energia": 145, "altura": 56},
     "cielo": {"cenit": "3f6aa5", "horizonte": "b4c8d8"},
@@ -125,6 +142,7 @@
     "detalle": {"flores": ["e8d25a", "d9603a"], "flores_pct": 4}
   },
   "bosque_templado": {
+    "mosaico": {"humeda": {"color": "6e6252", "pct": 34}, "arena": {"color": "c8bca0", "pct": 22}, "musgo": {"color": "5e8450", "pct": 42}, "ocre": {"color": "c8b480", "pct": 22}, "desnudo": {"color": "7a6650"}},
     "viva": {"sol": {"color": "fff4e6", "energia": 155, "altura": 40}, "relleno": {"color": "a6d0c4", "energia": 16}, "cielo": {"cenit": "557fa8", "horizonte": "b8cfc8"}, "ambiente_color": "6f9a98", "niebla": {"color": "a6c2b4", "maxima": 22}, "saturacion": 118, "suelo": {"alto": "5f9a56"}, "detalle": {"pasto": ["3f7a3a", "4e8a44"], "alto": ["3c7034", "568a40"]}, "exposicion": 134},
     "sol": {"color": "fff0dc", "energia": 125, "altura": 46},
     "cielo": {"cenit": "6a87a8", "horizonte": "c4ccd0"},
