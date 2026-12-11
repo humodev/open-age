@@ -13,9 +13,9 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 | paisaje | meshy | 10 |
 | paisaje | poly_haven | 4 |
 | paisaje | procedural | 13 |
-| pieza | kit_blender | 13 |
+| pieza | kit_blender | 23 |
 | pieza | procedural | 20 |
-| recinto | recinto | 122 |
+| recinto | recinto | 140 |
 | sin_uso | meshy | 24 |
 | sin_uso | pipeline_local | 58 |
 | soldado | meshy | 23 |
@@ -181,8 +181,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A teak archery pavilion on stilts with a dark shingle roof, bows and quivers hanging, two straw targets on stands beside it. Secular architecture of 17th-century Ayutthaya in Siam: teak houses raised on stilts with steep gable roofs with curved finials, whitewashed brick buildings with tiered roofs; all roofs covered with dark grey-brown weathered shingles or dark tiles, never red or orange; leaf-shaped merlons (bai sema) only on forts. No statues, no Buddha images, no neighbouring houses. Team-color details, large and clearly visible from above: plain rectangular cloth flags on two tall poles, a wide cloth band under the eaves and cloth awnings over the doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `ayutthaya_campo_tiro` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 15, "faja": 0.08})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (26.0 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/ayutthaya_campo_tiro_kit (proceso/118): una casa sin patio
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/ayutthaya_campo_tiro_kit (proceso/118): una casa sin patio
 
 ### `local/ayutthaya_casa`
 
@@ -205,8 +205,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A royal audience hall of whitewashed brick on a raised base with a tiered roof of dark grey tiles with curved finials. Secular architecture of 17th-century Ayutthaya in Siam: teak houses raised on stilts with steep gable roofs with curved finials, whitewashed brick buildings with tiered roofs; all roofs covered with dark grey-brown weathered shingles or dark tiles, never red or orange; leaf-shaped merlons (bai sema) only on forts. No statues, no Buddha images, no neighbouring houses. Team-color details, large and clearly visible from above: plain rectangular cloth flags on two tall poles, a wide cloth band under the eaves and cloth awnings over the doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `ayutthaya_centro_rojo` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 15, "faja": 0.08})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (14.1 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
+- **Debilidades:** reemplazado en el juego por recinto/ayutthaya_centro_kit (proceso/118): el pabellón dentro del muro encalado se leía como fortaleza
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/ayutthaya_centro_kit (proceso/118): el pabellón dentro del muro encalado se leía como fortaleza
 
 ### `local/ayutthaya_cuartel`
 
@@ -493,8 +493,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A long low barracks building of brown fieldstone with a steep grass thatch roof seen from the side at a low angle, round hide shields hanging on its wall. Ethiopian highland architecture of the 16th and 17th centuries: round houses with walls of brown fieldstone or wattle and daub and steep conical grass thatch roofs; royal tents; in Gondar, castles of brown stone with round corner towers topped by small domes. No gothic arches, no roof tiles, no European crenellated keeps. Team-color details, large and clearly visible from above: cloth pennants on the spear tips and the door flaps of the tents, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `etiopia_cuartel` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.15, "cumbrera": 0.08})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (36.3 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/etiopia_cuartel_kit (proceso/118): una choza redonda como las casas
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/etiopia_cuartel_kit (proceso/118): una choza redonda como las casas
 
 ### `local/etiopia_establo`
 
@@ -625,8 +625,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A small square thatched shelter on four posts with long hardwood bows and bundles of cane arrows hanging under the roof, a straw target on a post beside it. Guarani architecture of the Parana forest: long houses on forked wooden posts with walls of tacuara bamboo canes and mud and steep roofs of grass and palm thatch reaching almost to the ground. No stone masonry, no red roof tiles, no crenellations, no windows with glass. Team-color details, large and clearly visible from above: a wide cotton cloth band tied around the house under the eaves and cotton cloth awnings over the doorways, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `guaranies_campo_tiro` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.12, "cumbrera": 0.05})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (22.3 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/guaranies_campo_tiro_kit (proceso/118): una choza chica sin patio
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/guaranies_campo_tiro_kit (proceso/118): una choza chica sin patio
 
 ### `local/guaranies_casa`
 
@@ -793,8 +793,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A long open-sided shelter of wooden posts with a thatched gable roof, a rack of long cane lances leaning against it. Team-color details, large and clearly visible from above: cloth pennants on the tips of the lances and a woolen blanket over the rack, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building as a 3D model reference: three-quarter view from slightly above, the whole building visible and centered, isolated on a plain flat light grey background. No ground, no terrain, no grass, no hill, no water, no trees, no people, no animals, no cast shadow. Only this one building: no other houses, huts or sheds around it. Mapuche architecture of southern Chile: oval houses with thick rounded roofs of golden grass thatch reaching almost to the ground, walls of wooden poles and woven branches, rough wooden pole fences.
 - **Receta:** `data/gen3d_piezas.json` → `mapuches_cuartel` (Hunyuan hy-mini-turbo, 4500 caras, textura 1024 px; máscara {"tono": 18, "faja": 0.2})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (17.2 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/mapuches_cuartel_kit (proceso/118): en grises era una casa
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/mapuches_cuartel_kit (proceso/118): en grises era una casa
 
 ### `local/mapuches_fortaleza`
 
@@ -817,8 +817,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A Mapuche family settlement: three large oval thatched houses close together around a small yard, joined by a low wooden pole fence. Team-color details, large and clearly visible from above: large woolen blankets draped over a pole rail in front of the door and long cloth pennants on two tall cane lances, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building as a 3D model reference: three-quarter view from slightly above, the whole building visible and centered, isolated on a plain flat light grey background. No ground, no terrain, no grass, no hill, no water, no trees, no people, no animals, no cast shadow. Only this one building: no other houses, huts or sheds around it. Mapuche architecture of southern Chile: oval houses with thick rounded roofs of golden grass thatch reaching almost to the ground, walls of wooden poles and woven branches, rough wooden pole fences.
 - **Receta:** `data/gen3d_piezas.json` → `mapuches_lof_rojo` (Hunyuan hy-mini-turbo, 6000 caras, textura 1024 px; máscara {"tono": 18, "faja": 0.2})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (18.7 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/mapuches_lof_kit (proceso/118): dos rukas chicas iguales, sin masa central
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/mapuches_lof_kit (proceso/118): dos rukas chicas iguales, sin masa central
 
 ### `local/mapuches_mercado`
 
@@ -901,8 +901,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A large house of wattle and daub with a long veranda on wooden posts and a very high palm-leaf thatch roof, the biggest house of the town. Architecture of the 17th-century quilombo of Palmares in northeastern Brazil: rectangular houses of wattle and daub (pau a pique) with steep roofs of palm-leaf thatch, palisades of sharpened logs. No stone masonry, no roof tiles, no crenellations, no baroque churches. Team-color details, large and clearly visible from above: a wide cloth band wrapped around the walls just under the thatch and cloth curtains in the doorways, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `palmares_centro_rojo` (Hunyuan hy-mini-turbo, 6000 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.1, "cumbrera": 0.05})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (21.8 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** media — edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida
+- **Debilidades:** reemplazado en el juego por recinto/palmares_centro_kit (proceso/118): la casa alta en la estacada se leía como fortaleza
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/palmares_centro_kit (proceso/118): la casa alta en la estacada se leía como fortaleza
 
 ### `local/palmares_cerca_real`
 
@@ -925,8 +925,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A long palm-thatched house with open sides on posts, spears and bows in racks and round woven shields on the posts. Architecture of the 17th-century quilombo of Palmares in northeastern Brazil: rectangular houses of wattle and daub (pau a pique) with steep roofs of palm-leaf thatch, palisades of sharpened logs. No stone masonry, no roof tiles, no crenellations, no baroque churches. Team-color details, large and clearly visible from above: a wide cloth band wrapped around the walls just under the thatch and cloth curtains in the doorways, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `palmares_cuartel` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 18, "faja": 0.1, "cumbrera": 0.05})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (8.7 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/palmares_cuartel_kit (proceso/118): en grises era una casa
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/palmares_cuartel_kit (proceso/118): en grises era una casa
 
 ### `local/palmares_ferraria`
 
@@ -1057,8 +1057,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A small rectangular fieldstone shelter with a steep ichu thatch roof and an open front, slings hanging from a wooden pole beside it and a heap of round sling stones. Inca architecture: walls of grey fieldstone or finely fitted polygonal stone blocks, trapezoidal doorways and trapezoidal niches, steep roofs of thick bundled golden ichu straw thatch with visible thickness and ragged edges. No crenellations, no battlements, no round towers, no conical tower caps, no timber framing, no wooden shingles, no roof tiles, no chimneys, no windows with frames. Team-color details, large and clearly visible from above: braided slings and cloth hanging from the wooden pole rack, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `tawantinsuyu_campo_tiro` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 22, "faja": 0.15, "cumbrera": 0.1})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (22.7 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/tawantinsuyu_campo_tiro_kit (proceso/118): una choza chica sin patio
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/tawantinsuyu_campo_tiro_kit (proceso/118): una choza chica sin patio
 
 ### `local/tawantinsuyu_casa`
 
@@ -1093,8 +1093,8 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Prompt:** Gouache painting for a historical strategy game, flat opaque color shapes, simple graphic forms, matte paper texture, limited palette. A long rectangular barracks hall of grey fieldstone with five trapezoidal doorways along its long side and a steep gable roof of thick ichu straw thatch; long wooden spears lean against the wall. Inca architecture: walls of grey fieldstone or finely fitted polygonal stone blocks, trapezoidal doorways and trapezoidal niches, steep roofs of thick bundled golden ichu straw thatch with visible thickness and ragged edges. No crenellations, no battlements, no round towers, no conical tower caps, no timber framing, no wooden shingles, no roof tiles, no chimneys, no windows with frames. Team-color details, large and clearly visible from above: woven cloth curtains in every doorway and square cloth-covered shields hanging beside the doors, painted in one flat uniform pure bright red, the only red in the picture; roofs, walls, wood and stone keep their natural tones. One single building, three-quarter view from a low angle just above eye level, the whole building visible and centered, isolated on a plain flat light grey background, no ground, no grass, no terrain, no people.
 - **Receta:** `data/gen3d_piezas.json` → `tawantinsuyu_cuartel_rojo` (Hunyuan hy-mini-turbo, 4500 caras, textura 2048 px, mezcla; máscara {"tono": 22, "faja": 0.15, "cumbrera": 0.1})
 - **Color del equipo:** máscara roja (tools/mascara_equipo_3d.py --edificio) + equipo_3d.gdshader (17.5 %)
-- **Debilidades:** Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura
-- **Rehacer en Meshy:** baja — edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara
+- **Debilidades:** reemplazado en el juego por recinto/tawantinsuyu_cuartel_kit (proceso/118): en grises era una casa
+- **Rehacer en Meshy:** baja — reemplazado en el juego por recinto/tawantinsuyu_cuartel_kit (proceso/118): en grises era una casa
 
 ### `local/tawantinsuyu_qollqa`
 
@@ -2578,6 +2578,231 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** las piezas de adentro son modelos del pipeline más chicos; muros, torres y puertas son mallas simples con color por vértice
 - **Rehacer en Meshy:** media — conjunto grande y a la vista; Meshy daría piezas interiores propias (cada una por separado), el cerco queda procedural
 
+### `recinto/ayutthaya_campo_tiro_kit`
+
+- **Usos:** ayutthaya · `local/ayutthaya_campo_tiro` (reemplaza a local/ayutthaya_campo_tiro)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/ayutthaya_campo_tiro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.ayutthaya_campo_tiro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro de Ayutthaya: la sala abierta de pilares de teca con techo de teja oscura sobre un piso bajo encalado, atrás; el patio abierto adelante con las dianas.
+- **Piezas:** `kit/ayutthaya_campo_tiro_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/ayutthaya_centro_kit`
+
+- **Usos:** ayutthaya · `local/ayutthaya_centro` (reemplaza a local/ayutthaya_centro)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/ayutthaya_centro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.ayutthaya_centro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Centro de Ayutthaya como sala de audiencias: zócalo alto encalado con escalinata, sala de teca con galería de columnas encaladas y techo de teja oscura en dos tramos (sin chofa ni remates de templo), dos salas bajas y simétricas. Sin el muro encalado alrededor (se leía como fortaleza).
+- **Piezas:** `kit/ayutthaya_centro_kit`
+- **Utilería (Recintos._prop):** vasijas
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/etiopia_campo_tiro_kit`
+
+- **Usos:** etiopia · `campo_tiro` (campo_tiro (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/etiopia_campo_tiro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.etiopia_campo_tiro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro etíope: cobertizo de piedra parda con techo de paja de un agua, abierto al frente; el patio con las dianas. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/etiopia_campo_tiro_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/etiopia_centro_sala_kit`
+
+- **Usos:** etiopia · `recinto/etiopia_centro_gondar_kit` (reemplaza a recinto/etiopia_centro_gondar_kit)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/etiopia_centro_sala.glb`
+- **Receta:** `data/arte_recintos.json → recintos.etiopia_centro_sala_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Centro etíope de la edad IV como sala central: la nave de piedra parda de dos pisos, larga y baja, con el cuerpo de la entrada adelantado, la cúpula encalada baja y ancha, el balcón de las audiencias y dos tukul bajos y simétricos que enmarcan la plaza. Reemplaza a la torre de proceso/116, que se leía como torre. El mástil y el fogón son la señal común.
+- **Piezas:** `kit/etiopia_centro_sala`
+- **Utilería (Recintos._prop):** fardos, vasijas
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/etiopia_cuartel_kit`
+
+- **Usos:** etiopia · `local/etiopia_cuartel` (reemplaza a local/etiopia_cuartel)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/etiopia_cuartel_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.etiopia_cuartel_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel etíope: la casa larga rectangular de piedra parda de los chewa (las casas son redondas: tukul), techo de paja a dos aguas y un alero de postes, atrás; el patio adelante con el armero.
+- **Piezas:** `kit/etiopia_cuartel_kit`
+- **Utilería (Recintos._prop):** fardos
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/guaranies_campo_tiro_kit`
+
+- **Usos:** guaranies · `local/guaranies_campo_tiro` (reemplaza a local/guaranies_campo_tiro)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/guaranies_campo_tiro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.guaranies_campo_tiro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro guaraní: la ramada abierta de tacuara y palma, larga y baja, atrás; el patio abierto adelante con las dianas.
+- **Piezas:** `kit/guaranies_campo_tiro_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/guaranies_establo_kit`
+
+- **Usos:** guaranies · `establo` (establo (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/guaranies_establo_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.guaranies_establo_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Establo guaraní (si la etapa 2 lo pide para la rama de la misión, C-155 a): cobertizo bajo de palma sobre postes de tacuara; el cerco y el bebedero adelante (la señal común). Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/guaranies_establo_kit`
+- **Utilería (Recintos._prop):** caballo
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/mapuches_campo_tiro_kit`
+
+- **Usos:** mapuches · `campo_tiro` (campo_tiro (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/mapuches_campo_tiro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_campo_tiro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro mapuche: ramada de colihue con techo de paja de un agua, abierta al frente; el patio con las dianas. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/mapuches_campo_tiro_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/mapuches_cuartel_kit`
+
+- **Usos:** mapuches · `local/mapuches_cuartel` (reemplaza a local/mapuches_cuartel)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/mapuches_cuartel_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_cuartel_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel mapuche: la ruka larga de la junta de guerra, muros bajos de varas y barro y techo de paja alto a dos aguas, atrás; el patio adelante con el armero.
+- **Piezas:** `kit/mapuches_cuartel_kit`
+- **Utilería (Recintos._prop):** tronco
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/mapuches_lof_kit`
+
+- **Usos:** mapuches · `local/mapuches_lof` (reemplaza a local/mapuches_lof)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/mapuches_lof_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_lof_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). El lof (3×3) con la gramática del centro: la ruka grande del lonko atrás y al medio, dos rukas chicas, bajas y simétricas, y la plaza delantera. Antes eran dos rukas chicas iguales.
+- **Piezas:** `kit/mapuches_lof_kit`
+- **Utilería (Recintos._prop):** fardos
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/mapuches_taller_kit`
+
+- **Usos:** mapuches · `taller` (taller (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/mapuches_taller_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.mapuches_taller_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Taller mapuche: armazón de troncos de roble con techo de paja sobre la mitad de atrás; la grúa en A adelante. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/mapuches_taller_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/palmares_campo_tiro_kit`
+
+- **Usos:** palmares · `campo_tiro` (campo_tiro (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/palmares_campo_tiro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.palmares_campo_tiro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro de Palmares: cobertizo de pau-a-pique con techo de palma de un agua, abierto al frente; el patio con las dianas. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/palmares_campo_tiro_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/palmares_centro_kit`
+
+- **Usos:** palmares · `local/palmares_centro` (reemplaza a local/palmares_centro)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/palmares_centro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.palmares_centro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Centro de Palmares como sala: la casa del rei de pau-a-pique sobre una plataforma de tierra, techo de palma alto a cuatro aguas, alpendre de postes al frente y dos casas bajas y simétricas. Sin la estacada alrededor (se leía como fortaleza).
+- **Piezas:** `kit/palmares_centro_kit`
+- **Utilería (Recintos._prop):** pila_lena, vasijas
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/palmares_cuartel_kit`
+
+- **Usos:** palmares · `local/palmares_cuartel` (reemplaza a local/palmares_cuartel)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/palmares_cuartel_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.palmares_cuartel_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel de Palmares: la casa de guerra, nave larga de pau-a-pique con techo de palma a dos aguas y una galería de postes a lo largo, atrás; el patio adelante con el armero.
+- **Piezas:** `kit/palmares_cuartel_kit`
+- **Utilería (Recintos._prop):** tronco
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/palmares_taller_kit`
+
+- **Usos:** palmares · `taller` (taller (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/palmares_taller_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.palmares_taller_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Taller de Palmares: armazón de maderas del monte con techo de palma sobre la mitad de atrás y muro bajo de pau-a-pique; la grúa en A adelante. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/palmares_taller_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/tawantinsuyu_campo_tiro_kit`
+
+- **Usos:** tawantinsuyu · `local/tawantinsuyu_campo_tiro` (reemplaza a local/tawantinsuyu_campo_tiro)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/tawantinsuyu_campo_tiro_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.tawantinsuyu_campo_tiro_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro inca: el cobertizo bajo de pirca con techo de ichu de un agua, abierto al frente, atrás; el patio abierto adelante con las dianas.
+- **Piezas:** `kit/tawantinsuyu_campo_tiro_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/tawantinsuyu_cuartel_kit`
+
+- **Usos:** tawantinsuyu · `local/tawantinsuyu_cuartel` (reemplaza a local/tawantinsuyu_cuartel)
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/tawantinsuyu_cuartel_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.tawantinsuyu_cuartel_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel inca: la kallanka, el galpón largo de pirca (2,4:1) con cuatro puertas trapezoidales y techo de ichu alto a dos aguas, atrás; el patio adelante con el armero (la señal común). Antes era una casa a dos aguas.
+- **Piezas:** `kit/tawantinsuyu_cuartel_kit`
+- **Utilería (Recintos._prop):** fardos
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
+### `recinto/tawantinsuyu_taller_kit`
+
+- **Usos:** tawantinsuyu · `taller` (taller (nuevo de la etapa 2: listo, sin conectar))
+- **Fuente:** recinto (proceso 118)
+- **GLB:** `assets/generados/arquitectura/tawantinsuyu_taller_kit.glb`
+- **Receta:** `data/arte_recintos.json → recintos.tawantinsuyu_taller_kit` — Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Taller inca: armazón de troncos con techo de ichu sobre la mitad de atrás y muro bajo de pirca; la grúa en A adelante. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.
+- **Piezas:** `kit/tawantinsuyu_taller_kit`
+- **Código:** `tools/murallas/arquitectura_4.py (bmesh)`
+- **Color del equipo:** paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto
+- **Debilidades:** hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos
+- **Rehacer en Meshy:** baja — silueta por regla; Hunyuan cierra los patios y los galpones abiertos
+
 ## Piezas por casillas
 
 ### `muro:sillar`
@@ -2925,6 +3150,116 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** paños del equipo en la puerta del kit
 - **Debilidades:** el cerco de los centros con las piezas del kit de murallas (antes cajas lisas sin material); en el preset bajo vuelven las cajas
 - **Rehacer en Meshy:** baja — es el kit modular
+
+### `senal:mastil`
+
+- **Usos:** todos · `centro, lof` (centro)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** solo el estandarte del mástil (superficie «equipo»)
+- **Debilidades:** mástil alto con el estandarte colgado del equipo (el del juego, no un emblema), riendas y base de piedras; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:fogon`
+
+- **Usos:** todos · `centro, lof` (centro)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** fogón de la plaza: piedras, leños y brasas; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:armero`
+
+- **Usos:** todos · `cuartel` (cuartel)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** caballete con once lanzas apoyadas y tres escudos redondos colgados; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:dianas`
+
+- **Usos:** todos · `campo_tiro` (tiro); todos · `mocambo` (mocambo)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** dos dianas de anillos sobre caballetes, inclinadas para verse de arriba, flechas clavadas y un fardo; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:cerco`
+
+- **Usos:** todos · `corral, establo, kraal` (establo)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** esquina de cerco de palos y trancas, bebedero con agua, pesebre con forraje y una montura; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:grua`
+
+- **Usos:** todos · `taller` (taller)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** cabria en A con torno, roldana, la viga colgada y troncos labrados; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:pila_madera`
+
+- **Usos:** todos · `almacen_madera` (lenera)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** troncos apilados con el corte claro hacia la cámara, tocón con hacha; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:pila_piedra`
+
+- **Usos:** todos · `almacen_mina` (mina)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** bloques de piedra en bruto, pico y canasto; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:pila_grano`
+
+- **Usos:** todos · `almacen_alimento, qollqa` (granero)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** costales, canastos llenos y una vasija; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
+
+### `senal:pila_mixta`
+
+- **Usos:** todos · `deposito` (deposito); todos · `mocambo` (mocambo)
+- **Fuente:** kit_blender (proceso 118)
+- **GLB:** `assets/generados/senales/senales.glb`
+- **Receta:** `data/arte_siluetas.json (papeles, pieles por pueblo)`
+- **Código:** `tools/murallas/senales.py (bmesh) → src/game/senales.gd`
+- **Color del equipo:** sin color: la piel del pueblo por superficie
+- **Debilidades:** troncos, piedras, costales y un canasto (el depósito que recibe todo); la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos
+- **Rehacer en Meshy:** baja — señal común hecha a mano; LOD del importador
 
 ## Aldeanos
 

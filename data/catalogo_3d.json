@@ -434,10 +434,10 @@
     "luz_ref": 0.0495
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/ayutthaya_campo_tiro_kit (proceso/118): una casa sin patio",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/ayutthaya_campo_tiro_kit (proceso/118): una casa sin patio"
    },
    "en_uso": true
   },
@@ -530,10 +530,10 @@
     "luz_ref": 0.1281
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/ayutthaya_centro_kit (proceso/118): el pabellón dentro del muro encalado se leía como fortaleza",
    "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida"
+    "prioridad": "baja",
+    "motivo": "reemplazado en el juego por recinto/ayutthaya_centro_kit (proceso/118): el pabellón dentro del muro encalado se leía como fortaleza"
    },
    "en_uso": true
   },
@@ -1748,10 +1748,10 @@
     "luz_ref": 0.0628
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/etiopia_cuartel_kit (proceso/118): una choza redonda como las casas",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/etiopia_cuartel_kit (proceso/118): una choza redonda como las casas"
    },
    "en_uso": true
   },
@@ -2291,10 +2291,10 @@
     "luz_ref": 0.0989
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/guaranies_campo_tiro_kit (proceso/118): una choza chica sin patio",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/guaranies_campo_tiro_kit (proceso/118): una choza chica sin patio"
    },
    "en_uso": true
   },
@@ -2992,10 +2992,10 @@
     "luz_ref": 0.0694
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/mapuches_cuartel_kit (proceso/118): en grises era una casa",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/mapuches_cuartel_kit (proceso/118): en grises era una casa"
    },
    "en_uso": true
   },
@@ -3088,10 +3088,10 @@
     "luz_ref": 0.2637
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/mapuches_lof_kit (proceso/118): dos rukas chicas iguales, sin masa central",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/mapuches_lof_kit (proceso/118): dos rukas chicas iguales, sin masa central"
    },
    "en_uso": true
   },
@@ -3427,10 +3427,10 @@
     "luz_ref": 0.2852
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/palmares_centro_kit (proceso/118): la casa alta en la estacada se leía como fortaleza",
    "rehacer_meshy": {
-    "prioridad": "media",
-    "motivo": "edificio que define al pueblo (centro, hito o maravilla): ganaría con una malla limpia y textura nítida"
+    "prioridad": "baja",
+    "motivo": "reemplazado en el juego por recinto/palmares_centro_kit (proceso/118): la casa alta en la estacada se leía como fortaleza"
    },
    "en_uso": true
   },
@@ -3525,10 +3525,10 @@
     "luz_ref": 0.0991
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/palmares_cuartel_kit (proceso/118): en grises era una casa",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/palmares_cuartel_kit (proceso/118): en grises era una casa"
    },
    "en_uso": true
   },
@@ -4064,10 +4064,10 @@
     "luz_ref": 0.1161
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/tawantinsuyu_campo_tiro_kit (proceso/118): una choza chica sin patio",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/tawantinsuyu_campo_tiro_kit (proceso/118): una choza chica sin patio"
    },
    "en_uso": true
   },
@@ -4211,10 +4211,10 @@
     "luz_ref": 0.1687
    },
    "rig": null,
-   "debilidades": "Hunyuan desde una sola vista: el fondo del modelo lo inventa; Paint oscurece y suaviza la textura",
+   "debilidades": "reemplazado en el juego por recinto/tawantinsuyu_cuartel_kit (proceso/118): en grises era una casa",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "edificio chico o repetido; el modelo local se lee bien a la distancia de la cámara"
+    "motivo": "reemplazado en el juego por recinto/tawantinsuyu_cuartel_kit (proceso/118): en grises era una casa"
    },
    "en_uso": true
   },
@@ -10461,6 +10461,948 @@
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "es el kit modular"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:mastil",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "centro, lof",
+     "nombre": "centro"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "solo el estandarte del mástil (superficie «equipo»)",
+    "cobertura_pct": null
+   },
+   "debilidades": "mástil alto con el estandarte colgado del equipo (el del juego, no un emblema), riendas y base de piedras; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:fogon",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "centro, lof",
+     "nombre": "centro"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "fogón de la plaza: piedras, leños y brasas; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:armero",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "cuartel",
+     "nombre": "cuartel"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "caballete con once lanzas apoyadas y tres escudos redondos colgados; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:dianas",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "campo_tiro",
+     "nombre": "tiro"
+    },
+    {
+     "civ": "todos",
+     "tipo": "mocambo",
+     "nombre": "mocambo"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "dos dianas de anillos sobre caballetes, inclinadas para verse de arriba, flechas clavadas y un fardo; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:cerco",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "corral, establo, kraal",
+     "nombre": "establo"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "esquina de cerco de palos y trancas, bebedero con agua, pesebre con forraje y una montura; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:grua",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "taller",
+     "nombre": "taller"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "cabria en A con torno, roldana, la viga colgada y troncos labrados; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:pila_madera",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "almacen_madera",
+     "nombre": "lenera"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "troncos apilados con el corte claro hacia la cámara, tocón con hacha; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:pila_piedra",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "almacen_mina",
+     "nombre": "mina"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "bloques de piedra en bruto, pico y canasto; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:pila_grano",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "almacen_alimento, qollqa",
+     "nombre": "granero"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "costales, canastos llenos y una vasija; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "senal:pila_mixta",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "deposito",
+     "nombre": "deposito"
+    },
+    {
+     "civ": "todos",
+     "tipo": "mocambo",
+     "nombre": "mocambo"
+    }
+   ],
+   "glb": "assets/generados/senales/senales.glb",
+   "receta": {
+    "codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+    "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)",
+    "shader": "src/game/shaders/kit_muro.gdshader",
+    "proceso": "118"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color: la piel del pueblo por superficie",
+    "cobertura_pct": null
+   },
+   "debilidades": "troncos, piedras, costales y un canasto (el depósito que recibe todo); la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "señal común hecha a mano; LOD del importador"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/ayutthaya_campo_tiro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "ayutthaya",
+     "tipo": "local/ayutthaya_campo_tiro",
+     "nombre": "reemplaza a local/ayutthaya_campo_tiro"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/ayutthaya_campo_tiro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.ayutthaya_campo_tiro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro de Ayutthaya: la sala abierta de pilares de teca con techo de teja oscura sobre un piso bajo encalado, atrás; el patio abierto adelante con las dianas.",
+    "proceso": "118",
+    "piezas": [
+     "kit/ayutthaya_campo_tiro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/ayutthaya_centro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "ayutthaya",
+     "tipo": "local/ayutthaya_centro",
+     "nombre": "reemplaza a local/ayutthaya_centro"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/ayutthaya_centro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.ayutthaya_centro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Centro de Ayutthaya como sala de audiencias: zócalo alto encalado con escalinata, sala de teca con galería de columnas encaladas y techo de teja oscura en dos tramos (sin chofa ni remates de templo), dos salas bajas y simétricas. Sin el muro encalado alrededor (se leía como fortaleza).",
+    "proceso": "118",
+    "piezas": [
+     "kit/ayutthaya_centro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "vasijas"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/etiopia_campo_tiro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "etiopia",
+     "tipo": "campo_tiro",
+     "nombre": "campo_tiro (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/etiopia_campo_tiro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.etiopia_campo_tiro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro etíope: cobertizo de piedra parda con techo de paja de un agua, abierto al frente; el patio con las dianas. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/etiopia_campo_tiro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/etiopia_centro_sala_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "etiopia",
+     "tipo": "recinto/etiopia_centro_gondar_kit",
+     "nombre": "reemplaza a recinto/etiopia_centro_gondar_kit"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/etiopia_centro_sala.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.etiopia_centro_sala_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Centro etíope de la edad IV como sala central: la nave de piedra parda de dos pisos, larga y baja, con el cuerpo de la entrada adelantado, la cúpula encalada baja y ancha, el balcón de las audiencias y dos tukul bajos y simétricos que enmarcan la plaza. Reemplaza a la torre de proceso/116, que se leía como torre. El mástil y el fogón son la señal común.",
+    "proceso": "118",
+    "piezas": [
+     "kit/etiopia_centro_sala"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "fardos",
+     "vasijas"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/etiopia_cuartel_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "etiopia",
+     "tipo": "local/etiopia_cuartel",
+     "nombre": "reemplaza a local/etiopia_cuartel"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/etiopia_cuartel_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.etiopia_cuartel_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel etíope: la casa larga rectangular de piedra parda de los chewa (las casas son redondas: tukul), techo de paja a dos aguas y un alero de postes, atrás; el patio adelante con el armero.",
+    "proceso": "118",
+    "piezas": [
+     "kit/etiopia_cuartel_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "fardos"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/guaranies_campo_tiro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "guaranies",
+     "tipo": "local/guaranies_campo_tiro",
+     "nombre": "reemplaza a local/guaranies_campo_tiro"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/guaranies_campo_tiro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.guaranies_campo_tiro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro guaraní: la ramada abierta de tacuara y palma, larga y baja, atrás; el patio abierto adelante con las dianas.",
+    "proceso": "118",
+    "piezas": [
+     "kit/guaranies_campo_tiro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/guaranies_establo_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "guaranies",
+     "tipo": "establo",
+     "nombre": "establo (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/guaranies_establo_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.guaranies_establo_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Establo guaraní (si la etapa 2 lo pide para la rama de la misión, C-155 a): cobertizo bajo de palma sobre postes de tacuara; el cerco y el bebedero adelante (la señal común). Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/guaranies_establo_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "caballo"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/mapuches_campo_tiro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "campo_tiro",
+     "nombre": "campo_tiro (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/mapuches_campo_tiro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_campo_tiro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro mapuche: ramada de colihue con techo de paja de un agua, abierta al frente; el patio con las dianas. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/mapuches_campo_tiro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/mapuches_cuartel_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "local/mapuches_cuartel",
+     "nombre": "reemplaza a local/mapuches_cuartel"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/mapuches_cuartel_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_cuartel_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel mapuche: la ruka larga de la junta de guerra, muros bajos de varas y barro y techo de paja alto a dos aguas, atrás; el patio adelante con el armero.",
+    "proceso": "118",
+    "piezas": [
+     "kit/mapuches_cuartel_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "tronco"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/mapuches_lof_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "local/mapuches_lof",
+     "nombre": "reemplaza a local/mapuches_lof"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/mapuches_lof_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_lof_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). El lof (3×3) con la gramática del centro: la ruka grande del lonko atrás y al medio, dos rukas chicas, bajas y simétricas, y la plaza delantera. Antes eran dos rukas chicas iguales.",
+    "proceso": "118",
+    "piezas": [
+     "kit/mapuches_lof_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "fardos"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/mapuches_taller_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "mapuches",
+     "tipo": "taller",
+     "nombre": "taller (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/mapuches_taller_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.mapuches_taller_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Taller mapuche: armazón de troncos de roble con techo de paja sobre la mitad de atrás; la grúa en A adelante. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/mapuches_taller_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/palmares_campo_tiro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "palmares",
+     "tipo": "campo_tiro",
+     "nombre": "campo_tiro (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/palmares_campo_tiro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.palmares_campo_tiro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro de Palmares: cobertizo de pau-a-pique con techo de palma de un agua, abierto al frente; el patio con las dianas. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/palmares_campo_tiro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/palmares_centro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "palmares",
+     "tipo": "local/palmares_centro",
+     "nombre": "reemplaza a local/palmares_centro"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/palmares_centro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.palmares_centro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Centro de Palmares como sala: la casa del rei de pau-a-pique sobre una plataforma de tierra, techo de palma alto a cuatro aguas, alpendre de postes al frente y dos casas bajas y simétricas. Sin la estacada alrededor (se leía como fortaleza).",
+    "proceso": "118",
+    "piezas": [
+     "kit/palmares_centro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "pila_lena",
+     "vasijas"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/palmares_cuartel_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "palmares",
+     "tipo": "local/palmares_cuartel",
+     "nombre": "reemplaza a local/palmares_cuartel"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/palmares_cuartel_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.palmares_cuartel_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel de Palmares: la casa de guerra, nave larga de pau-a-pique con techo de palma a dos aguas y una galería de postes a lo largo, atrás; el patio adelante con el armero.",
+    "proceso": "118",
+    "piezas": [
+     "kit/palmares_cuartel_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "tronco"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/palmares_taller_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "palmares",
+     "tipo": "taller",
+     "nombre": "taller (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/palmares_taller_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.palmares_taller_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Taller de Palmares: armazón de maderas del monte con techo de palma sobre la mitad de atrás y muro bajo de pau-a-pique; la grúa en A adelante. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/palmares_taller_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/tawantinsuyu_campo_tiro_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "local/tawantinsuyu_campo_tiro",
+     "nombre": "reemplaza a local/tawantinsuyu_campo_tiro"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/tawantinsuyu_campo_tiro_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.tawantinsuyu_campo_tiro_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Campo de tiro inca: el cobertizo bajo de pirca con techo de ichu de un agua, abierto al frente, atrás; el patio abierto adelante con las dianas.",
+    "proceso": "118",
+    "piezas": [
+     "kit/tawantinsuyu_campo_tiro_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/tawantinsuyu_cuartel_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "local/tawantinsuyu_cuartel",
+     "nombre": "reemplaza a local/tawantinsuyu_cuartel"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/tawantinsuyu_cuartel_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.tawantinsuyu_cuartel_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Cuartel inca: la kallanka, el galpón largo de pirca (2,4:1) con cuatro puertas trapezoidales y techo de ichu alto a dos aguas, atrás; el patio adelante con el armero (la señal común). Antes era una casa a dos aguas.",
+    "proceso": "118",
+    "piezas": [
+     "kit/tawantinsuyu_cuartel_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": [
+     "fardos"
+    ]
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
+   "modelo": "recinto/tawantinsuyu_taller_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "taller",
+     "nombre": "taller (nuevo de la etapa 2: listo, sin conectar)"
+    }
+   ],
+   "glb": "assets/generados/arquitectura/tawantinsuyu_taller_kit.glb",
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.tawantinsuyu_taller_kit",
+    "nota": "Gramática de siluetas (proceso/118, docs/diseno/33 §3.2), hecho a mano en Blender (tools/murallas/arquitectura_4.py). Taller inca: armazón de troncos con techo de ichu sobre la mitad de atrás y muro bajo de pirca; la grúa en A adelante. Listo para la etapa 2 (data/arte_siluetas.json → nuevos): todavía no está en el juego.",
+    "proceso": "118",
+    "piezas": [
+     "kit/tawantinsuyu_taller_kit"
+    ],
+    "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+    "utileria": []
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto",
+    "cobertura_pct": null
+   },
+   "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"
    },
    "en_uso": true
   },

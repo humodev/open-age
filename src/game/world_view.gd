@@ -1476,7 +1476,22 @@ func _modelo_de(owner: int, type: String) -> String:
 		if type == "mercado_neutral":
 			k += "_" + str((sim.terrain_def().get("neutral", {}) as Dictionary).get("estilo", "feria"))
 		return str(CivMeshes.base_cfg().get("modelos_neutrales", {}).get(k, ""))
-	return str(sim.dp(owner).civ.get("estilo", {}).get("modelos", {}).get(type, ""))
+	# --- proceso/118 --- la gramática de siluetas: el modelo rehecho (reemplazos) y los modelos listos
+	# para los edificios que suma la etapa 2 (nuevos), si el pueblo todavía no declara uno.
+	type = tipo_arte(owner, type)
+	var n := str(sim.dp(owner).civ.get("estilo", {}).get("modelos", {}).get(type, ""))
+	if n == "":
+		n = Senales.nuevo(_civ_de(owner), type)
+	return Senales.reemplazo(n)
+
+
+## --- proceso/118 --- `--como=cuartel:campo_tiro` (solo las hojas de lectura): el jugador 0 dibuja
+## un tipo como si fuera otro (modelo y señal), para ver los modelos que suma la etapa 2.
+static var como := {}
+
+
+func tipo_arte(owner: int, type: String) -> String:
+	return str(como.get(type, type)) if owner == 0 and not como.is_empty() else type
 
 
 ## Arma una vez los recintos de los pueblos en juego (proceso/65-recintos-locales): las mallas y
@@ -1487,7 +1502,7 @@ func _precalentar_recintos() -> void:
 		var dd := sim.dp(i)
 		var modelos: Dictionary = dd.civ.get("estilo", {}).get("modelos", {})
 		for t: String in modelos:
-			var nombre := str(modelos[t])
+			var nombre := Senales.reemplazo(str(modelos[t])) # --- proceso/118 ---
 			if not Recintos.es_recinto(nombre) or not dd.edificios.has(t):
 				continue
 			var tam: Array = dd.edificios[t].get("tam", [2, 2])
@@ -1813,15 +1828,20 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	# --- animación pulida (proceso/71) --- en obra, el modelo local con cimiento, andamio y telas
 	var obra_local: bool = not e.built and Pulido.obra_local() and not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)) \
 			and _modelo_de(e.owner, e.type) != "" and not (cfg.get("sin_modelo", []) as Array).has(e.type)
+	# --- proceso/118 --- la señal de papel: el modelo se achica y se corre atrás para dejarle el patio
+	var mod_aj := Senales.reemplazo(str((cfg.get("modelos", {}) as Dictionary).get(e.type, ""))) # el de la edad, si tiene (el centro etíope de la IV)
+	if mod_aj == "":
+		mod_aj = _modelo_de(e.owner, e.type)
+	var aj: Dictionary = Senales.ajuste(_civ_de(e.owner), tipo_arte(e.owner, e.type), mod_aj) if e.owner >= 0 else {}
 	if e.built or obra_local:
 		var esc := minf(1.0, float(cfg.get("escala_pct", 100)) / 100.0)
 		var esc1 := minf(1.0, float(_age_cfg(e.owner, 1).get("escala_pct", 100)) / 100.0)
 		var cerco := 0.2 if cfg.has("cerco") and (CivMeshes._is_center(e.type, e.def) or e.capital) else 0.0
-		var body := maxf(0.8, minf(e.w, e.h) - 2.0 * mg - cerco)
+		var body := maxf(0.8, minf(e.w, e.h) - 2.0 * mg - cerco) * float(aj.get("cuerpo", 1.0))
 		# sin_modelo: en esa edad el tipo deja el modelo generado y usa la maqueta (el centro
 		# etíope en Gondar pasa de la tienda real al castillo; proceso/24, 4i).
 		# --- proceso/116 --- modelos.<tipo>: el modelo propio de esa edad (el centro etíope de Gondar).
-		var mod_edad := str((cfg.get("modelos", {}) as Dictionary).get(e.type, ""))
+		var mod_edad := Senales.reemplazo(str((cfg.get("modelos", {}) as Dictionary).get(e.type, "")))
 		if mod_edad != "" and Recintos.es_recinto(mod_edad) and Recintos.existe(mod_edad):
 			model = Recintos.armar(mod_edad, body * esc, team)
 		elif not (cfg.get("sin_modelo", []) as Array).has(e.type):
@@ -1835,6 +1855,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			var k := 1.0 if model.has_meta("recinto") else _stretch_k(e, h * esc1 / maxf(esc, 0.01))
 			var alto := float(cfg.get("alto_pct", 100)) / 100.0
 			model.scale.y *= k * alto
+			model.position.z += float(aj.get("atras", 0.0)) * e.h # el frente del modelo mira a -z (media vuelta)
 			outer.add_child(model)
 			if obra_local: # --- animación pulida ---
 				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg, _civ_de(e.owner), e.id)
@@ -1844,7 +1865,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			# El estandarte va aparte: no se estira con el modelo (media vuelta, como el modelo).
 			var flag_at := Node3D.new()
 			flag_at.rotation.y = GLB_FRENTE_YAW
-			if CivMeshes.bandera_para(e.type, e.def): # --- fluidez 7 --- solo donde importa y más chico
+			if CivMeshes.bandera_para(e.type, e.def) and not bool(aj.get("sin_bandera", false)): # --- fluidez 7 --- solo donde importa y más chico (proceso/118: el mástil del centro ya lo lleva)
 				Meshes.bandera_k = CivMeshes.bandera_escala()
 				Meshes.team_banner(flag_at, Vector3(e.w * 0.42, 0, -e.h * 0.42), team)
 				Meshes.bandera_k = 1.0
@@ -1881,6 +1902,12 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 				var ex := MeshInstance3D.new()
 				ex.mesh = CivMeshes.obra(stage, e.w, e.h, cut * k, cfg)
 				outer.add_child(ex)
+	# --- proceso/118 --- las señales de papel (data/arte_siluetas.json), al frente, hacia la cámara
+	if e.built and not aj.is_empty():
+		var sn := Senales.armar(aj, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)
+		if sn != null:
+			sn.rotation.y = GLB_FRENTE_YAW
+			outer.add_child(sn)
 	# --- proceso/116 --- el cerco del centro con el kit de murallas (no en los recintos, que traen el suyo)
 	if e.built and e.owner >= 0 and (CivMeshes._is_center(e.type, e.def) or e.capital) and not (model != null and model.has_meta("recinto")):
 		var ck := CivMeshes.cerco_kit(cfg, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)

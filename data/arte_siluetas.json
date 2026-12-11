@@ -1,0 +1,525 @@
+{
+ "_doc": "La gramática de siluetas (docs/diseno/33 §3.2; proceso/118-siluetas). Solo imagen: no cambia el hash. Lo lee src/game/senales.gd. activo: false apaga todo (señales, reemplazos y nuevos). tipos: el papel visual de cada tipo de edificio; por_pueblo pisa el de un tipo en un pueblo. papeles.<papel>: las señales (senal del GLB de tools/murallas/senales.py; x y z en fracción de media huella, z = 1 el borde del frente, hacia la cámara, z = -1 el de atrás; giro en grados; escala), cuánto se achica el modelo (cuerpo_pct) y cuánto se corre atrás (atras_pct del fondo de la huella) para dejarle el patio, y sin_bandera (el mástil del centro ya lleva el estandarte). por_modelo.<modelo>: pisa cuerpo_pct, atras_pct, senales o sin_bandera para un modelo (los rehechos con la gramática ya traen su patio). escala_por_lado: las señales están hechas para 3×3. superficies: la capa de material real (texturas de proceso/93) y el color común de cada superficie de las señales; pieles.<pueblo>: el color de cada superficie en ese pueblo (el material); piel_por_forma: los rivales de la IA toman la de su forma. 'equipo' es el color del jugador (solo el estandarte). Nada sagrado en ninguna señal (proceso/58). reemplazos: el modelo rehecho con la gramática en lugar del de antes (borrar el renglón vuelve al de antes). nuevos.<pueblo>.<tipo>: los modelos listos para los edificios que suma la etapa 2 (se usan si el pueblo no declara uno en estilo.modelos).",
+ "activo": true,
+ "ruta": "res://assets/generados/senales/senales.glb",
+ "escala_por_lado": {
+  "1": 0.6,
+  "2": 0.72,
+  "3": 1.0,
+  "4": 1.1,
+  "5": 1.15
+ },
+ "tipos": {
+  "centro": "centro",
+  "lof": "centro",
+  "cuartel": "cuartel",
+  "campo_tiro": "tiro",
+  "establo": "establo",
+  "corral": "establo",
+  "kraal": "establo",
+  "taller": "taller",
+  "almacen_madera": "lenera",
+  "almacen_mina": "mina",
+  "almacen_alimento": "granero",
+  "qollqa": "granero",
+  "deposito": "deposito",
+  "mocambo": "mocambo"
+ },
+ "por_pueblo": {
+  "guaranies": {
+   "almacen_madera": "deposito"
+  }
+ },
+ "papeles": {
+  "centro": {
+   "cuerpo_pct": 88,
+   "atras_pct": 4,
+   "sin_bandera": true,
+   "senales": [
+    {
+     "senal": "mastil",
+     "x": 0.0,
+     "z": -0.8,
+     "escala": 1.0
+    },
+    {
+     "senal": "fogon",
+     "x": 0.18,
+     "z": 0.8,
+     "escala": 1.1
+    }
+   ]
+  },
+  "cuartel": {
+   "cuerpo_pct": 82,
+   "atras_pct": 9,
+   "senales": [
+    {
+     "senal": "armero",
+     "x": 0.4,
+     "z": 0.72,
+     "escala": 1.3
+    }
+   ]
+  },
+  "tiro": {
+   "cuerpo_pct": 78,
+   "atras_pct": 12,
+   "senales": [
+    {
+     "senal": "dianas",
+     "x": 0.0,
+     "z": 0.68,
+     "escala": 1.15
+    }
+   ]
+  },
+  "establo": {
+   "cuerpo_pct": 82,
+   "atras_pct": 9,
+   "senales": [
+    {
+     "senal": "cerco",
+     "x": -0.32,
+     "z": 0.62,
+     "escala": 1.1
+    }
+   ]
+  },
+  "taller": {
+   "cuerpo_pct": 80,
+   "atras_pct": 10,
+   "senales": [
+    {
+     "senal": "grua",
+     "x": 0.42,
+     "z": 0.6,
+     "escala": 1.0
+    }
+   ]
+  },
+  "lenera": {
+   "cuerpo_pct": 82,
+   "atras_pct": 9,
+   "senales": [
+    {
+     "senal": "pila_madera",
+     "x": 0.4,
+     "z": 0.72,
+     "escala": 1.0
+    }
+   ]
+  },
+  "mina": {
+   "cuerpo_pct": 82,
+   "atras_pct": 9,
+   "senales": [
+    {
+     "senal": "pila_piedra",
+     "x": 0.4,
+     "z": 0.72,
+     "escala": 1.0
+    }
+   ]
+  },
+  "granero": {
+   "cuerpo_pct": 82,
+   "atras_pct": 9,
+   "senales": [
+    {
+     "senal": "pila_grano",
+     "x": 0.4,
+     "z": 0.72,
+     "escala": 1.0
+    }
+   ]
+  },
+  "deposito": {
+   "cuerpo_pct": 82,
+   "atras_pct": 9,
+   "senales": [
+    {
+     "senal": "pila_mixta",
+     "x": 0.4,
+     "z": 0.72,
+     "escala": 1.0
+    }
+   ]
+  },
+  "mocambo": {
+   "cuerpo_pct": 80,
+   "atras_pct": 10,
+   "_doc": "Palmares: el mocambo recibe todo y hoy entrena al flecheiro; cuando la etapa 2 le dé su campo de tiro, quedan solo las pilas.",
+   "senales": [
+    {
+     "senal": "pila_mixta",
+     "x": -0.45,
+     "z": 0.7,
+     "escala": 0.85
+    },
+    {
+     "senal": "dianas",
+     "x": 0.4,
+     "z": 0.66,
+     "escala": 0.85
+    }
+   ]
+  }
+ },
+ "por_modelo": {
+  "recinto/etiopia_centro_sala_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/palmares_centro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/ayutthaya_centro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/mapuches_lof_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/tawantinsuyu_cuartel_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/mapuches_cuartel_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/etiopia_cuartel_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/palmares_cuartel_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/tawantinsuyu_campo_tiro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/guaranies_campo_tiro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/ayutthaya_campo_tiro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/mapuches_campo_tiro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/mapuches_taller_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/etiopia_campo_tiro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/palmares_campo_tiro_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/palmares_taller_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/tawantinsuyu_taller_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  },
+  "recinto/guaranies_establo_kit": {
+   "cuerpo_pct": 100,
+   "atras_pct": 0
+  }
+ },
+ "superficies": {
+  "asta": {
+   "detalle": "madera",
+   "escala_m": 0.5,
+   "fuerza": 0.45,
+   "fuerza_normal": 0.4,
+   "rugosidad": 0.8,
+   "color": "#7a5a3c"
+  },
+  "madera": {
+   "detalle": "troncos",
+   "escala_m": 0.7,
+   "fuerza": 0.6,
+   "fuerza_normal": 0.7,
+   "rugosidad": 0.9,
+   "color": "#6b5038"
+  },
+  "tablas": {
+   "detalle": "madera",
+   "escala_m": 0.8,
+   "fuerza": 0.55,
+   "fuerza_normal": 0.55,
+   "rugosidad": 0.85,
+   "color": "#7a5a3e"
+  },
+  "corte": {
+   "detalle": "madera",
+   "escala_m": 0.4,
+   "fuerza": 0.35,
+   "fuerza_normal": 0.3,
+   "rugosidad": 0.9,
+   "color": "#c8a678"
+  },
+  "cuerda": {
+   "detalle": "paja",
+   "escala_m": 0.3,
+   "fuerza": 0.5,
+   "fuerza_normal": 0.4,
+   "rugosidad": 0.95,
+   "color": "#8a7a58",
+   "mugre": 0.0
+  },
+  "hierro": {
+   "detalle": "",
+   "rugosidad": 0.5,
+   "metal": 0.55,
+   "color": "#3a3632",
+   "mugre": 0.0
+  },
+  "escudo": {
+   "detalle": "tela",
+   "escala_m": 0.5,
+   "fuerza": 0.4,
+   "fuerza_normal": 0.4,
+   "rugosidad": 0.85,
+   "color": "#6e4a30",
+   "mugre": 0.0
+  },
+  "escudo_borde": {
+   "detalle": "madera",
+   "escala_m": 0.5,
+   "fuerza": 0.4,
+   "fuerza_normal": 0.3,
+   "rugosidad": 0.8,
+   "color": "#4a3424",
+   "mugre": 0.0
+  },
+  "diana_clara": {
+   "detalle": "tela",
+   "escala_m": 0.6,
+   "fuerza": 0.3,
+   "fuerza_normal": 0.2,
+   "rugosidad": 0.95,
+   "color": "#e6dcc4",
+   "mugre": 0.0
+  },
+  "diana_oscura": {
+   "detalle": "tela",
+   "escala_m": 0.6,
+   "fuerza": 0.3,
+   "fuerza_normal": 0.2,
+   "rugosidad": 0.95,
+   "color": "#3a2a22",
+   "mugre": 0.0
+  },
+  "paja": {
+   "detalle": "paja",
+   "escala_m": 0.4,
+   "fuerza": 0.6,
+   "fuerza_normal": 0.6,
+   "rugosidad": 0.95,
+   "color": "#b09a62"
+  },
+  "tela": {
+   "detalle": "tela",
+   "escala_m": 0.5,
+   "fuerza": 0.4,
+   "fuerza_normal": 0.4,
+   "rugosidad": 0.95,
+   "color": "#cfc2a2"
+  },
+  "cesto": {
+   "detalle": "cana",
+   "escala_m": 0.35,
+   "fuerza": 0.55,
+   "fuerza_normal": 0.5,
+   "rugosidad": 0.9,
+   "color": "#a88d5a"
+  },
+  "grano": {
+   "detalle": "paja",
+   "escala_m": 0.2,
+   "fuerza": 0.3,
+   "fuerza_normal": 0.3,
+   "rugosidad": 0.95,
+   "color": "#d6b44a",
+   "mugre": 0.0
+  },
+  "barro": {
+   "detalle": "adobe",
+   "escala_m": 0.6,
+   "fuerza": 0.35,
+   "fuerza_normal": 0.3,
+   "rugosidad": 0.9,
+   "color": "#9c5c3a"
+  },
+  "piedra": {
+   "detalle": "piedra_tosca",
+   "escala_m": 0.8,
+   "fuerza": 0.6,
+   "fuerza_normal": 0.7,
+   "rugosidad": 0.9,
+   "color": "#8d877c"
+  },
+  "agua": {
+   "detalle": "",
+   "rugosidad": 0.12,
+   "color": "#3e5a5e",
+   "mugre": 0.0
+  },
+  "brasa": {
+   "detalle": "",
+   "rugosidad": 1.0,
+   "color": "#c2542a",
+   "mugre": 0.0
+  },
+  "equipo": {
+   "detalle": "tela",
+   "escala_m": 0.6,
+   "fuerza": 0.3,
+   "fuerza_normal": 0.35,
+   "rugosidad": 0.95,
+   "color": "equipo",
+   "mugre": 0.0
+  }
+ },
+ "pieles": {
+  "_comun": {},
+  "tawantinsuyu": {
+   "_doc": "Chonta y queñua, lanzas de chonta con punta de bronce, escudos de cuero y algodón (Guaman Poma), oscuros para no leerse como dianas, dianas de paja de ichu con almagre, maíz.",
+   "asta": "#4e3626",
+   "madera": "#6a4e36",
+   "hierro": "#8a6a3e",
+   "escudo": "#7a5e40",
+   "escudo_borde": "#5a3e28",
+   "diana_clara": "#e2d6bc",
+   "diana_oscura": "#7a3524",
+   "paja": "#b59c62",
+   "tela": "#d6c9a8",
+   "grano": "#d9b440",
+   "piedra": "#8d877c"
+  },
+  "mapuches": {
+   "_doc": "Lanzas de colihue (caña clara), escudos de cuero de vacuno, roble pellín, dianas de cuero sobre paja, trigo y papas.",
+   "asta": "#c2aa72",
+   "madera": "#6a4c34",
+   "hierro": "#3e3a36",
+   "escudo": "#8a5a3a",
+   "escudo_borde": "#4a3020",
+   "diana_clara": "#d8c8a4",
+   "diana_oscura": "#4a2e20",
+   "grano": "#c8a860",
+   "piedra": "#7f7b74"
+  },
+  "guaranies": {
+   "_doc": "Tacuara (caña verde amarillenta), escudos de fibra de palma tejida, palmas y maderas duras, dianas de fibra con urucum, maíz y mandioca.",
+   "asta": "#b6a866",
+   "madera": "#5e4630",
+   "hierro": "#5a4a3a",
+   "escudo": "#8a6e42",
+   "escudo_borde": "#6e5230",
+   "diana_clara": "#dccca0",
+   "diana_oscura": "#9a3a22",
+   "paja": "#9f8f55",
+   "cesto": "#b09a60",
+   "grano": "#e0c050",
+   "barro": "#a0603a"
+  },
+  "etiopia": {
+   "_doc": "Madera oscura, lanzas con punta de hierro, escudos de cuero de búfalo, dianas de cuero, basalto, sacos de teff.",
+   "asta": "#4f3626",
+   "madera": "#5c4330",
+   "hierro": "#2e2b28",
+   "escudo": "#5e3a24",
+   "escudo_borde": "#3a2418",
+   "diana_clara": "#d6c6a2",
+   "diana_oscura": "#3a2418",
+   "tela": "#c8b898",
+   "grano": "#b0905a",
+   "piedra": "#6e655c"
+  },
+  "palmares": {
+   "_doc": "Maderas duras del monte, lanzas y zagayas con punta de hierro forjado en el quilombo, escudos de cuero, paja de palma, maíz y mandioca.",
+   "asta": "#4e3a28",
+   "madera": "#5a432e",
+   "hierro": "#34302c",
+   "escudo": "#7a5236",
+   "escudo_borde": "#3e2a1c",
+   "diana_clara": "#d8c8a0",
+   "diana_oscura": "#4a2a1c",
+   "paja": "#a0904e",
+   "grano": "#d8c47a"
+  },
+  "ayutthaya": {
+   "_doc": "Teca, lanzas laqueadas oscuras, escudos de ratán, dianas de ratán, laterita, arroz y tinajas de terracota.",
+   "asta": "#3d2a20",
+   "madera": "#7a5434",
+   "tablas": "#7a5434",
+   "hierro": "#2e2b28",
+   "escudo": "#8a6a3e",
+   "escudo_borde": "#5a3c22",
+   "diana_clara": "#e2d6b8",
+   "diana_oscura": "#6a2a1e",
+   "cesto": "#bfa46a",
+   "grano": "#e6dcc0",
+   "barro": "#a65a36",
+   "piedra": "#9a6a4e"
+  }
+ },
+ "piel_por_forma": {
+  "inca": "tawantinsuyu",
+  "redonda": "tawantinsuyu",
+  "mapuche": "mapuches",
+  "guarani": "guaranies",
+  "etiopia": "etiopia",
+  "azotea": "etiopia",
+  "palmares": "palmares",
+  "ayutthaya": "ayutthaya"
+ },
+ "reemplazos": {
+  "recinto/etiopia_centro_gondar_kit": "recinto/etiopia_centro_sala_kit",
+  "local/palmares_centro": "recinto/palmares_centro_kit",
+  "local/ayutthaya_centro": "recinto/ayutthaya_centro_kit",
+  "local/mapuches_lof": "recinto/mapuches_lof_kit",
+  "local/tawantinsuyu_cuartel": "recinto/tawantinsuyu_cuartel_kit",
+  "local/mapuches_cuartel": "recinto/mapuches_cuartel_kit",
+  "local/etiopia_cuartel": "recinto/etiopia_cuartel_kit",
+  "local/palmares_cuartel": "recinto/palmares_cuartel_kit",
+  "local/tawantinsuyu_campo_tiro": "recinto/tawantinsuyu_campo_tiro_kit",
+  "local/guaranies_campo_tiro": "recinto/guaranies_campo_tiro_kit",
+  "local/ayutthaya_campo_tiro": "recinto/ayutthaya_campo_tiro_kit"
+ },
+ "nuevos": {
+  "mapuches": {
+   "campo_tiro": "recinto/mapuches_campo_tiro_kit",
+   "taller": "recinto/mapuches_taller_kit"
+  },
+  "etiopia": {
+   "campo_tiro": "recinto/etiopia_campo_tiro_kit"
+  },
+  "palmares": {
+   "campo_tiro": "recinto/palmares_campo_tiro_kit",
+   "taller": "recinto/palmares_taller_kit"
+  },
+  "tawantinsuyu": {
+   "taller": "recinto/tawantinsuyu_taller_kit"
+  },
+  "guaranies": {
+   "establo": "recinto/guaranies_establo_kit"
+  }
+ },
+ "reemplazos_activo": true
+}
