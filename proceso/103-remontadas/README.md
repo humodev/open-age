@@ -12,20 +12,32 @@
 
 ## En corto
 
-| | Línea de base (las mismas partidas) | **Después** | Meta |
-|---|---|---|---|
-| **Remontadas**, expertos (90) | 27 % (24/90) | **34 %** (31/90) | ≥ 30 % ✔ |
-| Remontadas, IA normal (90) | 30 % (27/90) | 26 % (23/89) | ≥ 30 % ✘ |
-| **Primera escaramuza**, expertos · normal | 6:28 · 6:25 | **4:39 · 3:44** | < 5:00 ✔ |
-| Gana el de más edad, expertos · normal | 98 % · 91 % | **91 %** · 94 % | < 80 % ✘ |
-| Gana el de más ejército, expertos · normal | 84 % · 80 % | 81 % · 78 % | < 75 % ✘ |
-| Sitios como final, expertos | 68 % | **52 %** | ≤ 45 % (hito 3) |
-| Edad II, expertos · normal | 5:16 · 5:49 | 5:43 · 6:31 | AoE4 4:18–4:40 (peor) |
-| Pueblos, normal · expertos | 33–77 % · 39–73 % | 33–63 % · 33–60 % | 40–60 % ✘ (guaraníes 33 %) |
-| Estilo más alto, expertos | control 70 % | hostigador **73 %** | ≤ 65 % ✘ (ver §4) |
-| Kraal real · Wat Mahathat (gana cuando sale, expertos) | 78 % · 10 % | **61 %** · 14 % | — |
-| Vaivén del choque frontal | 16,45 | 16,45 | < 20 ✔ |
-| Hash de `test_determinism` | 827098674 | **2660807969** | (cambia: la IA acosa en los primeros 5 min) |
+Dos momentos medidos: **v5** (la IA prudente del que va atrás y el acoso temprano; antes de juntar con `main`) y
+**final** (además el punto de reunión, la salida con los sitios del rival, y lo de `main` de `proceso/104` a `112`:
+sitios más separados, cambios de Etiopía, Palmares y Tawantinsuyu). Las mismas 90 + 90 partidas de la línea de base.
+
+| | Línea de base | v5 | **Final** | Meta |
+|---|---|---|---|---|
+| **Remontadas**, expertos | 27 % | 34 % | **30 %** | ≥ 30 % ✔ |
+| Remontadas, IA normal | 30 % | 26 % | 20 % | ≥ 30 % ✘ |
+| **Primera escaramuza**, expertos · normal | 6:28 · 6:25 | 4:39 · 3:44 | **4:39 · 3:44** | < 5:00 ✔ |
+| Gana el de más edad, expertos · normal | 98 % · 91 % | 91 % · 94 % | **93 % · 90 %** | < 80 % ✘ |
+| Gana el de más ejército, expertos · normal | 84 % · 80 % | 81 % · 78 % | 84 % · 86 % | < 75 % ✘ |
+| El primero en la III gana (expertos) | 65 % (135) | 51 % | **52 %** | — |
+| Sitios como final, expertos | 68 % | 52 % | **57 %** | ≤ 45 % (hito 3) |
+| Edad II, expertos · normal | 5:16 · 5:49 | 5:43 · 6:31 | 5:43 · 6:22 | AoE4 4:18–4:40 (peor) |
+| Pueblos, normal | 33–77 % | 33–63 % | **3–77 %** (guaraníes 1 de 30) | 40–60 % ✘ |
+| Pueblos, expertos | 39–73 % | 33–60 % | 27–63 % | 40–60 % ✘ |
+| Estilo más alto, expertos | control 70 % | hostigador 73 % | **rush 73 %** (hostigador 60 %) | ≤ 65 % ✘ |
+| Llegada de la oleada (p50, normal · experta) | 34 · 56 s | — | **24 · 8 s** | (pedido del autor) |
+| Kraal real · Wat Mahathat (gana cuando sale, expertos) | 78 % · 10 % | 61 % · 14 % | 78 % · 10 % | — |
+| Vaivén del choque frontal | 16,45 | 16,45 | 16,45 | < 20 ✔ |
+| Hash de `test_determinism` | 827098674 | — | **2660807969** | (la IA acosa en los primeros 5 min) |
+
+**El problema que deja esta etapa:** los **guaraníes caen a 1 de 30** con la IA normal. Medido por partes (30
+partidas de sus cruces, [detalle](experimentos/v8_guaranies_sin_reunion.txt)): sin el punto de reunión ganan 6 de
+30 (20 %); en v5, antes de juntar con `main`, 33 %; en la línea de base, 33 %. Las oleadas que llegan juntas y lo
+de `main` les pegan a los dos; es lo primero de la etapa siguiente (§4).
 
 **Lo principal no es un número:** el diagnóstico muestra que la edad **no** decide las peleas y que la ventaja del
 defensor **ya** es enorme. Lo que hacía la bola de nieve era la IA (oleadas por cantidad, sin mirar ni retirarse) y,
@@ -81,7 +93,8 @@ se comparó con las mismas partidas de la línea de base. Resúmenes en [`experi
 | v2: espera contra todo el ejército rival, retirada antes | 20 % | 75 % | 90 % | 6:56 | 3:44 | La espera casi no salta: la defensa estaba mal contada |
 | v3: espera **solo el que va atrás** | 19 % | 81 % | 93 % | 6:30 | 3:44 | Etiopía reponía la tropa del acoso con lo de la II (subía a las 11:23) |
 | v4: v3 **sin acoso** | 20 % | 76 % | 94 % | 5:49 | 6:23 | El acoso **no** es lo que baja las remontadas: es la retirada |
-| **v5: retirada también solo el que va atrás** (final) | **26 %** | 78 % | 94 % | 6:31 | **3:44** | |
+| **v5: retirada también solo el que va atrás** | **26 %** | 78 % | 94 % | 6:31 | **3:44** | |
+| **Final:** v5 + punto de reunión + sale con 2 sitios rivales + `main` (`proceso/104`–`112`) | 20 % | 86 % | 90 % | 6:22 | 3:44 | Guaraníes 1 de 30 (§4) |
 
 **El hallazgo de las variantes:** con la retirada para los dos, el que iba adelante dejaba de estrellarse contra la
 base del otro, y **esas** derrotas eran las remontadas. La IA lista para los dos hace el juego **más** previsible.
@@ -128,73 +141,89 @@ afuera (antes, 0 hasta el minuto 5).*
 
 ## 3 · Después: los dos torneos
 
-**IA normal** (90 partidas, 30 min, Pampa, Cerro y Vados; [comparación](experimentos/v5_normal.txt) · [diagnóstico](diagnostico/despues_normal.txt)):
+**IA normal** (90 partidas, 30 min, Pampa, Cerro y Vados; [v5](experimentos/v5_normal.txt) ·
+[final](experimentos/v7_normal.txt) · [diagnóstico final](diagnostico/despues_normal.txt)):
 
-| Métrica | Antes | **Después** |
+| Métrica | Antes | v5 | **Final** |
+|---|---|---|---|
+| Gana el de más ejército · el de más edad | 80 % · 91 % | 78 % · 94 % | 86 % · 90 % |
+| Gana el que mató más aldeanos · el de más sitios | 83 % · 82 % | 81 % · 78 % | 84 % · 81 % |
+| Remontadas | 30 % | 26 % | 20 % |
+| Primera escaramuza · primera pelea grande · la que decide | 6:25 · 11:30 · 21:53 | 3:44 · 13:06 · 21:17 | **3:44** · 12:23 · 20:40 |
+| Edad II · III · IV | 5:49 · 16:49 · 24:47 | 6:31 · 16:25 · 24:09 | 6:22 · 16:15 · 24:25 |
+| Finales (reloj · conquista · sitios) | 73 · 7 · 10 | 75 · 9 · 6 | 65 · **16** · 7 |
+| El que ataca la base del líder después del 20 gana | 4 % (1065 contra 239) | 5 % | 2 % (779 contra 106) |
+| Oleadas frenadas · retiradas por jugador | — | 1,3 · 0,5 | 0,5 · 0,7 |
+| Ayutthaya · Etiopía · guaraníes · mapuches · Palmares · Tawantinsuyu | 50 · 43 · 33 · 60 · 37 · 77 % | 47 · 63 · 33 · 50 · 47 · 60 % | 37 · **70** · **3** · 53 · 60 · **77** % |
+
+**Expertos** (90 partidas, 45 min, `--por=2`, los tres mapas; [v5](experimentos/v5_expertos.txt) ·
+[final](experimentos/v7_expertos.txt) · [diagnóstico final](diagnostico/despues_expertos.txt)):
+
+| Métrica | Antes | v5 | **Final** |
+|---|---|---|---|
+| Gana el de más ejército · el de más edad | 84 % · 98 % | 81 % · 91 % | 84 % · 93 % |
+| Gana el que mató más aldeanos · el de más sitios | 87 % · 90 % | 89 % · 88 % | 93 % · 93 % |
+| **Remontadas** | 27 % | 34 % | **30 %** |
+| El primero en la III gana la partida | (65 % en las 135) | 51 % | **52 %** |
+| Líder en puntaje al 15 · al 20 gana | (76 · 86 % en las 135) | 70 · 72 % | 77 · 77 % |
+| Primera escaramuza · primera pelea grande · la que decide | 6:28 · 16:19 · 27:30 | 4:39 · 16:36 · 26:31 | **4:39** · 16:15 · 26:25 |
+| Edad II · III · IV | 5:16 · 15:39 · 24:33 | 5:43 · 15:32 · 24:47 | 5:43 · 15:32 · 24:38 |
+| Finales (sitios · reloj · conquista) | 68 · 20 · 12 % | 52 · 32 · 13 % | 57 · 23 · 17 % |
+| IDE por plan | 0,81 | 0,82 | 0,81 |
+
+| Estilo (30 partidas) | Antes | v5 | **Final** |
+|---|---|---|---|
+| Rush | 57 % | 47 % | **73 %** |
+| Hostigador | 53 % | 73 % | **60 %** |
+| Control | 70 % | 47 % | 47 % |
+| Tortuga | 43 % | 60 % | 43 % |
+| Castillo rápido | 40 % | 33 % | 40 % |
+| Boom | 37 % | 40 % | 37 % |
+
+| Pueblo (expertos) | Antes | v5 | **Final** |
+|---|---|---|---|
+| Ayutthaya (57) | 53 % | 44 % | 53 % |
+| Etiopía (60) | 40 % | 58 % | 63 % |
+| Guaraníes (18) | 39 % | 33 % | 33 % |
+| Mapuches (18) | 67 % | 50 % | 44 % |
+| Palmares (15) | 73 % | 60 % | 27 % |
+| Tawantinsuyu (12) | 50 % | 50 % | 33 % |
+
+| Hito (gana cuando sale) | Expertos: antes · v5 · final | Normal: antes · v5 · final |
 |---|---|---|
-| Gana el de más ejército · el de más edad | 80 % · 91 % | 78 % · 94 % |
-| Gana el que mató más aldeanos · el de más sitios | 83 % · 82 % | 81 % · 78 % |
-| Remontadas | 30 % | 26 % |
-| Primera escaramuza · primera pelea grande · la que decide | 6:25 · 11:30 · 21:53 | **3:44** · 13:06 · 21:17 |
-| Edad II · III · IV | 5:49 · 16:49 · 24:47 | 6:31 · 16:25 · 24:09 |
-| Finales (reloj · sitios · conquista) | 73 · 10 · 7 | 75 · 6 · 9 |
-| El que ataca la base del líder después del 20 gana | 4 % (1065 contra 239) | 5 % (1048 contra 261) |
-| Oleadas frenadas · retiradas por jugador | — | 1,3 · 0,5 |
-| Ayutthaya · Etiopía · guaraníes · mapuches · Palmares · Tawantinsuyu | 50 · 43 · 33 · 60 · 37 · 77 % | 47 · **63** · **33** · 50 · 47 · 60 % |
+| Kraal real | 78 · 61 · 78 % (36) | 67 · 33 · 25 % (12) |
+| Wat Mahathat | 10 · 14 · 10 % (21) | 39 · 56 · 44 % (18) |
 
-**Expertos** (90 partidas, 45 min, `--por=2`, los tres mapas; [comparación](experimentos/v5_expertos.txt) · [diagnóstico](diagnostico/despues_expertos.txt)):
-
-| Métrica | Antes | **Después** |
-|---|---|---|
-| Gana el de más ejército · el de más edad | 84 % · 98 % | 81 % · **91 %** |
-| Gana el que mató más aldeanos · el de más sitios | 87 % · 90 % | 89 % · 88 % |
-| **Remontadas** | 27 % | **34 %** |
-| El primero en la III gana la partida | — (65 % en las 135) | **51 %** |
-| Líder en puntaje al 15 · al 20 gana | — (76 · 86 % en las 135) | 70 · 72 % |
-| Primera escaramuza · primera pelea grande · la que decide | 6:28 · 16:19 · 27:30 | **4:39** · 16:36 · 26:31 |
-| Edad II · III · IV | 5:16 · 15:39 · 24:33 | 5:43 · 15:32 · 24:47 |
-| Finales (sitios · reloj · conquista) | **68** · 20 · 12 % | **52** · 32 · 13 % |
-| IDE por plan | 0,81 | 0,82 |
-
-| Estilo (30 partidas) | Antes | Después |
-|---|---|---|
-| Hostigador | 53 % | **73 %** |
-| Tortuga | 43 % | 60 % |
-| Rush | 57 % | 47 % |
-| Control | 70 % | 47 % |
-| Boom | 37 % | 40 % |
-| Castillo rápido | 40 % | 33 % |
-
-| Pueblo (expertos) | Antes | Después |
-|---|---|---|
-| Ayutthaya (57) | 53 % | 44 % |
-| Etiopía (60) | 40 % | 58 % |
-| Guaraníes (18) | 39 % | 33 % |
-| Mapuches (18) | 67 % | 50 % |
-| Palmares (15) | 73 % | 60 % |
-| Tawantinsuyu (12) | 50 % | 50 % |
-
-| Hito (gana cuando sale) | Expertos antes → después | Normal antes → después |
-|---|---|---|
-| Kraal real | 78 % → **61 %** (36) | 67 % → 33 % (12) |
-| Wat Mahathat | 10 % → 14 % (21) | 39 % → **56 %** (18) |
+Con 12–36 partidas por hito, el Kraal y el Wat se mueven dentro del ruido entre expertos; con la normal, el Wat
+pasa a ganar más que el Kraal. Los cambios quedan (la causa de `proceso/99` era medida); se miran en el próximo
+torneo grande.
 
 ## 4 · Lo que no cerró
 
-HOSTIGADOR_PENDIENTE
-
-- **Gana el de más edad (91–94 %) y el de más ejército (78–81 %).** Se movieron poco porque miden la economía: el
-  76–82 % de las partidas normales terminan por el **puntaje acumulado** del reloj, que no se puede dar vuelta
-  matando lo que el otro ya juntó. **C-160** pregunta si el puntaje del tiempo límite debería medir lo que hay en
-  pie (ejército, aldeanos, edificios, sitios) en lugar de lo juntado en toda la partida.
-- **La II se atrasó** 27–42 s (5:16 → 5:43 entre expertos, 5:49 → 6:31 con la normal): la tropa del acoso cuesta
-  y la campana mete a la gente al centro. La primera escaramuza ya está en el rango del AoE4; la II se aleja (C-143).
-- **Pueblos:** Etiopía sube (43 → 63 % con la normal; sus jinetes llegan primero al acoso) y los guaraníes quedan en
-  33 % (viven de la economía temprana; sin acoso, 43 %). Es el mismo patrón que la II barata de C-143: lo que trae
-  el contacto temprano castiga al pueblo que crece despacio. Lo siguiente: que la IA guaraní use el monte y la
-  emboscada contra el acoso, no un número.
-- La retirada salta poco (0,2–0,5 por jugador): la mayoría de las peleas en una base las sigue empezando el líder,
-  que pelea hasta el final a propósito.
+- **Guaraníes 1 de 30 con la IA normal** (el problema mayor que deja la etapa). Por partes: el punto de reunión
+  les saca 17 puntos (6 de 30 sin él) y la fusión con `main` otros 13 (33 % en v5). Viven de la economía temprana
+  y de la emboscada en el monte: contra oleadas que llegan juntas y el acoso del minuto 3, su IA no tiene
+  respuesta. Lo siguiente es de IA, no de números: que la IA guaraní defienda en el monte (emboscada, trampas)
+  y no salga a pelear al llano; medir con `tests/torneo.gd --civ=guaranies --hilos=4`.
+- **Rush 73 % entre expertos:** su oleada de la edad I ahora llega junta. Hay que probar el punto de reunión solo
+  desde la II, o que el acoso de la I sea el único golpe del rush antes de subir.
+- **Gana el de más edad (90–93 %) y el de más ejército (84–86 %).** Miden la economía: el 65–75 % de las partidas
+  normales terminan por el **puntaje acumulado** del reloj, que no se da vuelta matando lo que el otro ya juntó.
+  **C-160** pregunta si el puntaje del tiempo límite debería medir lo que hay en pie.
+- **La II se atrasó** 27–33 s (5:16 → 5:43 entre expertos, 5:49 → 6:22 con la normal): la tropa del acoso cuesta y
+  la campana mete a la gente al centro. La primera escaramuza ya está en el rango del AoE4; la II se aleja (C-143).
+- **Etiopía 63–70 %** (sus jinetes llegan primero al acoso) y Tawantinsuyu 77 % con la normal.
+- **Remontadas con la normal: 20 %.** Entre expertos cruzan la meta (30 %), pero con la normal, que termina por
+  reloj, bajan: es el puntaje acumulado (C-160).
+- **Caminos del Qhapaq Ñan** (de la revisión de `proceso/111`): la IA inca los pone, pero casi nadie camina por
+  ellos, nadie los repara y el rival nunca los corta. No entró en esta etapa: (1) que la oleada inca marche por
+  el camino cuando existe (el grupo ya sigue un A*; darle al camino el peso que tiene en la grilla), (2) aldeanos
+  que reparan tramos dañados como cualquier edificio, (3) que la IA rival tenga «cortar el camino» como blanco de
+  incursión (la consulta C-144 de `main` decide si el camino acelera también al enemigo).
+- `tools/primera_victoria.gd` contra la fácil: **gana 4 de 4** partidas terminadas; la quinta semilla corta por un
+  error de la herramienta (`vnow[6]` con menos de 7 aldeanos; [salida](pruebas/primera_victoria_facil.txt)).
+- El autotest con ventana pasa, pero `autotest_fluidez2.gd:120` tira un error de script (anterior a esta etapa:
+  la casa de los mapuches viene como diccionario en `construye`).
 
 **Lo que queda del pedido del autor sobre el control del ejército** (oleadas juntas y micro; la fácil también,
 más fácil por otras palancas). Hecho: el punto de reunión para todas las dificultades y la marcha en grupo (ya
@@ -216,52 +245,53 @@ igual valor de ejército):
 
 ## 5 · La revisión del panel
 
-**A (analista):** «Por primera vez una etapa ataca la causa y no el síntoma. Las remontadas entre expertos cruzan la
-meta (27 → 34 %), los sitios dejan de ser el final de siempre (68 → 52 %) y el primero en la III gana la mitad
-(51 %). Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-160, no la IA.»
+**A (analista):** «Por primera vez una etapa ataca la causa y no el síntoma. Entre expertos las remontadas llegan
+a la meta (27 → 30 %; 34 % en v5) y el primero en la III gana la mitad (65 → 52 %): la III dejó de decidir sola.
+Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-160, no la IA.»
 
 **V (veterano):** «Lo que más me gusta es el hallazgo de la v4: la IA "lista" para los dos hacía todo más
 previsible, porque las remontadas salían de los errores del líder. Es el AoE4: el que va adelante se pasa de
 confiado y lo castigan en casa. Y el acoso al 3:44 se siente como una partida, aunque la II tarde un poco más.»
 
-**V:** «El hostigador vuelve arriba del 65 %. Con el acoso temprano, a él le cuesta menos que a nadie: ya tenía la
-tropa rápida.»
+**V:** «Que lleguen juntos era lo que pedía el autor y se ve: de 56 a 8 segundos con la experta. Pero juntarse no
+es ganar: el cambio de bajas no mejora hasta que haya micro (la lista de §4). Y el rush de la I, que ahora llega
+entero, pasa a 73 %.»
 
-**A:** «La edad y el ejército siguen en 91 y 81 %. No los vamos a bajar con la IA mientras el reloj cuente lo
-juntado.»
+**A:** «Los guaraníes en 1 de 30 no pueden quedar así. No es un número: es una IA que sale al llano contra oleadas
+que ya no llegan de a una.»
 
 **Vara competitiva** (de 0 a 10, como `proceso/99`):
 
 | Área | `proceso/99` | **Ahora** | Por qué |
 |---|---|---|---|
-| Diversidad de estrategias | 8 | 8 | IDE 0,82 |
-| Contadores y contrajuego | 6 | 6 | La oleada del que va atrás ya no se regala; el hostigador vuelve a 73 % |
+| Diversidad de estrategias | 8 | 8 | IDE 0,77–0,81 |
+| Contadores y contrajuego | 6 | 6 | La oleada del que va atrás ya no se regala; el rush vuelve a 73 % |
 | Información y scouting | 6 | 6 | — |
-| Control del mapa | 7 | **7** | Sitios 68 → 52 % de los finales; el que va atrás hostiga |
-| Techo de habilidad | 6 | 6 | — |
-| Ritmo y decisiones | 6 | **7** | Primera escaramuza 6:25 → 3:44–4:39 (dentro del AoE4); la II, 27–42 s más tarde |
-| Asimetría | 7 | 7 | Pueblos 33–63 %: Etiopía arriba, guaraníes abajo |
-| Varianza | 7 | **7** | Remontadas 34 % entre expertos, 26 % con la normal |
-| **Promedio** | **6,6** | **6,75** | |
+| Control del mapa | 7 | 7 | Sitios 68 → 57 % de los finales entre expertos; el que va atrás hostiga |
+| Techo de habilidad | 6 | 6 | Llegan juntos, sin micro todavía |
+| Ritmo y decisiones | 6 | **7** | Primera escaramuza 6:25 → 3:44–4:39 (dentro del AoE4); la II, 27–33 s más tarde |
+| Asimetría | 7 | **6** | Guaraníes 3 % con la normal; Etiopía 63–70 % |
+| Varianza | 7 | 7 | Remontadas 30 % entre expertos, 20 % con la normal |
+| **Promedio** | **6,6** | **6,6** | |
 
 **Pilares de `diseno/32`:** P6 (tempo) 2 → **3** (contacto a tiempo; la III ya no decide sola entre expertos); P7
-(defensa) 3 → 3 (ya estaba: lo que faltaba era que la IA la respete); P8 (remontadas) 2 → **3** entre expertos.
-Promedio 2,8 → **3,0**.
+(defensa) 3 → 3 (ya estaba: faltaba que la IA la respete); P8 (remontadas) 2 → 2 (30 % entre expertos, 20 % con la
+normal); P4 (pueblos) 4 → **3** (guaraníes). Promedio 2,8 → 2,8.
 
-**Hito 2 de `diseno/32`** (metas de este pedido): primera escaramuza < 5:00 **sí**; remontadas ≥ 30 % **sí entre
-expertos**, no con la normal (26 %); el de más edad < 80 % no (91–94 %); el de más ejército < 75 % no (78–81 %);
-pueblos 40–60 % no (33–63 %); ningún estilo > 65 % no (hostigador 73 %); vaivén bajo 20 **sí** (16,45).
+**Metas del pedido** (hito 2 de `diseno/32`): primera escaramuza < 5:00 **sí**; remontadas ≥ 30 % **sí entre
+expertos** (30 %), no con la normal (20 %); el de más edad < 80 % no (90–93 %); el de más ejército < 75 % no
+(84–86 %); pueblos 40–60 % no (3–77 %); ningún estilo > 65 % no (rush 73 %); vaivén bajo 20 **sí** (16,45).
 
 ## Pruebas
 
 | Prueba | Resultado |
 |---|---|
 | `tests/test_determinism.gd` | **OK**, hash nuevo **2660807969** (antes 827098674: el acoso temprano cambia los primeros 5 minutos) ([salida](pruebas/test_determinism.txt)) |
-| `tests/bench.gd` | BENCH_PENDIENTE |
+| `tests/bench.gd` | 200 unidades, 600 ticks: **4,93 ms** por tick, peor 59,4 (presupuesto 100) ([salida](pruebas/bench.txt)) |
 | `tests/civ_smoke.gd`, `tests/campaign_smoke.gd` | sin errores ([civ](pruebas/civ_smoke.txt), [campañas](pruebas/campaign_smoke.txt)) |
 | `tests/arte_guerra.gd` | **OK** |
 | `tests/tutorial_letra.gd`, modos letra e indefenso | **OK** y **OK** |
-| `tests/salud_ia.gd` | Avisos de siempre (mercado) más «ejército de 7» (mapuches) y «de 3» (guaraníes) al minuto 12: las oleadas que salen y vuelven; Etiopía sube a las 6:58 (antes 5:03) por el acoso del rival ([salida](pruebas/salud_ia.txt)) |
+| `tests/salud_ia.gd` (después de juntar con `main`) | Avisos: Palmares sin mercado (el de siempre) y **Ayutthaya sube a la II a las 12:09** en esta semilla (en `proceso/99`, 9:34; antes de juntar, 8:19) con 7 de ejército; las otras cuatro OK ([salida](pruebas/salud_ia.txt)) |
 | `tests/guardado.gd` | **GUARDADO: OK** |
 | `tests/movimiento_qol.gd --estricto` | **MOVIMIENTO: OK**, vaivén del choque frontal **16,45** |
 | Autotest con ventana, `--civ=mapuches --terreno=cerro` | **AUTOTEST: OK** a la primera ([salida](pruebas/autotest_mapuches_cerro.txt)) |
@@ -291,9 +321,12 @@ pueblos 40–60 % no (33–63 %); ningún estilo > 65 % no (hostigador 73 %); va
   retiradas en el registro), `tools/remontadas.py` (nuevo).
 - `docs/04-decisiones.md` (D-040), `proceso/CONSULTAS.md` (C-160), `docs/diseno/32` (estado del hito 2),
   `docs/09-estado.md`, `proceso/README.md`.
-- Esta carpeta: `diagnostico/`, `experimentos/`, `pruebas/`, `img/`, los registros comprimidos.
+- `tools/llegada_oleadas.gd` (nuevo): la llegada de las oleadas con y sin punto de reunión.
+- Esta carpeta: `diagnostico/`, `experimentos/`, `pruebas/`, `img/`, `registros/` (los dos torneos finales).
 
 ## Commits
 
 - Proceso 103 (en curso): oleada con juicio, retirada, acoso temprano y torneo con hilos.
-- Proceso 103: remontadas (diagnóstico, IA prudente del que va atrás, acoso temprano, Kraal y Wat).
+- Proceso 103 (en curso): punto de reunión, sale si el rival junta sitios, documentación y torneo final de expertos.
+- Merge main en la etapa 103 (la consulta del reloj pasa a C-160).
+- Proceso 103: remontadas (diagnóstico, IA prudente del que va atrás, acoso temprano, punto de reunión, Kraal y Wat).

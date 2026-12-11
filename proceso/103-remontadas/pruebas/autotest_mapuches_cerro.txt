@@ -5,146 +5,146 @@ SIMULACION: en hilo, entre cuadros
 ERROR: Can't save PNG at path: 'screenshots/autotest_panel_edad2.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3278)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3339)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/cursores.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3479)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3540)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_costo_hito.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano (res://src/game/main.gd:2559)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano (res://src/game/main.gd:2619)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_aura_hito.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano (res://src/game/main.gd:2578)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano (res://src/game/main.gd:2638)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_hito_obra.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano (res://src/game/main.gd:2610)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano (res://src/game/main.gd:2670)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_varias.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano4 (res://src/game/main.gd:2757)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano4 (res://src/game/main.gd:2817)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_circulo_centro.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano4 (res://src/game/main.gd:2842)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano4 (res://src/game/main.gd:2902)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_teclas.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano4 (res://src/game/main.gd:2860)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano4 (res://src/game/main.gd:2920)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_teclas_ronda5.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_veterano5 (res://src/game/main.gd:2937)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_veterano5 (res://src/game/main.gd:2997)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_mixta_tab.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_ronda6 (res://src/game/main.gd:3004)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_ronda6 (res://src/game/main.gd:3064)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_alt_unidades.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_ronda6 (res://src/game/main.gd:3031)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_ronda6 (res://src/game/main.gd:3091)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/fluidez3_destello.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_fluidez3.gd:79)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/iconos_bloqueado.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_iconos.gd:61)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/iconos_falta.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_iconos.gd:67)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/iconos_disponible.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_iconos.gd:91)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/iconos_en_curso.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_iconos.gd:102)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/iconos_aviso_pob.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_iconos.gd:115)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/produccion_repite.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_produccion.gd:105)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/produccion_cola10.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_produccion.gd:141)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/cola_trabada.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_produccion.gd:185)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/produccion_cola_global.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_produccion.gd:228)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/comercio_ruta.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_comercio.gd:107)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/comercio_neutral.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_comercio.gd:115)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 SCRIPT ERROR: Invalid access to property or key of type 'String' on a base object of type 'Dictionary'.
           at: correr (res://src/game/autotest_fluidez2.gd:120)
           GDScript backtrace (most recent call first):
               [0] correr (res://src/game/autotest_fluidez2.gd:120)
-              [1] _autotest (res://src/game/main.gd:3490)
+              [1] _autotest (res://src/game/main.gd:3551)
               [2] correr (res://src/game/autotest_comercio.gd:122)
-              [3] _frames (res://src/game/main.gd:2158)
+              [3] _frames (res://src/game/main.gd:2218)
 (muralla: este pueblo no levanta muralla de piedra; sin la prueba)
 ERROR: Can't save PNG at path: 'screenshots/avisos_granja.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_avisos.gd:170)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/mi_base.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_fluidez6.gd:67)
-       [1] _frames (res://src/game/main.gd:2158)
-OK    fluidez 5: Ctrl + clic elige a los 4 guerrero en pantalla
+       [1] _frames (res://src/game/main.gd:2218)
+OK    fluidez 5: Ctrl + clic elige a los 7 guerrero en pantalla
 OK    fluidez 5: patrulla de 3 puntos con Mayús (sigue en el modo: true, ronda de 4)
-OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 2068)
-OK    fluidez 5: el escolta va con la patrulla (a 2965)
+OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 3023)
+OK    fluidez 5: el escolta va con la patrulla (a 3885)
 ERROR: Can't save PNG at path: 'screenshots/fluidez5_escolta.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_fluidez5.gd:161)
        [1] _hasta (res://src/game/autotest_fluidez5.gd:31)
-       [2] _frames (res://src/game/main.gd:2158)
+       [2] _frames (res://src/game/main.gd:2218)
 OK    fluidez 5: Mayús + mantener entra en la cola (en cola: true, después mantiene: true)
 OK    fluidez 5: números de daño apagados en «aoe4» (false) y prendidos de fábrica (true)
 OK    fluidez 5: ficha compacta (estadísticas 9 → 0, con el aviso de Mayús o Alt)
@@ -153,65 +153,65 @@ ERROR: Can't save PNG at path: 'screenshots/fluidez5_retratos.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
        [0] correr (res://src/game/autotest_fluidez5.gd:217)
-       [1] _frames (res://src/game/main.gd:2158)
+       [1] _frames (res://src/game/main.gd:2218)
 OK    fluidez 5: retratos por función (["a_pie", "civil"])
 ERROR: Can't save PNG at path: 'screenshots/autotest_sitios.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3547)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3608)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_empujon.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3573)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3634)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_lejos.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_lejos (res://src/game/main.gd:2509)
-       [1] _frames (res://src/game/main.gd:2158)
-aviso de la pelea: Perdiste 11 soldados lejos de casa y mataste 2 | • Te frenaron: Flecheiro (6) y Cerca real (centro) con guarnición (5) | • Llevá: Incendiarios (Junta de guerra) y Weichafe (Lof) | • 6 le pegaban a edificios: con A y clic van primero a los soldados
+       [0] _autotest_lejos (res://src/game/main.gd:2569)
+       [1] _frames (res://src/game/main.gd:2218)
+aviso de la pelea: Perdiste 11 soldados lejos de casa sin matar a nadie | • Te frenaron: Jabalinero (6) y Kätäma (centro) con guarnición (5) | • Llevá: Incendiarios (Junta de guerra) y Weichafe (Lof) | • 6 le pegaban a edificios: con A y clic van primero a los soldados
 ERROR: Can't save PNG at path: 'screenshots/autotest_pelea.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_pelea (res://src/game/main.gd:2469)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_pelea (res://src/game/main.gd:2529)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_atajos.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_pelea (res://src/game/main.gd:2479)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_pelea (res://src/game/main.gd:2539)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_nombres.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3582)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3643)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_grilla_economia.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3587)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3648)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_grilla_ayuda.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3608)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3669)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_primera_victoria.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_primera_victoria (res://src/game/main.gd:3061)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_primera_victoria (res://src/game/main.gd:3121)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest_pueblos.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest_pueblos (res://src/game/main.gd:3105)
-       [1] _frames (res://src/game/main.gd:2158)
+       [0] _autotest_pueblos (res://src/game/main.gd:3165)
+       [1] _frames (res://src/game/main.gd:2218)
 ERROR: Can't save PNG at path: 'screenshots/autotest.png'.
    at: save_image (drivers/png/resource_saver_png.cpp:56)
    GDScript backtrace (most recent call first):
-       [0] _autotest (res://src/game/main.gd:3635)
-       [1] _autotest_pueblos (res://src/game/main.gd:3115)
-       [2] _frames (res://src/game/main.gd:2158)
+       [0] _autotest (res://src/game/main.gd:3696)
+       [1] _autotest_pueblos (res://src/game/main.gd:3175)
+       [2] _frames (res://src/game/main.gd:2218)
 OK    ayuda de la barra de recursos visible
 OK    selección por arrastre de los 6 aldeanos (6)
 OK    cursor de recolectar alimento sobre el arbusto (recolectar_alimento)
@@ -219,7 +219,7 @@ OK    cursor de mover sobre el suelo (mover)
 OK    se dibujaron los cursores (12)
 OK    clic derecho en arbustos pone a recolectar (6)
 OK    cursor de juntar alimento sobre un animal propio (recolectar_alimento; bajo el cursor: rebano)
-OK    con el aldeano pegado al animal (a 51 px), el cursor sigue en juntar (recolectar_alimento; bajo el cursor: rebano)
+OK    con el aldeano pegado al animal (a 49 px), el cursor sigue en juntar (recolectar_alimento; bajo el cursor: rebano)
 OK    clic derecho en un animal propio: el aldeano lo carnea (vivo false, orden 4, junta alimento)
 OK    Q abre el panel de la edad I
 OK    en la edad I, Q es la casa y no hay nada de la edad II
@@ -236,10 +236,10 @@ OK    ninguna casilla del centro tiene dos comandos (0 repetidas)
 OK    Q en el centro encola un aldeano
 OK    Ctrl+1 asigna el grupo
 OK    la fila de grupos muestra el grupo 1
-OK    los aldeanos construyen la casa (19300 ms)
-OK    entra alimento al banco (155)
+OK    los aldeanos construyen la casa (11500 ms)
+OK    entra alimento al banco (145)
 OK    arrastrar coloca una línea de empalizada (6)
-OK    la campana refugia aldeanos (7)
+OK    la campana refugia aldeanos (6)
 OK    el toque de calma los saca (0)
 OK    F5 abre el panel de economía
 OK    el ✕ cierra el panel de economía
@@ -320,7 +320,7 @@ OK    la casilla del hito lleva «Hito» y la edad en dos renglones
 OK    Z en la grilla del aldeano coloca el hito y no toca la formación
 OK    Tab otra vez vuelve a la grilla militar
 OK    con más aldeanos que tropas, manda la grilla del aldeano
-OK    Alt muestra la función sobre cada unidad (23 íconos, 9 tropas)
+OK    Alt muestra la función sobre cada unidad (19 íconos, 9 tropas)
 OK    sin Alt, no hay íconos de función
 OK    fluidez 3: el clic que elige suena (1, elegidos 1)
 OK    fluidez 3: categoría de los aldeanos (aldeano)
@@ -330,7 +330,7 @@ OK    fluidez 3: función de la orden de los aldeanos (civil)
 OK    fluidez 3: el arbusto destella al ordenar juntar (1)
 OK    fluidez 3: suena la orden (1)
 OK    fluidez 3: polvo del cimiento (7 nubes)
-OK    fluidez 3: el destello se va solo (158 ms)
+OK    fluidez 3: el destello se va solo (63 ms)
 OK    fluidez 3: pulso al saltar con la cámara
 OK    fluidez 3: la flecha tiene estela
 OK    fluidez 3: el destello se apaga en data/respuesta.json
@@ -358,7 +358,7 @@ OK    la cola llega a 10 y no pasa (10)
 OK    clic derecho en la casilla saca una de la cola (9)
 OK    Mayús + clic derecho saca 5 (4)
 OK    el clic derecho sobre una unidad no cambia de submenú
-OK    aviso anticipado de población: sin lugar en ~34 s (17/18, cola 4)
+OK    aviso anticipado de población: sin lugar en ~35 s (17/18, cola 4)
 OK    con la población llena, el centro queda trabado en la cola global («Trabada: población llena (18/18). Construí casas (Ruka).»)
 OK    sin consejos de aprendizaje no sale «Población llena»
 OK    el centro parado aparece en la cola global (gris, parado_rojo en data)
@@ -368,10 +368,10 @@ OK    el consejo de parados se apaga y se prende
 OK    la ayuda del recurso dice el ingreso por minuto
 OK    hay 2 mercados neutrales en el mapa
 OK    mercado propio puesto
-OK    Mayús + clic derecho en el suelo: punto de paso marcado ((20500, 86500))
+OK    Mayús + clic derecho en el suelo: punto de paso marcado ((21500, 84500))
 OK    cursor sobre el neutral: ganancia esperada junto al cursor (Ruta a mercado neutral · 80 casillas / ~108 de riqueza por viaje, ~54 por minuto cada uno / )
 OK    clic derecho en el neutral: ruta abierta (orden 10, destino 268435456)
-OK    la ruta pasa por el punto de paso (20500, 86500)
+OK    la ruta pasa por el punto de paso (21500, 84500)
 OK    el minimapa tiene el botón «Rutas»
 OK    clic en «Rutas»: se ven todas las rutas
 OK    el comerciante carga en el neutral (108 de riqueza)
@@ -389,24 +389,24 @@ OK    fluidez 4: el clic con Mayús manda 500
 OK    fluidez 4: el tributo periódico se prende y se apaga
 OK    fluidez 4: la rueda elige atacar, defender, juntarse, mirar o automática (["atacar", "defender", "juntarse", "mirar", ""])
 OK    fluidez 4: el filtro de recursos los saca del minimapa (0)
-OK    fluidez 4: el minimapa cambia de tamaño (250 → 320)
+OK    fluidez 4: el minimapa cambia de tamaño (220 → 280)
 OK    se puede guardar la escaramuza
-OK    guardar en el tick 15 (1 órdenes con clics) y cargar llega al mismo hash
+OK    guardar en el tick 24 (1 órdenes con clics) y cargar llega al mismo hash
 OK    cargar con la foto (.foto) llega al mismo tick y hash sin re-simular
 OK    la pausa ofrece «Guardar partida»
 OK    F11 abre el panel «Mi base»
 OK    «Mi base» cuenta los 10 edificios propios (10)
 OK    el clic en «Mi base» elige la capital
-OK    fluidez 5: Ctrl + clic elige a los 4 guerrero en pantalla
+OK    fluidez 5: Ctrl + clic elige a los 7 guerrero en pantalla
 OK    fluidez 5: patrulla de 3 puntos con Mayús (sigue en el modo: true, ronda de 4)
-OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 2068)
-OK    fluidez 5: el escolta va con la patrulla (a 2965)
+OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 3023)
+OK    fluidez 5: el escolta va con la patrulla (a 3885)
 OK    fluidez 5: Mayús + mantener entra en la cola (en cola: true, después mantiene: true)
 OK    fluidez 5: números de daño apagados en «aoe4» (false) y prendidos de fábrica (true)
 OK    fluidez 5: ficha compacta (estadísticas 9 → 0, con el aviso de Mayús o Alt)
 OK    fluidez 5: la hoja de atajos dice que el botón del medio arrastra
 OK    fluidez 5: retratos por función (["a_pie", "civil"])
-OK    aviso de aldeanos sin trabajo (12 de 12 quietos; Tenés 12 aldeanos sin trabajo / Truco: Ctrl + clic en una unidad la entrena sola, sin parar)
+OK    aviso de aldeanos sin trabajo (11 de 11 quietos; Tenés 11 aldeanos sin trabajo / Truco: Ctrl + clic en una unidad la entrena sola, sin parar)
 OK    con los avisos apagados en Opciones no avisa
 OK    cuenta grande de sitios del rival (jugador 1)
 OK    aviso «perdés en M:SS»
@@ -421,7 +421,7 @@ OK    el aviso de la pelea nombra a los honderos y al centro con guarnición
 OK    el resumen de la pelea va en un título y tres renglones (3)
 OK    el aviso de la pelea dice qué llevar: asedio y la tropa que les gana
 OK    el aviso enseña que A y clic va primero a los soldados (no «lo primero que ven»)
-OK    renglones cortos (el más largo, 67 letras)
+OK    renglones cortos (el más largo, 65 letras)
 OK    F12 abre la hoja de atajos
 OK    la hoja dice que el ataque en movimiento va primero a los soldados y que Alt muestra qué es cada cosa
 OK    Esc cierra la hoja de atajos
@@ -445,4 +445,4 @@ OK    pueblos: Intro elige (etiopia)
 OK    pueblos: «al azar» al final
 OK    pueblos: Esc vuelve sin elegir
 AUTOTEST: OK
-Telemetría: /home/humodev/.local/share/godot/app_userdata/Raíces/telemetria/2026-12-10T19-15-41-95646.jsonl
+Telemetría: /home/humodev/.local/share/godot/app_userdata/Raíces/telemetria/2026-12-11T00-14-14-21718.jsonl
