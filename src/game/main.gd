@@ -166,6 +166,14 @@ func _opciones_al_arrancar() -> void:
 		Opciones.texto_grande = _args["texto"] == "grande"
 	if _args.has("barras"):
 		Opciones.barras_siempre = _args["barras"] == "1"
+	if _args.has("sangre"): # --- proceso/113 --- para las capturas (--sangre=1, --sacudida=0, --destellos=0)
+		Opciones.sangre = _args["sangre"] == "1"
+	if _args.has("sacudida"):
+		Opciones.sacudida = _args["sacudida"] == "1"
+	elif _args.has("autotest"): # el autotest mide la puntería del mouse cuadro a cuadro: con la cámara quieta
+		Opciones.sacudida = false
+	if _args.has("destellos"):
+		Opciones.destellos = _args["destellos"] == "1"
 	if _args.has("efectos"): # --- proceso 72 --- --efectos=alta|baja
 		Opciones.efectos_calidad = str(_args["efectos"])
 	if _args.has("nombres"): # --- aprender ---
@@ -614,6 +622,8 @@ func _build_scene(aivai: bool) -> void:
 	audio.cam = cam
 	audio.local = local
 	audio.conectar_vista(view) # --- proceso 72 --- el combate a la vista suena por material y clase
+	if not _menu_mode: # --- proceso/113 --- los impactos grandes cerca de la cámara (no en el fondo del menú)
+		view.sacudida.connect(cam.sacudir)
 	audio.ambient(true)
 	audio.music("menu" if _menu_mode else "paz")
 	if _menu_mode:
@@ -1089,6 +1099,44 @@ func _demo(kind: String) -> void:
 		sim.push_command({"t": "move", "player": 0, "ids": ids[0], "x": (c + 6) * 1000, "y": cy * 1000, "amove": true})
 		sim.push_command({"t": "move", "player": 1, "ids": ids[1], "x": (c - 6) * 1000, "y": cy * 1000, "amove": true})
 		sim.set_meta("demo_cam", Vector2(c, cy)) # --- veterano ronda 4 ---
+	elif kind == "jugo": # --- proceso/113 --- escena para las tiras de cuadros de la respuesta: dos casas
+		# enemigas dañadas (humo bajo el 50 %, fuego bajo el 25 %), dos piezas de asedio propias que les tiran
+		# y dos grupos de a pie que chocan en el medio (golpes, tiros, bajas). Con --nofog.
+		var jb := sim.bases[local]
+		var jfoe := 1 if local == 0 else 0
+		var jc := Vector2i(jb.x + 12, jb.y + 2)
+		var casas: Array = []
+		for k in 2:
+			var casa := sim.spawn_building("casa", jfoe, jc.x + 6, jc.y - 4 + k * 5, true)
+			casa.hp = casa.hp_max * (45 if k == 0 else 22) / 100
+			casas.append(casa.id)
+		if sim.dp(local).unidades.has("catapulta"): # (Palmares no tiene asedio)
+			var mios := []
+			for k in 2:
+				mios.append(sim.spawn_unit("catapulta", local, (jc.x - 6) * 1000 + 500, (jc.y - 2 + k * 3) * 1000 + 500).id)
+			sim.push_command({"t": "target", "player": local, "ids": mios, "target": casas[0]})
+		var grupos := [[], []]
+		for pid in 2:
+			var quien: int = local if pid == 0 else jfoe
+			for i in 8:
+				var x := (jc.x - 3 + pid * 6 + (i % 2) * (1 if pid == 0 else -1)) * 1000 + 500
+				var y := (jc.y - 2 + i / 2) * 1000 + 500
+				grupos[pid].append(sim.spawn_unit(["guerrero", "hondero"][i % 2], quien, x, y).id)
+		sim.push_command({"t": "move", "player": local, "ids": grupos[0], "x": (jc.x + 3) * 1000, "y": jc.y * 1000, "amove": true})
+		sim.push_command({"t": "move", "player": jfoe, "ids": grupos[1], "x": (jc.x - 3) * 1000, "y": jc.y * 1000, "amove": true})
+		# Una obra propia casi terminada con tres aldeanos (polvo al terminarse) y un cuartel que entrena
+		# (la unidad que sale).
+		var obra := sim.spawn_building("casa", local, jc.x - 3, jc.y + 5, false)
+		obra.progress = obra.build_time * 80 / 100
+		obra.hp = maxi(1, obra.hp_max * 80 / 100)
+		var ald := []
+		for i in 3:
+			ald.append(sim.spawn_unit("aldeano", local, (jc.x - 4 + i) * 1000 + 500, (jc.y + 4) * 1000 + 500).id)
+		sim.push_command({"t": "target", "player": local, "ids": ald, "target": obra.id})
+		var cuartel := sim.spawn_building("cuartel", local, jc.x - 8, jc.y + 3, true)
+		for i in 3:
+			sim.push_command({"t": "train", "player": local, "building": cuartel.id, "type": "guerrero"})
+		sim.set_meta("demo_cam", Vector2(jc.x - 1, jc.y + 2))
 	# --- demos --- (proceso/24, 4k) la escena de muestra no arranca por encima del tope
 	# ("33/10"): el exceso queda como población extra, como en las misiones (sim_scenario),
 	# más un margen para seguir entrenando (data/interfaz.json → demos.pob_margen).

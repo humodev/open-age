@@ -36,6 +36,9 @@ var _fx: Array[Dictionary] = [] # proyectiles, marcadores, muertes, polvo
 ## Lo que se oye del combate a la vista: tipo (golpe, tiro, impacto, edificio, muerte, derrumbe),
 ## clase (material del golpe o del edificio, clase del tiro) y dónde. audio.gd lo escucha.
 signal sonido_combate(tipo: String, clase: String, pos: Vector3)
+## --- proceso/113 --- Un impacto grande a la vista (asedio que cae, edificio que se derrumba): la cámara
+## lo recibe y tiembla apenas si está cerca (RtsCamera.sacudir; data/vista_combate.json → jugo.sacudida).
+signal sacudida(pos: Vector3, clase: String)
 var efectos: EfectosCombate
 var _visto := {} # id -> true: edificios ajenos que el jugador ya vio (los otros no salen en la niebla)
 var _fantasmas := {} # id -> {node, rect, owner}: edificios que cayeron sin que se viera, como recuerdo
@@ -2314,6 +2317,7 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 					var aa: Dictionary = EfectosCombate.cfg().get("asedio_area", {})
 					efectos.polvo(c, Color(Palette.DIRT, 0.8), int(aa.get("polvo_nubes", 7)), float(aa.get("polvo_tam", 0.55)), rr * 0.7)
 					sonido_combate.emit("impacto", "asedio", c)
+					sacudida.emit(c, "asedio") # --- proceso/113 ---
 			# --- proceso/97 (A4) --- carga: polvo al pegar y el golpe fuerte; el lancero que la frena;
 			# el pisotón del elefante: polvo en el círculo
 			"carga", "carga_frenada", "pisoton":
@@ -2323,6 +2327,8 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 				if not v.is_empty():
 					v["pop"] = 1.0
 					v["sig"] = -1 # --- proceso 79 --- se redibuja en el próximo tick
+			"trained": # --- proceso/113 --- la unidad que sale: polvo a los pies
+				_aparece(sim.by_id.get(ev["id"]))
 			"deposit":
 				base_linda.deposito(ev) # --- fluidez 7 ---
 
@@ -2642,9 +2648,12 @@ func _on_died(id: int, ev: Dictionary = {}) -> void:
 	if v["kind"] == "unit" and node.visible:
 		var por := int(ev.get("by", -1))
 		efectos.baja(node.position, int(v.get("owner", -1)) == local, int(v.get("owner", -1)) == local or por == local)
-		sonido_combate.emit("muerte", "", node.position)
+		# --- proceso/113 --- con el material del arma que suelta (sin gritos: cae el cuerpo y el arma)
+		var am: Dictionary = EfectosCombate.cfg().get("golpe", {}).get("arma_material", {})
+		sonido_combate.emit("muerte", str(am.get(_arma(v), "")), node.position)
 	elif v["kind"] == "building" and (not fog_on or node.visible):
 		sonido_combate.emit("derrumbe", "", node.position)
+		sacudida.emit(node.position, "derrumbe") # --- proceso/113 ---
 	# --- fin proceso 72 ---
 	# --- animación pulida (proceso/71) --- el cuerpo queda y se desvanece; el edificio se derrumba
 	pulido.view = self
@@ -2730,6 +2739,8 @@ func _on_hit(ev: Dictionary) -> void:
 				pb = (vr["node"] as Node3D).position - dir * 0.18 + Vector3(0, 0.75 * _unit_k, 0)
 			if b_visto:
 				efectos.golpe(pb, "madera" if mat == "ariete" else mat, dir, 1.6 if mat == "ariete" else 1.0)
+				if b.is_unit() and not b.def.get("solo_edificios", false) and b.fn != "asedio": # --- proceso/113 --- (opcional)
+					efectos.sangre(pb, dir)
 			sonido_combate.emit("golpe", mat, pb)
 	# Reacción del que recibe el golpe (gente animada).
 	if not vr.is_empty() and (vr.has("anim") or vr.has("cuad")):
@@ -2955,7 +2966,7 @@ func destello(e: SimEntity, color: Color) -> bool:
 	mi.position = to_world(e.x, e.y, 0.06)
 	add_child(mi)
 	_fx.append({"kind": "destello", "node": mi, "t": 0.0, "dur": float(d.get("dur_s", 0.45)), "mat": m,
-		"color": color, "id": e.id, "n": int(d.get("parpadeos", 2))})
+		"color": color, "id": e.id, "n": int(d.get("parpadeos", 2)) if Opciones.destellos else 0}) # --- proceso/113 --- sin parpadeo
 	return true
 
 
@@ -2998,6 +3009,22 @@ func _polvo_claro() -> void:
 	var f: Dictionary = _fx[_fx.size() - 1]
 	f["t"] = 0.15
 	(f["mat"] as StandardMaterial3D).albedo_color = Color(Palette.DIRT.lerp(Color.WHITE, 0.45), 0.7)
+
+
+## --- proceso/113 --- La unidad que sale de su edificio: unas nubecitas a los pies, si se ve.
+func _aparece(e: SimEntity) -> void:
+	var d: Dictionary = EfectosCombate.cfg().get("jugo", {}).get("aparece", {})
+	if e == null or not e.is_unit() or not bool(d.get("activo", true)) or fog_state(e) != 2:
+		return
+	var p := to_world(e.x, e.y, 0.1)
+	if not _cerca_de_pantalla(p):
+		return
+	efectos.polvo(p, EfectosCombate.col(d.get("polvo", "#a8916c"), 0.7), int(d.get("polvo_nubes", 4)), float(d.get("polvo_tam", 0.38)), float(d.get("polvo_radio", 0.35)))
+	jugo_cuenta["aparece"] = int(jugo_cuenta.get("aparece", 0)) + 1
+
+
+## Cuántas veces salió cada efecto del jugo (las pruebas lo leen).
+var jugo_cuenta := {}
 
 
 ## Cuántos efectos de un tipo hay vivos (el autotest lo lee).
