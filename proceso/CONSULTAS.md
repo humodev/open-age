@@ -974,7 +974,7 @@ a) Sí, aviso y punto en el minimapa para el hito de la IV *(por defecto)* · b)
 La II llega a las 6:20 de mediana (AoE4: 4:18–4:40) y la primera escaramuza a las 6:22 (AoE4: 1:20–4:50). Probado con las mismas 45 partidas: la II a 400 de alimento y 200 de riqueza (hoy 500/300, el precio del AoE4) la trae a las 5:06; con 120 s de obra además, a las 4:50. Pero la IA sube apenas le alcanza y se queda sin aldeanos ni tropa: **los guaraníes caen a 0–13 %** y Ayutthaya sube a 80–86 %. Solo el tiempo de obra (120 s) mueve apenas 15 s. Hoy no se aplica nada.
 a) Dejarlo como está; el ritmo temprano se busca por otro lado (la IA que acosa antes, mapas con comida expuesta) *(por defecto)* · b) La II a 400/200 y, en la misma etapa, enseñarle a la IA a no subir sin su mínimo de aldeanos y tropa (con un torneo para volver a balancear) · c) Solo el tiempo de obra de la II a 120 s
 
-**Respuesta:**
+**Respuesta:** b) La II a 400/200 y enseñarle a la IA a no subir sin su mínimo de aldeanos y tropa, con un torneo para rebalancear (2026-12-11, página de consultas).
 
 ---
 
@@ -986,73 +986,73 @@ a) Dejarlo como está; el ritmo temprano se busca por otro lado (la IA que acosa
 Hoy cada pueblo tiene 15 a 22 cosas distintas de la base y **todos tienen el mismo tipo de cosa propia** (centro con números propios, motor de riqueza, 8–10 saberes, maravilla con efecto). El plan: un núcleo común de 15 papeles de edificio y 13 líneas de unidades con los mismos números, tecla e ícono; una gramática de siluetas con una señal de papel igual en todos (dianas, armero, cerco, grúa, mástil); y 3 a 5 firmas por pueblo, de tipos distintos. En 5 etapas: (1) sacar el ruido solo con datos, (2) el núcleo de producción común, (3) las siluetas en el arte, (4) las firmas, (5) que se lean. Los 36 hitos no se tocan.
 a) Sí, en ese orden *(por defecto)* · b) Sí, pero el arte (etapa 3) primero, porque es lo que más se ve · c) Solo las etapas 1 y 3 (sin cambiar qué edificio entrena qué) · d) No
 
-**Respuesta:**
+**Respuesta:** a) Sí, en ese orden (2026-12-11, página de consultas).
 
 ### C-149 · (pueblos) Tawantinsuyu: ¿cuáles son sus firmas?
 Propuesta: **qhapaq ñan** (camino), **mit'a** (recurso propio, la qollqa como granero que sube el tope), **chaski** (explorador propio, como el de los escoceses) y **warak'a** (la honda más larga y el boleador). Dejan de ser firma: el taller de tejido y el cumbi (la riqueza sale de la mina, C-156), el andén como edificio aparte (la granja inca se puede poner en ladera), el tambo (se junta con el camino), los galgueros, y el asedio del campo de tiro (pasa a un taller común).
 a) Así *(por defecto)* · b) Así, pero el cumbi se queda (la tela era la riqueza del Estado) y el chaski deja de ser firma · c) Así, pero el andén sigue como edificio propio
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-11, página de consultas).
 
 ### C-150 · (pueblos) Mapuches: ¿cuáles son sus firmas?
 Propuesta: **lof** (asentamiento disperso, D-023), **ruka** (casa-depósito, D-036), **corral y malón** (la riqueza que camina y se roba) y **relevo**. El corral pasa a ser su establo (entrena los montados) con el ganado encima. Dejan de ser firma: el sigilo (C-157), el tiro desde la cerca y el hoyo con estacas (queda el fojo de Palmares). Los arqueros pasan del cuartel a un campo de tiro. El lof sigue en 3×3 pero con la silueta del centro (mástil y plaza).
 a) Así *(por defecto)* · b) Así, y el sigilo se queda también (la emboscada de Lautaro está documentada) · c) El lof pasa a 4×4 como el centro común
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-11, página de consultas).
 
 ### C-151 · (pueblos) Guaraníes: ¿cuáles son sus firmas?
 Propuesta: **kokue** (la granja propia: se agota, se quema y deja yerbal), **potirõ** (construir juntos, D-017), **misión o monte** (D-019), **monte** (único dueño del sigilo y la emboscada) e **ygá** (la canoa). Convergen: el tapyi (granero y leñera comunes), las tasas propias del ava, el arquero y el lancero más débiles, la guarnición de 20 del centro y el tiro desde la cerca.
 a) Así *(por defecto)* · b) Así, pero sin el sigilo (lo tiene otro pueblo, C-157) · c) Así, pero la canoa no cuenta como firma
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-11, página de consultas).
 
 ### C-152 · (pueblos) Etiopía: ¿cuáles son sus firmas?
 Propuesta: **kätäma** (la capital que se muda y extrae amole), **gult** (tributo sin aldeanos), **altura** (la amba) y **nobles a caballo desde la I** (establo y guerrero montado en la I). Convergen: el jabalinero de 4000 de alcance, el chewa de 155 de vida, el mosquetero de la IV y la pieza ligera (números comunes). Los jabalineros pasan del cuartel a un campo de tiro (nuevo).
 a) Así *(por defecto)* · b) Así, pero el jabalinero se queda con su alcance corto (es otra arma) · c) Sin los nobles desde la I (el establo en la II como todos)
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-11, página de consultas).
 
 ### C-153 · (pueblos) Palmares: ¿cuáles son sus firmas?
 Propuesta: **fama y acogida** (no entrena aldeanos), **mocambos** (depósito y acogida que crecen con las casas), **cercas con estrepes** (con los fojos y el tiro desde la cerca) y **entradas** (el saqueo da fama). La cerca real pasa a ser la piel del centro común (hoy un anillo de 2800 de vida que se lee fortaleza). Los oficios, según C-156. Pierde el sigilo (C-157). Flecheiros, zagaieiros y espingardeiros salen de un campo de tiro (nuevo). La mit'a inca y la fama son «recurso propio» los dos: el panel lo acepta porque uno es trabajo y el otro gente.
 a) Así *(por defecto)* · b) Así, y la cerca real se queda como centro propio · c) Así, y los oficios se quedan (aunque C-156 diga otra cosa)
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-11, página de consultas).
 
 ### C-154 · (pueblos) Ayutthaya: ¿cuáles son sus firmas?
 Propuesta: **elefante del rey** (depósito que camina y cobra el suai), **barrio extranjero** (uno solo, que se pone eligiendo la comunidad: japonesa, portuguesa o china), **chang suek** (elefante de guerra, con el kraal como su establo) y **khlong** (el arrozal junto al agua). Convergen: las 3 flechas del wang, el barrero solo de riqueza, el guerrero de 12 de ataque, el cañón de muralla. Los defensores de Suan Phlu se juntan con la élite del ngao. Suma empalizada.
 a) Así *(por defecto)* · b) Así, pero los tres barrios siguen separados · c) Sin el khlong como firma (el arrozal pasa a ser la granja común)
 
-**Respuesta:**
+**Respuesta:** a) Así (2026-12-11, página de consultas).
 
 ### C-155 · (núcleo) ¿Establo y taller para todos?
 El núcleo del AoE4 no tiene huecos: todos tienen establo y taller. Hoy faltan el establo en el Tawantinsuyu, los guaraníes y Palmares y el taller en el Tawantinsuyu, los mapuches y Palmares. **El panel no se pone de acuerdo:** el veterano los quiere para todos; los historiadores no quieren caballo inca antes de 1536 ni en Palmares; sistemas prefiere el hueco («un establo que no entrena nada confunde»). El taller inca sí lo apoyan todos (el asedio hoy sale del campo de tiro).
 a) Taller para todos (el ariete común; la catapulta, donde hay base); establo **solo** donde hay caballo, y el hueco es la debilidad del pueblo *(por defecto)* · b) Los dos para todos; en el Tawantinsuyu y Palmares el establo se habilita por **adopción** (un hito o la captura de caballos), como dice el glosario · c) Los dos para todos desde el comienzo, como el AoE4
 
-**Respuesta:**
+**Respuesta:** a) Taller para todos; establo solo donde hay caballo (2026-12-11, página de consultas).
 
 ### C-156 · (economía) ¿Cuántos motores de riqueza propios quedan?
 Hoy los seis tienen uno (cumbi, kulliñ, ka'a, amole, oficios, suai): es el «mismo tipo de cosa propia». **El panel no se pone de acuerdo:** sistemas y el veterano dejan tres, cada uno con un mecanismo distinto (el ganado mapuche, el tributo etíope, el suai del elefante siamés) y los otros sacan la riqueza de la mina común; los historiadores defienden los oficios de Palmares y el cumbi inca. La ka'a guaraní sigue como parte de la roza (es la granja, no un motor aparte).
 a) Tres motores: mapuches, Etiopía y Ayutthaya *(por defecto)* · b) Cuatro: también los oficios de Palmares · c) Cinco: también el cumbi · d) Los seis, como hoy
 
-**Respuesta:**
+**Respuesta:** a) Tres motores: mapuches, Etiopía y Ayutthaya (2026-12-11, página de consultas).
 
 ### C-157 · (mecánica) ¿Quién se queda con el sigilo y la emboscada?
 Hoy el mismo módulo está en mapuches, guaraníes y Palmares; ningún plan ganador lo nombra. **El panel no se pone de acuerdo:** el veterano y sistemas, uno solo; los historiadores, dos (la emboscada de Lautaro está documentada).
 a) Solo los guaraníes (el monte) *(por defecto)* · b) Guaraníes y mapuches · c) Los tres, como hoy
 
-**Respuesta:**
+**Respuesta:** a) Solo los guaraníes (2026-12-11, página de consultas).
 
 ### C-158 · (núcleo) ¿Las maravillas pierden su efecto propio?
 Cada maravilla tiene un efecto (inundación, sitios protegidos, crecida, fama sin tope…) y la maravilla cierra 3 de 90 partidas. Seis efectos que casi no se ven son superficie de balance. El nombre, el arte y la victoria por cuenta quedan.
 a) Sí: maravilla común con piel, sin efecto *(por defecto)* · b) No: los efectos se quedan
 
-**Respuesta:**
+**Respuesta:** a) Sí: maravilla común con piel, sin efecto (2026-12-11, página de consultas).
 
 ### C-159 · (árbol) ¿Los saberes repetidos pasan a tres saberes comunes con piel?
 La granja +10–15 % está en los seis árboles (y ya existe `riego` común); la cura en cinco; la venta y el comercio en cinco. Propuesta: tres saberes comunes (mejor cultivo, remedios, trato), cada uno con nombre e ícono del pueblo (ch'uñu, lawen, makuñ…), y de los ~35 propios restantes quedan los ~20 que sirven a una firma.
 a) Sí *(por defecto)* · b) Solo juntar los de la granja · c) No: cada pueblo con su árbol como hoy
 
-**Respuesta:**
+**Respuesta:** c) No: cada pueblo con su árbol como hoy (2026-12-11, página de consultas).
 > `proceso/111-revision-mecanicas` (revisión de todas las mecánicas, medidas en el juego; el Qhapaq Ñan rehecho).
 
 ### C-144 · (incas) ¿El Qhapaq Ñan acelera también al enemigo?
@@ -1096,4 +1096,4 @@ a) Dejarlo: el reloj es una comodidad del modo y los torneos se leen sabiéndolo
 La niebla parda de `proceso/72` se leía como barro. Ahora hay dos, elegibles en Opciones → Gráficos → «Niebla» (comparación lado a lado en tres biomas en `proceso/115-niebla-y-suelo/README.md`): **a) gouache** refinada (casi negro, con el papel pintado a la vista y un borde de humo gris tibio, más angosto; lo explorado desaturado con un tinte cálido) y **b) pizarra**, como el AoE4 (lo no explorado negro azulado y parejo, sin relieve, con un borde blando y ancho de humo frío que se mueve apenas; lo explorado desaturado y apagado, con un tinte frío). Las dos sacan la «línea clara» que cruzaba lo no explorado (eran los peñascos, que no tenían niebla) y el minimapa toma el color de cada una.
 a) Gouache · b) Pizarra *(por defecto)* · c) Otra mezcla (decir qué)
 
-**Respuesta:**
+**Respuesta:** b) Pizarra (2026-12-11, página de consultas).
