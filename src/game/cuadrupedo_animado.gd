@@ -80,6 +80,26 @@ static func montado_de(civ: String, type: String, def: Dictionary) -> Dictionary
 	return m
 
 
+## --- proceso/116 --- El pelaje de un animal de rebaño o de caza: uno de los de su especie
+## (data/arte_cuadrupedos.json → especies.<sp>.pelajes: [nombre, tinte, peso]), por el id (sin
+## azar). La llama del pipeline salió casi blanca y se leía como maqueta sin textura; con pelajes
+## el rebaño va de crema a café y negro, como los de verdad. Sin pelajes, el tinte del modelo.
+static func pelaje_especie(sp: String, id: int) -> Color:
+	var e: Dictionary = (cfg().get("especies", {}) as Dictionary).get(sp, {})
+	var pl: Array = e.get("pelajes", [])
+	if pl.is_empty() or id < 0:
+		return Color.WHITE
+	var total := 0
+	for p: Array in pl:
+		total += int(p[2])
+	var r := (id * 7919 + 13) % maxi(1, total)
+	for p: Array in pl:
+		r -= int(p[2])
+		if r < 0:
+			return Color(str(p[1]))
+	return Color.WHITE
+
+
 ## El modelo de una especie de animal (rebaño o caza), o {} (la silueta fija de antes).
 static func especie(sp: String) -> Dictionary:
 	if not _on() or not bool(montados().get("animales", {}).get("activo", false)):

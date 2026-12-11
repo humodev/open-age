@@ -76,6 +76,10 @@ var atajos_hoja: Control # --- atajos --- (4q) hoja de atajos de una pantalla
 var cuenta: Control # cuenta regresiva grande (sitios sagrados y misiones)
 var guia: Control # la Guía (G): lecciones en toda partida y registro en campañas
 var _guia_cfg := {}
+## --- proceso/116 --- IA contra IA, observador o repetición: nadie juega desde este lado, así que
+## la Guía no se abre (ni sola ni con una tecla suelta) y su botón no aparece (en proceso/110
+## apareció abierta tapando la partida del minuto 30). Lo pone main al armar la escena.
+var espectador := false
 # --- fin aprender ---
 # --- fin avisos ---
 var alertas: Control # --- fluidez 4 --- ataques por zona y tipo, recursos y granjas (ui/alertas.gd)

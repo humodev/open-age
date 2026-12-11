@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+1v1 en el minuto 3                 comandos=6 · hash en T 1677195039 / cargada 1677195039 · carga 1925 ms · en T2 2824238590 / 2824238590 → OK
+2v2 en el minuto 5                 comandos=9 · hash en T 3728783469 / cargada 3728783469 · carga 11476 ms · en T2 4256950174 / 4256950174 → OK
+campaña etiopía 1 en el minuto 2   comandos=5 · hash en T 1558612835 / cargada 1558612835 · carga 2262 ms · en T2 765164836 / 765164836 → OK
+foto 1v1 en el minuto 3                2270 entidades · foto 59 KB en 160 ms · carga 441 ms (armar 182) · T+600 880611745 / 880611745 · foto igual true → OK
+foto 2v2 en el minuto 5                3167 entidades · foto 97 KB en 209 ms · carga 667 ms (armar 341) · T+600 2306599428 / 2306599428 · foto igual true → OK
+foto 4v4 en el minuto 4                5149 entidades · foto 147 KB en 391 ms · carga 1156 ms (armar 551) · T+600 54039607 / 54039607 · foto igual true → OK
+foto campaña etiopía 1 en el minuto 2  1826 entidades · foto 72 KB en 132 ms · carga 339 ms (armar 147) · T+600 2293405035 / 2293405035 · foto igual true → OK
+archivo 1v1 de 7 min, salto al 6       fotos [3000.0] · carga 444 ms · salto desde 3000 en 1233 ms · OK
+guaranies en pampa (atlantico)     comandos=3 · hash en T 1424587052 / cargada 1424587052 · carga 896 ms · en T2 563624343 / 563624343 → OK
+etiopia en llano                   comandos=3 · hash en T 3715390814 / cargada 3715390814 · carga 625 ms · en T2 2906487029 / 2906487029 → OK
+tawantinsuyu en vados (atlantico)  comandos=3 · hash en T 203276013 / cargada 203276013 · carga 943 ms · en T2 980975084 / 980975084 → OK
+adal en cerro (etiope)             comandos=3 · hash en T 250414800 / cargada 250414800 · carga 754 ms · en T2 3332849044 / 3332849044 → OK
+palmares en pampa (mapuche)        comandos=3 · hash en T 1679046084 / cargada 1679046084 · carga 985 ms · en T2 713802383 / 713802383 → OK
+mapuches en vados (mapuche)        comandos=3 · hash en T 1450015160 / cargada 1450015160 · carga 971 ms · en T2 3450592449 / 3450592449 → OK
+foto con gente en el adarve            tick 160 (6 arriba) · T+300 2848519662 / 2848519662 → OK
+foto con ariete y mantelete en obra    tick 22 (2 obras a medio armar) · T+300 2569059639 / 2569059639 → OK
+foto en medio de la carga              tick 40 (8 en carrera) · T+300 3657939235 / 3657939235 → OK
+foto con la antorcha contra una casa   tick 73 (casa en 329/450) · T+300 3510609669 / 3510609669 → OK
+GUARDADO: OK

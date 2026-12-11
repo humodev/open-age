@@ -1,0 +1,88 @@
+{
+  "_doc": "Estado de los edificios en la imagen (proceso/114-obra-y-derrumbe; src/game/estado_edificio.gd y src/game/pulido.gd). Solo imagen: la simulación no lo lee y el hash no cambia. Sirve para cualquier edificio de cualquier pueblo sin trabajo por modelo: todo sale de la caja (AABB) del cuerpo, del material del modelo (data/materiales_edificio.json) y del pueblo. obra: el modelo se muestra hasta la altura de lo construido (shaders/obra_revelar.gdshader; los muros del kit de proceso/100 se levantan con su propio alto); andamio generado alrededor de la caja, del material del pueblo (andamio.por_pueblo → andamio.tipos; separa_m: cuánto se aparta del muro; paso_m: un poste cada tanto; nivel_m: alto entre travesaños; sobresale_m: lo que pasa del techo; adelante_m: cuánto se adelanta el andamio a lo construido); tierra: la tierra removida bajo la obra (mancha irregular, margen_m más allá de la huella); polvo_cada_pct: una nube de polvo cada tanto de obra; recintos: el cerco sube hasta cerco_hasta_pct y después cada pieza del patio, una tras otra (solape_pct entre una y la siguiente), con su andamio chico; piezas_con_andamio: las piezas por casillas que llevan andamio (las torres y puertas). danio: tres niveles por debajo de umbrales_pct de vida (75, 50 y 25 %); cada nivel con la capa del daño (shaders/danio_edificio.gdshader, encima de cualquier material: grieta, hollin, quemado, brasas) y los efectos en los zócalos del techo: humo (cuántos zócalos y de qué clase), fuego, chispas, luz y restos al pie (montoncitos de escombro). Los emisores (humo, humo_fuego, fuego, chispas) con cantidad, vida_s, sube_min/max, viento, radio, tam y colores (del nacer al morir, con alfa). zocalos: cuántos puntos del techo según el lado mayor (zocalos.techo_por_lado: hasta 2 casillas, 3, 4 y más). derrumbe: temblor_s antes de caer, dur_s de la caída, cuánto se hunde (hundir_pct del alto) y se ladea, polvo en dos golpes (al empezar y al tocar el suelo; emisores polvo y polvo_golpe), escombros por material (familias; por_clase lleva las clases de materiales_edificio a una familia; por_estilo_muro, los estilos de muralla y empalizada; por_pueblo y defecto, cuando el modelo no dice), mezcla_techo_pct: cuántas piezas son del techo; humea_s: el humo que queda sobre los escombros de lo que ardía; trozos: pedazos que saltan (solo donde calidad.trozos > 0). calidad: por preset de efectos (graficos.json → efectos): particulas (multiplica las cantidades), max_fuegos, max_humos y max_luces (los más cerca de la cámara), lejos_m (más lejos, sin humo ni fuego), medio_m (desde ahí, la mitad de partículas), capa (0 sin capa de daño), chispas, trozos, escombros_s, max_escombros (con más, los viejos se van antes), polvo_obra.",
+  "obra": {
+    "polvo_cada_pct": 7, "polvo_tam": 0.32,
+    "terminar_polvo": 10, "terminar_polvo_tam": 0.5,
+    "tierra": { "margen_m": 0.45, "color": "#5b4a36", "color_borde": "#6e5c44", "alfa": 0.85, "puntos": 22, "irregular_pct": 22 },
+    "recintos": { "cerco_hasta_pct": 50, "solape_pct": 30, "andamio_piezas": true },
+    "piezas_con_andamio": ["torre", "puerta"],
+    "andamio": {
+      "defecto": "madera",
+      "por_pueblo": {
+        "guaranies": "cana", "tupies": "cana", "palmares": "rollizo",
+        "ayutthaya": "bambu", "birmanos": "bambu",
+        "tawantinsuyu": "rollizo", "chankas": "rollizo", "canaris": "rollizo", "caranquis": "rollizo", "mapuches": "rollizo",
+        "etiopia": "rollizo", "adal": "rollizo",
+        "castilla": "madera", "portugal": "madera", "francia": "madera", "holanda": "madera", "paulistas": "madera", "invasores": "madera"
+      },
+      "tipos": {
+        "madera": { "palo": ["#8a6a44", "#7c5e3c", "#94744c"], "radio": 0.03, "cuadrado": true, "separa_m": 0.14, "paso_m": 1.1, "nivel_m": 0.62, "sobresale_m": 0.18, "adelante_m": 0.45,
+          "tablones": true, "tablon": "#a68a5e", "diagonales": true, "ataduras": false, "nudos": false, "telas": ["#d8cbb0", "#c4ae86"], "tela_alto_pct": 50 },
+        "rollizo": { "palo": ["#7a5c3c", "#6c5034", "#86684a"], "radio": 0.034, "cuadrado": false, "separa_m": 0.14, "paso_m": 1.2, "nivel_m": 0.7, "sobresale_m": 0.3, "adelante_m": 0.45,
+          "tablones": true, "tablon": "#8c7250", "diagonales": true, "ataduras": true, "atadura": "#c8b488", "nudos": false, "telas": [], "tela_alto_pct": 0 },
+        "bambu": { "palo": ["#b8a45c", "#a89650", "#c4b06a"], "radio": 0.026, "cuadrado": false, "separa_m": 0.12, "paso_m": 0.8, "nivel_m": 0.55, "sobresale_m": 0.4, "adelante_m": 0.5,
+          "tablones": true, "tablon": "#b09a62", "diagonales": true, "ataduras": true, "atadura": "#6a5634", "nudos": true, "nudo_m": 0.32, "nudo": "#8e7c44", "telas": [], "tela_alto_pct": 0 },
+        "cana": { "palo": ["#a89a5a", "#9c8c50", "#b4a466"], "radio": 0.02, "cuadrado": false, "separa_m": 0.12, "paso_m": 0.7, "nivel_m": 0.5, "sobresale_m": 0.35, "adelante_m": 0.5,
+          "tablones": false, "tablon": "#9a8a58", "diagonales": true, "ataduras": true, "atadura": "#5e4a2e", "nudos": true, "nudo_m": 0.28, "nudo": "#7c6c3a", "telas": [], "tela_alto_pct": 0 }
+      }
+    }
+  },
+  "zocalos": { "techo_por_lado": [1, 2, 3, 4], "alto_centro_pct": 88, "alto_borde_pct": 66, "radio_pct": 24 },
+  "danio": {
+    "activo": true,
+    "umbrales_pct": [75, 50, 25],
+    "niveles": [
+      { "grieta": 0.35, "hollin": 0.0, "quemado": 0.0, "brasas": 0.0, "humo": 1, "humo_clase": "humo_leve", "fuego": 0, "chispas": false, "luz": false, "restos": 0 },
+      { "grieta": 0.65, "hollin": 0.45, "quemado": 0.25, "brasas": 0.0, "humo": 2, "humo_clase": "humo", "fuego": 0, "chispas": false, "luz": false, "restos": 2 },
+      { "grieta": 0.9, "hollin": 0.8, "quemado": 0.7, "brasas": 1.0, "humo": 3, "humo_clase": "humo_fuego", "fuego": 3, "chispas": true, "luz": true, "restos": 4 }
+    ],
+    "capa": {
+      "color_grieta": "#16120e", "color_hollin": "#100d0b", "color_brasa": "#ff6a1a",
+      "escala_grieta": 1.3, "ancho_grieta": 0.07, "escala_hollin": 0.85, "lejos_m": 90
+    },
+    "piezas": { "humo": false, "restos": true },
+    "luz": { "color": "#ff8a3c", "energia": 1.6, "rango_m": 4.5, "parpadeo": 0.35 },
+    "humo_leve": { "cantidad": 8, "vida_s": 3.0, "sube_min": 0.35, "sube_max": 0.6, "empuje": 0.06, "viento_x": 0.14, "viento_z": 0.1, "radio": 0.12, "abre_grados": 12, "tam_min": 0.5, "tam_max": 0.8, "tam_inicio": 0.4, "tam_fin": 1.5, "colores": ["#6a6662a0", "#8a868070", "#a09c9600"] },
+    "humo": { "cantidad": 14, "vida_s": 3.4, "sube_min": 0.45, "sube_max": 0.8, "empuje": 0.08, "viento_x": 0.14, "viento_z": 0.1, "radio": 0.15, "abre_grados": 14, "tam_min": 0.6, "tam_max": 1.0, "tam_inicio": 0.4, "tam_fin": 1.9, "colores": ["#3e3b38d8", "#5a5652c0", "#8a868000"] },
+    "humo_fuego": { "cantidad": 18, "vida_s": 3.8, "sube_min": 0.6, "sube_max": 1.0, "empuje": 0.12, "viento_x": 0.16, "viento_z": 0.1, "radio": 0.2, "abre_grados": 14, "tam_min": 0.7, "tam_max": 1.2, "tam_inicio": 0.5, "tam_fin": 2.4, "colores": ["#221e1ce0", "#3a3632b8", "#5a565000"] },
+    "fuego": { "cantidad": 26, "vida_s": 0.7, "sube_min": 0.5, "sube_max": 0.95, "empuje": 0.45, "viento_x": 0.04, "viento_z": 0.02, "radio": 0.22, "abre_grados": 18, "tam_min": 0.55, "tam_max": 1.0, "tam_inicio": 1.0, "tam_fin": 0.25, "colores": ["#fff4b0ff", "#ff8a20f0", "#c0301000"] },
+    "chispas": { "cantidad": 12, "vida_s": 1.6, "sube_min": 0.9, "sube_max": 1.6, "empuje": 0.3, "viento_x": 0.25, "viento_z": 0.15, "radio": 0.3, "abre_grados": 35, "tam_min": 0.05, "tam_max": 0.1, "tam_inicio": 1.0, "tam_fin": 0.4, "colores": ["#ffe090ff", "#ff9030ff", "#ff401000"] }
+  },
+  "derrumbe": {
+    "temblor_s": 0.35, "temblor_m": 0.035, "dur_s": 2.2, "hundir_pct": 92, "ladeo_grados": 11, "aplasta_pct": 28,
+    "golpe_pct": 70,
+    "polvo": { "cantidad": 22, "vida_s": 2.4, "sube_min": 0.3, "sube_max": 0.9, "empuje": 0.05, "viento_x": 0.1, "viento_z": 0.06, "radio": 0.5, "abre_grados": 70, "tam_min": 0.8, "tam_max": 1.4, "tam_inicio": 0.5, "tam_fin": 2.6, "colores": ["#9a8a72c0", "#a8987ea0", "#b8aa9000"] },
+    "polvo_golpe": { "cantidad": 34, "vida_s": 3.2, "sube_min": 0.6, "sube_max": 1.6, "empuje": -0.05, "viento_x": 0.12, "viento_z": 0.08, "radio": 0.7, "abre_grados": 80, "tam_min": 1.0, "tam_max": 1.8, "tam_inicio": 0.6, "tam_fin": 3.2, "colores": ["#8e806ad8", "#a49680b0", "#bcae9600"] },
+    "humea_s": 14,
+    "humea": { "cantidad": 8, "vida_s": 3.6, "sube_min": 0.3, "sube_max": 0.6, "empuje": 0.06, "viento_x": 0.14, "viento_z": 0.1, "radio": 0.35, "abre_grados": 16, "tam_min": 0.6, "tam_max": 1.0, "tam_inicio": 0.5, "tam_fin": 2.0, "colores": ["#3a3634c0", "#5a565090", "#8a868000"] },
+    "escombros_desvanece_s": 3, "piezas_por_m2": 8, "piezas_max": 70, "mezcla_techo_pct": 35, "quemado_pct": 35, "quemado": "#2a221c",
+    "suelo": "#6a5a44",
+    "trozos": { "cantidad": 10, "por_casilla": 2, "tam_min": 0.06, "tam_max": 0.14, "velocidad": 2.2, "sube": 3.2, "gravedad": 9.8, "rebote": 0.3 },
+    "defecto": ["piedra", "madera"],
+    "por_pueblo": {
+      "guaranies": ["madera", "paja"], "tupies": ["madera", "paja"], "palmares": ["adobe", "paja"], "mapuches": ["madera", "paja"],
+      "tawantinsuyu": ["piedra", "paja"], "chankas": ["piedra", "paja"], "canaris": ["piedra", "paja"], "caranquis": ["piedra", "paja"],
+      "ayutthaya": ["adobe", "teja"], "birmanos": ["madera", "teja"], "etiopia": ["piedra", "paja"], "adal": ["adobe", "madera"],
+      "castilla": ["adobe", "teja"], "portugal": ["adobe", "teja"], "francia": ["piedra", "teja"], "holanda": ["adobe", "teja"], "paulistas": ["adobe", "teja"], "invasores": ["adobe", "teja"]
+    },
+    "por_clase": {
+      "piedra_ajustada": "piedra", "piedra_tosca": "piedra", "adobe": "adobe", "barro": "adobe", "revoque": "adobe", "ladrillo": "adobe",
+      "paja": "paja", "palma": "paja", "madera": "madera", "troncos": "madera", "cana": "madera", "bambu": "madera", "teja": "teja", "tela": "paja"
+    },
+    "por_estilo_muro": { "sillar": "piedra", "amba": "piedra", "pirca": "piedra", "ladrillo": "adobe", "jugol": "piedra",
+      "troncos": "madera", "palos": "madera", "tacuara_doble": "madera", "estacada": "madera" },
+    "familias": {
+      "piedra": { "colores": ["#8c8478", "#7a7266", "#9e968a", "#6a645a"], "formas": { "bloque": 6, "laja": 2, "tabla": 1 }, "tam": [0.1, 0.24] },
+      "adobe": { "colores": ["#9a7c5a", "#8a6c4c", "#a88a66", "#7a5e42"], "formas": { "bloque": 4, "terron": 4, "tabla": 1 }, "tam": [0.09, 0.22] },
+      "madera": { "colores": ["#6e5236", "#5e4630", "#7e603e", "#4a382a"], "formas": { "tabla": 5, "viga": 3, "bloque": 1 }, "tam": [0.08, 0.2] },
+      "paja": { "colores": ["#a48c5c", "#8e7848", "#b49c68", "#6a5a3a"], "formas": { "manojo": 5, "tabla": 2, "terron": 1 }, "tam": [0.1, 0.24] },
+      "teja": { "colores": ["#a65a3a", "#94503a", "#b8684a", "#7e4634"], "formas": { "teja": 5, "bloque": 2, "tabla": 1 }, "tam": [0.08, 0.18] }
+    }
+  },
+  "calidad": {
+    "bajos":  { "particulas": 0.5, "max_fuegos": 3, "max_humos": 6,  "max_luces": 0, "lejos_m": 45, "medio_m": 22, "capa": 1, "chispas": false, "trozos": 0,  "escombros_s": 14, "max_escombros": 8,  "polvo_obra": false },
+    "medios": { "particulas": 0.8, "max_fuegos": 5, "max_humos": 10, "max_luces": 0, "lejos_m": 60, "medio_m": 30, "capa": 1, "chispas": true,  "trozos": 0,  "escombros_s": 24, "max_escombros": 16, "polvo_obra": true },
+    "altos":  { "particulas": 1.0, "max_fuegos": 8, "max_humos": 14, "max_luces": 3, "lejos_m": 80, "medio_m": 40, "capa": 1, "chispas": true,  "trozos": 8,  "escombros_s": 30, "max_escombros": 24, "polvo_obra": true },
+    "ultra":  { "particulas": 1.0, "max_fuegos": 12, "max_humos": 20, "max_luces": 5, "lejos_m": 100, "medio_m": 50, "capa": 1, "chispas": true, "trozos": 12, "escombros_s": 40, "max_escombros": 32, "polvo_obra": true }
+  }
+}

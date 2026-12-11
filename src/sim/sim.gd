@@ -2740,6 +2740,69 @@ func repair_basis(b: SimEntity) -> Dictionary:
 	return dd.cost_of(b.type, 1)
 
 
+## --- proceso/105 --- Distancia mínima (milésimas) entre los centros de dos sitios para que ningún
+## edificio que tira los cubra a los dos: dos alcances, más el edificio y el sitio cruzados en
+## diagonal (√2 ≈ 1415/1000), más el margen (reglas.sitios.separacion).
+func site_gap() -> int:
+	var sep: Dictionary = data.reglas["sitios"].get("separacion", {})
+	return 2 * int(sep.get("alcance_max", 0)) + (int(sep.get("ancho_max", 0)) + 2) * 1415 + int(sep.get("margen", 0))
+
+
+## --- proceso/105 --- Mapas de antes: lugar de un sitio por la recta que va del centro del mapa
+## hacia `sp`, desde site_gap() del centro hacia afuera (y hasta 2 casillas de costado), donde
+## _site_spot_ok; si en 24 casillas no entra, el lugar que sirve más cerca. (-1, -1) si no hay.
+func _site_far(sp: Vector2i) -> Vector2i:
+	var n := map.n
+	var mid := Vector2i(n / 2 - 1, n / 2 - 1)
+	var v := sp - mid
+	var l := isqrt((v.x * v.x + v.y * v.y) * 1000000)
+	if l <= 0:
+		return Vector2i(-1, -1)
+	var start := maxi(l, site_gap())
+	for k in 24:
+		var dd := start + k * 1000
+		var c := mid + Vector2i(v.x * dd / l, v.y * dd / l)
+		for rr in 3:
+			for dy in range(-rr, rr + 1):
+				for dx in range(-rr, rr + 1):
+					if maxi(absi(dx), absi(dy)) == rr and _site_spot_ok(c + Vector2i(dx, dy)):
+						return c + Vector2i(dx, dy)
+	# Por la recta no entra (islas con 6 a 8: agua honda): el lugar que sirve más cerca de ella.
+	var best := Vector2i(-1, -1)
+	var bd := 1 << 60
+	var aim := mid + Vector2i(v.x * start / l, v.y * start / l)
+	for y in n:
+		for x in n:
+			var d := (Vector2i(x, y) - aim).length_squared()
+			if d < bd and _site_spot_ok(Vector2i(x, y)):
+				bd = d
+				best = Vector2i(x, y)
+	return best
+
+
+## Libre y seco (con una casilla de aire), y a site_gap() o más (de centro a centro) de los sitios
+## ya puestos y del centro de cada base.
+func _site_spot_ok(t: Vector2i) -> bool:
+	if not map.in_bounds(t.x - 1, t.y - 1) or not map.in_bounds(t.x + 2, t.y + 2):
+		return false
+	if not map.is_free_rect(t.x - 1, t.y - 1, 4, 4):
+		return false
+	for yy in 2:
+		for xx in 2:
+			if map.is_water(t.x + xx, t.y + yy):
+				return false
+	var gap := site_gap()
+	var c := t * 1000 + Vector2i(1000, 1000)
+	for st in _sacred:
+		if dist(c.x, c.y, st.tx * 1000 + st.w * 500, st.ty * 1000 + st.h * 500) < gap:
+			return false
+	for i in mini(players.size(), bases.size()):
+		var b := (bases[i] + Vector2i(2, 2)) * 1000
+		if dist(c.x, c.y, b.x, b.y) < gap:
+			return false
+	return true
+
+
 ## C-69 a: tipo del sitio sagrado del centro: el de reglas.sitios.centro_por_civ del primer
 ## jugador que lo tenga (Lalibela, con Etiopía), o el común.
 func _site_type() -> String:
@@ -5594,6 +5657,18 @@ func _generate_map() -> void:
 		var sites: int = data.reglas["sitios"]["cantidad"]
 		var spots: Array[Vector2i] = [Vector2i(n / 2 - 1, n / 2 - 1), Vector2i(n / 2 - 18, n / 2 + 14), Vector2i(n / 2 + 16, n / 2 - 16)]
 		for i in mini(sites, spots.size()):
+			# --- proceso/105 --- los de los costados, a site_gap() del centro y entre sí (el
+			# segundo, espejo del primero si entra); si no entra, como antes.
+			var far := Vector2i(-1, -1)
+			if i == 2 and _sacred.size() == 2:
+				var m := _mirror(Vector2i(_sacred[1].tx, _sacred[1].ty), 2, 2)
+				if _site_spot_ok(m):
+					far = m
+			if i > 0 and far.x < 0:
+				far = _site_far(spots[i])
+			if far.x >= 0:
+				spawn_building("sitio_sagrado", -1, far.x, far.y, true)
+				continue
 			var t := map.nearest_free(spots[i].x, spots[i].y, 8)
 			if t.x >= 0 and map.is_free_rect(t.x, t.y, 2, 2):
 				spawn_building(_site_type() if i == 0 else "sitio_sagrado", -1, t.x, t.y, true)
@@ -5785,6 +5860,13 @@ func _generate_map_n() -> void:
 		spots = []
 	for sp in spots:
 		var placed := false
+		# --- proceso/105 --- los de las costuras, a site_gap() del centro, de los otros y de las
+		# bases (antes se acercaban al centro hasta entrar: en islas, 3 a 8 sitios bajo una torre).
+		if sp != Vector2i(n / 2 - 1, n / 2 - 1): # el del centro (spots[0]) queda donde estaba
+			var far := _site_far(sp)
+			if far.x >= 0:
+				spawn_building("sitio_sagrado", -1, far.x, far.y, true)
+				continue
 		for k in 9:
 			var c: Vector2i = sp + (mid - sp) * k / 8
 			# El del centro no se corre: fuera del centro quedaría más cerca de alguien. Si el

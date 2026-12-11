@@ -1,0 +1,16 @@
+DANIO { "nivel": 3, "nodo": Danio:<Node3D#558094100316> } capa 3 activos { "edificios": 1, "fuego": 1, "humo": 1, "luz": 1 }
+TIRA proceso/114-obra-y-derrumbe/img/tira_etiopia.jpg (195 KB)
+ESCOMBROS 1 TROZOS 8 HUMEA 1
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+DANIO { "nivel": 3, "nodo": Danio:<Node3D#537827222832> } capa 3 activos { "edificios": 1, "fuego": 1, "humo": 1, "luz": 1 }
+TIRA proceso/114-obra-y-derrumbe/img/tira_castilla_recinto.jpg (211 KB)
+ESCOMBROS 1 TROZOS 8 HUMEA 1
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+DANIO { "nivel": 3, "nodo": Danio:<Node3D#563731245377> } capa 3 activos { "edificios": 0, "fuego": 0, "humo": 0, "luz": 0 }
+TIRA proceso/114-obra-y-derrumbe/img/tira_muralla.jpg (201 KB)
+ESCOMBROS 5 TROZOS 40 HUMEA 5
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+DANIO { "nivel": 3, "nodo": Danio:<Node3D#558396090351> } capa 3 activos { "edificios": 1, "fuego": 1, "humo": 1, "luz": 1 }
+TIRA proceso/114-obra-y-derrumbe/img/tira_guaranies.jpg (205 KB)
+ESCOMBROS 1 TROZOS 8 HUMEA 1
+ERROR: 15 resources still in use at exit (run with --verbose for details).

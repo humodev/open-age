@@ -1,0 +1,56 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+Edificios que tiran (ancho: alcance con mejoras): [[4, 11000], [2, 10500], [1, 10000], [3, 8000]]; reglas.sitios.separacion: { "alcance_max": 11000, "ancho_max": 4, "margen": 2000 }
+mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms  | sitio-sitio min (cas.)  sitio-capital min (cas.)  cubre max  sitios en orden (peor %)
+   ✗ pampa/andino 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/mapuche 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/atlantico 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/etiope 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/siames 2j semilla 3002: un edificio que tira puede cubrir 2 sitios
+pampa         2         5                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  564  |  22.6   52.3  2  0
+   ✗ pampa/andino 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/mapuche 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/atlantico 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/etiope 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ pampa/siames 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+pampa         3         5                3              6         4              10                    2  comida 0, roca 0, riqueza 0, arbol 10  3 vetas, 1000              0  1093  |  21.2   43.7  2  10
+pampa         4         5                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 1  4 vetas, 1000              0  1605  |  27.0   44.0  1  2
+pampa         5         5                2              1         6              10                    8  comida 0, roca 0, riqueza 0, arbol 32  5 vetas, 1000              0  2095  |  28.3   44.6  1  10
+pampa         6         5                0              5         7               9                    4  comida 0, roca 0, riqueza 0, arbol 40  6 vetas, 1000              0  2747  |  32.5   46.9  1  9
+pampa         7         5                1              6         8              10                    5  comida 0, roca 0, riqueza 0, arbol 57  7 vetas, 1000              0  4282  |  31.3   49.8  1  5
+pampa         8         5                1              0         9               4                    2  comida 0, roca 0, riqueza 0, arbol 65  8 vetas, 1000              0  4748  |  29.7   52.8  1  3
+cerro         2         5                0              0         1               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  381  |   0.0   52.3  1  0
+cerro         3         5                1              2         1              10                    0  comida 0, roca 0, riqueza 0, arbol 4  3 vetas, 1000              0  838  |   0.0   50.9  1  10
+cerro         4         5                0              0         1               2                    0  comida 0, roca 0, riqueza 0, arbol 0  4 vetas, 1000              0  753  |   0.0   59.4  1  2
+cerro         5         5                2              2         1              10                    0  comida 0, roca 0, riqueza 0, arbol 22  5 vetas, 1000              0  968  |   0.0   66.5  1  10
+cerro         6         5                3              1         1               9                    0  comida 0, roca 0, riqueza 0, arbol 15  6 vetas, 1000              0  1219  |   0.0   75.0  1  9
+cerro         7         5                1              2         1              10                    0  comida 0, roca 0, riqueza 0, arbol 31  7 vetas, 1000              0  1151  |   0.0   83.0  1  10
+cerro         8         5                0              0         1               4                    0  comida 0, roca 0, riqueza 0, arbol 15  8 vetas, 1000              0  1219  |   0.0   90.5  1  4
+vados         2         5                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  472  |  28.3   52.3  1  0
+   ✗ vados/andino 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ vados/mapuche 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ vados/atlantico 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ vados/etiope 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+   ✗ vados/siames 3j semilla 3003: un edificio que tira puede cubrir 2 sitios
+vados         3         5                3              6         4              10                    6  comida 0, roca 0, riqueza 0, arbol 10  3 vetas, 1000              0  962  |  26.9   43.9  2  10
+vados         4         5                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 0  4 vetas, 1000              0  1260  |  33.0   42.4  1  2
+vados         5         5                2              2         6              10                    1  comida 0, roca 0, riqueza 0, arbol 33  5 vetas, 1000              0  1885  |  35.4   41.3  1  10
+vados         6         5                1              0         7               9                    6  comida 0, roca 0, riqueza 0, arbol 42  6 vetas, 1000              0  2298  |  39.6   42.4  1  9
+vados         7         5                1              2         8              10                    5  comida 0, roca 0, riqueza 0, arbol 57  7 vetas, 1000              0  2937  |  38.9   43.9  1  9
+vados         8         5                1              2         9               4                    3  comida 0, roca 0, riqueza 0, arbol 59  8 vetas, 1000              0  4344  |  36.8   46.5  1  3
+monte         2         5                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  2 vetas, 1000              0  638  |  29.0   52.3  1  0
+monte         3         5                2              5         4              10                    4  comida 0, roca 0, riqueza 0, arbol 6  3 vetas, 1000              0  1210  |  28.3   43.9  1  10
+monte         4         5                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 2  4 vetas, 1000              0  1520  |  34.0   42.3  1  2
+monte         5         5                2              3         6              10                    1  comida 0, roca 0, riqueza 0, arbol 19  5 vetas, 1000              0  2180  |  36.8   40.6  1  10
+monte         6         5                2              1         7               9                   10  comida 0, roca 0, riqueza 0, arbol 9  6 vetas, 1000              0  2726  |  42.0   41.7  1  10
+   ✗ monte/etiope 7j semilla 3007 rival más cerca: [740, 740, 840, 840, 840, 828, 740] (13 %)
+monte         7         5                4             13         8              10                    6  comida 0, roca 0, riqueza 0, arbol 11  7 vetas, 1000              0  3406  |  40.2   42.7  1  9
+monte         8         5                1              1         9               4                    2  comida 0, roca 0, riqueza 0, arbol 10  8 vetas, 1000              0  4532  |  38.2   45.2  1  3
+riqueza       2         5                0              0         3               0                    0  comida 0, roca 0, riqueza 0, arbol 0  6 vetas, 3750              0  467  |  31.8   52.3  1  0
+riqueza       3         5                3              6         4              10                    1  comida 0, roca 0, riqueza 0, arbol 4  9 vetas, 3750              0  830  |  31.1   44.1  1  10
+riqueza       4         5                0              0         5               2                    0  comida 0, roca 0, riqueza 0, arbol 0  12 vetas, 3750              0  998  |  37.0   42.1  1  2
+riqueza       5         5                1              3         6              10                    2  comida 0, roca 0, riqueza 0, arbol 24  15 vetas, 3750              0  1373  |  39.6   40.2  1  10
+riqueza       6         5                0              3         7               9                    9  comida 0, roca 0, riqueza 0, arbol 27  18 vetas, 3750              0  1627  |  45.3   39.6  1  9
+riqueza       7         5                1              3         8              10                    3  comida 0, roca 0, riqueza 0, arbol 36  21 vetas, 3750              0  2104  |  43.8   40.8  1  10
+riqueza       8         5                0              0         9               4                    1  comida 0, roca 0, riqueza 0, arbol 26  24 vetas, 3750              0  2943  |  42.0   43.2  1  2
+MAPAS VALIDOS: 16 problemas

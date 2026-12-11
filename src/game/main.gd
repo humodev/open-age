@@ -601,6 +601,7 @@ func _build_scene(aivai: bool) -> void:
 	add_child(layer)
 	hud = Hud.new()
 	layer.add_child(hud)
+	hud.espectador = aivai or _args.has("replay") or (not _menu_mode and Observador.activo(_args)) # --- proceso/116 --- sin Guía
 	hud.setup(self, sim, ctrl, cam, local)
 	ctrl.hud = hud
 	if not _menu_mode and Observador.activo(_args): # --- modo observador (proceso/94) ---
@@ -3730,6 +3731,16 @@ func _autotest() -> void:
 	_key_tap(KEY_G)
 	await _frames(2)
 	check.call("G lo cierra", not rg.is_open())
+	# --- proceso/116 --- IA contra IA y observador: la Guía no se abre sola ni con una tecla suelta.
+	hud.espectador = true
+	rg.add({"quien": "Guía", "texto": "Mensaje de prueba en IA contra IA"})
+	_key_tap(KEY_G)
+	await _frames(3)
+	rg.abrir("lecciones")
+	rg.abrir_leccion("repeticion")
+	await _frames(2)
+	check.call("IA contra IA: ni G, ni un mensaje, ni una lección abren la Guía, y su botón no aparece", not rg.is_open() and not rg.boton.visible)
+	hud.espectador = false
 	rg.queue_free()
 	hud.paneles.show_end(rival)
 	await _frames(3)
