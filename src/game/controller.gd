@@ -1745,6 +1745,9 @@ func _right_click(pos: Vector2, rumbo: int = -1) -> void:
 			var col := Palette.UI_BAD if t.owner >= 0 and t.owner != local else Palette.UI_ACCENT
 			view.add_marker(WorldView.to_world(t.x, t.y), col)
 			Respuesta.blanco(self, t, col)  # --- fluidez 3 ---
+			# --- proceso/111 (C-147 a) --- el camino enemigo es plano y se camina: avisar que se lo rompe
+			if t.is_building() and t.def.get("camino", false) and sim.hostile(local, t):
+				hud_notify("Rompiendo el camino enemigo: un tramo dañado a la mitad ya le corta el paso rápido")
 		else:
 			sim.push_command({"t": "move", "player": local, "ids": ids, "x": int(g.x * P), "y": int(g.z * P), "suelto": loose, "form": formacion, "rumbo": rumbo}) # --- órdenes ---
 			view.add_marker(g, Palette.UI_BAD if loose else Palette.UI_GOOD)
@@ -2084,7 +2087,12 @@ func effects_text(efectos: Array) -> String:
 			"ataque_pct":
 				parts.append("+%d%% de ataque de %s" % [ef["pct"], lines_text(ef["lineas"])])
 			"velocidad_pct":
-				if ef.get("funciones", []) == ["civil"]:
+				if ef.has("tipos"): # --- proceso/111 --- por tipo (la Remonta)
+					var nombres: Array = []
+					for ty in ef["tipos"]:
+						nombres.append(String(sim.dp(local).unidades.get(ty, {}).get("nombre", ty)).to_lower())
+					parts.append("+%d%% de velocidad de %s" % [ef["pct"], " y ".join(nombres)])
+				elif ef.get("funciones", []) == ["civil"]:
 					parts.append("+%d%% de velocidad de los aldeanos" % ef["pct"]) # --- paso 3 ---
 				else:
 					parts.append("+%d%% de velocidad militar" % ef["pct"])

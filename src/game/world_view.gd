@@ -1894,14 +1894,17 @@ func _quitar_pieza(id: int) -> void:
 
 
 ## Caminos pintados en el suelo (ground.gdshader → road_tex): R, losas del empedrado; G, huella de
-## tierra (y los caminos en obra). Cada píxel guarda la distancia al eje del camino más cercano,
-## así los tramos se unen solos, también en diagonal, y siguen el terreno.
+## tierra (y los caminos en obra, rotos o en escombro); B, el corte de la losa y el desagüe del
+## estilo. Cada píxel guarda la distancia al borde del camino más cercano, así los tramos se unen
+## solos, también en diagonal, y siguen el terreno. --- proceso/111 --- El estilo sale del pueblo
+## y de la edad del dueño (arte_piezas.json → caminos.<estilo>.por_edad); un tramo roto (bajo el
+## corte de vida) pierde las losas y el escombro de uno destruido queda como tierra revuelta.
 func _pintar_caminos(r: Rect2i) -> void:
 	var n := sim.map.n
 	var cc: Dictionary = Piezas.cfg()["caminos"]
 	if _road_img == null:
 		_road_res = int(cc.get("res", 6))
-		_road_img = Image.create(n * _road_res, n * _road_res, false, Image.FORMAT_RG8)
+		_road_img = Image.create(n * _road_res, n * _road_res, false, Image.FORMAT_RGB8)
 		_road_tex = ImageTexture.create_from_image(_road_img)
 		ground_mat.set_shader_parameter("road_tex", _road_tex)
 		ground_mat.set_shader_parameter("road_on", true)
@@ -1910,29 +1913,36 @@ func _pintar_caminos(r: Rect2i) -> void:
 		ground_mat.set_shader_parameter("road_earth", Color(String(cc["tierra_color"])))
 		ground_mat.set_shader_parameter("road_kerb", float(cc["empedrado"]["borde_cm"]) / 100.0 * 1.6)
 	r = r.intersection(Rect2i(0, 0, n, n))
+	var esc: Dictionary = cc.get("escombro", {})
 	# Esqueleto de cada camino del área (y su borde): segmentos del centro a cada vecino unido.
 	var esq := {}
 	for j in range(r.position.y - 1, r.end.y + 1):
 		for i in range(r.position.x - 1, r.end.x + 1):
 			var t := Vector2i(i, j)
+			var c := Vector2(i + 0.5, j + 0.5)
 			var id: int = _pieza_en.get(t, -1)
 			var o: SimEntity = sim.by_id.get(id)
 			if o == null or not o.alive or Piezas.clase(o.def) != Piezas.Clase.CAMINO:
+				# Escombro de un tramo destruido: tierra revuelta sin unir.
+				if not esc.is_empty() and sim.map.in_bounds(i, j) and sim.map.road_broken[j * n + i] != 0 and sim.map.road[j * n + i] == 0:
+					esq[t] = [c, [], float(esc.get("ancho_cm", 60)) / 200.0, false, 0.0, 0.0, false, 0.0, 0.0]
 				continue
-			var st: Dictionary = cc[String(Piezas.por_pueblo(cc["por_pueblo"], _civ_de(o.owner)))]
-			var c := Vector2(i + 0.5, j + 0.5)
+			var st := _estilo_camino(cc, o.owner)
 			var segs: Array = []
 			for d in _conexiones(t, Piezas.Clase.CAMINO, o.owner):
 				segs.append(c + Vector2(d) * 0.5)
-			var pav: bool = o.built and float(st.get("borde_cm", 0)) > 0.0
-			esq[t] = [c, segs, float(st["ancho_cm"]) / 200.0, pav]
+			var roto: bool = sim.map.in_bounds(i, j) and sim.map.road_broken[j * n + i] != 0
+			var pav: bool = o.built and not roto and float(st.get("borde_cm", 0)) > 0.0
+			esq[t] = [c, segs, float(st["ancho_cm"]) / 200.0, pav, float(st.get("orilla_cm", 0)) / 200.0 if o.built and not roto else 0.0,
+				float(st.get("orilla_alfa", 0.0)), bool(st.get("solo_borde", false)), float(st.get("borde_cm", 0)) / 100.0, float(st.get("losa", 0.0))]
 	var k := float(_road_res)
 	for py in range(r.position.y * _road_res, r.end.y * _road_res):
 		for px in range(r.position.x * _road_res, r.end.x * _road_res):
 			var p := Vector2((px + 0.5) / k, (py + 0.5) / k)
 			var tp := Vector2i(int(p.x), int(p.y))
-			var a := 0.0
-			var b := 0.0
+			var best_e := 1e9
+			var best: Array = []
+			var g := 0.0
 			for dj in range(-1, 2):
 				for di in range(-1, 2):
 					var s: Array = esq.get(tp + Vector2i(di, dj), [])
@@ -1942,13 +1952,49 @@ func _pintar_caminos(r: Rect2i) -> void:
 					var dmin := p.distance_to(c)
 					for q: Vector2 in s[1]:
 						dmin = minf(dmin, _dist_seg(p, c, q))
-					var val := clampf(0.5 + (float(s[2]) - dmin) * 1.6, 0.0, 1.0)
 					if s[3]:
-						a = maxf(a, val)
+						if dmin - float(s[2]) < best_e:
+							best_e = dmin - float(s[2])
+							best = s
+						if s[6]: # cordón de piedra con tierra adentro
+							g = maxf(g, clampf(0.5 + (float(s[2]) - dmin) * 1.6, 0.0, 0.62))
 					else:
-						b = maxf(b, val)
-			_road_img.set_pixel(px, py, Color(a, b, 0.0))
+						g = maxf(g, clampf(0.5 + (float(s[2]) - dmin) * 1.6, 0.0, 1.0))
+					if float(s[4]) > 0.0: # orilla: tierra tenue (G entre 0,5 y 0,5 + alfa·0,07: manchas sueltas, sin rodadas)
+						var vo := clampf((float(s[4]) - dmin) * 1.6, 0.0, 1.0)
+						if vo > 0.0:
+							g = maxf(g, 0.5 + vo * float(s[5]) * 0.07)
+			var a := 0.0
+			var bl := 0.0
+			if not best.is_empty():
+				a = clampf(0.5 - best_e * 1.6, 0.0, 1.0)
+				if best[6] and -best_e > float(best[7]):
+					a = 0.0
+				bl = float(best[8])
+			_road_img.set_pixel(px, py, Color(a, g, bl))
 	_road_sucio = true
+
+
+## --- proceso/111 --- Estilo del camino de `owner`: el de su pueblo y, si tiene `por_edad`, el de
+## su edad.
+func _estilo_camino(cc: Dictionary, owner: int) -> Dictionary:
+	var key := String(Piezas.por_pueblo(cc["por_pueblo"], _civ_de(owner)))
+	var st: Dictionary = cc[key]
+	if st.has("por_edad"):
+		var pe: Array = st["por_edad"]
+		st = cc[String(pe[clampi(_age_of(owner) - 1, 0, pe.size() - 1)])]
+	return st
+
+
+## --- proceso/111 --- Repintar los caminos de `owner` (subió de edad): por tandas, en `preparar`.
+var _road_pend: Array[Vector2i] = []
+
+
+func _repintar_caminos_de(owner: int) -> void:
+	for t: Vector2i in _pieza_en:
+		var o: SimEntity = sim.by_id.get(_pieza_en[t])
+		if o != null and o.alive and o.owner == owner and Piezas.clase(o.def) == Piezas.Clase.CAMINO:
+			_road_pend.append(t)
 
 
 static func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -2122,6 +2168,10 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 		_publicar(pre)
 	for ev in events:
 		match ev["t"]:
+			"camino": # --- proceso/111 --- un tramo se rompió, se reparó o quedó el escombro
+				_pintar_caminos(Rect2i(int(ev["x"]) - 2, int(ev["y"]) - 2, 5, 5))
+			"camino_edad": # --- proceso/111 --- el dueño subió de edad: su camino cambia de aspecto
+				_repintar_caminos_de(int(ev["p"]))
 			"recurso_nuevo":
 				# Recurso que aparece en la partida (la carne de un animal): la vista solo crea los del principio.
 				var re: SimEntity = sim.by_id.get(ev["id"])
@@ -2855,6 +2905,10 @@ func preparar(delta: float) -> void:
 	_preparar_focos() # --- proceso 72 ---
 	_render_fog(delta)
 	base_linda.render(delta) # --- fluidez 7 ---
+	if not _road_pend.is_empty(): # --- proceso/111 --- de a pocos tramos por cuadro (sin tirón)
+		for q in mini(_road_pend.size(), 6):
+			var t: Vector2i = _road_pend.pop_back()
+			_pintar_caminos(Rect2i(t.x - 1, t.y - 1, 3, 3))
 	if _road_sucio: # --- proceso 64 --- caminos nuevos: se sube la textura (a lo sumo 4 veces por segundo)
 		_road_t -= delta
 		if _road_t <= 0.0:

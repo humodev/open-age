@@ -975,3 +975,106 @@ La II llega a las 6:20 de mediana (AoE4: 4:18–4:40) y la primera escaramuza a 
 a) Dejarlo como está; el ritmo temprano se busca por otro lado (la IA que acosa antes, mapas con comida expuesta) *(por defecto)* · b) La II a 400/200 y, en la misma etapa, enseñarle a la IA a no subir sin su mínimo de aldeanos y tropa (con un torneo para volver a balancear) · c) Solo el tiempo de obra de la II a 120 s
 
 **Respuesta:**
+
+---
+
+## Lo común y lo propio (2026-12-10, `proceso/112`, `docs/diseno/33`)
+
+> La decisión del autor: «una base común grande, igual para todos, y cada pueblo con algunas cosas propias, no todos con el mismo tipo de cosa propia». Panel: director, sistemas, veterano del AoE4, arte, artista técnico e historiadores. Solo análisis y plan; nada cambió en el juego. Si otra etapa usó estos números al juntar con `main`, se renumeran.
+
+### C-148 · (diseño) ¿Se aprueba el plan «lo común y lo propio» (P-007)?
+Hoy cada pueblo tiene 15 a 22 cosas distintas de la base y **todos tienen el mismo tipo de cosa propia** (centro con números propios, motor de riqueza, 8–10 saberes, maravilla con efecto). El plan: un núcleo común de 15 papeles de edificio y 13 líneas de unidades con los mismos números, tecla e ícono; una gramática de siluetas con una señal de papel igual en todos (dianas, armero, cerco, grúa, mástil); y 3 a 5 firmas por pueblo, de tipos distintos. En 5 etapas: (1) sacar el ruido solo con datos, (2) el núcleo de producción común, (3) las siluetas en el arte, (4) las firmas, (5) que se lean. Los 36 hitos no se tocan.
+a) Sí, en ese orden *(por defecto)* · b) Sí, pero el arte (etapa 3) primero, porque es lo que más se ve · c) Solo las etapas 1 y 3 (sin cambiar qué edificio entrena qué) · d) No
+
+**Respuesta:**
+
+### C-149 · (pueblos) Tawantinsuyu: ¿cuáles son sus firmas?
+Propuesta: **qhapaq ñan** (camino), **mit'a** (recurso propio, la qollqa como granero que sube el tope), **chaski** (explorador propio, como el de los escoceses) y **warak'a** (la honda más larga y el boleador). Dejan de ser firma: el taller de tejido y el cumbi (la riqueza sale de la mina, C-156), el andén como edificio aparte (la granja inca se puede poner en ladera), el tambo (se junta con el camino), los galgueros, y el asedio del campo de tiro (pasa a un taller común).
+a) Así *(por defecto)* · b) Así, pero el cumbi se queda (la tela era la riqueza del Estado) y el chaski deja de ser firma · c) Así, pero el andén sigue como edificio propio
+
+**Respuesta:**
+
+### C-150 · (pueblos) Mapuches: ¿cuáles son sus firmas?
+Propuesta: **lof** (asentamiento disperso, D-023), **ruka** (casa-depósito, D-036), **corral y malón** (la riqueza que camina y se roba) y **relevo**. El corral pasa a ser su establo (entrena los montados) con el ganado encima. Dejan de ser firma: el sigilo (C-157), el tiro desde la cerca y el hoyo con estacas (queda el fojo de Palmares). Los arqueros pasan del cuartel a un campo de tiro. El lof sigue en 3×3 pero con la silueta del centro (mástil y plaza).
+a) Así *(por defecto)* · b) Así, y el sigilo se queda también (la emboscada de Lautaro está documentada) · c) El lof pasa a 4×4 como el centro común
+
+**Respuesta:**
+
+### C-151 · (pueblos) Guaraníes: ¿cuáles son sus firmas?
+Propuesta: **kokue** (la granja propia: se agota, se quema y deja yerbal), **potirõ** (construir juntos, D-017), **misión o monte** (D-019), **monte** (único dueño del sigilo y la emboscada) e **ygá** (la canoa). Convergen: el tapyi (granero y leñera comunes), las tasas propias del ava, el arquero y el lancero más débiles, la guarnición de 20 del centro y el tiro desde la cerca.
+a) Así *(por defecto)* · b) Así, pero sin el sigilo (lo tiene otro pueblo, C-157) · c) Así, pero la canoa no cuenta como firma
+
+**Respuesta:**
+
+### C-152 · (pueblos) Etiopía: ¿cuáles son sus firmas?
+Propuesta: **kätäma** (la capital que se muda y extrae amole), **gult** (tributo sin aldeanos), **altura** (la amba) y **nobles a caballo desde la I** (establo y guerrero montado en la I). Convergen: el jabalinero de 4000 de alcance, el chewa de 155 de vida, el mosquetero de la IV y la pieza ligera (números comunes). Los jabalineros pasan del cuartel a un campo de tiro (nuevo).
+a) Así *(por defecto)* · b) Así, pero el jabalinero se queda con su alcance corto (es otra arma) · c) Sin los nobles desde la I (el establo en la II como todos)
+
+**Respuesta:**
+
+### C-153 · (pueblos) Palmares: ¿cuáles son sus firmas?
+Propuesta: **fama y acogida** (no entrena aldeanos), **mocambos** (depósito y acogida que crecen con las casas), **cercas con estrepes** (con los fojos y el tiro desde la cerca) y **entradas** (el saqueo da fama). La cerca real pasa a ser la piel del centro común (hoy un anillo de 2800 de vida que se lee fortaleza). Los oficios, según C-156. Pierde el sigilo (C-157). Flecheiros, zagaieiros y espingardeiros salen de un campo de tiro (nuevo). La mit'a inca y la fama son «recurso propio» los dos: el panel lo acepta porque uno es trabajo y el otro gente.
+a) Así *(por defecto)* · b) Así, y la cerca real se queda como centro propio · c) Así, y los oficios se quedan (aunque C-156 diga otra cosa)
+
+**Respuesta:**
+
+### C-154 · (pueblos) Ayutthaya: ¿cuáles son sus firmas?
+Propuesta: **elefante del rey** (depósito que camina y cobra el suai), **barrio extranjero** (uno solo, que se pone eligiendo la comunidad: japonesa, portuguesa o china), **chang suek** (elefante de guerra, con el kraal como su establo) y **khlong** (el arrozal junto al agua). Convergen: las 3 flechas del wang, el barrero solo de riqueza, el guerrero de 12 de ataque, el cañón de muralla. Los defensores de Suan Phlu se juntan con la élite del ngao. Suma empalizada.
+a) Así *(por defecto)* · b) Así, pero los tres barrios siguen separados · c) Sin el khlong como firma (el arrozal pasa a ser la granja común)
+
+**Respuesta:**
+
+### C-155 · (núcleo) ¿Establo y taller para todos?
+El núcleo del AoE4 no tiene huecos: todos tienen establo y taller. Hoy faltan el establo en el Tawantinsuyu, los guaraníes y Palmares y el taller en el Tawantinsuyu, los mapuches y Palmares. **El panel no se pone de acuerdo:** el veterano los quiere para todos; los historiadores no quieren caballo inca antes de 1536 ni en Palmares; sistemas prefiere el hueco («un establo que no entrena nada confunde»). El taller inca sí lo apoyan todos (el asedio hoy sale del campo de tiro).
+a) Taller para todos (el ariete común; la catapulta, donde hay base); establo **solo** donde hay caballo, y el hueco es la debilidad del pueblo *(por defecto)* · b) Los dos para todos; en el Tawantinsuyu y Palmares el establo se habilita por **adopción** (un hito o la captura de caballos), como dice el glosario · c) Los dos para todos desde el comienzo, como el AoE4
+
+**Respuesta:**
+
+### C-156 · (economía) ¿Cuántos motores de riqueza propios quedan?
+Hoy los seis tienen uno (cumbi, kulliñ, ka'a, amole, oficios, suai): es el «mismo tipo de cosa propia». **El panel no se pone de acuerdo:** sistemas y el veterano dejan tres, cada uno con un mecanismo distinto (el ganado mapuche, el tributo etíope, el suai del elefante siamés) y los otros sacan la riqueza de la mina común; los historiadores defienden los oficios de Palmares y el cumbi inca. La ka'a guaraní sigue como parte de la roza (es la granja, no un motor aparte).
+a) Tres motores: mapuches, Etiopía y Ayutthaya *(por defecto)* · b) Cuatro: también los oficios de Palmares · c) Cinco: también el cumbi · d) Los seis, como hoy
+
+**Respuesta:**
+
+### C-157 · (mecánica) ¿Quién se queda con el sigilo y la emboscada?
+Hoy el mismo módulo está en mapuches, guaraníes y Palmares; ningún plan ganador lo nombra. **El panel no se pone de acuerdo:** el veterano y sistemas, uno solo; los historiadores, dos (la emboscada de Lautaro está documentada).
+a) Solo los guaraníes (el monte) *(por defecto)* · b) Guaraníes y mapuches · c) Los tres, como hoy
+
+**Respuesta:**
+
+### C-158 · (núcleo) ¿Las maravillas pierden su efecto propio?
+Cada maravilla tiene un efecto (inundación, sitios protegidos, crecida, fama sin tope…) y la maravilla cierra 3 de 90 partidas. Seis efectos que casi no se ven son superficie de balance. El nombre, el arte y la victoria por cuenta quedan.
+a) Sí: maravilla común con piel, sin efecto *(por defecto)* · b) No: los efectos se quedan
+
+**Respuesta:**
+
+### C-159 · (árbol) ¿Los saberes repetidos pasan a tres saberes comunes con piel?
+La granja +10–15 % está en los seis árboles (y ya existe `riego` común); la cura en cinco; la venta y el comercio en cinco. Propuesta: tres saberes comunes (mejor cultivo, remedios, trato), cada uno con nombre e ícono del pueblo (ch'uñu, lawen, makuñ…), y de los ~35 propios restantes quedan los ~20 que sirven a una firma.
+a) Sí *(por defecto)* · b) Solo juntar los de la granja · c) No: cada pueblo con su árbol como hoy
+
+**Respuesta:**
+> `proceso/111-revision-mecanicas` (revisión de todas las mecánicas, medidas en el juego; el Qhapaq Ñan rehecho).
+
+### C-144 · (incas) ¿El Qhapaq Ñan acelera también al enemigo?
+Hoy acelera a cualquiera que lo pise (35 %), como dice su texto («acelera a quien lo transite»): es histórico (Pizarro bajó por el camino inca) y le da al rival un motivo para cortarlo. Las mejoras propias (Kallanka real +20, Q'eswa chaka +5) ya son solo del dueño. En el AoE4, lo parecido (los ovoo y el *yam* mongol) es solo propio.
+a) Dejarlo así: acelera a todos y el enemigo tiene motivo para romperlo *(por defecto)* · b) Solo al dueño y sus aliados · c) Al enemigo, la mitad
+
+**Respuesta:** b) Solo al dueño y sus aliados (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): el enemigo no se acelera ni lo busca; el aliado sí. Además, pedido del autor: el camino es destruible y dañable como los acueductos bizantinos del AoE4 (vida por tramo, daño visible, lo reparan los aldeanos y un tramo dañado a la mitad o destruido corta el paso rápido a su alrededor), banda ancha y un camino que crece con cada edad (tierra, cordón de piedra, empedrado con desagüe y el Qhapaq Ñan entero, que cura).
+
+### C-145 · (guaraníes) ¿Cuánto rinde el potirõ?
+La obra colectiva estaba al revés: con 4 constructores la obra guaraní iba a ×1,24 y la de los demás pueblos a ×2 (la fórmula dividía por los constructores sin la regla común). Se arregló como dice la ficha («cada aldeano de más suma 8 %; en los demás pueblos, cada uno suma menos»): sobre la regla común, 4 juntos van a ×2,48. La investigación (`docs/investigacion/guaranies.md`) pedía más: que juntos rindan **más que la suma** (4 juntos a ×4,96). Cualquiera de las dos pide un torneo.
+a) Como quedó: la regla común más 8 % por constructor *(por defecto)* · b) Más que la suma, como la investigación · c) Volver a lo de antes (el guaraní construye peor que todos en grupo)
+
+**Respuesta:** Sin respuesta propia: el coordinador transmitió C-144 a C-147 sin cambios para esta; queda a) como quedó (la regla común más 8 % por constructor). Falta el torneo.
+
+### C-146 · (hitos) ¿Los datos se ponen al día con lo que prometen cuatro hitos?
+`tests/mecanicas.gd` encontró cuatro promesas del diseño (`docs/diseno/31-hitos-unicos.md`) o de la descripción que los datos no cumplen: la **Iglesia** etíope «aloja 10» y no tiene guarnición; el **Mocambo de guerra** da «+1 de ataque» y no lo da; la **Remonta** hace «jinetes más rápidos» y solo los entrena más rápido; la **Qollqa** «leva escuadrones al instante» y entrena la awqa con su tiempo (5 s).
+a) Que los datos cumplan lo escrito (con un torneo después) *(por defecto)* · b) Que los textos digan lo que hacen hoy · c) Caso por caso (decir cuál)
+
+**Respuesta:** a) Que los datos cumplan lo escrito (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): la Iglesia aloja 10, el Mocambo de guerra da +1 de ataque, la Remonta da +10 % de velocidad a los jinetes nobles y a la caballería, la Qollqa leva la awqa diez veces más rápido (medio segundo); cada uno con su prueba en `tests/mecanicas.gd` y su descripción al día. Falta el torneo.
+
+### C-147 · (controles) Clic derecho sobre un camino enemigo
+Hoy el clic derecho del ejército sobre un tramo de camino enemigo es «atacar» (como un muro), y para romperlo hace falta esa orden: no es blanco automático. Pero el camino es plano y se camina: quien quiere marchar por el Qhapaq Ñan del rival y hace clic sobre él, termina rompiéndolo.
+a) Dejarlo: clic derecho ataca el tramo; el cursor ya dice «atacar» *(por defecto)* · b) Clic derecho camina; con Ctrl + clic derecho (o la orden de atacar) se rompe · c) Clic derecho camina con el ejército y ataca con el asedio y los incendiarios
+
+**Respuesta:** a) Clic derecho ataca el tramo, a propósito (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): el cursor dice «atacar» sobre el camino enemigo y la orden avisa «Rompiendo el camino enemigo…».

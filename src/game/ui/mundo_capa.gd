@@ -268,6 +268,7 @@ func _draw() -> void:
 	_draw_obras() # --- fluidez 2 ---
 	_draw_orders()
 	_draw_rutas() # --- comercio ---
+	_draw_caminos() # --- proceso/111 ---
 	tinta.cerrar() # --- proceso/101 ---
 	funciones_dibujadas = 0
 	if info: # --- ronda 6 --- con Alt, la función de cada tropa reemplaza al «Zz» y al recurso
@@ -278,6 +279,40 @@ func _draw() -> void:
 		_draw_building_icons()
 	_draw_floats()
 	_draw_tip_rapido() # --- proceso 72 ---
+
+
+## --- proceso/111 --- Qhapaq Ñan: la tropa propia que va más rápido por el camino (o por su banda)
+## deja detrás una estela corta de pincel, tenue y del color del polvo del camino
+## (data/interfaz.json → indicadores.camino). Solo mientras camina.
+func _draw_caminos() -> void:
+	if sim.map.road_n == 0:
+		return
+	var c: Dictionary = Indicadores.sec("camino")
+	if c.is_empty():
+		return
+	var col := Color(Indicadores.tono(Indicadores.col("camino", "color", Palette.UI_ACCENT)), Indicadores.alfa(float(c.get("alfa", 0.35))))
+	var largo := float(c.get("largo", 0.7))
+	var w := float(c.get("ancho", 0.03))
+	var tope := int(c.get("max", 60))
+	var hechas := 0
+	for e: SimEntity in sim.owned(local):
+		if hechas >= tope:
+			break
+		if not e.alive or not e.is_unit() or e.inside >= 0 or sim.tick - e.mv_tick > 1 or (e.mv_x == 0 and e.mv_y == 0):
+			continue
+		if not sim.mods.on_road_band(e):
+			continue
+		var wp := WorldView.to_world(e.x, e.y)
+		if not _on_screen(wp):
+			continue
+		var d := Vector2(e.mv_x, e.mv_y).normalized()
+		var r := float(e.radius) / P
+		var a := Vector2(wp.x, wp.z) - d * r
+		var lado := Vector2(-d.y, d.x) * r * 0.55
+		for k in [-1.0, 1.0]:
+			var p0: Vector2 = a + lado * k
+			tinta.linea(PackedVector2Array([p0 - d * largo, p0]), w, col, 0.0, 0.0, false, 0.0) # nace transparente atrás
+		hechas += 1
 
 
 ## Sitios sagrados: zona de captura con el color de quien lo tiene y anillo de progreso.
