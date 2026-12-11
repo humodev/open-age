@@ -9746,15 +9746,153 @@
   },
   {
    "grupo": "pieza",
-   "modelo": "camino:empedrado",
+   "modelo": "camino:inca",
    "fuente": "procedural",
    "usos": [
     {
      "civ": "tawantinsuyu",
      "tipo": "camino",
-     "nombre": "empedrado"
+     "nombre": "inca"
     }
    ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/piezas.gd",
+    "datos": "data/arte_piezas.json → caminos.inca",
+    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "camino:inca_1",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/piezas.gd",
+    "datos": "data/arte_piezas.json → caminos.inca_1",
+    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "camino:inca_2",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/piezas.gd",
+    "datos": "data/arte_piezas.json → caminos.inca_2",
+    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "camino:inca_3",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/piezas.gd",
+    "datos": "data/arte_piezas.json → caminos.inca_3",
+    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "camino:inca_4",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/piezas.gd",
+    "datos": "data/arte_piezas.json → caminos.inca_4",
+    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "camino:escombro",
+   "fuente": "procedural",
+   "usos": [],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/piezas.gd",
+    "datos": "data/arte_piezas.json → caminos.escombro",
+    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "camino:empedrado",
+   "fuente": "procedural",
+   "usos": [],
    "glb": null,
    "receta": {
     "codigo": "src/game/piezas.gd",
@@ -9831,123 +9969,135 @@
    "fuente": "procedural",
    "usos": [
     {
-     "civ": "tawantinsuyu",
-     "tipo": "campo",
+     "civ": "canaris",
+     "tipo": "granja",
+     "nombre": "maiz"
+    },
+    {
+     "civ": "caranquis",
+     "tipo": "granja",
      "nombre": "maiz"
     },
     {
      "civ": "guaranies",
-     "tipo": "campo",
+     "tipo": "granja",
      "nombre": "maiz"
     },
     {
-     "civ": "_defecto",
-     "tipo": "campo",
+     "civ": "paulistas",
+     "tipo": "granja",
      "nombre": "maiz"
     }
    ],
    "glb": null,
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → campos.maiz",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.maiz",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
    },
    "rig": null,
    "color_equipo": {
     "metodo": "sin color",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
    },
    "en_uso": true
   },
   {
    "grupo": "pieza",
-   "modelo": "campo:quinua",
+   "modelo": "campo:papa",
+   "fuente": "procedural",
+   "usos": [
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "granja",
+     "nombre": "papa"
+    },
+    {
+     "civ": "chankas",
+     "tipo": "granja",
+     "nombre": "papa"
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.papa",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "campo:trigo",
    "fuente": "procedural",
    "usos": [
     {
      "civ": "mapuches",
-     "tipo": "campo",
-     "nombre": "quinua"
-    }
-   ],
-   "glb": null,
-   "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → campos.quinua",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
-   },
-   "rig": null,
-   "color_equipo": {
-    "metodo": "sin color",
-    "cobertura_pct": null
-   },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
-   "rehacer_meshy": {
-    "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "pieza",
-   "modelo": "campo:mandioca",
-   "fuente": "procedural",
-   "usos": [
+     "tipo": "granja",
+     "nombre": "trigo"
+    },
     {
-     "civ": "palmares",
-     "tipo": "campo",
-     "nombre": "mandioca"
-    }
-   ],
-   "glb": null,
-   "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → campos.mandioca",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
-   },
-   "rig": null,
-   "color_equipo": {
-    "metodo": "sin color",
-    "cobertura_pct": null
-   },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
-   "rehacer_meshy": {
-    "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
-   },
-   "en_uso": true
-  },
-  {
-   "grupo": "pieza",
-   "modelo": "campo:arroz",
-   "fuente": "procedural",
-   "usos": [
+     "civ": "castilla",
+     "tipo": "granja",
+     "nombre": "trigo"
+    },
     {
-     "civ": "ayutthaya",
-     "tipo": "campo",
-     "nombre": "arroz"
+     "civ": "portugal",
+     "tipo": "granja",
+     "nombre": "trigo"
+    },
+    {
+     "civ": "francia",
+     "tipo": "granja",
+     "nombre": "trigo"
+    },
+    {
+     "civ": "holanda",
+     "tipo": "granja",
+     "nombre": "trigo"
+    },
+    {
+     "civ": "invasores",
+     "tipo": "granja",
+     "nombre": "trigo"
     }
    ],
    "glb": null,
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → campos.arroz",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.trigo",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
    },
    "rig": null,
    "color_equipo": {
     "metodo": "sin color",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
    },
    "en_uso": true
   },
@@ -9958,25 +10108,192 @@
    "usos": [
     {
      "civ": "etiopia",
-     "tipo": "campo",
+     "tipo": "granja",
      "nombre": "tef"
     }
    ],
    "glb": null,
    "receta": {
-    "codigo": "src/game/piezas.gd",
-    "datos": "data/arte_piezas.json → campos.tef",
-    "shader": "src/game/shaders/pieza_muro.gdshader (muros)"
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.tef",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
    },
    "rig": null,
    "color_equipo": {
     "metodo": "sin color",
     "cobertura_pct": null
    },
-   "debilidades": "se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código",
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
    "rehacer_meshy": {
     "prioridad": "baja",
-    "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "campo:arroz",
+   "fuente": "procedural",
+   "usos": [
+    {
+     "civ": "ayutthaya",
+     "tipo": "granja",
+     "nombre": "arroz"
+    },
+    {
+     "civ": "birmanos",
+     "tipo": "granja",
+     "nombre": "arroz"
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.arroz",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "campo:mandioca",
+   "fuente": "procedural",
+   "usos": [
+    {
+     "civ": "tupies",
+     "tipo": "granja",
+     "nombre": "mandioca"
+    },
+    {
+     "civ": "palmares",
+     "tipo": "granja",
+     "nombre": "mandioca"
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.mandioca",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "campo:sorgo",
+   "fuente": "procedural",
+   "usos": [
+    {
+     "civ": "adal",
+     "tipo": "granja",
+     "nombre": "sorgo"
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → cultivos.sorgo",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "campo:arrozal",
+   "fuente": "procedural",
+   "usos": [
+    {
+     "civ": "ayutthaya",
+     "tipo": "granja",
+     "nombre": "arrozal"
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → especiales.arrozal",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "arrozal: agua entre bordos de tierra, matas trasplantadas en cuadrícula (mecánica: bono_agua_pct)",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "campo:anden",
+   "fuente": "procedural",
+   "usos": [
+    {
+     "civ": "tawantinsuyu",
+     "tipo": "anden",
+     "nombre": "anden"
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+    "datos": "data/arte_granjas.json → especiales.anden",
+    "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+    "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+    "proceso": "109"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "sin color",
+    "cobertura_pct": null
+   },
+   "debilidades": "andén: las terrazas de pirca de proceso/64 con el suelo y las matas nuevas (mecánica: permite_ladera); el muro es la maqueta con dibujo de pirca, no el kit de Blender",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"
    },
    "en_uso": true
   },

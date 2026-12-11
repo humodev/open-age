@@ -1863,7 +1863,11 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 				outer.add_child(mi)
 		Piezas.Clase.CAMPO:
 			var mi := MeshInstance3D.new()
-			mi.mesh = Piezas.campo(e, civ, o)
+			if Granjas.usar(): # --- proceso 109 --- el campo común (y el arrozal y el andén)
+				mi.mesh = Granjas.campo(e, civ, sim.skin, o)
+				v["campo"] = mi
+			else:
+				mi.mesh = Piezas.campo(e, civ, o)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if not e.def.get("permite_ladera", false) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			outer.add_child(mi)
 		Piezas.Clase.CAMINO:
@@ -2040,6 +2044,16 @@ static func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 ## Matas del cultivo de un campo, cada una sobre su suelo (BaseLinda las hace crecer).
 func cultivo_de(e: SimEntity) -> Mesh:
 	return Piezas.cultivo(e, _civ_de(e.owner), (visuals[e.id]["node"] as Node3D).position)
+
+
+## --- proceso 109 --- Matas de una granja (Granjas.cultivo): una MultiMesh sobre su suelo.
+func granja_cultivo(e: SimEntity) -> MultiMeshInstance3D:
+	return Granjas.cultivo(e, _civ_de(e.owner), (visuals[e.id]["node"] as Node3D).position)
+
+
+## --- proceso 109 --- Frente de la cosecha de una granja: [punto, dirección de la hilera].
+func granja_frente(e: SimEntity, orden: float) -> Array:
+	return Granjas.frente(e, _civ_de(e.owner), orden)
 
 
 static var _tint_cache := {}
@@ -2339,6 +2353,8 @@ func _publicar(pre: Dictionary) -> void:
 			v["arriba"] = e.muro >= 0
 			v["cur"] = to_world(e.x, e.y, _alto_adarve(e)) # --- proceso/97 --- de pie sobre el muro
 		_foto_unidad(e, v)
+		if e.carry_src == "granja" or v.has("off_granja"): # --- proceso 109 ---
+			_entre_surcos(e, v)
 		_unidades.append(v)
 	var t1 := Time.get_ticks_usec()
 	us_pub[0] += t1 - t0
@@ -2475,6 +2491,40 @@ func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
 				foto.by_id[t.id] = st
 			if e.order == O.ATTACK or e.anchored:
 				v["mira"] = to_world(t.x, t.y)
+
+
+## --- proceso 109 --- El que trabaja una granja anda entre los surcos: la figura va al frente de
+## lo que carpe o cosecha (BaseLinda.frente_cosecha, Granjas.frente) a paso corto, en saltos de un
+## cuarto de hilera, y mira a lo largo de la hilera. Solo imagen: la simulación lo deja donde está;
+## al irse, la figura vuelve a su lugar al mismo paso.
+func _entre_surcos(e: SimEntity, v: Dictionary) -> void:
+	var off: Vector3 = v.get("off_granja", Vector3.ZERO)
+	var quiere := Vector3.ZERO
+	var dir := Vector3.ZERO
+	if e.anchored and e.order == O.GATHER and e.target >= 0 and Granjas.usar():
+		var t: SimEntity = sim.by_id.get(e.target)
+		if t != null and t.is_building() and t.def.has("fuente"):
+			var orden := base_linda.frente_cosecha(t.id)
+			if orden >= 0.0:
+				var pasos := 4.0 * 8.0 # saltos por hilera × hileras (aprox.)
+				var fr := granja_frente(t, floorf(orden * pasos) / pasos)
+				var p: Vector3 = fr[0]
+				quiere = Vector3(p.x - e.x / P, 0.0, p.z - e.y / P)
+				dir = fr[1]
+	if off == quiere and quiere == Vector3.ZERO:
+		v.erase("off_granja")
+		return
+	var vel := float(Granjas.cfg().get("aldeano", {}).get("paso_casillas_s", 1.2))
+	off = off.move_toward(quiere, vel * sim.tick_ms / 1000.0)
+	if off.length_squared() < 0.000001 and quiere == Vector3.ZERO:
+		v.erase("off_granja")
+		v["cur"] = to_world(e.x, e.y)
+		return
+	v["off_granja"] = off
+	v["cur"] = to_world(e.x + int(off.x * P), e.y + int(off.z * P))
+	v["sx"] = -1 # que la posición se vuelva a medir en el próximo tick
+	if dir != Vector3.ZERO:
+		v["mira"] = v["cur"] + dir
 
 
 ## ¿Cerca de lo que ve la cámara? (con margen de sobra: la cámara se mueve entre tick y tick)
