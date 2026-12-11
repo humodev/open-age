@@ -132,6 +132,7 @@ En el bajo el campo nuevo cuesta casi nada (+4 % de triángulos, mismo tope de 6
 - `test_determinism`: hash **827098674**, OK.
 - `civ_smoke`, `test_paleta`, `materiales_utileria`: OK.
 - Autotest con ventana (`--civ=ayutthaya --terreno=llano`): **AUTOTEST: OK**, sin fallos.
+- Después de fusionar `main` (con 111, 112, 114 y 116): `test_determinism` otra vez **827098674**, OK ([salida](pruebas/determinism_tras_main.txt)); los scripts cargan sin errores.
 
 ## Herramientas nuevas
 
