@@ -1,0 +1,23 @@
+=== /tmp/claude-1000/-mnt-games-01-Projects-open-age/481c6f08-db17-4268-bf0b-14788944cecc/scratchpad/exp/e7.jsonl (90 partidas, 90 decididas)
+Peleas en una base (gana el que ataca; valor perdido por pelea, atacante / defensor):
+  ataca el de adelante   10 a 20         47/153 = 31 %        636 / 505
+  ataca el de adelante   antes del 10    17/99 = 17 %         375 / 208
+  ataca el de adelante   después del 20  127/362 = 35 %      1599 / 1154
+  ataca el de atrás      10 a 20         9/62 = 15 %          472 / 143
+  ataca el de atrás      antes del 10    12/52 = 23 %         252 / 118
+  ataca el de atrás      después del 20  4/135 = 3 %         1795 / 212
+El que pierde una pelea pierde (mediana) 127 % de la tropa con que empezó; el 80 % o más en 83 %
+Gana la pelea el lado en menor número: 237/822 = 29 %
+Gana la pelea el lado de más edad: 169/311 = 54 % · en menor número: 46/139 = 33 %
+El primero en la II gana la partida: 33/90 = 37 %
+El primero en la III gana la partida: 46/89 = 52 %
+Líder al minuto  5 gana: puntaje 46/90 = 51 % · ejército 40/85 = 47 % · aldeanos 56/82 = 68 %
+Líder al minuto  8 gana: puntaje 48/90 = 53 % · ejército 47/87 = 54 % · aldeanos 50/79 = 63 %
+Líder al minuto 10 gana: puntaje 56/90 = 62 % · ejército 61/86 = 71 % · aldeanos 67/86 = 78 %
+Líder al minuto 15 gana: puntaje 69/90 = 77 % · ejército 59/83 = 71 % · aldeanos 71/90 = 79 %
+Líder al minuto 20 gana: puntaje 66/86 = 77 % · ejército 63/86 = 73 % · aldeanos 65/85 = 76 %
+Remontadas por final: conquista 2/15 = 13 %, puntaje 11/21 = 52 %, rendicion 1/3 = 33 %, sitios 13/51 = 25 %
+Primera pelea (mediana): 4:33
+Ejército por minuto (mediana): {3: 2.0, 4: 3.0, 5: 4.0, 6: 4.0, 8: 7.0, 10: 8.0}
+Oleadas frenadas por jugador: 0.1 · retiradas: 0.2
+

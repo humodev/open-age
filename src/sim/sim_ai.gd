@@ -22,6 +22,8 @@ var _ola_frena := -100000 # última vez que no salió porque la defensa rival er
 var retiradas := 0 # oleadas que se retiraron (para las mediciones; no es estado de la partida)
 var frenadas := 0 # oleadas que no salieron por la defensa (ídem)
 var last_harass := -100000
+var _stage: Dictionary = {} # oleada que se junta en el punto de reunión: {pt, ids, desde, blanco}
+var esperas_reunion := 0 # oleadas que salieron desde el punto de reunión (mediciones)
 var last_target := -1 # edificio al que fue la última oleada (`_attack`, para no repetir frente con las aliadas)
 var last_raid := 0 # incursiones y control del mapa: por tiempo transcurrido, no por tick exacto
 var last_spot := 0
@@ -2757,6 +2759,8 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 			sim.push_command({"t": "move", "player": player, "ids": help, "x": ally.x, "y": ally.y, "amove": true})
 			_say("voy_defender", {"a": _ally_under(ally), "n": help.size()})
 		return
+	if _stage_step(): # --- proceso/103 --- la oleada que se junta no hace otra cosa
+		return
 	var st: Dictionary = _style_cfg()
 	if personality == "paz": # solo para las pruebas de economía: no pelea fuera de su base
 		st = {"ataca_base": false, "incursiones": "no", "controla_mapa": false}
@@ -3517,6 +3521,16 @@ func _wave_worth(army: Array[SimEntity]) -> bool:
 	var behind := int(cfg.get("solo_atras_pct", 0))
 	if behind > 0 and sim.score(player) * 100 >= sim.score(t.owner) * behind:
 		return true
+	# Si el rival junta sitios, esperar es perder (el hostigador ganaba 73 % sentado en los sitios
+	# mientras el otro esperaba la ventaja): sale igual.
+	var many := int(cfg.get("sale_si_rival_tiene_sitios", 0))
+	if many > 0:
+		var held := 0
+		for e in sim.sacred_sites():
+			if e.alive and e.holder >= 0 and sim.enemies(player, e.holder):
+				held += 1
+		if held >= many:
+			return true
 	# La defensa del blanco más el ejército del rival que está lejos (vuelve a defender su base:
 	# con solo lo que había junto al blanco, la oleada salía igual y el defensor ganaba el 82 %).
 	var near := _foes_hp_at(t.x, t.y, int(cfg["radio"]))
@@ -3675,6 +3689,28 @@ func _attack(army: Array[SimEntity]) -> void:
 	for u in army:
 		if not _at_flare(u): # --- equipos ronda 3 --- los que van a la bengala siguen a lo suyo
 			ids.append(u.id)
+	# --- proceso/103 --- Punto de reunión antes del blanco (reglas.ia_escala, todas las dificultades):
+	# la oleada se junta fuera de la vista y sale entera; antes cada uno llegaba a su paso y peleaba
+	# solo (observación del autor). Si el blanco está cerca del punto de reunión propio, va directo.
+	var ec: Dictionary = sim.data.reglas.get("ia_escala", {})
+	if ec.get("activo", false) and rally.x >= 0:
+		var rx := rally.x - target.x
+		var ry := rally.y - target.y
+		var rl := maxi(1, Sim.isqrt(rx * rx + ry * ry))
+		var dist := int(ec["distancia"])
+		if rl > dist + int(ec["radio"]):
+			var pt := Vector2i(target.x + rx * dist / rl, target.y + ry * dist / rl)
+			var free := _free_point(pt)
+			if free.x < 0:
+				free = pt
+			sim.push_command({"t": "move", "player": player, "ids": ids, "x": free.x, "y": free.y, "amove": true})
+			_stage = {"pt": free, "ids": ids, "desde": sim.tick, "blanco": target.id}
+			return
+	_launch(ids, ref, target)
+
+
+## --- proceso/103 --- La oleada sale hacia el blanco (desde la base o desde el punto de reunión).
+func _launch(ids: Array, ref: SimEntity, target: SimEntity) -> void:
 	# Se para del lado de quien llega, a 3 casillas del blanco.
 	var dx := ref.x - target.x
 	var dy := ref.y - target.y
@@ -3686,6 +3722,44 @@ func _attack(army: Array[SimEntity]) -> void:
 	_ola_ids = ids.duplicate() # --- proceso/103 ---
 	_ola_hp0 = _hp_of(ids)
 	_ola_check = sim.tick
+
+
+## --- proceso/103 --- La oleada en el punto de reunión: sale cuando llegó `llegados_pct` % de los
+## que siguen vivos (a `radio` del punto) o pasaron `espera_max_ticks`. Mientras espera, la tropa
+## no se usa para otra cosa. Devuelve true si hay una oleada juntándose.
+func _stage_step() -> bool:
+	if _stage.is_empty():
+		return false
+	var ec: Dictionary = sim.data.reglas["ia_escala"]
+	var pt: Vector2i = _stage["pt"]
+	var alive := []
+	var near := 0
+	var ref: SimEntity = null
+	for id in _stage["ids"]:
+		var u: SimEntity = sim.by_id.get(id, null)
+		if u != null and u.alive and u.inside < 0:
+			alive.append(id)
+			if Sim.dist(u.x, u.y, pt.x, pt.y) <= int(ec["radio"]):
+				near += 1
+				if ref == null:
+					ref = u
+	if alive.is_empty():
+		_stage = {}
+		return false
+	_stage["ids"] = alive
+	if near * 100 < alive.size() * int(ec["llegados_pct"]) and sim.tick - int(_stage["desde"]) < int(ec["espera_max_ticks"]):
+		return true
+	var target: SimEntity = sim.by_id.get(int(_stage["blanco"]), null)
+	if ref == null:
+		ref = sim.by_id[alive[0]]
+	if target == null or not target.alive:
+		target = _attack_target(ref, focus)
+	_stage = {}
+	if target == null:
+		return false
+	esperas_reunion += 1
+	_launch(alive, ref, target)
+	return true
 
 
 ## Desfase entre las oleadas de un mismo equipo (reglas.json → equipos.ia_escalon; la

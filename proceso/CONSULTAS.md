@@ -975,3 +975,13 @@ La II llega a las 6:20 de mediana (AoE4: 4:18–4:40) y la primera escaramuza a 
 a) Dejarlo como está; el ritmo temprano se busca por otro lado (la IA que acosa antes, mapas con comida expuesta) *(por defecto)* · b) La II a 400/200 y, en la misma etapa, enseñarle a la IA a no subir sin su mínimo de aldeanos y tropa (con un torneo para volver a balancear) · c) Solo el tiempo de obra de la II a 120 s
 
 **Respuesta:**
+
+---
+
+> `proceso/103-remontadas` (por qué gana siempre el que va adelante).
+
+### C-144 · (victoria) ¿Qué mide el puntaje del tiempo límite?
+Con tiempo límite gana el de más puntos, y el puntaje es **lo juntado en toda la partida** (recursos / 10, más bajas, edificios, edad e investigaciones). El 76–82 % de los torneos de la IA normal termina así, y una ventaja económica del minuto 10 ya no se da vuelta: matarle 30 aldeanos al rival no le resta lo que juntó. Por eso «gana el de más edad» (91–94 %) y «el de más ejército» (78–81 %) no bajan aunque las peleas cambien. En el AoE4 no hay final por puntaje.
+a) Dejarlo: el reloj es una comodidad del modo y los torneos se leen sabiéndolo *(por defecto)* · b) Que el puntaje del reloj mida lo que hay **en pie** al final (valor del ejército, aldeanos, edificios y sitios), así lo perdido cuenta · c) Los torneos de medición sin tiempo límite (más largos) y el reloj queda como está
+
+**Respuesta:**

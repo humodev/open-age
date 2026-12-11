@@ -1,0 +1,29 @@
+partidas 30 30
+mas_ejercito_max       76% (22/29)      -> 79% (23/29)
+mas_edad_al_final      100% (13/13)     -> 100% (13/13)
+mas_aldeanos_muertos   87% (26/30)      -> 93% (27/29)
+mas_sitios             87% (26/30)      -> 93% (28/30)
+remontadas             20% (6/30)       -> 10% (3/30)
+Edad II                5:39             -> 5:39
+Edad III               15:45            -> 15:47
+Edad IV                24:52            -> 25:09
+Primera escaramuza     4:38             -> 4:38
+Primera pelea grande   14:10            -> 13:49
+Pelea que decide       26:13            -> 26:50
+Duración               30:37            -> 33:14
+finales {'sitios': 15, 'reloj': 8, 'conquista': 6, 'rendicion': 1} -> {'sitios': 16, 'conquista': 7, 'reloj': 6, 'rendicion': 1}
+duracion 30:37 -> 33:14
+ide plan 0.8 -> 0.777
+frenadas/retiradas por partida (0.3, 0.43333333333333335) -> (0.0, 0.0)
+  civ ayutthaya     44% (8/18) -> 56% (10/18)
+  civ etiopia       61% (11/18) -> 67% (12/18)
+  civ guaranies     50% (3/6) -> 50% (3/6)
+  civ mapuches      50% (3/6) -> 50% (3/6)
+  civ palmares      33% (2/6) -> 17% (1/6)
+  civ tawantinsuyu  50% (3/6) -> 17% (1/6)
+  est boom          0% (0/6) -> 0% (0/6)
+  est control       0% (0/6) -> 0% (0/6)
+  est fast_castle   50% (3/6) -> 67% (4/6)
+  est hostigador    73% (22/30) -> 63% (19/30)
+  est rush          33% (2/6) -> 67% (4/6)
+  est tortuga       50% (3/6) -> 50% (3/6)

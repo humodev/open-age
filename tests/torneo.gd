@@ -160,6 +160,7 @@ func _play(g: Dictionary) -> void:
 	var ol := "%d/%d %d/%d" % [s.ais[0].frenadas, s.ais[0].retiradas, s.ais[1].frenadas, s.ais[1].retiradas]
 	print("%-12s vs %-12s terreno=%-7s %5s  ganador: %s  edades %d-%d  hitos %s | %s  oleadas %s" % [pair[0], pair[1], s.terrain, "%d:%02d" % [s.tick / 600, (s.tick / 10) % 60], w, s.players[0]["age"], s.players[1]["age"], hh[0], hh[1], ol])
 	_mutex.unlock()
+	s.soltar() # --- proceso/104 --- cada partida se suelta al terminar (con hilos, cuatro vivas a la vez)
 
 
 ## Al salir se sueltan las partidas creadas (ciclos de referencias; proceso/24, paso 6e).

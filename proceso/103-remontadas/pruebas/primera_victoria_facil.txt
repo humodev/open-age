@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+semilla 7: GANA a las 23:53 (rendicion) · ataques 2 (13:00:24+2 contra 10, 22:20:25+2 contra 2) · tropa perdida 28
+  bajas propias por último golpe: pukara_mayor+guarnición 10, centro+guarnición 7, hondero 6, ? 6, boleador 4, guerrero 2, lancero 2, pukara_mayor 1 · bajas que hice: militar 55, aldeano 10
+  golpes de mi tropa (sin asedio) por blanco: militar 395, edificio 100, aldeano 67, edif. que dispara 16
+  daño recibido por atacante: centro+guarnición 890, hondero 725, pukara_mayor+guarnición 558, guerrero 241, lancero 130, boleador 121, ariete 87, pukara_mayor 42, centro 32
+  daño a los arietes por atacante [daño, golpes]: { "hondero": [60, 60], "ariete": [87, 3], "boleador": [5, 5], "guerrero": [112, 8] }
+  arietes: más cerca de la capital rival 7 casillas · perdidos 5 (? 3, guerrero 2) · daño a edificios 1630 · a unidades 2
+  daño mío a edificios: almacen_mina 1073, casa 493, taller_tejido 489, granja 164, centro 34, almacen_madera 31 · tirados: almacen_mina 2, casa 2, taller_tejido 1, granja 1 (primero al minuto 17) · capital rival mín 2366
+  IA: ejército máx 20 · edificios al final granja 6, almacen_madera 5, casa 4, qollqa 2, taller_tejido 2, campo_tiro 2, almacen_mina 2, centro 1, pukara_mayor 1, cuartel 1, mercado 1
+semilla 21: GANA a las 17:56 (rendicion) · ataques 1 (13:20:26+2 contra 15) · tropa perdida 8
+  bajas propias por último golpe: boleador 9, centro+guarnición 4, lancero 3, ? 3, hondero 2 · bajas que hice: militar 24, aldeano 3
+  golpes de mi tropa (sin asedio) por blanco: edificio 133, militar 112, aldeano 18
+  daño recibido por atacante: boleador 600, centro+guarnición 568, hondero 406, lancero 372, guerrero 87, centro 32, ariete 4
+  daño a los arietes por atacante [daño, golpes]: {  }
+  arietes: más cerca de la capital rival 6 casillas · perdidos 3 (? 3) · daño a edificios 1958 · a unidades 80
+  daño mío a edificios: almacen_mina 935, taller_tejido 489, granja 328, casa 326, almacen_madera 13 · tirados: almacen_mina 2, granja 2, taller_tejido 1, casa 1 (primero al minuto 17) · capital rival mín 2400
+  IA: ejército máx 18 · edificios al final granja 6, almacen_madera 5, casa 3, campo_tiro 2, centro 1, qollqa 1, taller_tejido 1, ushnu 1, cuartel 1, mercado 1
+semilla 3: GANA a las 25:11 (rendicion) · ataques 2 (13:20:26+2 contra 10, 20:20:16+3 contra 0) · tropa perdida 31
+  bajas propias por último golpe: hondero 24, guerrero 10, ? 9, pukara_mayor+guarnición 5, centro+guarnición 4, lancero 2, boleador 1, pukara_mayor 1, ariete 1 · bajas que hice: militar 93
+  golpes de mi tropa (sin asedio) por blanco: militar 1100, edificio 24, aldeano 7, transitable 3
+  daño recibido por atacante: hondero 1428, guerrero 1150, centro+guarnición 556, pukara_mayor+guarnición 420, lancero 323, boleador 122, pukara_mayor 90, ariete 85, centro 32
+  daño a los arietes por atacante [daño, golpes]: { "hondero": [98, 98], "boleador": [6, 6], "ariete": [58, 2], "guerrero": [476, 34], "lancero": [24, 4] }
+  arietes: más cerca de la capital rival 10 casillas · perdidos 11 (? 5, hondero 3, guerrero 2, lancero 1) · daño a edificios 1628 · a unidades 24
+  daño mío a edificios: almacen_madera 820, qollqa 486, almacen_mina 198, granja 167 · tirados: almacen_madera 2, granja 2, qollqa 1, almacen_mina 1 (primero al minuto 17) · capital rival mín 2400
+  IA: ejército máx 19 · edificios al final granja 6, casa 4, almacen_mina 3, almacen_madera 2, taller_tejido 2, campo_tiro 2, centro 1, qollqa 1, pukara_mayor 1, cuartel 1, mercado 1
+semilla 11: GANA a las 22:32 (rendicion) · ataques 2 (13:20:26+2 contra 5, 19:00:16+3 contra 3) · tropa perdida 24
+  bajas propias por último golpe: hondero 11, centro+guarnición 11, ? 7, lancero 4, guerrero 4, boleador 1, ariete 1 · bajas que hice: militar 53, aldeano 7
+  golpes de mi tropa (sin asedio) por blanco: militar 594, edif. que dispara 77, aldeano 42, edificio 10
+  daño recibido por atacante: centro+guarnición 1000, hondero 966, guerrero 584, lancero 397, boleador 120, ariete 86
+  daño a los arietes por atacante [daño, golpes]: { "hondero": [116, 116], "ariete": [68, 2], "guerrero": [294, 21], "lancero": [12, 2] }
+  arietes: más cerca de la capital rival 9 casillas · perdidos 7 (? 4, hondero 2, guerrero 1) · daño a edificios 2598 · a unidades 49
+  daño mío a edificios: almacen_madera 1460, almacen_mina 489, casa 489, taller_tejido 163, centro 77, cuartel 63 · tirados: almacen_madera 3, casa 2, almacen_mina 1 (primero al minuto 16) · capital rival mín 2323
+  IA: ejército máx 16 · edificios al final granja 7, casa 3, almacen_madera 3, almacen_mina 3, taller_tejido 2, campo_tiro 2, centro 1, qollqa 1, ushnu 1, cuartel 1, mercado 1
+SCRIPT ERROR: Out of bounds get index '6' (on base: 'Array')
+          at: play (res://tools/primera_victoria.gd:293)
+          GDScript backtrace (most recent call first):
+              [0] play (res://tools/primera_victoria.gd:293)
+              [1] _init (res://tools/primera_victoria.gd:159)
+RESUMEN dif=facil semillas=7,21,3,11,5: ganó 4 de 5
+WARNING: 12639 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 14 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

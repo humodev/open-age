@@ -423,6 +423,8 @@ Torneos **por hito, no por cambio**: cada hito se cierra con un torneo de estilo
 - «gana el de más edad» ≤ 85 % (hoy 48 de 50, 96 %);
 - vara de contrajuego del panel ≥ 6 de 10 (hoy 5).
 
+**Estado (2026-12-10, `proceso/103-remontadas`; metas del pedido: de más edad < 80 %, de más ejército < 75 %, remontadas ≥ 30 %, primera escaramuza < 5:00).** El diagnóstico con 315 registros dice que **la edad no gana peleas** (47–56 %) y que **la ventaja del defensor ya decide** (el que ataca una base gana 1–30 %): la bola de nieve era la IA (oleadas por cantidad, sin retirada) y el puntaje acumulado del reloj (C-144). Con la IA que va atrás prudente (D-040) y el acoso temprano: primera escaramuza 6:25 → **3:44–4:39** (cumple); remontadas **34 %** entre expertos (cumple) y 26 % con la normal; de más edad 91–94 % y de más ejército 78–81 % (no cumplen: miden la economía mientras el reloj cuente lo juntado); sitios como final 68 → 52 % entre expertos; hostigador 73 % (vuelve arriba del 65 %); vaivén 16,45. La II se atrasó 27–42 s.
+
 ## Hito 3 · Mapas y modos con pregunta (M–L) · N5, N6, N7, N15
 
 **Resultado medible:**

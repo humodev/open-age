@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+ticks=3000 hash=2660807969
+J0 edad=1 pob=25/30 res={ "alimento": 350, "madera": 111, "piedra": 100, "riqueza": 65 } stats={ "recolectado": 2876, "entrenadas": 22, "bajas": 4, "muertes": 4, "edificios_destruidos": 0, "ordenes": { "target": 25, "build:casa": 3, "train:aldeano": 15, "move": 7, "build:deposito": 1, "build:cuartel": 1, "rally": 1, "train:guerrero": 3, "train:lancero": 1, "train:hondero": 6, "build:hito_guerra": 1, "research": 1 }, "origen": { "casa": { "alimento": 1830, "madera": 656, "riqueza": 350 }, "recoleccion": { "alimento": 40 } } }
+J1 edad=1 pob=23/30 res={ "alimento": 60, "madera": 365, "piedra": 100, "riqueza": 60 } stats={ "recolectado": 2590, "entrenadas": 20, "bajas": 4, "muertes": 4, "edificios_destruidos": 0, "ordenes": { "target": 24, "build:casa": 2, "train:aldeano": 16, "build:deposito": 2, "build:cuartel": 1, "rally": 1, "train:lancero": 4, "move": 2, "build:hito_guerra": 1, "train:hondero": 3 }, "origen": { "casa": { "alimento": 1460, "madera": 800, "riqueza": 300 }, "recoleccion": { "alimento": 30 } } }
+game_over=false winner=-1 entidades=2197
+DETERMINISMO: OK

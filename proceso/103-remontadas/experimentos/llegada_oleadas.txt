@@ -1,0 +1,9 @@
+experta reunión=false  oleadas 19 con pelea 19  dispersión de llegada (s): mediana 56 · p75 68   en el minuto siguiente: muertos rivales 153 / de la oleada 127
+experta reunión=true  oleadas 15 con pelea 15  dispersión de llegada (s): mediana 8 · p75 36   en el minuto siguiente: muertos rivales 154 / de la oleada 149
+facil reunión=false  oleadas 33 con pelea 30  dispersión de llegada (s): mediana 10 · p75 24   en el minuto siguiente: muertos rivales 311 / de la oleada 259
+facil reunión=true  oleadas 29 con pelea 27  dispersión de llegada (s): mediana 0 · p75 3   en el minuto siguiente: muertos rivales 236 / de la oleada 174
+normal reunión=false  oleadas 43 con pelea 41  dispersión de llegada (s): mediana 34 · p75 51   en el minuto siguiente: muertos rivales 256 / de la oleada 263
+normal reunión=true  oleadas 39 con pelea 39  dispersión de llegada (s): mediana 24 · p75 35   en el minuto siguiente: muertos rivales 246 / de la oleada 265
+
+(6 partidas por fila: guaraníes-mapuches, Etiopía-Palmares, Ayutthaya-Tawantinsuyu, semillas 1011 y 1022, 20 minutos;
+dispersión = segundos entre el primero y el p90 de la oleada que entra en pelea; tools/llegada_oleadas.gd)
