@@ -1741,6 +1741,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	var team := Palette.team(e.owner)
 	var model: Node3D = null
 	v.erase("obra")
+	v["ruina"] = EstadoEdificio.familias_de(_modelo_de(e.owner, e.type), _civ_de(e.owner)) # --- proceso/114 ---
 	# --- animación pulida (proceso/71) --- en obra, el modelo local con cimiento, andamio y telas
 	var obra_local: bool = not e.built and Pulido.obra_local() and not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)) \
 			and _modelo_de(e.owner, e.type) != "" and not (cfg.get("sin_modelo", []) as Array).has(e.type)
@@ -1764,7 +1765,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			model.scale.y *= k * alto
 			outer.add_child(model)
 			if obra_local: # --- animación pulida ---
-				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg)
+				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg, _civ_de(e.owner), e.id)
 				(v["node"] as Node3D).add_child(outer)
 				v["struct"] = outer
 				return
@@ -1795,8 +1796,16 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			var cuts: Array = CivMeshes.arte().get("obra", {}).get("corte_pct", [14, 50, 82])
 			var top := fin.get_aabb().end.y
 			var cut := top * float(cuts[clampi(stage, 0, cuts.size() - 1)]) / 100.0
+			var linea: bool = e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)
+			# --- proceso/114 --- la maqueta también sube de a poco, con andamio y tierra (como los modelos)
+			if Pulido.obra_local() and not linea:
+				mi.mesh = fin
+				v["obra"] = Pulido.obra(outer, mi, stage, e.w, e.h, cfg, _civ_de(e.owner), e.id)
+				(v["node"] as Node3D).add_child(outer)
+				v["struct"] = outer
+				return
 			mi.mesh = Meshes.clip_below(fin, cut)
-			if not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)):
+			if not linea:
 				var ex := MeshInstance3D.new()
 				ex.mesh = CivMeshes.obra(stage, e.w, e.h, cut * k, cfg)
 				outer.add_child(ex)
@@ -1812,6 +1821,7 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 	var o := to_world(e.x, e.y)
 	var civ := _civ_de(e.owner)
 	var obra := 1.0
+	v.erase("obra")
 	if not e.built:
 		var cuts: Array = CivMeshes.arte().get("obra", {}).get("corte_pct", [14, 50, 82])
 		obra = float(cuts[clampi(int(look.substr(1, 1)), 0, cuts.size() - 1)]) / 100.0
@@ -1819,8 +1829,14 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 		Piezas.Clase.MURO:
 			var con := _conexiones(Vector2i(e.tx, e.ty), cls, e.owner)
 			var st := Piezas.estilo_muro(e.def, civ)
+			v["ruina"] = EstadoEdificio.familias_de("", civ, str(st.get("estilo", ""))) # --- proceso/114 ---
 			if MurallaKit.usar(st): # --- proceso 100 --- kit modular (piedra por piedra, de Blender)
-				outer.add_child(MurallaKit.armar(e, con, st, CivMeshes.pieza_muro(e.def), Palette.team(e.owner), o, obra))
+				var pz := CivMeshes.pieza_muro(e.def)
+				# --- proceso/114 --- en obra, entero y levantado de a poco (Pulido.revelar); torres y puertas con andamio
+				outer.add_child(MurallaKit.armar(e, con, st, pz, Palette.team(e.owner), o, 1.0 if not e.built and Pulido.obra_local() else obra))
+				if not e.built and Pulido.obra_local():
+					var con_andamio := (EstadoEdificio.sec("obra").get("piezas_con_andamio", []) as Array).has(pz)
+					v["obra"] = Pulido.obra_pieza(outer, int(look.substr(1, 1)), civ, e.id, con_andamio)
 			else:
 				var mi := MeshInstance3D.new()
 				mi.mesh = Piezas.muro(e, con, civ, Palette.team(e.owner), o, obra)
@@ -1873,6 +1889,7 @@ func _refrescar_vecinos(t: Vector2i) -> void:
 		if o == null or v.is_empty() or Piezas.clase(o.def) != Piezas.Clase.MURO:
 			continue
 		_build_struct(o, v, v["look"])
+		v["sig"] = -1 # --- proceso/114 --- el próximo tick le vuelve a poner la capa del daño
 
 
 ## Se fue una pieza de muro o camino: los vecinos se sueltan.
@@ -2868,6 +2885,8 @@ func dibujar(alpha: float, delta: float) -> void:
 	us_edificios += Time.get_ticks_usec() - tb
 	_render_rally()
 	_render_fx(delta)
+	pulido.view = self
+	EstadoEdificio.vista = self # --- proceso/114 ---
 	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_focos() # --- proceso 72 ---
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
@@ -3245,7 +3264,10 @@ func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 	var look := _look(e)
 	if look != v["look"] and fs == 2:
 		var aged := e.built and str(v["look"]).begins_with("f")
+		var termino := e.built and str(v["look"]).begins_with("o") and Piezas.clase(e.def) == Piezas.Clase.NADA
 		_build_struct(e, v, look)
+		if termino: # --- proceso/114 --- se va el andamio con una ronda de polvo
+			EstadoEdificio.polvo_fin(v["node"], e.w, e.h)
 		if aged:
 			v["pop"] = 0.7
 	var struct: Node3D = v["struct"]
@@ -3253,10 +3275,14 @@ func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 		v["fog_drawn"] = fs
 		var ov := Meshes.fog_overlay() if fs == 1 else null
 		_each_geo(struct, func(g: GeometryInstance3D) -> void: g.material_overlay = ov)
+		v.erase("danio_capa") # --- proceso/114 --- la capa del daño se vuelve a poner encima
 	if v.has("obra") and not e.built: # --- animación pulida --- el modelo sube con la obra
 		Pulido.revelar(v["obra"], 100.0 * float(e.progress) / float(maxi(1, e.build_time)))
-	if fs == 2 and Piezas.clase(e.def) == Piezas.Clase.NADA:
-		Pulido.danio(v, e, struct) # --- animación pulida --- humo y fuego
+	var cls_d := Piezas.clase(e.def)
+	if fs == 2 and cls_d == Piezas.Clase.NADA:
+		Pulido.danio(v, e, struct) # --- animación pulida (proceso/114: grietas, hollín, humo, fuego y restos) ---
+	elif fs == 2 and cls_d == Piezas.Clase.MURO:
+		Pulido.danio(v, e, struct, true)
 	# --- rendimiento 70 --- la escala se escribe solo si cambia: cada escritura avisa a todas las
 	# piezas del edificio (un recinto tiene decenas) y con cientos de edificios era lo más caro.
 	found.visible = not e.built

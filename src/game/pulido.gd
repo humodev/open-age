@@ -54,29 +54,36 @@ static func obra_local() -> bool:
 	return bool(cfg().get("obra", {}).get("activo", false))
 
 
-## Arma la obra alrededor del modelo: cimiento marcado (etapa 0), andamio con telas (etapas 1 y
-## 2) y el modelo con el material que lo muestra hasta la altura de lo construido. Devuelve lo
-## que `revelar` necesita cada cuadro.
-static func obra(outer: Node3D, model: Node3D, stage: int, w: float, d: float, cfg_edad: Dictionary) -> Dictionary:
+## Arma la obra alrededor del modelo (proceso/71; genérica desde proceso/114): la tierra removida
+## y las pilas de material siempre; en la etapa 0, el cimiento marcado (zanja, estacas y cuerda);
+## desde la etapa 1, el andamio del pueblo generado desde la caja del modelo
+## (EstadoEdificio.andamio), que sube un poco por delante de lo construido. El modelo se muestra
+## hasta la altura de lo construido: con obra_revelar los materiales comunes y los de
+## edificio_material, y con su propio alto los muros del kit (kit_muro: suelo.w). Los recintos
+## (proceso/65) suben por partes: primero el cerco y después cada pieza del patio, una tras otra,
+## cada una con su andamio chico. Devuelve lo que `revelar` necesita cada cuadro.
+static func obra(outer: Node3D, model: Node3D, stage: int, w: float, d: float, cfg_edad: Dictionary, civ := "", id := 0) -> Dictionary:
 	var oc: Dictionary = cfg().get("obra", {})
-	var box := WorldView._aabb(model, Transform3D.IDENTITY)
-	var top := box.end.y
-	var geos: Array = []
-	var ocultos: Array = []
-	WorldView._each_geo(model, func(g: GeometryInstance3D) -> void:
-		if _a_revelar(g, oc):
-			geos.append(g)
-		else:
-			ocultos.append([g, WorldView._aabb(g, Transform3D.IDENTITY).position.y]))
+	var eo := EstadoEdificio.sec("obra")
+	var grupos: Array = []
+	if model.has_meta("recinto"):
+		grupos = _grupos_recinto(outer, model, oc, eo, stage, civ)
+	else:
+		var box := WorldView._aabb(model, Transform3D.IDENTITY)
+		var g := _grupo([model], oc, 0.0, 100.0, box, true)
+		if stage >= 1:
+			_poner_andamio(outer, g, box, civ, oc)
+		grupos.append(g)
 	var mg := CivMeshes.margin()
 	var hx := w / 2.0 - mg + 0.1
 	var hz := d / 2.0 - mg + 0.1
-	var p: Array = []
-	var estaca := Color(str(oc.get("estaca", "#7a5a3a")))
-	var cuerda := Color(str(oc.get("cuerda", "#d8c8a0")))
-	var zanja := Color(str(oc.get("zanja", "#5a4632")))
+	outer.add_child(EstadoEdificio.tierra(hx * 2.0, hz * 2.0, id))
 	if stage == 0:
 		# Cimiento: zanja oscura por el borde, estacas en las esquinas y al medio, cuerda entre ellas.
+		var p: Array = []
+		var estaca := Color(str(oc.get("estaca", "#7a5a3a")))
+		var cuerda := Color(str(oc.get("cuerda", "#d8c8a0")))
+		var zanja := Color(str(oc.get("zanja", "#5a4632")))
 		var esq: Array = [Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(hx, hz), Vector2(-hx, hz)]
 		for i in 4:
 			var a: Vector2 = esq[i]
@@ -88,55 +95,115 @@ static func obra(outer: Node3D, model: Node3D, stage: int, w: float, d: float, c
 			p.append([Meshes.box(largo if horiz else 0.012, 0.012, 0.012 if horiz else largo), Meshes.xf(Vector3(mid.x, 0.22, mid.y)), cuerda])
 			for s: Vector2 in [a, mid]:
 				p.append([Meshes.cyl(0.018, 0.024, 0.34, 5), Meshes.xf(Vector3(s.x, 0.15, s.y)), estaca])
-	else:
-		# Andamio: postes, travesaños, diagonales y telas en los dos lados de atrás (la cámara mira
-		# hacia +x+z: las telas no tapan lo que se levanta).
-		var alto := maxf(0.8, top * 1.04)
-		var palo := Color(str(oc.get("palo", "#8a6a44")))
-		var postes: Array = [Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(-hx, hz), Vector2(hx, hz)]
-		if w >= 3:
-			postes.append_array([Vector2(0, -hz), Vector2(0, hz)])
-		if d >= 3:
-			postes.append_array([Vector2(-hx, 0), Vector2(hx, 0)])
-		for c: Vector2 in postes:
-			p.append([Meshes.cyl(0.028, 0.034, alto, 5), Meshes.xf(Vector3(c.x, alto / 2.0, c.y)), palo])
-		var niveles := maxi(1, int(alto / 0.65))
-		for i in niveles:
-			var y := (i + 1) * alto / (niveles + 0.25)
-			p.append([Meshes.box(hx * 2.0, 0.032, 0.032), Meshes.xf(Vector3(0, y, hz)), palo.darkened(0.1)])
-			p.append([Meshes.box(hx * 2.0, 0.032, 0.032), Meshes.xf(Vector3(0, y, -hz)), palo.darkened(0.1)])
-			p.append([Meshes.box(0.032, 0.032, hz * 2.0), Meshes.xf(Vector3(hx, y, 0)), palo.darkened(0.1)])
-			p.append([Meshes.box(0.032, 0.032, hz * 2.0), Meshes.xf(Vector3(-hx, y, 0)), palo.darkened(0.1)])
-			# Tablón de andar, del lado de adelante.
-			p.append([Meshes.box(hx * 1.7, 0.025, 0.16), Meshes.xf(Vector3(0, y - 0.03, -hz - 0.08)), palo.lightened(0.15)])
-		# Diagonales en los lados de adelante.
-		var diag := sqrt(alto * alto + 4.0 * hx * hx)
-		p.append([Meshes.box(0.026, diag, 0.026), Meshes.xf(Vector3(0, alto / 2.0, -hz - 0.02), Vector3(0, 0, rad_to_deg(atan2(2.0 * hx, alto)))), palo])
-		var diag2 := sqrt(alto * alto + 4.0 * hz * hz)
-		p.append([Meshes.box(0.026, diag2, 0.026), Meshes.xf(Vector3(-hx - 0.02, alto / 2.0, 0), Vector3(rad_to_deg(atan2(2.0 * hz, alto)), 0, 0)), palo])
-		# Telas colgadas de arriba, en dos paños por lado.
-		var telas: Array = oc.get("tela", ["#d8cbb0", "#c4ae86"])
-		var t_alto := alto * float(oc.get("tela_alto_pct", 55)) / 100.0
-		var ty := alto - t_alto / 2.0 - 0.04
-		for k in 2:
-			var col := Color(str(telas[k % telas.size()]))
-			var sx := hx * (0.5 if k == 0 else -0.45)
-			p.append([Meshes.box(hx * 0.95, t_alto * (1.0 if k == 0 else 0.8), 0.012), Meshes.xf(Vector3(sx, ty + (0.0 if k == 0 else t_alto * 0.1), hz + 0.03)), col])
-			var sz := hz * (0.45 if k == 0 else -0.5)
-			p.append([Meshes.box(0.012, t_alto * (0.85 if k == 0 else 1.0), hz * 0.95), Meshes.xf(Vector3(hx + 0.03, ty, sz)), col.darkened(0.06)])
-	var mi := MeshInstance3D.new()
-	mi.mesh = Meshes.merge(p)
-	outer.add_child(mi)
+		var mi := MeshInstance3D.new()
+		mi.mesh = Meshes.merge(p)
+		outer.add_child(mi)
 	# Pilas de material de la maqueta (las de CivMeshes.obra, sin su andamio).
 	var pilas := MeshInstance3D.new()
 	pilas.mesh = CivMeshes.obra(0, w, d, 0.0, cfg_edad)
 	outer.add_child(pilas)
-	return {"geos": geos, "ocultos": ocultos, "abajo": box.position.y, "arriba": top, "outer": outer}
+	return {"grupos": grupos, "outer": outer, "polvo": -100.0, "id": id, "w": hx * 2.0, "d": hz * 2.0, "civ": civ}
+
+
+## Obra de una pieza por casillas (muro, torre, puerta del kit de proceso/100): sube con su
+## propio alto, y las torres y puertas llevan andamio.
+static func obra_pieza(outer: Node3D, stage: int, civ: String, id: int, con_andamio: bool) -> Dictionary:
+	var oc: Dictionary = cfg().get("obra", {})
+	var box := WorldView._aabb(outer, Transform3D.IDENTITY)
+	var g := _grupo([outer], oc, 0.0, 100.0, box, false)
+	if stage >= 1 and con_andamio:
+		_poner_andamio(outer, g, box, civ, oc)
+	return {"grupos": [g], "outer": outer, "polvo": -100.0, "id": id, "w": box.size.x, "d": box.size.z, "pieza": true, "civ": civ}
+
+
+## Un grupo de la obra: lo que sube junto entre `desde` y `hasta` % de obra, de `caja` (en el
+## espacio de outer). Cada geometría va por su camino: kit_muro (squash), obra_revelar (corte)
+## o, si no se puede, aparece entera a media obra del grupo (ocultos).
+static func _grupo(raices: Array, oc: Dictionary, desde: float, hasta: float, caja: AABB, cimiento: bool) -> Dictionary:
+	var geos: Array = []
+	var squash: Array = []
+	var ocultos: Array = []
+	for r: Node in raices:
+		WorldView._each_geo(r, func(g: GeometryInstance3D) -> void:
+			if _es_kit(g):
+				var s: Variant = g.get_instance_shader_parameter("suelo")
+				squash.append([g, s if s is Vector4 else Vector4(0, 0, 0, 1)])
+			elif _a_revelar(g, oc):
+				geos.append(g)
+			else:
+				ocultos.append(g))
+	return {"geos": geos, "squash": squash, "ocultos": ocultos, "andamio": [], "abajo": caja.position.y, "arriba": caja.end.y,
+		"desde": desde, "hasta": hasta, "cimiento": cimiento, "quitar_andamio": false}
+
+
+## Andamio del pueblo alrededor de `caja` (en outer), con el corte un poco por delante de la obra.
+static func _poner_andamio(outer: Node3D, g: Dictionary, caja: AABB, civ: String, oc: Dictionary) -> void:
+	var alto := maxf(0.6, caja.end.y)
+	var mi := MeshInstance3D.new()
+	mi.mesh = EstadoEdificio.andamio(caja.size.x, caja.size.z, alto, civ)
+	mi.position = Vector3(caja.position.x + caja.size.x * 0.5, 0.0, caja.position.z + caja.size.z * 0.5)
+	mi.name = "Andamio"
+	outer.add_child(mi)
+	if _a_revelar(mi, oc, 0.0):
+		g["andamio"].append(mi)
+
+
+## Los grupos de un recinto: el cerco (muros, faja, kit) primero y después cada pieza del patio
+## (en el orden de los datos), solapadas; el suelo se ve desde el principio.
+static func _grupos_recinto(outer: Node3D, model: Node3D, oc: Dictionary, eo: Dictionary, stage: int, civ: String) -> Array:
+	var rc: Dictionary = eo.get("recintos", {})
+	var cerco_hasta := float(rc.get("cerco_hasta_pct", 50))
+	var sol := float(rc.get("solape_pct", 30)) / 100.0
+	var cerco: Array = []
+	var piezas: Array = []
+	for c in model.get_children():
+		match str(c.get_meta("recinto_parte", "cerco")):
+			"suelo":
+				pass
+			"pieza":
+				piezas.append(c)
+			_:
+				cerco.append(c)
+	var out: Array = []
+	if not cerco.is_empty():
+		var cb := AABB()
+		for i in cerco.size():
+			var b := WorldView._aabb(cerco[i], model.transform)
+			cb = b if i == 0 else cb.merge(b)
+		out.append(_grupo(cerco, oc, 0.0, cerco_hasta if not piezas.is_empty() else 100.0, cb, true))
+	if piezas.is_empty():
+		return out
+	var s0 := cerco_hasta * (1.0 - sol) if not cerco.is_empty() else 0.0
+	var paso := (100.0 - s0) / float(piezas.size())
+	for i in piezas.size():
+		var b := WorldView._aabb(piezas[i], model.transform)
+		var hasta := s0 + float(i + 1) * paso
+		var g := _grupo([piezas[i]], oc, maxf(s0, hasta - paso * (1.0 + sol)), hasta, b, false)
+		g["quitar_andamio"] = true
+		if stage >= 1 and bool(rc.get("andamio_piezas", true)):
+			_poner_andamio(outer, g, b, civ, oc)
+		out.append(g)
+	return out
+
+
+static func _es_kit(g: GeometryInstance3D) -> bool:
+	var m: Material = g.material_override
+	if m == null:
+		var mesh: Mesh = null
+		if g is MeshInstance3D:
+			mesh = (g as MeshInstance3D).mesh
+			if mesh != null and mesh.get_surface_count() > 0:
+				m = (g as MeshInstance3D).get_surface_override_material(0)
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null:
+			mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		if m == null and mesh != null and mesh.get_surface_count() > 0:
+			m = mesh.surface_get_material(0)
+	return m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path.ends_with("kit_muro.gdshader")
 
 
 ## Cambia los materiales del modelo por el de la obra; false si no se puede (otro shader): esa
-## pieza aparece entera cuando la obra llega a su base.
-static func _a_revelar(g: GeometryInstance3D, oc: Dictionary) -> bool:
+## pieza aparece entera a media obra. `borde_k`: la franja de material nuevo (0 en el andamio).
+static func _a_revelar(g: GeometryInstance3D, oc: Dictionary, borde_k := 1.0) -> bool:
 	if not g is MeshInstance3D or (g as MeshInstance3D).mesh == null:
 		return false
 	var mi := g as MeshInstance3D
@@ -144,20 +211,23 @@ static func _a_revelar(g: GeometryInstance3D, oc: Dictionary) -> bool:
 	for i in mi.mesh.get_surface_count():
 		var base := mi.get_surface_override_material(i)
 		if base == null:
+			base = mi.material_override
+		if base == null:
 			base = mi.mesh.surface_get_material(i)
-		var m := _material_obra(base, oc)
+		var m := _material_obra(base, oc, borde_k)
 		if m == null:
 			return false
 		nuevos.append(m)
+	mi.material_override = null
 	for i in nuevos.size():
 		mi.set_surface_override_material(i, nuevos[i])
 	return true
 
 
-static func _material_obra(base: Material, oc: Dictionary) -> ShaderMaterial:
+static func _material_obra(base: Material, oc: Dictionary, borde_k := 1.0) -> ShaderMaterial:
 	if base == null:
 		return null
-	var key := base.get_instance_id()
+	var key := "%d_%d" % [base.get_instance_id(), roundi(borde_k * 10.0)]
 	if _mats.has(key):
 		return _mats[key]
 	if _shader == null:
@@ -165,18 +235,28 @@ static func _material_obra(base: Material, oc: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _shader
 	m.set_shader_parameter("borde_color", Color(str(oc.get("borde", "#e8d8b0"))))
-	m.set_shader_parameter("borde", float(oc.get("borde_m", 0.08)))
+	m.set_shader_parameter("borde", float(oc.get("borde_m", 0.08)) * borde_k)
+	var sh := (base as ShaderMaterial).shader.resource_path if base is ShaderMaterial and (base as ShaderMaterial).shader != null else ""
 	if base is StandardMaterial3D:
 		var sm := base as StandardMaterial3D
 		m.set_shader_parameter("textura", sm.albedo_texture)
 		m.set_shader_parameter("con_textura", sm.albedo_texture != null)
 		m.set_shader_parameter("usar_color", sm.vertex_color_use_as_albedo)
 		m.set_shader_parameter("color", sm.albedo_color)
-	elif base is ShaderMaterial and (base as ShaderMaterial).shader != null and (base as ShaderMaterial).shader.resource_path.ends_with("equipo_3d.gdshader"):
+	elif sh.ends_with("equipo_3d.gdshader"):
 		var em := base as ShaderMaterial
 		for k in ["textura", "mascara", "equipo", "luz_ref", "tinte", "brillo_max"]:
 			m.set_shader_parameter(k, em.get_shader_parameter(k))
 		m.set_shader_parameter("fuerza", em.get_shader_parameter("fuerza") if em.get_shader_parameter("fuerza") != null else 1.0)
+	elif sh.ends_with("edificio_material.gdshader"): # --- proceso/114 --- los modelos con materiales reales (proceso/93)
+		var em := base as ShaderMaterial
+		var tx: Variant = em.get_shader_parameter("textura")
+		m.set_shader_parameter("textura", tx)
+		m.set_shader_parameter("con_textura", tx != null)
+		for k in ["mascara", "equipo", "luz_ref", "brillo_max", "tinte"]:
+			if em.get_shader_parameter(k) != null:
+				m.set_shader_parameter(k, em.get_shader_parameter(k))
+		m.set_shader_parameter("fuerza", 1.0 if bool(em.get_shader_parameter("usar_mascara")) else 0.0)
 	else:
 		_mats[key] = null
 		return null
@@ -196,17 +276,46 @@ static func fraccion(pct: float) -> float:
 	return cim + (1.0 - cim) * clampf((pct - s1) / maxf(1.0, 100.0 - s1), 0.0, 1.0)
 
 
-## Cada cuadro: el corte a la altura de lo construido.
+## Cada cuadro: el corte de cada grupo a la altura de lo construido, el andamio un poco por
+## delante, y una nube de polvo cada tanto de obra (obra.polvo_cada_pct).
 static func revelar(info: Dictionary, pct: float) -> void:
 	var outer: Node3D = info["outer"]
 	if not is_instance_valid(outer) or not outer.is_inside_tree():
 		return
+	var eo := EstadoEdificio.sec("obra")
 	var y0 := outer.global_position.y
-	var corte := y0 + lerpf(float(info["abajo"]), float(info["arriba"]), fraccion(pct))
-	for g: GeometryInstance3D in info["geos"]:
-		g.set_instance_shader_parameter("corte_y", corte)
-	for o: Array in info["ocultos"]:
-		(o[0] as GeometryInstance3D).visible = y0 + float(o[1]) < corte
+	var adelante := float(EstadoEdificio.tipo_andamio(str(info.get("civ", ""))).get("adelante_m", 0.45))
+	for g: Dictionary in info["grupos"]:
+		var gp := clampf((pct - float(g["desde"])) / maxf(1.0, float(g["hasta"]) - float(g["desde"])) * 100.0, 0.0, 100.0)
+		var f := fraccion(gp) if bool(g["cimiento"]) else gp / 100.0
+		if bool(info.get("pieza", false)):
+			f = maxf(0.06, gp / 100.0)
+		var empezo := gp > 0.0 or float(g["desde"]) <= 0.0
+		var corte := y0 + lerpf(float(g["abajo"]), float(g["arriba"]), f) if empezo else y0 - 100.0
+		for geo: GeometryInstance3D in g["geos"]:
+			geo.set_instance_shader_parameter("corte_y", corte)
+		for s: Array in g["squash"]:
+			var b: Vector4 = s[1]
+			var sg := s[0] as GeometryInstance3D
+			sg.set_instance_shader_parameter("suelo", Vector4(b.x, b.y, b.z, b.w * maxf(0.02, f)))
+			sg.visible = empezo
+		for o: GeometryInstance3D in g["ocultos"]:
+			o.visible = gp >= 50.0
+		for a: GeometryInstance3D in g["andamio"]:
+			a.visible = empezo and not (bool(g["quitar_andamio"]) and gp >= 100.0)
+			a.set_instance_shader_parameter("corte_y", corte + adelante)
+	# Polvo de la obra.
+	var cada := float(eo.get("polvo_cada_pct", 7))
+	if pct - float(info["polvo"]) >= cada and bool(EstadoEdificio.calidad().get("polvo_obra", true)) and EstadoEdificio.vista != null:
+		var primera := float(info["polvo"]) < 0.0
+		info["polvo"] = pct
+		if not primera:
+			var id := int(info.get("id", 0))
+			var a := EstadoEdificio._u(id, int(pct)) * TAU
+			var hx := float(info.get("w", 1.0)) * 0.5
+			var hz := float(info.get("d", 1.0)) * 0.5
+			var k := 1.0 / maxf(absf(cos(a)) / maxf(hx, 0.1), absf(sin(a)) / maxf(hz, 0.1))
+			EstadoEdificio.vista._dust(outer.global_position + Vector3(cos(a) * k, 0.12, sin(a) * k), float(eo.get("polvo_tam", 0.32)))
 
 
 # ---------------------------------------------------------------- Daño: humo y fuego
@@ -217,41 +326,11 @@ static var _mat_fuego: StandardMaterial3D
 static var _tex_suave: Texture2D
 
 
-## Humo con menos de danio.humo_pct de vida y fuego con menos de danio.fuego_pct, en uno a tres
-## puntos del techo según el tamaño. Se arma o se quita solo al cambiar de nivel.
-static func danio(v: Dictionary, e: SimEntity, struct: Node3D) -> void:
-	var dc: Dictionary = cfg().get("danio", {})
-	if not bool(dc.get("activo", true)) or e.hp_max <= 0:
-		return
-	var pct := 100 * e.hp / e.hp_max
-	var nivel := 0
-	if e.built and e.hp > 0:
-		if pct < int(dc.get("fuego_pct", 33)):
-			nivel = 2
-		elif pct < int(dc.get("humo_pct", 66)):
-			nivel = 1
-	var cur: Dictionary = v.get("danio", {})
-	if int(cur.get("nivel", 0)) == nivel and (nivel == 0 or is_instance_valid(cur.get("nodo"))):
-		return
-	if cur.has("nodo") and is_instance_valid(cur["nodo"]):
-		(cur["nodo"] as Node).queue_free()
-	if nivel == 0:
-		v.erase("danio")
-		return
-	var box := WorldView._aabb(struct, Transform3D.IDENTITY)
-	var raiz := Node3D.new()
-	raiz.name = "Danio"
-	var lado := maxf(e.w, e.h)
-	var n := 1 if lado < 3 else (2 if lado < 4 else 3)
-	for i in n:
-		var ang := float(((e.id * 7 + i * 3) % 12)) / 12.0 * TAU
-		var r := 0.0 if i == 0 else lado * 0.22
-		var at := Vector3(cos(ang) * r, box.end.y * (0.85 if i == 0 else 0.6), sin(ang) * r)
-		raiz.add_child(_emisor("humo_fuego" if nivel == 2 else "humo", at, dc, lado))
-		if nivel == 2:
-			raiz.add_child(_emisor("fuego", at - Vector3(0, box.end.y * 0.12, 0), dc, lado))
-	(v["node"] as Node3D).add_child(raiz)
-	v["danio"] = {"nivel": nivel, "nodo": raiz}
+## --- proceso/114 --- El daño en tres niveles (capa de grietas y hollín, humo, fuego, chispas, luz
+## y restos), genérico para cualquier edificio: EstadoEdificio.danio. `pieza`: muros, torres y
+## puertas por casillas.
+static func danio(v: Dictionary, e: SimEntity, struct: Node3D, pieza := false) -> void:
+	EstadoEdificio.danio(v, e, struct, pieza)
 
 
 static func _emisor(clase: String, at: Vector3, dc: Dictionary, lado: float) -> GPUParticles3D:
@@ -331,56 +410,108 @@ static func _suave() -> Texture2D:
 
 # ---------------------------------------------------------------- Derrumbe
 
-## El edificio se hunde y se ladea levantando polvo; queda un montón de escombros que dura
-## derrumbe.escombros_s y se desvanece.
+## --- proceso/114 --- El derrumbe genérico: el edificio tiembla (temblor_s), se hunde y se ladea
+## acelerando, con una nube de polvo al empezar y otra más grande al tocar el suelo; queda un
+## montón de escombros del material del edificio (EstadoEdificio.familias_de, guardadas en
+## v["ruina"]) que crece mientras cae, dura calidad.escombros_s y se desvanece. Si ardía, los
+## escombros humean un rato (humea_s). En los presets con trozos, saltan pedazos que rebotan y
+## quedan con los escombros. Sirve igual para casas, recintos, murallas, puertas y torres.
 func derrumbe(node: Node3D, id: int, v := {}) -> void:
-	var dc: Dictionary = cfg().get("derrumbe", {})
-	var box := WorldView._aabb(node, Transform3D.IDENTITY)
-	var lado := maxf(1.0, maxf(box.size.x, box.size.z))
+	var dc := EstadoEdificio.sec("derrumbe")
+	var q := EstadoEdificio.calidad()
+	var box := WorldView._aabb(node, Transform3D.IDENTITY) # en el espacio del padre
+	var lado := maxf(0.8, maxf(box.size.x, box.size.z))
 	var alto := maxf(0.5, box.size.y)
-	var dn: Variant = v.get("danio", {}).get("nodo")
-	if dn is Node and is_instance_valid(dn):
-		(dn as Node).free()
+	var ardia := int((v.get("danio", {}) as Dictionary).get("nivel", 0)) >= 3
+	var fams: Array = v.get("ruina", dc.get("defecto", ["piedra", "madera"]))
 	var ang := float(id % 8) / 8.0 * TAU
-	_fx.append({"kind": "derrumbe", "node": node, "t": 0.0, "dur": float(dc.get("dur_s", 2.4)), "alto": alto,
-		"eje": Vector3(cos(ang), 0, sin(ang)), "ladeo": deg_to_rad(float(dc.get("ladeo_grados", 9))), "y0": node.position.y,
-		"polvo": int(dc.get("polvo", 14)), "polvo_tam": float(dc.get("polvo_tam", 0.45)), "lado": lado, "soltado": 0})
-	# Escombros.
-	var p: Array = []
-	var cols: Array = dc.get("colores", ["#7e766a", "#6a5038", "#9a8a6a", "#5a4a3a"])
-	var n := int(dc.get("piezas_por_casilla", 7)) * int(ceil(lado * lado / 1.0))
-	n = mini(n, int(dc.get("piezas_max", 60)))
-	for i in n:
-		var h := (id * 9301 + i * 49297) % 233280
-		var u := float(h % 1000) / 1000.0
-		var w := float((h / 1000) % 1000) / 1000.0
-		var r := sqrt(u) * lado * 0.48
-		var a := w * TAU
-		var s := 0.08 + float((h / 7) % 100) / 100.0 * 0.16 * clampf(lado / 2.0, 1.0, 1.8)
-		var pos := Vector3(cos(a) * r, s * 0.35 * (1.0 - r / (lado * 0.5)) * 2.0, sin(a) * r)
-		var col := Color(str(cols[i % cols.size()]))
-		if i % 3 == 1: # tabla o viga
-			p.append([Meshes.box(s * 3.0, s * 0.35, s * 0.5), Meshes.xf(pos, Vector3(float(h % 30) - 15.0, float(h % 360), float((h / 3) % 20) - 10.0)), col])
-		else:
-			p.append([Meshes.box(s, s * 0.7, s * 0.9), Meshes.xf(pos, Vector3(float(h % 40), float(h % 360), float((h / 5) % 40))), col])
-	p.append([Meshes.cyl(lado * 0.34, lado * 0.4, 0.03, 10), Meshes.xf(Vector3(0, -0.005, 0)), Color(str(dc.get("suelo", "#5e5040")))])
+	var temblor := float(dc.get("temblor_s", 0.35))
+	var dur := float(dc.get("dur_s", 2.2))
+	var parent := node.get_parent()
+	var base := Vector3(node.position.x, node.position.y, node.position.z)
+	_fx.append({"kind": "derrumbe", "node": node, "t": 0.0, "dur": temblor + dur, "temblor": temblor, "temblor_m": float(dc.get("temblor_m", 0.035)),
+		"alto": alto, "hundir": float(dc.get("hundir_pct", 92)) / 100.0, "aplasta": float(dc.get("aplasta_pct", 28)) / 100.0,
+		"eje": Vector3(cos(ang), 0, sin(ang)), "ladeo": deg_to_rad(float(dc.get("ladeo_grados", 11))), "base": base,
+		"golpe": float(dc.get("golpe_pct", 70)) / 100.0, "golpeo": false, "lado": lado, "parent": parent})
+	_polvo(parent, base, lado, dc.get("polvo", {}))
+	# Escombros del material del edificio.
 	var mi := MeshInstance3D.new()
-	mi.mesh = Meshes.merge(p)
-	mi.position = node.position
+	mi.mesh = EstadoEdificio.escombros(lado, id, fams, 1.0, true, ardia)
+	mi.position = base
 	mi.scale = Vector3(1, 0.01, 1)
-	node.get_parent().add_child(mi)
-	var queda := float(dc.get("escombros_s", 30))
+	mi.name = "Escombros"
+	parent.add_child(mi)
+	var queda := float(q.get("escombros_s", 30))
+	# Tope de escombros: con más de max_escombros, los más viejos empiezan a irse ya.
+	var esc: Array = []
+	for f in _fx:
+		if f["kind"] == "escombros":
+			esc.append(f)
+	var sobran := esc.size() + 1 - int(q.get("max_escombros", 24))
+	for i in maxi(0, sobran):
+		esc[i]["queda"] = minf(float(esc[i]["queda"]), float(esc[i]["t"]))
 	_fx.append({"kind": "escombros", "node": mi, "t": 0.0, "dur": queda + float(dc.get("escombros_desvanece_s", 3)), "queda": queda,
-		"crece": float(dc.get("dur_s", 2.4)) * 0.6})
+		"crece_desde": temblor, "crece": dur * 0.85, "fade": -1.0})
+	if ardia:
+		var hc: Dictionary = dc.get("humea", {})
+		var h := EstadoEdificio.emisor(hc, Vector3(0, 0.25, 0), lado)
+		mi.add_child(h)
+		var hs := float(dc.get("humea_s", 14))
+		_fx.append({"kind": "humea", "node": h, "t": 0.0, "dur": hs + float(hc.get("vida_s", 3.0)), "queda": hs})
+	# Trozos que saltan (solo en los presets que los piden).
+	var nt := int(q.get("trozos", 0))
+	if nt > 0:
+		var tc: Dictionary = dc.get("trozos", {})
+		var familias: Dictionary = dc.get("familias", {})
+		for i in mini(nt, int(tc.get("cantidad", 10))):
+			var fam: Dictionary = familias.get(str(fams[i % fams.size()]), {})
+			var cols: Array = fam.get("colores", ["#7e766a"])
+			var s := lerpf(float(tc.get("tam_min", 0.12)), float(tc.get("tam_max", 0.28)), EstadoEdificio._u(id, i * 11))
+			var tr := MeshInstance3D.new()
+			tr.mesh = _caja_unidad()
+			tr.material_override = EstadoEdificio.mat_color(Color(str(cols[i % cols.size()])))
+			tr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var a := EstadoEdificio._u(id, i * 11 + 1) * TAU
+			var r := lado * 0.3 * EstadoEdificio._u(id, i * 11 + 2)
+			tr.position = base + Vector3(cos(a) * r, alto * lerpf(0.4, 0.85, EstadoEdificio._u(id, i * 11 + 3)), sin(a) * r)
+			tr.scale = Vector3(s, s * 0.7, s * 0.85)
+			parent.add_child(tr)
+			var vel := float(tc.get("velocidad", 2.6)) * lerpf(0.5, 1.0, EstadoEdificio._u(id, i * 11 + 4))
+			_fx.append({"kind": "trozo", "node": tr, "t": 0.0, "dur": queda + float(dc.get("escombros_desvanece_s", 3)), "queda": queda,
+				"v": Vector3(cos(a) * vel, float(tc.get("sube", 3.2)) * lerpf(0.4, 1.0, EstadoEdificio._u(id, i * 11 + 5)), sin(a) * vel),
+				"giro": Vector3(EstadoEdificio._u(id, i) * 8.0 - 4.0, EstadoEdificio._u(id, i + 3) * 8.0 - 4.0, EstadoEdificio._u(id, i + 5) * 8.0 - 4.0),
+				"suelo": base.y + s * 0.3, "g": float(tc.get("gravedad", 9.8)), "rebote": float(tc.get("rebote", 0.3)), "s": s, "fade": -1.0})
+
+
+static var _caja: BoxMesh
+
+
+static func _caja_unidad() -> BoxMesh:
+	if _caja == null:
+		_caja = BoxMesh.new()
+		_caja.size = Vector3.ONE
+	return _caja
+
+
+## Una nube de polvo de una sola tanda (GPUParticles, anillo alrededor del pie); se libera sola.
+func _polvo(parent: Node, en: Vector3, lado: float, c: Dictionary) -> void:
+	if parent == null or c.is_empty():
+		return
+	var p := EstadoEdificio.emisor(c, Vector3.ZERO, lado, true)
+	p.position = en + Vector3(0, 0.15, 0)
+	p.emitting = true
+	parent.add_child(p)
+	_fx.append({"kind": "efimero", "node": p, "t": 0.0, "dur": p.lifetime + 0.6})
 
 
 # ---------------------------------------------------------------- Avance de los efectos
 
 func render(delta: float, velocidad: float) -> void:
+	EstadoEdificio.lod(delta) # --- proceso/114 --- topes y LOD del humo y el fuego
 	var keep: Array[Dictionary] = []
 	for f in _fx:
-		var node: Node3D = f["node"]
-		if not is_instance_valid(node):
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if node == null:
 			continue
 		var dt := delta * velocidad
 		f["t"] += dt
@@ -405,27 +536,53 @@ func render(delta: float, velocidad: float) -> void:
 						f["fade"] = fk
 						WorldView._each_geo(node, func(g: GeometryInstance3D) -> void: g.transparency = fk)
 			"derrumbe":
-				var e := k * k
-				node.position.y = float(f["y0"]) - e * float(f["alto"]) * 0.95
-				node.basis = Basis(Vector3.UP.cross(f["eje"]).normalized(), e * float(f["ladeo"])) * Basis.from_scale(Vector3(1.0 + e * 0.08, 1.0 - e * 0.25, 1.0 + e * 0.08))
-				node.position.x += sin(t * 40.0) * 0.01 * (1.0 - k)
-				# Polvo en dos tandas: al empezar y a la mitad de la caída.
-				var s := int(f["soltado"])
-				if s < 2 and k >= (0.0 if s == 0 else 0.45) and view != null:
-					f["soltado"] = s + 1
-					var lado: float = f["lado"]
-					for i in int(f["polvo"]):
-						var a := float(i) / float(f["polvo"]) * TAU + float(s)
-						var r := lado * (0.35 + 0.25 * float(i % 3) / 2.0)
-						view._dust(Vector3(node.position.x, float(f["y0"]), node.position.z) + Vector3(cos(a) * r, 0.1 + float(i % 4) * 0.25, sin(a) * r), float(f["polvo_tam"]) * (1.0 + float(i % 3) * 0.25))
+				var base: Vector3 = f["base"]
+				var tb: float = f["temblor"]
+				if t < tb:
+					var tm := float(f["temblor_m"]) * (t / maxf(tb, 0.01))
+					node.position = base + Vector3(sin(t * 63.0) * tm, 0.0, cos(t * 57.0) * tm)
+				else:
+					var kc := clampf((t - tb) / maxf(0.01, float(f["dur"]) - tb), 0.0, 1.0)
+					var e := kc * kc
+					node.basis = Basis(Vector3.UP.cross(f["eje"]).normalized(), e * float(f["ladeo"])) \
+							* Basis.from_scale(Vector3(1.0 + e * 0.08, 1.0 - e * float(f["aplasta"]), 1.0 + e * 0.08))
+					node.position = base + Vector3(sin(t * 40.0) * 0.012 * (1.0 - kc), -e * float(f["alto"]) * float(f["hundir"]), 0.0)
+					if not bool(f["golpeo"]) and kc >= float(f["golpe"]):
+						f["golpeo"] = true
+						_polvo(f["parent"], base, float(f["lado"]), EstadoEdificio.sec("derrumbe").get("polvo_golpe", {}))
 			"escombros":
+				var c0: float = f["crece_desde"]
 				var crece: float = f["crece"]
-				node.scale = Vector3(1, clampf(t / maxf(0.01, crece), 0.01, 1.0), 1)
+				var sy := clampf((t - c0) / maxf(0.01, crece), 0.01, 1.0)
+				if node.scale.y != sy:
+					node.scale = Vector3(1, sy, 1)
 				var queda: float = f["queda"]
 				if t > queda:
 					var fk := clampf((t - queda) / maxf(0.01, float(f["dur"]) - queda), 0.0, 1.0)
 					(node as GeometryInstance3D).transparency = fk
 					node.position.y -= dt * 0.05
+			"trozo":
+				var vel: Vector3 = f["v"]
+				if vel != Vector3.ZERO:
+					vel.y -= float(f["g"]) * dt
+					node.position += vel * dt
+					var gv: Vector3 = f["giro"]
+					node.rotation += gv * dt
+					if node.position.y <= float(f["suelo"]) and vel.y < 0.0:
+						node.position.y = float(f["suelo"])
+						vel = Vector3(vel.x * 0.5, -vel.y * float(f["rebote"]), vel.z * 0.5)
+						f["giro"] = gv * 0.4
+						if absf(vel.y) < 0.6:
+							vel = Vector3.ZERO
+					f["v"] = vel
+				var queda: float = f["queda"]
+				if t > queda:
+					var fk := clampf((t - queda) / maxf(0.01, float(f["dur"]) - queda), 0.0, 1.0)
+					(node as GeometryInstance3D).transparency = fk
+					node.position.y -= dt * 0.05
+			"humea":
+				if t > float(f["queda"]) and (node as GPUParticles3D).emitting:
+					(node as GPUParticles3D).emitting = false
 		if k >= 1.0:
 			node.queue_free()
 		else:
