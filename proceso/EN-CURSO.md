@@ -15,9 +15,12 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 | 109 · Granjas | Arte e historiadores | Pedido del autor: las granjas están mal comparadas con AoE. **Cambio de rumbo:** una granja común de calidad (parcela, surcos, cultivo con altura y viento, etapas por la comida que queda) con variación barata por pueblo (cultivo y tono); distinta solo donde respalda una mecánica (arrozal de Ayutthaya) |
 | 110 · Brecha AAA | Panel: dirección de arte, técnico, sensación de juego, audio, veteranos | Puntaje 1–10 por área contra el AoE4 y hoja de ruta de 10–15 etapas por impacto y esfuerzo |
 | 111 · Revisión de mecánicas | QA | **Auditoría lista.** Rotas y ya arregladas: el Qhapaq Ñan solo aceleraba en la casilla exacta (+35 % encima, 0 % al lado; el camino no cambiaba nada para un grupo), el potirõ guaraní iba al revés (×1,24 contra ×2), el riego no hacía nada en la roza, la tasa «*» salteaba carne y yerba. **Decisiones del autor (C-144 a C-147):** que la Iglesia, el Mocambo de guerra, la Remonta y la Qollqa hagan lo que prometen; el camino no acelera al enemigo, se puede dañar y destruir (como los acueductos bizantinos), con banda de influencia ancha, preferencia en la ruta y **mejoras por edad con aspecto propio** (tierra, borde de piedra, empedrado con drenaje, Qhapaq Ñan completo con tambos y chaskis). Funcionan bien: mit'a, fama, ruka, relevo, sigilo, altura, defensa del centro, carga, boleadoras, galgas, sitios, comercio, asedio |
-| 112 · Lo común y lo propio | Dirección, sistemas, esports, arte, técnico, historiadores | **Decisión del autor:** ir por el camino del AoE4, una base común grande que se lee igual (centros, cuarteles, arquerías) y unas pocas cosas propias por pueblo, distintas entre pueblos, sin copiar al AoE4. Matriz de hoy, ruido o firma, modelo meta, cuánto cambia y cuánto hay que remodelar, plan por etapas |
 | 113 · Respuesta y jugo | Sensación de juego, audio, efectos | Respuesta a cada orden (sonido y marca), producción, golpes, daño de edificios, mezcla y opciones de accesibilidad |
 | 114 · Obra y derrumbe | Arte técnico | Obra por etapas (cimiento, andamio, paredes), daño por umbrales de vida, derrumbe con escombros; sistema genérico para todos los edificios |
+
+## Terminadas hoy
+
+- **112 · Lo común y lo propio** ([carpeta](112-comun-y-propio/README.md), [diseño](../docs/diseno/33-comun-y-propio.md)): 55 elementos × 6 pueblos; 56 diferencias que son ruido, 26 firmas que quedan; base común de 15 edificios y 13 líneas de tropa; 11 modelos a re-siluetear y 5–8 nuevos, sin créditos de Meshy; plan en 5 etapas. **Esperan tu decisión: C-148 (aprobar el plan) a C-159** en la página de consultas.
 
 ## Últimas decisiones del autor (2026-12-10)
 
