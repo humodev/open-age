@@ -41,7 +41,44 @@ Medida contra el árbol de `main` al empezar (35f80d3d), leyendo el código y en
 
 ## Paso a paso
 
-PASOS
+### 1 · La orden: capa de foley por acción
+
+`src/game/controller.gd`, `respuesta.gd`, `audio.gd`, `data/respuesta.json → sonido.accion`.
+
+- El clic derecho calcula la acción con **la misma regla que el cursor** (`Controller._accion_blanco`: mover, atacar, recolectar_…, construir, reparar, refugio, depositar) y se la pasa al sonido. Atacar-mover, patrulla, atacar el suelo y «refugio» desde la grilla ahora también suenan (antes, callados).
+- `GameAudio.orden(función, acción)`: el **instrumento del pueblo** de siempre (dice de quién es; `proceso/24`) y, debajo, la **capa de foley** de la acción (−9 dB, variación de tono ±6 %), con su espera de 0,12 s: cuarenta elegidas dan **un** sonido.
+- Si la acción es «no» (el ariete contra gente, el refugio lleno), suena el **error** en lugar del acuse.
+
+### 2 · Producción y economía
+
+`world_view.gd` (`_aparece`, `_obra_lista`), `audio.gd` (`_jugo_mundo`), `ui/mundo_capa.gd`, `data/vista_combate.json → jugo`.
+
+- **Unidad que sale**: cuatro nubecitas a los pies (si se ve y está cerca de la pantalla) y, si es propia, tela y un paso en el lugar (voz 3D, tope 2).
+- **Obra terminada**: polvo alrededor de la huella (tres nubes por casilla de lado, hasta 14), además del «pop» y del martillo con campana de siempre.
+- **Entrega**: un tic de cuentas o tablita a −19 dB, uno cada 0,6 s como mucho, y el +N de siempre con sus valores en datos y la opción «Números de recursos al entregar».
+- Investigación y edad: sus sonidos ya estaban; ahora **realzan** (paso 5).
+
+### 3 · Combate
+
+`efectos_combate.gd`, `world_view.gd`, `rts_camera.gd`, `main.gd`.
+
+- **Muerte sin quejidos**: la lista `sonido.muerte` era de «death pain grunts»; ahora es el cuerpo que cae (golpes sordos filtrados) y, con 70 % de probabilidad, el arma que se suelta según `golpe.arma_material` (madera o metal; los de cuerpo y piedra no sueltan nada que suene). Los quejidos viejos quedan solo en el camino sin vista (`audio.gd → WORLD`), que el juego no usa.
+- **Sangre opcional** (`EfectosCombate.sangre`): dos gotas oscuras (#5e1c17) de 6 cm que caen en medio segundo, en golpes y tiros a gente que se ve. **Apagada de fábrica**; Opciones → «Sangre (sutil)».
+- **Sacudida** (`RtsCamera.sacudir`): la vista emite `sacudida` con el asedio que cae (suceso `area` y la piedra que llega) y con el derrumbe; la cámara tiembla solo si pasa a menos de `zoom × 0,7` del centro, con fuerza que baja con la distancia (asedio 0,09, derrumbe 0,16, tope 0,22 casillas a zoom 28), 19 Hz y decae en ~0,3 s. Mueve el plano de la imagen (`h_offset`, `v_offset`), no el foco. No en el fondo del menú. Opciones → «Sacudida de cámara».
+- El destello del golpe, la reacción y las chispas por material ya estaban (`proceso/72`); el destello y el fogonazo se apagan con «Destellos».
+
+### 4 · Edificios dañados
+
+`data/arte_pulido.json → danio`: humo bajo el **50 %** (antes 66) y humo con fuego bajo el **25 %** (antes 33), lo pedido. El polvo del derrumbe ya estaba (`proceso/71`); suma la sacudida.
+
+### 5 · Mezcla y accesibilidad
+
+`audio.gd`, `ui/opciones.gd`, `data/vista_combate.json → mezcla.realce`.
+
+- **Realce**: la fanfarria, la alarma del pueblo, las alertas de ataque (`alerta_*`, `aviso_sitios`), la campana y el aviso de edad propio bajan la música 9 dB, el ambiente 8 y el mundo 6 (por la fuerza de cada uno), entran en 0,06 s, se quedan 1,4 s y vuelven en 1,2 s. La interfaz no baja. Se suma al «duck» de la pelea de `proceso/72`.
+- **Interfaz** con su volumen (antes iba con los efectos).
+- Opciones → Pantalla: «Destellos», «Sacudida de cámara», «Sangre (sutil)», «Números de recursos al entregar», con su ayuda; se guardan y «Restablecer» las vuelve a fábrica (sangre apagada).
+- Para las capturas: `--sangre=1`, `--sacudida=0`, `--destellos=0`; y la escena `--demo=jugo` (dos casas enemigas dañadas, asedio propio si el pueblo lo tiene, dos grupos que chocan, una obra casi lista y un cuartel que entrena).
 
 ## Sonidos nuevos
 
@@ -61,16 +98,54 @@ PASOS
 
 Ninguna voz. La identidad de cada pueblo sigue en su instrumento (la orden, la fanfarria, la alarma, el entrenado: `proceso/24`, 4g y 4h), que suena arriba de la capa de foley. Kenney sigue respondiendo 403 a la bajada automática (como en `proceso/93`): no hizo falta.
 
-CAPTURAS
+## Capturas (antes · después)
+
+`--demo=jugo --civ=tawantinsuyu --nofog --seed=7`, 1920 × 1020, una por segundo de juego (`--serie`), recortes reducidos al 60 %. El «antes» es el mismo árbol con `jugo.aparece` y `jugo.obra_lista` apagados y sin sacudida (el humo y el fuego ya usan los umbrales nuevos en los dos). Crudos fuera del repositorio (`/home/humodev/_01_Projects/raices_113_crudo/`).
+
+**La obra se termina** (t = 2–5 s): arriba sin nada; abajo, el polvo alrededor de la casa en el segundo en que se termina, que se va enseguida.
+
+![Obra terminada, antes arriba y después abajo](capturas/tira_obra_terminada.jpg)
+
+**El asedio voltea una casa enemiga** al 22 %: humo y fuego, polvo y escombros (de `proceso/71`, igual en las dos). Abajo la cámara además tiembla (en el cuadro de los 8 s se ve el corrimiento de unos píxeles; en movimiento se siente más que se ve).
+
+![Derrumbe, antes arriba y después abajo](capturas/tira_derrumbe.jpg)
+
+**La pelea**, arriba sin sangre (de fábrica) y abajo con «Sangre (sutil)»: dos gotas oscuras por golpe que caen en medio segundo; en una captura casi no se ven, como se buscaba.
+
+![Pelea, sin y con sangre](capturas/tira_pelea_sangre.jpg)
+
+![La escena a los 8 s](capturas/escena_jugo_8s.jpg)
 
 ## Pruebas
 
-PRUEBAS
+Después de fusionar `main` (salidas en `pruebas/`):
+
+| Prueba | Resultado |
+|---|---|
+| `tests/test_determinism.gd` | **DETERMINISMO: OK**, hash **827098674** (igual) |
+| `tests/bench.gd` | 200 unidades, 600 ticks: promedio 5,46 ms, peor 59 ms (presupuesto 100) |
+| `tests/combate_vista.gd` | RESULTADO: OK |
+| `tests/test_opciones.gd` | OPCIONES: OK |
+| `tests/test_paleta.gd` | PALETA: OK |
+| `tests/sonido_civ.gd` | RESULTADO: OK (antes de fusionar) |
+| `tests/jugo.gd` (nueva) | RESULTADO: OK: 23 sonidos cargan y son cortos, muerte sin quejidos, las 10 acciones del cursor con capa, 40 órdenes → 1 capa, realce que baja la música y vuelve, sacudida solo cerca, nunca con un golpe común ni con la opción apagada, polvo al salir y al terminar, sangre y destellos según Opciones, ida y vuelta de las opciones |
+| Autotest con ventana, `--autotest --civ=palmares --terreno=llano` | **AUTOTEST: OK**, 262 controles, sin `SCRIPT ERROR` (ver tropiezos) |
+
+Captura del juego a los 3 s (Palmares, llano): ![Palmares a los 3 s](capturas/captura_palmares_3s.jpg)
 
 ## Tropiezos
 
-TROPIEZOS
+- **La sacudida y el autotest.** La primera corrida del autotest falló en tres controles de la huella fantasma de `fluidez 2`: el autotest tira una casa propia a unas casillas de la cámara, el derrumbe sacudía la imagen, y el punto de pantalla que calcula un cuadro no era el mismo dos cuadros después. Con `--sacudida=0` esos tres pasan. Dos arreglos: `RtsCamera.ground_at` calcula con la cámara quieta (el punto del clic no tiembla aunque la imagen sí) y el autotest corre sin sacudida (mide la puntería del mouse cuadro a cuadro). Después, **AUTOTEST: OK** a la primera. En la corrida sin sacudida falló una vez el «aviso anticipado de población» (temporización; pasó en las otras dos).
+- **Palmares no tiene asedio** (`sin_unidades: catapulta`): la escena `--demo=jugo` se cortaba al crear la catapulta. Ahora solo la pone si el pueblo la tiene, y las tiras se sacaron con Tawantinsuyu.
+- `seq` con la configuración regional en español escribe «1,5»: la lista de `--serie` salía rota (95 capturas). Con `LC_ALL=C`, una por segundo.
+- El nombre `b` ya estaba en `_demo`: la escena nueva usa `jb`, `jc`, `jfoe`.
+- La prueba nueva tenía una cámara viva cuando miraba el polvo, y la vista recorta por el cuadro de la cámara: se quita antes.
+- Kenney sigue con 403 a la bajada automática: alcanzó con los paquetes CC0 de OpenGameArt que ya estaban bajados.
+- En una captura la sangre casi no se ve (dos gotas de 6 cm que duran medio segundo): es lo buscado («restringida»). La sacudida tampoco se aprecia en cuadros sueltos.
+- Falta: una tira de la unidad que sale (el cuartel de la escena quedó fuera del cuadro; lo cubre `tests/jugo.gd`) y un video corto con sonido para escuchar la mezcla.
 
 ## Commits
 
-COMMITS
+- `c51ca0c7` Proceso 113 (en curso): respuesta y jugo
+- `4330bc73` Merge main en la etapa 113
+- el de este cierre: arreglos del autotest, escena `--demo=jugo`, capturas, pruebas e índice

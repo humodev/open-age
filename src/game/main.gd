@@ -162,6 +162,14 @@ func _opciones_al_arrancar() -> void:
 		Opciones.texto_grande = _args["texto"] == "grande"
 	if _args.has("barras"):
 		Opciones.barras_siempre = _args["barras"] == "1"
+	if _args.has("sangre"): # --- proceso/113 --- para las capturas (--sangre=1, --sacudida=0, --destellos=0)
+		Opciones.sangre = _args["sangre"] == "1"
+	if _args.has("sacudida"):
+		Opciones.sacudida = _args["sacudida"] == "1"
+	elif _args.has("autotest"): # el autotest mide la puntería del mouse cuadro a cuadro: con la cámara quieta
+		Opciones.sacudida = false
+	if _args.has("destellos"):
+		Opciones.destellos = _args["destellos"] == "1"
 	if _args.has("efectos"): # --- proceso 72 --- --efectos=alta|baja
 		Opciones.efectos_calidad = str(_args["efectos"])
 	if _args.has("nombres"): # --- aprender ---
@@ -1089,10 +1097,11 @@ func _demo(kind: String) -> void:
 			var casa := sim.spawn_building("casa", jfoe, jc.x + 6, jc.y - 4 + k * 5, true)
 			casa.hp = casa.hp_max * (45 if k == 0 else 22) / 100
 			casas.append(casa.id)
-		var mios := []
-		for k in 2:
-			mios.append(sim.spawn_unit("catapulta", local, (jc.x - 6) * 1000 + 500, (jc.y - 2 + k * 3) * 1000 + 500).id)
-		sim.push_command({"t": "target", "player": local, "ids": mios, "target": casas[0]})
+		if sim.dp(local).unidades.has("catapulta"): # (Palmares no tiene asedio)
+			var mios := []
+			for k in 2:
+				mios.append(sim.spawn_unit("catapulta", local, (jc.x - 6) * 1000 + 500, (jc.y - 2 + k * 3) * 1000 + 500).id)
+			sim.push_command({"t": "target", "player": local, "ids": mios, "target": casas[0]})
 		var grupos := [[], []]
 		for pid in 2:
 			var quien: int = local if pid == 0 else jfoe

@@ -16,7 +16,7 @@ ok    cuarenta órdenes en el mismo cuadro: una capa (1)
 ok    después de la espera, la siguiente suena (juntar)
 ok    la alarma realza: la mezcla baja (0.98)
 ok    la música baja con el realce (-8.8 dB)
-FALLA y vuelve (0.11)
+ok    y vuelve (0.00)
 ok    una orden no realza
 ok    un derrumbe cerca sacude
 ok    la imagen se mueve
@@ -24,14 +24,14 @@ ok    y se calma sola
 ok    lejos del centro, no
 ok    un golpe común, no
 ok    con «Sacudida de cámara» apagada, nunca
-FALLA la unidad que sale levanta polvo
-FALLA el edificio terminado echa polvo (0 → 0)
+ok    la unidad que sale levanta polvo
+ok    el edificio terminado echa polvo (4 → 10)
 ok    sin la opción, no hay sangre
 ok    con «Sangre», dos gotas
 ok    con «Destellos» apagado, el blanco no se aclara
 ok    prendido, sí
 ok    restablecer: de fábrica (sangre apagada)
 ok    se guardan y se recuperan
-RESULTADO: 3 FALLAS
+RESULTADO: OK
 WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2536)

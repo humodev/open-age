@@ -177,8 +177,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Punto del suelo bajo una posición de pantalla.
 func ground_at(screen: Vector2) -> Vector3:
+	# --- proceso/113 --- con la cámara quieta: la sacudida no corre el punto del clic
+	var hv := Vector2(cam.h_offset, cam.v_offset)
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
 	var o := cam.project_ray_origin(screen)
 	var d := cam.project_ray_normal(screen)
+	cam.h_offset = hv.x
+	cam.v_offset = hv.y
 	if absf(d.y) < 0.0001:
 		return focus
 	# Intersección con el terreno: punto fijo sobre la altura suavizada.
