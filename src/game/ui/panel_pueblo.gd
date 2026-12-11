@@ -153,7 +153,8 @@ func _engine_lines(dd: SimData) -> Array[String]:
 		out.append("No entrenás aldeanos: cada %d de %s llega una persona sola, si tenés lugar de población." % [ac["costo"], C.res_name(hud.sim, hud.local, ac["recurso"]).to_lower()])
 	if m.has("caminos"):
 		var cm: Dictionary = m["caminos"]
-		out.append("Caminos: quien los recorre va %d %% más rápido, y los edificios unidos a la %s por caminos producen %d %% más rápido." % [cm["velocidad_pct"], capital.to_lower(), cm["bono_conectado_pct"]])
+		var pe: Array = cm.get("por_edad", [{"velocidad_pct": 0}])
+		out.append("Caminos: tu gente y la de tus aliados los recorre de %d %% (edad I) a %d %% (edad IV) más rápido, y los edificios unidos a la %s por caminos producen %d %% más rápido. El enemigo no se acelera; un tramo roto corta el camino hasta que lo reparás." % [int(pe[0]["velocidad_pct"]), int(pe[pe.size() - 1]["velocidad_pct"]), capital.to_lower(), cm["bono_conectado_pct"]])
 	if m.has("obra_colectiva"):
 		out.append("Trabajo colectivo: cada aldeano de más en una obra suma %d %% (en los demás pueblos, cada uno suma menos)." % m["obra_colectiva"]["pct_por_constructor"])
 	if m.has("saqueo"):

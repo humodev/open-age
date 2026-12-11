@@ -123,7 +123,7 @@
     "planeada": { "relleno_alfa": 0.07, "rayado": 0.45, "borde_alfa": 0.6 },
     "rumbo": { "ancho": 0.07, "alfa": 0.7, "punta": 0.6, "texto_alfa": 0.75 },
     "bengala": { "ancho": 0.07, "alfa": 0.85, "radio_min": 0.6, "radio_max": 2.8 },
-    "_doc_barras": "Barras de vida y de obra (src/game/overlay.gd): fondo_alfa (y en batallas grandes), propia (la vida propia llena; baja hacia el malo), mezcla (hacia el tono de la escena), edificio_ancho_px y edificio_alto_px a zoom 40, obra_alto_px.",
+    "_doc_camino": "proceso/111: estela del Qhapaq Ñan. La tropa propia que va más rápido por el camino o su banda deja dos trazos cortos de pincel detrás, que nacen transparentes: `largo` y `ancho` en casillas, `alfa`, `color` (el polvo del camino) y `max` estelas por cuadro.", "camino": {"color": "d9bf86", "alfa": 0.34, "largo": 0.75, "ancho": 0.028, "max": 60}, "_doc_barras": "Barras de vida y de obra (src/game/overlay.gd): fondo_alfa (y en batallas grandes), propia (la vida propia llena; baja hacia el malo), mezcla (hacia el tono de la escena), edificio_ancho_px y edificio_alto_px a zoom 40, obra_alto_px.",
     "barras": { "fondo_alfa": 0.38, "fondo_alfa_grande": 0.55, "mezcla": 0.18, "edificio_ancho_px": 46, "edificio_alto_px": 4, "obra_alto_px": 2 }
   },
   "frases_ia": {

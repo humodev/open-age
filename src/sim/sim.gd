@@ -190,6 +190,7 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 			if enemies(pid, q):
 				bits |= 1 << (q + 1)
 		_foe_bits.append(bits)
+	_road_setup() # --- proceso/111 ---
 	_generate_map()
 	_civ_landscape()
 	_update_players()
@@ -202,6 +203,26 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 			for i in g.size():
 				if g[i] == 0:
 					g[i] = 1
+
+
+## --- proceso/111 --- Caminos en la grilla: la banda más ancha de los datos (para las cuentas
+## de la grilla), la parte del bono que da la banda, la ruta que los aprovecha
+## (reglas.movimiento.camino_banda y camino_ruta) y el bono y la banda de cada jugador en la I.
+## Después, SimMods.road_age los pone al día con la edad de cada dueño.
+func _road_setup() -> void:
+	var mv: Dictionary = data.reglas["movimiento"]
+	var band: Dictionary = mv.get("camino_banda", {})
+	var bmax := int(band.get("casillas", 0))
+	for p in players:
+		var dd := data.for_civ(p["civ"])
+		if dd.has_mod("caminos"):
+			for ed: Dictionary in dd.mod("caminos").get("por_edad", []):
+				bmax = maxi(bmax, int(ed.get("banda", 0)))
+	map.road_band_max = bmax
+	map.road_band_pct = int(band.get("pct", 100))
+	map.road_cfg = mv.get("camino_ruta", {})
+	for pid in players.size():
+		mods.road_age(pid)
 
 
 ## C-50 a: población máxima de la partida (opts.pob_max, del menú; si no, reglas.pob_max).
@@ -1352,7 +1373,9 @@ func _apply_effects(pid: int, efectos: Array) -> void:
 	for ef: Dictionary in efectos:
 		match ef["tipo"]:
 			"tasa":
-				var keys: Array = ["alimento", "granja", "madera", "piedra", "riqueza"] if ef["recurso"] == "*" else [ef["recurso"]]
+				# --- proceso/111 --- «*» es toda la recolección: también la caza y la carne (`carne`) y la
+				# yerba (`yerba`); la roza guaraní ya suma la de las granjas (ver _do_gather).
+				var keys: Array = ["alimento", "granja", "madera", "piedra", "riqueza", "carne", "yerba"] if ef["recurso"] == "*" else [ef["recurso"]]
 				for k in keys:
 					_add_mod(pid, "tasa:" + k, ef["pct"])
 			"carga":
@@ -1375,8 +1398,10 @@ func _apply_effects(pid: int, efectos: Array) -> void:
 				for l in ef.get("lineas", []):
 					_add_mod(pid, "vida_l:" + l, ef["pct"])
 			"velocidad_pct":
-				for f in ef["funciones"]:
+				for f in ef.get("funciones", []):
 					_add_mod(pid, "vel:" + f, ef["pct"])
+				for ty in ef.get("tipos", []): # --- proceso/111 --- por tipo (la Remonta: los jinetes)
+					_add_mod(pid, "vel_t:" + str(ty), ef["pct"])
 			"edificio_vida_pct":
 				# --- paso 4 --- `tipos`: solo esos edificios (la fortaleza reforzada)
 				if ef.has("tipos"):
@@ -1499,7 +1524,7 @@ func _apply_stats(e: SimEntity) -> void:
 		e.hp = maxi(1, e.hp * new_max / e.hp_max)
 	e.hp_max = new_max
 	if e.is_unit():
-		e.speed = int(e.def["velocidad"]) * (100 + mod(e.owner, "vel:" + e.fn) + aura_mod(e, "vel:" + e.fn)) / 100 * int(data.reglas.get("velocidad_pct", 100)) / 100 * tick_ms / 1000
+		e.speed = int(e.def["velocidad"]) * (100 + mod(e.owner, "vel:" + e.fn) + mod(e.owner, "vel_t:" + e.type) + aura_mod(e, "vel:" + e.fn)) / 100 * int(data.reglas.get("velocidad_pct", 100)) / 100 * tick_ms / 1000
 
 
 func _cmd_rally(pid: int, bid: int, x: int, y: int, target_id: int) -> void:
@@ -1844,7 +1869,7 @@ func _split_aura(efectos: Array) -> Array:
 				for l in ef.get("lineas", []):
 					aura["vida_l:" + l] = int(aura.get("vida_l:" + l, 0)) + int(ef["pct"])
 			"velocidad_pct":
-				for f in ef["funciones"]:
+				for f in ef.get("funciones", []):
 					aura["vel:" + f] = int(aura.get("vel:" + f, 0)) + int(ef["pct"])
 			"ataque_pct":
 				for l in ef["lineas"]:
@@ -2494,7 +2519,10 @@ func _do_gather(e: SimEntity) -> void:
 		if tkey == "":
 			tkey = "tasa:" + rate_key
 			_tasa_keys[rate_key] = tkey
-		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
+		# --- proceso/111 --- Una granja con tasa propia (la roza guaraní) es una granja: las mejoras
+		# de las granjas (riego) también le valen. Antes los guaraníes compraban riego sin efecto.
+		var farm_extra := mod(e.owner, "tasa:granja") if t.cat == SimEntity.Cat.BUILDING and rate_key != "granja" else 0
+		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + farm_extra + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
 		if t_res and t.type == "riqueza":
 			e.rate_t = -1
 		else:
