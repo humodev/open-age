@@ -70,9 +70,8 @@ func setup(s: Sim, c: RtsCamera, controller: Controller, local_player: int) -> v
 		_niebla.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var sm := ShaderMaterial.new()
 		sm.shader = _SHADER_NIEBLA
-		if Palette.claro(): # --- proceso 91 --- la niebla en sepia sobre el papel (hud_estilo.claro.minimapa_niebla)
-			sm.set_shader_parameter("color_niebla", Color(str(Hud.MARCO.cfg().get("claro", {}).get("minimapa_niebla", "000000"))))
 		_niebla.material = sm
+		_niebla_estilo() # --- proceso 115 ---
 		_niebla.draw.connect(_draw_niebla)
 		add_child(_niebla)
 	_suelo = PackedByteArray()
@@ -127,6 +126,23 @@ func _draw_niebla() -> void: # --- proceso/98 --- sin esperar al hilo: la textur
 	_niebla.draw_set_transform_matrix(_xf())
 	var n := float(sim.map.n)
 	_niebla.draw_texture_rect(view._fog_tex, Rect2(0, 0, n, n), false)
+
+
+## --- proceso 115 --- El color de la niebla del minimapa sale del estilo de la niebla de la vista
+## (WorldView.niebla_cfg → minimapa); sin estilo, el de antes (sepia con el HUD claro, proceso 91).
+var _niebla_ver := -1
+
+
+func _niebla_estilo() -> void:
+	_niebla_ver = WorldView.niebla_ver
+	var sm := _niebla.material as ShaderMaterial
+	var mn: Dictionary = WorldView.niebla_cfg().get("minimapa", {})
+	if not mn.is_empty():
+		sm.set_shader_parameter("color_niebla", Color.html(str(mn.get("color", "#000000"))))
+		sm.set_shader_parameter("a_sin_explorar", float(mn.get("sin_explorar", 235)))
+		sm.set_shader_parameter("a_explorado", float(mn.get("explorado", 120)))
+	elif Palette.claro():
+		sm.set_shader_parameter("color_niebla", Color(str(Hud.MARCO.cfg().get("claro", {}).get("minimapa_niebla", "000000"))))
 
 
 func _rebuild_fog() -> void:
@@ -256,6 +272,8 @@ func _process(delta: float) -> void:
 	# --- proceso 79 --- la niebla es la textura de la vista (se sube cada 0,1 s): solo se
 	# redibujan las capas de atrás si el minimapa giró o cambió de tamaño.
 	var xf := _xf()
+	if _niebla_ver != WorldView.niebla_ver: # --- proceso 115 --- cambió el estilo de la niebla
+		_niebla_estilo()
 	if xf != _xf_capas:
 		_xf_capas = xf
 		_fondo.queue_redraw()

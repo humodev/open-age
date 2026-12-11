@@ -2,7 +2,8 @@ class_name BaseLinda
 extends RefCounted
 ## La base linda (frente 7 de fluidez, proceso/30-fluidez/08-base-linda.md). Solo vista: lee la
 ## simulación y nunca la toca. Números en data/arte_base.json.
-##   · tierra pisada por donde más caminan los aldeanos (mapa de tránsito en el suelo);
+##   · sendas de tierra por donde más se camina, que se borran sin uso (mapa de tránsito en el
+##     suelo; proceso/115, data/ambiente.json → sendas);
 ##   · pilas de recurso junto a lo que recibe depósitos, según lo guardado ahí;
 ##   · granjas que cambian con el cultivo (brote, verde, espiga, maduro; barbecho sin trabajar);
 ##   · tocones de los árboles talados;
@@ -16,7 +17,10 @@ var us := 0 # tiempo acumulado (µs) en render, para medir
 
 # Tierra pisada
 var _transito := PackedInt32Array()
-var _pintado := PackedByteArray() # escalón de tierra ya pintado (de 0 a 32)
+var _pintado := PackedByteArray() # escalón de senda ya pintado (de 0 a 32)
+var _activos := {} # --- proceso 115 --- píxel -> true: los que tienen tránsito (para que decaiga)
+var _t_decae := 0
+var _sendas := {}
 var _res := 0
 var _ultimo := {} # id -> índice del píxel del último muestreo
 var _t_pisada := 0
@@ -53,6 +57,7 @@ func setup(v: WorldView) -> void:
 	_res = sim.map.n * WorldView.SPLAT_RES
 	_transito.resize(_res * _res)
 	_pintado.resize(_res * _res)
+	_sendas = Ambiente.of(sim.skin).get("sendas", {})
 	_modo_banderas = CivMeshes.banderas_modo()
 	var tc: Dictionary = cfg.get("tocones", {})
 	_tocones = MultiMesh.new()
@@ -117,11 +122,15 @@ func rehacer_cultivo(id: int) -> void:
 func render(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	var ms := _ms()
-	var pc: Dictionary = cfg.get("pisada", {})
-	var paso := int(pc.get("muestreo_ms", 250))
+	var pc := _sendas # --- proceso 115 --- (antes arte_base.json → pisada)
+	var paso := int(pc.get("muestreo_ms", 300))
 	if ms - _t_pisada >= paso:
 		_pisar(mini(4 * paso, ms - _t_pisada) * 1.0 / paso, pc)
 		_t_pisada = ms
+	var dpaso := int(pc.get("decae_ms", 4000))
+	if ms - _t_decae >= dpaso:
+		_decaer(mini(8 * dpaso, ms - _t_decae) * 1.0 / dpaso, pc)
+		_t_decae = ms
 	_t_subir += delta
 	if _sucio and _t_subir * 1000.0 >= float(pc.get("subir_ms", 2000)):
 		_t_subir = 0.0
@@ -149,23 +158,26 @@ func render(delta: float) -> void:
 
 # ---------------------------------------------------------------- Tierra pisada
 
-## Suma tránsito en el píxel de cada aldeano visible que se movió desde el muestreo anterior.
-## `k`: cuántos muestreos representa (con el juego rápido pasan varios entre cuadro y cuadro).
-## Barato: todo en arreglos empaquetados; la imagen se toca solo cuando un píxel sube un escalón
-## (1/32 de tierra), y se sube a la placa cada subir_ms.
+## Suma tránsito en el píxel de cada unidad visible que se movió desde el muestreo anterior (los
+## aldeanos al 100 %, el resto a militar_pct), y una parte en los ocho vecinos: el ancho mínimo de
+## la senda. `k`: cuántos muestreos representa (con el juego rápido pasan varios entre cuadro y
+## cuadro). Barato: todo en arreglos empaquetados; la imagen (canal A del splat) se toca solo cuando
+## un píxel cambia de escalón (1/32) y se sube a la placa cada subir_ms. Solo vista (proceso/115).
 func _pisar(k: float, pc: Dictionary) -> void:
 	var img: Image = view._splat_img
 	if img == null:
 		return
-	var suma := int(float(pc.get("por_paso", 4)) * k)
-	var vec := suma * int(pc.get("vecino_pct", 50)) / 100
-	var umbral := int(pc.get("umbral", 60))
-	var lleno := maxi(umbral + 1, int(pc.get("lleno", 700)))
-	var tope := int(float(pc.get("fuerza_pct", 72)) * 32.0 / 100.0) # en escalones de 1/32
-	var sr := WorldView.SPLAT_RES
+	var suma_a := int(float(pc.get("por_paso", 10)) * k)
+	var suma_m := suma_a * int(pc.get("militar_pct", 30)) / 100
+	var vpct := int(pc.get("vecino_pct", 45))
+	var tope := int(float(pc.get("lleno", 520)) * float(pc.get("tope_pct", 160)) / 100.0)
 	var res := _res
+	var sr := WorldView.SPLAT_RES
 	for e in sim.actives:
-		if not e.is_unit() or not e.def.has("tasa"):
+		if not e.is_unit():
+			continue
+		var suma := suma_a if e.def.has("tasa") else suma_m
+		if suma <= 0:
 			continue
 		var px := e.x * sr / 1000
 		var py := e.y * sr / 1000
@@ -178,22 +190,47 @@ func _pisar(k: float, pc: Dictionary) -> void:
 			continue
 		if (e.owner != view.local and view.fog_state(e) != 2) or sim.map.is_water(e.x / 1000, e.y / 1000):
 			continue
-		for j in 5:
-			var q := i + (0 if j == 0 else (1 if j == 1 else (-1 if j == 2 else (res if j == 3 else -res))))
-			var t := _transito[q] + (suma if j == 0 else vec)
+		var vec := suma * vpct / 100
+		for j in 9:
+			var d: Vector2i = _VEC[j]
+			var q: int = i + d.y * res + d.x
+			var t := mini(tope, _transito[q] + (suma if j == 0 else (vec if j < 5 else vec / 2)))
 			_transito[q] = t
-			if t <= umbral:
-				continue
-			var lv := mini(tope, tope * (t - umbral) / (lleno - umbral))
-			if lv <= _pintado[q]:
-				continue
-			_pintado[q] = lv
-			var c := img.get_pixel(q % res, q / res)
-			var r := float(lv) / 32.0
-			if r > c.r:
-				c.r = r
-				img.set_pixel(q % res, q / res, c)
-				_sucio = true
+			_activos[q] = true
+			_pintar(img, q, t, pc)
+
+
+const _VEC := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
+
+
+## El escalón de senda del píxel `q` con tránsito `t` (sube y baja).
+func _pintar(img: Image, q: int, t: int, pc: Dictionary) -> void:
+	var umbral := int(pc.get("umbral", 50))
+	var lleno := maxi(umbral + 1, int(pc.get("lleno", 520)))
+	var lv := 0 if t <= umbral else mini(32, 32 * (t - umbral) / (lleno - umbral))
+	if lv == _pintado[q]:
+		return
+	_pintado[q] = lv
+	var c := img.get_pixel(q % _res, q / _res)
+	c.a = float(lv) / 32.0
+	img.set_pixel(q % _res, q / _res, c)
+	_sucio = true
+
+
+## Lo que no se pisa se borra de a poco: cada decae_ms el tránsito pierde decae_pct (`k` pasos).
+func _decaer(k: float, pc: Dictionary) -> void:
+	var img: Image = view._splat_img
+	if img == null or _activos.is_empty():
+		return
+	var f := pow(1.0 - float(pc.get("decae_pct", 4)) / 100.0, k)
+	for q: int in _activos.keys():
+		var t := int(float(_transito[q]) * f)
+		if t < 2:
+			t = 0
+			_activos.erase(q)
+		_transito[q] = t
+		_pintar(img, q, t, pc)
 
 
 # ---------------------------------------------------------------- Pilas

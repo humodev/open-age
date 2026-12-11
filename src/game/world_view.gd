@@ -606,15 +606,18 @@ func _build_splat() -> void:
 			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
 				if map.is_water(tx + d.x, ty + d.y):
 					wet = maxf(wet, 1.0 - (absf(d.x) + absf(d.y)) * 0.3)
-			_splat_img.set_pixel(x, y, Color(0.0, wet, clampf(dry + map.h_at(tx, ty) * 0.12, 0.0, 1.0), 1.0))
-	# Tierra pisada alrededor de cada base inicial.
+			# --- proceso 115 --- A: las sendas que forma el tránsito (BaseLinda), de cero.
+			_splat_img.set_pixel(x, y, Color(0.0, wet, clampf(dry + map.h_at(tx, ty) * 0.12, 0.0, 1.0), 0.0))
+	# Tierra pisada alrededor de cada base inicial (y el pasto gastado alrededor: proceso 115).
 	for b in sim.bases.slice(0, sim.players.size()):
+		_paint_wear(Vector2(b.x + 2, b.y + 2), 6.5)
 		_paint_dirt(Vector2(b.x + 2, b.y + 2), 6.5, 0.85)
 	_splat_tex = ImageTexture.create_from_image(_splat_img)
 	ground_mat.set_shader_parameter("splat", _splat_tex)
 	# Segunda mezcla: R manchas de pasto alto (las mismas que usa el detalle), G pedregal
 	# al pie de los peñascos.
-	var img2 := Image.create(res, res, false, Image.FORMAT_RG8)
+	var img2 := Image.create(res, res, false, Image.FORMAT_RGBA8)
+	var cerca := _cerca_de_recursos(res) # --- proceso 115 --- B cascajo, A suelo desnudo
 	var lush := DetalleSuelo.lush_noise(sim.skin)
 	var lush_k := Ambiente.pct(Ambiente.of(sim.skin)["detalle"]["pasto_alto"])
 	var rocks: Array[Vector2i] = []
@@ -639,8 +642,60 @@ func _build_splat() -> void:
 			var l := DetalleSuelo.lush_at(lush, fx, fy, lush_k)
 			if map.is_water(int(fx), int(fy)):
 				l = 0.0
-			img2.set_pixel(x, y, Color(l, scree[int(fy) * n + int(fx)], 0.0))
+			var i2 := y * res + x
+			img2.set_pixel(x, y, Color(l, scree[int(fy) * n + int(fx)], cerca[0][i2], cerca[1][i2]))
 	ground_mat.set_shader_parameter("splat2", ImageTexture.create_from_image(img2))
+
+
+## --- proceso 115 --- Cascajo (alrededor de la piedra y la riqueza) y suelo desnudo (junto a árboles
+## y bayas), en píxeles de mezcla: [PackedFloat32Array cascajo, PackedFloat32Array desnudo].
+## Solo la vista: se arma una vez con los recursos del principio (data/ambiente.json → mosaico).
+func _cerca_de_recursos(res: int) -> Array:
+	var mo: Dictionary = Ambiente.of(sim.skin).get("mosaico", {})
+	var out := []
+	for k: String in ["cascajo", "desnudo"]:
+		var a := PackedFloat32Array()
+		a.resize(res * res)
+		var c: Dictionary = mo.get(k, {})
+		var tipos: Array = c.get("tipos", [])
+		var r := float(c.get("radio_casillas", 2.0))
+		if not tipos.is_empty() and float(c.get("fuerza", 0)) > 0.0:
+			var sr := float(SPLAT_RES)
+			var rp := int(ceil(r * sr))
+			for e in sim.entities:
+				if not e.is_resource() or not tipos.has(e.type):
+					continue
+				var cx := e.x / 1000.0 * sr
+				var cy := e.y / 1000.0 * sr
+				var rr := r * (0.75 + 0.5 * float(_hash(e.id) % 100) / 100.0) * sr
+				for y in range(maxi(0, int(cy) - rp - 1), mini(res, int(cy) + rp + 2)):
+					for x in range(maxi(0, int(cx) - rp - 1), mini(res, int(cx) + rp + 2)):
+						var d := Vector2(x + 0.5 - cx, y + 0.5 - cy).length() / rr
+						if d < 1.0:
+							var q := y * res + x
+							a[q] = maxf(a[q], 1.0 - d * d)
+		out.append(a)
+	return out
+
+
+## --- proceso 115 --- Pasto gastado (más seco) en un anillo más ancho que la tierra pisada: sube el
+## canal B (pasto seco) del splat (ambiente.json → mosaico.desgaste).
+func _paint_wear(c: Vector2, r_dirt: float) -> void:
+	var dg: Dictionary = Ambiente.of(sim.skin).get("mosaico", {}).get("desgaste", {})
+	var k := Ambiente.pct(dg.get("fuerza_pct", 0))
+	if k <= 0.0:
+		return
+	var r := r_dirt * Ambiente.pct(dg.get("radio_pct", 175))
+	var res := _splat_img.get_width()
+	var sr := float(SPLAT_RES)
+	for y in range(maxi(0, int((c.y - r) * sr)), mini(res, int((c.y + r) * sr) + 1)):
+		for x in range(maxi(0, int((c.x - r) * sr)), mini(res, int((c.x + r) * sr) + 1)):
+			var d := Vector2(x / sr, y / sr).distance_to(c) / r
+			if d > 1.0:
+				continue
+			var px := _splat_img.get_pixel(x, y)
+			px.b = maxf(px.b, minf(1.0, px.b + k * (1.0 - d * d)))
+			_splat_img.set_pixel(x, y, px)
 
 
 ## Pinta tierra pisada en un círculo (centro y radio en casillas).
@@ -673,6 +728,7 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 	# Muros, puertas, caminos y campos siguen el suelo: no lo aplanan (proceso/64).
 	if not e.def.get("transitable", false) and Piezas.clase(e.def) == Piezas.Clase.NADA:
 		_flatten_footprint(e)
+		_paint_wear(Vector2(e.tx + e.w / 2.0, e.ty + e.h / 2.0), maxf(e.w, e.h) * 0.85 + 0.8) # --- proceso 115 ---
 		_paint_dirt(Vector2(e.tx + e.w / 2.0, e.ty + e.h / 2.0), maxf(e.w, e.h) * 0.85 + 0.8, 0.9 if e.capital else 0.75)
 		if _splat_tex != null:
 			_splat_tex.update(_splat_img)
@@ -957,6 +1013,7 @@ func _build_crags() -> void:
 	mmi.multimesh = mm
 	mmi.lod_bias = 0.3 # el peñasco generado tiene más polígonos que la caja procedural
 	add_child(mmi)
+	_penascos = mmi # --- proceso 115 --- la niebla también los tapa (era la «línea clara» de proceso/110)
 
 
 func _build_resources() -> void:
@@ -2581,9 +2638,14 @@ func fantasmas() -> Array:
 func _niebla_params(m: ShaderMaterial) -> void:
 	if m == null:
 		return
-	var nb: Dictionary = EfectosCombate.cfg().get("niebla", {})
+	var nb := niebla_cfg()
 	if nb.is_empty():
 		return
+	if not _mats_niebla.has(m): # --- proceso 115 --- para rehacerlos si cambia el estilo
+		_mats_niebla.append(m)
+	m.set_shader_parameter("niebla_borde2", float(nb.get("borde_ancho", 0.0)))
+	m.set_shader_parameter("niebla_anim", float(nb.get("animacion", 0.0)))
+	m.set_shader_parameter("niebla_linea", float(nb.get("linea_mapa", 0.3)))
 	m.set_shader_parameter("niebla_ruido", ground_mat.get_shader_parameter("noise_tex"))
 	m.set_shader_parameter("niebla_sat", float(nb.get("saturacion", 0.22)))
 	m.set_shader_parameter("niebla_valor", float(nb.get("valor", 0.56)))
@@ -2597,6 +2659,29 @@ func _niebla_params(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("niebla_velo_k", float(nb.get("veladura_k", 0.55)))
 	m.set_shader_parameter("niebla_velo_r", float(nb.get("veladura_casillas", 3.0)))
 # --- fin proceso 72 ---
+
+
+# --- proceso 115 --- (niebla como el AoE4) estilos de la niebla
+var _mats_niebla: Array[ShaderMaterial] = []
+## Sube al cambiar el estilo de la niebla (el minimapa lo mira para cambiar su color).
+static var niebla_ver := 0
+
+
+## La niebla de data/vista_combate.json con el estilo elegido encima (Graficos.niebla_estilo).
+static func niebla_cfg() -> Dictionary:
+	var nb: Dictionary = EfectosCombate.cfg().get("niebla", {})
+	var k := Graficos.niebla_estilo if Graficos.niebla_estilo != "" else str(nb.get("estilo_inicial", ""))
+	var est: Dictionary = (nb.get("estilos", {}) as Dictionary).get(k, {})
+	return Ambiente._merge(nb, est) if not est.is_empty() else nb
+
+
+## Cambió el estilo de la niebla: se rehacen los materiales, el recuerdo y el minimapa.
+func aplicar_niebla() -> void:
+	for m in _mats_niebla:
+		_niebla_params(m)
+	Meshes.fog_overlay_params()
+	niebla_ver += 1
+# --- fin proceso 115 ---
 
 
 # --- esport 1a ---
@@ -2985,6 +3070,8 @@ func _render_fog(delta: float) -> void:
 		var todos: Array = []
 		todos.append_array(_trees)
 		todos.append_array(_bushes)
+		if _penascos != null:
+			todos.append(_penascos)
 		for mmi: MultiMeshInstance3D in todos:
 			# --- realismo 2 (proceso/78) --- la vegetación de tarjetas hace su niebla en su sombreador
 			if mmi.multimesh.mesh.has_meta("tarjetas"):
@@ -3017,6 +3104,7 @@ func _render_fog(delta: float) -> void:
 
 # --- proceso 72 ---
 var _paisaje_niebla := false
+var _penascos: MultiMeshInstance3D # --- proceso 115 ---
 
 
 ## Aro rojo sobre el blanco de lo que tenés elegido (la orden de atacar en curso), como AoE4.
@@ -3436,3 +3524,26 @@ func aplicar_suelo_ambiente() -> void:
 	ground_mat.set_shader_parameter("suelo_sat", Ambiente.pct(su.get("saturacion", 100)))
 	ground_mat.set_shader_parameter("suelo_calvas", Ambiente.pct(su.get("calvas", 0)))
 	ground_mat.set_shader_parameter("lecho_valor", Ambiente.pct(su.get("lecho", 100)))
+	# --- proceso 115 --- suelo en mosaico, cascajo, suelo desnudo y sendas (ambiente.json → mosaico, sendas)
+	var mo: Dictionary = Ambiente.of(sim.skin).get("mosaico", {})
+	var k4 := Vector4.ZERO
+	var v4 := Vector4.ONE
+	var nombres := ["humeda", "arena", "musgo", "ocre"]
+	for i in 4:
+		var mi: Dictionary = mo.get(nombres[i], {})
+		k4[i] = Ambiente.pct(mi.get("pct", 0))
+		v4[i] = Ambiente.pct(mi.get("valor", 100))
+		ground_mat.set_shader_parameter("mos_" + nombres[i], Ambiente.col(mi.get("color", "ffffff")))
+	ground_mat.set_shader_parameter("mos_k", k4)
+	ground_mat.set_shader_parameter("mos_v", v4)
+	ground_mat.set_shader_parameter("mos_escala", 1.0 / maxf(4.0, float(mo.get("tam_casillas", 34))))
+	ground_mat.set_shader_parameter("mos_borde", Ambiente.pct(mo.get("borde_pct", 14)))
+	for k: String in ["cascajo", "desnudo"]:
+		var c: Dictionary = mo.get(k, {})
+		var pre := "casc" if k == "cascajo" else "desn"
+		ground_mat.set_shader_parameter(pre + "_col", Ambiente.col(c.get("color", "ffffff")))
+		ground_mat.set_shader_parameter(pre + "_k", Ambiente.pct(c.get("fuerza", 0)))
+	var se: Dictionary = Ambiente.of(sim.skin).get("sendas", {})
+	ground_mat.set_shader_parameter("senda_col", Ambiente.col(se.get("color", "ffffff")))
+	ground_mat.set_shader_parameter("senda_k", Ambiente.pct(se.get("fuerza", 0)))
+	ground_mat.set_shader_parameter("senda_umbral", Ambiente.pct(se.get("umbral_suelo", 16)))

@@ -1053,3 +1053,11 @@ La granja +10–15 % está en los seis árboles (y ya existe `riego` común); la
 a) Sí *(por defecto)* · b) Solo juntar los de la granja · c) No: cada pueblo con su árbol como hoy
 
 **Respuesta:**
+
+## Niebla y suelo (2026-12-11, `proceso/115`)
+
+### C-161 · (arte) ¿Qué niebla de guerra queda de fábrica?
+La niebla parda de `proceso/72` se leía como barro. Ahora hay dos, elegibles en Opciones → Gráficos → «Niebla» (comparación lado a lado en tres biomas en `proceso/115-niebla-y-suelo/README.md`): **a) gouache** refinada (casi negro, con el papel pintado a la vista y un borde de humo gris tibio, más angosto; lo explorado desaturado con un tinte cálido) y **b) pizarra**, como el AoE4 (lo no explorado negro azulado y parejo, sin relieve, con un borde blando y ancho de humo frío que se mueve apenas; lo explorado desaturado y apagado, con un tinte frío). Las dos sacan la «línea clara» que cruzaba lo no explorado (eran los peñascos, que no tenían niebla) y el minimapa toma el color de cada una.
+a) Gouache · b) Pizarra *(por defecto)* · c) Otra mezcla (decir qué)
+
+**Respuesta:**

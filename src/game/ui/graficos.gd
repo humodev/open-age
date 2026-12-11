@@ -19,6 +19,9 @@ static var tope_fps := 0
 ## --- luz por bioma (proceso/107) --- «Luz suave»: la luz de antes (proceso/76–93), sin la viva de
 ## cada bioma. Aparte de los presets (es un gusto, no cuesta cuadros).
 static var luz_suave := false
+## --- proceso 115 --- Estilo de la niebla de guerra (data/vista_combate.json → niebla.estilos):
+## «pizarra» (como el AoE4) o «gouache». Aparte de los presets: no cuesta cuadros.
+static var niebla_estilo := ""
 ## Pisa la sincronización vertical y el tope (mediciones de cuadros: tools/aldeanos_animados.gd).
 static var sin_tope := false
 ## Sube cada vez que algo cambia: las figuras animadas rehacen su nivel de detalle y su sombra.
@@ -38,6 +41,20 @@ static func cfg() -> Dictionary:
 static func restablecer() -> void:
 	usar_preset(str(cfg().get("preset_inicial", "alto")))
 	luz_suave = bool(cfg().get("luz_suave_inicial", false)) # --- luz por bioma (proceso/107) ---
+	niebla_estilo = niebla_inicial() # --- proceso 115 ---
+
+
+## --- proceso 115 --- El estilo de niebla de fábrica y la lista de estilos (clave → nombre).
+static func niebla_inicial() -> String:
+	return str(EfectosCombate.cfg().get("niebla", {}).get("estilo_inicial", "pizarra"))
+
+
+static func niebla_estilos() -> Dictionary:
+	var out := {}
+	var est: Dictionary = EfectosCombate.cfg().get("niebla", {}).get("estilos", {})
+	for k: String in est:
+		out[k] = str((est[k] as Dictionary).get("nombre", k))
+	return out
 
 
 static func usar_preset(nombre: String) -> void:
@@ -87,6 +104,8 @@ static func cargar(cf: ConfigFile) -> void:
 	vsync = bool(cf.get_value("graficos", "vsync", vsync))
 	tope_fps = maxi(0, int(cf.get_value("graficos", "tope_fps", tope_fps)))
 	luz_suave = bool(cf.get_value("graficos", "luz_suave", luz_suave))
+	var ne := str(cf.get_value("graficos", "niebla_estilo", niebla_estilo)) # --- proceso 115 ---
+	niebla_estilo = ne if niebla_estilos().has(ne) else niebla_inicial()
 	preset = preset_actual()
 
 
@@ -105,6 +124,7 @@ static func guardar(cf: ConfigFile) -> void:
 	cf.set_value("graficos", "vsync", vsync)
 	cf.set_value("graficos", "tope_fps", tope_fps)
 	cf.set_value("graficos", "luz_suave", luz_suave)
+	cf.set_value("graficos", "niebla_estilo", niebla_estilo) # --- proceso 115 ---
 
 
 # ---------------------------------------------------------------- Aplicar
@@ -124,6 +144,11 @@ static func aplicar(main: Node) -> void:
 			var v0: Variant = main.get("view")
 			if v0 is WorldView:
 				(v0 as WorldView).aplicar_suelo_ambiente()
+	# --- proceso 115 --- estilo de la niebla: si cambió en la partida, se rehacen sus materiales.
+	var vn: Variant = main.get("view")
+	if vn is WorldView and (vn as WorldView).get_meta("niebla_estilo", "") != niebla_estilo:
+		(vn as WorldView).set_meta("niebla_estilo", niebla_estilo)
+		(vn as WorldView).aplicar_niebla()
 	# Sombras del sol.
 	var so := nivel("sombras")
 	var sun: Variant = main.get("_sun")
@@ -277,6 +302,18 @@ static func panel(main: Node) -> VBoxContainer:
 			cambio.call())
 	Opciones._fila(box, "Luz suave (la de antes)", lz)
 	ctls["luz_suave"] = lz
+	var nbo := OptionButton.new() # --- proceso 115 --- estilo de la niebla
+	nbo.name = "NieblaEstilo"
+	var estilos := niebla_estilos()
+	for k: String in estilos:
+		nbo.add_item(str(estilos[k]))
+	nbo.item_selected.connect(func(i: int) -> void:
+		var k: String = estilos.keys()[i]
+		if k != niebla_estilo:
+			niebla_estilo = k
+			cambio.call())
+	Opciones._fila(box, "Niebla", nbo)
+	ctls["niebla_estilo"] = nbo
 
 	var fps := Label.new()
 	fps.name = "Cuadros"
@@ -301,6 +338,7 @@ static func panel(main: Node) -> VBoxContainer:
 		(ctls["tope_fps"] as OptionButton).selected = _cercano(topes, tope_fps)
 		(ctls["luz_suave"] as Button).set_pressed_no_signal(luz_suave)
 		(ctls["luz_suave"] as Button).text = "Sí" if luz_suave else "No"
+		(ctls["niebla_estilo"] as OptionButton).selected = maxi(0, niebla_estilos().keys().find(niebla_estilo))
 	ref.append(refrescar)
 	refrescar.call()
 	box.visibility_changed.connect(func() -> void:

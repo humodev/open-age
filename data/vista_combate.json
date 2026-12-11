@@ -86,7 +86,29 @@
     "saturacion": 0.22, "valor": 0.56, "tinte": "#d8dce6",
     "borde_casillas": 0.85, "ruido_casillas": 0.9, "ruido_escala": 0.07,
     "negro": "#1b1611", "papel": 0.45, "veladura": "#5a4632", "veladura_k": 0.6, "veladura_casillas": 3.0,
-    "recuerdo": { "saturacion": 0.2, "valor": 0.55, "tinte": "#d8dce6" }
+    "recuerdo": { "saturacion": 0.2, "valor": 0.55, "tinte": "#d8dce6" },
+    "_doc_estilos": "Proceso 115 (niebla como el AoE4): dos estilos que pisan lo de arriba, elegibles en Opciones → Gráficos → «Niebla» ([graficos] niebla_estilo; --niebla=pizarra|gouache). estilo_inicial: el de fábrica. Claves nuevas: borde_ancho (casillas del segundo anillo de muestras: el borde blando y ancho), animacion (casillas por segundo que se corre el quiebre del borde: se mueve apenas), linea_mapa (cuánto se ve la línea del borde del mapa en lo no explorado; antes 0,3 y se leía como una raya clara que cruzaba la niebla), minimapa (color de la niebla en el minimapa, y alfa de lo no explorado y lo explorado en 0–255), nombre (lo que dice Opciones).",
+    "estilo_inicial": "pizarra",
+    "estilos": {
+      "pizarra": {
+        "nombre": "Pizarra (como el AoE4)",
+        "saturacion": 0.32, "valor": 0.6, "tinte": "#c4cfe6",
+        "borde_casillas": 1.0, "borde_ancho": 2.4, "ruido_casillas": 1.1, "ruido_escala": 0.06, "animacion": 0.18,
+        "negro": "#080b11", "papel": 0.14, "veladura": "#1f2a3b", "veladura_k": 0.75, "veladura_casillas": 2.2,
+        "linea_mapa": 0.05,
+        "recuerdo": { "saturacion": 0.3, "valor": 0.6, "tinte": "#c4cfe6" },
+        "minimapa": { "color": "#0b0f17", "sin_explorar": 240, "explorado": 125 }
+      },
+      "gouache": {
+        "nombre": "Gouache (pintada)",
+        "saturacion": 0.4, "valor": 0.62, "tinte": "#eadfcc",
+        "borde_casillas": 1.0, "borde_ancho": 2.0, "ruido_casillas": 1.0, "ruido_escala": 0.07, "animacion": 0.14,
+        "negro": "#16141a", "papel": 0.5, "veladura": "#4a4650", "veladura_k": 0.6, "veladura_casillas": 1.6,
+        "linea_mapa": 0.08,
+        "recuerdo": { "saturacion": 0.36, "valor": 0.62, "tinte": "#eadfcc" },
+        "minimapa": { "color": "#1a1820", "sin_explorar": 230, "explorado": 115 }
+      }
+    }
   },
 
   "sonido": {

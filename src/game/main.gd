@@ -48,6 +48,7 @@ extends Node3D
 ##   --texto=grande|normal  letra de la interfaz (si no, la de user://opciones.cfg)
 ##   --barras=1         barras de vida siempre visibles
 ##   --luz=viva|suave   luz viva por bioma (proceso/107) o la suave de antes (Opciones → Gráficos)
+##   --niebla=pizarra|gouache  estilo de la niebla de guerra (proceso/115; Opciones → Gráficos → Niebla)
 ##   --efectos=alta|baja  efectos de combate (Opciones → Pantalla; data/vista_combate.json → calidad)
 ##   --nombres=1        nombres en la grilla de órdenes
 ##   --abrir=opciones   abre el diálogo de opciones (también campanas, arte_guerra, intro, partida, red, creditos y pueblos en el menú; --pueblo=clave preelige)
@@ -183,6 +184,10 @@ func _opciones_al_arrancar() -> void:
 	if _args.has("luz"): # --- luz por bioma (proceso/107) --- --luz=suave|viva pisa lo guardado
 		Graficos.cfg()
 		Graficos.luz_suave = _args["luz"] == "suave"
+	if _args.has("niebla"): # --- proceso 115 --- --niebla=pizarra|gouache pisa lo guardado
+		Graficos.cfg()
+		if Graficos.niebla_estilos().has(str(_args["niebla"])):
+			Graficos.niebla_estilo = str(_args["niebla"])
 	Graficos.aplicar(self)
 
 
