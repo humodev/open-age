@@ -464,8 +464,9 @@
   }
  },
  "especies": {
-  "_doc": "Sin entrada: la silueta de la especie riggeada (assets/generados/modelos/animales/<especie>.glb, de tools/exportar_animales.gd + gen3d_rig_cuadrupedo.py), con el tipo de su forma (forma_tipo) y su alto de siempre. Con entrada {modelo, tinte, escala_pct}: un modelo de la lista de arriba (para cuando haya mallas del pipeline). activo: false deja a todos los animales con la silueta fija.",
-  "llama": { "modelo": "llama_local" }, "chilihueque": { "modelo": "llama_local", "escala_pct": 92 }, "guanaco": { "modelo": "guanaco_local" },
+  "_doc": "Sin entrada: la silueta de la especie riggeada (assets/generados/modelos/animales/<especie>.glb, de tools/exportar_animales.gd + gen3d_rig_cuadrupedo.py), con el tipo de su forma (forma_tipo) y su alto de siempre. Con entrada {modelo, tinte, escala_pct}: un modelo de la lista de arriba (para cuando haya mallas del pipeline). activo: false deja a todos los animales con la silueta fija. pelajes (proceso/116): [nombre, tinte, peso], uno por animal elegido por su id (sin azar); la llama del pipeline salió casi blanca y sin tinte se leía como maqueta.",
+  "llama": { "modelo": "llama_local", "pelajes": [["crema", "#cdb89a", 30], ["parda", "#9c7652", 30], ["café", "#6e4e36", 20], ["overa oscura", "#4a3e36", 12], ["blanca", "#e4dccd", 8]] },
+  "chilihueque": { "modelo": "llama_local", "escala_pct": 92, "pelajes": [["pardo", "#8a6a4a", 45], ["café", "#6a503a", 35], ["gris", "#8c8478", 20]] }, "guanaco": { "modelo": "guanaco_local" },
     "cabra": { "modelo": "cabra_local" }, "walia": { "modelo": "cabra_local", "escala_pct": 110 },
     "bufalo": { "modelo": "bufalo_local" }, "cebu": { "modelo": "buey_local" }, "vaca": { "modelo": "buey_local" },
     "cerdo": { "modelo": "cerdo_local" }, "pecari": { "modelo": "pecari_local" },

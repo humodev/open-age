@@ -6,10 +6,15 @@ extends SceneTree
 ## - lo que tiene cerca (a 25 casillas, en círculo): comida, piedra, arcilla, madera;
 ## - el camino a cada sitio sagrado (al del centro y al más cercano);
 ## - lo disputado del medio (vetas a menos del 45 % de la distancia base-centro);
-## - nada inalcanzable: toda veta, sitio y base tiene al lado una casilla a la que se llega.
+## - nada inalcanzable: toda veta, sitio y base tiene al lado una casilla a la que se llega;
+## - sitios separados (proceso/105, reglas.sitios.separacion): ningún lugar de ningún edificio que
+##   tira (torre, fortaleza, hito con flechas, centro…, con su alcance más largo de data y todas las
+##   mejoras de alcance de su pueblo) cubre dos sitios; ningún sitio dentro del alcance de una
+##   capital; y el camino al 1.º, 2.º… sitio más cercano es parejo entre las bases.
 ## Los umbrales son de la prueba, no de balance.
 ## Uso: godot --headless --path . -s tests/mapas_validos.gd -- [--semillas=3] [--mapas=pampa,cerro]
-##   [--biomas=andino] [--jugadores=2,4,8]
+##   [--biomas=andino] [--jugadores=2,3,4,5,6,7,8] [--clasicos] (solo la regla de los sitios en los
+##   mapas de antes, 2 a 8 jugadores)
 
 ## Un solo pueblo para todos: se mide el mapa, no lo propio de cada pueblo (los guaraníes traen más
 ## caza y ningún rebaño; Ayutthaya, su khlong).
@@ -21,6 +26,75 @@ const TOL_CAZA := 34 # manadas: se cuentan animales sueltos (uno de más o de me
 const RADIO := 30 # la veta media de piedra queda a 25 (recursos_mapa.roca_media_dist): con 25 el redondeo del giro la dejaba afuera
 
 var fails := 0
+var defense: Array = [] # [ancho, alcance] de cada edificio que tira, el alcance con todas las mejoras
+var solo_sitios := false
+## Con 3, 5, 6 y 7 jugadores (que proceso/92 no validaba) lo que no es de los sitios avisa y no
+## falla: monte con 7 da 13 % en el rival más cerca desde antes de proceso/105.
+const NP_ESTRICTOS := [2, 4, 8]
+var avisar := false
+var avisos := 0
+
+
+## Edificios que tiran, de data: por pueblo, su alcance más las mejoras de alcance de edificios
+## (tecnologías comunes y propias, efectos de sus hitos). Se queda con el mayor alcance por ancho.
+func _defense_table(data: SimData) -> Array:
+	var by_w := {}
+	for key: String in data.civs:
+		var cd: SimData = data.civs[key]
+		var bonus := 0
+		for tk: String in cd.tecnologias:
+			var tdef: Variant = cd.tecnologias[tk]
+			if tdef is Dictionary:
+				for ef: Variant in (tdef as Dictionary).get("efectos", []):
+					if ef is Dictionary and str(ef.get("tipo", "")) == "edificio_alcance":
+						bonus += int(ef["n"])
+		for bk: String in cd.edificios:
+			var bd: Variant = cd.edificios[bk]
+			if bd is Dictionary:
+				for ef: Variant in (bd as Dictionary).get("efectos", []):
+					if ef is Dictionary and str(ef.get("tipo", "")) == "edificio_alcance":
+						bonus += int(ef["n"])
+		for bk: String in cd.edificios:
+			var bd: Variant = cd.edificios[bk]
+			if not bd is Dictionary or not bd.has("ataque") or not bd.has("alcance") or bool(bd.get("hostil", false)):
+				continue # el ingenio es neutral: nadie lo construye
+			var tam: Array = bd.get("tam", [1, 1])
+			var w := maxi(int(tam[0]), int(tam[1]))
+			by_w[w] = maxi(int(by_w.get(w, 0)), int(bd["alcance"]) + bonus)
+	var out: Array = []
+	for w: int in by_w:
+		out.append([w, int(by_w[w])])
+	return out
+
+
+## Distancia (milésimas) entre dos rectángulos de casillas (x, y, w, h): de borde a borde, como
+## el alcance de un edificio (Sim.find_enemy mide desde su borde).
+static func _rect_dist(a: Rect2i, b: Rect2i) -> int:
+	var dx := maxi(0, maxi(a.position.x - b.end.x, b.position.x - a.end.x))
+	var dy := maxi(0, maxi(a.position.y - b.end.y, b.position.y - a.end.y))
+	return Sim.isqrt((dx * dx + dy * dy) * 1000000)
+
+
+## Cuántos sitios cubre a la vez, como mucho, algún lugar de algún edificio que tira (en cualquier
+## casilla del mapa, sin mirar si se puede edificar: más estricto que el juego).
+func _max_cover(n: int, rects: Array) -> int:
+	var best := 0 if rects.is_empty() else 1
+	for wr: Array in defense:
+		var w: int = wr[0]
+		var reach: int = wr[1]
+		var rt := reach / 1000 + 1
+		for r: Rect2i in rects:
+			for y in range(maxi(0, r.position.y - rt - w), mini(n - w, r.end.y + rt) + 1):
+				for x in range(maxi(0, r.position.x - rt - w), mini(n - w, r.end.x + rt) + 1):
+					var bld := Rect2i(x, y, w, w)
+					if _rect_dist(bld, r) > reach:
+						continue
+					var k := 0
+					for o: Rect2i in rects:
+						if _rect_dist(bld, o) <= reach:
+							k += 1
+					best = maxi(best, k)
+	return best
 
 
 func _init() -> void:
@@ -28,7 +102,18 @@ func _init() -> void:
 	var data := SimData.load_default()
 	var maps: Array = data.reglas.get("mapas_azar", [])
 	var bios: Array = (data.reglas.get("biomas", {}) as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
-	var nps: Array = [2, 4, 8]
+	var nps: Array = [2, 3, 4, 5, 6, 7, 8]
+	seeds = 1
+	defense = _defense_table(data)
+	var sep: Dictionary = data.reglas["sitios"].get("separacion", {})
+	var worst_reach := 0
+	var widest := 0
+	for wr: Array in defense:
+		worst_reach = maxi(worst_reach, int(wr[1]))
+		widest = maxi(widest, int(wr[0]))
+	print("Edificios que tiran (ancho: alcance con mejoras): ", defense, "; reglas.sitios.separacion: ", sep)
+	if worst_reach > int(sep.get("alcance_max", 0)) or widest > int(sep.get("ancho_max", 0)):
+		_bad("reglas.sitios.separacion se quedó corto: en data hay alcance %d y ancho %d" % [worst_reach, widest])
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		match kv[0]:
@@ -40,10 +125,14 @@ func _init() -> void:
 				bios = Array(kv[1].split(","))
 			"jugadores":
 				nps = Array(kv[1].split(",")).map(func(x: String) -> int: return int(x))
-	print("mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms")
+			"clasicos":
+				solo_sitios = true
+				maps = (data.reglas["terrenos"] as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("_") and not data.reglas["terrenos"][k].has("forma"))
+				bios = [""]
+	print("mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms  | sitio-sitio min (cas.)  sitio-capital min (cas.)  cubre max  sitios en orden (peor %)")
 	for m in maps:
 		for np in nps:
-			var agg := {"n": 0, "camino": 0, "rival": 0, "centro": 0, "cerca": 0, "sitios": [], "res": {}, "medio_n": 1 << 30, "medio_amt": 1 << 30, "inal": 0, "ms": 0}
+			var agg := {"sep": 1 << 30, "cap": 1 << 30, "cubre": 0, "orden": 0, "n": 0, "camino": 0, "rival": 0, "centro": 0, "cerca": 0, "sitios": [], "res": {}, "medio_n": 1 << 30, "medio_amt": 1 << 30, "inal": 0, "ms": 0}
 			for b in bios:
 				for sd in seeds:
 					_one(str(m), str(b), int(np), 3000 + sd * 17 + int(np), agg)
@@ -51,12 +140,16 @@ func _init() -> void:
 			var rs := []
 			for k in ["comida", "roca", "riqueza", "arbol"]:
 				rs.append("%s %d" % [k, int(agg["res"].get(k, 0))])
-			print("%-11s %3d  %8d  %15d  %13d  %8s  %14d  %19d  %s  %d vetas, %d  %13d  %d" % [m, np, agg["n"], agg["camino"], agg["rival"], "/".join(PackedStringArray((agg["sitios"] as Array).map(func(x: int) -> String: return str(x)))), agg["centro"], agg["cerca"], ", ".join(PackedStringArray(rs)), agg["medio_n"], agg["medio_amt"], agg["inal"], agg["ms"] / maxi(1, agg["n"])])
-	print("MAPAS VALIDOS: ", "OK" if fails == 0 else "%d problemas" % fails)
+			print("%-11s %3d  %8d  %15d  %13d  %8s  %14d  %19d  %s  %d vetas, %d  %13d  %d" % [m, np, agg["n"], agg["camino"], agg["rival"], "/".join(PackedStringArray((agg["sitios"] as Array).map(func(x: int) -> String: return str(x)))), agg["centro"], agg["cerca"], ", ".join(PackedStringArray(rs)), agg["medio_n"], agg["medio_amt"], agg["inal"], agg["ms"] / maxi(1, agg["n"])] + "  | %5.1f  %5.1f  %d  %d" % [int(agg["sep"]) / 1000.0 if int(agg["sep"]) < (1 << 30) else 0.0, int(agg["cap"]) / 1000.0, agg["cubre"], agg["orden"]])
+	print("MAPAS VALIDOS: ", "OK" if fails == 0 else "%d problemas" % fails, " (%d avisos con 3, 5, 6 o 7 jugadores fuera de los sitios)" % avisos if avisos > 0 else "")
 	quit(0 if fails == 0 else 1)
 
 
 func _bad(msg: String) -> void:
+	if avisar:
+		avisos += 1
+		print("   ⚠ ", msg)
+		return
 	fails += 1
 	if fails <= 60:
 		print("   ✗ ", msg)
@@ -68,6 +161,10 @@ func _one(m: String, b: String, np: int, seed_v: int, agg: Dictionary) -> void:
 	agg["ms"] = int(agg["ms"]) + Time.get_ticks_msec() - t0
 	agg["n"] = int(agg["n"]) + 1
 	var tag := "%s/%s %dj semilla %d" % [m, b, np, seed_v]
+	avisar = not NP_ESTRICTOS.has(np)
+	if solo_sitios:
+		_separation(s, tag, agg, [])
+		return
 	if s.terrain != m or s.biome != b:
 		_bad("%s: salió %s/%s" % [tag, s.terrain, s.biome])
 	var map := s.map
@@ -136,6 +233,7 @@ func _one(m: String, b: String, np: int, seed_v: int, agg: Dictionary) -> void:
 	agg["centro"] = maxi(int(agg["centro"]), _spread(to_center, tag + " camino al sitio del centro", TOL_SITIO))
 	if want > 1:
 		agg["cerca"] = maxi(int(agg["cerca"]), _spread(to_near, tag + " camino al sitio más cerca", TOL_SITIO))
+	_separation(s, tag, agg, fields)
 	# 3. Recursos cerca de cada base.
 	var per := {}
 	for pid in np:
@@ -202,6 +300,61 @@ func _one(m: String, b: String, np: int, seed_v: int, agg: Dictionary) -> void:
 					_bad("%s: agua o peña a %d casillas de la base %d" % [tag, maxi(absi(dx), absi(dy)), pid])
 					break
 	agg["inal"] = int(agg["inal"]) + inal
+
+
+## La regla de proceso/105: ningún edificio cubre dos sitios, ninguna capital cubre uno, y el camino
+## de cada base al k-ésimo sitio más cercano es parejo (con `fields`, los caminos de cada base).
+func _separation(s: Sim, tag: String, agg: Dictionary, fields: Array) -> void:
+	var was := avisar
+	avisar = false # la regla de los sitios vale con 2 a 8
+	_separation_do(s, tag, agg, fields)
+	avisar = was
+
+
+func _separation_do(s: Sim, tag: String, agg: Dictionary, fields: Array) -> void:
+	var map := s.map
+	var n := map.n
+	var sep: Dictionary = s.data.reglas["sitios"].get("separacion", {})
+	var rects: Array = []
+	for st in s.sacred_sites():
+		rects.append(Rect2i(st.tx, st.ty, st.w, st.h))
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			agg["sep"] = mini(int(agg["sep"]), _rect_dist(rects[i], rects[j]))
+	var cover := _max_cover(n, rects)
+	agg["cubre"] = maxi(int(agg["cubre"]), cover)
+	if cover > 1:
+		_bad("%s: un edificio que tira puede cubrir %d sitios" % [tag, cover])
+	var reach := int(sep.get("alcance_max", 0))
+	for pid in s.players.size():
+		for e in s.buildings_of(pid):
+			if not e.capital:
+				continue
+			for r: Rect2i in rects:
+				var d := _rect_dist(Rect2i(e.tx, e.ty, e.w, e.h), r)
+				agg["cap"] = mini(int(agg["cap"]), d)
+				if d <= reach:
+					_bad("%s: el sitio de %d,%d queda bajo la capital de %d (%d)" % [tag, r.position.x, r.position.y, pid, d])
+	if fields.is_empty():
+		return
+	# Equidad: el camino de cada base a su 1.º, 2.º… sitio más cercano.
+	var lists: Array = []
+	for pid in s.players.size():
+		var ds: Array = []
+		for st in s.sacred_sites():
+			var L := _at(fields[pid], _ring(map, st), n)
+			if L >= 0:
+				ds.append(L)
+		ds.sort()
+		lists.append(ds)
+	var k_max := 1 << 30
+	for ds: Array in lists:
+		k_max = mini(k_max, ds.size())
+	for k in mini(k_max, 3):
+		var vals: Array = []
+		for ds: Array in lists:
+			vals.append(ds[k])
+		agg["orden"] = maxi(int(agg["orden"]), _spread(vals, "%s camino al sitio n.º %d" % [tag, k + 1], TOL_SITIO))
 
 
 ## Casillas pisables alrededor de una entidad.

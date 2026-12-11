@@ -42,7 +42,7 @@ de `main` les pegan a los dos; es lo primero de la etapa siguiente (§4).
 **Lo principal no es un número:** el diagnóstico muestra que la edad **no** decide las peleas y que la ventaja del
 defensor **ya** es enorme. Lo que hacía la bola de nieve era la IA (oleadas por cantidad, sin mirar ni retirarse) y,
 en el torneo de 30 minutos, el **puntaje acumulado** del reloj. Lo primero se arregló a medias; lo segundo va a
-consulta (**C-160**).
+consulta (**C-161**).
 
 ## 1 · El diagnóstico
 
@@ -209,12 +209,12 @@ torneo grande.
   desde la II, o que el acoso de la I sea el único golpe del rush antes de subir.
 - **Gana el de más edad (90–93 %) y el de más ejército (84–86 %).** Miden la economía: el 65–75 % de las partidas
   normales terminan por el **puntaje acumulado** del reloj, que no se da vuelta matando lo que el otro ya juntó.
-  **C-160** pregunta si el puntaje del tiempo límite debería medir lo que hay en pie.
+  **C-161** pregunta si el puntaje del tiempo límite debería medir lo que hay en pie.
 - **La II se atrasó** 27–33 s (5:16 → 5:43 entre expertos, 5:49 → 6:22 con la normal): la tropa del acoso cuesta y
   la campana mete a la gente al centro. La primera escaramuza ya está en el rango del AoE4; la II se aleja (C-143).
 - **Etiopía 63–70 %** (sus jinetes llegan primero al acoso) y Tawantinsuyu 77 % con la normal.
 - **Remontadas con la normal: 20 %.** Entre expertos cruzan la meta (30 %), pero con la normal, que termina por
-  reloj, bajan: es el puntaje acumulado (C-160).
+  reloj, bajan: es el puntaje acumulado (C-161).
 - **Caminos del Qhapaq Ñan** (de la revisión de `proceso/111`): la IA inca los pone, pero casi nadie camina por
   ellos, nadie los repara y el rival nunca los corta. No entró en esta etapa: (1) que la oleada inca marche por
   el camino cuando existe (el grupo ya sigue un A*; darle al camino el peso que tiene en la grilla), (2) aldeanos
@@ -238,7 +238,7 @@ igual valor de ejército):
 5. **Sacar al muy herido** (menos de 25 % de vida) hacia atrás del grupo.
 6. **Asedio protegido** detrás de la línea y solo contra edificios (hoy el ariete ya tiene `solo_edificios`).
 7. **Retirada al punto de reunión** en lugar del punto propio, y para todos cuando la pelea se pierde por
-   mucho (hoy solo el que va atrás, D-040; probar un umbral mayor para el líder sin perder las remontadas).
+   mucho (hoy solo el que va atrás, D-041; probar un umbral mayor para el líder sin perder las remontadas).
 8. **La fácil, más fácil por otras palancas:** hoy ya tiene economía y tope de ejército menores, reacción lenta
    y ataques tardíos (`dificultades.facil`); con el punto de reunión su cambio de bajas subió de 1,20 a 1,36,
    así que hay que medir `tools/primera_victoria.gd` (el principiante tiene que seguir ganando).
@@ -247,7 +247,7 @@ igual valor de ejército):
 
 **A (analista):** «Por primera vez una etapa ataca la causa y no el síntoma. Entre expertos las remontadas llegan
 a la meta (27 → 30 %; 34 % en v5) y el primero en la III gana la mitad (65 → 52 %): la III dejó de decidir sola.
-Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-160, no la IA.»
+Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-161, no la IA.»
 
 **V (veterano):** «Lo que más me gusta es el hallazgo de la v4: la IA "lista" para los dos hacía todo más
 previsible, porque las remontadas salían de los errores del líder. Es el AoE4: el que va adelante se pasa de
@@ -319,7 +319,7 @@ expertos** (30 %), no con la normal (20 %); el de más edad < 80 % no (90–93 %
   y experta), `data/estilos_ia.json` (boom, castillo y tortuga sin acoso), `data/civs/ayutthaya.json` (Kraal, Wat).
 - `tests/torneo.gd` (`--hilos`, suelta cada partida, oleadas en la línea), `tools/diversidad.gd` (frenadas y
   retiradas en el registro), `tools/remontadas.py` (nuevo).
-- `docs/04-decisiones.md` (D-040), `proceso/CONSULTAS.md` (C-160), `docs/diseno/32` (estado del hito 2),
+- `docs/04-decisiones.md` (D-041), `proceso/CONSULTAS.md` (C-161), `docs/diseno/32` (estado del hito 2),
   `docs/09-estado.md`, `proceso/README.md`.
 - `tools/llegada_oleadas.gd` (nuevo): la llegada de las oleadas con y sin punto de reunión.
 - Esta carpeta: `diagnostico/`, `experimentos/`, `pruebas/`, `img/`, `registros/` (los dos torneos finales).
@@ -328,5 +328,5 @@ expertos** (30 %), no con la normal (20 %); el de más edad < 80 % no (90–93 %
 
 - Proceso 103 (en curso): oleada con juicio, retirada, acoso temprano y torneo con hilos.
 - Proceso 103 (en curso): punto de reunión, sale si el rival junta sitios, documentación y torneo final de expertos.
-- Merge main en la etapa 103 (la consulta del reloj pasa a C-160).
+- Merge main en la etapa 103 (la consulta del reloj pasa a C-161).
 - Proceso 103: remontadas (diagnóstico, IA prudente del que va atrás, acoso temprano, punto de reunión, Kraal y Wat).

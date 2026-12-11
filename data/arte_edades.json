@@ -104,7 +104,7 @@
     {"muro": "#b89a72", "techo": "#9a7a4e", "alto_pct": 90, "modelo_tinte": "#ddd3c0", "tropa": {"tela": "#f2eee4"}},
     {"zocalo_cm": 28, "zocalo": "#8c8478", "techo_alto_pct": 112, "alto_pct": 100, "obra_material": ["piedra", "paja"], "modelo_tinte": "#ebe4d6"},
     {"muro": "#a49c8c", "aparejo": "piedra", "techo_alto_pct": 135, "alto_pct": 110, "cerco": {"tipo": "piedra", "alto_cm": 70}, "torre_alto_pct": 112, "modelo_tinte": "#ffffff", "tropa": {"escudo_borde": "#c9a227", "casco": "#a8743a"}},
-    {"muro": "#c4bba8", "aparejo": "canteria", "techo_alto_pct": 150, "alto_pct": 120, "remate": "cruz", "cerco": {"tipo": "piedra", "alto_cm": 95}, "sin_modelo": ["centro"], "centro_forma": "castillo", "torre_cupula": true, "torre_alto_pct": 125, "tropa": {"oro": true}}
+    {"muro": "#c4bba8", "aparejo": "canteria", "techo_alto_pct": 150, "alto_pct": 120, "remate": "cruz", "cerco": {"tipo": "piedra", "alto_cm": 95}, "modelos": {"centro": "recinto/etiopia_centro_gondar_kit"}, "torre_cupula": true, "torre_alto_pct": 125, "tropa": {"oro": true}}
    ]
   },
   "palmares": {

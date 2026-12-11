@@ -42,6 +42,8 @@ var rck := PackedByteArray()
 var wood := PackedByteArray() # densidad del monte, 0..100
 var keep := PackedByteArray() # 1: claro (sin árboles ni peñas: picadas, sitios, cruces)
 var crossings: Array[Vector2i] = [] # cruces de los ríos (dobles), para alejar barrancas y monte
+var site_pct := 0 # --- proceso/105 --- % base-centro de los sitios de las costuras (0: no hay)
+var site_shift := 0 # cuánto se corrieron respecto de sitios_pct (lo que va «con_sitio» los sigue)
 
 
 func _init(s: Sim, def: Dictionary, biome: Dictionary) -> void:
@@ -67,6 +69,36 @@ func _init(s: Sim, def: Dictionary, biome: Dictionary) -> void:
 		for i in nb:
 			seams.append(_unit(-(bf[i] + bf[(i + 1) % nb])))
 	R = _len10(Vector2i(cen, cen) - bc[0])
+	site_pct = _site_pct()
+	site_shift = maxi(0, site_pct - int(fd.get("sitios_pct", 0))) if site_pct > 0 else 0
+
+
+## --- proceso/105 --- Sitios separados (observación del autor: «con un castillo en el medio de dos
+## defendés 2»). Los sitios de las costuras van a sitios_pct, o más afuera si hace falta para que
+## entre dos sitios vecinos, y entre cada uno y el del centro, haya Sim.site_gap(): ningún edificio
+## que tira cubre dos. Con 2 o 3 jugadores el mapa es chico y se corren más; con 6 a 8 ya alcanza.
+func _site_pct() -> int:
+	var sp: Variant = fd.get("sitios_pct", 0)
+	if not (sp is int or sp is float) or int(sp) <= 0:
+		return 0
+	var gap := sim.site_gap() / 100 # décimas
+	var nseams := seams.size()
+	var pct := int(sp)
+	while pct < 150:
+		var ok := _len10(seam_point(0, pct) - Vector2i(cen, cen)) >= gap
+		for j in nseams:
+			if not ok or nseams < 2:
+				break
+			ok = _len10(seam_point(j, pct) - seam_point((j + 1) % nseams, pct)) >= gap
+		if ok:
+			return pct
+		pct += 1
+	return pct
+
+
+## Un % de la forma que va con los sitios (`con_sitio`: la isla del sitio, la veta de su claro).
+func _with_site(d: Dictionary, key: String = "pct") -> int:
+	return int(d[key]) + (site_shift if bool(d.get("con_sitio", false)) else 0)
 
 
 ## Vector en milésimas con el largo de `v`.
@@ -215,10 +247,8 @@ func carve() -> void:
 	var at_pct := int(at.get("desde_pct", 0))
 	# Sitios: claro de 5 casillas alrededor de cada uno (el del centro siempre).
 	var site_pts: Array = [Vector2i(cen, cen)]
-	var sp: Variant = fd.get("sitios_pct", 0)
-	if sp is float or sp is int:
-		if int(sp) > 0:
-			site_pts.append_array(_seam_pts(int(sp)))
+	if site_pct > 0:
+		site_pts.append_array(_seam_pts(site_pct))
 	match tipo:
 		"pampa":
 			_pampa(at, at_pct)
@@ -300,7 +330,7 @@ func _pampa(at: Dictionary, at_pct: int) -> void:
 	var lakes: Array = []
 	var lake_r: Array = []
 	for lk: Dictionary in fd.get("lagunas", []):
-		for p in _seam_pts(int(lk["pct"])):
+		for p in _seam_pts(_with_site(lk)):
 			lakes.append(p)
 			lake_r.append(int(lk["radio"]))
 	var groves: Array = fd.get("isletas", [])
@@ -383,7 +413,7 @@ func _vados(at: Dictionary, at_pct: int) -> void:
 	var ford_r: Array = []
 	crossings = [Vector2i(cen, cen)]
 	for it: Dictionary in fd.get("islas", []):
-		for p in _seam_pts(int(it["pct"])):
+		for p in _seam_pts(_with_site(it)):
 			isl_pts.append(p)
 			isl_r.append(int(it["radio"]))
 			ford_r.append(int(it["vado"]))
@@ -449,12 +479,12 @@ func _vados(at: Dictionary, at_pct: int) -> void:
 func _monte() -> void:
 	var dens := _wood(int(fd.get("densidad", 82)))
 	var pw := int(fd.get("picada", 34)) / 2
-	var ring := R * int(fd.get("anillo_pct", 58)) / 100
+	var ring := R * (int(fd.get("anillo_pct", 58)) + site_shift) / 100 # el anillo pasa por los sitios
 	var cc := int(fd.get("claro_centro", 100))
 	var lakes: Array = []
 	var lake_r: Array = []
 	for lk: Dictionary in fd.get("lagunas", []):
-		for p in _seam_pts(int(lk["pct"])):
+		for p in _seam_pts(_with_site(lk)):
 			lakes.append(p)
 			lake_r.append(int(lk["radio"]))
 	for idx in n * n:
@@ -654,16 +684,15 @@ func _from_center(dir: Vector2i, tiles: int, side: int = 0) -> Vector2i:
 	return Vector2i(cen, cen) + Vector2i(dir.x * tiles * 2 / 1000, dir.y * tiles * 2 / 1000) + Vector2i(q.x * side * 2 / 1000, q.y * side * 2 / 1000)
 
 
-## Sitios: el del centro y uno por costura a `sitios_pct` (el Cerro del medio, solo el de la cima,
+## Sitios: el del centro y uno por costura a `site_pct` (el Cerro del medio, solo el de la cima,
 ## y neutral: docs/diseno/32, N6, ningún lugar sagrado vivo de un pueblo como único sitio).
 func place_sites() -> void:
 	var ctype := "sitio_sagrado" if bool(fd.get("sitio_neutral", false)) else sim._site_type()
 	_site(Vector2i(cen, cen), ctype, true)
-	var sp: Variant = fd.get("sitios_pct", 0)
-	if not (sp is int or sp is float) or int(sp) <= 0:
+	if site_pct <= 0:
 		return
 	for j in (1 if two else seams.size()):
-		_site(seam_point(j, int(sp)), "sitio_sagrado", false)
+		_site(seam_point(j, site_pct), "sitio_sagrado", false)
 
 
 func _site(p: Vector2i, type: String, fixed: bool) -> void:
@@ -714,7 +743,7 @@ func place_contested() -> void:
 	for lj: Dictionary in fd.get("lejos", []):
 		var amt := sim._far_amt(str(lj["tipo"]), str(lj["clave"])) * int(lj.get("mult_pct", 100)) / 100
 		for j in nseams:
-			_vein(str(lj["tipo"]), seam_point(j, int(lj["pct"]), int(lj.get("costado", 0))), amt)
+			_vein(str(lj["tipo"]), seam_point(j, _with_site(lj), int(lj.get("costado", 0))), amt)
 	var ho: Dictionary = fd.get("hoya", {})
 	if not ho.is_empty():
 		for i in (1 if two else bf.size()):
