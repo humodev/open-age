@@ -56,6 +56,9 @@ extends Node3D
 ##   --bengala=1        tira una bengala propia cerca de la base antes de la captura (con aliados)
 ##   --formacion=linea  elige la formación de la grilla y la aplica a lo seleccionado antes de la captura
 ##   --piezas=0        muros, caminos y campos con la maqueta de antes (proceso/64, para comparar)
+##   --serie=t1,t2,… [--cams=a;b;…]  capturas a esos segundos (con --shot: ruta_1.png…), cada una con su cámara
+##   --granjas-arte=0|1 granjas de proceso/64 o las de proceso/109 (pisa data/arte_granjas.json → activo)
+##   --demo=granjas --granjas=N [--ladera=1]  N granjas (20) con su aldeano alrededor del centro, o en las lomas (proceso/109)
 ##   --observador[=0]   capa del observador y del relator (proceso/94); sale sola con --aivai y en las repeticiones (=0 la apaga)
 ##   --guardar-repe=ruta  al salir, guarda la repetición ahí (también IA contra IA; con «obs»)
 ##   --adelantar=S      juega S segundos sin dibujar antes de armar la vista (capturas del observador)
@@ -545,6 +548,8 @@ func _build_scene(aivai: bool) -> void:
 	# --- fin modo observador ---
 
 	WorldView.piezas_on = str(_args.get("piezas", "1")) != "0" # --- proceso 64 --- --piezas=0 para medir
+	if _args.has("granjas-arte"): # --- proceso 109 --- --granjas-arte=0|1: los campos de proceso/64 o los nuevos (comparar)
+		Granjas.cfg()["activo"] = str(_args["granjas-arte"]) != "0"
 	view = WorldView.new()
 	view.name = "World"
 	view.fog_on = not (aivai or _args.has("nofog") or _args.get("demo", "") == "batalla")
@@ -785,6 +790,8 @@ func _demo(kind: String) -> void:
 		sim.set_meta("demo_cam", Vector2(b.x + 6, b.y + 10))
 	elif kind == "piezas":
 		_demo_piezas()
+	elif kind == "granjas":
+		_demo_granjas()
 	elif kind == "base_completa":
 		# Todos los edificios del pueblo terminados (proceso/58-edificios-locales): lo que construye
 		# el aldeano (sin muros, caminos ni campos), los seis hitos y la maravilla, en la edad IV salvo
@@ -1184,6 +1191,66 @@ func _demo_piezas() -> void:
 	print("PIEZAS: recinto en %s (ladera %d), %d granjas, %d andenes, %d casas en orilla o ladera" % [o, best_k, granjas, andenes, casas])
 	sim.set_meta("demo_cam", Vector2(o.x + S / 2 + 2, o.y + S / 2 + 4))
 	sim.set_meta("demo_esquina", Vector2(o.x + S, o.y + S)) # --- proceso 100 --- --cam=esquina,dx,dz,zoom[,inclinación]
+
+
+## --- proceso 109 --- Base con granjas (--demo=granjas, --granjas=N, 20 por defecto): campos de
+## 2×2 en bloques alrededor del centro, cada uno con su aldeano; con --ladera=1 se buscan las
+## lomas (los andenes incas suben con ellas). Cámara: --cam=demo,dx,dz,zoom[,inclinación].
+func _demo_granjas() -> void:
+	var dd := sim.dp(0)
+	var b := sim.bases[0]
+	var n := sim.map.n
+	var quiere := int(_args.get("granjas", 20))
+	var ladera := str(_args.get("ladera", "0")) == "1"
+	var tipos: Array = ["granja"]
+	if dd.edificios.has("anden"):
+		tipos = ["anden", "granja"] if ladera else ["granja", "anden"]
+	# Centro de la ronda: la base, o la ventana con más ladera a menos de 26 casillas.
+	var c := Vector2i(b.x + 1, b.y + 1)
+	if ladera:
+		var best_k := -999999
+		for oy in range(maxi(8, b.y - 26), mini(n - 18, b.y + 26), 2):
+			for ox in range(maxi(8, b.x - 26), mini(n - 18, b.x + 26), 2):
+				if Rect2i(ox - 6, oy - 6, 12, 12).intersects(Rect2i(b.x - 2, b.y - 2, 9, 9)):
+					continue
+				var k := 0
+				for yy in range(oy - 6, oy + 6, 2):
+					for xx in range(ox - 6, ox + 6, 2):
+						if sim.map.is_water(xx, yy) or sim.map.is_rock(xx, yy):
+							k -= 6
+						elif sim.map.is_slope(xx, yy):
+							k += 3
+				if k > best_k:
+					best_k = k
+					c = Vector2i(ox, oy)
+		for e in sim.entities:
+			if e.alive and e.is_resource() and absi(e.tx - c.x) < 12 and absi(e.ty - c.y) < 12:
+				sim.remove_quietly(e)
+				sim.map.clear(e.tx, e.ty, e.w, e.h, true)
+		sim._cleanup()
+	var puestas := 0
+	var hechas := {}
+	for r in range(1, 14):
+		for yy in range(c.y - r * 2, c.y + r * 2 + 1, 2):
+			for xx in range(c.x - r * 2, c.x + r * 2 + 1, 2):
+				if puestas >= quiere or hechas.has(Vector2i(xx, yy)):
+					continue
+				hechas[Vector2i(xx, yy)] = true
+				for tipo in tipos:
+					if not dd.edificios.has(tipo) or not sim.can_place(tipo, xx, yy, 0):
+						continue
+					if tipo == "granja" and not sim.map.is_flat(xx, yy, 2, 2) and dd.edificios.has("anden"):
+						continue
+					var campo := sim.spawn_building(tipo, 0, xx, yy, true)
+					if campo == null:
+						continue
+					var al := sim.spawn_near(campo, "aldeano", 0)
+					if al != null:
+						sim.push_command({"t": "target", "player": 0, "ids": [al.id], "target": campo.id})
+					puestas += 1
+					break
+	print("GRANJAS: %d campos alrededor de %s" % [puestas, c])
+	sim.set_meta("demo_cam", Vector2(c.x + 1, c.y + 1))
 
 
 ## Vitrina de --demo=animales: todas las especies de data/arte_animales.json en fila, con su
@@ -2008,12 +2075,24 @@ func _contar_avisos() -> void:
 ## --- movimiento 60 --- --serie=S1,S2,…: capturas intermedias (sin pausar) a esos segundos de
 ## juego, en <shot>_1.png, <shot>_2.png…; la de --shot-at cierra la serie.
 var _serie_i := 0
+var _serie_espera := -1 # --- proceso 109 ---
 func _maybe_serie() -> void:
 	if not _args.has("serie") or not _args.has("shot"):
 		return
 	var ts: PackedStringArray = (_args["serie"] as String).split(",")
 	if _serie_i >= ts.size() or sim.tick * sim.tick_ms / 1000.0 < float(ts[_serie_i]):
 		return
+	# --- proceso 109 --- --cams=a;b;c: la cámara de cada captura de la serie (espera 4 cuadros)
+	if _args.has("cams"):
+		var cs: PackedStringArray = (_args["cams"] as String).split(";")
+		if _serie_espera < 0:
+			_poner_cam(cs[mini(_serie_i, cs.size() - 1)])
+			_serie_espera = 4
+			return
+		_serie_espera -= 1
+		if _serie_espera > 0:
+			return
+		_serie_espera = -1
 	_serie_i += 1
 	var img := get_viewport().get_texture().get_image()
 	var path: String = (_args["shot"] as String).get_basename() + "_%d.png" % _serie_i
@@ -2045,6 +2124,29 @@ func _borde_del_monte() -> Vector2:
 	return best + (b - best).normalized() * 3.0 if best != b else b
 
 
+## Cámara de las capturas: x,z,zoom[,inclinación] (o monte, esquina, demo y bX relativos).
+func _poner_cam(spec: String) -> void:
+	var c: PackedStringArray = spec.split(",")
+	var at_base := Vector3.ZERO
+	if c[0] == "monte": # --- realismo 2 (proceso/78) --- --cam=monte,zoom: borde del monte más cercano a la base propia
+		var mp := _borde_del_monte()
+		c = PackedStringArray([str(mp.x), str(mp.y)] + Array(c.slice(1)))
+	if c[0] == "esquina" and sim.has_meta("demo_esquina"): # --- proceso 100 --- esquina del recinto de --demo=piezas
+		var ep: Vector2 = sim.get_meta("demo_esquina")
+		c = PackedStringArray([str(ep.x + float(c[1])), str(ep.y + float(c[2]))] + Array(c.slice(3)))
+	if c[0] == "demo" and sim.has_meta("demo_cam"): # --- proceso 100 (segunda tanda) --- --cam=demo,dx,dz,zoom[,inclinación]: relativa a la cámara de la demo
+		var dm: Vector2 = sim.get_meta("demo_cam")
+		c = PackedStringArray([str(dm.x + float(c[1])), str(dm.y + float(c[2]))] + Array(c.slice(3)))
+	if c[0].begins_with("b"): # --cam=b3,b-2,…: relativo a la base propia (cambia con la semilla)
+		at_base = Vector3(sim.bases[local].x, 0, sim.bases[local].y)
+	cam.look_at_point(at_base + Vector3(float(c[0].trim_prefix("b")), 0, float(c[1].trim_prefix("b"))))
+	if c.size() > 2:
+		cam.zoom = float(c[2])
+		cam.set("_zoom_target", float(c[2]))
+	if c.size() > 3:
+		cam.pitch_deg = float(c[3])
+
+
 func _maybe_shot() -> void:
 	_maybe_serie()
 	if not _args.has("shot") or _shot_done:
@@ -2054,25 +2156,7 @@ func _maybe_shot() -> void:
 		return
 	_shot_done = true
 	if _args.has("cam"):
-		var c: PackedStringArray = (_args["cam"] as String).split(",")
-		var at_base := Vector3.ZERO
-		if c[0] == "monte": # --- realismo 2 (proceso/78) --- --cam=monte,zoom: borde del monte más cercano a la base propia
-			var mp := _borde_del_monte()
-			c = PackedStringArray([str(mp.x), str(mp.y)] + Array(c.slice(1)))
-		if c[0] == "esquina" and sim.has_meta("demo_esquina"): # --- proceso 100 --- esquina del recinto de --demo=piezas
-			var ep: Vector2 = sim.get_meta("demo_esquina")
-			c = PackedStringArray([str(ep.x + float(c[1])), str(ep.y + float(c[2]))] + Array(c.slice(3)))
-		if c[0] == "demo" and sim.has_meta("demo_cam"): # --- proceso 100 (segunda tanda) --- --cam=demo,dx,dz,zoom[,inclinación]: relativa a la cámara de la demo
-			var dm: Vector2 = sim.get_meta("demo_cam")
-			c = PackedStringArray([str(dm.x + float(c[1])), str(dm.y + float(c[2]))] + Array(c.slice(3)))
-		if c[0].begins_with("b"): # --cam=b3,b-2,…: relativo a la base propia (cambia con la semilla)
-			at_base = Vector3(sim.bases[local].x, 0, sim.bases[local].y)
-		cam.look_at_point(at_base + Vector3(float(c[0].trim_prefix("b")), 0, float(c[1].trim_prefix("b"))))
-		if c.size() > 2:
-			cam.zoom = float(c[2])
-			cam.set("_zoom_target", float(c[2]))
-		if c.size() > 3:
-			cam.pitch_deg = float(c[3])
+		_poner_cam(str(_args["cam"]))
 	if _args.has("edad") and not _args.has("demo"): # --- aldeanos por retrato --- captura en esa edad
 		sim.players[local]["age"] = clampi(int(_args["edad"]), 1, 4)
 	if _args.has("select"):

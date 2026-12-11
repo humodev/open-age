@@ -14,7 +14,7 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 | paisaje | poly_haven | 4 |
 | paisaje | procedural | 13 |
 | pieza | kit_blender | 9 |
-| pieza | procedural | 10 |
+| pieza | procedural | 14 |
 | recinto | recinto | 121 |
 | sin_uso | meshy | 24 |
 | sin_uso | pipeline_local | 58 |
@@ -2710,53 +2710,93 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 
 ### `campo:maiz`
 
-- **Usos:** tawantinsuyu · `campo` (maiz); guaranies · `campo` (maiz); _defecto · `campo` (maiz)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → campos.maiz`
-- **Código:** `src/game/piezas.gd`
+- **Usos:** canaris · `granja` (maiz); caranquis · `granja` (maiz); guaranies · `granja` (maiz); paulistas · `granja` (maiz)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.maiz`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
 - **Color del equipo:** sin color
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
 
-### `campo:quinua`
+### `campo:papa`
 
-- **Usos:** mapuches · `campo` (quinua)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → campos.quinua`
-- **Código:** `src/game/piezas.gd`
+- **Usos:** tawantinsuyu · `granja` (papa); chankas · `granja` (papa)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.papa`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
 - **Color del equipo:** sin color
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
 
-### `campo:mandioca`
+### `campo:trigo`
 
-- **Usos:** palmares · `campo` (mandioca)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → campos.mandioca`
-- **Código:** `src/game/piezas.gd`
+- **Usos:** mapuches · `granja` (trigo); castilla · `granja` (trigo); portugal · `granja` (trigo); francia · `granja` (trigo); holanda · `granja` (trigo); invasores · `granja` (trigo)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.trigo`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
 - **Color del equipo:** sin color
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
-
-### `campo:arroz`
-
-- **Usos:** ayutthaya · `campo` (arroz)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → campos.arroz`
-- **Código:** `src/game/piezas.gd`
-- **Color del equipo:** sin color
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
 
 ### `campo:tef`
 
-- **Usos:** etiopia · `campo` (tef)
-- **Fuente:** procedural
-- **Receta:** `data/arte_piezas.json → campos.tef`
-- **Código:** `src/game/piezas.gd`
+- **Usos:** etiopia · `granja` (tef)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.tef`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
 - **Color del equipo:** sin color
-- **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
-- **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
+
+### `campo:arroz`
+
+- **Usos:** ayutthaya · `granja` (arroz); birmanos · `granja` (arroz)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.arroz`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
+- **Color del equipo:** sin color
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
+
+### `campo:mandioca`
+
+- **Usos:** tupies · `granja` (mandioca); palmares · `granja` (mandioca)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.mandioca`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
+- **Color del equipo:** sin color
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
+
+### `campo:sorgo`
+
+- **Usos:** adal · `granja` (sorgo)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → cultivos.sorgo`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
+- **Color del equipo:** sin color
+- **Debilidades:** campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
+
+### `campo:arrozal`
+
+- **Usos:** ayutthaya · `granja` (arrozal)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → especiales.arrozal`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
+- **Color del equipo:** sin color
+- **Debilidades:** arrozal: agua entre bordos de tierra, matas trasplantadas en cuadrícula (mecánica: bono_agua_pct)
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
+
+### `campo:anden`
+
+- **Usos:** tawantinsuyu · `anden` (anden)
+- **Fuente:** procedural (proceso 109)
+- **Receta:** `data/arte_granjas.json → especiales.anden`
+- **Código:** `src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)`
+- **Color del equipo:** sin color
+- **Debilidades:** andén: las terrazas de pirca de proceso/64 con el suelo y las matas nuevas (mecánica: permite_ladera); el muro es la maqueta con dibujo de pirca, no el kit de Blender
+- **Rehacer en Meshy:** baja — Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas
 
 ### `andén:muro`
 

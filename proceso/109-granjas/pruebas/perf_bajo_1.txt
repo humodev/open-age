@@ -1,0 +1,3 @@
+perf: 60 fps · tick 400 · 86 entidades activas · 1038 objetos dibujados · 827 mil triángulos · texturas 477 MB · video 580 MB
+perf: 60 fps · tick 500 · 86 entidades activas · 1030 objetos dibujados · 817 mil triángulos · texturas 477 MB · video 580 MB
+perf: 60 fps · tick 600 · 87 entidades activas · 1046 objetos dibujados · 823 mil triángulos · texturas 477 MB · video 580 MB
