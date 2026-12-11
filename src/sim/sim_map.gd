@@ -24,6 +24,23 @@ var _ver_block := 0 # sube cuando alguna casilla se tapa (construir, puertas, pe
 var _ver_open := 0 # sube cuando alguna casilla se abre (destruir, talar)
 var _enclosed := {} # (jugador, región destino) -> [casilla más cercana alcanzada, destino, ver_open, tick] (proceso 45)
 var _pcache := {} # clave (jugador, región origen, región destino) -> [camino, destino, ver_block, ver_open, tick, llega]
+# --- proceso/111 --- Caminos (Qhapaq Ñan) en la grilla: de quién es cada tramo, su banda de
+# influencia, los tramos rotos que la cortan y la ruta que los aprovecha. SimMods marca las
+# casillas (set_road, set_broken) y pone el bono y la banda de cada dueño según su edad
+# (road_pid_pct, road_pid_band); Sim pone `road_cfg` (reglas.movimiento.camino_ruta) y
+# `road_band_max` (la banda más ancha de los datos) al armar la partida.
+var road := PackedByteArray() # dueño + 1 donde hay un tramo de camino; 0 sin camino
+var road_broken := PackedByteArray() # 1: tramo roto (bajo `corte_pct` de vida) o escombro del destruido
+var road_near := PackedByteArray() # tramos a `road_band_max` casillas o menos (Chebyshev)
+var road_cut := PackedByteArray() # tramos rotos a `road_band_max` o menos: ahí el camino no acelera
+var road_n := 0
+var road_band_max := 0
+var road_band_pct := 100 # parte del bono que da la banda (no el tramo mismo)
+var road_pid_pct := PackedInt32Array() # bono del camino de cada dueño (por su edad)
+var road_pid_band := PackedInt32Array() # banda del camino de cada dueño (por su edad)
+var road_cfg := {}
+var road_hits := 0 # rutas por camino elegidas (para el perfilador y las pruebas; no es estado)
+var road_tries := 0 # búsquedas con camino cerca del origen y del destino (ídem)
 var cache_hits := 0 # contadores para el perfilador (no cambian nada)
 var cache_miss := 0
 var enclosed_hits := 0
@@ -39,6 +56,12 @@ func _init(size: int, num_players: int = 2) -> void:
 	height.resize(n * n)
 	water.resize(n * n)
 	rock.resize(n * n)
+	road.resize(n * n)
+	road_broken.resize(n * n)
+	road_near.resize(n * n)
+	road_cut.resize(n * n)
+	road_pid_pct.resize(num_players)
+	road_pid_band.resize(num_players)
 	astar = _new_astar()
 	for i in num_players:
 		astars.append(_new_astar())
@@ -186,6 +209,259 @@ func nearest_free(tx: int, ty: int, max_r: int = 12, pid: int = -1) -> Vector2i:
 
 
 func find_path(from: Vector2i, to: Vector2i, pid: int = -1) -> Array[Vector2i]:
+	var r := _find_path_base(from, to, pid)
+	# --- proceso/111 --- Con caminos propios o aliados en el mapa, la ruta que sube al camino, lo
+	# sigue y baja, si es más rápida que la directa (el A* no lo ve: sus pesos son de casilla y su
+	# heurística no admite casillas más baratas que 1).
+	if road_n == 0 or road_cfg.is_empty() or r.size() < 2 or road_pct_for(pid) <= 0:
+		return r
+	to = Vector2i(clampi(to.x, 0, n - 1), clampi(to.y, 0, n - 1))
+	if r[r.size() - 1] != to or maxi(absi(to.x - from.x), absi(to.y - from.y)) < int(road_cfg["min_casillas"]):
+		return r
+	var alt := _road_route(from, to, pid, r)
+	return alt if not alt.is_empty() else r
+
+
+## Pone (`owner` >= 0) o saca (-1) un tramo de camino en `(tx, ty)`. Poner uno nuevo limpia el
+## escombro; sacarlo con `rubble` deja el escombro (roto: corta el camino a su alrededor).
+func set_road(tx: int, ty: int, owner: int, rubble := false) -> void:
+	if not in_bounds(tx, ty):
+		return
+	var idx := ty * n + tx
+	var v := owner + 1 if owner >= 0 else 0
+	var had := road[idx] != 0
+	if (v != 0) != had:
+		road_n += 1 if v != 0 else -1
+		_band_add(road_near, tx, ty, 1 if v != 0 else -1)
+	road[idx] = v
+	set_broken(tx, ty, rubble if v == 0 else false)
+
+
+## Marca o desmarca un tramo roto (o un escombro): en su banda el camino no acelera.
+func set_broken(tx: int, ty: int, on: bool) -> void:
+	if not in_bounds(tx, ty):
+		return
+	var idx := ty * n + tx
+	if (road_broken[idx] != 0) == on:
+		return
+	road_broken[idx] = 1 if on else 0
+	_band_add(road_cut, tx, ty, 1 if on else -1)
+
+
+func _band_add(arr: PackedByteArray, tx: int, ty: int, d: int) -> void:
+	var b := road_band_max
+	for yy in range(maxi(0, ty - b), mini(n, ty + b + 1)):
+		for xx in range(maxi(0, tx - b), mini(n, tx + b + 1)):
+			var j := yy * n + xx
+			arr[j] = clampi(int(arr[j]) + d, 0, 255)
+
+
+## Bono del camino (en %) para una unidad de `pid` en `idx`: el del dueño del tramo más cercano
+## que sea de `pid` o de un aliado, si está dentro de su banda (entero sobre el tramo y
+## `road_band_pct` en la banda). Nada al enemigo, nada donde un tramo roto corta el camino.
+func road_bonus_at(idx: int, pid: int) -> int:
+	if pid < 0 or road_near[idx] == 0 or road_cut[idx] != 0:
+		return 0
+	var x := idx % n
+	var y := idx / n
+	for d in road_band_max + 1:
+		for yy in range(maxi(0, y - d), mini(n, y + d + 1)):
+			var edge := yy == y - d or yy == y + d
+			for xx in (range(maxi(0, x - d), mini(n, x + d + 1)) if edge else [x - d, x + d]):
+				if xx < 0 or xx >= n:
+					continue
+				var j: int = yy * n + xx
+				var o := int(road[j]) - 1
+				if o >= 0 and road_broken[j] == 0 and _allied(o, pid) and o < road_pid_band.size() and d <= road_pid_band[o]:
+					var pct := road_pid_pct[o]
+					return pct if d == 0 else pct * road_band_pct / 100
+	return 0
+
+
+## El mejor bono de camino que puede tener `pid` (el suyo o el de un aliado); 0 si no hay.
+func road_pct_for(pid: int) -> int:
+	var best := 0
+	if pid < 0:
+		return 0
+	for o in road_pid_pct.size():
+		if _allied(o, pid):
+			best = maxi(best, road_pid_pct[o])
+	return best
+
+
+## ¿El tramo `j` sirve a `pid` para la ruta? Propio o aliado, entero y sin corte.
+func _road_ok(j: int, pid: int) -> bool:
+	var o := int(road[j]) - 1
+	return o >= 0 and road_broken[j] == 0 and road_cut[j] == 0 and _allied(o, pid)
+
+
+static func _oct(a: Vector2i, b: Vector2i) -> int:
+	var dx := absi(a.x - b.x)
+	var dy := absi(a.y - b.y)
+	return 1414 * mini(dx, dy) + 1000 * (maxi(dx, dy) - mini(dx, dy))
+
+
+## Tiempo de un camino (lista de casillas, puede venir salteada por la caché) para `pid`, en
+## unidades de distancia × (100 + bono): cada tramo al promedio del bono de sus dos puntas.
+func route_cost(p: Array[Vector2i], pid: int) -> int:
+	var c := 0
+	var slow := 100 + road_pct_for(pid)
+	for i in range(1, p.size()):
+		var a := p[i - 1]
+		var b := p[i]
+		var f := (road_bonus_at(a.y * n + a.x, pid) + road_bonus_at(b.y * n + b.x, pid)) / 2
+		c += _oct(a, b) * slow / (100 + f)
+	return c
+
+
+## Ruta por el camino: entra a un tramo a `entrada_max` casillas o menos del origen, sigue la red
+## (Dijkstra sobre los tramos que le sirven a `pid`, 8 vecinos, la diagonal sin esquinas) y sale
+## por el tramo que deja más cerca del destino. Vacía si no hay o si no gana `ganancia_pct`.
+func _road_route(from: Vector2i, to: Vector2i, pid: int, direct: Array[Vector2i]) -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	var rad := int(road_cfg["entrada_max"])
+	var slow := 100 + road_pct_for(pid)
+	# Salidas posibles: tramos cerca del destino (sin ninguno, no hay ruta).
+	var exits := {}
+	for yy in range(maxi(0, to.y - rad), mini(n, to.y + rad + 1)):
+		for xx in range(maxi(0, to.x - rad), mini(n, to.x + rad + 1)):
+			if _road_ok(yy * n + xx, pid) and not is_solid(xx, yy, pid):
+				exits[yy * n + xx] = _oct(Vector2i(xx, yy), to) * slow / 100
+	if exits.is_empty():
+		return none
+	var dist := {}
+	var parent := {}
+	var hk: Array[int] = []
+	var hv: Array[int] = []
+	for yy in range(maxi(0, from.y - rad), mini(n, from.y + rad + 1)):
+		for xx in range(maxi(0, from.x - rad), mini(n, from.x + rad + 1)):
+			var i0 := yy * n + xx
+			if _road_ok(i0, pid) and not is_solid(xx, yy, pid):
+				var c0 := _oct(from, Vector2i(xx, yy)) * slow / 100
+				dist[i0] = c0
+				parent[i0] = -1
+				_heap_push(hk, hv, c0, i0)
+	if dist.is_empty():
+		return none
+	road_tries += 1
+	var best := 1 << 60
+	var best_i := -1
+	var budget := int(road_cfg["max_nodos"])
+	var done := {}
+	while not hk.is_empty() and budget > 0:
+		var top := _heap_pop(hk, hv)
+		var c: int = top[0]
+		var i: int = top[1]
+		if done.has(i) or c > int(dist.get(i, 1 << 60)):
+			continue
+		if c >= best:
+			break
+		done[i] = true
+		budget -= 1
+		if exits.has(i) and c + int(exits[i]) < best:
+			best = c + int(exits[i])
+			best_i = i
+		var cx := i % n
+		var cy := i / n
+		for dy in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				if dx == 0 and dy == 0:
+					continue
+				var nx: int = cx + dx
+				var ny: int = cy + dy
+				if not in_bounds(nx, ny):
+					continue
+				var j := ny * n + nx
+				if not _road_ok(j, pid) or is_solid(nx, ny, pid):
+					continue
+				if dx != 0 and dy != 0 and (is_solid(cx + dx, cy, pid) or is_solid(cx, cy + dy, pid)):
+					continue
+				var nc := c + (1414 if dx != 0 and dy != 0 else 1000)
+				if nc < int(dist.get(j, 1 << 60)):
+					dist[j] = nc
+					parent[j] = i
+					_heap_push(hk, hv, nc, j)
+	if best_i < 0:
+		return none
+	var direct_cost := route_cost(direct, pid)
+	var gain := int(road_cfg["ganancia_pct"])
+	if best * (100 + gain) >= direct_cost * 100:
+		return none
+	# Cadena de tramos de la entrada a la salida.
+	var chain: Array[Vector2i] = []
+	var k := best_i
+	while k >= 0:
+		chain.push_front(Vector2i(k % n, k / n))
+		k = int(parent[k])
+	var entry := chain[0]
+	var exit_t := chain[chain.size() - 1]
+	var out: Array[Vector2i] = [from]
+	if entry != from:
+		var leg1 := _find_path_base(from, entry, pid)
+		if leg1.is_empty() or leg1[leg1.size() - 1] != entry:
+			return none
+		for q in range(1, leg1.size()):
+			out.append(leg1[q])
+	for q in range(1, chain.size()):
+		out.append(chain[q])
+	if exit_t != to:
+		var leg3 := _find_path_base(exit_t, to, pid)
+		if leg3.is_empty() or leg3[leg3.size() - 1] != to:
+			return none
+		for q in range(1, leg3.size()):
+			out.append(leg3[q])
+	if route_cost(out, pid) * (100 + gain) >= direct_cost * 100:
+		return none
+	road_hits += 1
+	return out
+
+
+static func _heap_push(hk: Array[int], hv: Array[int], k: int, v: int) -> void:
+	hk.append(k)
+	hv.append(v)
+	var i := hk.size() - 1
+	while i > 0:
+		var p := (i - 1) / 2
+		if hk[p] < hk[i] or (hk[p] == hk[i] and hv[p] <= hv[i]):
+			break
+		var tk := hk[p]
+		hk[p] = hk[i]
+		hk[i] = tk
+		var tv := hv[p]
+		hv[p] = hv[i]
+		hv[i] = tv
+		i = p
+
+
+static func _heap_pop(hk: Array[int], hv: Array[int]) -> Array:
+	var out := [hk[0], hv[0]]
+	var last := hk.size() - 1
+	hk[0] = hk[last]
+	hv[0] = hv[last]
+	hk.resize(last)
+	hv.resize(last)
+	var i := 0
+	while true:
+		var l := 2 * i + 1
+		var r := l + 1
+		var m := i
+		if l < last and (hk[l] < hk[m] or (hk[l] == hk[m] and hv[l] < hv[m])):
+			m = l
+		if r < last and (hk[r] < hk[m] or (hk[r] == hk[m] and hv[r] < hv[m])):
+			m = r
+		if m == i:
+			break
+		var tk := hk[m]
+		hk[m] = hk[i]
+		hk[i] = tk
+		var tv := hv[m]
+		hv[m] = hv[i]
+		hv[i] = tv
+		i = m
+	return out
+
+
+func _find_path_base(from: Vector2i, to: Vector2i, pid: int = -1) -> Array[Vector2i]:
 	if is_solid(from.x, from.y, pid):
 		return [] as Array[Vector2i]
 	to = Vector2i(clampi(to.x, 0, n - 1), clampi(to.y, 0, n - 1))

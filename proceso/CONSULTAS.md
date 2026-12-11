@@ -975,3 +975,31 @@ La II llega a las 6:20 de mediana (AoE4: 4:18–4:40) y la primera escaramuza a 
 a) Dejarlo como está; el ritmo temprano se busca por otro lado (la IA que acosa antes, mapas con comida expuesta) *(por defecto)* · b) La II a 400/200 y, en la misma etapa, enseñarle a la IA a no subir sin su mínimo de aldeanos y tropa (con un torneo para volver a balancear) · c) Solo el tiempo de obra de la II a 120 s
 
 **Respuesta:**
+
+---
+
+> `proceso/111-revision-mecanicas` (revisión de todas las mecánicas, medidas en el juego; el Qhapaq Ñan rehecho).
+
+### C-144 · (incas) ¿El Qhapaq Ñan acelera también al enemigo?
+Hoy acelera a cualquiera que lo pise (35 %), como dice su texto («acelera a quien lo transite»): es histórico (Pizarro bajó por el camino inca) y le da al rival un motivo para cortarlo. Las mejoras propias (Kallanka real +20, Q'eswa chaka +5) ya son solo del dueño. En el AoE4, lo parecido (los ovoo y el *yam* mongol) es solo propio.
+a) Dejarlo así: acelera a todos y el enemigo tiene motivo para romperlo *(por defecto)* · b) Solo al dueño y sus aliados · c) Al enemigo, la mitad
+
+**Respuesta:** b) Solo al dueño y sus aliados (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): el enemigo no se acelera ni lo busca; el aliado sí. Además, pedido del autor: el camino es destruible y dañable como los acueductos bizantinos del AoE4 (vida por tramo, daño visible, lo reparan los aldeanos y un tramo dañado a la mitad o destruido corta el paso rápido a su alrededor), banda ancha y un camino que crece con cada edad (tierra, cordón de piedra, empedrado con desagüe y el Qhapaq Ñan entero, que cura).
+
+### C-145 · (guaraníes) ¿Cuánto rinde el potirõ?
+La obra colectiva estaba al revés: con 4 constructores la obra guaraní iba a ×1,24 y la de los demás pueblos a ×2 (la fórmula dividía por los constructores sin la regla común). Se arregló como dice la ficha («cada aldeano de más suma 8 %; en los demás pueblos, cada uno suma menos»): sobre la regla común, 4 juntos van a ×2,48. La investigación (`docs/investigacion/guaranies.md`) pedía más: que juntos rindan **más que la suma** (4 juntos a ×4,96). Cualquiera de las dos pide un torneo.
+a) Como quedó: la regla común más 8 % por constructor *(por defecto)* · b) Más que la suma, como la investigación · c) Volver a lo de antes (el guaraní construye peor que todos en grupo)
+
+**Respuesta:** Sin respuesta propia: el coordinador transmitió C-144 a C-147 sin cambios para esta; queda a) como quedó (la regla común más 8 % por constructor). Falta el torneo.
+
+### C-146 · (hitos) ¿Los datos se ponen al día con lo que prometen cuatro hitos?
+`tests/mecanicas.gd` encontró cuatro promesas del diseño (`docs/diseno/31-hitos-unicos.md`) o de la descripción que los datos no cumplen: la **Iglesia** etíope «aloja 10» y no tiene guarnición; el **Mocambo de guerra** da «+1 de ataque» y no lo da; la **Remonta** hace «jinetes más rápidos» y solo los entrena más rápido; la **Qollqa** «leva escuadrones al instante» y entrena la awqa con su tiempo (5 s).
+a) Que los datos cumplan lo escrito (con un torneo después) *(por defecto)* · b) Que los textos digan lo que hacen hoy · c) Caso por caso (decir cuál)
+
+**Respuesta:** a) Que los datos cumplan lo escrito (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): la Iglesia aloja 10, el Mocambo de guerra da +1 de ataque, la Remonta da +10 % de velocidad a los jinetes nobles y a la caballería, la Qollqa leva la awqa diez veces más rápido (medio segundo); cada uno con su prueba en `tests/mecanicas.gd` y su descripción al día. Falta el torneo.
+
+### C-147 · (controles) Clic derecho sobre un camino enemigo
+Hoy el clic derecho del ejército sobre un tramo de camino enemigo es «atacar» (como un muro), y para romperlo hace falta esa orden: no es blanco automático. Pero el camino es plano y se camina: quien quiere marchar por el Qhapaq Ñan del rival y hace clic sobre él, termina rompiéndolo.
+a) Dejarlo: clic derecho ataca el tramo; el cursor ya dice «atacar» *(por defecto)* · b) Clic derecho camina; con Ctrl + clic derecho (o la orden de atacar) se rompe · c) Clic derecho camina con el ejército y ataca con el asedio y los incendiarios
+
+**Respuesta:** a) Clic derecho ataca el tramo, a propósito (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): el cursor dice «atacar» sobre el camino enemigo y la orden avisa «Rompiendo el camino enemigo…».
