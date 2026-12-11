@@ -11,7 +11,6 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 | Etapa | Equipo | Estado |
 |---|---|---|
 | 103 · Remontadas | Diseño, panel AoE y balance | **Diagnóstico listo** (315 registros): la defensa ya pesa mucho (el atacante gana 1–26 % de las peleas en base ajena), pero la IA manda oleadas por conteo (7+4n cada 50 s) sin mirar la defensa y sin retirarse; el perdedor pierde ≥ 80 % de su tropa en el 82–86 % de las peleas y eso arma la bola de nieve (el que va adelante al minuto 15 gana el 74–76 %). La edad no decide las peleas (el de más edad gana el 47–56 %). Cambios en curso: oleada con juicio y retirada, acoso temprano, el que va atrás hostiga y disputa. **Pedido del autor:** la IA junta el ejército en un punto, marcha agrupada y hace micro (foco, kiteo, lanceros adelante, retirar heridos), **también en Fácil** |
-| 105 · Sitios sagrados separados | Diseño de mapas | Observación del autor: con un castillo entre dos sitios se defienden dos. Regla: ningún edificio defensivo cubre dos sitios; generador y validador en los 150 mapas |
 | 109 · Granjas | Arte e historiadores | Pedido del autor: las granjas están mal comparadas con AoE. **Cambio de rumbo:** una granja común de calidad (parcela, surcos, cultivo con altura y viento, etapas por la comida que queda) con variación barata por pueblo (cultivo y tono); distinta solo donde respalda una mecánica (arrozal de Ayutthaya) |
 | 113 · Respuesta y jugo | Sensación de juego, audio, efectos | Respuesta a cada orden (sonido y marca), producción, golpes, daño de edificios, mezcla y opciones de accesibilidad |
 | 114 · Obra y derrumbe | Arte técnico | Obra por etapas (cimiento, andamio, paredes), daño por umbrales de vida, derrumbe con escombros; sistema genérico para todos los edificios |
@@ -20,6 +19,7 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Terminadas hoy
 
+- **105 · Sitios separados** ([carpeta](105-sitios-separados/README.md), D-040): ningún edificio defensivo cubre dos sitios en los 5 mapas (2–8 jugadores) ni en los 13 clásicos (antes, en Islas uno solo cubría de 4 a 8). Entre expertos, las partidas que terminan por sitios bajan de 68 a 33 % en Pampa y de 51 a 33 % en Vados.
 - **111 · Revisión de mecánicas** ([carpeta](111-revision-mecanicas/README.md)): `tests/mecanicas.gd` (55 controles). Arreglados el Qhapaq Ñan (banda de 1–3 casillas, solo dueño y aliados, ruta preferida, destructible por tramos, mejoras por edad +25/30/35/45 % con aspecto propio), el potirõ, el riego y la tasa «*»; Iglesia, Mocambo de guerra, Remonta y Qollqa cumplen lo que prometen. **Falta:** torneo de balance de estos cambios; la IA inca casi no usa el camino ni lo repara, y los rivales no lo cortan (para 103).
 
 **2026-12-11:** tras el reinicio del límite, las etapas 103, 105, 109, 113, 114, 115 y 116 retoman donde quedaron.
