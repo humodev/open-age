@@ -38,7 +38,7 @@
     ],
     "capa": {
       "color_grieta": "#16120e", "color_hollin": "#100d0b", "color_brasa": "#ff6a1a",
-      "escala_grieta": 1.3, "ancho_grieta": 0.05, "escala_hollin": 0.85, "lejos_m": 90
+      "escala_grieta": 1.3, "ancho_grieta": 0.07, "escala_hollin": 0.85, "lejos_m": 90
     },
     "piezas": { "humo": false, "restos": true },
     "luz": { "color": "#ff8a3c", "energia": 1.6, "rango_m": 4.5, "parpadeo": 0.35 },
@@ -57,7 +57,7 @@
     "humea": { "cantidad": 8, "vida_s": 3.6, "sube_min": 0.3, "sube_max": 0.6, "empuje": 0.06, "viento_x": 0.14, "viento_z": 0.1, "radio": 0.35, "abre_grados": 16, "tam_min": 0.6, "tam_max": 1.0, "tam_inicio": 0.5, "tam_fin": 2.0, "colores": ["#3a3634c0", "#5a565090", "#8a868000"] },
     "escombros_desvanece_s": 3, "piezas_por_m2": 8, "piezas_max": 70, "mezcla_techo_pct": 35, "quemado_pct": 35, "quemado": "#2a221c",
     "suelo": "#6a5a44",
-    "trozos": { "cantidad": 10, "tam_min": 0.12, "tam_max": 0.28, "velocidad": 2.6, "sube": 3.2, "gravedad": 9.8, "rebote": 0.3 },
+    "trozos": { "cantidad": 10, "por_casilla": 2, "tam_min": 0.06, "tam_max": 0.14, "velocidad": 2.2, "sube": 3.2, "gravedad": 9.8, "rebote": 0.3 },
     "defecto": ["piedra", "madera"],
     "por_pueblo": {
       "guaranies": ["madera", "paja"], "tupies": ["madera", "paja"], "palmares": ["adobe", "paja"], "mapuches": ["madera", "paja"],

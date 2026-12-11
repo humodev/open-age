@@ -87,15 +87,58 @@ En `calidad.<preset>`, con el preset de efectos de `graficos.json`:
 
 ## Tiras
 
-<!-- TIRAS -->
+Cada hoja tiene tres filas:
+
+1. **Obra:** 0, 12, 30, 45, 60, 75, 90 y 100 %.
+2. **Daño:** 100, 70, 45, 20 y 5 % de vida.
+3. **Derrumbe:** 0,2, 0,6, 1,1, 1,6, 2,3, 3,5 y 8 s.
+
+Se hicieron en el preset alto con `tools/estado_edificio_tiras.gd`.
+
+**Guaraníes, cuartel:** andamio de caña tacuara, madera y paja, trozos que saltan y escombros que humean.
+
+![Guaraníes](img/tira_guaranies.jpg)
+
+**Etiopía, cuartel:** rollizo atado, piedra y paja; la luz del fuego se ve en el último nivel.
+
+![Etiopía](img/tira_etiopia.jpg)
+
+**Castilla, casa colonial (recinto):** el cerco bajo sube primero y la pieza del kit después. Los escombros son de adobe y teja.
+
+![Castilla](img/tira_castilla_recinto.jpg)
+
+**Muralla de piedra de Castilla con torre al medio:** la torre lleva andamio; el muro tiene grietas y hollín, y deja escombros de piedra.
+
+![Muralla](img/tira_muralla.jpg)
+
+Lo que se ve en las tiras:
+
+- El modelo sube con el corte: el arreglo de `edificio_material` funciona en el preset alto.
+- El andamio va un poco por delante de lo construido.
+- El daño se lee desde lejos por el humo y el fuego; las grietas y el hollín se ven de cerca.
+- El derrumbe tiene dos golpes de polvo y el montón queda con el color de su material.
 
 ## Pruebas
 
-<!-- PRUEBAS -->
+| Prueba | Resultado |
+|---|---|
+| `tests/test_determinism.gd` | OK, hash **827098674** (igual) |
+| `tests/civ_smoke.gd` | corre completo, sin errores de script |
+| `tests/materiales_utileria.gd` | OK |
+| `tests/combate_vista.gd` | OK |
+| Tiras (4 corridas con ventana) | sin errores de script, después de arreglar un `lod` que asignaba un nodo ya liberado |
+| Incendio, preset bajo (`--modo=incendio --n=30`) | 30 cuarteles al 20 %: 54,0 fps sin daño y 45,3 con daño; topes respetados (3 con fuego, 6 con humo, 0 luces). Los 30 derrumbados a la vez: 44 fps, sin trozos |
+| `--autotest --civ=guaranies --terreno=llano` (con ventana, una sola corrida) | **AUTOTEST: OK** ([captura](pruebas/autotest.jpg)) |
+| `test_determinism` después de fusionar `main` | OK, hash 827098674 |
+
+Resultados en [`pruebas/`](pruebas/).
 
 ## Tropiezos
 
 - Al principio, el lanzador privado esperaba hasta que hubiera menos de 4 Godot, contando el menú del autor. Eso dejaba correr 3 pruebas al mismo tiempo, una más de lo pedido. Lo corregí a menos de 3, y por eso hubo largas esperas por turno: otros 8 agentes corrían a la vez.
+- **Pendiente:** en el recinto de la casa colonial no se vio el andamio chico de la pieza del patio, aunque la pieza sube a su turno. Hay que mirar si la pieza del kit (`arq/…`) deja una caja que no corresponde.
+- En la muralla saltaban 8 trozos por casilla, y un tramo largo llenaba el cielo. Ahora son 2 por casilla (`trozos.por_casilla`).
+- En el primer cuadro, las tiras mostraban trozos y escombros demasiado grandes; quedaron más chicos en los datos.
 - `edificio_material` no tiene corte y agregarle `discard` habría encarecido todos los edificios terminados. Por eso, mientras dura la obra el material se cambia por `obra_revelar` y no se toca el shader de siempre.
 - El kit de murallas tampoco lleva `discard`: sube con su propio alto (`suelo.w`), que ya estaba en el shader.
 
@@ -109,4 +152,5 @@ En `calidad.<preset>`, con el preset de efectos de `graficos.json`:
 
 ## Commits
 
-<!-- COMMITS -->
+- `8b95ea5b`: sistemas de obra, daño y derrumbe (en curso, con el determinismo).
+- El de este cierre: tiras, pruebas, ajustes (trozos más chicos y 2 por casilla en los muros, grietas más anchas, `lod` sin nodos liberados), fusión con `main`, índice y estado.

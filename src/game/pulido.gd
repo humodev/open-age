@@ -460,6 +460,8 @@ func derrumbe(node: Node3D, id: int, v := {}) -> void:
 		_fx.append({"kind": "humea", "node": h, "t": 0.0, "dur": hs + float(hc.get("vida_s", 3.0)), "queda": hs})
 	# Trozos que saltan (solo en los presets que los piden).
 	var nt := int(q.get("trozos", 0))
+	if lado < 1.6: # una casilla (muro, torre, puerta): pocos, que un tramo largo no llene el cielo
+		nt = mini(nt, int(dc.get("trozos", {}).get("por_casilla", 2)))
 	if nt > 0:
 		var tc: Dictionary = dc.get("trozos", {})
 		var familias: Dictionary = dc.get("familias", {})

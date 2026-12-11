@@ -429,9 +429,9 @@ static func lod(delta: float) -> void:
 	var medio := float(q.get("medio_m", 30))
 	var vivos: Array[Dictionary] = []
 	for a in _activos:
-		var r: Node3D = a["raiz"]
-		if not is_instance_valid(r) or not r.is_inside_tree():
+		if not is_instance_valid(a["raiz"]) or not (a["raiz"] as Node3D).is_inside_tree():
 			continue
+		var r: Node3D = a["raiz"]
 		a["d"] = r.global_position.distance_to(cam.global_position)
 		vivos.append(a)
 	_activos = vivos
@@ -542,7 +542,7 @@ static func partes_escombros(lado: float, id: int, fams: Array, k := 1.0, montur
 		var w := _u(id, i * 5 + 2)
 		var r := sqrt(u) * radio
 		var a := w * TAU
-		var s := lerpf(float(tam[0]), float(tam[1]), _u(id, i * 5 + 3)) * clampf(lado / 2.0, 0.8, 1.6) * lerpf(0.7, 1.0, k)
+		var s := lerpf(float(tam[0]), float(tam[1]), _u(id, i * 5 + 3)) * clampf(lado / 2.0, 0.7, 1.2) * lerpf(0.7, 1.0, k)
 		var alto := (1.0 - r / maxf(radio, 0.01)) * s * 1.4 * k
 		var pos := Vector3(cos(a) * r, s * 0.3 + alto, sin(a) * r)
 		var col := Color(str(cols[i % cols.size()]))
