@@ -1,0 +1,65 @@
+--- Qhapaq Ñan ---
+OK    camino, edad I: +25 % sobre el tramo y en 1 casilla(s) a cada lado (tramo 121 → 151; a 1: 151; a 2: 121)
+OK    camino, edad I: cada tramo con 100 % de vida (200)
+OK    camino, edad II: +30 % sobre el tramo y en 2 casilla(s) a cada lado (tramo 121 → 157; a 2: 157; a 3: 121)
+OK    camino, edad II: cada tramo con 125 % de vida (250)
+OK    camino, edad III: +35 % sobre el tramo y en 2 casilla(s) a cada lado (tramo 121 → 163; a 2: 163; a 3: 121)
+OK    camino, edad III: cada tramo con 175 % de vida (350)
+OK    camino, edad IV: +45 % sobre el tramo y en 3 casilla(s) a cada lado (tramo 121 → 175; a 3: 175; a 4: 121)
+OK    camino, edad IV: cada tramo con 250 % de vida (500)
+OK    camino, edad II: el aldeano cargado +15 % más (vacío 145, cargado 162)
+OK    camino, edad IV: sana 2 por segundo a los suyos en el camino (10 s: +20 en el camino, +0 lejos)
+OK    camino: el enemigo no se acelera (157 → 157)
+OK    camino: la kallanka real suma +20 sobre el camino (175)
+OK    camino: el buscador sube al camino desde 3 casillas (24 de 30 pasos sobre el camino)
+OK    camino: el enemigo no lo busca (no le sirve) (0 pasos sobre el camino)
+OK    camino: en un tramo corto no da la vuelta (0 sobre el camino)
+OK    camino: el aliado se acelera, el rival no (aliado 157 → 196, rival 121 → 121)
+OK    camino: un guerrero a 4 casillas llega antes tomándolo (edad III) (227 → 194 ticks)
+OK    camino: una formación de 12 marcha más rápido por el camino (236 → 189 ticks)
+OK    camino: el enemigo no lo rompe solo (sin_blanco_automatico) (200/200 tras 20 s)
+OK    camino: dañado bajo el 50 % de vida, corta el paso rápido alrededor (a los 16 s; bono 25 % → 0)
+OK    camino: con orden directa se rompe un tramo (31 s con un guerrero)
+OK    camino: el destruido deja escombro, que sigue cortando 
+OK    camino: rehecho, vuelve a acelerar (25 %)
+OK    camino: un runa repara el tramo roto y vuelve el paso rápido (vida 200/200; 121 → 151)
+OK    camino: el cuartel unido a la capital produce +20 % (unido 120, suelto 100)
+--- Mit'a y tejido (Tawantinsuyu) ---
+OK    mit'a: 4 por aldeano por minuto en la I (10 aldeanos, 1 min: 39)
+OK    mit'a: tiene tope (200 + 50 por centro y 100 por qollqa) (200)
+OK    taller de tejido: 30 de mit'a por minuto dan 22 de riqueza (21 de riqueza en 1 min)
+--- Fama (Palmares) ---
+OK    fama: el centro da 30 por minuto (1 min: 31)
+--- Mapuches ---
+OK    ruka: recibe alimento (depósito: ruka)
+OK    ruka: recibe madera (depósito: ruka)
+OK    ruka: recibe piedra (depósito: ruka)
+OK    ruka: recibe riqueza (depósito: ruka)
+OK    ruka: refugia (guarnición 5) 
+OK    relevo: tras 6 s fuera de combate sana 5 % por segundo (10 s: +24 de vida, esperado ~24)
+OK    lof: cada uno encarece el siguiente (150 → 217 de madera)
+OK    arreo: atacar una casa enemiga trae ganado (3 cabezas en 60 s)
+--- Guaraníes ---
+OK    sigilo: junto a un árbol, oculto 
+OK    sigilo: el enemigo fuera de 3000 no lo elige (elige: otro o nadie)
+OK    emboscada: el primer golpe desde el monte pega +50 % (100 → 150)
+OK    obra colectiva: 4 constructores rinden 24 % más que en los demás pueblos (4 juntos: ×248 % guaraní, ×200 % común)
+--- Etiopía ---
+OK    defensa de altura: desde abajo pegan 25 % menos (llano 100, cuesta arriba 75)
+--- Comunes ---
+OK    hay una franja libre para las pruebas 
+OK    defensa del centro: una flecha más por alojado (2 flechas → 8 con 6 adentro)
+OK    boleadoras: el blanco anda al 55 % (157 → 86)
+OK    galgas: en el llano pegan 50 % (50)
+OK    carga: el golpe de la carga suma +10 (+10 y frena)
+OK    carga: el lancero plantado la anula y devuelve el golpe (jinete 170 → 151)
+OK    sitio sagrado: el guía lo toma en la II (dueño 0 tras 20 s)
+--- Recolección ---
+OK    riego: también rinde en la roza guaraní (2 min: 95 → 111 de alimento)
+OK    tasa «*»: llega a la carne y a la yerba (carne 25, yerba 25)
+--- Hitos: lo que el diseño promete (C-146 a) ---
+OK    Iglesia: aloja 10 (refugio) (guarnición 10)
+OK    Remonta: el jinete noble +10 % de velocidad (la infantería no) (189 → 207)
+OK    Mocambo de guerra: +1 de ataque (11 → 12)
+OK    Qollqa: la awqa sale casi al instante (≤ 1 s) (5 ticks; en el cuartel serían 50)
+MECANICAS: OK (0 avisos de diseño)

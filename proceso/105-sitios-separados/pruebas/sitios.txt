@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK   sitios: en la I no se toman (dueño -1) y en la II sí (dueño 0)
+OK   sitios: el guerrero solo no lo toma (dueño -1); la guía sí
+OK   sitios: con un guerrero rival al lado, la guía no lo toma (dueño -1)
+SITIOS: OK

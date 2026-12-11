@@ -63,6 +63,8 @@ func tick_second() -> void:
 			_big_mocambos(pid, p)
 		if has(pid, "caminos") and sim.tick % 50 == 0:
 			_update_connection(pid)
+		if has(pid, "caminos"):
+			_road_second(pid, p) # --- proceso/111 ---
 	_regen()
 	_command_aura() # --- paso 6, par 2 ---
 	_wonder_tick() # --- paso 7 --- antes de los sitios (koyagtun)
@@ -744,10 +746,17 @@ func _sacred() -> void:
 func on_building_placed(b: SimEntity) -> void:
 	if b.def.has("trampa"): # --- paso 6 ---
 		traps.append(b)
+	if sim.map.road_n > 0 or b.def.get("camino", false): # --- proceso/111 --- lo nuevo tapa el escombro
+		for yy in range(b.ty, b.ty + b.h):
+			for xx in range(b.tx, b.tx + b.w):
+				if sim.map.in_bounds(xx, yy) and sim.map.road_broken[yy * sim.map.n + xx] != 0 and sim.map.road[yy * sim.map.n + xx] == 0:
+					sim.map.set_broken(xx, yy, false)
+					sim.events.append({"t": "camino", "x": xx, "y": yy})
 	if b.def.get("camino", false):
 		for yy in range(b.ty, b.ty + b.h):
 			for xx in range(b.tx, b.tx + b.w):
 				_roads[yy * sim.map.n + xx] = 1
+				sim.map.set_road(xx, yy, b.owner) # --- proceso/111 --- dueño, banda y ruta
 
 
 func on_building_removed(b: SimEntity) -> void:
@@ -758,6 +767,9 @@ func on_building_removed(b: SimEntity) -> void:
 		for yy in range(b.ty, b.ty + b.h):
 			for xx in range(b.tx, b.tx + b.w):
 				_roads[yy * sim.map.n + xx] = 0
+				# --- proceso/111 --- destruido (no sacado): queda el escombro, que corta el camino
+				sim.map.set_road(xx, yy, -1, b.hp <= 0)
+				sim.events.append({"t": "camino", "x": xx, "y": yy})
 	_connected.erase(b.id)
 
 
@@ -839,14 +851,19 @@ func production_pct(b: SimEntity) -> int:
 # casilla se calcula una vez, y el agua y el camino se miran antes que los modificadores del
 # dueño: el mismo resultado, con las búsquedas de diccionario solo donde hacen falta.
 var _mv_frenado := -1
-var _mv_camino := 0
 
 
 func speed(e: SimEntity) -> int:
+	return speed_en(e, e.x / P, e.y / P)
+
+
+## --- proceso/111 --- Velocidad de `e` con el camino mirado en la casilla (rx, ry): la propia,
+## o la del ancla de su grupo (SimGroups), así toda la formación marcha al paso del camino
+## aunque las filas de los costados vayan fuera de la banda.
+func speed_en(e: SimEntity, rx: int, ry: int) -> int:
 	if _mv_frenado < 0:
 		var mv: Dictionary = sim.data.reglas["movimiento"]
 		_mv_frenado = int(mv["frenado_pct"])
-		_mv_camino = int(mv["camino_pct"])
 	var s := e.speed
 	if e.slow_until > sim.tick:
 		s = s * _mv_frenado / 100
@@ -863,15 +880,89 @@ func speed(e: SimEntity) -> int:
 		var vv := sim.mod(e.owner, "vel_vado")
 		if vv > 0:
 			s = s * (100 + vv) / 100
-	if _roads[idx] != 0:
-		var pct := _mv_camino
-		for p in sim.players:
-			if has(p["id"], "caminos"):
-				pct = int(m(p["id"], "caminos")["velocidad_pct"])
-		if e.owner >= 0:
-			pct += sim.mod(e.owner, "camino_pct") # --- paso 6, par 3 --- q'eswa chaka
-		s = s * (100 + pct) / 100
+	# Camino (proceso/111): del dueño o de un aliado, sano, en su banda (SimMap.road_bonus_at).
+	var ridx := clampi(ry, 0, n - 1) * n + clampi(rx, 0, n - 1)
+	if sim.map.road_near[ridx] != 0 and e.owner >= 0:
+		var pct := sim.map.road_bonus_at(ridx, e.owner)
+		if pct > 0:
+			pct += sim.mod(e.owner, "camino_pct") # --- paso 6, par 3 --- q'eswa chaka, kallanka
+			if e.fn == "civil" and e.carry > 0:
+				pct += int(road_era(e.owner).get("carga_pct", 0)) # cargados, por el camino (II+)
+			s = s * (100 + pct) / 100
 	return s
+
+
+## --- proceso/111 --- ¿`e` va más rápido por un camino ahora? (la vista lo marca).
+func on_road_band(e: SimEntity) -> bool:
+	var n := sim.map.n
+	var idx := clampi(e.y / P, 0, n - 1) * n + clampi(e.x / P, 0, n - 1)
+	return sim.map.road_near[idx] != 0 and sim.map.road_bonus_at(idx, e.owner) > 0
+
+
+## --- proceso/111 --- El camino de `pid` en su edad (modulos.caminos.por_edad); {} sin módulo.
+func road_era(pid: int) -> Dictionary:
+	if pid < 0 or not has(pid, "caminos"):
+		return {}
+	var pe: Array = m(pid, "caminos").get("por_edad", [])
+	if pe.is_empty():
+		return {}
+	return pe[clampi(int(sim.players[pid]["age"]) - 1, 0, pe.size() - 1)]
+
+
+## --- proceso/111 --- Pone al día el bono, la banda y la vida de los tramos de `pid` con su
+## edad, sin investigar nada (como la arquitectura por edad). Sin el módulo, el camino común
+## (reglas.movimiento: camino_pct y camino_banda).
+func road_age(pid: int) -> void:
+	var mv: Dictionary = sim.data.reglas["movimiento"]
+	var pct := int(mv["camino_pct"])
+	var band := int(mv.get("camino_banda", {}).get("casillas", 0))
+	var era := road_era(pid)
+	if not era.is_empty():
+		pct = int(era["velocidad_pct"])
+		band = int(era["banda"])
+	sim.map.road_pid_pct[pid] = pct
+	sim.map.road_pid_band[pid] = mini(band, sim.map.road_band_max)
+	var p: Dictionary = sim.players[pid]
+	var age := int(p["age"])
+	if era.is_empty() or (p.has("camino_edad") and int(p["camino_edad"]) == age):
+		return
+	# Vida de los tramos por edad (b_vida_t:camino; _apply_stats conserva la proporción de vida).
+	var before := int(p.get("camino_pv", 100))
+	var now := int(era.get("pv_pct", 100))
+	var first := not p.has("camino_edad")
+	p["camino_edad"] = age
+	p["camino_pv"] = now
+	if now != before:
+		sim._add_mod(pid, "b_vida_t:camino", now - before)
+		for b in sim.buildings_of(pid):
+			if b.alive and b.owner == pid and b.def.get("camino", false):
+				sim._apply_stats(b)
+	if not first:
+		sim.events.append({"t": "camino_edad", "p": pid})
+
+
+## --- proceso/111 --- Cada segundo: la edad del camino, los tramos rotos (bajo `corte_pct` de
+## vida cortan el camino alrededor; reparados, vuelven) y, en la edad que trae `sana`, la gente
+## propia fuera de combate en el camino sana.
+func _road_second(pid: int, p: Dictionary) -> void:
+	if int(p.get("camino_edad", 1)) != int(p["age"]):
+		road_age(pid)
+	var corte := int(m(pid, "caminos").get("corte_pct", 0))
+	var n := sim.map.n
+	for b in sim.buildings_of(pid):
+		if not b.alive or b.owner != pid or not b.def.get("camino", false):
+			continue
+		var roto := b.built and b.hp * 100 < b.hp_max * corte
+		if (sim.map.road_broken[b.ty * n + b.tx] != 0) != roto:
+			sim.map.set_broken(b.tx, b.ty, roto)
+			sim.events.append({"t": "camino", "x": b.tx, "y": b.ty})
+	var sana: Dictionary = road_era(pid).get("sana", {})
+	if sana.is_empty():
+		return
+	var espera := int(sana.get("espera_ms", 0)) / sim.tick_ms
+	for e in sim.owned(pid):
+		if e.alive and e.is_unit() and e.inside < 0 and e.hp < e.hp_max and sim.tick - e.last_combat >= espera and on_road_band(e):
+			e.hp = mini(e.hp_max, e.hp + int(sana["n"]))
 
 
 ## Ajuste del daño por módulos del atacante y del objetivo.
@@ -1141,7 +1232,15 @@ func build_step(b: SimEntity, nb: int) -> int:
 		var pct: int = m(b.owner, "obra_colectiva")["pct_por_constructor"]
 		pct += int(wonder_fx(b.owner, "obra_colectiva").get("pct_por_constructor", 0)) # --- paso 7 --- el cabildo de la tava
 		pct += sim.mod(b.owner, "potiro") # --- paso 6 --- óga de takuára
-		return t * (100 + pct * (nb - 1)) / (100 * nb)
+		# --- proceso/111 --- Sobre la regla común: cada constructor de más suma `pct` % al paso de
+		# todos (docs/03, civs/guaranies: «en los demás pueblos, cada uno suma menos»). Antes se
+		# dividía por los constructores sin el rendimiento común: con 4, la obra iba a ×1,24 contra
+		# ×2 de los demás pueblos (lo contrario del diseño).
+		return _build_common(t, nb) * (100 + pct * (nb - 1)) / 100
+	return _build_common(t, nb)
+
+
+func _build_common(t: int, nb: int) -> int:
 	if sim.data.reglas["construccion_decreciente"]:
 		return t * (nb + 2) / (3 * nb)
 	return t
