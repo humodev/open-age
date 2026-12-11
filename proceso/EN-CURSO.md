@@ -4,6 +4,8 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 **Última actualización:** 2026-12-10
 
+**Lista de edificios, hitos y unidades por pueblo** (para buscar imágenes históricas): [`docs/lista-pueblos.md`](../docs/lista-pueblos.md).
+
 ## Equipos trabajando
 
 | Etapa | Equipo | Estado |
