@@ -15,10 +15,10 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 | 113 · Respuesta y jugo | Sensación de juego, audio, efectos | Respuesta a cada orden (sonido y marca), producción, golpes, daño de edificios, mezcla y opciones de accesibilidad |
 | 114 · Obra y derrumbe | Arte técnico | Obra por etapas (cimiento, andamio, paredes), daño por umbrales de vida, derrumbe con escombros; sistema genérico para todos los edificios |
 | 115 · Niebla y suelo | Arte de terreno | Ítems 1 y 2 de la hoja de ruta AAA: niebla de guerra en dos versiones para elegir (gouache refinada o pizarra azul-negra como el AoE4) y suelo en mosaico con senderos que se forman con el tránsito |
-| 116 · Sin maquetas | Arte | Ítem 3: murallas blancas de los centros IV, centro etíope, formas blancas guaraníes, llamas sin textura, arietes y catapultas en Blender; y el error de la Guía que se abre sola en IA contra IA |
 
 ## Terminadas hoy
 
+- **116 · Sin maquetas** ([carpeta](116-sin-maquetas/README.md)): cercos de los centros IV con el kit de murallas, centro etíope IV hecho a mano (sala con cúpula y mástil, sin anillo), las formas blancas guaraníes eran el yerbal silvestre sin modelo, llamas y rebaños con pelaje por especie, ariete, catapulta y cañón en Blender compartidos con piel por pueblo y piezas que se mueven. La Guía no se abre en IA contra IA, observador ni repeticiones (C-160: ¿G sigue andando ahí?).
 - **105 · Sitios separados** ([carpeta](105-sitios-separados/README.md), D-040): ningún edificio defensivo cubre dos sitios en los 5 mapas (2–8 jugadores) ni en los 13 clásicos (antes, en Islas uno solo cubría de 4 a 8). Entre expertos, las partidas que terminan por sitios bajan de 68 a 33 % en Pampa y de 51 a 33 % en Vados.
 - **111 · Revisión de mecánicas** ([carpeta](111-revision-mecanicas/README.md)): `tests/mecanicas.gd` (55 controles). Arreglados el Qhapaq Ñan (banda de 1–3 casillas, solo dueño y aliados, ruta preferida, destructible por tramos, mejoras por edad +25/30/35/45 % con aspecto propio), el potirõ, el riego y la tasa «*»; Iglesia, Mocambo de guerra, Remonta y Qollqa cumplen lo que prometen. **Falta:** torneo de balance de estos cambios; la IA inca casi no usa el camino ni lo repara, y los rivales no lo cortan (para 103).
 
