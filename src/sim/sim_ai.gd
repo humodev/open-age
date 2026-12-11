@@ -22,6 +22,7 @@ var _ola_frena := -100000 # última vez que no salió porque la defensa rival er
 var retiradas := 0 # oleadas que se retiraron (para las mediciones; no es estado de la partida)
 var frenadas := 0 # oleadas que no salieron por la defensa (ídem)
 var last_harass := -100000
+var _harass: Dictionary = {} # el grupito del acoso temprano que vuelve: {ids, hasta}
 var _stage: Dictionary = {} # oleada que se junta en el punto de reunión: {pt, ids, desde, blanco}
 var esperas_reunion := 0 # oleadas que salieron desde el punto de reunión (mediciones)
 var last_target := -1 # edificio al que fue la última oleada (`_attack`, para no repetir frente con las aliadas)
@@ -1532,10 +1533,15 @@ func _early_troop_short(p: Dictionary, army: Array[SimEntity]) -> bool:
 	return _early_troop_wanted(p) and army.size() < int(sim.data.reglas["ia_acoso_temprano"]["tropa"])
 
 
+## --- proceso/103 --- ¿Esta IA acosa temprano? La dificultad lo prende (`acoso_temprano`).
+func _harasses_early() -> bool:
+	return level.get("acoso_temprano", false) and personality != "paz"
+
+
 ## --- proceso/103 --- El grupito se junta una vez, hasta que sale el primer acoso: si se repone lo
 ## que se pierde, la IA gastaba lo de la II en reponerlo (Etiopía subía a las 11:23 en lugar de 5:40).
 func _early_troop_wanted(p: Dictionary) -> bool:
-	if not level.get("acoso_temprano", false) or int(p["age"]) != 1 or last_harass >= 0:
+	if not _harasses_early() or int(p["age"]) != 1 or last_harass >= 0:
 		return false
 	var ac: Dictionary = sim.data.reglas.get("ia_acoso_temprano", {})
 	return not ac.is_empty() and sim.tick <= int(ac["hasta_ticks"])
@@ -2702,6 +2708,7 @@ func _threat_calc(centro: SimEntity) -> SimEntity:
 func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 	_track_wave()
 	_wave_retreat() # --- proceso/103 ---
+	_harass_step()
 	if army.is_empty():
 		return
 	var threat := _threat(centro)
@@ -2847,7 +2854,7 @@ func _military(army: Array[SimEntity], centro: SimEntity) -> void:
 				# --- proceso/35 --- el hostigador no va a la presa pegada a un centro rival
 				if not cores.is_empty() and cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < lejos):
 					continue
-				if e.alive and e.inside < 0 and (e.fn == "civil" or (e.fn == "comercio" if plan.get("solo_aldeanos", false) else (e.def.has("fuente") or e.def.has("deposito")))):
+				if e.alive and e.inside < 0 and (e.fn == "civil" or (e.fn == "comercio" if plan.get("solo_aldeanos", false) else (e.def.has("fuente") or e.def.has("deposito")))) and (not e.is_unit() or sim.mods.detected_by(e, player)): # --- proceso/103 --- sin ver al oculto
 					var d := Sim.dist(e.x, e.y, rally.x, rally.y)
 					if d < best_d or d == best_d and e.id < prey.id:
 						best_d = d
@@ -3606,7 +3613,7 @@ func _wave_retreat() -> void:
 ## trabajan lejos de un centro (`presa_lejos`). Es la presión barata del AoE4 (los primeros
 ## jinetes contra la madera o el oro): la primera escaramuza llegaba a las 6:22 (proceso/99).
 func _early_harass(army: Array[SimEntity]) -> void:
-	if not level.get("acoso_temprano", false) or personality == "paz":
+	if not _harasses_early():
 		return
 	var cfg: Dictionary = sim.data.reglas.get("ia_acoso_temprano", {})
 	if cfg.is_empty() or sim.tick < int(cfg["desde_ticks"]) or sim.tick > int(cfg["hasta_ticks"]):
@@ -3628,6 +3635,8 @@ func _early_harass(army: Array[SimEntity]) -> void:
 		for e in sim.owned(pid):
 			if not e.alive or e.inside >= 0 or e.fn != "civil":
 				continue
+			if not sim.mods.detected_by(e, player): # --- proceso/103 --- el aldeano oculto en el monte (sigilo) no se ve
+				continue
 			if cores.any(func(c: SimEntity) -> bool: return Sim.dist(c.x, c.y, e.x, e.y) < lejos):
 				continue
 			var d := Sim.dist(e.x, e.y, rally.x, rally.y)
@@ -3643,6 +3652,23 @@ func _early_harass(army: Array[SimEntity]) -> void:
 			break
 		ids.append(u.id)
 	sim.push_command({"t": "move", "player": player, "ids": ids, "x": prey.x, "y": prey.y, "amove": true})
+	if int(cfg.get("dura_ticks", 0)) > 0:
+		_harass = {"ids": ids, "hasta": sim.tick + int(cfg["dura_ticks"])}
+
+
+## --- proceso/103 --- Golpe y vuelta: pasado `ia_acoso_temprano.dura_ticks`, el grupito del acoso
+## vuelve al punto de reunión propio (antes se quedaba hasta morir junto a la economía rival).
+func _harass_step() -> void:
+	if _harass.is_empty() or sim.tick < int(_harass["hasta"]):
+		return
+	var back := []
+	for id in _harass["ids"]:
+		var u: SimEntity = sim.by_id.get(id, null)
+		if u != null and u.alive and u.inside < 0:
+			back.append(id)
+	_harass = {}
+	if not back.is_empty() and rally.x >= 0:
+		sim.push_command({"t": "move", "player": player, "ids": back, "x": rally.x, "y": rally.y})
 
 
 ## --- proceso/103 --- El blanco de la oleada (antes dentro de `_attack`): el edificio que cuenta
@@ -3703,10 +3729,42 @@ func _attack(army: Array[SimEntity]) -> void:
 			var free := _free_point(pt)
 			if free.x < 0:
 				free = pt
+			# Con sigilo (guaraníes), el punto de reunión en el borde del monte más cercano: la
+			# oleada espera oculta (`ia_escala.monte_radio` casillas a la redonda; 0, no).
+			var mr := int(ec.get("monte_radio", 0))
+			if mr > 0 and sim.mods.has(player, "sigilo"):
+				var edge := _forest_edge(pt, mr)
+				if edge.x >= 0:
+					free = edge
 			sim.push_command({"t": "move", "player": player, "ids": ids, "x": free.x, "y": free.y, "amove": true})
 			_stage = {"pt": free, "ids": ids, "desde": sim.tick, "blanco": target.id}
 			return
 	_launch(ids, ref, target)
+
+
+## --- proceso/103 --- La casilla libre junto a árboles más cercana a `pt` (a `r` casillas o menos);
+## (-1, -1) si no hay. Ahí la unidad con sigilo queda oculta (`SimMods.is_hidden_now`).
+func _forest_edge(pt: Vector2i, r: int) -> Vector2i:
+	var cx := pt.x / P
+	var cy := pt.y / P
+	var n := sim.map.n
+	var best := Vector2i(-1, -1)
+	var best_d := 1 << 30
+	for ty in range(maxi(1, cy - r), mini(n - 1, cy + r + 1)):
+		for tx in range(maxi(1, cx - r), mini(n - 1, cx + r + 1)):
+			var d := (tx - cx) * (tx - cx) + (ty - cy) * (ty - cy)
+			if d >= best_d or sim.map.is_solid(tx, ty, player):
+				continue
+			var wood := false
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var o: SimEntity = sim.by_id.get(sim.map.occupant(tx + dx, ty + dy))
+					if o != null and o.is_resource() and o.res_kind == "madera":
+						wood = true
+			if wood:
+				best_d = d
+				best = Vector2i(tx * P + P / 2, ty * P + P / 2)
+	return best
 
 
 ## --- proceso/103 --- La oleada sale hacia el blanco (desde la base o desde el punto de reunión).
