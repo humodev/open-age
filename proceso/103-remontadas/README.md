@@ -34,7 +34,10 @@ sitios más separados, cambios de Etiopía, Palmares y Tawantinsuyu). Las mismas
 | Vaivén del choque frontal | 16,45 | 16,45 | 16,45 | < 20 ✔ |
 | Hash de `test_determinism` | 827098674 | — | **2660807969** | (la IA acosa en los primeros 5 min) |
 
-**El problema que deja esta etapa:** los **guaraníes caen a 1 de 30** con la IA normal. Medido por partes (30
+**Segunda vuelta (§6):** la IA normal deja el acoso y la espera (siguen en la difícil y la experta) y los guaraníes
+vuelven de 1 a **7 de 30** (23 %; 33 % en la línea de base). Lo de abajo es la primera vuelta.
+
+**El problema que dejaba la primera vuelta:** los **guaraníes caían a 1 de 30** con la IA normal. Medido por partes (30
 partidas de sus cruces, [detalle](experimentos/v8_guaranies_sin_reunion.txt)): sin el punto de reunión ganan 6 de
 30 (20 %); en v5, antes de juntar con `main`, 33 %; en la línea de base, 33 %. Las oleadas que llegan juntas y lo
 de `main` les pegan a los dos; es lo primero de la etapa siguiente (§4).
@@ -42,7 +45,7 @@ de `main` les pegan a los dos; es lo primero de la etapa siguiente (§4).
 **Lo principal no es un número:** el diagnóstico muestra que la edad **no** decide las peleas y que la ventaja del
 defensor **ya** es enorme. Lo que hacía la bola de nieve era la IA (oleadas por cantidad, sin mirar ni retirarse) y,
 en el torneo de 30 minutos, el **puntaje acumulado** del reloj. Lo primero se arregló a medias; lo segundo va a
-consulta (**C-161**).
+consulta (**C-162**).
 
 ## 1 · El diagnóstico
 
@@ -209,12 +212,12 @@ torneo grande.
   desde la II, o que el acoso de la I sea el único golpe del rush antes de subir.
 - **Gana el de más edad (90–93 %) y el de más ejército (84–86 %).** Miden la economía: el 65–75 % de las partidas
   normales terminan por el **puntaje acumulado** del reloj, que no se da vuelta matando lo que el otro ya juntó.
-  **C-161** pregunta si el puntaje del tiempo límite debería medir lo que hay en pie.
+  **C-162** pregunta si el puntaje del tiempo límite debería medir lo que hay en pie.
 - **La II se atrasó** 27–33 s (5:16 → 5:43 entre expertos, 5:49 → 6:22 con la normal): la tropa del acoso cuesta y
   la campana mete a la gente al centro. La primera escaramuza ya está en el rango del AoE4; la II se aleja (C-143).
 - **Etiopía 63–70 %** (sus jinetes llegan primero al acoso) y Tawantinsuyu 77 % con la normal.
 - **Remontadas con la normal: 20 %.** Entre expertos cruzan la meta (30 %), pero con la normal, que termina por
-  reloj, bajan: es el puntaje acumulado (C-161).
+  reloj, bajan: es el puntaje acumulado (C-162).
 - **Caminos del Qhapaq Ñan** (de la revisión de `proceso/111`): la IA inca los pone, pero casi nadie camina por
   ellos, nadie los repara y el rival nunca los corta. No entró en esta etapa: (1) que la oleada inca marche por
   el camino cuando existe (el grupo ya sigue un A*; darle al camino el peso que tiene en la grilla), (2) aldeanos
@@ -247,7 +250,7 @@ igual valor de ejército):
 
 **A (analista):** «Por primera vez una etapa ataca la causa y no el síntoma. Entre expertos las remontadas llegan
 a la meta (27 → 30 %; 34 % en v5) y el primero en la III gana la mitad (65 → 52 %): la III dejó de decidir sola.
-Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-161, no la IA.»
+Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-162, no la IA.»
 
 **V (veterano):** «Lo que más me gusta es el hallazgo de la v4: la IA "lista" para los dos hacía todo más
 previsible, porque las remontadas salían de los errores del líder. Es el AoE4: el que va adelante se pasa de
@@ -282,17 +285,69 @@ normal); P4 (pueblos) 4 → **3** (guaraníes). Promedio 2,8 → 2,8.
 expertos** (30 %), no con la normal (20 %); el de más edad < 80 % no (90–93 %); el de más ejército < 75 % no
 (84–86 %); pueblos 40–60 % no (3–77 %); ningún estilo > 65 % no (rush 73 %); vaivén bajo 20 **sí** (16,45).
 
+## 6 · La caída guaraní (segunda vuelta, 2026-12-11)
+
+El coordinador no junta la etapa con los guaraníes en 1 de 30. Todo medido con sus 30 cruces de la IA normal
+(`tests/torneo.gd --civ=guaranies --hilos=4`, tres mapas, ya con `main` de `proceso/104` a `116`);
+[detalle](experimentos/guaranies_por_partes.txt). En la línea de base, **esas mismas 30 partidas ya daban 10 de 30
+(33 %)**.
+
+| Variante (guaraníes, 30) | Gana | Su tropa al 10 · la del rival | Aldeanos que le matan |
+|---|---|---|---|
+| Final de la primera vuelta (todo prendido) | 1 | 6 · 14 | 8,5 |
+| Sin punto de reunión | 6 | 7 · 13 | 6 |
+| Punto de reunión **en el borde del monte** (sigilo) y la IA rival **no ve al aldeano oculto** | 8 | 6,5 · 13 | 8,5 |
+| … y sin el acoso temprano guaraní | 4 | 6,5 · 12 | 7 |
+| … y gasta en tropa aunque ahorre | 4 | 8 · 13 | 6,5 |
+| … sin acoso de nadie con la normal | 7 | 8 · 12 | 9,5 |
+| … sin la espera de nadie con la normal | 6 | 6,5 · 12 | 6,5 |
+| … con la campana en sus almacenes | 4 | 5 · 13 | 6,5 |
+| … la IA guaraní sin nada de la etapa (solo los rivales) | 3 | 7 · 12 | 8 |
+| **Todo apagado** (acoso, espera y punto de reunión) | **10** | **12 · 11** | **2** |
+
+**La causa:** no es el sigilo roto ni la economía del kokue esperando, ni el tiempo de espera: es **la presión de
+los rivales**, sumada. Cada mecánica sola le saca 2 a 4 partidas (dentro del ruido de 30); juntas, los rivales
+llegan al minuto 10 con el doble de tropa y le matan 6–9 aldeanos en lugar de 2, porque su gente trabaja lejos del
+centro, en las rozas del monte. Lo que hace la IA guaraní cambia poco (apagarle todo a ella sola: 3 de 30).
+
+**Lo que quedó** (torneo de 90, [comparación](experimentos/v10_normal_final.txt)):
+- **La normal sin acoso temprano ni espera** (`dificultades.normal`: `acoso_temprano` y `oleada_con_juicio` en
+  false); siguen en la difícil y la experta, donde dieron las remontadas (30 %) y la primera escaramuza a las 4:39.
+  El punto de reunión sigue en todas (pedido del autor).
+- **El monte como punto de reunión** para quien tiene sigilo (`ia_escala.monte_radio` 6) y **nadie elige de presa al
+  aldeano oculto** que no ve (acoso e incursiones: `SimMods.detected_by`). Es lo que da el sigilo a la IA rival.
+- **El acoso vuelve** (código `_harass_step` con `ia_acoso_temprano.dura_ticks`; sin el número en los datos no
+  actúa: queda para medirlo en la difícil).
+
+| IA normal, 90 partidas | Línea de base | Final de la primera vuelta | **Final** |
+|---|---|---|---|
+| Guaraníes | 33 % | 3 % | **23 %** |
+| Ayutthaya · Etiopía · mapuches · Palmares · Tawantinsuyu | 50 · 43 · 60 · 37 · 77 % | 37 · 70 · 53 · 60 · 77 % | 37 · 50 · 53 · 60 · **77** % |
+| Remontadas · de más ejército · de más edad | 30 · 80 · 91 % | 20 · 86 · 90 % | 19 · 85 · 94 % |
+| Primera escaramuza · Edad II | 6:25 · 5:49 | 3:44 · 6:22 | 6:29 · 5:42 |
+
+**Qué viene de esta etapa:** con la normal ya no quedan el acoso ni la espera; lo que sigue de la etapa es el punto
+de reunión, que entre los 30 cruces guaraníes cuesta unas 3 partidas (todo apagado 10, sin punto de reunión 6,
+con todo 8 en la mejor variante). **No viene de esta etapa:** Tawantinsuyu 77 % (77 % en la línea de base) y los
+guaraníes por debajo del 35 % (33 % en la línea de base, en las mismas 30 partidas). Ayutthaya 37 % (50 % antes):
+se mueve en el ruido de 30 partidas y el Kraal más lento la toca.
+
+**Lo que sigue (no cerró):** guaraníes en 23 % (meta 35–65 %) y Tawantinsuyu en 77 %. Para los guaraníes, lo que
+pide la causa medida es una economía que se defiende en el monte (rozas más cerca del centro o del almacén con
+torre de vigía, la campana que llama a los honderos al monte), no un número de ataque. La primera escaramuza con la
+normal vuelve a 6:29: el acoso temprano sigue en la difícil y la experta (4:39).
+
 ## Pruebas
 
 | Prueba | Resultado |
 |---|---|
-| `tests/test_determinism.gd` | **OK**, hash nuevo **2660807969** (antes 827098674: el acoso temprano cambia los primeros 5 minutos) ([salida](pruebas/test_determinism.txt)) |
+| `tests/test_determinism.gd` | **OK**, hash **827098674** al final (la normal ya no acosa; con el acoso en la normal era 2660807969) ([salida](pruebas/test_determinism.txt)) |
 | `tests/bench.gd` | 200 unidades, 600 ticks: **4,93 ms** por tick, peor 59,4 (presupuesto 100) ([salida](pruebas/bench.txt)) |
 | `tests/civ_smoke.gd`, `tests/campaign_smoke.gd` | sin errores ([civ](pruebas/civ_smoke.txt), [campañas](pruebas/campaign_smoke.txt)) |
 | `tests/arte_guerra.gd` | **OK** |
 | `tests/tutorial_letra.gd`, modos letra e indefenso | **OK** y **OK** |
 | `tests/salud_ia.gd` (después de juntar con `main`) | Avisos: Palmares sin mercado (el de siempre) y **Ayutthaya sube a la II a las 12:09** en esta semilla (en `proceso/99`, 9:34; antes de juntar, 8:19) con 7 de ejército; las otras cuatro OK ([salida](pruebas/salud_ia.txt)) |
-| `tests/guardado.gd` | **GUARDADO: OK** |
+| `tests/guardado.gd` | **GUARDADO: OK** (repetida al final) |
 | `tests/movimiento_qol.gd --estricto` | **MOVIMIENTO: OK**, vaivén del choque frontal **16,45** |
 | Autotest con ventana, `--civ=mapuches --terreno=cerro` | **AUTOTEST: OK** a la primera ([salida](pruebas/autotest_mapuches_cerro.txt)) |
 | Torneos | arriba; uno a la vez, 4 hilos, con tope de 4 GB |
@@ -319,7 +374,7 @@ expertos** (30 %), no con la normal (20 %); el de más edad < 80 % no (90–93 %
   y experta), `data/estilos_ia.json` (boom, castillo y tortuga sin acoso), `data/civs/ayutthaya.json` (Kraal, Wat).
 - `tests/torneo.gd` (`--hilos`, suelta cada partida, oleadas en la línea), `tools/diversidad.gd` (frenadas y
   retiradas en el registro), `tools/remontadas.py` (nuevo).
-- `docs/04-decisiones.md` (D-041), `proceso/CONSULTAS.md` (C-161), `docs/diseno/32` (estado del hito 2),
+- `docs/04-decisiones.md` (D-041), `proceso/CONSULTAS.md` (C-162), `docs/diseno/32` (estado del hito 2),
   `docs/09-estado.md`, `proceso/README.md`.
 - `tools/llegada_oleadas.gd` (nuevo): la llegada de las oleadas con y sin punto de reunión.
 - Esta carpeta: `diagnostico/`, `experimentos/`, `pruebas/`, `img/`, `registros/` (los dos torneos finales).
@@ -328,5 +383,7 @@ expertos** (30 %), no con la normal (20 %); el de más edad < 80 % no (90–93 %
 
 - Proceso 103 (en curso): oleada con juicio, retirada, acoso temprano y torneo con hilos.
 - Proceso 103 (en curso): punto de reunión, sale si el rival junta sitios, documentación y torneo final de expertos.
-- Merge main en la etapa 103 (la consulta del reloj pasa a C-161).
+- Merge main en la etapa 103 (la consulta del reloj pasa a C-162).
 - Proceso 103: remontadas (diagnóstico, IA prudente del que va atrás, acoso temprano, punto de reunión, Kraal y Wat).
+- Merge main en la etapa 103 (D-041 y C-161 → C-162).
+- Proceso 103: guaraníes (bosque como punto de reunión, sin ver al oculto, acoso que vuelve), la normal sin acoso ni espera.
