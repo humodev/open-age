@@ -1,6 +1,8 @@
 {
   "_nota": "Ambiente visual por tipo de mapa (docs/10, etapa 16). Solo imagen: no lo lee la simulación ni es balance. Colores en hexadecimal; el resto, enteros (porcentajes, grados o metros). Cada mapa pisa solo lo que cambia respecto de 'base'. suelo.valor y suelo.saturacion: porcentajes de valor y saturación del suelo (proceso/64, nota de arte 2 de proceso/59: un punto más oscuro y menos saturado que los edificios).",
   "base": {
+    "_doc_viva": "Proceso 107 (luz por bioma): 'viva' es lo que pisa la luz viva (la de fábrica) encima de lo de cada mapa; se mezcla de base, del mapa de 'como' y del propio, y después corre el ajuste de realismo. Con «Luz suave (la de antes)» en Opciones → Gráficos (data/graficos.json → luz_suave_inicial, --luz=suave) se ignora entera. Claves nuevas: ambiente_cielo (% de la luz de ambiente que viene del cielo; el resto es ambiente_color: el tinte de las sombras), niebla.curva (% de la curva de la niebla; 100 es una bruma pareja desde cerca), realismo.suelo_tibio (% que se entibian los tintes del suelo, como sol_calido), realismo.post.agx_contraste y agx_blanco (contraste y blanco del tonemap AgX, en %; los de Godot son 125 y 1629: con 125 el AgX apaga el color, causa global de lo grisáceo).",
+    "viva": {"sol": {"energia": 175}, "relleno": {"color": "8fb2ff", "energia": 14}, "ambiente": 52, "ambiente_cielo": 65, "ambiente_color": "7d98c8", "exposicion": 112, "niebla": {"maxima": 28}, "detalle": {"pasto": ["52862f", "689a3c"], "alto": ["4f7f2c", "76983c"]}, "realismo": {"sol_calido": 8, "saturacion_pct": 84, "suelo_sat_pct": 74, "suelo_valor_pct": 80, "suelo_tibio": 10, "contraste_delta": 4, "post": {"agx_contraste": 145, "sombra_opacidad": 96}}},
     "sol": {"color": "fff2dc", "energia": 135, "altura": 52, "rumbo": 150, "tamano": 0, "desenfoque": 220},
     "relleno": {"color": "b3ccff", "energia": 25},
     "cielo": {"cenit": "5c80ad", "horizonte": "bdc7cc", "suelo": "80857a"},
@@ -46,6 +48,7 @@
     "agua": {"turbidez": 40, "turbio": "6e6a48"}
   },
   "selva": {
+    "viva": {"sol": {"color": "fff0d0", "energia": 175}, "saturacion": 118, "ambiente_color": "7aa0b0", "niebla": {"color": "c2d8a8", "maxima": 20}, "suelo": {"alto": "4f9a3c"}, "detalle": {"pasto": ["3a8a2a", "4ea236"], "alto": ["3a7f22", "5a9a30"]}},
     "sol": {"color": "ffe4b8", "energia": 140, "altura": 48},
     "cielo": {"cenit": "6f97b8", "horizonte": "d6dbc8", "suelo": "6e7a5c"},
     "ambiente": 80,
@@ -63,6 +66,7 @@
     }
   },
   "delta": {
+    "viva": {"sol": {"color": "ffd28c", "energia": 160, "desenfoque": 300}, "niebla": {"color": "f2dcae", "desde": 0, "hasta": 70, "maxima": 30, "curva": 100}, "ambiente": 66, "ambiente_color": "8e9ab0", "saturacion": 114, "detalle": {"pasto": ["4f8f34", "66a040"]}, "realismo": {"post": {"dispersion_sol": 30, "perspectiva_aerea": 10}}},
     "sol": {"color": "ffeccc"},
     "cielo": {"horizonte": "d2d8d0"},
     "niebla": {"color": "bccac6", "desde": 45, "hasta": 220, "maxima": 50},
@@ -74,6 +78,7 @@
     "agua": {"hondo": "0f3d52", "bajo": "2f7f7a", "turbidez": 15, "reflejo": 60}
   },
   "altiplano": {
+    "viva": {"sol": {"color": "fffaf2", "energia": 200, "desenfoque": 50}, "cielo": {"cenit": "1a4a9a", "horizonte": "9fbde0"}, "ambiente": 60, "ambiente_cielo": 30, "ambiente_color": "4f78d0", "relleno": {"energia": 10}, "contraste": 114, "saturacion": 106, "niebla": {"color": "b8cce6", "maxima": 10}, "suelo": {"seco": "eed6a6"}},
     "sol": {"color": "fffaf0", "energia": 160, "altura": 62, "desenfoque": 130},
     "relleno": {"color": "a8c4ff", "energia": 20},
     "cielo": {"cenit": "2b5b9c", "horizonte": "a8c2dc", "suelo": "8a8574"},
@@ -97,6 +102,7 @@
     }
   },
   "valle": {
+    "viva": {"sol": {"color": "ffdcaa", "energia": 185}, "cielo": {"horizonte": "e2d4b0"}, "ambiente_color": "8a98c0", "niebla": {"color": "d9c9a2", "maxima": 22}, "suelo": {"seco": "f4d8a0", "alto": "c2ac50"}, "detalle": {"seco": ["c9a64e", "d8b65a"], "pasto": ["7f8a3a", "94963f"]}, "saturacion": 100, "exposicion": 120},
     "sol": {"color": "fff6e6", "energia": 145, "altura": 56},
     "cielo": {"cenit": "3f6aa5", "horizonte": "b4c8d8"},
     "niebla": {"color": "bccbd8", "desde": 70, "hasta": 320, "maxima": 35},
@@ -119,6 +125,7 @@
     "detalle": {"flores": ["e8d25a", "d9603a"], "flores_pct": 4}
   },
   "bosque_templado": {
+    "viva": {"sol": {"color": "fff4e6", "energia": 155, "altura": 40}, "relleno": {"color": "a6d0c4", "energia": 16}, "cielo": {"cenit": "557fa8", "horizonte": "b8cfc8"}, "ambiente_color": "6f9a98", "niebla": {"color": "a6c2b4", "maxima": 22}, "saturacion": 118, "suelo": {"alto": "5f9a56"}, "detalle": {"pasto": ["3f7a3a", "4e8a44"], "alto": ["3c7034", "568a40"]}, "exposicion": 134},
     "sol": {"color": "fff0dc", "energia": 125, "altura": 46},
     "cielo": {"cenit": "6a87a8", "horizonte": "c4ccd0"},
     "ambiente": 82,

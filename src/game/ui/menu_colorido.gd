@@ -35,6 +35,152 @@ static func entrar() -> void:
 	Hud.MARCO.set_pueblo("")
 
 
+# ---------------------------------------------------------------- Estados accesibles
+
+## --- proceso/108 --- Colores y grosores de hover, apretado, foco y deshabilitado del tema en uso
+## (data/interfaz.json → estados_menu.<tema>). Los colores vienen como Color; los números, tal cual.
+## tests/menu_contraste.gd mide con lo mismo.
+static var _estados: Dictionary = {}
+
+
+static func estados(tema := "") -> Dictionary:
+	if tema == "":
+		tema = Palette.tema_actual
+	if _estados.is_empty():
+		var all: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/interfaz.json"))
+		_estados = (all as Dictionary).get("estados_menu", {}) if all is Dictionary else {}
+		if _estados.is_empty():
+			_estados = {"_vacio": true}
+	return _a_colores(_estados.get(tema, _estados.get("claro", {})))
+
+
+static func _a_colores(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in d:
+		var v: Variant = d[k]
+		if v is Dictionary:
+			out[k] = _a_colores(v)
+		elif v is String and (v as String).is_valid_hex_number() and (v as String).length() in [6, 8]:
+			out[k] = Color(v)
+		elif v is Array and not (v as Array).is_empty() and (v as Array)[0] is String:
+			out[k] = (v as Array).map(func(x: String) -> Color: return Color(x))
+		else:
+			out[k] = v
+	return out
+
+
+## Valor de estados()[grupo][clave] con uno por defecto.
+static func est(grupo: String, clave: String, def: Variant) -> Variant:
+	return (estados().get(grupo, {}) as Dictionary).get(clave, def)
+
+
+## Corta un texto en renglones de hasta `columnas` letras (estados_menu.<tema>.ayuda.columnas): las
+## ayudas de Godot no cortan solas y una larga cruzaba la pantalla tapando la ficha.
+static func envolver(texto: String, columnas := 0) -> String:
+	if columnas <= 0:
+		columnas = int(est("ayuda", "columnas", 56))
+	var out: PackedStringArray = []
+	for par in texto.split("\n"):
+		var linea := ""
+		for w in par.split(" ", false):
+			if linea != "" and linea.length() + 1 + w.length() > columnas:
+				out.append(linea)
+				linea = w
+			else:
+				linea = w if linea == "" else linea + " " + w
+		out.append(linea)
+	return "\n".join(out)
+
+
+## Anillo de foco: un filete de `px` separado `aire` del rectángulo (afuera), con esquinas redondas.
+static func anillo(rid: RID, r: Rect2, col: Color, px: float, aire: float, radio := 6) -> void:
+	var o := StyleBoxFlat.new()
+	o.draw_center = false
+	o.border_color = col
+	o.set_border_width_all(int(px))
+	o.set_corner_radius_all(radio + int(aire))
+	o.anti_aliasing = true
+	o.draw(rid, r.grow(aire + px))
+
+
+## Botones del tema: el hover suma un filete de tinta (no solo cambia el color), el apretado otro
+## más grueso, el foco un anillo afuera separado del borde, y lo deshabilitado se lee.
+class EstiloEstado:
+	extends StyleBox
+	var base: StyleBox
+	var borde := Color.TRANSPARENT
+	var px := 0.0
+	var anillo := false
+	var aire := 0.0
+
+	func _get_draw_rect(r: Rect2) -> Rect2:
+		return r
+
+	func _draw(rid: RID, r: Rect2) -> void:
+		if base != null:
+			base.draw(rid, r)
+		if px <= 0.0 or borde.a <= 0.0:
+			return
+		if anillo:
+			MenuColorido.anillo(rid, r, borde, px, aire)
+		else:
+			var o := StyleBoxFlat.new()
+			o.draw_center = false
+			o.border_color = borde
+			o.set_border_width_all(int(px))
+			o.set_corner_radius_all(6)
+			o.draw(rid, r)
+
+
+static func _con_estado(base: StyleBox, borde: Color, px: float, anillo_on := false, aire := 0.0) -> EstiloEstado:
+	var e := EstiloEstado.new()
+	e.base = base
+	e.borde = borde
+	e.px = px
+	e.anillo = anillo_on
+	e.aire = aire
+	if base != null:
+		for lado in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			e.set_content_margin(lado, base.get_content_margin(lado))
+	return e
+
+
+## Hover, apretado, foco y deshabilitado accesibles en los Button y OptionButton de `t`.
+static func estados_en_tema(t: Theme) -> void:
+	var b: Dictionary = estados().get("boton", {})
+	for cls in ["Button", "OptionButton"]:
+		var normal := t.get_stylebox("normal", cls)
+		var hover := t.get_stylebox("hover", cls)
+		var prs := t.get_stylebox("pressed", cls)
+		t.set_stylebox("hover", cls, _con_estado(hover, b.get("hover_borde", Palette.UI_TEXT), float(b.get("hover_px", 2))))
+		t.set_stylebox("pressed", cls, _con_estado(prs, b.get("apretado_borde", Palette.UI_ACCENT), float(b.get("apretado_px", 3))))
+		t.set_stylebox("hover_pressed", cls, t.get_stylebox("pressed", cls))
+		t.set_stylebox("disabled", cls, _con_estado(t.get_stylebox("disabled", cls) if t.has_stylebox("disabled", cls) else normal, b.get("apagado_borde", Palette.UI_DIM), 1.0))
+		t.set_stylebox("focus", cls, _con_estado(null, b.get("foco", Palette.UI_TEXT), float(b.get("foco_px", 3)), true, float(b.get("foco_aire_px", 3))))
+		t.set_color("font_disabled_color", cls, b.get("apagado_texto", Palette.UI_DIM))
+		t.set_color("font_focus_color", cls, Palette.UI_TEXT)
+		t.set_color("font_hover_color", cls, Palette.hover_texto())
+		t.set_color("font_hover_pressed_color", cls, Palette.hover_texto())
+	# Las ayudas: papel claro (u oscuro) pleno, filete del acento y letra que se lee.
+	var a: Dictionary = estados().get("ayuda", {})
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = a.get("fondo", Palette.PAPEL_PASTILLA)
+	sb.border_color = a.get("borde", Palette.UI_ACCENT)
+	sb.set_border_width_all(int(a.get("borde_px", 2)))
+	sb.set_corner_radius_all(6)
+	sb.shadow_color = Color(0, 0, 0, 0.3)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(0, 3)
+	for lado in [SIDE_LEFT, SIDE_RIGHT]:
+		sb.set_content_margin(lado, 12)
+	for lado in [SIDE_TOP, SIDE_BOTTOM]:
+		sb.set_content_margin(lado, 8)
+	t.set_stylebox("panel", "TooltipPanel", sb)
+	t.set_color("font_color", "TooltipLabel", a.get("texto", Palette.UI_TEXT))
+	t.set_font("font", "TooltipLabel", Hud.font)
+	t.set_font_size("font_size", "TooltipLabel", Hud.ts(int(a.get("texto_px", 16))))
+
+
 # ---------------------------------------------------------------- Fondo
 
 ## Cuadro de fondo: --fondo=clave, o menu_colorido.fondo, o uno al azar (una vez por sesión).
@@ -204,14 +350,17 @@ class EstiloTejido:
 		content_margin_bottom = 8
 
 	func _draw(rid: RID, r: Rect2) -> void:
+		# --- proceso/108 --- el hover oscurece (sube el contraste del texto blanco, no lo baja) y
+		# suma un filete; el foco es un anillo de tinta afuera; lo deshabilitado se sigue leyendo.
+		var tj: Dictionary = MenuColorido.estados().get("tejido", {})
 		var c := fill
 		match estado:
-			"hover", "focus":
-				c = fill.lightened(0.1)
+			"hover":
+				c = MenuColorido.fill_hover(fill)
 			"pressed":
-				c = fill.darkened(0.15)
+				c = fill.darkened(float(tj.get("apretado_oscurece", 0.2)))
 			"disabled":
-				c = fill.lerp(Color(0.75, 0.72, 0.68), 0.6)
+				c = fill.lerp(tj.get("apagado_gris", Color("77706a")), float(tj.get("apagado_mezcla", 0.55)))
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = c
 		sb.set_corner_radius_all(radio)
@@ -228,13 +377,29 @@ class EstiloTejido:
 		# Luz arriba y faja a la izquierda.
 		RenderingServer.canvas_item_add_rect(rid, Rect2(r.position + Vector2(faja_px, 1), Vector2(r.size.x - faja_px - 2, 2)), Color(1, 1, 1, 0.22))
 		MenuColorido.faja(rid, Rect2(r.position, Vector2(faja_px, r.size.y)), pueblo, true)
-		if estado in ["hover", "focus", "pressed"]:
+		if estado in ["hover", "pressed"]:
 			var o := StyleBoxFlat.new()
 			o.draw_center = false
-			o.border_color = Color("f2c14e") if estado != "pressed" else Color("8a4b00")
-			o.set_border_width_all(3 if estado != "focus" else 4)
+			o.border_color = MenuColorido.borde_tejido(fill)
+			o.set_border_width_all(int(tj.get("hover_px", 3)) + (1 if estado == "pressed" else 0))
 			o.set_corner_radius_all(radio)
-			o.draw(rid, r.grow(1))
+			o.draw(rid, r)
+		elif estado == "focus":
+			MenuColorido.anillo(rid, r, tj.get("foco", Palette.UI_TEXT), float(tj.get("foco_px", 3)), float(tj.get("foco_aire_px", 4)), radio)
+
+
+## El color del botón con el ratón encima: se aleja del color de la letra (los oscuros, con letra
+## blanca, se oscurecen; los de papel, con tinta, se aclaran). Así el hover nunca baja el contraste.
+static func fill_hover(fill: Color) -> Color:
+	var k := float(estados().get("tejido", {}).get("hover_oscurece", 0.1))
+	return fill.lightened(k) if fill.get_luminance() > 0.5 else fill.darkened(k)
+
+
+## El filete del hover de un botón de color: azafrán sobre los oscuros, acento sobre los de papel
+## (el azafrán sobre el algodón no llega a 3:1).
+static func borde_tejido(fill: Color) -> Color:
+	var tj: Dictionary = estados().get("tejido", {})
+	return tj.get("hover_borde_sobre_claro", Color("8a4b00")) if fill.get_luminance() > 0.5 else tj.get("hover_borde_sobre_oscuro", Color("f2c14e"))
 
 
 static func _estilos(b: Button, fill: Color, pueblo: String, fpx: float) -> void:
@@ -299,6 +464,7 @@ static func boton_secundario(d: Dictionary, cb: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", Hud.ts(int(num("secundario_texto_px", 19))))
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(k, Palette.UI_TEXT)
+	b.add_theme_color_override("font_disabled_color", Palette.UI_TEXT) # --- proceso/108 --- sobre el gris se lee
 	b.pressed.connect(cb)
 	return b
 
@@ -313,7 +479,7 @@ static func boton(texto: String, cb: Callable, color := "", pueblo := "neutro", 
 	if ancho > 0.0:
 		b.custom_minimum_size.x = ancho
 	if color != "":
-		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 			b.add_theme_color_override(k, Palette.UI_SOBRE)
 	return b
 
@@ -363,4 +529,5 @@ static func tema() -> Theme:
 	t.set_stylebox("grabber", "VScrollBar", bar)
 	t.set_stylebox("grabber_highlight", "VScrollBar", bar)
 	t.set_stylebox("scroll", "VScrollBar", StyleBoxEmpty.new())
+	estados_en_tema(t) # --- proceso/108 ---
 	return t

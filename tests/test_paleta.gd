@@ -56,6 +56,7 @@ func _init() -> void:
 	_medir_tema_claro() # --- menú colorido --- (proceso/80)
 	_medir_hud_claro() # --- proceso 91 --- (C-133 b) el HUD claro, de fábrica
 	_medir_indicadores() # --- proceso/101 --- los indicadores en el mundo, sutiles y marcados
+	_medir_categorias() # --- proceso/106 --- la grilla por categoría, como el AoE4
 	print("Peor caso de cada regla (ΔE, o contraste para los textos):")
 	var claves := _peor.keys()
 	claves.sort()
@@ -303,6 +304,50 @@ func _medir_hud_claro() -> void:
 				_exigir("HUD claro: equipos 1-4 contra el papel", Palette.TEAM[i], papel_min, VISIONES.keys(), 25.0)
 	Palette.tema("oscuro")
 	Palette.aplicar("normal")
+
+
+## --- proceso/106 --- Casillas por categoría (data/iconos.json → categorias): los cinco fondos
+## separados entre sí en las cuatro visiones (ΔE ≥ CATEGORIA) y también por luminosidad (cada uno a
+## CATEGORIA_LUM o más de L* del siguiente, o ΔE ≥ 30 si están más juntos); el glifo dorado a 3:1 y el
+## texto a 4,5:1 sobre cada fondo; lo bloqueado (fondo oscurecido) con su glifo a 3:1 y su texto a
+## 4,5:1; y los bordes de los estados (falta, en curso, tope: los del HUD oscuro) a ΔE ≥ 25 del fondo.
+## Los fondos son los mismos en los dos temas y en todos los modos de color.
+const CATEGORIA := 20.0
+const CATEGORIA_LUM := 4.0
+
+
+func _medir_categorias() -> void:
+	var cc: Dictionary = Iconos.cfg().get("categorias", {})
+	var fondos: Dictionary = cc.get("fondos", {})
+	if fondos.is_empty():
+		_fallas.append("categorías: faltan data/iconos.json → categorias.fondos")
+		return
+	var glifo := Color(str(cc.get("glifo", "#f2c14e")))
+	var texto := Color(str(cc.get("texto", "#fbf3e0")))
+	var tenue := Color(str(cc.get("texto_tenue", "#d9ccb0")))
+	var gbloq := Color(str(cc.get("glifo_bloqueado", "#b8a882")))
+	var osc := float(cc.get("bloqueado_oscuro", 0.5))
+	var est: Dictionary = Iconos.cfg().get("estados", {})
+	var claves: Array = fondos.keys()
+	for i in claves.size():
+		var a := Color(str(fondos[claves[i]]))
+		for j in range(i + 1, claves.size()):
+			var b := Color(str(fondos[claves[j]]))
+			_exigir("categorías: fondos entre sí", a, b, VISIONES.keys(), CATEGORIA)
+			var dl := absf(lab(simular(a, "normal")).x - lab(simular(b, "normal")).x)
+			if dl < CATEGORIA_LUM and delta_e(a, b, "normal") < 30.0:
+				_fallas.append("categorías: %s y %s casi con la misma luminosidad (ΔL* %.1f)" % [claves[i], claves[j], dl])
+		var bloq := a.blend(Color(0, 0, 0, osc))
+		var pares := [["glifo dorado sobre «%s»" % claves[i], glifo, a, 3.0], ["texto sobre «%s»" % claves[i], texto, a, CONTRASTE_TEXTO], ["texto de lo bloqueado sobre «%s»" % claves[i], tenue, bloq, CONTRASTE_TEXTO], ["glifo de lo bloqueado sobre «%s»" % claves[i], gbloq, bloq, 3.0]]
+		for p: Array in pares:
+			var k := contraste(p[1], p[2])
+			var nombre: String = "categorías: " + p[0]
+			if not _peor.has(nombre) or k < _peor[nombre][0]:
+				_peor[nombre] = [k, "%.2f:1" % k]
+			if k < float(p[3]):
+				_fallas.append("%s: %.2f:1 (mínimo %.1f)" % [nombre, k, p[3]])
+		for e: String in ["falta", "hecho", "tope"]:
+			_exigir("categorías: borde «%s» sobre el fondo" % e, Color(str(est.get(e, "#ffffff"))), a, VISIONES.keys(), 25.0)
 
 
 ## Luminancias de los píxeles opacos, sin los `borde` px de cada lado (el filete del botón: ahí no va texto).

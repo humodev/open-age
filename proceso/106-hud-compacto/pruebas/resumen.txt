@@ -1,0 +1,10 @@
+test_opciones: salida 0
+test_paleta: salida 0
+iconos: salida 0
+grilla: salida 0
+casillas: salida 0
+control_cruza: salida 0
+tutorial_letra: salida 0
+tutorial_indefenso: salida 0
+test_determinism: salida 0
+LISTO

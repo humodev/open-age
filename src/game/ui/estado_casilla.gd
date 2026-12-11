@@ -26,6 +26,47 @@ static func _dim() -> Color:
 ## se achica y el nombre va debajo, en dos renglones (uno si abajo hay franja o edad). Si el
 ## propio no es el común ("Oga"), arriba va el común ("Casa") y abajo el propio, más tenue.
 static var nombres := true
+## --- proceso/106 --- Casillas coloreadas por categoría (investigar, construir, entrenar,
+## habilidad, neutro: data/iconos.json → categorias) con el glifo dorado, como el AoE4. false: la
+## opción «Colores por edad (clásico)», la casilla de papel con la franja de la edad.
+static var por_categoria := true
+
+
+## Categoría de una orden («investigar», «construir», «entrenar», «habilidad» o «neutro»).
+static func categoria(c: Dictionary) -> String:
+	var cc: Dictionary = Iconos.cfg().get("categorias", {})
+	var kind := str(c.get("kind", ""))
+	if kind == "submenu":
+		var menu := str(c.get("menu", ""))
+		var sm: Dictionary = cc.get("submenu", {})
+		for k: String in sm:
+			if menu == k or (k.ends_with("_") and menu.begins_with(k)):
+				return str(sm[k])
+		return "neutro"
+	return str((cc.get("por_tipo", {}) as Dictionary).get(kind, "neutro"))
+
+
+static func color_categoria(cat: String) -> Color:
+	var f: Dictionary = (Iconos.cfg().get("categorias", {}) as Dictionary).get("fondos", {})
+	return Color(str(f.get(cat, f.get("neutro", "#736b5f"))))
+
+
+## Si las casillas van por categoría (la opción y que haya datos).
+static func con_categoria() -> bool:
+	return por_categoria and (Iconos.cfg().get("categorias", {}) as Dictionary).has("fondos")
+
+
+## Color de un estado sobre el fondo oscuro de una categoría: el de «estados» (el del HUD oscuro)
+## también con el tema claro, donde los de «estados_claro» son tinta oscura.
+static func estado_sobre(k: String, fallback: Color) -> Color:
+	if not con_categoria():
+		return Iconos.color_estado(k, fallback)
+	var v := str((Iconos.cfg().get("estados", {}) as Dictionary).get(k, ""))
+	return Color(v) if v != "" else fallback
+
+
+static func _cat(k: String, def: String) -> Color:
+	return Color(str((Iconos.cfg().get("categorias", {}) as Dictionary).get(k, def)))
 
 
 ## Dibuja una casilla con comando. `res` es el banco del jugador; `rp` el recurso propio.
@@ -38,6 +79,8 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 	var locked: bool = est == "bloqueado" or est == "tope"
 	var falta := faltante(c.get("cost", {}), res) if est == "falta" else {}
 	var afford := falta.is_empty()
+	var cat := con_categoria() # --- proceso/106 ---
+	var cc: Dictionary = Iconos.cfg().get("categorias", {}) if cat else {}
 	var sb := StyleBoxFlat.new()
 	sb.set_corner_radius_all(6)
 	sb.bg_color = Color(Palette.PAPEL_PASTILLA, 0.9 if hover else 0.55) if Palette.claro() else Color(1, 1, 1, 0.13 if hover else 0.075) # --- proceso 91 ---
@@ -45,6 +88,12 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		sb.bg_color = Color(Palette.UI_ACCENT, 0.3)
 	sb.border_color = Palette.filete(0.1)
 	sb.set_border_width_all(1)
+	if cat: # --- proceso/106 --- el fondo de la categoría, más claro bajo el mouse; un filete claro
+		var fc := color_categoria(categoria(c))
+		sb.bg_color = fc.lightened(float(cc.get("hover", 0.14))) if hover else fc
+		if active:
+			sb.bg_color = fc.lerp(Palette.UI_ACCENT, 0.35)
+		sb.border_color = Color(fc.lightened(0.45), float(cc.get("borde_alfa", 0.35)))
 	var borde := _color_borde(est, c)
 	if borde.a > 0.0:
 		sb.border_color = borde
@@ -53,7 +102,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 			sb.bg_color = sb.bg_color.blend(Color(borde, 0.1))
 	ci.draw_style_box(sb, r)
 	# --- arte en la interfaz --- (proceso/48) el arte pintado del pueblo ocupa la casilla
-	var arte := ArtePueblo.casilla(str(c["arte_civ"]), str(c["id"])) if c.has("arte_civ") else {}
+	var arte := ArtePueblo.casilla(str(c["arte_civ"]), str(c["id"])) if c.has("arte_civ") and not cat else {} # --- proceso/106 --- por categoría: el glifo dorado
 	if not arte.is_empty():
 		var mod := Color(1, 1, 1, 1)
 		if locked:
@@ -65,10 +114,13 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 	if locked:
 		var dark := StyleBoxFlat.new()
 		dark.set_corner_radius_all(6)
-		dark.bg_color = fondo_bloqueo()
+		dark.bg_color = fondo_bloqueo() if not cat else Color(0, 0, 0, float(cc.get("bloqueado_oscuro", 0.5))) # --- proceso/106 ---
 		ci.draw_style_box(dark, r)
-		_rayado(ci, r.grow(-2))
-	_franja_edad(ci, r, c)
+		_rayado(ci, r.grow(-2), Color(1, 1, 1, 0.09) if cat else Color(0, 0, 0, 0))
+	if cat:
+		_marca_edad(ci, r, c) # --- proceso/106 --- la edad, en una marca chica: el fondo es la categoría
+	else:
+		_franja_edad(ci, r, c)
 	var col := Palette.UI_TEXT
 	if locked:
 		col = glifo_bloqueo()
@@ -77,6 +129,11 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		# claro y el nombre en el color de siempre: lo que falta ya lo dicen el borde y la franja.
 		col = Palette.UI_TEXT.lerp(Iconos.color_estado("falta", Palette.UI_ACCENT), 0.6)
 	var tcol := _dim() if locked else Palette.UI_TEXT
+	var tdim := _dim()
+	if cat: # --- proceso/106 --- glifo dorado y letra clara sobre el fondo oscuro de la categoría
+		col = _cat("glifo_bloqueado", "#b8a882") if locked else _cat("glifo", "#f2c14e")
+		tdim = _cat("texto_tenue", "#d9ccb0")
+		tcol = tdim if locked else _cat("texto", "#fbf3e0")
 	# --- fin iconos ---
 	# --- aprender ---
 	var nombre := str(c.get("name", "")).trim_prefix("Construir: ") if nombres else ""
@@ -112,7 +169,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		# --- ronda 6 --- glifo más chico y dos renglones: «Hito» (tenue) y «Edad II»
 		Glyphs.draw(ci, c["icon"], Rect2(r.position.x + (r.size.x - 18) / 2.0 + 2, r.position.y + 3, 18, 18), col)
 		var tcol2 := tcol
-		ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 30), str(dos[0]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, _fit(Hud.font_b, str(dos[0]), Hud.ts(10), r.size.x - 4), _dim())
+		ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 30), str(dos[0]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, _fit(Hud.font_b, str(dos[0]), Hud.ts(10), r.size.x - 4), tdim)
 		ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 40.5), str(dos[1]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, _fit(Hud.font_b, str(dos[1]), Hud.ts(11), r.size.x - 4), tcol2)
 	elif nombre != "":
 		var lines := 1 if (locked and (edad_pedida(motivo(c)) != "" or est == "tope")) or (not afford and not locked) else 2
@@ -141,7 +198,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 			ci.draw_string(Hud.font_b, Vector2(r.position.x + 2, r.position.y + 39), aj1[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, aj1[1], tcol)
 			if lines == 2:
 				var aj2 := _ajuste(Hud.font, nombre, 10, r.size.x - 4, 1)
-				ci.draw_string(Hud.font, Vector2(r.position.x + 2, r.position.y + 51), aj2[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, aj2[1], _dim())
+				ci.draw_string(Hud.font, Vector2(r.position.x + 2, r.position.y + 51), aj2[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, aj2[1], tdim)
 		else:
 			# Achicado hasta que entre entero en sus renglones (jugador nuevo, ronda 4: «Mamposteri»,
 			# «Trabajo de»): una palabra larga no se corta por la mitad ni se pierde un renglón.
@@ -156,16 +213,16 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		_candado(ci, Rect2(r.end.x - 17, r.position.y + 4, 13, 14), Palette.UI_DIM)
 		var edad := edad_pedida(motivo(c))
 		if est == "tope":
-			_pastilla_color(ci, r, "Máx. " + str(c["locked"]).get_slice(":", 1).strip_edges(), Iconos.color_estado("tope", Palette.UI_NEUTRAL))
+			_pastilla_color(ci, r, "Máx. " + str(c["locked"]).get_slice(":", 1).strip_edges(), estado_sobre("tope", Palette.UI_NEUTRAL))
 		elif edad != "":
 			var n := Iconos.edad_de_romano(edad)
 			# Solo el número: «Edad III» tapaba el segundo renglón del nombre; la ayuda lo dice entero.
 			_pastilla_color(ci, r, edad, Iconos.color_edad(n), "", 13)
 		# --- fin iconos ---
 	elif est == "en_curso":
-		_tilde(ci, Rect2(r.end.x - 19, r.position.y + 3, 16, 16), Iconos.color_estado("hecho", Palette.UI_GOOD)) # --- iconos ---
+		_tilde(ci, Rect2(r.end.x - 19, r.position.y + 3, 16, 16), estado_sobre("hecho", Palette.UI_GOOD)) # --- iconos ---
 	elif est == "aviso":
-		_aviso_pob(ci, Rect2(r.end.x - 21, r.position.y + 3, 18, 17), Iconos.color_estado("tope", Palette.UI_NEUTRAL)) # --- iconos ---
+		_aviso_pob(ci, Rect2(r.end.x - 21, r.position.y + 3, 18, 17), estado_sobre("tope", Palette.UI_NEUTRAL)) # --- iconos ---
 	elif not afford:
 		# --- costo real --- (proceso/24, 4k) cada recurso que falta con su número, uno por
 		# renglón: el hito ya no dice "−300+" sino todo lo que pide (también mit'a o fama).
@@ -190,7 +247,7 @@ static func dibujar(ci: CanvasItem, r: Rect2, c: Dictionary, res: Dictionary, ho
 		# --- fin costo real ---
 	# --- ronda 7 --- estrellita de «recomendado» (arriba a la derecha, si está libre)
 	if c.get("recomendado", false) and not locked and est != "en_curso" and est != "aviso" and int(c.get("en_cola", 0)) == 0:
-		_estrella(ci, Rect2(r.end.x - 18, r.position.y + 3, 15, 15), Iconos.color_estado("recomendado", Palette.WEALTH))
+		_estrella(ci, Rect2(r.end.x - 18, r.position.y + 3, 15, 15), estado_sobre("recomendado", Palette.WEALTH))
 	# --- iconos --- cuántas hay en la cola de lo elegido (arriba a la derecha)
 	var cola := int(c.get("en_cola", 0))
 	if cola > 0 and not locked:
@@ -243,21 +300,21 @@ static func glifo_bloqueo() -> Color:
 static func _color_borde(est: String, c: Dictionary) -> Color:
 	match est:
 		"falta":
-			return Iconos.color_estado("falta", Palette.UI_ACCENT)
+			return estado_sobre("falta", Palette.UI_ACCENT)
 		"en_curso":
-			return Iconos.color_estado("hecho", Palette.UI_GOOD)
+			return estado_sobre("hecho", Palette.UI_GOOD)
 		"aviso":
-			return Iconos.color_estado("tope", Palette.UI_NEUTRAL)
+			return estado_sobre("tope", Palette.UI_NEUTRAL)
 		"disponible":
 			if int(c.get("en_cola", 0)) > 0:
-				return Color(Iconos.color_estado("hecho", Palette.UI_GOOD), 0.75)
+				return Color(estado_sobre("hecho", Palette.UI_GOOD), 0.75)
 	return Color(0, 0, 0, 0)
 
 
 ## Rayas diagonales finas: lo bloqueado se distingue de lo que solo no alcanza también en grises.
-static func _rayado(ci: CanvasItem, r: Rect2) -> void:
+static func _rayado(ci: CanvasItem, r: Rect2, col_cat: Color = Color(0, 0, 0, 0)) -> void:
 	var paso := 7.0
-	var col := Palette.filete(0.07)
+	var col := Palette.filete(0.07) if col_cat.a <= 0.0 else col_cat # --- proceso/106 --- claro sobre la categoría
 	var d := 0.0
 	while d < r.size.x + r.size.y:
 		# Recta x + y = d (en coordenadas de r), recortada al rectángulo.
@@ -273,6 +330,18 @@ static func _franja_edad(ci: CanvasItem, r: Rect2, c: Dictionary) -> void:
 	if edad <= 0 or (edad < 2 and c.get("kind", "") != "research"):
 		return
 	ci.draw_rect(Rect2(r.position.x + 1, r.position.y + 6, 4, r.size.y - 12), Iconos.color_edad(edad))
+
+
+## --- proceso/106 --- La edad con las casillas por categoría: una marca corta abajo a la izquierda
+## (la franja entera era la edad; ahora el fondo es la categoría), con borde oscuro para que se lea
+## sobre cualquier fondo. Las mismas casillas que llevaban franja.
+static func _marca_edad(ci: CanvasItem, r: Rect2, c: Dictionary) -> void:
+	var edad := int(c.get("edad", 0))
+	if edad <= 0 or (edad < 2 and c.get("kind", "") != "research"):
+		return
+	var m := Rect2(r.position.x + 3, r.end.y - 16, 5, 12)
+	ci.draw_rect(m.grow(1), Color(0, 0, 0, 0.6))
+	ci.draw_rect(m, Iconos.color_edad(edad))
 
 
 ## --- arte en la interfaz --- Nombre en un renglón al pie de una casilla con arte, sobre una

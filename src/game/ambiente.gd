@@ -6,6 +6,18 @@ static var _raw: Dictionary
 static var _cache := {}
 ## --- realismo (proceso/76) --- false (--realismo=0): la luz y el suelo de antes, para comparar.
 static var realismo_on := true
+## --- luz por bioma (proceso/107) --- true: la luz viva (lo de "viva" de cada mapa, encima de lo
+## demás); false: «Luz suave» (Opciones → Gráficos), la luz de proceso/76–93. Lo pone Graficos.
+static var luz_viva := true
+## --- luz por bioma (proceso/107) --- --ambiente-datos=ruta: otro ambiente.json (pruebas de luz).
+static var ruta := "res://data/ambiente.json"
+
+
+## --- luz por bioma (proceso/107) --- Cambia entre la luz viva y la suave (vacía la caché).
+static func poner_luz_viva(on: bool) -> void:
+	if on != luz_viva:
+		luz_viva = on
+		_cache.clear()
 
 
 ## Datos del mapa ya mezclados con "base".
@@ -13,13 +25,18 @@ static func of(terrain: String) -> Dictionary:
 	if _cache.has(terrain):
 		return _cache[terrain]
 	if _raw.is_empty():
-		_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/ambiente.json"))
+		_raw = JSON.parse_string(FileAccess.get_file_as_string(ruta))
 	# --- mapas con pregunta --- (proceso/92) un bioma puede partir de otro mapa ("como": "selva").
 	var own: Dictionary = _raw.get(terrain, {})
 	var base: Dictionary = _raw["base"]
 	if own.has("como"):
 		base = _merge(base, _raw.get(String(own["como"]), {}))
 	var d := _merge(base, own)
+	# --- luz por bioma (proceso/107) --- "viva": lo que pisa la luz viva (de base, del mapa de
+	# "como" y del propio, ya mezclados); con «Luz suave» se ignora y queda la luz de antes.
+	if luz_viva and realismo_on and d.has("viva"):
+		d = _merge(d, d["viva"])
+	d.erase("viva")
 	if realismo_on and d.has("realismo"):
 		_realismo(d, d["realismo"])
 	elif not realismo_on:
@@ -32,7 +49,7 @@ static func of(terrain: String) -> Dictionary:
 ## ambiente.json), o `k` mismo: la fauna y el grano del suelo de los biomas salen de ahí.
 static func como(k: String) -> String:
 	if _raw.is_empty():
-		_raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/ambiente.json"))
+		_raw = JSON.parse_string(FileAccess.get_file_as_string(ruta))
 	return String((_raw.get(k, {}) as Dictionary).get("como", k))
 
 
@@ -54,6 +71,12 @@ static func _realismo(d: Dictionary, r: Dictionary) -> void:
 	var su: Dictionary = d["suelo"]
 	su["valor"] = float(su.get("valor", 100)) * pct(r.get("suelo_valor_pct", 100))
 	su["saturacion"] = float(su.get("saturacion", 100)) * pct(r.get("suelo_sat_pct", 100))
+	# --- luz por bioma (proceso/107) --- suelo_tibio: % que se entibian los tintes del suelo
+	# (menos azul y algo menos verde, como sol_calido): la tierra deja de ser gris.
+	var tib := pct(r.get("suelo_tibio", 0))
+	for k in ["seco", "tierra", "roca"]:
+		var t := col(su[k])
+		su[k] = Color(t.r, t.g * (1.0 - tib * 0.35), t.b * (1.0 - tib)).to_html(false)
 	su["calvas"] = su.get("calvas", r.get("suelo_calvas", 0))
 	su["lecho"] = su.get("lecho", r.get("lecho", 100))
 	var ni: Dictionary = d["niebla"]

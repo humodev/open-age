@@ -59,6 +59,12 @@ static var nombres_grilla := true
 ## --- proceso 91 --- (C-133 b) Colores del HUD en la partida: "claro" (algodón y tinta, como el menú)
 ## u "oscuro" (el de antes). Vacío: el de data/interfaz.json → hud_estilo.tema_hud.
 static var tema_hud := ""
+## --- proceso/106 --- Disposición del HUD: "compacta" (una banda abajo, como el AoE4) o "clasica"
+## (la de antes, «HUD clásico»). Vacío: la de data/interfaz.json → hud_estilo.disposicion.
+static var disposicion_hud := ""
+## --- proceso/106 --- «Colores por edad (clásico)»: la casilla de la grilla de papel con la franja de
+## la edad, en lugar del color por categoría con el glifo dorado (EstadoCasilla.por_categoria).
+static var colores_por_edad := false
 ## Última dificultad elegida en el menú; la primera vez, Fácil.
 static var dificultad := "facil"
 ## Últimas opciones de partida del menú (sitios, hitos, tiempo_limite_min, recursos,
@@ -86,6 +92,15 @@ static func tema_hud_efectivo() -> String:
 	return str((all as Dictionary).get("hud_estilo", {}).get("tema_hud", "claro")) if all is Dictionary else "claro"
 
 
+## --- proceso/106 --- Disposición del HUD: la que eligió el jugador o la de los datos.
+static func disposicion_hud_efectiva() -> String:
+	if disposicion_hud == "compacta" or disposicion_hud == "clasica":
+		return disposicion_hud
+	var path := "res://data/interfaz.json"
+	var all: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+	return str((all as Dictionary).get("hud_estilo", {}).get("disposicion", "compacta")) if all is Dictionary else "compacta"
+
+
 ## --- ronda 8 --- Recalcula `consejos` para la partida. `auto_on` (tutorial o IA fácil) lo fija
 ## el HUD al empezar; sin él, se usa el último.
 static func aplicar_aprendizaje(auto_on: Variant = null) -> void:
@@ -106,6 +121,8 @@ static func cargar(ruta: String = RUTA) -> void:
 	indicadores_marcados = bool(cf.get_value("interfaz", "indicadores_marcados", indicadores_marcados)) # --- proceso/101 ---
 	banderas = str(cf.get_value("interfaz", "banderas", banderas)) # --- fluidez 7 ---
 	tema_hud = str(cf.get_value("interfaz", "tema_hud", tema_hud)) # --- proceso 91 ---
+	disposicion_hud = str(cf.get_value("interfaz", "disposicion_hud", disposicion_hud)) # --- proceso/106 ---
+	colores_por_edad = bool(cf.get_value("interfaz", "colores_por_edad", colores_por_edad)) # --- proceso/106 ---
 	general = float(cf.get_value("sonido", "general", general))
 	musica = float(cf.get_value("sonido", "musica", musica))
 	efectos = float(cf.get_value("sonido", "efectos", efectos))
@@ -130,6 +147,7 @@ static func cargar(ruta: String = RUTA) -> void:
 	if vi is Dictionary:
 		victorias = vi
 	EstadoCasilla.nombres = nombres_grilla
+	EstadoCasilla.por_categoria = not colores_por_edad # --- proceso/106 ---
 	Teclas.cargar(cf) # --- veterano ronda 4 ---
 	Graficos.cargar(cf) # --- rendimiento 70 ---
 
@@ -147,6 +165,8 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("interfaz", "indicadores_marcados", indicadores_marcados) # --- proceso/101 ---
 	cf.set_value("interfaz", "banderas", banderas) # --- fluidez 7 ---
 	cf.set_value("interfaz", "tema_hud", tema_hud) # --- proceso 91 ---
+	cf.set_value("interfaz", "disposicion_hud", disposicion_hud) # --- proceso/106 ---
+	cf.set_value("interfaz", "colores_por_edad", colores_por_edad) # --- proceso/106 ---
 	cf.set_value("sonido", "general", general)
 	cf.set_value("sonido", "musica", musica)
 	cf.set_value("sonido", "efectos", efectos)
@@ -183,6 +203,9 @@ static func restablecer() -> void:
 	barras_pelea = false # --- veterano ronda 5 ---
 	indicadores_marcados = false # --- proceso/101 ---
 	banderas = "" # --- fluidez 7 ---
+	disposicion_hud = "" # --- proceso/106 --- (la de fábrica: la compacta)
+	colores_por_edad = false # --- proceso/106 ---
+	EstadoCasilla.por_categoria = true
 	aviso_parados = true # --- frente 1 ---
 	aprendizaje = "auto" # --- ronda 8 --- (la dificultad elegida no se restablece: no es una opción de este diálogo)
 	aplicar_aprendizaje()
@@ -350,6 +373,15 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	th.tooltip_text = "Los colores del HUD de la partida. Cambia en la próxima partida."
 	th.item_selected.connect(func(i: int) -> void: tema_hud = "oscuro" if i == 1 else "claro")
 	_fila(izq, "HUD de la partida", th)
+	# --- proceso/106 --- la banda compacta de fábrica; el «HUD clásico» de antes queda como opción.
+	var dh := OptionButton.new()
+	dh.name = "DisposicionHud"
+	dh.add_item("Compacta (una banda abajo)")
+	dh.add_item("HUD clásico")
+	dh.selected = 1 if disposicion_hud_efectiva() == "clasica" else 0
+	dh.tooltip_text = "Compacta: recursos, selección, grilla y minimapa en una banda abajo, como el AoE4. Clásico: la barra de recursos arriba y el minimapa a la izquierda. Cambia en la próxima partida."
+	dh.item_selected.connect(func(i: int) -> void: disposicion_hud = "clasica" if i == 1 else "compacta")
+	_fila(izq, "Disposición del HUD", dh)
 	var muestra := Muestra.new()
 	muestra.custom_minimum_size = Vector2(530, 92)
 	izq.add_child(muestra)
@@ -408,6 +440,15 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		nombres_grilla = on
 		EstadoCasilla.nombres = on)
 	_fila(izq, "Mostrar nombres en la grilla", nom)
+	# --- proceso/106 --- la grilla por categoría (como el AoE4) o la de antes, por edad
+	var cpe := _interruptor()
+	cpe.name = "ColoresPorEdad"
+	cpe.button_pressed = colores_por_edad
+	cpe.tooltip_text = "Apagado: cada casilla con el color de su clase (investigar verde, construir verde azulado, entrenar rojizo, habilidades violeta, el resto gris) y el glifo dorado. Prendido: la casilla de papel con la franja de la edad."
+	cpe.toggled.connect(func(on: bool) -> void:
+		colores_por_edad = on
+		EstadoCasilla.por_categoria = not on)
+	_fila(izq, "Colores por edad (clásico)", cpe)
 	# --- fin aprender ---
 
 	# Sonido

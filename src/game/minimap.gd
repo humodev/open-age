@@ -98,7 +98,21 @@ var _suelo_ver := -1
 func _draw_fondo() -> void: # --- proceso/98 --- sin esperar al hilo: solo `sim.map.n`, que no cambia
 	# --- interfaz como AoE4 --- (proceso/67) el marco de la banda de abajo; pegado a la esquina
 	var m := Hud.MARCO.num("minimapa_margen", 12, "banda")
-	Hud.MARCO.panel(_fondo, Rect2(Vector2.ZERO, size), ["abajo", "izq"] if m <= 0.0 else [])
+	if Hud.compacto: # --- proceso/106 --- sin marco ni fondo: el rombo del mapa sobre la escena, con una sombra suave
+		var xf := _xf()
+		var nn := float(sim.map.n)
+		var c := xf * Vector2(nn * 0.5, nn * 0.5)
+		var sp := Hud.MARCO.num("sombra_px", 6, "minimapa")
+		var sa := Hud.MARCO.num("sombra_alfa", 0.16, "minimapa")
+		for i in 3: # tres capas cada vez más grandes y más tenues: un halo, no un borde
+			var g := sp * float(i + 1) / 3.0
+			var pts := PackedVector2Array()
+			for q in [Vector2(0, 0), Vector2(nn, 0), Vector2(nn, nn), Vector2(0, nn)]:
+				var v: Vector2 = xf * q
+				pts.append(v + (v - c).normalized() * g)
+			_fondo.draw_colored_polygon(pts, Color(0, 0, 0, sa / float(i + 1)))
+	else:
+		Hud.MARCO.panel(_fondo, Rect2(Vector2.ZERO, size), ["abajo", "izq"] if m <= 0.0 else [])
 	_fondo.draw_set_transform_matrix(_xf())
 	var n := float(sim.map.n)
 	_fondo.draw_texture_rect(_tex, Rect2(0, 0, n, n), false)
@@ -314,7 +328,10 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Borde del mapa.
 	var corners := PackedVector2Array([xf * Vector2(0, 0), xf * Vector2(n, 0), xf * Vector2(n, n), xf * Vector2(0, n), xf * Vector2(0, 0)])
-	draw_polyline(corners, Palette.filete(0.12), 1.0, true)
+	if Hud.compacto: # --- proceso/106 --- un filete fino de tinta: el borde del mapa sin marco
+		draw_polyline(corners, Color(Palette.UI_TEXT if Palette.claro() else Color(0, 0, 0), Hud.MARCO.num("borde_alfa", 0.5, "minimapa")), 1.2, true)
+	else:
+		draw_polyline(corners, Palette.filete(0.12), 1.0, true)
 	_draw_chips() # --- fluidez 4 ---
 
 
@@ -381,7 +398,7 @@ static func cfg_minimapa() -> Dictionary:
 
 ## Lado en píxeles del tamaño elegido.
 func lado() -> float:
-	var t: Array = cfg_minimapa().get("tamanos", [250])
+	var t: Array = _tamanos()
 	return float(t[clampi(tam_i, 0, t.size() - 1)])
 
 
@@ -393,8 +410,14 @@ func filtrar(clave: String, on: bool) -> void:
 
 
 ## Pasa al tamaño siguiente (vuelve al más chico después del más grande).
+## --- proceso/106 --- los de la compacta (hud_estilo.compacta.minimapa_tamanos) o los de minimapa.
+func _tamanos() -> Array:
+	var tc: Variant = Hud.MARCO.cfg().get("minimapa_tamanos", null) if Hud.compacto else null
+	return tc if tc is Array and not (tc as Array).is_empty() else cfg_minimapa().get("tamanos", [250])
+
+
 func cambiar_tamano() -> void:
-	var t: Array = cfg_minimapa().get("tamanos", [250])
+	var t: Array = _tamanos()
 	tam_i = (tam_i + 1) % t.size()
 	aplicar_tamano()
 
@@ -402,14 +425,76 @@ func cambiar_tamano() -> void:
 func aplicar_tamano() -> void:
 	var s := lado()
 	var m := Hud.MARCO.num("minimapa_margen", 12, "banda") # --- interfaz como AoE4 --- (pegado a la esquina)
+	if Hud.compacto and not abajo_izquierda: # --- proceso/106 --- abajo a la derecha, pegado a la esquina
+		anchor_left = 1.0
+		anchor_right = 1.0
+		anchor_top = 1.0
+		anchor_bottom = 1.0
+		offset_left = -m - s
+		offset_right = -m
+		offset_top = -m - s
+		offset_bottom = -m
+		return
+	anchor_left = 0.0
+	anchor_right = 0.0
+	anchor_top = 1.0
+	anchor_bottom = 1.0
 	offset_left = m
 	offset_right = m + s
 	offset_top = -m - s
 	offset_bottom = -m
 
 
+## --- proceso/106 --- El observador lo deja abajo a la izquierda (su línea de tiempo va al lado).
+var abajo_izquierda := false
+
+
+## Lo que tapa el minimapa (Hud.blocks y la medida del HUD): en la compacta, el rombo y los botones;
+## fuera del rombo se ve y se toca el mundo.
+func tapa(p: Vector2) -> bool:
+	if not Rect2(Vector2.ZERO, size).has_point(p):
+		return false
+	if not Hud.compacto or sim == null:
+		return true
+	for c in _chips:
+		if (c[0] as Rect2).grow(2.0).has_point(p):
+			return true
+	var t := _to_tile(p)
+	var n := float(sim.map.n)
+	return t.x >= -1.0 and t.y >= -1.0 and t.x <= n + 1.0 and t.y <= n + 1.0
+
+
+func _has_point(p: Vector2) -> bool:
+	return tapa(p)
+
+
 func _draw_chips() -> void:
 	_chips.clear()
+	if Hud.compacto: # --- proceso/106 --- chicos y discretos, en las esquinas vacías del cuadro
+		var b := Hud.MARCO.num("boton", 16, "minimapa")
+		var cx := 2.0
+		for f in FILTROS:
+			var r := Rect2(cx, 2, b + 2, b)
+			var on: bool = filtros.get(f[0], true)
+			var sb := StyleBoxFlat.new()
+			sb.set_corner_radius_all(3)
+			sb.bg_color = Palette.pastilla(0.55 if on else 0.3)
+			sb.border_color = Color(Palette.UI_ACCENT, 0.7) if on else Palette.filete(0.15)
+			sb.set_border_width_all(1)
+			draw_style_box(sb, r)
+			draw_string(Hud.font_b, r.position + Vector2(0, b - 4), f[1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Hud.ts(10), Palette.UI_TEXT if on else Palette.UI_DIM)
+			_chips.append([r, f[0]])
+			cx += b + 4
+		var rt := Rect2(size.x - b - 4, 2, b + 2, b)
+		var sbt := StyleBoxFlat.new()
+		sbt.set_corner_radius_all(3)
+		sbt.bg_color = Palette.pastilla(0.4)
+		sbt.border_color = Palette.filete(0.15)
+		sbt.set_border_width_all(1)
+		draw_style_box(sbt, rt)
+		draw_string(Hud.font_b, rt.position + Vector2(0, b - 4), "±", HORIZONTAL_ALIGNMENT_CENTER, rt.size.x, Hud.ts(11), Palette.UI_TEXT)
+		_chips.append([rt, "tamano"])
+		return
 	# --- interfaz como AoE4 --- (proceso/67) los botones son pastillas del mismo marco, corridas
 	# de las esquinas para no tapar los rombos
 	var x := 16.0

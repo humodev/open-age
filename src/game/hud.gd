@@ -10,6 +10,19 @@ const MARCO := preload("res://src/game/ui/marco_hud.gd") # --- interfaz como AoE
 
 static var font: Font
 static var font_b: Font
+## --- proceso/106 --- Disposición compacta (de fábrica, como el AoE4): una sola banda abajo con
+## los recursos a la izquierda y la selección al lado, la grilla chica junto al minimapa sin marco
+## abajo a la derecha y arriba solo una tira fina. false: el «HUD clásico» (Opciones). Lo fija setup.
+static var compacto := true
+
+
+## --- proceso/106 --- Lado de cada casilla de la grilla y hueco entre ellas (62 y 6 en el clásico).
+static func slot() -> float:
+	return MARCO.num("casilla", SLOT, "grilla_hud")
+
+
+static func gap() -> float:
+	return MARCO.num("hueco", GAP, "grilla_hud")
 
 var main: Node
 var sim: Sim
@@ -117,9 +130,14 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	# --- menú colorido --- (proceso/80) la partida va con el tema de hud_estilo.tema_hud («claro»
 	# por defecto desde proceso/91; --tema_hud=oscuro para probar el de antes). El menú pone el claro después.
 	var th := Opciones.tema_hud_efectivo() # --- proceso 91 --- (C-133 b) claro por defecto; Opciones → Interfaz
+	compacto = Opciones.disposicion_hud_efectiva() != "clasica" # --- proceso/106 ---
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tema_hud="):
 			th = a.split("=")[1]
+		if a.begins_with("--hud="): # --- proceso/106 --- --hud=clasico|compacto (capturas y pruebas)
+			compacto = not a.split("=")[1].begins_with("clasic")
+		if a.begins_with("--colores_grilla="): # --- proceso/106 --- --colores_grilla=edad|categoria
+			EstadoCasilla.por_categoria = a.split("=")[1] != "edad"
 	Palette.tema(th)
 	# --- interfaz pintada --- (proceso/68) la faja del HUD es la del pueblo del jugador
 	MARCO.set_pueblo(str(sim.players[local]["civ"]) if local >= 0 and local < sim.players.size() else "")
@@ -141,11 +159,15 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	_clock = ClockBar.new()
 	_clock.hud = self
 	_anchor(_clock, Vector2(1, 0), Rect2(-342, 10, 330, 76))
+	if compacto: # --- proceso/106 --- la tira fina de arriba a la izquierda (el ancho, según el texto)
+		_anchor(_clock, Vector2(0, 0), Rect2(0, 0, 360, MARCO.num("alto", 30, "reloj")))
 	add_child(_clock)
 	_blockers.append(_clock)
 	# --- ronda 9 --- El autoguardado es un ícono discreto en la esquina del reloj, no un mensaje.
 	_guardado_icono = Control.new()
 	_anchor(_guardado_icono, Vector2(1, 0), Rect2(-38, 60, 18, 18))
+	if compacto: # --- proceso/106 --- debajo de la tira
+		_anchor(_guardado_icono, Vector2(0, 0), Rect2(8, MARCO.num("alto", 30, "reloj") + 6, 18, 18))
 	_guardado_icono.tooltip_text = "Autoguardado"
 	_guardado_icono.mouse_filter = Control.MOUSE_FILTER_PASS
 	_guardado_icono.visible = false
@@ -182,7 +204,7 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	if sim.scenario != null:
 		_objectives = ObjectivesPanel.new()
 		_objectives.hud = self
-		_objectives.position = Vector2(12, 66)
+		_objectives.position = Vector2(8, MARCO.num("alto", 30, "reloj") + 44) if compacto else Vector2(12, 66) # --- proceso/106 ---
 		_objectives.size = Vector2(440, 40)
 		add_child(_objectives)
 		_build_dialog()
@@ -200,6 +222,7 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	# --- avisos --- (pila de avisos con fondo y tipo, en lugar del renglón suelto)
 	avisos = AVISOS.new()
 	_anchor(avisos, Vector2(0.5, 0), Rect2(-300, 74, 600, 260))
+	avisos.hacia_arriba = compacto # --- proceso/106 --- abajo a la derecha, hacia arriba
 	add_child(avisos)
 	grupos = GRUPOS.new()
 	grupos.hud = self
@@ -403,6 +426,8 @@ func blocks(m: Vector2) -> bool:
 		return true
 	for c in _blockers:
 		if c.is_visible_in_tree() and c.get_global_rect().has_point(m): # --- avisos --- (lo oculto no tapa)
+			if c == _mini and not _mini.tapa(m - _mini.global_position): # --- proceso/106 --- fuera del rombo, el mundo
+				continue
 			return true
 	# --- avisos ---
 	for c in [avisos, grupos, cola_global]: # --- órdenes --- (la cola global)
@@ -438,6 +463,19 @@ func _lugar_de(x: int, y: int) -> Vector3:
 # --- órdenes ---
 ## La barra de recursos crece con los botones de ociosos; la cola global va a su derecha.
 func _place_top() -> void:
+	if compacto: # --- proceso/106 --- tira de arriba: reloj, botonera F5–F9 y la cola global
+		var cw: float = _clock.call("ancho")
+		if _clock.size.x != cw:
+			_clock.size.x = cw
+		var x := cw + 6.0
+		var bar: Control = paneles.get("_bar") if paneles != null else null
+		if bar != null:
+			if not is_equal_approx(bar.position.x, x):
+				bar.position.x = x
+			x = bar.position.x + bar.size.x + 8.0
+		cola_global.position = Vector2(x, 0)
+		cola_global.size = Vector2(maxf(60.0, size.x - x - MARCO.num("derecha_ancho", 300, "paneles") - 24.0), MARCO.num("icono", 38, "cola_global") + 8.0)
+		return
 	var w: float = _top_ancho if _top_ancho > 0.0 else _top.ancho_base() # --- proceso/98 ---
 	if _top.size.x != w:
 		_top.size.x = w
@@ -538,14 +576,17 @@ static func pegado_banda(es_seleccion: bool) -> Array:
 
 ## --- interfaz como AoE4 --- (proceso/67) Alto de la banda de abajo: el de la grilla.
 static func band_height() -> float:
-	return SLOT * 3 + GAP * 4
+	return slot() * 3 + gap() * 4
 
 
 ## Banda de abajo: [selección | grilla], pegada abajo, centrada y corrida a la derecha del
 ## minimapa si no entra (escala de la interfaz grande o pantallas angostas).
 func _place_band() -> void:
 	var h := band_height()
-	var card_w := SLOT * 4 + GAP * 5
+	var card_w := slot() * 4 + gap() * 5
+	if compacto:
+		_place_band_compacta(h, card_w)
+		return
 	var sel_w := MARCO.num("ancho", 600, "seleccion")
 	var sep := MARCO.num("separacion", 2, "banda")
 	var lado := MARCO.num("margen_lado", 12, "banda")
@@ -560,6 +601,44 @@ func _place_band() -> void:
 	_anchor(_card, Vector2(0, 1), Rect2(x + sel_w + sep, -h - abajo, card_w, h))
 	if grupos != null:
 		_place_groups()
+
+
+## --- proceso/106 --- Banda compacta: [recursos | selección] pegados abajo a la izquierda y la
+## grilla abajo a la derecha, junto al minimapa (sin marco, pegado a la esquina). En pantallas
+## angostas la selección se achica para no pisar la grilla.
+func _place_band_compacta(h: float, card_w: float) -> void:
+	var vw := size.x if size.x > 0.0 else get_viewport_rect().size.x
+	var res_w := MARCO.num("ancho", 200, "recursos")
+	var lado := MARCO.num("margen_lado", 8, "banda")
+	var mini_w := _mini.size.x if _mini != null and _mini.visible else 0.0
+	# La grilla va al lado de la selección (hacia el centro), con un hueco; lejos del minimapa. En
+	# pantallas angostas la selección se achica para que la grilla no llegue al minimapa.
+	var sep := MARCO.num("grilla_separacion", 12, "banda")
+	var tope := vw - mini_w - MARCO.num("grilla_hueco_minimapa", 24, "banda") - card_w # lo más a la derecha que puede ir
+	var sel_w := minf(MARCO.num("ancho", 540, "seleccion"), tope - sep - res_w)
+	var card_x := res_w + sel_w + sep
+	var top_r := Rect2(0, -h, res_w, h)
+	if not (is_equal_approx(_top.offset_left, top_r.position.x) and is_equal_approx(_top.offset_top, top_r.position.y) and is_equal_approx(_top.anchor_top, 1.0) and is_equal_approx(_top.offset_right, res_w)):
+		_anchor(_top, Vector2(0, 1), top_r)
+	if is_equal_approx(_sel.offset_left, res_w) and is_equal_approx(_sel.offset_top, -h) and is_equal_approx(_sel.offset_right - _sel.offset_left, sel_w) and is_equal_approx(_card.offset_left, card_x):
+		return
+	_anchor(_sel, Vector2(0, 1), Rect2(res_w, -h, sel_w, h))
+	_anchor(_card, Vector2(0, 1), Rect2(card_x, -h, card_w, h))
+	if grupos != null:
+		_place_groups()
+
+
+## --- proceso/106 --- Los avisos del momento, abajo a la derecha: encima de los sucesos, que van
+## encima del minimapa; se apilan hacia arriba.
+func _place_avisos_compacta() -> void:
+	var suc: Control = paneles.get("sucesos") if paneles != null else null
+	var piso := -(_mini.size.y if _mini != null and _mini.visible else 0.0) - 6.0
+	if suc != null and suc.is_visible_in_tree():
+		piso = suc.offset_top - 6.0
+	var w := AVISOS.ancho()
+	var r := Rect2(-w - 8.0, piso - 360.0, w, 360.0)
+	if not (is_equal_approx(avisos.offset_bottom, r.end.y) and is_equal_approx(avisos.offset_left, r.position.x)):
+		_anchor(avisos, Vector2(1, 1), r)
 
 
 ## Población: (solo con los consejos de aprendizaje, ronda 8) aviso único cuando se llena y explicación cuando se arranca por encima del tope (P9).
@@ -977,6 +1056,8 @@ func _process(delta: float) -> void:
 	# --- fin avisos --- (proceso/98: el lugar del diálogo, en al_publicar: cuenta las unidades propias)
 	_place_top() # --- órdenes ---
 	_place_band() # --- interfaz como AoE4 --- (sigue al tamaño del minimapa y de la ventana)
+	if compacto: # --- proceso/106 ---
+		_place_avisos_compacta()
 	_top.queue_redraw()
 	_clock.queue_redraw()
 	# --- proceso/98 --- la selección, la grilla y los objetivos leen la simulación al dibujarse:
@@ -1028,6 +1109,59 @@ func texto_aviso_sitios(holder: int, lim: int) -> String:
 		return "Tu equipo gana por sitios sagrados en %s\nDefendé los sitios." % cuando
 	return "¡%s gana por sitios sagrados en %s!\nLlevá tropas a un sitio: con pisar uno se corta la cuenta." % [Palette.team_name(holder), cuando]
 # --- fin ronda 9 ---
+
+
+## --- proceso/106 --- Qué parte de la pantalla tapa el HUD fijo (sin avisos ni ayudas, que van y
+## vienen): se muestrea cada `paso` px y cada punto cuenta si cae en algo visible del HUD (con su
+## forma: el minimapa sin marco es su rombo). Devuelve {total, por pieza} en fracción de pantalla.
+func cobertura(paso: float = 4.0) -> Dictionary:
+	var piezas := {"recursos": _top, "reloj": _clock, "seleccion": _sel, "grilla": _card, "minimapa": _mini, "cola_global": cola_global, "grupos": grupos}
+	if paneles != null:
+		piezas["paneles"] = paneles.get("_bar")
+		piezas["puntaje"] = paneles.get("puntaje")
+		piezas["sucesos"] = paneles.get("sucesos")
+	var vis := {}
+	for k in piezas:
+		var c: Control = piezas[k]
+		if c != null and c.is_visible_in_tree():
+			vis[k] = c
+	var cuenta := {}
+	var total := 0
+	var n := 0
+	var vs := size
+	var y := paso * 0.5
+	while y < vs.y:
+		var x := paso * 0.5
+		while x < vs.x:
+			n += 1
+			var p := Vector2(x, y)
+			var tapa := false
+			for k in vis:
+				var c: Control = vis[k]
+				var lp := p + global_position - c.global_position
+				var dentro := Rect2(Vector2.ZERO, c.size).has_point(lp) if not k in ["cola_global", "grupos"] else c._has_point(lp)
+				if dentro and k == "minimapa" and c.has_method("tapa"):
+					dentro = c.tapa(lp)
+				if dentro:
+					cuenta[k] = int(cuenta.get(k, 0)) + 1
+					tapa = true
+			if tapa:
+				total += 1
+			x += paso
+		y += paso
+	var out := {"total": float(total) / maxf(1.0, float(n))}
+	for k in cuenta:
+		out[k] = float(cuenta[k]) / float(n)
+	return out
+
+
+func texto_cobertura() -> String:
+	var c := cobertura()
+	var partes: Array[String] = []
+	for k in c:
+		if k != "total":
+			partes.append("%s %.1f" % [k, float(c[k]) * 100.0])
+	return "%.1f %% de %dx%d (%s)" % [float(c["total"]) * 100.0, int(size.x), int(size.y), ", ".join(partes)]
 
 
 static func _fmt_time(seconds: int) -> String:
@@ -1228,6 +1362,7 @@ class TopBar:
 	var hud: Hud
 	var _tip_k := ""
 	var _hits: Array = [] # --- órdenes --- [Rect2, acción, ayuda]
+	var _celdas: Array = [] # --- proceso/106 --- [Rect2, recurso]: dónde está cada recurso (ayuda)
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1254,8 +1389,12 @@ class TopBar:
 					_tip_k = h[2]
 					hud.show_tip({"name": h[2], "desc": h[3], "cost": {}, "locked": ""}, Rect2(global_position + (h[0] as Rect2).position, (h[0] as Rect2).size))
 				return
-		var i := int((ev.position.x - 14.0) / celda()) # --- interfaz como AoE4 ---
-		var k: String = Sim.RES_KINDS[i] if i >= 0 and i < Sim.RES_KINDS.size() else ""
+		var k := "" # --- proceso/106 --- el recurso bajo el mouse, de lo dibujado (fila o columna)
+		var kr := Rect2()
+		for cr in _celdas:
+			if (cr[0] as Rect2).has_point(ev.position):
+				k = cr[1]
+				kr = cr[0]
 		if k == _tip_k:
 			return
 		_tip_k = k
@@ -1277,10 +1416,12 @@ class TopBar:
 			var nv: int = int((dat.villagers(hud.local) as Dictionary).get(k, 0))
 			desc = "Ingreso: %s por minuto (últimos %d s)%s\n%s" % [("+%d" % rate) if rate >= 0 else str(rate), int(dat.window_s), (" · %d aldeano%s" % [nv, "" if nv == 1 else "s"]) if nv > 0 else "", desc]
 		# --- fin frente 1 ---
-		hud.show_tip({"name": name, "desc": desc, "cost": {}, "locked": ""}, Rect2(global_position + Vector2(14 + i * celda(), 0), Vector2(celda() - 10, size.y)))
+		hud.show_tip({"name": name, "desc": desc, "cost": {}, "locked": ""}, Rect2(global_position + kr.position, kr.size))
 
 	## Ancho que necesita la barra (con recurso propio y botones de ociosos). --- órdenes ---
 	func needed_width() -> float:
+		if Hud.compacto: # --- proceso/106 --- el bloque de abajo tiene ancho fijo
+			return size.x
 		var w := ancho_base()
 		if hud.sim.dp(hud.local).has_mod("recurso_propio"):
 			w += 130.0
@@ -1295,8 +1436,12 @@ class TopBar:
 		return Hud.MARCO.num("celda", 150, "barra")
 
 	func _draw() -> void:
-		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), [], true, true, true) # --- interfaz como AoE4 ---
 		_hits.clear()
+		_celdas.clear()
+		if Hud.compacto: # --- proceso/106 ---
+			_draw_compacto()
+			return
+		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), [], true, true, true) # --- interfaz como AoE4 ---
 		# --- proceso/98 --- de la instantánea, no de la simulación
 		var ins: Instantanea = hud.inst
 		if ins == null or ins.propio().is_empty():
@@ -1320,6 +1465,7 @@ class TopBar:
 			draw_string(Hud.font_b if hay else Hud.font, Vector2(wr.position.x, wr.position.y + ph * 0.5 + 6), str(workers[k]), HORIZONTAL_ALIGNMENT_RIGHT, pw - 5, Hud.ts(14), Palette.UI_TEXT if hay else Palette.UI_DIM)
 			var kind: String = k
 			_hits.append([wr, func(_all: bool) -> void: hud.ctrl.atajos.trabajando(kind), "Aldeanos en %s: %d" % [Palette.RES_NAMES[k].to_lower(), workers[k]], "Clic: seleccionarlos."])
+			_celdas.append([Rect2(x, 0, c - 10, size.y), k])
 			if k != Sim.RES_KINDS[Sim.RES_KINDS.size() - 1]:
 				draw_line(Vector2(x + c - 5, 14), Vector2(x + c - 5, size.y - 14), Color(Palette.UI_TEXT, 0.08), 1.0)
 			x += c
@@ -1364,6 +1510,86 @@ class TopBar:
 			_hits.append([r, func(all: bool) -> void: at.ocioso(mil, all), b[3], b[4]])
 			x += 74
 		# --- fin órdenes ---
+
+
+	## --- proceso/106 --- Bloque de recursos de la banda compacta (abajo a la izquierda, como el
+	## AoE4): arriba la población y los ociosos; debajo, un renglón por recurso con la cantidad y los
+	## aldeanos que lo juntan. Los mismos botones y ayudas que la barra clásica.
+	func _draw_compacto() -> void:
+		var pegado: Array = ["abajo", "izq"]
+		if hud._sel.visible:
+			pegado.append("der")
+		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), pegado, false, true, true)
+		var ins: Instantanea = hud.inst
+		if ins == null or ins.propio().is_empty():
+			return
+		var p: Dictionary = ins.propio()
+		var workers: Dictionary = ins.trabajando
+		var bi := Hud.MARCO.borde_interior(true) + 4.0
+		var fila := Hud.MARCO.num("fila", 24, "recursos")
+		var arriba := Hud.MARCO.num("arriba", 34, "recursos")
+		var letra := int(Hud.MARCO.num("letra", 17, "recursos"))
+		var pw := Hud.MARCO.num("pastilla_ancho", 42, "recursos")
+		var ph := Hud.MARCO.num("pastilla_alto", 19, "recursos")
+		var x0 := bi
+		var x1 := size.x - bi - 2.0
+		# Arriba: población (ámbar antes de llenarse, rojo llena) y los dos botones de ociosos.
+		var full: bool = p["pop"] >= p["pop_cap"]
+		var pronto: bool = not full and hud.pob_eta > 0 and hud.pob_eta <= int(COLA_GLOBAL.cfg().get("aviso_pob_s", 40))
+		var pcol: Color = Palette.UI_BAD if full else (Palette.UI_ACCENT if pronto else Palette.UI_TEXT)
+		var ty := bi + 2.0
+		var th := arriba - 6.0
+		Glyphs.draw(self, "pob", Rect2(x0, ty + (th - 22) * 0.5, 20, 22), pcol)
+		draw_string(Hud.font_b, Vector2(x0 + 24, ty + th * 0.5 + 6), "%d/%d" % [p["pop"], p["pop_cap"]], HORIZONTAL_ALIGNMENT_LEFT, 70, Hud.ts(letra - 1), pcol)
+		var ptxt := "Llena: no sale nada nuevo hasta que haya lugar." if full else ("Sin lugar en ~%d s, con lo que hay en cola y lo que se repite." % hud.pob_eta if hud.pob_eta > 0 else "Con lo que hay en cola, alcanza el lugar.")
+		_hits.append([Rect2(x0, ty, 86, th), func(_all: bool) -> void: pass, "Población %d/%d" % [p["pop"], p["pop_cap"]], ptxt + "\nLas casas suben el tope."])
+		var at: RefCounted = hud.ctrl.atajos
+		var idle_v: int = ins.ociosos_aldeanos
+		var idle_m: int = ins.ociosos_militares
+		var bw := 46.0
+		var bx := x1 - bw * 2 - 4
+		for b in [["ocioso", idle_v, false, "Aldeanos ociosos: %d" % idle_v, "Clic o «.»: el siguiente, y la cámara va hacia él. Mayús + clic o Mayús + «.»: todos."], ["guerrero", idle_m, true, "Militares ociosos: %d" % idle_m, "Clic o «,»: el siguiente. Mayús + clic o Mayús + «,»: todos. M: todos los militares."]]:
+			var r := Rect2(bx, ty, bw, th)
+			var hot: bool = int(b[1]) > 0 and not bool(b[2])
+			Hud.MARCO.pastilla(self, r, Palette.UI_BAD, hot)
+			if hot:
+				var per := Hud.MARCO.num("ocioso_pulso_s", 1.2)
+				var k_p := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * TAU / per)
+				draw_rect(r.grow(1.0), Color(Palette.UI_BAD, 0.25 + 0.55 * k_p), false, 2.0)
+			var on := int(b[1]) > 0
+			Glyphs.draw(self, b[0], Rect2(r.position + Vector2(3, (th - 20) * 0.5), Vector2(20, 20)), Palette.UI_TEXT if on else Palette.UI_DIM)
+			draw_string(Hud.font_b, Vector2(r.position.x, r.position.y + th * 0.5 + 6), str(b[1]), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 5, Hud.ts(15), Palette.UI_TEXT if on else Palette.UI_DIM)
+			var mil: bool = b[2]
+			_hits.append([r, func(all: bool) -> void: at.ocioso(mil, all), b[3], b[4]])
+			bx += bw + 4
+		Hud.MARCO.divisor(self, Vector2(x0, bi + arriba), Vector2(x1, bi + arriba))
+		# Un renglón por recurso: glifo, cantidad y la pastilla de aldeanos (clic: seleccionarlos).
+		var y := bi + arriba + 3.0
+		var nfilas := Sim.RES_KINDS.size() + (0 if ins.recurso_propio.is_empty() else 1)
+		fila = minf(fila, (size.y - y - 3.0) / nfilas) # con el recurso propio, renglones un poco más bajos
+		for k in Sim.RES_KINDS:
+			var rr := Rect2(x0, y, x1 - x0, fila)
+			Glyphs.draw(self, k, Rect2(x0, y + (fila - 20) * 0.5, 20, 20), Palette.RES[k])
+			draw_string(Hud.font_b, Vector2(x0 + 26, y + fila * 0.5 + 6), str(p["res"][k]), HORIZONTAL_ALIGNMENT_LEFT, x1 - x0 - pw - 30, Hud.ts(letra), Palette.UI_TEXT)
+			var wr := Rect2(x1 - pw, y + (fila - ph) * 0.5, pw, ph)
+			var hay: bool = workers[k] > 0
+			Hud.MARCO.pastilla(self, wr, Palette.RES[k], hay)
+			Glyphs.draw(self, "aldeano", Rect2(wr.position.x + 3, wr.position.y + 2, 13, ph - 4), Palette.UI_TEXT if hay else Palette.UI_DIM)
+			draw_string(Hud.font_b if hay else Hud.font, Vector2(wr.position.x, wr.position.y + ph * 0.5 + 5), str(workers[k]), HORIZONTAL_ALIGNMENT_RIGHT, pw - 5, Hud.ts(13), Palette.UI_TEXT if hay else Palette.UI_DIM)
+			var kind: String = k
+			_hits.append([wr, func(_all: bool) -> void: hud.ctrl.atajos.trabajando(kind), "Aldeanos en %s: %d" % [Palette.RES_NAMES[k].to_lower(), workers[k]], "Clic: seleccionarlos."])
+			_celdas.append([rr, k])
+			y += fila
+		if not ins.recurso_propio.is_empty(): # el recurso propio del pueblo (mit'a, fama…), en su renglón
+			var rp: Dictionary = ins.recurso_propio
+			var col := Color(rp.get("color", "#cccccc"))
+			Glyphs.draw(self, rp.get("icono", "riqueza"), Rect2(x0, y + (fila - 20) * 0.5, 20, 20), col)
+			var cap: int = ins.tope_propio
+			var txt := str(ins.cantidad_propio)
+			draw_string(Hud.font_b, Vector2(x0 + 26, y + fila * 0.5 + 6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(letra), Palette.legible(col) if Palette.claro() else col.lightened(0.3))
+			if cap > 0:
+				var tw := Hud.font_b.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(letra)).x
+				draw_string(Hud.font, Vector2(x0 + 30 + tw, y + fila * 0.5 + 6), "/%d" % cap, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(13), Palette.UI_DIM)
 
 
 class ClockBar:
@@ -1420,7 +1646,40 @@ class ClockBar:
 		d["segundos"] = sim.tick * sim.tick_ms / 1000
 		_txt = d
 
+	## --- proceso/106 --- La tira compacta de arriba: [Edad I Nombre · 00:04 · Sitios 0/3 · maravilla],
+	## en un renglón. Devuelve los trozos [texto, fuente, tamaño, color] y el ancho que piden.
+	func _trozos() -> Array:
+		var d := _txt
+		if d.is_empty():
+			return []
+		var f := int(Hud.MARCO.num("letra", 15, "reloj"))
+		var t := Hud._fmt_time(int(d["segundos"]))
+		var speed: float = hud.main.speed if hud.main != null else 1.0
+		if speed != 1.0:
+			t = "×%s  %s" % [str(speed), t]
+		var out := [[d["edad"], Hud.font_b, Hud.ts(f), Palette.UI_ACCENT], [d["edad_nombre"], Hud.font, Hud.ts(f - 1), Palette.UI_TEXT], ["·", Hud.font, Hud.ts(f), Palette.UI_DIM], [t, Hud.font_b, Hud.ts(f), Palette.UI_TEXT]]
+		if d.has("sitios"):
+			out.append(["·", Hud.font, Hud.ts(f), Palette.UI_DIM])
+			out.append([d["sitios"], Hud.font, Hud.ts(f - 2), Palette.UI_ACCENT if d["sitios_resalta"] else Palette.UI_DIM])
+		if d.has("maravilla"):
+			out.append(["·", Hud.font, Hud.ts(f), Palette.UI_DIM])
+			out.append([d["maravilla"], Hud.font_b, Hud.ts(f - 2), Palette.UI_GOOD if d["maravilla_propia"] else Palette.UI_BAD])
+		return out
+
+	func ancho() -> float:
+		var w := 14.0
+		for tr in _trozos():
+			w += (tr[1] as Font).get_string_size(tr[0], HORIZONTAL_ALIGNMENT_LEFT, -1, tr[2]).x + 10.0
+		return maxf(200.0, w + 4.0)
+
 	func _draw() -> void:
+		if Hud.compacto: # --- proceso/106 ---
+			Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), ["arriba", "izq"], false, true, true)
+			var x := 14.0
+			for tr in _trozos():
+				draw_string(tr[1], Vector2(x, size.y * 0.5 + 6), tr[0], HORIZONTAL_ALIGNMENT_LEFT, -1, tr[2], tr[3])
+				x += (tr[1] as Font).get_string_size(tr[0], HORIZONTAL_ALIGNMENT_LEFT, -1, tr[2]).x + 10.0
+			return
 		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), [], true, true, true) # --- interfaz como AoE4 ---
 		var d := _txt
 		if d.is_empty():
@@ -1453,7 +1712,9 @@ class CommandCard:
 	func _slot_rect(i: int) -> Rect2:
 		var cx := i % 4
 		var cy := i / 4
-		return Rect2(Hud.GAP + cx * (Hud.SLOT + Hud.GAP), Hud.GAP + cy * (Hud.SLOT + Hud.GAP), Hud.SLOT, Hud.SLOT)
+		var sl := Hud.slot() # --- proceso/106 --- más chicas en la compacta
+		var gp := Hud.gap()
+		return Rect2(gp + cx * (sl + gp), gp + cy * (sl + gp), sl, sl)
 
 	func _cmd_at(i: int) -> Dictionary:
 		return Controller.cmd_at(hud.ctrl.commands(), i)
@@ -1518,8 +1779,11 @@ class CommandCard:
 	func _draw() -> void:
 		SimHilo.quieta("hud") # --- proceso/98 ---
 		# --- interfaz como AoE4 --- (proceso/67) parte de la banda de abajo: pegada al borde
-		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), Hud.pegado_banda(false), true, not Hud.pegado_banda(false).has("izq"))
-		if Hud.MARCO.num("separacion", 0, "banda") <= 0.0: # un solo panel: divisor con rombo
+		if Hud.compacto: # --- proceso/106 --- sola, junto al minimapa: faja fina y sin rombos
+			Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), ["abajo"], false, true, true)
+		else:
+			Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), Hud.pegado_banda(false), true, not Hud.pegado_banda(false).has("izq"))
+		if Hud.MARCO.num("separacion", 0, "banda") <= 0.0 and not Hud.compacto: # un solo panel: divisor con rombo
 			Hud.MARCO.divisor(self, Vector2(0.5, 10), Vector2(0.5, size.y), false)
 			Hud.MARCO.rombo(self, Vector2(0.5, 4 + Hud.MARCO.num("ornamento_px", 4)), Hud.MARCO.num("ornamento_px", 4))
 		var cmds := hud.ctrl.commands()
@@ -1534,11 +1798,14 @@ class CommandCard:
 			tab.border_width_bottom = 0
 			tab.corner_radius_top_left = 6
 			tab.corner_radius_top_right = 6
-			draw_style_box(tab, Rect2(0, -24, tw, 24))
-			draw_string(Hud.font_b, Vector2(10, -7), title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12), Palette.UI_ACCENT)
-			draw_string(Hud.font, Vector2(0, -7), "Esc vuelve", HORIZONTAL_ALIGNMENT_RIGHT, tw - 10, Hud.ts(12), Palette.UI_DIM)
+			# (proceso/106: en la compacta la grilla va al lado de la selección, con lugar a la derecha:
+			# las pestañas salen hacia la derecha como en la clásica)
+			var tx0 := 0.0
+			draw_style_box(tab, Rect2(tx0, -24, tw, 24))
+			draw_string(Hud.font_b, Vector2(tx0 + 10, -7), title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12), Palette.UI_ACCENT)
+			draw_string(Hud.font, Vector2(tx0, -7), "Esc vuelve", HORIZONTAL_ALIGNMENT_RIGHT, tw - 10, Hud.ts(12), Palette.UI_DIM)
 			if Grilla.es_edad(hud.ctrl.submenu): # --- proceso 91 --- las cuatro edades al lado, como el AoE4
-				_pestanas_edad(tw + 6)
+				_pestanas_edad(tx0 + tw + 6)
 		# --- fin grilla ---
 		# --- ronda 6 --- con aldeanos y tropas elegidos, de quién es la grilla y que Tab cambia
 		elif hud.ctrl.seleccion_mixta():
@@ -1553,9 +1820,10 @@ class CommandCard:
 			tab.border_width_bottom = 0
 			tab.corner_radius_top_left = 6
 			tab.corner_radius_top_right = 6
-			draw_style_box(tab, Rect2(0, -24, tw, 24))
-			draw_string(Hud.font_b, Vector2(10, -7), title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12), Palette.UI_ACCENT)
-			draw_string(Hud.font, Vector2(0, -7), otra, HORIZONTAL_ALIGNMENT_RIGHT, tw - 10, Hud.ts(12), Palette.UI_DIM)
+			var mx0 := 0.0
+			draw_style_box(tab, Rect2(mx0, -24, tw, 24))
+			draw_string(Hud.font_b, Vector2(mx0 + 10, -7), title, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(12), Palette.UI_ACCENT)
+			draw_string(Hud.font, Vector2(mx0, -7), otra, HORIZONTAL_ALIGNMENT_RIGHT, tw - 10, Hud.ts(12), Palette.UI_DIM)
 		# --- fin ronda 6 ---
 		# Lo que se dibuja en cada casilla es lo que ejecutan la tecla y el clic (Controller.cmd_at).
 		var by_slot := {}
@@ -1563,6 +1831,10 @@ class CommandCard:
 			by_slot[i] = Controller.cmd_at(cmds, i)
 		dibujadas = by_slot
 		var res: Dictionary = hud.sim.players[hud.local]["res"]
+		# --- proceso/106 --- en la compacta, solo el glifo y la tecla (el nombre está en la ayuda)
+		var nombres_antes := EstadoCasilla.nombres
+		if Hud.compacto and not bool(Hud.MARCO.cfg().get("grilla_hud", {}).get("nombres", true)):
+			EstadoCasilla.nombres = false
 		for i in 12:
 			var r := _slot_rect(i)
 			var c: Dictionary = by_slot.get(i, {})
@@ -1580,6 +1852,7 @@ class CommandCard:
 			if c.get("repite", false): # --- frente 1 --- se repite sola: borde y bucle
 				Hud.draw_bucle(self, r.position + Vector2(r.size.x - 10, 29), 5.0, Palette.UI_ACCENT)
 				draw_rect(r.grow(-1), Color(Palette.UI_ACCENT, 0.8), false, 2.0)
+		EstadoCasilla.nombres = nombres_antes
 		# Progreso de la cola en la ranura del producto actual.
 		var sel := hud.ctrl.selected_entities()
 		if sel.size() >= 1 and sel[0].is_building() and not sel[0].queue.is_empty():
@@ -1740,7 +2013,10 @@ class SelectionPanel:
 		_tips.clear()
 		hud.ficha.zones_begin(self) # --- ficha ---
 		# --- interfaz como AoE4 --- (proceso/67) parte de la banda de abajo: pegada al borde
-		Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), Hud.pegado_banda(true))
+		if Hud.compacto: # --- proceso/106 --- pegada a los recursos (izquierda) y al borde de abajo
+			Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), ["abajo", "izq"], false, true, true)
+		else:
+			Hud.MARCO.panel(self, Rect2(Vector2.ZERO, size), Hud.pegado_banda(true))
 		Hud.MARCO.marca(self, Rect2(Vector2.ZERO, size)) # --- interfaz pintada --- la marca de agua del pueblo
 		var sel := hud.ctrl.selected_entities()
 		if sel.is_empty():
@@ -1792,18 +2068,31 @@ class SelectionPanel:
 	## cuerpo `dy` px más abajo que el panel de antes (data/interfaz.json → hud_estilo.seleccion).
 	func _cabecera(owner: int) -> float:
 		var ch := Hud.MARCO.num("cabecera_alto", 50, "seleccion")
-		var bi := Hud.MARCO.borde_interior() # --- interfaz pintada --- la franja empieza debajo de la faja
+		var bi := Hud.MARCO.borde_interior(Hud.compacto) # --- interfaz pintada --- la franja empieza debajo de la faja (proceso/106: la fina)
 		Hud.MARCO.cabecera(self, Rect2(bi, bi, size.x - bi - 1, ch - bi), Palette.team(owner) if owner >= 0 else Palette.UI_DIM)
 		if not Hud.MARCO.pintado():
 			var o := Hud.MARCO.num("ornamento_px", 4)
 			Hud.MARCO.rombo(self, Vector2(o + 2, o + 2), o) # el rombo de la esquina, encima del color
 		return Hud.MARCO.num("cuerpo_dy", 8, "seleccion")
 
+	## --- proceso/106 --- Medida del panel (data/interfaz.json → hud_estilo.seleccion; la compacta
+	## encima). `def`: la de antes.
+	func g(k: String, def: float) -> float:
+		return Hud.MARCO.num(k, def, "seleccion")
+
+	func g_lista(k: String, def: Array) -> Array:
+		var v: Variant = (Hud.MARCO.cfg().get("seleccion", {}) as Dictionary).get(k, def)
+		return v if v is Array and (v as Array).size() == def.size() else def
+
 	func _single(e: SimEntity) -> void:
 		var sim := hud.sim
 		var dy := _cabecera(e.owner)
-		_portrait(Rect2(14, 14 + dy, 112, 112), e)
-		var x := 142.0
+		# --- proceso/106 --- medidas de hud_estilo.seleccion (las de la compacta encima); sin
+		# ellas, las de antes (proceso/67) con el cuerpo `dy` más arriba
+		var rl := g("ret_lado", 112)
+		var rx := g("ret_x", 14)
+		_portrait(Rect2(rx, g("ret_y", 14 + dy), rl, rl), e)
+		var x := g("col_x", 142.0)
 		var name: String = Textos.nombre_de(sim, e.owner, e.def, e.type) # C-71 a: nombre por edad
 		# --- casillas --- (jugador nuevo, ronda 4) el común delante del propio, como en la ficha y la
 		# grilla: «Centro · Oga guasu», «Aldeano · Ava». Más chico si no entra.
@@ -1812,15 +2101,17 @@ class SelectionPanel:
 			if comun != "":
 				name = "%s · %s" % [comun, name]
 		var name_w := size.x - x - 16 - (110 if e.is_unit() else 150)
-		draw_string(Hud.font_b, Vector2(x, 28), name, HORIZONTAL_ALIGNMENT_LEFT, name_w, EstadoCasilla._fit(Hud.font_b, name, Hud.ts(20), name_w), Palette.UI_TEXT)
+		var ny := g("nombre_y", 28)
+		draw_string(Hud.font_b, Vector2(x, ny), name, HORIZONTAL_ALIGNMENT_LEFT, name_w, EstadoCasilla._fit(Hud.font_b, name, Hud.ts(int(g("nombre_px", 20))), name_w), Palette.UI_TEXT)
 		var who := "Naturaleza" if e.owner < 0 else ("Tu pueblo" if e.owner == hud.local else "Rival · %s" % preload("res://src/game/ui/panel_comun.gd").player_name(sim, e.owner, hud.local))
-		draw_string(Hud.font, Vector2(x, 45), who, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(14), Palette.UI_TEXT.darkened(0.18)) # --- interfaz como AoE4 --- (sobre el color del dueño)
+		draw_string(Hud.font, Vector2(x, g("dueno_y", 45)), who, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(14), Palette.UI_TEXT.darkened(0.18)) # --- interfaz como AoE4 --- (sobre el color del dueño)
 		if e.is_resource():
-			draw_string(Hud.font_b, Vector2(x, 96 + dy), "%d %s restantes" % [e.amount, Palette.RES_NAMES[e.res_kind].to_lower()], HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(17), Palette.legible(Palette.RES[e.res_kind]))
+			draw_string(Hud.font_b, Vector2(x, g("recurso_y", 96 + dy)), "%d %s restantes" % [e.amount, Palette.RES_NAMES[e.res_kind].to_lower()], HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(17), Palette.legible(Palette.RES[e.res_kind]))
 			return
 		var hp_col := Palette.UI_GOOD if e.hp * 3 > e.hp_max else Palette.UI_BAD
-		_bar(Rect2(14, 134 + dy, 112, 7), float(e.hp) / float(e.hp_max), hp_col)
-		draw_string(Hud.font, Vector2(14, 160 + dy), "%d / %d" % [e.hp, e.hp_max], HORIZONTAL_ALIGNMENT_CENTER, 112, Hud.ts(13), Palette.UI_DIM)
+		_bar(Rect2(rx, g("vida_y", 134 + dy), rl, 7), float(e.hp) / float(e.hp_max), hp_col)
+		var vt := "%d / %d" % [e.hp, e.hp_max]
+		draw_string(Hud.font, Vector2(rx, g("vida_txt_y", 160 + dy)), vt, HORIZONTAL_ALIGNMENT_CENTER, rl, maxi(11, EstadoCasilla._fit(Hud.font, vt, Hud.ts(13), rl)), Palette.UI_DIM) # --- proceso/106 --- achicada si no entra
 		if e.is_unit():
 			# Valores de verdad: con mejoras, niveles y velocidad real (casillas por segundo).
 			var spd := float(hud.sim.mods.speed(e)) * 1000.0 / float(hud.sim.tick_ms) / 1000.0
@@ -1830,9 +2121,10 @@ class SelectionPanel:
 			var sx := x
 			var ic := float(Hud.ts(22))
 			for s in stats:
-				var ir := Rect2(sx, 112 + dy - ic * 0.82, ic, ic)
+				var sy := g("datos_y", 112 + dy)
+				var ir := Rect2(sx, sy - ic * 0.82, ic, ic)
 				Glyphs.draw(self, s[0], ir, Palette.UI_TEXT)
-				draw_string(Hud.font_b, Vector2(sx + ic + 5, 112 + dy), s[2], HORIZONTAL_ALIGNMENT_LEFT, 92 - ic - 7, Hud.ts(17), Palette.UI_TEXT)
+				draw_string(Hud.font_b, Vector2(sx + ic + 5, sy), s[2], HORIZONTAL_ALIGNMENT_LEFT, 92 - ic - 7, Hud.ts(17), Palette.UI_TEXT)
 				_tips.append([Rect2(sx, ir.position.y, 88, ic), s[1]])
 				sx += 92
 			var fn_names := {"civil": "Civil", "choque": "Choque", "distancia": "Distancia", "linea": "Línea", "explorador": "Exploración", "asedio": "Asedio"}
@@ -1840,50 +2132,53 @@ class SelectionPanel:
 			var lvl := hud.sim.line_level(e.owner, e.def)
 			if lvl > 0:
 				fn_label += " · " + Controller.LEVEL_NAMES[lvl].capitalize()
-			draw_string(Hud.font_b, Vector2(0, 28), fn_label, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(14), Palette.UI_ACCENT)
+			draw_string(Hud.font_b, Vector2(0, ny), fn_label, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(14), Palette.UI_ACCENT)
 			var status := _status(e)
-			draw_string(Hud.font, Vector2(x, 146 + dy), status, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(14), Palette.UI_TEXT)
+			var ey := g("estado_y", 146 + dy)
+			draw_string(Hud.font, Vector2(x, ey), status, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(14), Palette.UI_TEXT)
 			if e.carry > 0:
-				Glyphs.draw(self, e.carry_res, Rect2(size.x - 70, 128 + dy, 22, 22), Palette.RES[e.carry_res])
-				draw_string(Hud.font_b, Vector2(size.x - 44, 146 + dy), str(e.carry), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT)
+				Glyphs.draw(self, e.carry_res, Rect2(size.x - 70, ey - 18, 22, 22), Palette.RES[e.carry_res])
+				draw_string(Hud.font_b, Vector2(size.x - 44, ey), str(e.carry), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT)
 			return
 		# Edificio.
 		if not e.built:
 			var k := float(e.progress) / float(maxi(1, e.build_time))
-			draw_string(Hud.font, Vector2(x, 92 + dy), "En construcción · %d%%" % int(k * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT)
-			_bar(Rect2(x, 104 + dy, size.x - x - 20, 8), k, Palette.UI_ACCENT)
+			var oy: Array = g_lista("obra_y", [92 + dy, 104 + dy, 132 + dy, 152 + dy])
+			draw_string(Hud.font, Vector2(x, oy[0]), "En construcción · %d%%" % int(k * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT)
+			_bar(Rect2(x, oy[1], size.x - x - 20, 8), k, Palette.UI_ACCENT)
 			# --- obra --- (proceso/24, 4k) cuánto falta con los constructores de ahora y, en un
 			# hito, el aura que va a tener: lo que pidió el veterano en la tercera ronda.
 			if e.owner == hud.local or e.def.get("hito", false):
-				draw_string(Hud.font_b, Vector2(x, 132 + dy), Hud.obra_restante(sim, e), HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(14), Palette.UI_ACCENT)
+				draw_string(Hud.font_b, Vector2(x, oy[2]), Hud.obra_restante(sim, e), HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(14), Palette.UI_ACCENT)
 			var aura_t := Hud.Colocacion.aura_texto(Hud.Colocacion.aura_def(sim, e.def))
 			if aura_t != "":
-				draw_string(Hud.font, Vector2(x, 152 + dy), "Al terminar, aura: " + aura_t, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(13), Palette.UI_GOOD)
+				draw_string(Hud.font, Vector2(x, oy[3]), "Al terminar, aura: " + aura_t, HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(13), Palette.UI_GOOD)
 			# --- fin obra ---
 			return
 		if e.def.has("pob"):
-			draw_string(Hud.font, Vector2(0, 28), "+%d población" % e.def["pob"], HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(13), Palette.UI_DIM)
+			draw_string(Hud.font, Vector2(0, ny), "+%d población" % e.def["pob"], HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(13), Palette.UI_DIM)
 		var cap := sim.garrison_cap(e)
 		if cap > 0:
 			var shots: int = sim.volley_shots(e) # --- paso 4 --- aspilleras
-			draw_string(Hud.font_b, Vector2(0, 45), "Guarnición %d/%d · %d flechas" % [e.garrison.size(), cap, shots], HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(13), Palette.UI_ACCENT if not e.garrison.is_empty() else Palette.UI_DIM)
+			draw_string(Hud.font_b, Vector2(0, g("dueno_y", 45)), "Guarnición %d/%d · %d flechas" % [e.garrison.size(), cap, shots], HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(13), Palette.UI_ACCENT if not e.garrison.is_empty() else Palette.UI_DIM)
 		# --- veterano ronda 4 --- el círculo que se dibuja al elegir un centro o una torre
 		# (mundo_capa._draw_ranges) es el alcance de sus flechas: que el panel lo diga.
 		if e.def.has("ataque"):
 			var alc := (float(e.def.get("alcance", 0)) + float(sim.mod(e.owner, "b_alcance"))) / 1000.0
 			# --- interfaz como AoE4 --- con texto grande, la columna se achica para no pisar la cola
-			var aw := size.x - 16.0 - (x + 5 * 58.0)
+			var aw := size.x - 16.0 - (x + 5 * g("cola_paso", 58.0))
+			var ay: Array = g_lista("alcance_y", [82 + dy, 98 + dy, 114 + dy])
 			var l1 := "Círculo en el mapa:"
 			var l2 := "alcance de las flechas"
-			draw_string(Hud.font, Vector2(0, 82 + dy), l1, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, EstadoCasilla._fit(Hud.font, l1, Hud.ts(12), aw), Palette.UI_DIM)
-			draw_string(Hud.font_b, Vector2(0, 98 + dy), l2, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, EstadoCasilla._fit(Hud.font_b, l2, Hud.ts(12), aw), Palette.UI_TEXT)
+			draw_string(Hud.font, Vector2(0, ay[0]), l1, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, EstadoCasilla._fit(Hud.font, l1, Hud.ts(12), aw), Palette.UI_DIM)
+			draw_string(Hud.font_b, Vector2(0, ay[1]), l2, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, EstadoCasilla._fit(Hud.font_b, l2, Hud.ts(12), aw), Palette.UI_TEXT)
 			var alc_t := str(int(alc)) if is_equal_approx(alc, roundf(alc)) else String.num(alc, 1).replace(".", ",")
 			var l3 := "%s casillas desde el borde" % alc_t
-			draw_string(Hud.font, Vector2(0, 114 + dy), l3, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, EstadoCasilla._fit(Hud.font, l3, Hud.ts(12), aw), Palette.UI_DIM)
+			draw_string(Hud.font, Vector2(0, ay[2]), l3, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, EstadoCasilla._fit(Hud.font, l3, Hud.ts(12), aw), Palette.UI_DIM)
 		# --- fin veterano ronda 4 ---
 		if e.def.get("fuente", "") != "":
 			var f: SimEntity = sim.by_id.get(e.farmer)
-			draw_string(Hud.font, Vector2(x, 96 + dy), "Trabajada por un aldeano" if f != null and f.alive and f.target == e.id else "Sin aldeano asignado", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT)
+			draw_string(Hud.font, Vector2(x, g("recurso_y", 96 + dy)), "Trabajada por un aldeano" if f != null and f.alive and f.target == e.id else "Sin aldeano asignado", HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.ts(15), Palette.UI_TEXT)
 		var dd := sim.dp(e.owner)
 		# Renglones de ayuda bajo la cola, apilados para que no se pisen (P8, capital de Palmares).
 		var hints: Array = [] # [texto, fuente, tamaño, color]
@@ -1891,12 +2186,15 @@ class SelectionPanel:
 			var ac: Dictionary = dd.mod("acogida")
 			var have: int = sim.players[e.owner]["res"].get(ac["recurso"], 0)
 			hints.append(["La gente llega sola: %d/%d de fama para la próxima persona" % [mini(have, ac["costo"]), ac["costo"]], Hud.font, 13, Palette.UI_ACCENT])
+		var hy0 := g("ayuda_y", (148.0 if hints.size() < 2 else 146.0) + dy) # el primer renglón de ayuda (cambia abajo)
 		if not e.queue.is_empty() or e.def.has("produce"):
 			var qx := x
+			var ql := g("cola_lado", 52)
+			var qy := g("cola_y", 78 + dy)
 			# --- frente 1 --- la cola llega a 10: se ven 5 casillas y la quinta dice «+n»
 			var vis := mini(int(sim.data.reglas["cola_max"]), 5)
 			for i in vis:
-				var r := Rect2(qx, 78 + dy, 52, 52)
+				var r := Rect2(qx, qy, ql, ql)
 				# --- interfaz como AoE4 --- (proceso/67) vacías hundidas; ocupadas con borde, y la
 				# que se hace ahora con el borde dorado y el tiempo que le falta
 				if i < e.queue.size():
@@ -1907,7 +2205,7 @@ class SelectionPanel:
 				if i == vis - 1 and resto > 1:
 					# Las que no entran: «+n»; el clic saca la última.
 					Glyphs.draw(self, hud.queue_icon(e.queue[e.queue.size() - 1]), r.grow(-12), Color(Palette.UI_TEXT, 0.35))
-					draw_string(Hud.font_b, r.position + Vector2(0, 34), "+%d" % resto, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Hud.ts(18), Palette.UI_ACCENT)
+					draw_string(Hud.font_b, r.position + Vector2(0, ql * 0.5 + 8), "+%d" % resto, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, Hud.ts(18), Palette.UI_ACCENT)
 					var bid_l := e.id
 					_hits.append([r, func() -> void: sim.push_command({"t": "cancel", "player": hud.local, "building": bid_l, "index": -1})])
 				elif i < e.queue.size():
@@ -1927,7 +2225,7 @@ class SelectionPanel:
 					var idx: int = i
 					var bid := e.id
 					_hits.append([r, func() -> void: sim.push_command({"t": "cancel", "player": hud.local, "building": bid, "index": idx})])
-				qx += 58
+				qx += g("cola_paso", 58)
 			if e.repeat != "" and e.owner == hud.local:
 				# Repetición: qué se repite, por qué está frenada y, con aldeanos, el tope (− / +).
 				var ud: Dictionary = sim.dp(e.owner).unidades.get(e.repeat, {})
@@ -1935,11 +2233,11 @@ class SelectionPanel:
 				var frena := {"pob": " · frenada: población llena", "recursos": " · frenada: no alcanza (sin tocar lo apartado)", "tope": " · llegó al tope"}.get(why, "") as String
 				var civil := str(ud.get("funcion", "")) == "civil"
 				var txt := "Repite: %s%s%s" % [str(ud.get("nombre", e.repeat)), " · hasta %d aldeanos" % sim.villager_cap(e.owner) if civil else "", frena]
-				Hud.draw_bucle(self, Vector2(x + 6, 142 + dy), 5.5, Palette.UI_ACCENT)
+				Hud.draw_bucle(self, Vector2(x + 6, hy0 - 6.0), 5.5, Palette.UI_ACCENT)
 				hints.insert(0, ["     " + txt, Hud.font, 13, Palette.UI_ACCENT if why == "" else Palette.UI_DIM])
 				if civil:
 					for j in 2:
-						var br := Rect2(size.x - 70 + j * 28, 133 + dy, 24, 20)
+						var br := Rect2(size.x - 70 + j * 28, hy0 - 15.0, 24, 20)
 						var bsb := StyleBoxFlat.new()
 						bsb.set_corner_radius_all(4)
 						bsb.bg_color = Palette.velo(0.08)
@@ -1953,10 +2251,10 @@ class SelectionPanel:
 				hints.append(["Población llena: construí casas", Hud.font_b, 14, Palette.UI_BAD])
 			elif e.queue.is_empty() and e.repeat == "":
 				hints.append(["Clic derecho en el mapa: punto de reunión", Hud.font, 13, Palette.UI_DIM])
-		var hy := (148.0 if hints.size() < 2 else 146.0) + dy
+		var hy := g("ayuda_y", (148.0 if hints.size() < 2 else 146.0) + dy)
 		for h in hints:
-			draw_string(h[1], Vector2(x, hy), h[0], HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, Hud.ts(h[2]), h[3])
-			hy += 16.0
+			draw_string(h[1], Vector2(x, hy), h[0], HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 16, maxi(11, EstadoCasilla._fit(h[1], h[0], Hud.ts(h[2]), size.x - x - 16)), h[3]) # --- proceso/106 --- achicada si no entra
+			hy += g("ayuda_paso", 16.0)
 
 	func _status(e: SimEntity) -> String:
 		match e.order:
@@ -2010,10 +2308,14 @@ class SelectionPanel:
 				groups[e.type] = []
 				order.append(e.type)
 			groups[e.type].append(e)
-		var por_unidad := sel.size() <= MULTI_COLS * 3
+		# --- proceso/106 --- columnas, filas y lados de hud_estilo.seleccion (los de antes por defecto)
+		var cols := int(g("multi_cols", MULTI_COLS))
+		var filas := int(g("multi_filas", 3))
+		var por_unidad := sel.size() <= cols * filas
 		# Pocas: retratos más grandes (dos filas de 64 en vez de tres de 44).
-		var lado := MULTI_LADO if sel.size() > 16 else 56.0
-		var paso := MULTI_PASO if sel.size() > 16 else 61.0
+		var lado := g("multi_lado", MULTI_LADO) if sel.size() > 16 else g("multi_lado_grande", 56.0)
+		var paso := g("multi_paso", MULTI_PASO) if sel.size() > 16 else g("multi_paso_grande", 61.0)
+		var ancho_ret := 14.0 + cols * g("multi_paso", MULTI_PASO)
 		# --- interfaz como AoE4 --- (proceso/67) cabecera: qué hay elegido y cuántas
 		var e0: SimEntity = sel[0]
 		_cabecera(e0.owner)
@@ -2023,9 +2325,9 @@ class SelectionPanel:
 			var comun := Grilla.comun(hud.sim.data, hud.sim.dp(e0.owner), e0.type) if e0.owner >= 0 else ""
 			if comun != "":
 				titulo = "%s · %s" % [comun, titulo]
-		draw_string(Hud.font_b, Vector2(14, 30), titulo, HORIZONTAL_ALIGNMENT_LEFT, size.x - 180, EstadoCasilla._fit(Hud.font_b, titulo, Hud.ts(20), size.x - 180), Palette.UI_TEXT)
+		draw_string(Hud.font_b, Vector2(14, g("nombre_y", 30)), titulo, HORIZONTAL_ALIGNMENT_LEFT, size.x - 180, EstadoCasilla._fit(Hud.font_b, titulo, Hud.ts(20), size.x - 180), Palette.UI_TEXT)
 		var cuantas := "%d elegidas" % sel.size()
-		draw_string(Hud.font_b, Vector2(0, 30), cuantas, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(18), Palette.UI_TEXT)
+		draw_string(Hud.font_b, Vector2(0, g("nombre_y", 30)), cuantas, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, Hud.ts(18), Palette.UI_TEXT)
 		var y0 := Hud.MARCO.num("multi_y", 58, "seleccion")
 		var x := 14.0
 		var y := y0
@@ -2052,13 +2354,14 @@ class SelectionPanel:
 					var t: String = type
 					_hits.append([r, func(shift: bool, ctrl: bool) -> void: _clic_multi(t, id, shift, ctrl)])
 					x += paso
-					if x + lado > 14.0 + MULTI_COLS * MULTI_PASO:
+					if x + lado > ancho_ret:
 						x = 14.0
 						y += lado + 12.0
 		else:
 			for type in order:
 				var list: Array = groups[type]
-				var r := Rect2(x, y, 66, 66)
+				var tl := g("tipo_lado", 66)
+				var r := Rect2(x, y, tl, tl)
 				var sb := StyleBoxFlat.new()
 				sb.set_corner_radius_all(7)
 				sb.bg_color = Color(Palette.team(hud.local), 0.18)
@@ -2081,21 +2384,21 @@ class SelectionPanel:
 				_bar(Rect2(r.position.x + 4, r.end.y + 4, r.size.x - 8, 4), float(hp) / float(maxi(1, hpm)), Palette.UI_GOOD)
 				var t: String = type
 				_hits.append([r, func(shift: bool, ctrl: bool) -> void: _clic_multi(t, -1, shift, ctrl)])
-				x += 74
-				if x + 66 > 14.0 + MULTI_COLS * MULTI_PASO:
+				x += g("tipo_paso", 74)
+				if x + tl > ancho_ret:
 					x = 14
-					y += 80
+					y += g("tipo_fila", 80)
 		# Resumen a la derecha: cuántas y qué hacen los modificadores.
-		var rx := 14.0 + MULTI_COLS * MULTI_PASO + 4.0
+		var rx := ancho_ret + 4.0
 		var rw := size.x - rx - 12.0
-		var ry := y0 - 12.0 # --- interfaz como AoE4 --- la cantidad pasó a la cabecera
-		draw_string(Hud.font, Vector2(rx, 104 + ry), "Mayús+clic", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
-		draw_string(Hud.font, Vector2(rx, 118 + ry), "saca", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
-		draw_string(Hud.font, Vector2(rx, 138 + ry), "Ctrl+clic", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
-		draw_string(Hud.font, Vector2(rx, 152 + ry), "ese tipo", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
+		# --- proceso/106 --- contados desde abajo (con el alto de antes quedaba igual: 150…198 de 210)
+		draw_string(Hud.font, Vector2(rx, size.y - 60), "Mayús+clic", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
+		draw_string(Hud.font, Vector2(rx, size.y - 46), "saca", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
+		draw_string(Hud.font, Vector2(rx, size.y - 26), "Ctrl+clic", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
+		draw_string(Hud.font, Vector2(rx, size.y - 12), "ese tipo", HORIZONTAL_ALIGNMENT_RIGHT, rw, Hud.ts(11), Palette.UI_DIM)
 		# --- casillas --- (jugador nuevo, ronda 4: con aldeanos elegidos el panel no decía qué
 		# hacer, como sí dice el centro «punto de reunión»). Abajo, si los retratos dejan lugar.
-		var fondo := y + (lado + 12.0 if por_unidad else 80.0)
+		var fondo := y + (lado + 12.0 if por_unidad else g("tipo_fila", 80.0))
 		if x <= 14.0:
 			fondo = y # la última fila quedó vacía
 		var lines := ayuda_multi(sel, hud.local)
