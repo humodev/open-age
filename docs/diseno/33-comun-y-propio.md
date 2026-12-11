@@ -2,20 +2,20 @@
 
 > **La decisión del autor (2026-12-10), que manda en este documento:** «Ir por el camino de AoE4: una base común grande, igual para todos, y cada pueblo con algunas cosas propias, no todos con el mismo tipo de cosa propia (como el explorador de los escoceses). Que los centros, cuarteles y arquerías se lean igual. Eso da la simplicidad y el lado de esports que necesitamos, sin ser una copia exacta de AoE4.»
 >
-> Queda como propuesta **P-007** en `04-decisiones.md` hasta que el autor apruebe este plan (C-144). Afina D-003 (asimetría radical): la asimetría se mantiene, pero se concentra en pocas cosas propias por pueblo, de tipos distintos, sobre una base común grande. Las decisiones cerradas que este plan toca (D-017, D-019, D-022, D-023, D-033, D-036, D-037, D-038) **no se reabren acá**: donde el plan propone cambiarlas, lo dice y lo deja en consulta.
+> Queda como propuesta **P-007** en `04-decisiones.md` hasta que el autor apruebe este plan (C-148). Afina D-003 (asimetría radical): la asimetría se mantiene, pero se concentra en pocas cosas propias por pueblo, de tipos distintos, sobre una base común grande. Las decisiones cerradas que este plan toca (D-017, D-019, D-022, D-023, D-033, D-036, D-037, D-038) **no se reabren acá**: donde el plan propone cambiarlas, lo dice y lo deja en consulta.
 >
 > **Quiénes.** Un panel con voces simuladas, como en `diseno/30` y `32`: **D**, director del juego; **S**, diseñador de sistemas; **V**, veterano de AoE4 y analista de esports; **AD**, director de arte; **TA**, artista técnico (costo de rehacer); y los **historiadores** de América Latina (**H-AL**), África (**H-Af**) y Asia (**H-As**).
 >
 > **Reglas.** Solo análisis y plan: no se tocó código ni datos. Los números de esta página son conteos o mediciones (`proceso/99`), no balance (D-008). Valen las reglas de los historiadores de `proceso/58` (qué sí y qué no por pueblo; lo sagrado sin color del equipo ni uso de guerra) y las de `diseno/30` (nada sagrado como mecánica, D-034).
 >
-> **Proceso de esta etapa:** `proceso/112-comun-y-propio` (resumen, hojas de contacto y el script de la matriz). **Consultas:** C-144 a C-155.
+> **Proceso de esta etapa:** `proceso/112-comun-y-propio` (resumen, hojas de contacto y el script de la matriz). **Consultas:** C-148 a C-159.
 
 ## Resumen
 
 - **Hoy:** en 55 elementos × 6 pueblos, **61** casillas son comunes, **113** pieles, **75** variantes, **33** únicas y **48** huecos (el pueblo no tiene ese papel). Cada pueblo tiene entre **15 y 22** cosas distintas de la base (V + U). Y lo peor para el pedido del autor: **todos tienen el mismo tipo de cosa propia**: un centro con números propios, un motor de riqueza propio, 3 a 5 unidades propias, 8 a 10 saberes propios, una maravilla con efecto propio y seis hitos. Es lo contrario de «no todos con el mismo tipo».
 - **Ruido medido:** 41 diferencias no pagan nada (±1 de ataque, 115 contra 140 de vida, la guarnición de 20 contra 15, la granja +10–15 % repetida en seis árboles). **Firma:** unas 26 cosas que sí deciden partidas o cuentan la historia del pueblo (el elefante del corral real, la fama de Palmares, la ruka-depósito, la corte que se muda, el camino inca).
 - **Modelo objetivo:** un **núcleo común** de 15 papeles de edificio y 13 líneas de unidades con el mismo papel, huella, números, tecla e ícono en los seis; una **gramática de siluetas** (planta, banda de altura, perfil del techo y una **señal de papel** igual en todos: dianas para el tiro, armero para el cuartel, cerco para el establo, grúa para el taller, mástil para el centro); y **3 a 5 firmas por pueblo, de tipos distintos** (camino y explorador inca, depósito móvil siamés, recurso propio de Palmares, granja propia guaraní, capital que se muda etíope, asentamiento disperso mapuche).
-- **Cuánto cambia:** de 108 casillas distintas, **56 convergen** a lo común, **9 se juntan**, **10 se sacan**, **26 quedan como firma** y el resto queda como piel. Se suman **10 edificios del núcleo** a pueblos que no los tienen (3 campos de tiro, 1 taller, 2 empalizadas, hasta 3 establos según C-151, granero y leñera donde corresponda).
+- **Cuánto cambia:** de 108 casillas distintas, **56 convergen** a lo común, **9 se juntan**, **10 se sacan**, **26 quedan como firma** y el resto queda como piel. Se suman **10 edificios del núcleo** a pueblos que no los tienen (3 campos de tiro, 1 taller, 2 empalizadas, hasta 3 establos según C-155, granero y leñera donde corresponda).
 - **Arte:** de **105 modelos de edificio** de los seis pueblos, **11 se rehacen** (silueta), **38 llevan la señal de papel** (un kit de Blender, sin rehacer el modelo), **7 son nuevos** y el resto (los 36 hitos, las maravillas y lo demás) **no se toca**. Unas **5 a 6 etapas de arte** con el pipeline local y el kit de Blender, **0 créditos de Meshy** obligatorios.
 - **Plan en 5 etapas**, siempre jugable: (1) sacar el ruido solo con datos, (2) el núcleo de producción común, (3) la gramática de siluetas en el arte, (4) las firmas, (5) que se lean (selección, observador, tutorial). Cada etapa cierra con el torneo de la IA normal y el de estilos contra la línea de base de `proceso/99`.
 
@@ -172,15 +172,15 @@ Todos los pueblos lo tienen, con **el mismo papel, la misma huella, los mismos n
 | Depósitos | granero, leñera, barrero | 2×2 | I | — | firmas que los reemplazan: ruka, elefante del rey, mocambo |
 | Cuartel | cuartel | 3×3 | I | guerrero, lancero (+ la infantería propia) | |
 | Campo de tiro | campo de tiro | 3×3 | I | hondero (+ arcabucero desde la III) | **nuevo** para mapuches, Etiopía y Palmares |
-| Establo | establo | 3×3 | II | jinete (+ el montado propio) | según **C-151**: para todos o solo para los que tienen caballo |
-| Taller | taller de asedio | 3×3 | II | ariete, catapulta | **nuevo** para el Tawantinsuyu; mapuches y Palmares según **C-151** |
+| Establo | establo | 3×3 | II | jinete (+ el montado propio) | según **C-155**: para todos o solo para los que tienen caballo |
+| Taller | taller de asedio | 3×3 | II | ariete, catapulta | **nuevo** para el Tawantinsuyu; mapuches y Palmares según **C-155** |
 | Torre | torre | 2×2 | II | — | los pueblos sin piedra siguen sin ella (debilidad con fuente) |
 | Puesto de vigía | puesto | 1×1 | I | — | ya común |
 | Empalizada y puerta | empalizada | 1×1 | I | — | **nueva** para el Tawantinsuyu y Ayutthaya |
 | Muralla, puerta y torre de piedra | muralla | 1×1 | II | — | números comunes; los que no tienen piedra, sin ella |
 | Fortaleza | fortaleza | 4×4 | III | — | números comunes; el material (madera o piedra) es piel |
 | Mercado | mercado | 4×4 | II | comerciante | ya común |
-| Maravilla | maravilla | 6×6 | IV | — | **común** (cuenta y vida); el nombre y el arte, de cada pueblo (C-154) |
+| Maravilla | maravilla | 6×6 | IV | — | **común** (cuenta y vida); el nombre y el arte, de cada pueblo (C-158) |
 
 **Unidades comunes** (13 líneas): aldeano, explorador, guerrero (choque), hondero (distancia), lancero (línea), jinete, ariete, catapulta, arcabucero, guardias de la IV, guía de los sitios, comerciante y rebaño. Mismos números; el pueblo pone el modelo, el nombre y el ícono.
 
@@ -238,7 +238,7 @@ Cada pueblo tiene **3 a 5 firmas**, y los **tipos** no se repiten como conjunto:
 | **Guaraníes** | Kokue | **granja propia** | la roza rinde, se agota, se quema y deja yerbal (la ka'a) | Melià 1986 |
 | | Potirõ | **construcción** | más gente en la obra, más rápido (D-017) | D-017 |
 | | Misión o monte | **rama** | la bifurcación de la III (D-019) | D-019 |
-| | Monte | **sigilo** | el único dueño del sigilo y la emboscada (C-153) | Susnik |
+| | Monte | **sigilo** | el único dueño del sigilo y la emboscada (C-157) | Susnik |
 | | Ygá | transporte | la canoa por el río (D-020) | cartas anuas |
 | **Etiopía** | Kätäma | **capital que se muda** | el centro se empaca, camina y extrae amole donde se planta | Pankhurst 1982 |
 | | Gult | **territorio** | tributo sin aldeanos | Crummey 2000 |
@@ -253,15 +253,15 @@ Cada pueblo tiene **3 a 5 firmas**, y los **tipos** no se repiten como conjunto:
 | | Chang suek | unidad | el elefante de guerra y el kraal | La Loubère 1691 |
 | | Khlong | **agua** | el arrozal rinde junto al agua | Baker y Pasuk 2017 |
 
-**Tipos de firma, uno por casilla:** camino (T), recurso propio (T: mit'a; Pa: fama, **dos con tipo parecido**, ver C-145 y C-149), explorador (T), asentamiento disperso (M), casa-depósito (M), depósito móvil (A), granja propia (G), construcción (G), rama (G), sigilo (G), capital móvil (E), territorio (E), terreno (E: altura; A: agua), población (Pa), defensa pasiva (Pa), saqueo (Pa), mercenarios (A).
+**Tipos de firma, uno por casilla:** camino (T), recurso propio (T: mit'a; Pa: fama, **dos con tipo parecido**, ver C-149 y C-153), explorador (T), asentamiento disperso (M), casa-depósito (M), depósito móvil (A), granja propia (G), construcción (G), rama (G), sigilo (G), capital móvil (E), territorio (E), terreno (E: altura; A: agua), población (Pa), defensa pasiva (Pa), saqueo (Pa), mercenarios (A).
 
-**Lo que deja de ser firma:** el cumbi y el taller de tejido (la riqueza inca sale de la mina común; la mit'a sigue), el andén como edificio aparte (pasa a ser la granja inca, que se puede poner en ladera), los oficios de Palmares (C-152), el sigilo mapuche y de Palmares (C-153), el tiro desde la cerca de mapuches y guaraníes (se queda en Palmares, con sus cercas), el hoyo mapuche (queda el fojo de Palmares), los tres barrios separados (uno con tres comunidades), las tasas propias del ava.
+**Lo que deja de ser firma:** el cumbi y el taller de tejido (la riqueza inca sale de la mina común; la mit'a sigue), el andén como edificio aparte (pasa a ser la granja inca, que se puede poner en ladera), los oficios de Palmares (C-156), el sigilo mapuche y de Palmares (C-157), el tiro desde la cerca de mapuches y guaraníes (se queda en Palmares, con sus cercas), el hoyo mapuche (queda el fojo de Palmares), los tres barrios separados (uno con tres comunidades), las tasas propias del ava.
 
 **Desacuerdos del panel** (van a consulta):
-- **Establo para todos (C-151).** **V** lo quiere para los seis («el AoE4 no tiene huecos en el núcleo»). **H-AL** se opone para el Tawantinsuyu antes de 1536 y Palmares («el caballo inca llega por captura; el de Palmares, casi no») y propone la **adopción** del glosario: el establo existe para todos, pero en esos pueblos se habilita con un hito o una captura. **S** prefiere el hueco («la ausencia se aprende rápido; un establo que no entrena nada confunde»).
-- **El motor de riqueza (C-152).** **S** deja tres motores (mapuches, Etiopía, Ayutthaya) y pasa los otros tres a la mina común. **H-Af** y **H-AL** defienden los oficios de Palmares («la forja es Palmares») y el cumbi («la tela era la riqueza del Estado»). **V:** «seis motores es la definición de "todos con el mismo tipo de cosa"».
-- **El sigilo (C-153).** **V** y **S**: uno solo (guaraníes). **H-AL**: la emboscada de Lautaro y la de los mocambos están documentadas; propone **dos** (guaraníes y mapuches) y que Palmares se quede con las cercas.
-- **Los centros propios (C-146 y C-149).** El lof y la cerca real: **S** quiere el centro común 4×4 en Palmares (la cerca real como piel) y el lof como firma; **H-Af** y **H-AL** no se oponen; **AD** pide que el lof, aunque 3×3, siga la gramática del centro (mástil y plaza).
+- **Establo para todos (C-155).** **V** lo quiere para los seis («el AoE4 no tiene huecos en el núcleo»). **H-AL** se opone para el Tawantinsuyu antes de 1536 y Palmares («el caballo inca llega por captura; el de Palmares, casi no») y propone la **adopción** del glosario: el establo existe para todos, pero en esos pueblos se habilita con un hito o una captura. **S** prefiere el hueco («la ausencia se aprende rápido; un establo que no entrena nada confunde»).
+- **El motor de riqueza (C-156).** **S** deja tres motores (mapuches, Etiopía, Ayutthaya) y pasa los otros tres a la mina común. **H-Af** y **H-AL** defienden los oficios de Palmares («la forja es Palmares») y el cumbi («la tela era la riqueza del Estado»). **V:** «seis motores es la definición de "todos con el mismo tipo de cosa"».
+- **El sigilo (C-157).** **V** y **S**: uno solo (guaraníes). **H-AL**: la emboscada de Lautaro y la de los mocambos están documentadas; propone **dos** (guaraníes y mapuches) y que Palmares se quede con las cercas.
+- **Los centros propios (C-150 y C-153).** El lof y la cerca real: **S** quiere el centro común 4×4 en Palmares (la cerca real como piel) y el lof como firma; **H-Af** y **H-AL** no se oponen; **AD** pide que el lof, aunque 3×3, siga la gramática del centro (mástil y plaza).
 
 ---
 
@@ -276,7 +276,7 @@ Acción: **convergir** (pasa a C), **piel** (queda P), **firma** (queda V/U), **
 | 1 | Centro: vida, flechas, alojados | G, Pa, A | convergir | M (Palmares sube en la defensa del centro) | no | no | sí | nada |
 | 2 | Centro: lof | M | firma | — | no | no | no | rehacer silueta (gramática) |
 | 3 | Centro: kätäma | E | firma | — | no | no | no | rehacer silueta |
-| 4 | Centro: cerca real como piel | Pa | convergir (C-149) | M | no | 1 campaña | sí | rehacer silueta (hoy un anillo: se lee fortaleza) |
+| 4 | Centro: cerca real como piel | Pa | convergir (C-153) | M | no | 1 campaña | sí | rehacer silueta (hoy un anillo: se lee fortaleza) |
 | 4b | Centro: wang en anillo | A | piel (números comunes, fila 1) | — | no | no | no | rehacer silueta (anillo encalado: se lee fortaleza) |
 | 5 | Casa de Palmares (fama por casa) | Pa | firma (parte del mocambo) | — | no | no | no | señal: nada |
 | 6 | Ruka | M | firma | — | no | no | no | nada |
@@ -285,7 +285,7 @@ Acción: **convergir** (pasa a C), **piel** (queda P), **firma** (queda V/U), **
 | 9 | Granja: arrozal y khlong | A | firma | — | no | no | no | nada |
 | 10 | Andén → granja inca en ladera | T | juntar | M | sí (dónde planta) | no | sí | nada (el andén ya es la granja en ladera) |
 | 11 | Qollqa: granero + tope de mit'a + leva | T | juntar con el granero (piel) | B | no | 1 campaña | sí | señal |
-| 12 | Taller de tejido (cumbi) | T | sacar (C-152) | **A** (el inca pierde su riqueza propia) | sí | no | sí | 1 modelo sin uso |
+| 12 | Taller de tejido (cumbi) | T | sacar (C-156) | **A** (el inca pierde su riqueza propia) | sí | no | sí | 1 modelo sin uso |
 | 13 | Tambo | T | juntar con el camino | B | no | 1 campaña | sí | nada |
 | 14 | Tapyi (alimento + madera) | G | convergir (leñera + granero) | M | sí (orden de obra) | no | sí | 1 modelo nuevo (granero) |
 | 15 | Barrero solo de riqueza | A | convergir | B | no | no | sí | señal |
@@ -293,7 +293,7 @@ Acción: **convergir** (pasa a C), **piel** (queda P), **firma** (queda V/U), **
 | 17 | Campo de tiro nuevo | M, E, Pa | convergir (nuevo) | M | sí | no | sí | **3 modelos nuevos** |
 | 18 | Campo de tiro con asedio | T | convergir (el asedio al taller) | M | sí | no | sí | señal |
 | 19 | Taller nuevo | T | convergir (nuevo) | M | sí | no | sí | **1 modelo nuevo** |
-| 20 | Establo | T, G, Pa | según C-151 | A | sí | no | sí | 0 a **3 modelos nuevos** |
+| 20 | Establo | T, G, Pa | según C-155 | A | sí | no | sí | 0 a **3 modelos nuevos** |
 | 21 | Corral mapuche como establo (+ ganado) | M | firma sobre el núcleo | B | no | 2 campañas | no | señal (cerco) |
 | 22 | Kraal como establo de elefantes | A | firma sobre el núcleo | B | no | no | no | señal |
 | 23 | Färäs bet desde la I | E | firma | — | no | no | no | señal |
@@ -303,7 +303,7 @@ Acción: **convergir** (pasa a C), **piel** (queda P), **firma** (queda V/U), **
 | 27 | Empalizada con foso | M | convergir | B | no | no | sí | nada |
 | 28 | Cerca con estrepes | Pa | firma | — | no | no | no | nada |
 | 29 | Fortalezas de madera | M, G, Pa | convergir (números; el material es piel) | M (`bono_material` de los incendiarios) | no | no | sí | nada |
-| 30 | Maravillas: efectos | todos | convergir (C-154) | B (3 de 90) | sí (`ia_maravilla`) | no | sí | nada |
+| 30 | Maravillas: efectos | todos | convergir (C-158) | B (3 de 90) | sí (`ia_maravilla`) | no | sí | nada |
 | 31 | Guerrero, hondero, lancero, jinete: números | M, G, E, Pa, A | convergir (17 casos) | M | no | no | sí | nada |
 | 32 | Guerrero = jinete noble | E | firma | — | no | no | no | nada |
 | 33 | Honda larga y boleador | T | firma | — | no | no | no | nada |
@@ -313,10 +313,10 @@ Acción: **convergir** (pasa a C), **piel** (queda P), **firma** (queda V/U), **
 | 37 | Galgueros | T | sacar | B | sí | no | sí | nada (comparte modelo) |
 | 38 | Defensores de Suan Phlu | A | juntar con la élite del ngao | B | sí | no | sí | nada |
 | 39 | Ava con tasas propias | G | convergir | M (guaraníes al borde en `proceso/99`) | no | no | sí | nada |
-| 40 | Motores de riqueza | T, G, Pa | sacar o quedarse (C-152) | **A** | sí | 2 campañas | sí | nada |
+| 40 | Motores de riqueza | T, G, Pa | sacar o quedarse (C-156) | **A** | sí | 2 campañas | sí | nada |
 | 41 | Mit'a | T | firma | — | no | no | no | nada |
 | 42 | Fama | Pa | firma | — | no | no | no | nada |
-| 43 | Sigilo y emboscada | M, Pa | sacar (C-153) | M | sí | no | sí | nada |
+| 43 | Sigilo y emboscada | M, Pa | sacar (C-157) | M | sí | no | sí | nada |
 | 44 | Tiro desde la cerca | M, G | sacar | B | no | no | sí | nada |
 | 45 | Hoyo con estacas | M | sacar | B | no | no | sí | nada |
 | 46 | Saberes de granja (6) | todos | juntar en «mejor cultivo» con piel | B | sí (`ia_propias`) | no | sí | íconos: 6 se reusan |
@@ -326,7 +326,7 @@ Acción: **convergir** (pasa a C), **piel** (queda P), **firma** (queda V/U), **
 | 50 | Tres barrios → un barrio con tres comunidades | A | juntar | B | sí | no | sí | nada (los tres modelos quedan como variantes) |
 | 51 | Hitos (36) | todos | quedan (D-038) | — | no | no | no | zócalo común (señal) |
 
-**Cuentas** (aproximadas, en casillas de la matriz: hoy hay 108 distintas): **56 convergen** · **9 se juntan** (andén, qollqa, tambo, tapyi, defensores, barrios, y los tres grupos de saberes cuentan como uno por pueblo) · **10 se sacan** (taller de tejido, galgueros, sigilo ×2, tiro desde la cerca ×2, hoyo mapuche, efectos de las maravillas, saberes sueltos, y el motor de riqueza según C-152) · **26 quedan como firma** (§3.3) · el resto queda como piel. En cosas por pueblo, de **15–22 distintas** hoy a **6–9** (firmas más los hitos y las unidades propias que les sirven).
+**Cuentas** (aproximadas, en casillas de la matriz: hoy hay 108 distintas): **56 convergen** · **9 se juntan** (andén, qollqa, tambo, tapyi, defensores, barrios, y los tres grupos de saberes cuentan como uno por pueblo) · **10 se sacan** (taller de tejido, galgueros, sigilo ×2, tiro desde la cerca ×2, hoyo mapuche, efectos de las maravillas, saberes sueltos, y el motor de riqueza según C-156) · **26 quedan como firma** (§3.3) · el resto queda como piel. En cosas por pueblo, de **15–22 distintas** hoy a **6–9** (firmas más los hitos y las unidades propias que les sirven).
 
 ## 4.2 El costo de arte
 
@@ -335,7 +335,7 @@ Lo que hay de los seis pueblos (`docs/catalogo-3d.md`, `data/catalogo_3d.json`):
 | Clase | Qué | Piezas | Camino | Esfuerzo por pieza | Total |
 |---|---|---|---|---|---|
 | **Re-silueta** (modelo nuevo) | de la hoja de contacto de `proceso/112`: los centros en **anillo** que se leen fortaleza (Etiopía, Palmares, Ayutthaya) y el lof (dos rukas chicas); los cuarteles que en grises son casas (Tawantinsuyu, mapuches, Etiopía, Palmares); los campos de tiro que son chozas sin patio (Tawantinsuyu, guaraníes, Ayutthaya) (las casas sí se leen: chicas y sin estandarte) | **11** | pipeline local con la gramática en el prompt (dos candidatas, `proceso/58`), y Blender a mano para los que Hunyuan aplasta (anillos, playones) | ≈ 1 h de agente y 15 min de GPU por pieza en el pipeline; 2–3 h en Blender (`proceso/100`: 9 modelos por tanda) | ≈ 2 etapas |
-| **Nuevos** | 3 campos de tiro (M, E, Pa), 1 taller (T), granero guaraní, 0–3 establos (C-151) | **5–8** | pipeline local | ídem | ≈ 1 etapa |
+| **Nuevos** | 3 campos de tiro (M, E, Pa), 1 taller (T), granero guaraní, 0–3 establos (C-155) | **5–8** | pipeline local | ídem | ≈ 1 etapa |
 | **Señal de papel** (sin rehacer el modelo) | mástil y fogón del centro, armero del cuartel, dianas, cerco y bebedero, grúa en A, pila del recurso, toldos del mercado, zócalo de hito: **9 señales × 6 materiales** en un kit de Blender (como `kit_murallas.py`), que el juego pone por papel junto al modelo (`estilo.senales`, un renglón por pueblo) | kit **1**; se aplica a **38** modelos de los seis y a los 12 de los rivales de IA | Blender (bmesh, determinista), `proceso/100` | un script | ≈ 1 etapa |
 | **Nada** | los 36 hitos (solo el zócalo), las maravillas, murallas, empalizadas, granjas, recintos, unidades | ≈ 50 | — | — | 0 |
 | **Meshy** | ninguno obligatorio. Si una re-silueta sale mal dos veces en local (recintos que Hunyuan vuelve barril), Meshy a ≈ 36 créditos por pieza (6 del concepto y 30 del 3D, `proceso/19`) | 0 (hasta 3 de reserva: ≈ 110 créditos, un mes) | — | — | — |
@@ -353,10 +353,10 @@ Cada etapa deja el juego jugable y balanceado. Torneos **por hito** (memoria del
 
 ### Etapa 1 · Sacar el ruido (solo datos) · S
 
-- **Qué:** filas 1, 7, 15, 24, 25, 27, 29, 31, 35, 36, 39, 44, 45 y los efectos de las maravillas (30) si C-154 dice que sí. Todo en `data/`; sin edificios nuevos ni arte.
+- **Qué:** filas 1, 7, 15, 24, 25, 27, 29, 31, 35, 36, 39, 44, 45 y los efectos de las maravillas (30) si C-158 dice que sí. Todo en `data/`; sin edificios nuevos ni arte.
 - **Riesgo:** los guaraníes (fila 39) y Palmares (fila 1) estaban al borde. Se mide pueblo por pueblo con `--civ=` antes del torneo.
 - **Pruebas:** `test_determinism` (el hash cambia: se anota el nuevo), `bench`, `civ_smoke`, `campaign_smoke`, `guardado` (versión nueva), los dos torneos.
-- **Autor:** C-144 (el plan) y C-154 (maravillas).
+- **Autor:** C-148 (el plan) y C-158 (maravillas).
 
 ### Etapa 2 · El núcleo de producción común · M
 
@@ -364,7 +364,7 @@ Cada etapa deja el juego jugable y balanceado. Torneos **por hito** (memoria del
 - **IA:** `produce`, `ia_edificios` y órdenes de obra de cada pueblo; `SimAI` ya construye por papel. `tests/salud_ia.gd` por pueblo.
 - **Tutorial:** el Arte de la guerra y las lecciones que nombran dónde se entrena cada cosa (`tests/lecciones.gd`, `tests/tutorial_letra.gd`).
 - **Pruebas:** las de la etapa 1, `autotest` con ventana (`--civ=guaranies --terreno=llano` y uno por pueblo tocado), `iconos`, `seleccion_pueblo`, los dos torneos.
-- **Autor:** C-151 (establo y taller para todos).
+- **Autor:** C-155 (establo y taller para todos).
 
 ### Etapa 3 · La gramática de siluetas (arte) · M–L
 
@@ -375,8 +375,8 @@ Cada etapa deja el juego jugable y balanceado. Torneos **por hito** (memoria del
 
 ### Etapa 4 · Las firmas · M
 
-- **Qué:** filas 10–13, 40, 43, 46–50 según C-145 a C-150, C-152 y C-153: juntar (andén, qollqa, tambo, barrios, saberes), sacar (taller de tejido, galgueros, sigilo, hoyo) y afinar cada firma para que **dé al menos tres planes** que ganen ≥ 40 % entre expertos (meta N13 de `diseno/32`).
-- **Riesgo alto:** el Tawantinsuyu sin cumbi y Palmares sin oficios (si C-152 los saca) necesitan su riqueza de la mina común; se mide con `--civ=` antes del torneo.
+- **Qué:** filas 10–13, 40, 43, 46–50 según C-149 a C-154, C-156 y C-157: juntar (andén, qollqa, tambo, barrios, saberes), sacar (taller de tejido, galgueros, sigilo, hoyo) y afinar cada firma para que **dé al menos tres planes** que ganen ≥ 40 % entre expertos (meta N13 de `diseno/32`).
+- **Riesgo alto:** el Tawantinsuyu sin cumbi y Palmares sin oficios (si C-156 los saca) necesitan su riqueza de la mina común; se mide con `--civ=` antes del torneo.
 - **Campañas:** las 4 referencias (qollqa, tambo, corral, mocambo) con `tests/campaign_smoke.gd`.
 - **Pruebas:** todas las de la etapa 2 y los dos torneos; `tests/micro.gd` si se toca el sigilo.
 
@@ -393,11 +393,11 @@ Cada etapa deja el juego jugable y balanceado. Torneos **por hito** (memoria del
 
 En `proceso/CONSULTAS.md`, sección «Lo común y lo propio»:
 
-- **C-144** · ¿Se aprueba el plan (P-007) y en qué orden?
-- **C-145 a C-150** · Las firmas de cada pueblo (una consulta por pueblo).
-- **C-151** · ¿Establo y taller para todos?
-- **C-152** · ¿Cuántos motores de riqueza propios quedan?
-- **C-153** · ¿Quién se queda con el sigilo?
-- **C-154** · ¿Las maravillas pierden su efecto propio?
-- **C-155** · ¿Los saberes repetidos pasan a tres saberes comunes con piel?
-- C-146 incluye el lof; C-149, la cerca real como centro común y la fama frente a la mit'a como «recurso propio».
+- **C-148** · ¿Se aprueba el plan (P-007) y en qué orden?
+- **C-149 a C-154** · Las firmas de cada pueblo (una consulta por pueblo).
+- **C-155** · ¿Establo y taller para todos?
+- **C-156** · ¿Cuántos motores de riqueza propios quedan?
+- **C-157** · ¿Quién se queda con el sigilo?
+- **C-158** · ¿Las maravillas pierden su efecto propio?
+- **C-159** · ¿Los saberes repetidos pasan a tres saberes comunes con piel?
+- C-150 incluye el lof; C-153, la cerca real como centro común y la fama frente a la mit'a como «recurso propio».

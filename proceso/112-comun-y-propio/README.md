@@ -6,7 +6,7 @@
 >
 > **Panel** (voces simuladas): director del juego, diseñador de sistemas, veterano del AoE4 y analista, director de arte, artista técnico y los historiadores de América Latina, África y Asia.
 >
-> **Documento:** [`docs/diseno/33-comun-y-propio.md`](../../docs/diseno/33-comun-y-propio.md). **Decisión:** P-007 en `docs/04-decisiones.md` (decidida en lo general; el plan espera C-144). **Consultas:** C-144 a C-155.
+> **Documento:** [`docs/diseno/33-comun-y-propio.md`](../../docs/diseno/33-comun-y-propio.md). **Decisión:** P-007 en `docs/04-decisiones.md` (decidida en lo general; el plan espera C-148). **Consultas:** C-148 a C-159.
 
 ## En corto
 
@@ -17,7 +17,7 @@
 | Cosas distintas de la base por pueblo | **15–22** | **6–9** (firmas + hitos + unidades propias) |
 | Tipos de cosa propia que tienen **todos** | 6 (centro propio, motor de riqueza, 3–5 unidades, 8–10 saberes, maravilla con efecto, hitos) | 1 (los hitos, como el AoE4) |
 | Saberes propios | 51 | ≈ 20 + 3 comunes con piel |
-| Edificios de producción con papel común | cuartel en 6, campo de tiro en 3, establo en 3, taller en 3 | cuartel, campo de tiro y taller en 6; establo según C-151 |
+| Edificios de producción con papel común | cuartel en 6, campo de tiro en 3, establo en 3, taller en 3 | cuartel, campo de tiro y taller en 6; establo según C-155 |
 
 ## La matriz, contada
 
@@ -67,7 +67,7 @@ Los seis pueblos, el mismo papel, en la misma partida y con la misma cámara (`-
 | Sigilo · tiro desde la cerca | el mismo módulo en tres pueblos | ruido por repetido |
 | ±1 de ataque, 115 contra 140 de vida, 3 flechas contra 2 | 26 casos; ningún informe los nombra | ruido |
 
-## Las firmas propuestas (C-145 a C-150)
+## Las firmas propuestas (C-149 a C-154)
 
 | Pueblo | Firmas (tipo) |
 |---|---|
@@ -78,7 +78,7 @@ Los seis pueblos, el mismo papel, en la misma partida y con la misma cámara (`-
 | Palmares | fama y acogida (**población**), mocambos (**asentamiento que crece**), cercas con estrepes (**defensa pasiva**), entradas (**saqueo**) |
 | Ayutthaya | elefante del rey (**depósito móvil**), barrio extranjero (**mercenarios**), chang suek (unidad), khlong (**agua**) |
 
-**Desacuerdos del panel** (consultas): establo para todos (C-151), cuántos motores de riqueza (C-152), quién tiene el sigilo (C-153), el centro de Palmares y el lof (C-146, C-149).
+**Desacuerdos del panel** (consultas): establo para todos (C-155), cuántos motores de riqueza (C-156), quién tiene el sigilo (C-157), el centro de Palmares y el lof (C-150, C-153).
 
 ## Cuánto cambia
 
@@ -93,7 +93,7 @@ Los seis pueblos, el mismo papel, en la misma partida y con la misma cámara (`-
 | Arte | Piezas | Camino |
 |---|---|---|
 | Re-silueta (modelo nuevo): 4 centros, 4 cuarteles, 3 arquerías | **11** | pipeline local con la gramática en el prompt; Blender a mano para anillos y playones |
-| Nuevos (campos de tiro, taller, granero, establos según C-151) | **5–8** | pipeline local |
+| Nuevos (campos de tiro, taller, granero, establos según C-155) | **5–8** | pipeline local |
 | Señal de papel (sin rehacer el modelo) | **1 kit** (9 señales × 6 materiales) → 38 modelos + 12 de los rivales | Blender, como `kit_murallas.py` |
 | Nada | ≈ 50 (hitos, maravillas, murallas, granjas, recintos, unidades) | — |
 | Meshy | 0 (reserva de ≈ 110 créditos para 3 piezas que salgan mal en local) | — |
@@ -116,13 +116,13 @@ Los seis pueblos, el mismo papel, en la misma partida y con la misma cámara (`-
 4. Crucé lo propio con lo que mide `proceso/99` (qué decide partidas) para separar ruido de firma.
 5. Escribí el modelo objetivo, la lista de cambios con su costo y el plan en `docs/diseno/33`.
 6. Saqué las capturas de los cuatro papeles en los seis pueblos con el lanzador privado (`lanzar.sh`: 4 GB de tope, ≥ 6 GB libres y como mucho tres procesos de Godot, el menú del autor incluido) y armé las hojas (`hoja.py`, JPG ≤ 300 KB).
-7. Consultas C-144 a C-155, P-007, `docs/09-estado.md` y el índice.
+7. Consultas C-148 a C-159, P-007, `docs/09-estado.md` y el índice.
 
 ## Tropiezos
 
 - **La copia del árbol no tenía la importación de Godot** (`.godot/`): la primera captura iba a reimportar todo. Copié `.godot` del repositorio principal (1,4 GB, en disco; queda fuera de git).
 - **Las capturas esperaron** porque otros agentes tenían tres instancias de prueba abiertas; el lanzador espera a que haya lugar en vez de abrir una cuarta.
-- **Los números de las consultas** (C-144 en adelante) pueden chocar con otra etapa que se fusione antes; si pasa, se renumeran al juntar.
+- **Los números de las consultas** (C-148 en adelante) pueden chocar con otra etapa que se fusione antes; si pasa, se renumeran al juntar.
 
 ## Pruebas
 
@@ -135,4 +135,4 @@ Solo documentos y capturas: no se tocó la simulación ni los datos. No hacen fa
 
 ## Commits
 
-- Proceso 112: lo común y lo propio (matriz, modelo objetivo, costos y plan; P-007, C-144 a C-155).
+- Proceso 112: lo común y lo propio (matriz, modelo objetivo, costos y plan; P-007, C-148 a C-159).
