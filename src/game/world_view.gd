@@ -1195,6 +1195,13 @@ func _make_visual(e: SimEntity) -> Dictionary:
 			body = _model_for(e.owner, e.type, msize, true, team)
 			if body == null and e.def.has("modelo"): # --- proceso/97 --- el ariete de campo usa el del taller
 				body = _model_for(e.owner, String(e.def["modelo"]), msize, true, team)
+		if body == null and e.owner >= 0 and e.owner < sim.players.size(): # --- proceso/116 --- ariete, catapulta y cañón de Blender
+			var am := AsedioModelo.modelo_de(str(sim.players[e.owner].get("civ", "")), e.type, e.def)
+			if am != "":
+				body = AsedioModelo.armar(am, str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), team)
+				if body != null:
+					v["asedio"] = body
+					bk *= FIGURE_H / MAQUETA_H # a la escala de la maqueta, como antes
 		if body == null:
 			body = MeshInstance3D.new()
 			(body as MeshInstance3D).mesh = unit_mesh_for(e)
@@ -1217,7 +1224,8 @@ func _make_visual(e: SimEntity) -> Dictionary:
 		# Silueta del color del equipo cuando la tapa un árbol o un edificio (proceso/24, 4p).
 		# --- montados --- un animal grande se tapa a sí mismo más que la mano o el escudo
 		var sil := _silueta(team, maxf(0.35, cuad.s * float(cuad.md["h0"]) * 0.9) if cuad != null else 0.35)
-		_each_geo(body, func(g: GeometryInstance3D) -> void: g.material_overlay = sil)
+		if not v.has("asedio"): # --- proceso/116 --- la máquina se tapa a sí misma (techo, tronco): la silueta la pintaba por dentro
+			_each_geo(body, func(g: GeometryInstance3D) -> void: g.material_overlay = sil)
 		var rr := maxf(0.85, e.radius / 500.0 + 0.3) * float(Overlay.mundo().get("anillo", {}).get("radio_pct", 100)) / 100.0
 		var ring := _ring_sel(0, Vector2(rr, rr))
 		root.add_child(ring)
@@ -1267,7 +1275,7 @@ func _cuadrupedo(e: SimEntity, team: Color) -> CuadrupedoAnimado.Estado:
 		var md := CuadrupedoAnimado.especie(sp)
 		if md.is_empty():
 			return null
-		return CuadrupedoAnimado.crear(md, _alto_especie(sp, md), team)
+		return CuadrupedoAnimado.crear(md, _alto_especie(sp, md), team, CuadrupedoAnimado.pelaje_especie(sp, e.id)) # --- proceso/116 ---
 	var m := CuadrupedoAnimado.montado_de(civ, e.type, e.def)
 	if m.is_empty():
 		return null
@@ -1304,7 +1312,7 @@ func _fauna(e: SimEntity, mi: MeshInstance3D, v: Dictionary) -> void:
 	var md := CuadrupedoAnimado.especie(sp)
 	if md.is_empty():
 		return
-	var st := CuadrupedoAnimado.crear(md, _alto_especie(sp, md) / _unit_k, Color.WHITE)
+	var st := CuadrupedoAnimado.crear(md, _alto_especie(sp, md) / _unit_k, CuadrupedoAnimado.pelaje_especie(sp, e.id)) # --- proceso/116 ---
 	if e.amount < int(v["max"]) or e.amount <= 0:
 		CuadrupedoAnimado.morir(st)
 	mi.mesh = null
@@ -1751,7 +1759,11 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 		var body := maxf(0.8, minf(e.w, e.h) - 2.0 * mg - cerco)
 		# sin_modelo: en esa edad el tipo deja el modelo generado y usa la maqueta (el centro
 		# etíope en Gondar pasa de la tienda real al castillo; proceso/24, 4i).
-		if not (cfg.get("sin_modelo", []) as Array).has(e.type):
+		# --- proceso/116 --- modelos.<tipo>: el modelo propio de esa edad (el centro etíope de Gondar).
+		var mod_edad := str((cfg.get("modelos", {}) as Dictionary).get(e.type, ""))
+		if mod_edad != "" and Recintos.es_recinto(mod_edad) and Recintos.existe(mod_edad):
+			model = Recintos.armar(mod_edad, body * esc, team)
+		elif not (cfg.get("sin_modelo", []) as Array).has(e.type):
 			model = _model_for(e.owner, e.type, body * esc, false, team)
 		if model != null:
 			if cfg.has("modelo_tinte"):
@@ -1800,6 +1812,11 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 				var ex := MeshInstance3D.new()
 				ex.mesh = CivMeshes.obra(stage, e.w, e.h, cut * k, cfg)
 				outer.add_child(ex)
+	# --- proceso/116 --- el cerco del centro con el kit de murallas (no en los recintos, que traen el suyo)
+	if e.built and e.owner >= 0 and (CivMeshes._is_center(e.type, e.def) or e.capital) and not (model != null and model.has_meta("recinto")):
+		var ck := CivMeshes.cerco_kit(cfg, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)
+		if ck != null:
+			outer.add_child(ck)
 	(v["node"] as Node3D).add_child(outer)
 	v["struct"] = outer
 
@@ -3123,8 +3140,16 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 		tilt = maxf(0.0, sin(_time * 6.0 + phase)) * 0.35
 	v["lunge"] = maxf(0.0, float(v["lunge"]) - delta * 5.0)
 	var lunge: float = v["lunge"]
-	body.position = Vector3(0, bob, lunge * 0.22)
-	body.rotation.x = tilt + lunge * 0.3
+	if v.has("asedio"): # --- proceso/116 --- la máquina no se hamaca: se mueven sus partes
+		var carga := 1.0
+		if e.order == O.ATTACK and e.anchored:
+			carga = clampf(1.0 - float(e.cooldown) / float(maxi(1, int(e.def.get("cadencia_ms", 1000)))), 0.0, 1.0)
+		AsedioModelo.animar(v["asedio"], float(v["walk"]) / maxf(0.01, body.scale.x), carga, lunge)
+		body.position = Vector3(0, bob * 0.3, 0)
+		body.rotation.x = tilt * 0.15
+	else:
+		body.position = Vector3(0, bob, lunge * 0.22)
+		body.rotation.x = tilt + lunge * 0.3
 	v["spawn"] = maxf(0.0, float(v["spawn"]) - delta * 3.0)
 	body.scale = Vector3.ONE * float(v.get("k", _unit_k)) * (1.0 - float(v["spawn"]) * 0.7)
 	var carry: MeshInstance3D = v["carry"]

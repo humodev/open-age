@@ -54,6 +54,13 @@
  "pom_torre": {"colores": {"revoque": "#ddd5c3", "ladrillo": "#9a5a3e", "teja": "#3e3a36", "tablas": "#5a4030"}},
  "birmana_casa": {"reemplaza": "local/birmanos_casa", "colores": {"paja": "#8e7650", "cana": "#b49a6a", "madera": "#5e4632", "tablas": "#6a4e36"}}
  },
+ "cercos": {
+  "_doc": "--- proceso/116 --- El cerco de los centros (data/arte_edades.json → cerco {tipo, alto_cm}) con el kit en vez de las cajas lisas (eran el «muro de cajas blancas» de proceso/110): el estilo del kit por tipo de cerco; por_forma (estilo.forma del pueblo) pisa a por_tipo y por_pueblo pisa a los dos. Los tramos se escalan al alto del cerco y a 16 cm de grueso (las empalizadas quedan con su palo), con la puerta del kit en el vano del frente. activo: false vuelve a las cajas. Sin GLB del estilo, cajas.",
+  "activo": true,
+  "por_tipo": {"pirca": "pirca", "canteria": "fina", "piedra": "sillar", "muro_blanco": "ladrillo", "empalizada": "troncos", "empalizada_doble": "troncos", "tacuara": "tacuara_doble"},
+  "por_forma": {"azotea": {"piedra": "jugol"}, "redonda": {"pirca": "pirca"}},
+  "por_pueblo": {"etiopia": {"piedra": "amba"}, "guaranies": {"empalizada": "tacuara_doble", "empalizada_doble": "tacuara_doble"}, "palmares": {"empalizada": "estacada", "empalizada_doble": "estacada"}, "tupies": {"empalizada": "troncos"}, "birmanos": {"empalizada": "troncos"}}
+ },
  "recintos": {
   "_doc": "Materiales de data/arte_recintos.json que se arman con el kit (el resto sigue con las mallas de proceso/65): el estilo del GLB por material. Los tramos del kit se escalan al alto y al grueso del material y el contorno se parte en tramos del largo que conserva la proporción de las piedras (medio tramo × alto del material / alto del estilo); en las esquinas va un nudo. La puerta y las torres del kit se escalan al vano y al radio del recinto; sin banderas ni faja, van sin los paños del equipo (lo sagrado no lleva color). El color del material del recinto tiñe la piedra del kit.",
   "quiebre_deg": 25,

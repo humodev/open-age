@@ -1053,3 +1053,9 @@ La granja +10–15 % está en los seis árboles (y ya existe `riego` común); la
 a) Sí *(por defecto)* · b) Solo juntar los de la granja · c) No: cada pueblo con su árbol como hoy
 
 **Respuesta:**
+
+### C-160 · (interfaz, proceso/116) ¿La Guía se puede abrir en el observador?
+En IA contra IA, en el observador y en las repeticiones la Guía (G) apareció abierta tapando la partida (`proceso/110`, `ia30_*`). La causa más probable es una tecla suelta (la G) que llegó a la ventana de prueba; no hay nada en el juego que la abra solo. Ahora en esos modos no se abre con nada y su botón no aparece.
+a) Así: sin Guía en el observador *(por defecto)* · b) Que G la abra igual, pero nunca sola
+
+**Respuesta:**

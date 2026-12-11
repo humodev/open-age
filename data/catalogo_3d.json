@@ -6820,6 +6820,45 @@
   },
   {
    "grupo": "recinto",
+   "modelo": "recinto/etiopia_centro_gondar_kit",
+   "fuente": "recinto",
+   "usos": [
+    {
+     "civ": "etiopia",
+     "tipo": "centro",
+     "nombre": "Centro (edad 4)",
+     "hito": false
+    }
+   ],
+   "glb": null,
+   "receta": {
+    "datos": "data/arte_recintos.json → recintos.etiopia_centro_gondar_kit",
+    "nota": "Centro etíope de la edad IV, la corte en Gondar (proceso/116): hecho a mano en Blender con la gramática del centro (docs/diseno/33 §3.2): la sala de piedra parda de dos pisos con balcón de madera y cúpula encalada baja, dos tukul bajos y simétricos, la plaza delantera con el fogón y el mástil alto con el estandarte del equipo atrás al centro. Sin anillo ni almenas: un anillo se lee como fortaleza. Reemplaza a la caja blanca con cúpulas.",
+    "proceso": "116",
+    "piezas": [
+     "kit/etiopia_centro"
+    ],
+    "materiales": [],
+    "utileria": [
+     "fardos",
+     "pila_lena",
+     "vasijas"
+    ]
+   },
+   "color_equipo": {
+    "metodo": "sin faja ni paños (neutral o sagrado); piezas con su máscara salvo \"equipo\": false",
+    "cobertura_pct": null
+   },
+   "rig": null,
+   "debilidades": "centro etíope de la edad IV hecho a mano en Blender (proceso/116) con la gramática del centro: sala de dos pisos con cúpula baja, dos tukul, fogón y mástil con el estandarte; reemplaza a la caja blanca con cúpulas",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "centro etíope de la edad IV hecho a mano en Blender (proceso/116) con la gramática del centro: sala de dos pisos con cúpula baja, dos tukul, fogón y mástil con el estandarte; reemplaza a la caja blanca con cúpulas"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "recinto",
    "modelo": "recinto/etiopia_fortaleza",
    "fuente": "recinto",
    "usos": [
@@ -9961,6 +10000,150 @@
    "rehacer_meshy": {
     "prioridad": "baja",
     "motivo": "Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "asedio:ariete",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "ariete",
+     "nombre": "ariete"
+    },
+    {
+     "civ": "todos",
+     "tipo": "ariete_campo",
+     "nombre": "ariete_campo"
+    }
+   ],
+   "glb": "assets/generados/asedio/ariete.glb",
+   "receta": {
+    "codigo": "tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd",
+    "datos": "data/arte_asedio.json (pieles por pueblo)",
+    "shader": "src/game/shaders/asedio.gdshader",
+    "proceso": "116"
+   },
+   "rig": "partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)",
+   "color_equipo": {
+    "metodo": "paños y gallardete (superficie «equipo», uniforme por instancia)",
+    "cobertura_pct": null
+   },
+   "debilidades": "armazón de vigas sobre cuatro ruedas de tablas, techo de cueros cosidos con comba, tronco colgado de sogas con cabeza de hierro y zunchos; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "hecho a mano en Blender con LOD del importador; Meshy no da partes móviles"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "asedio:catapulta",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "catapulta",
+     "nombre": "catapulta"
+    }
+   ],
+   "glb": "assets/generados/asedio/catapulta.glb",
+   "receta": {
+    "codigo": "tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd",
+    "datos": "data/arte_asedio.json (pieles por pueblo)",
+    "shader": "src/game/shaders/asedio.gdshader",
+    "proceso": "116"
+   },
+   "rig": "partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)",
+   "color_equipo": {
+    "metodo": "paños y gallardete (superficie «equipo», uniforme por instancia)",
+    "cobertura_pct": null
+   },
+   "debilidades": "mangonel de torsión sobre ruedas: haz de sogas, brazo con cuchara de cuero y piedra, tope acolchado, torno; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "hecho a mano en Blender con LOD del importador; Meshy no da partes móviles"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "asedio:canon",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "etiopia",
+     "tipo": "catapulta",
+     "nombre": "catapulta"
+    },
+    {
+     "civ": "ayutthaya",
+     "tipo": "catapulta",
+     "nombre": "catapulta"
+    },
+    {
+     "civ": "birmanos",
+     "tipo": "catapulta",
+     "nombre": "catapulta"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "catapulta",
+     "nombre": "catapulta"
+    },
+    {
+     "civ": "guaranies",
+     "tipo": "ariete",
+     "nombre": "ariete"
+    }
+   ],
+   "glb": "assets/generados/asedio/canon.glb",
+   "receta": {
+    "codigo": "tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd",
+    "datos": "data/arte_asedio.json (pieles por pueblo)",
+    "shader": "src/game/shaders/asedio.gdshader",
+    "proceso": "116"
+   },
+   "rig": "partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)",
+   "color_equipo": {
+    "metodo": "paños y gallardete (superficie «equipo», uniforme por instancia)",
+    "cobertura_pct": null
+   },
+   "debilidades": "cureña de dos gualderas con ruedas de rayos, caño con refuerzos (hierro, bronce o tacuara según la piel), cajón de munición; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "hecho a mano en Blender con LOD del importador; Meshy no da partes móviles"
+   },
+   "en_uso": true
+  },
+  {
+   "grupo": "pieza",
+   "modelo": "cerco_centro:kit",
+   "fuente": "kit_blender",
+   "usos": [
+    {
+     "civ": "todos",
+     "tipo": "centro",
+     "nombre": "cerco"
+    }
+   ],
+   "glb": "assets/generados/murallas/<estilo>.glb",
+   "receta": {
+    "codigo": "src/game/civ_meshes.gd → cerco_kit",
+    "datos": "data/arte_kit_murallas.json → cercos; data/arte_edades.json → cerco",
+    "proceso": "116"
+   },
+   "rig": null,
+   "color_equipo": {
+    "metodo": "paños del equipo en la puerta del kit",
+    "cobertura_pct": null
+   },
+   "debilidades": "el cerco de los centros con las piezas del kit de murallas (antes cajas lisas sin material); en el preset bajo vuelven las cajas",
+   "rehacer_meshy": {
+    "prioridad": "baja",
+    "motivo": "es el kit modular"
    },
    "en_uso": true
   },
