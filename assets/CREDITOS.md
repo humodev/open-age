@@ -170,6 +170,7 @@ Licencias: Poly Haven CC0 (https://polyhaven.com/license), ambientCG CC0 (https:
 | `generados/materiales/piedra_tosca.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/stone_wall | Dario Barresi, Charlotte Baglioni | CC0 |
 | `generados/materiales/adobe.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_block_wall | Amal Kumar | CC0 |
 | `generados/materiales/barro.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_plaster | Amal Kumar | CC0 |
+| `generados/materiales/campo_tierra.jpg` (tierra arada de las granjas, detalle y normal empaquetados, `tools/materiales/campos.py`; proceso/109) | https://polyhaven.com/a/farm_soil | Amal Kumar | CC0 |
 | `generados/materiales/revoque.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/white_plaster_rough_01 | Rob Tuytel | CC0 |
 | `generados/materiales/paja.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/reed_roof_04 | Rob Tuytel | CC0 |
 | `generados/materiales/palma.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/thatch_roof_angled | Rob Tuytel, Dimitrios Savva | CC0 |
@@ -219,6 +220,17 @@ Bajados con `tools/audio/oga_bajar.py` (verifica que la página de OpenGameArt o
 | `grabado/ambiente_sabana_loop.ogg` | https://opengameart.org/content/crickets-ambient-noise-loopable | Wolfgang_ | CC0 |
 | `grabado/barrito_1.ogg`, `grabado/barrito_2.ogg` | https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg | தகவலுழவன் (Wikimedia Commons) | CC0 |
 | `grabado/ambiente_ranas_loop.ogg` | https://commons.wikimedia.org/wiki/File:Night_Chorus_of_Frogs_and_Toads_in_Niger_Delta.ogg | ElemePodcast (Wikimedia Commons) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+
+## Respuesta y jugo (`audio/jugo/`; `proceso/113-respuesta-y-jugo`)
+
+Foley corto y sin palabras para la orden (debajo del instrumento del pueblo), la unidad que sale, la entrega en el depósito y la muerte sin gritos (cuerpo que cae y arma que se suelta). De las mismas bajadas CC0 de OpenGameArt (licencia verificada en cada página por `tools/audio/oga_bajar.py`), recortados, filtrados y llevados a la sonoridad de su categoría con `tools/audio/jugo.py` (medidas en `tools/audio/medidas_jugo.json`).
+
+| Archivos | Fuente | Autor | Licencia |
+|---|---|---|---|
+| `jugo/orden_mover_1..3.ogg`, `jugo/orden_atacar_1..3.ogg`, `jugo/orden_juntar_1.ogg`, `jugo/aparece_1..2.ogg`, `jugo/entrega_1..2.ogg` | https://opengameart.org/content/rpg-sound-pack | artisticdude | CC0 |
+| `jugo/orden_juntar_2.ogg`, `jugo/orden_construir_1..2.ogg`, `jugo/orden_refugio_2.ogg` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `jugo/orden_refugio_1.ogg`, `jugo/aparece_1..2.ogg`, `jugo/caida_2..3.ogg` | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `jugo/caida_1.ogg`, `jugo/arma_madera_1..2.ogg`, `jugo/arma_metal_1..2.ogg` | https://opengameart.org/content/68-workshop-sounds | bart | CC0 |
 
 ## Realismo 2: hojas de la vegetación (generadas con IA, local)
 

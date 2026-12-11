@@ -871,6 +871,7 @@ func run_command(cmd: Dictionary) -> void:
 			sim.push_command({"t": "research", "player": local, "building": cmd["building"], "tech": cmd["id"]})
 		"garrison":
 			sim.push_command({"t": "garrison", "player": local, "ids": _own_unit_ids(), "building": -1})
+			_orden_ack("refugio") # --- proceso/113 ---
 		"alarm":
 			sim.push_command({"t": "alarm", "player": local, "on": cmd["on"]})
 		"trade":
@@ -1506,6 +1507,7 @@ func _mouse_button(mb: InputEventMouseButton) -> void:
 			# --- fin mundo ---
 			sim.push_command({"t": "move", "player": local, "ids": _own_unit_ids(), "x": int(g.x * P), "y": int(g.z * P), "amove": true})
 			view.add_marker(g, Palette.UI_BAD)
+			_orden_ack("atacar") # --- proceso/113 ---
 			if not Input.is_key_pressed(KEY_SHIFT):
 				cancel_mode()
 			return
@@ -1518,6 +1520,7 @@ func _mouse_button(mb: InputEventMouseButton) -> void:
 					gids.append(e.id)
 			sim.push_command({"t": "suelo", "player": local, "ids": gids, "x": int(gg.x * P), "y": int(gg.z * P)})
 			view.add_marker(gg, Palette.UI_BAD)
+			_orden_ack("atacar") # --- proceso/113 ---
 			if not Input.is_key_pressed(KEY_SHIFT):
 				cancel_mode()
 			return
@@ -1530,6 +1533,7 @@ func _mouse_button(mb: InputEventMouseButton) -> void:
 			sim.push_command(pc)
 			_pat_n += 1
 			view.add_marker(gp, Palette.UI_BAD)
+			_orden_ack("atacar") # --- proceso/113 ---
 			if not Input.is_key_pressed(KEY_SHIFT):
 				cancel_mode()
 			# --- fin fluidez 5 ---
@@ -1692,7 +1696,13 @@ func _right_click(pos: Vector2, rumbo: int = -1) -> void:
 	var ids := _own_unit_ids()
 	if not ids.is_empty():
 		var t: SimEntity = sim.by_id.get(target)
-		_orden_ack()
+		# --- proceso/113 --- la orden suena según lo que hace (la misma regla que el cursor); la que no
+		# puede hacer nada (ariete contra gente, refugio lleno) suena como error
+		var accion := "mover" if t == null else _accion_blanco(t, _resumen_vivo())
+		if accion == "no":
+			Respuesta.error(self)
+		else:
+			_orden_ack(accion)
 		# --- fluidez 2 --- clic derecho de los aldeanos en una huella fantasma: reconstruir
 		if t == null and cola != null and _has_villager():
 			var h: Dictionary = cola.huella_en(int(g.x * P), int(g.z * P))
@@ -1790,9 +1800,11 @@ func _comercio_orden(ids: Array, t: SimEntity, g: Vector3) -> bool:
 
 
 ## Sonido corto del pueblo al dar una orden a las tropas (data/audio.json; con su propio límite).
-func _orden_ack() -> void:
+## --- proceso/113 --- `accion`: la capa de foley de la orden (mover, atacar, recolectar_…, construir,
+## reparar, refugio, depositar; data/respuesta.json → sonido.accion), debajo del instrumento.
+func _orden_ack(accion := "") -> void:
 	if hud != null and hud.main.get("audio") != null:
-		Respuesta.orden(self)  # --- fluidez 3 ---
+		Respuesta.orden(self, accion)  # --- fluidez 3 ---
 
 
 ## --- proceso/97 --- La obra de campo de este pueblo si hay infantería de a pie elegida ("" si no).

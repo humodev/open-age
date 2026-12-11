@@ -1,0 +1,74 @@
+# Pendientes
+
+Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de orden. Se actualiza cuando una etapa cierra algo o deja algo nuevo. Lo que está en curso va en [`EN-CURSO.md`](EN-CURSO.md); las decisiones del autor, en [`CONSULTAS.md`](CONSULTAS.md).
+
+**Última actualización:** 2026-12-11
+
+## 1. Mecánicas (de `111 · Revisión de mecánicas`)
+
+| # | Pendiente | Tamaño | Autor |
+|---|---|---|---|
+| M1 | **Torneo de balance** de lo que cambió hoy: camino por edad (+25 a +45 %, banda ancha, curación en la IV), potirõ (×2,48 con 4), Iglesia, Mocambo de guerra, Remonta, Qollqa, sitios separados (105) y remontadas (103) | M (solo CPU) | — |
+| M2 | **La IA inca casi no usa el camino**: lo traza como conector, no como ruta al frente y a los sitios (2 rutas en 15 min); no repara tramos rotos; el rival nunca los corta | M | — |
+| M3 | **El sigilo es invisible**: ni el dueño ve que su gente está oculta. Un velo sutil sobre la figura | C | — |
+| M4 | Escalinatas del camino en las laderas (III y IV) sin pintar | C | — |
+| M5 | Detalles: `cantidad_pct` solo vale para granjas nuevas; la trepanación no vale con el pisotón ni el daño de área | C | — |
+
+## 2. Remontadas (de `103`, sin fusionar)
+
+| # | Pendiente | Tamaño | Autor |
+|---|---|---|---|
+| R1 | **Regresión guaraní** (1 de 30 contra la IA normal): en arreglo | en curso | — |
+| R2 | Metas sin cumplir: el de más edad gana el 90–93 %, el de más ejército el 84–86 %, la carga temprana el 73 % entre expertos; remontadas con la IA normal 30 → 20 % | L | — |
+| R3 | La micro en la pelea (foco, kiteo, lanceros adelante, retirar heridos): el punto de reunión ya está, el intercambio no mejoró | M | — |
+| R4 | Kraal real (78 % entre expertos) y Wat Mahathat (10 %) siguen igual | C | — |
+| R5 | C-162: el puntaje del tiempo límite, ¿lo que está en pie o lo juntado? | — | **sí** |
+
+## 3. Lo común y lo propio (de `112`)
+
+| # | Pendiente | Tamaño | Autor |
+|---|---|---|---|
+| P1 | **Aprobar el plan (C-148)** y las firmas por pueblo (C-149 a C-159). Sin eso no arranca ninguna de las 5 etapas | — | **sí** |
+| P2 | Etapa 1: sacar el ruido (solo datos: 56 diferencias que no pagan) | M | — |
+| P3 | Etapa 3: siluetas (11 modelos a re-siluetear, cartel de función en 50) | L | — |
+
+## 4. Brecha AAA (de `110`, ítems 6 a 15 sin empezar)
+
+| # | Ítem | Impacto | Tamaño | Autor |
+|---|---|---|---|---|
+| A12 | **Presupuesto de la vista tardía** (impostores, LOD lejanos, tropas lejanas a menos cuadros): habilita todo lo demás | habilitante | M–L | — |
+| A6 | Efectos de batalla que se leen (estela de flechas, polvo de la carga, humo de pólvora, esquirlas) | alto | M | — |
+| A7 | Color del equipo en banderas y paños, no en techos enteros | alto | C | — |
+| A9 | La base que crece por edad y su utilería | alto | M | — |
+| A8 | Cámara con peso (aceleración, zoom al cursor, inclinación al alejar) | medio | C | probar a mano |
+| A10 | Agua y orillas (bajío turquesa, espuma, ondas en los vados) | medio | C–M | — |
+| A11 | Vida ambiente (bandadas, humo de fogones, perros y aves de corral) | medio | C | — |
+| A13 | Sonido completo: voces (C-126), Freesound | medio–alto | M | **sí** |
+| A14 | Tropas que se distinguen por silueta (~23 mallas) | alto | L | **créditos de Meshy** |
+| A15 | Tema de pizarra, transiciones, cartel central de edad | medio | M | decir si quiere |
+
+## 5. Retoques que dejaron las etapas de arte
+
+| # | Pendiente | De |
+|---|---|---|
+| T1 | Senderos al minuto 2: se confunden con el pasto gastado del centro | 115 |
+| T2 | Granja: el lindero de cerca parece un murito; en el arrozal la canopia tapa el agua; las matas son tarjetas planas de muy cerca (tef) | 109 |
+| T3 | Granjeros: sin herramienta propia (chakitaqlla, hoz) y se deslizan entre puestos | 109 |
+| T4 | Ariete: de lejos es una caja marrón plana, sin detalle ni paño del equipo | 116 |
+| T5 | Centro etíope IV: chico y alto, se lee como torre (va con la silueta de centro de 112) | 116 |
+| T6 | Andamio chico del recinto de Castilla que no aparece | 114 |
+| T7 | Fps de las granjas en preset alto, a medir sin otra ventana en la GPU | 109 |
+| T8 | Tira de la tropa que sale y un video con sonido para escuchar la mezcla | 113 |
+| T9 | Torre de Ayutthaya alta y fina; tienda de la alianza estirada; maravillas de ~50 mil triángulos | 100 |
+| T10 | `tests/control_cruza.gd` falla sin argumentos | 104 |
+
+## Recomendación de orden
+
+1. **Cerrar el juego primero (sin esperar al autor):** fusionar 103 cuando el arreglo guaraní pase, y correr **M1** (torneo del hito con todo lo de hoy) con un pase de balance que incluya **R4**. Es lo único que dice si lo de hoy dejó el juego parejo.
+2. **En paralelo, lo que no toca la simulación:**
+   - **A12** presupuesto de la vista tardía: cada etapa de arte suma triángulos; sin esto el 4v4 tardío se cae.
+   - **Retoques T1–T4, T6, T10 y M3–M4** en una sola etapa chica.
+   - **A7 + A9** color del equipo y base que crece por edad (ojo: lo que dependa de las siluetas espera a P1).
+3. **Después del torneo:** **M2** (la IA y el camino) y **R3** (micro en la pelea), juntos, porque los dos son la IA de combate.
+4. **Cuando el autor conteste:** P2 y P3 (plan de lo común y lo propio), A13 (voces), A14 (créditos), A15 (tema oscuro).
+5. **Después:** A6, A10, A11, A8.

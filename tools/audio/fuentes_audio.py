@@ -30,6 +30,15 @@ USA = {
     "ambient-bird-sounds": ["ambiente_monte_loop"],
     "crickets-ambient-noise-loopable": ["ambiente_sabana_loop"],
 }
+# --- proceso/113 --- foley de las órdenes, la unidad que sale, la entrega y la muerte sin gritos
+# (tools/audio/jugo.py → assets/audio/jugo/).
+J = "assets/audio/jugo/"
+USA_JUGO = {
+    "rpg-sound-pack": ["orden_mover_1..3", "orden_atacar_1..3", "orden_juntar_1", "aparece_1", "aparece_2", "entrega_1", "entrega_2"],
+    "100-cc0-metal-and-wood-sfx": ["orden_juntar_2", "orden_construir_1", "orden_construir_2", "orden_refugio_2"],
+    "100-cc0-sfx": ["orden_refugio_1", "aparece_1", "aparece_2", "caida_2", "caida_3"],
+    "68-workshop-sounds": ["caida_1", "arma_madera_1", "arma_madera_2", "arma_metal_1", "arma_metal_2"],
+}
 COMMONS = [
     {"id": "Elephant voice - trumpeting.ogg", "autor": "தகவலுழவன் (Wikimedia Commons)", "licencia": "CC0-1.0",
      "url": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg", "usa": ["barrito_1", "barrito_2"]},
@@ -52,6 +61,15 @@ def main():
         if nota:
             e["nota"] = nota
         d["fuentes"].append(e)
+    for slug, usa in USA_JUGO.items():
+        o = oga[slug]
+        prev = next((f for f in d["fuentes"] if f.get("tipo") == "audio" and f["id"] == slug), None)
+        rutas = [J + u + ".ogg" for u in usa]
+        if prev is not None:
+            prev["usa"] += rutas
+        else:
+            d["fuentes"].append({"tipo": "audio", "id": slug, "sitio": "OpenGameArt", "autor": o["autor"], "licencia": "CC0-1.0",
+                                 "url": o["url"], "usa": rutas, "bajar": None})
     for c in COMMONS:
         e = {"tipo": "audio", "id": c["id"], "sitio": "Wikimedia Commons", "autor": c["autor"], "licencia": c["licencia"],
              "url": c["url"], "usa": [G + u + ".ogg" for u in c["usa"]], "bajar": None}

@@ -98,6 +98,7 @@ func civ_sfx(kind: String) -> bool:
 	_civ_recent.append(_clock)
 	_civ_next[kind] = _clock + float(m.get("min_s", 1.0))
 	_play(path, float(m.get("db", -8.0)))
+	resaltar(kind) # --- proceso/113 --- la fanfarria y la alarma cortan la mezcla
 	return true
 
 
@@ -151,7 +152,10 @@ func _respuesta(tipo: String, path: String) -> bool:
 
 ## Sonido corto de la interfaz (error, cimiento) con su entrada de respuesta.json.
 func respuesta_ui(tipo: String, path: String) -> bool:
-	return _respuesta(tipo, path)
+	var ok := _respuesta(tipo, path)
+	if ok and (tipo.begins_with("alerta") or tipo == "aviso_sitios"): # --- proceso/113 ---
+		resaltar("alerta")
+	return ok
 
 
 ## Al elegir: aldeano, tropa o edificio, del pueblo local si lo tiene; lo ajeno, el clic bajo.
@@ -171,7 +175,12 @@ func elegir(cat: String, sub := "") -> bool:
 
 ## La orden por función (civil, a_pie, montado, asedio). A pie es la orden de 4g; las otras salen de
 ## generar_respuesta.py. Comparten el límite de momentos.orden de audio.json.
-func orden(fn: String) -> bool:
+func orden(fn: String, accion := "") -> bool:
+	var capa := _accion(accion) # --- proceso/113 --- el foley de la acción, debajo del instrumento
+	return _orden_instrumento(fn) or capa
+
+
+func _orden_instrumento(fn: String) -> bool:
 	if Respuesta.de("sonido", "orden").is_empty():
 		return false
 	var path := _civ_path("orden_" + fn) if fn != "a_pie" else ""
@@ -183,6 +192,34 @@ func orden(fn: String) -> bool:
 	_civ_next["orden"] = _clock + float(m.get("min_s", 0.35))
 	_play(path, float(m.get("db", -14.0)))
 	return true
+
+
+## --- proceso/113 --- La capa de foley de la orden (data/respuesta.json → sonido.accion): tela al mover,
+## el aire del arma al atacar, la herramienta al juntar, la tabla al construir, la puerta al refugiarse.
+## Una por clic, con su espera (min_s): cuarenta unidades elegidas no la apilan. Devuelve true si sonó.
+func _accion(accion: String) -> bool:
+	if accion == "":
+		return false
+	var d: Dictionary = Respuesta.de("sonido", "accion")
+	if d.is_empty():
+		return false
+	var mapa: Dictionary = d.get("mapa", {})
+	var clave := str(mapa.get(accion, mapa.get(accion.get_slice("_", 0) + "_", "")))
+	var lista: Array = (d.get("archivos", {}) as Dictionary).get(clave, [])
+	if lista.is_empty() or _clock < float(_resp_next.get("accion", -1.0)):
+		return false
+	_resp_next["accion"] = _clock + float(d.get("min_s", 0.12))
+	var path := str(lista[_rng.randi() % lista.size()])
+	if _stream(path) == null:
+		return false
+	var va := float(d.get("variacion", 0.05))
+	_play(path, float(d.get("db", -10.0)) + float((d.get("db_por", {}) as Dictionary).get(clave, 0.0)), _rng.randf_range(1.0 - va, 1.0 + va))
+	accion_cuenta[clave] = int(accion_cuenta.get(clave, 0)) + 1
+	return true
+
+
+## Cuántas veces sonó cada capa de acción (las pruebas lo leen).
+var accion_cuenta := {}
 # --- fin fluidez 3 ---
 
 
@@ -299,11 +336,23 @@ func set_volume(music_bus: bool, db: float) -> void:
 		_music.volume_db = -12.0 + db
 	else:
 		_fx_offset = db
-		# --- proceso 72 --- los efectos del mundo y de la interfaz, por sus buses
-		for b: String in ["Efectos", "Interfaz"]:
-			var i := AudioServer.get_bus_index(b)
-			if i >= 0:
-				AudioServer.set_bus_volume_db(i, float((_mezcla().get("buses", {}) as Dictionary).get(b, 0.0)) + db)
+		# --- proceso 72 --- los efectos del mundo por su bus (--- proceso/113 --- la interfaz tiene el suyo)
+		_fijar_bus("Efectos", db)
+
+
+## --- proceso/113 --- Volumen de la interfaz (Opciones → Sonido → Interfaz): órdenes, elegir, avisos.
+func set_interfaz_volume(db: float) -> void:
+	_ui_offset = db
+	_fijar_bus("Interfaz", db)
+
+
+var _ui_offset := 0.0
+
+
+static func _fijar_bus(b: String, db: float) -> void:
+	var i := AudioServer.get_bus_index(b)
+	if i >= 0:
+		AudioServer.set_bus_volume_db(i, float((_mezcla().get("buses", {}) as Dictionary).get(b, 0.0)) + db)
 
 
 # --- opciones --- volumen del ambiente (Opciones → Sonido)
@@ -316,6 +365,8 @@ func ui(kind: String, db: float = -6.0) -> void:
 	var list: Array = UI.get(kind, [])
 	if not list.is_empty():
 		_play(list[_rng.randi() % list.size()], db)
+		if db > -10.0: # --- proceso/113 --- (solo los propios y fuertes de mezcla.realce.por: edad, alerta, campana)
+			resaltar(kind)
 
 
 ## Sonido del mundo en (x, y) de la simulación; se apaga lejos de la cámara.
@@ -412,6 +463,11 @@ func combate(tipo: String, clase: String, pos: Vector3) -> void:
 				return
 		"muerte":
 			entry = sd.get("muerte", {})
+			# --- proceso/113 --- sin gritos: el cuerpo que cae y, si tenía, el arma que se suelta
+			var am: Dictionary = (entry.get("arma", {}) as Dictionary).get(clase, {})
+			var af: Array = am.get("archivos", [])
+			if not af.is_empty() and _rng.randf() < float(entry.get("arma_prob", 0.7)):
+				_mundo(af[_rng.randi() % af.size()], pos, float(am.get("db", -15.0)), "muerte", _prio("muerte") - 1)
 		"derrumbe":
 			entry = (sd.get("edificio", {}) as Dictionary).get("derrumbe", {})
 	var files: Array = entry.get("archivos", [])
@@ -514,13 +570,45 @@ func _mezclar(delta: float) -> void:
 	var tau := float(dk.get("ataque_s", 0.4)) if meta < _duck else float(dk.get("vuelta_s", 2.5))
 	_duck = lerpf(_duck, meta, clampf(delta / maxf(0.05, tau), 0.0, 1.0))
 	var buses: Dictionary = _mezcla().get("buses", {})
+	# --- proceso/113 --- el realce: lo importante (alarma, edad, alertas) baja un momento lo demás
+	var rc: Dictionary = _mezcla().get("realce", {})
+	var r_meta := _realce_k if _clock < _realce_hasta else 0.0
+	var r_tau := float(rc.get("ataque_s", 0.06)) if r_meta > _realce else float(rc.get("vuelta_s", 1.2))
+	_realce = lerpf(_realce, r_meta, clampf(delta / maxf(0.02, r_tau), 0.0, 1.0))
 	var im := AudioServer.get_bus_index("Musica")
 	if im >= 0:
-		AudioServer.set_bus_volume_db(im, float(buses.get("Musica", 0.0)) + _duck)
+		AudioServer.set_bus_volume_db(im, float(buses.get("Musica", 0.0)) + _duck + _realce * float(rc.get("musica_db", -9.0)))
 	var ia := AudioServer.get_bus_index("Ambiente")
 	if ia >= 0:
 		var amb := float(dk.get("ambiente_db", -4.0)) * (_duck / minf(-0.01, float(dk.get("duck_db", -7.0))))
-		AudioServer.set_bus_volume_db(ia, float(buses.get("Ambiente", 0.0)) + amb)
+		AudioServer.set_bus_volume_db(ia, float(buses.get("Ambiente", 0.0)) + amb + _realce * float(rc.get("ambiente_db", -8.0)))
+	var ie := AudioServer.get_bus_index("Efectos")
+	if ie >= 0:
+		AudioServer.set_bus_volume_db(ie, float(buses.get("Efectos", 0.0)) + _fx_offset + _realce * float(rc.get("efectos_db", -6.0)))
+
+
+## --- proceso/113 --- Realce de un aviso importante (`tipo` en mezcla.realce.por: fanfarria, alarma,
+## alerta, edad, campana): música, ambiente y mundo bajan un momento para que se oiga.
+var _realce := 0.0
+var _realce_k := 0.0
+var _realce_hasta := -1.0
+## Cuántas veces se pidió el realce (las pruebas lo leen).
+var realce_cuenta := 0
+
+
+func resaltar(tipo: String) -> void:
+	var rc: Dictionary = _mezcla().get("realce", {})
+	var k := float((rc.get("por", {}) as Dictionary).get(tipo, 0.0))
+	if k <= 0.0 or not bool(rc.get("activo", true)):
+		return
+	_realce_k = maxf(k, _realce_k if _clock < _realce_hasta else 0.0)
+	_realce_hasta = _clock + float(rc.get("dura_s", 1.4))
+	realce_cuenta += 1
+
+
+## Cuánto está realzado ahora (0 a 1; las pruebas lo leen).
+func realce() -> float:
+	return _realce
 
 
 ## Cuánto está bajada la música por la pelea, en dB (las pruebas lo leen).
@@ -826,6 +914,9 @@ func on_events(events: Array) -> void:
 			"trained":
 				if pid == local:
 					civ_sfx("entrenado")
+					_jugo_mundo("aparece", ev.get("id", -1)) # --- proceso/113 --- sale: tela y un paso
+			"deposit": # --- proceso/113 --- la entrega, muy baja y espaciada
+				_jugo_mundo("entrega", ev.get("id", -1))
 			"alarm":
 				if pid == local:
 					ui("campana", -4.0)
@@ -849,6 +940,25 @@ func on_events(events: Array) -> void:
 					ui("alerta", -8.0)
 			"maravilla_cae":
 				ui("edad", -6.0)
+
+
+## --- proceso/113 --- Un sonido corto del jugo (data/vista_combate.json → jugo.<tipo>.sonido) donde
+## está la entidad `id` del jugador local, con su espera (min_s) y su clase de voz (tope y prioridad).
+var _jugo_next := {}
+
+
+func _jugo_mundo(tipo: String, id: Variant) -> void:
+	if _vista == null or sim == null:
+		return
+	var e: SimEntity = sim.by_id.get(int(id))
+	if e == null or e.owner != local:
+		return
+	var js: Dictionary = (_vc().get("jugo", {}).get(tipo, {}) as Dictionary).get("sonido", {})
+	var fs: Array = js.get("archivos", [])
+	if fs.is_empty() or _clock < float(_jugo_next.get(tipo, -1.0)):
+		return
+	_jugo_next[tipo] = _clock + float(js.get("min_s", 0.2))
+	_mundo(fs[_rng.randi() % fs.size()], WorldView.to_world(e.x, e.y), float(js.get("db", -14.0)), tipo, _prio(tipo))
 
 
 ## Ruido de trabajo: aldeanos cerca de la cámara talando, picando, recolectando o construyendo.

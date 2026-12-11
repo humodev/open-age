@@ -119,10 +119,12 @@ static func error(c: Controller) -> void:
 		_contar("error")
 
 
-static func orden(c: Controller) -> void:
+static func orden(c: Controller, accion := "") -> void:
 	var a := _audio(c)
-	if a != null and a.orden(funcion(c)):
+	if a != null and a.orden(funcion(c), accion): # --- proceso/113 --- con la capa de la acción
 		_contar("orden")
+		if accion != "":
+			_contar("accion_" + accion)
 
 
 static func cimiento(c: Controller, pos: Vector3, tipo: String) -> void:

@@ -141,9 +141,13 @@ func _float_deposit(e: SimEntity, res: String, n: int) -> void:
 			f["text"] = "+%d" % f["n"]
 			f["t"] = minf(f["t"], 0.2)
 			return
-	if _count("dep") >= MAX_ENTREGAS or not _on_screen(pos):
+	# --- proceso/113 --- opcional (Opciones → «Números de recursos») y con sus valores en datos
+	var nr: Dictionary = EfectosCombate.cfg().get("jugo", {}).get("numeros_recurso", {})
+	if not Opciones.numeros_recurso or _count("dep") >= int(nr.get("max", MAX_ENTREGAS)) or not _on_screen(pos):
 		return
-	_floats.append({"kind": "dep", "res": res, "n": n, "pos": pos, "text": "+%d" % n, "col": Palette.RES.get(res, Palette.UI_TEXT), "t": 0.0, "dur": 1.6, "size": 16, "icon": res})
+	var cr: Color = Palette.RES.get(res, Palette.UI_TEXT)
+	cr.a = float(nr.get("alfa", 1.0))
+	_floats.append({"kind": "dep", "res": res, "n": n, "pos": pos, "text": "+%d" % n, "col": cr, "t": 0.0, "dur": float(nr.get("dur_s", 1.6)), "size": int(nr.get("tam_px", 16)), "icon": res})
 
 
 ## --- proceso 72 --- números sutiles (data/vista_combate.json → numeros)
@@ -1012,10 +1016,10 @@ func _draw_floats() -> void:
 			draw_string_outline(_font, sp - Vector2(w * 0.5, 0), f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size, 2, Color(0, 0, 0, col.a * a * 0.55))
 			draw_string(_font, sp - Vector2(w * 0.5, 0), f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(col, col.a * a))
 			continue
-		_text(sp, f["text"], size, Color(col, a), true)
+		_text(sp, f["text"], size, Color(col, col.a * a), true)
 		if f.has("icon"):
 			var tw := _font.get_string_size(f["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-			Glyphs.draw(self, f["icon"], Rect2(sp + Vector2(tw * 0.5 + 2, -size * 0.85), Vector2(size, size)), Color(col, a))
+			Glyphs.draw(self, f["icon"], Rect2(sp + Vector2(tw * 0.5 + 2, -size * 0.85), Vector2(size, size)), Color(col, col.a * a))
 
 
 ## Texto centrado con contorno oscuro.

@@ -195,6 +195,21 @@ func golpe(pos: Vector3, material: String, dir := Vector3.ZERO, fuerza := 1.0) -
 	_contar("golpe")
 
 
+## --- proceso/113 --- Sangre, opcional y apagada de fábrica (Opciones → «Sangre»; data/vista_combate.json →
+## jugo.sangre): dos gotas oscuras y chicas que caen enseguida. Nada de charcos ni salpicaduras.
+func sangre(pos: Vector3, dir := Vector3.ZERO) -> void:
+	if not Opciones.sangre:
+		return
+	var d: Dictionary = cfg().get("jugo", {}).get("sangre", {})
+	var c := col(d.get("color", "#5e1c17"), float(d.get("alfa", 0.85)))
+	var vel := float(d.get("vel", 1.3))
+	var tam := float(d.get("tam", 0.06))
+	for i in int(d.get("gotas", 2)):
+		var v := Vector3(randf_range(-0.6, 0.6), randf_range(0.3, 0.9), randf_range(-0.6, 0.6)).normalized() * vel * randf_range(0.6, 1.1) + dir * vel * 0.5
+		_mix.add(pos, v, float(d.get("vida", 0.45)) * randf_range(0.8, 1.2), tam, tam * 0.7, float(d.get("gravedad", 9.0)), c, _tope(_mix))
+	_contar("sangre")
+
+
 ## Nubes de polvo (edificios golpeados, el asedio que cae, una baja).
 func polvo(pos: Vector3, color: Color, nubes: int, tam: float, radio := 0.0) -> void:
 	for i in nubes:
@@ -215,6 +230,9 @@ func humo(pos: Vector3, dir: Vector3) -> void:
 		var v := dir * randf_range(0.6, 1.6) + Vector3(randf_range(-0.2, 0.2), float(h.get("sube", 0.5)), randf_range(-0.2, 0.2))
 		_mix.add(pos + dir * 0.15 * i, v, float(h.get("vida", 1.1)) * randf_range(0.8, 1.3), float(h.get("tam", 0.35)) * 0.5, float(h.get("tam", 0.35)) * 2.2, -0.25, hc, _tope(_mix))
 	var f: Dictionary = pr.get("fogonazo", {})
+	if not Opciones.destellos: # --- proceso/113 --- sin el fogonazo (fotosensibilidad); el humo queda
+		_contar("humo")
+		return
 	_add.add(pos + dir * 0.1, dir * 0.5, float(f.get("vida", 0.08)), float(f.get("tam", 0.22)), float(f.get("tam", 0.22)) * 1.5, 0.0, col(f.get("color", "#ffcf7a")), _tope(_add))
 	_contar("humo")
 
@@ -397,6 +415,8 @@ func _llego(f: Dictionary) -> void:
 		_sombras.append(f["sombra"])
 	var to: Vector3 = f["to"]
 	if str(f["clase"]) == "asedio":
+		if f["sonar"] and view != null: # --- proceso/113 --- el asedio que pega cerca hace temblar la cámara
+			view.sacudida.emit(to, "asedio")
 		var aa: Dictionary = cfg().get("asedio_area", {})
 		polvo(to, col(cfg().get("golpe", {}).get("materiales", {}).get("piedra", {}).get("polvo", "#8f8678"), 0.8), int(aa.get("polvo_nubes", 7)) * (1 if calidad().get("sombras", true) else 0) + 2, float(aa.get("polvo_tam", 0.55)), 0.6)
 	else:
@@ -405,6 +425,8 @@ func _llego(f: Dictionary) -> void:
 		view.sonido_combate.emit("impacto", str(f["clase"]), to)
 	if int(f["id"]) >= 0 and f["cuerpo"] != null and is_instance_valid(f["cuerpo"]):
 		destellar(int(f["id"]), f["cuerpo"])
+		if str(f["clase"]) != "asedio":
+			sangre(to) # --- proceso/113 --- (opcional, apagada de fábrica)
 
 
 ## Cuántos tiros hay en el aire (las pruebas lo leen).
@@ -422,7 +444,7 @@ func particulas_vivas() -> int:
 ## El que recibe el golpe se aclara un instante (silueta.gdshader: «instance uniform golpe»).
 func destellar(id: int, body: Node3D) -> void:
 	var q := calidad()
-	if not q.get("destello", true) or body == null or not is_instance_valid(body):
+	if not q.get("destello", true) or not Opciones.destellos or body == null or not is_instance_valid(body): # --- proceso/113 ---
 		return
 	if not _flash.has(id) and _flash.size() >= int(q.get("max_destellos", 40)):
 		return

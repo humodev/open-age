@@ -2,7 +2,8 @@ class_name BaseLinda
 extends RefCounted
 ## La base linda (frente 7 de fluidez, proceso/30-fluidez/08-base-linda.md). Solo vista: lee la
 ## simulación y nunca la toca. Números en data/arte_base.json.
-##   · tierra pisada por donde más caminan los aldeanos (mapa de tránsito en el suelo);
+##   · sendas de tierra por donde más se camina, que se borran sin uso (mapa de tránsito en el
+##     suelo; proceso/115, data/ambiente.json → sendas);
 ##   · pilas de recurso junto a lo que recibe depósitos, según lo guardado ahí;
 ##   · granjas que cambian con el cultivo (brote, verde, espiga, maduro; barbecho sin trabajar);
 ##   · tocones de los árboles talados;
@@ -16,7 +17,10 @@ var us := 0 # tiempo acumulado (µs) en render, para medir
 
 # Tierra pisada
 var _transito := PackedInt32Array()
-var _pintado := PackedByteArray() # escalón de tierra ya pintado (de 0 a 32)
+var _pintado := PackedByteArray() # escalón de senda ya pintado (de 0 a 32)
+var _activos := {} # --- proceso 115 --- píxel -> true: los que tienen tránsito (para que decaiga)
+var _t_decae := 0
+var _sendas := {}
 var _res := 0
 var _ultimo := {} # id -> índice del píxel del último muestreo
 var _t_pisada := 0
@@ -33,6 +37,7 @@ var _t_pilas := 0
 var _cultivo := {} # id -> [MeshInstance3D, ms trabajados, etapa dibujada]
 var _t_granjas := 0
 var _granjas: Array[int] = []
+var _frente := {} # --- proceso 109 --- id de la granja -> orden de cosecha (o -1)
 var _t_lista := 0
 var _mats := {} # color -> material
 
@@ -53,6 +58,7 @@ func setup(v: WorldView) -> void:
 	_res = sim.map.n * WorldView.SPLAT_RES
 	_transito.resize(_res * _res)
 	_pintado.resize(_res * _res)
+	_sendas = Ambiente.of(sim.skin).get("sendas", {})
 	_modo_banderas = CivMeshes.banderas_modo()
 	var tc: Dictionary = cfg.get("tocones", {})
 	_tocones = MultiMesh.new()
@@ -101,6 +107,7 @@ func olvidar(id: int) -> void:
 	_pilas.erase(id)
 	_niveles.erase(id)
 	_cultivo.erase(id)
+	_frente.erase(id)
 	_ultimo.erase(id)
 
 
@@ -117,11 +124,15 @@ func rehacer_cultivo(id: int) -> void:
 func render(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	var ms := _ms()
-	var pc: Dictionary = cfg.get("pisada", {})
-	var paso := int(pc.get("muestreo_ms", 250))
+	var pc := _sendas # --- proceso 115 --- (antes arte_base.json → pisada)
+	var paso := int(pc.get("muestreo_ms", 300))
 	if ms - _t_pisada >= paso:
 		_pisar(mini(4 * paso, ms - _t_pisada) * 1.0 / paso, pc)
 		_t_pisada = ms
+	var dpaso := int(pc.get("decae_ms", 4000))
+	if ms - _t_decae >= dpaso:
+		_decaer(mini(8 * dpaso, ms - _t_decae) * 1.0 / dpaso, pc)
+		_t_decae = ms
 	_t_subir += delta
 	if _sucio and _t_subir * 1000.0 >= float(pc.get("subir_ms", 2000)):
 		_t_subir = 0.0
@@ -149,23 +160,26 @@ func render(delta: float) -> void:
 
 # ---------------------------------------------------------------- Tierra pisada
 
-## Suma tránsito en el píxel de cada aldeano visible que se movió desde el muestreo anterior.
-## `k`: cuántos muestreos representa (con el juego rápido pasan varios entre cuadro y cuadro).
-## Barato: todo en arreglos empaquetados; la imagen se toca solo cuando un píxel sube un escalón
-## (1/32 de tierra), y se sube a la placa cada subir_ms.
+## Suma tránsito en el píxel de cada unidad visible que se movió desde el muestreo anterior (los
+## aldeanos al 100 %, el resto a militar_pct), y una parte en los ocho vecinos: el ancho mínimo de
+## la senda. `k`: cuántos muestreos representa (con el juego rápido pasan varios entre cuadro y
+## cuadro). Barato: todo en arreglos empaquetados; la imagen (canal A del splat) se toca solo cuando
+## un píxel cambia de escalón (1/32) y se sube a la placa cada subir_ms. Solo vista (proceso/115).
 func _pisar(k: float, pc: Dictionary) -> void:
 	var img: Image = view._splat_img
 	if img == null:
 		return
-	var suma := int(float(pc.get("por_paso", 4)) * k)
-	var vec := suma * int(pc.get("vecino_pct", 50)) / 100
-	var umbral := int(pc.get("umbral", 60))
-	var lleno := maxi(umbral + 1, int(pc.get("lleno", 700)))
-	var tope := int(float(pc.get("fuerza_pct", 72)) * 32.0 / 100.0) # en escalones de 1/32
-	var sr := WorldView.SPLAT_RES
+	var suma_a := int(float(pc.get("por_paso", 10)) * k)
+	var suma_m := suma_a * int(pc.get("militar_pct", 30)) / 100
+	var vpct := int(pc.get("vecino_pct", 45))
+	var tope := int(float(pc.get("lleno", 520)) * float(pc.get("tope_pct", 160)) / 100.0)
 	var res := _res
+	var sr := WorldView.SPLAT_RES
 	for e in sim.actives:
-		if not e.is_unit() or not e.def.has("tasa"):
+		if not e.is_unit():
+			continue
+		var suma := suma_a if e.def.has("tasa") else suma_m
+		if suma <= 0:
 			continue
 		var px := e.x * sr / 1000
 		var py := e.y * sr / 1000
@@ -178,22 +192,47 @@ func _pisar(k: float, pc: Dictionary) -> void:
 			continue
 		if (e.owner != view.local and view.fog_state(e) != 2) or sim.map.is_water(e.x / 1000, e.y / 1000):
 			continue
-		for j in 5:
-			var q := i + (0 if j == 0 else (1 if j == 1 else (-1 if j == 2 else (res if j == 3 else -res))))
-			var t := _transito[q] + (suma if j == 0 else vec)
+		var vec := suma * vpct / 100
+		for j in 9:
+			var d: Vector2i = _VEC[j]
+			var q: int = i + d.y * res + d.x
+			var t := mini(tope, _transito[q] + (suma if j == 0 else (vec if j < 5 else vec / 2)))
 			_transito[q] = t
-			if t <= umbral:
-				continue
-			var lv := mini(tope, tope * (t - umbral) / (lleno - umbral))
-			if lv <= _pintado[q]:
-				continue
-			_pintado[q] = lv
-			var c := img.get_pixel(q % res, q / res)
-			var r := float(lv) / 32.0
-			if r > c.r:
-				c.r = r
-				img.set_pixel(q % res, q / res, c)
-				_sucio = true
+			_activos[q] = true
+			_pintar(img, q, t, pc)
+
+
+const _VEC := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
+
+
+## El escalón de senda del píxel `q` con tránsito `t` (sube y baja).
+func _pintar(img: Image, q: int, t: int, pc: Dictionary) -> void:
+	var umbral := int(pc.get("umbral", 50))
+	var lleno := maxi(umbral + 1, int(pc.get("lleno", 520)))
+	var lv := 0 if t <= umbral else mini(32, 32 * (t - umbral) / (lleno - umbral))
+	if lv == _pintado[q]:
+		return
+	_pintado[q] = lv
+	var c := img.get_pixel(q % _res, q / _res)
+	c.a = float(lv) / 32.0
+	img.set_pixel(q % _res, q / _res, c)
+	_sucio = true
+
+
+## Lo que no se pisa se borra de a poco: cada decae_ms el tránsito pierde decae_pct (`k` pasos).
+func _decaer(k: float, pc: Dictionary) -> void:
+	var img: Image = view._splat_img
+	if img == null or _activos.is_empty():
+		return
+	var f := pow(1.0 - float(pc.get("decae_pct", 4)) / 100.0, k)
+	for q: int in _activos.keys():
+		var t := int(float(_transito[q]) * f)
+		if t < 2:
+			t = 0
+			_activos.erase(q)
+		_transito[q] = t
+		_pintar(img, q, t, pc)
 
 
 # ---------------------------------------------------------------- Pilas
@@ -258,6 +297,9 @@ func _dibujar_pila(d: SimEntity, v: Dictionary, res: String, lv: int, escalas: A
 # ---------------------------------------------------------------- Granjas
 
 func _revisar_granjas(dt: int, gr: Dictionary) -> void:
+	if Granjas.usar(): # --- proceso 109 --- el campo común con etapas atadas al alimento
+		_revisar_granjas_109(dt)
+		return
 	var ciclo := maxi(1, int(gr.get("ciclo_s", 90)) * 1000)
 	var altos: Array = gr.get("alto_pct", [25, 60, 90, 100])
 	var colores: Array = gr.get("color", ["8fbf5a", "5f9a3a", "a7a845", "d1a948"])
@@ -307,6 +349,75 @@ func _revisar_granjas(dt: int, gr: Dictionary) -> void:
 			c[2] = etapa
 			mi2.set_instance_shader_parameter("tinte", Color(str(colores[etapa]) if etapa >= 0 else str(gr.get("barbecho_color", "9a8a5a"))))
 			mi2.set_instance_shader_parameter("flor", 1.0 if etapa >= 2 else 0.0)
+
+
+## --- proceso 109 --- Etapas de las granjas (data/arte_granjas.json → etapas): en los campos que
+## se agotan (cantidad) por lo que queda; en los infinitos por el ciclo trabajado (lo cosechado).
+## La etapa va por instancia a las matas (Granjas.cultivo) y al suelo (la canopia de lejos).
+## Guarda el frente de la cosecha para la vista (el aldeano trabaja entre los surcos).
+func _revisar_granjas_109(dt: int) -> void:
+	var et: Dictionary = Granjas.cfg().get("etapas", {})
+	var ciclo := maxi(1, int(et.get("ciclo_s", 90)) * 1000)
+	var seco_ms := maxf(1.0, float(et.get("seco_s", 25)) * 1000.0)
+	var seco_max := float(et.get("seco_pct", 55)) / 100.0
+	_t_lista -= dt
+	if _t_lista <= 0:
+		_t_lista = 5000
+		_granjas.clear()
+		for e in sim.actives:
+			if e.is_building() and e.def.has("fuente"):
+				_granjas.append(e.id)
+	for id: int in _granjas:
+		var v: Dictionary = view.visuals.get(id, {})
+		var e: SimEntity = sim.by_id.get(id)
+		if v.is_empty() or e == null or not e.alive:
+			continue
+		# c: [matas, ms trabajados, ms sin trabajar, firma dibujada]
+		var c: Array = _cultivo.get(id, [])
+		if c.is_empty():
+			if not e.built:
+				continue
+			var mi := view.granja_cultivo(e)
+			(v["node"] as Node3D).add_child(mi)
+			c = [mi, 0, 0, ""]
+			_cultivo[id] = c
+		var f: SimEntity = sim.by_id.get(e.farmer) if e.farmer >= 0 else null
+		var trabajada: bool = f != null and f.alive and f.target == e.id
+		if trabajada:
+			c[1] = int(c[1]) + dt
+			c[2] = 0
+		else:
+			c[2] = int(c[2]) + dt
+		var u := 0.0
+		var cant := int(e.def.get("cantidad", 0))
+		if cant > 0:
+			u = 1.0 - float(e.amount) / float(cant)
+		else:
+			u = float(int(c[1]) % ciclo) / float(ciclo)
+		var st := Granjas.estado(u)
+		var seco := seco_max * clampf(float(c[2]) / seco_ms, 0.0, 1.0) if int(c[1]) > 0 or cant > 0 else 0.0
+		# Por dónde anda el que la trabaja: recorre las hileras mientras crece (carpe) y otra vez
+		# al cosechar, detrás del frente de la cosecha.
+		var md := float(et.get("madura", 0.55))
+		_frente[id] = (u / md if u < md else (u - md) / maxf(0.01, 1.0 - md)) if trabajada else -1.0
+		var firma := "%.3f|%.3f|%.3f|%.2f" % [st[0], st[1], st[2], seco]
+		if firma == String(c[3]):
+			continue
+		c[3] = firma
+		var geos: Array = [c[0], v.get("campo")]
+		for g: Variant in geos:
+			if g is GeometryInstance3D and is_instance_valid(g):
+				var gi := g as GeometryInstance3D
+				gi.set_instance_shader_parameter("crece", float(st[0]))
+				gi.set_instance_shader_parameter("madura", float(st[1]))
+				gi.set_instance_shader_parameter("cosecha", float(st[2]))
+				gi.set_instance_shader_parameter("seco", seco)
+
+
+## --- proceso 109 --- Orden de cosecha (0..1) de la granja `id` si alguien la está cosechando;
+## -1 si no (la vista deja al aldeano donde lo puso la simulación).
+func frente_cosecha(id: int) -> float:
+	return float(_frente.get(id, -1.0))
 
 
 func _mat(hex: String) -> StandardMaterial3D:

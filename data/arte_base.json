@@ -6,16 +6,6 @@
 		"escala_pct": 70,
 		"tipos_maqueta": ["centro", "cuartel", "establo", "campo_tiro", "taller", "fortaleza", "hito_economia", "hito_guerra", "mercado_neutral_feria", "mercado_neutral_puerto", "mercado_neutral_altura"]
 	},
-	"pisada": {
-		"_doc": "Tierra pisada por donde caminan los aldeanos (mapa de tránsito de la vista, en píxeles de mezcla del suelo: SPLAT_RES por casilla). Cada muestreo_ms suma por_paso en el píxel de cada aldeano que se mueve y vecino_pct de eso en los cuatro vecinos. Debajo de umbral no se ve; en lleno llega a fuerza_pct de tierra. La textura se sube cada subir_ms si cambió algo. Solo cuentan los aldeanos que el jugador ve.",
-		"muestreo_ms": 400,
-		"por_paso": 6,
-		"vecino_pct": 50,
-		"umbral": 60,
-		"lleno": 700,
-		"fuerza_pct": 72,
-		"subir_ms": 2000
-	},
 	"pilas": {
 		"_doc": "Pilas de recurso junto a lo que recibe depósitos, según lo guardado ahí: cada depósito suma lo que trae el aldeano y se gasta consumo_pct_min por minuto de juego. niveles: cuánto guardado hace falta para cada tamaño de pila (0 = sin pila). escala_pct por nivel. En los centros, centro_pct del tamaño. Se revisa cada revisar_ms.",
 		"niveles": [40, 150, 400, 900],

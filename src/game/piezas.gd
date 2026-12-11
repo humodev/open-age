@@ -95,6 +95,7 @@ class Malla:
 	var sts := {}
 	var mats := {}
 	var cur: SurfaceTool
+	var tangentes := false # --- proceso 109 --- para la normal de los surcos (granja_suelo.gdshader)
 
 	func usar(mat: Material) -> void:
 		var key := mat.get_instance_id()
@@ -131,6 +132,8 @@ class Malla:
 	func commit() -> ArrayMesh:
 		var mesh := ArrayMesh.new()
 		for key in sts:
+			if tangentes:
+				(sts[key] as SurfaceTool).generate_tangents()
 			(sts[key] as SurfaceTool).commit(mesh)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, mats[key])
 		return mesh
@@ -754,7 +757,7 @@ static func suelo_campo(e: SimEntity, ter: Dictionary, x: float, z: float) -> fl
 
 ## Campo de una granja: suelo arado que sigue el terreno (o las terrazas del andén, con sus muros
 ## de pirca).
-static func campo(e: SimEntity, civ: String, o: Vector3) -> ArrayMesh:
+static func campo(e: SimEntity, civ: String, o: Vector3, mat_suelo: Material = null) -> ArrayMesh:
 	var m := Malla.new()
 	m.o = o
 	var cfgc: Dictionary = cfg()["campos"]
@@ -765,7 +768,8 @@ static func campo(e: SimEntity, civ: String, o: Vector3) -> ArrayMesh:
 	# Andén: los surcos van a lo largo de la terraza (de través al eje que sube).
 	if anden:
 		eje = 1 - eje
-	m.usar(mat_campo(_cm(cfgc["surcos_cm"]), agua))
+	m.usar(mat_suelo if mat_suelo != null else mat_campo(_cm(cfgc["surcos_cm"]), agua)) # --- proceso 109 --- el de las granjas
+	m.tangentes = mat_suelo != null
 	var ins := 0.04
 	var res := 6
 	var nx := e.w * res

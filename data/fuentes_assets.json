@@ -7,7 +7,7 @@
   "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
   "OpenGameArt": "https://opengameart.org (licencia de cada página, verificada al bajar)"
  },
- "fuentes": [
+ "fuentes": [{"tipo": "textura_campo", "id": "farm_soil", "sitio": "Poly Haven", "autor": "Amal Kumar", "licencia": "CC0-1.0", "url": "https://polyhaven.com/a/farm_soil", "usa": ["assets/generados/materiales/campo_tierra.jpg"], "clase": "campo_tierra", "bajar": "polyhaven_textura"}, 
   {
    "tipo": "textura",
    "id": "japanese_stone_wall",
@@ -406,7 +406,12 @@
    "url": "https://opengameart.org/content/100-cc0-sfx",
    "usa": [
     "assets/audio/grabado/golpe_cuerpo_2.ogg",
-    "assets/audio/grabado/golpe_cuerpo_3.ogg"
+    "assets/audio/grabado/golpe_cuerpo_3.ogg",
+    "assets/audio/jugo/orden_refugio_1.ogg",
+    "assets/audio/jugo/aparece_1.ogg",
+    "assets/audio/jugo/aparece_2.ogg",
+    "assets/audio/jugo/caida_2.ogg",
+    "assets/audio/jugo/caida_3.ogg"
    ],
    "bajar": null
   },
@@ -420,7 +425,11 @@
    "usa": [
     "assets/audio/grabado/derrumbe_1.ogg",
     "assets/audio/grabado/derrumbe_2.ogg",
-    "assets/audio/grabado/trabajo_martillo_bucle.ogg"
+    "assets/audio/grabado/trabajo_martillo_bucle.ogg",
+    "assets/audio/jugo/orden_juntar_2.ogg",
+    "assets/audio/jugo/orden_construir_1.ogg",
+    "assets/audio/jugo/orden_construir_2.ogg",
+    "assets/audio/jugo/orden_refugio_2.ogg"
    ],
    "bajar": null
   },
@@ -559,6 +568,40 @@
    "url": "https://opengameart.org/content/crickets-ambient-noise-loopable",
    "usa": [
     "assets/audio/grabado/ambiente_sabana_loop.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "rpg-sound-pack",
+   "sitio": "OpenGameArt",
+   "autor": "artisticdude",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/rpg-sound-pack",
+   "usa": [
+    "assets/audio/jugo/orden_mover_1..3.ogg",
+    "assets/audio/jugo/orden_atacar_1..3.ogg",
+    "assets/audio/jugo/orden_juntar_1.ogg",
+    "assets/audio/jugo/aparece_1.ogg",
+    "assets/audio/jugo/aparece_2.ogg",
+    "assets/audio/jugo/entrega_1.ogg",
+    "assets/audio/jugo/entrega_2.ogg"
+   ],
+   "bajar": null
+  },
+  {
+   "tipo": "audio",
+   "id": "68-workshop-sounds",
+   "sitio": "OpenGameArt",
+   "autor": "bart",
+   "licencia": "CC0-1.0",
+   "url": "https://opengameart.org/content/68-workshop-sounds",
+   "usa": [
+    "assets/audio/jugo/caida_1.ogg",
+    "assets/audio/jugo/arma_madera_1.ogg",
+    "assets/audio/jugo/arma_madera_2.ogg",
+    "assets/audio/jugo/arma_metal_1.ogg",
+    "assets/audio/jugo/arma_metal_2.ogg"
    ],
    "bajar": null
   },

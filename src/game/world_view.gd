@@ -36,6 +36,9 @@ var _fx: Array[Dictionary] = [] # proyectiles, marcadores, muertes, polvo
 ## Lo que se oye del combate a la vista: tipo (golpe, tiro, impacto, edificio, muerte, derrumbe),
 ## clase (material del golpe o del edificio, clase del tiro) y dónde. audio.gd lo escucha.
 signal sonido_combate(tipo: String, clase: String, pos: Vector3)
+## --- proceso/113 --- Un impacto grande a la vista (asedio que cae, edificio que se derrumba): la cámara
+## lo recibe y tiembla apenas si está cerca (RtsCamera.sacudir; data/vista_combate.json → jugo.sacudida).
+signal sacudida(pos: Vector3, clase: String)
 var efectos: EfectosCombate
 var _visto := {} # id -> true: edificios ajenos que el jugador ya vio (los otros no salen en la niebla)
 var _fantasmas := {} # id -> {node, rect, owner}: edificios que cayeron sin que se viera, como recuerdo
@@ -606,15 +609,18 @@ func _build_splat() -> void:
 			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
 				if map.is_water(tx + d.x, ty + d.y):
 					wet = maxf(wet, 1.0 - (absf(d.x) + absf(d.y)) * 0.3)
-			_splat_img.set_pixel(x, y, Color(0.0, wet, clampf(dry + map.h_at(tx, ty) * 0.12, 0.0, 1.0), 1.0))
-	# Tierra pisada alrededor de cada base inicial.
+			# --- proceso 115 --- A: las sendas que forma el tránsito (BaseLinda), de cero.
+			_splat_img.set_pixel(x, y, Color(0.0, wet, clampf(dry + map.h_at(tx, ty) * 0.12, 0.0, 1.0), 0.0))
+	# Tierra pisada alrededor de cada base inicial (y el pasto gastado alrededor: proceso 115).
 	for b in sim.bases.slice(0, sim.players.size()):
+		_paint_wear(Vector2(b.x + 2, b.y + 2), 6.5)
 		_paint_dirt(Vector2(b.x + 2, b.y + 2), 6.5, 0.85)
 	_splat_tex = ImageTexture.create_from_image(_splat_img)
 	ground_mat.set_shader_parameter("splat", _splat_tex)
 	# Segunda mezcla: R manchas de pasto alto (las mismas que usa el detalle), G pedregal
 	# al pie de los peñascos.
-	var img2 := Image.create(res, res, false, Image.FORMAT_RG8)
+	var img2 := Image.create(res, res, false, Image.FORMAT_RGBA8)
+	var cerca := _cerca_de_recursos(res) # --- proceso 115 --- B cascajo, A suelo desnudo
 	var lush := DetalleSuelo.lush_noise(sim.skin)
 	var lush_k := Ambiente.pct(Ambiente.of(sim.skin)["detalle"]["pasto_alto"])
 	var rocks: Array[Vector2i] = []
@@ -639,8 +645,60 @@ func _build_splat() -> void:
 			var l := DetalleSuelo.lush_at(lush, fx, fy, lush_k)
 			if map.is_water(int(fx), int(fy)):
 				l = 0.0
-			img2.set_pixel(x, y, Color(l, scree[int(fy) * n + int(fx)], 0.0))
+			var i2 := y * res + x
+			img2.set_pixel(x, y, Color(l, scree[int(fy) * n + int(fx)], cerca[0][i2], cerca[1][i2]))
 	ground_mat.set_shader_parameter("splat2", ImageTexture.create_from_image(img2))
+
+
+## --- proceso 115 --- Cascajo (alrededor de la piedra y la riqueza) y suelo desnudo (junto a árboles
+## y bayas), en píxeles de mezcla: [PackedFloat32Array cascajo, PackedFloat32Array desnudo].
+## Solo la vista: se arma una vez con los recursos del principio (data/ambiente.json → mosaico).
+func _cerca_de_recursos(res: int) -> Array:
+	var mo: Dictionary = Ambiente.of(sim.skin).get("mosaico", {})
+	var out := []
+	for k: String in ["cascajo", "desnudo"]:
+		var a := PackedFloat32Array()
+		a.resize(res * res)
+		var c: Dictionary = mo.get(k, {})
+		var tipos: Array = c.get("tipos", [])
+		var r := float(c.get("radio_casillas", 2.0))
+		if not tipos.is_empty() and float(c.get("fuerza", 0)) > 0.0:
+			var sr := float(SPLAT_RES)
+			var rp := int(ceil(r * sr))
+			for e in sim.entities:
+				if not e.is_resource() or not tipos.has(e.type):
+					continue
+				var cx := e.x / 1000.0 * sr
+				var cy := e.y / 1000.0 * sr
+				var rr := r * (0.75 + 0.5 * float(_hash(e.id) % 100) / 100.0) * sr
+				for y in range(maxi(0, int(cy) - rp - 1), mini(res, int(cy) + rp + 2)):
+					for x in range(maxi(0, int(cx) - rp - 1), mini(res, int(cx) + rp + 2)):
+						var d := Vector2(x + 0.5 - cx, y + 0.5 - cy).length() / rr
+						if d < 1.0:
+							var q := y * res + x
+							a[q] = maxf(a[q], 1.0 - d * d)
+		out.append(a)
+	return out
+
+
+## --- proceso 115 --- Pasto gastado (más seco) en un anillo más ancho que la tierra pisada: sube el
+## canal B (pasto seco) del splat (ambiente.json → mosaico.desgaste).
+func _paint_wear(c: Vector2, r_dirt: float) -> void:
+	var dg: Dictionary = Ambiente.of(sim.skin).get("mosaico", {}).get("desgaste", {})
+	var k := Ambiente.pct(dg.get("fuerza_pct", 0))
+	if k <= 0.0:
+		return
+	var r := r_dirt * Ambiente.pct(dg.get("radio_pct", 175))
+	var res := _splat_img.get_width()
+	var sr := float(SPLAT_RES)
+	for y in range(maxi(0, int((c.y - r) * sr)), mini(res, int((c.y + r) * sr) + 1)):
+		for x in range(maxi(0, int((c.x - r) * sr)), mini(res, int((c.x + r) * sr) + 1)):
+			var d := Vector2(x / sr, y / sr).distance_to(c) / r
+			if d > 1.0:
+				continue
+			var px := _splat_img.get_pixel(x, y)
+			px.b = maxf(px.b, minf(1.0, px.b + k * (1.0 - d * d)))
+			_splat_img.set_pixel(x, y, px)
 
 
 ## Pinta tierra pisada en un círculo (centro y radio en casillas).
@@ -673,6 +731,7 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 	# Muros, puertas, caminos y campos siguen el suelo: no lo aplanan (proceso/64).
 	if not e.def.get("transitable", false) and Piezas.clase(e.def) == Piezas.Clase.NADA:
 		_flatten_footprint(e)
+		_paint_wear(Vector2(e.tx + e.w / 2.0, e.ty + e.h / 2.0), maxf(e.w, e.h) * 0.85 + 0.8) # --- proceso 115 ---
 		_paint_dirt(Vector2(e.tx + e.w / 2.0, e.ty + e.h / 2.0), maxf(e.w, e.h) * 0.85 + 0.8, 0.9 if e.capital else 0.75)
 		if _splat_tex != null:
 			_splat_tex.update(_splat_img)
@@ -957,6 +1016,7 @@ func _build_crags() -> void:
 	mmi.multimesh = mm
 	mmi.lod_bias = 0.3 # el peñasco generado tiene más polígonos que la caja procedural
 	add_child(mmi)
+	_penascos = mmi # --- proceso 115 --- la niebla también los tapa (era la «línea clara» de proceso/110)
 
 
 func _build_resources() -> void:
@@ -1749,6 +1809,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	var team := Palette.team(e.owner)
 	var model: Node3D = null
 	v.erase("obra")
+	v["ruina"] = EstadoEdificio.familias_de(_modelo_de(e.owner, e.type), _civ_de(e.owner)) # --- proceso/114 ---
 	# --- animación pulida (proceso/71) --- en obra, el modelo local con cimiento, andamio y telas
 	var obra_local: bool = not e.built and Pulido.obra_local() and not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)) \
 			and _modelo_de(e.owner, e.type) != "" and not (cfg.get("sin_modelo", []) as Array).has(e.type)
@@ -1776,7 +1837,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			model.scale.y *= k * alto
 			outer.add_child(model)
 			if obra_local: # --- animación pulida ---
-				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg)
+				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg, _civ_de(e.owner), e.id)
 				(v["node"] as Node3D).add_child(outer)
 				v["struct"] = outer
 				return
@@ -1807,8 +1868,16 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			var cuts: Array = CivMeshes.arte().get("obra", {}).get("corte_pct", [14, 50, 82])
 			var top := fin.get_aabb().end.y
 			var cut := top * float(cuts[clampi(stage, 0, cuts.size() - 1)]) / 100.0
+			var linea: bool = e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)
+			# --- proceso/114 --- la maqueta también sube de a poco, con andamio y tierra (como los modelos)
+			if Pulido.obra_local() and not linea:
+				mi.mesh = fin
+				v["obra"] = Pulido.obra(outer, mi, stage, e.w, e.h, cfg, _civ_de(e.owner), e.id)
+				(v["node"] as Node3D).add_child(outer)
+				v["struct"] = outer
+				return
 			mi.mesh = Meshes.clip_below(fin, cut)
-			if not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)):
+			if not linea:
 				var ex := MeshInstance3D.new()
 				ex.mesh = CivMeshes.obra(stage, e.w, e.h, cut * k, cfg)
 				outer.add_child(ex)
@@ -1829,6 +1898,7 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 	var o := to_world(e.x, e.y)
 	var civ := _civ_de(e.owner)
 	var obra := 1.0
+	v.erase("obra")
 	if not e.built:
 		var cuts: Array = CivMeshes.arte().get("obra", {}).get("corte_pct", [14, 50, 82])
 		obra = float(cuts[clampi(int(look.substr(1, 1)), 0, cuts.size() - 1)]) / 100.0
@@ -1836,15 +1906,25 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 		Piezas.Clase.MURO:
 			var con := _conexiones(Vector2i(e.tx, e.ty), cls, e.owner)
 			var st := Piezas.estilo_muro(e.def, civ)
+			v["ruina"] = EstadoEdificio.familias_de("", civ, str(st.get("estilo", ""))) # --- proceso/114 ---
 			if MurallaKit.usar(st): # --- proceso 100 --- kit modular (piedra por piedra, de Blender)
-				outer.add_child(MurallaKit.armar(e, con, st, CivMeshes.pieza_muro(e.def), Palette.team(e.owner), o, obra))
+				var pz := CivMeshes.pieza_muro(e.def)
+				# --- proceso/114 --- en obra, entero y levantado de a poco (Pulido.revelar); torres y puertas con andamio
+				outer.add_child(MurallaKit.armar(e, con, st, pz, Palette.team(e.owner), o, 1.0 if not e.built and Pulido.obra_local() else obra))
+				if not e.built and Pulido.obra_local():
+					var con_andamio := (EstadoEdificio.sec("obra").get("piezas_con_andamio", []) as Array).has(pz)
+					v["obra"] = Pulido.obra_pieza(outer, int(look.substr(1, 1)), civ, e.id, con_andamio)
 			else:
 				var mi := MeshInstance3D.new()
 				mi.mesh = Piezas.muro(e, con, civ, Palette.team(e.owner), o, obra)
 				outer.add_child(mi)
 		Piezas.Clase.CAMPO:
 			var mi := MeshInstance3D.new()
-			mi.mesh = Piezas.campo(e, civ, o)
+			if Granjas.usar(): # --- proceso 109 --- el campo común (y el arrozal y el andén)
+				mi.mesh = Granjas.campo(e, civ, sim.skin, o)
+				v["campo"] = mi
+			else:
+				mi.mesh = Piezas.campo(e, civ, o)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if not e.def.get("permite_ladera", false) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			outer.add_child(mi)
 		Piezas.Clase.CAMINO:
@@ -1890,6 +1970,7 @@ func _refrescar_vecinos(t: Vector2i) -> void:
 		if o == null or v.is_empty() or Piezas.clase(o.def) != Piezas.Clase.MURO:
 			continue
 		_build_struct(o, v, v["look"])
+		v["sig"] = -1 # --- proceso/114 --- el próximo tick le vuelve a poner la capa del daño
 
 
 ## Se fue una pieza de muro o camino: los vecinos se sueltan.
@@ -2020,6 +2101,16 @@ static func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 ## Matas del cultivo de un campo, cada una sobre su suelo (BaseLinda las hace crecer).
 func cultivo_de(e: SimEntity) -> Mesh:
 	return Piezas.cultivo(e, _civ_de(e.owner), (visuals[e.id]["node"] as Node3D).position)
+
+
+## --- proceso 109 --- Matas de una granja (Granjas.cultivo): una MultiMesh sobre su suelo.
+func granja_cultivo(e: SimEntity) -> MultiMeshInstance3D:
+	return Granjas.cultivo(e, _civ_de(e.owner), (visuals[e.id]["node"] as Node3D).position)
+
+
+## --- proceso 109 --- Frente de la cosecha de una granja: [punto, dirección de la hilera].
+func granja_frente(e: SimEntity, orden: float) -> Array:
+	return Granjas.frente(e, _civ_de(e.owner), orden)
 
 
 static var _tint_cache := {}
@@ -2226,6 +2317,7 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 					var aa: Dictionary = EfectosCombate.cfg().get("asedio_area", {})
 					efectos.polvo(c, Color(Palette.DIRT, 0.8), int(aa.get("polvo_nubes", 7)), float(aa.get("polvo_tam", 0.55)), rr * 0.7)
 					sonido_combate.emit("impacto", "asedio", c)
+					sacudida.emit(c, "asedio") # --- proceso/113 ---
 			# --- proceso/97 (A4) --- carga: polvo al pegar y el golpe fuerte; el lancero que la frena;
 			# el pisotón del elefante: polvo en el círculo
 			"carga", "carga_frenada", "pisoton":
@@ -2235,6 +2327,8 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 				if not v.is_empty():
 					v["pop"] = 1.0
 					v["sig"] = -1 # --- proceso 79 --- se redibuja en el próximo tick
+			"trained": # --- proceso/113 --- la unidad que sale: polvo a los pies
+				_aparece(sim.by_id.get(ev["id"]))
 			"deposit":
 				base_linda.deposito(ev) # --- fluidez 7 ---
 
@@ -2315,6 +2409,8 @@ func _publicar(pre: Dictionary) -> void:
 			v["arriba"] = e.muro >= 0
 			v["cur"] = to_world(e.x, e.y, _alto_adarve(e)) # --- proceso/97 --- de pie sobre el muro
 		_foto_unidad(e, v)
+		if e.carry_src == "granja" or v.has("off_granja"): # --- proceso 109 ---
+			_entre_surcos(e, v)
 		_unidades.append(v)
 	var t1 := Time.get_ticks_usec()
 	us_pub[0] += t1 - t0
@@ -2453,6 +2549,40 @@ func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
 				v["mira"] = to_world(t.x, t.y)
 
 
+## --- proceso 109 --- El que trabaja una granja anda entre los surcos: la figura va al frente de
+## lo que carpe o cosecha (BaseLinda.frente_cosecha, Granjas.frente) a paso corto, en saltos de un
+## cuarto de hilera, y mira a lo largo de la hilera. Solo imagen: la simulación lo deja donde está;
+## al irse, la figura vuelve a su lugar al mismo paso.
+func _entre_surcos(e: SimEntity, v: Dictionary) -> void:
+	var off: Vector3 = v.get("off_granja", Vector3.ZERO)
+	var quiere := Vector3.ZERO
+	var dir := Vector3.ZERO
+	if e.anchored and e.order == O.GATHER and e.target >= 0 and Granjas.usar():
+		var t: SimEntity = sim.by_id.get(e.target)
+		if t != null and t.is_building() and t.def.has("fuente"):
+			var orden := base_linda.frente_cosecha(t.id)
+			if orden >= 0.0:
+				var pasos := 4.0 * 8.0 # saltos por hilera × hileras (aprox.)
+				var fr := granja_frente(t, floorf(orden * pasos) / pasos)
+				var p: Vector3 = fr[0]
+				quiere = Vector3(p.x - e.x / P, 0.0, p.z - e.y / P)
+				dir = fr[1]
+	if off == quiere and quiere == Vector3.ZERO:
+		v.erase("off_granja")
+		return
+	var vel := float(Granjas.cfg().get("aldeano", {}).get("paso_casillas_s", 1.2))
+	off = off.move_toward(quiere, vel * sim.tick_ms / 1000.0)
+	if off.length_squared() < 0.000001 and quiere == Vector3.ZERO:
+		v.erase("off_granja")
+		v["cur"] = to_world(e.x, e.y)
+		return
+	v["off_granja"] = off
+	v["cur"] = to_world(e.x + int(off.x * P), e.y + int(off.z * P))
+	v["sx"] = -1 # que la posición se vuelva a medir en el próximo tick
+	if dir != Vector3.ZERO:
+		v["mira"] = v["cur"] + dir
+
+
 ## ¿Cerca de lo que ve la cámara? (con margen de sobra: la cámara se mueve entre tick y tick)
 func _cerca_de_pantalla(p: Vector3) -> bool:
 	for pl: Plane in _planos_pub:
@@ -2518,9 +2648,12 @@ func _on_died(id: int, ev: Dictionary = {}) -> void:
 	if v["kind"] == "unit" and node.visible:
 		var por := int(ev.get("by", -1))
 		efectos.baja(node.position, int(v.get("owner", -1)) == local, int(v.get("owner", -1)) == local or por == local)
-		sonido_combate.emit("muerte", "", node.position)
+		# --- proceso/113 --- con el material del arma que suelta (sin gritos: cae el cuerpo y el arma)
+		var am: Dictionary = EfectosCombate.cfg().get("golpe", {}).get("arma_material", {})
+		sonido_combate.emit("muerte", str(am.get(_arma(v), "")), node.position)
 	elif v["kind"] == "building" and (not fog_on or node.visible):
 		sonido_combate.emit("derrumbe", "", node.position)
+		sacudida.emit(node.position, "derrumbe") # --- proceso/113 ---
 	# --- fin proceso 72 ---
 	# --- animación pulida (proceso/71) --- el cuerpo queda y se desvanece; el edificio se derrumba
 	pulido.view = self
@@ -2606,6 +2739,8 @@ func _on_hit(ev: Dictionary) -> void:
 				pb = (vr["node"] as Node3D).position - dir * 0.18 + Vector3(0, 0.75 * _unit_k, 0)
 			if b_visto:
 				efectos.golpe(pb, "madera" if mat == "ariete" else mat, dir, 1.6 if mat == "ariete" else 1.0)
+				if b.is_unit() and not b.def.get("solo_edificios", false) and b.fn != "asedio": # --- proceso/113 --- (opcional)
+					efectos.sangre(pb, dir)
 			sonido_combate.emit("golpe", mat, pb)
 	# Reacción del que recibe el golpe (gente animada).
 	if not vr.is_empty() and (vr.has("anim") or vr.has("cuad")):
@@ -2648,9 +2783,14 @@ func fantasmas() -> Array:
 func _niebla_params(m: ShaderMaterial) -> void:
 	if m == null:
 		return
-	var nb: Dictionary = EfectosCombate.cfg().get("niebla", {})
+	var nb := niebla_cfg()
 	if nb.is_empty():
 		return
+	if not _mats_niebla.has(m): # --- proceso 115 --- para rehacerlos si cambia el estilo
+		_mats_niebla.append(m)
+	m.set_shader_parameter("niebla_borde2", float(nb.get("borde_ancho", 0.0)))
+	m.set_shader_parameter("niebla_anim", float(nb.get("animacion", 0.0)))
+	m.set_shader_parameter("niebla_linea", float(nb.get("linea_mapa", 0.3)))
 	m.set_shader_parameter("niebla_ruido", ground_mat.get_shader_parameter("noise_tex"))
 	m.set_shader_parameter("niebla_sat", float(nb.get("saturacion", 0.22)))
 	m.set_shader_parameter("niebla_valor", float(nb.get("valor", 0.56)))
@@ -2664,6 +2804,29 @@ func _niebla_params(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("niebla_velo_k", float(nb.get("veladura_k", 0.55)))
 	m.set_shader_parameter("niebla_velo_r", float(nb.get("veladura_casillas", 3.0)))
 # --- fin proceso 72 ---
+
+
+# --- proceso 115 --- (niebla como el AoE4) estilos de la niebla
+var _mats_niebla: Array[ShaderMaterial] = []
+## Sube al cambiar el estilo de la niebla (el minimapa lo mira para cambiar su color).
+static var niebla_ver := 0
+
+
+## La niebla de data/vista_combate.json con el estilo elegido encima (Graficos.niebla_estilo).
+static func niebla_cfg() -> Dictionary:
+	var nb: Dictionary = EfectosCombate.cfg().get("niebla", {})
+	var k := Graficos.niebla_estilo if Graficos.niebla_estilo != "" else str(nb.get("estilo_inicial", ""))
+	var est: Dictionary = (nb.get("estilos", {}) as Dictionary).get(k, {})
+	return Ambiente._merge(nb, est) if not est.is_empty() else nb
+
+
+## Cambió el estilo de la niebla: se rehacen los materiales, el recuerdo y el minimapa.
+func aplicar_niebla() -> void:
+	for m in _mats_niebla:
+		_niebla_params(m)
+	Meshes.fog_overlay_params()
+	niebla_ver += 1
+# --- fin proceso 115 ---
 
 
 # --- esport 1a ---
@@ -2803,7 +2966,7 @@ func destello(e: SimEntity, color: Color) -> bool:
 	mi.position = to_world(e.x, e.y, 0.06)
 	add_child(mi)
 	_fx.append({"kind": "destello", "node": mi, "t": 0.0, "dur": float(d.get("dur_s", 0.45)), "mat": m,
-		"color": color, "id": e.id, "n": int(d.get("parpadeos", 2))})
+		"color": color, "id": e.id, "n": int(d.get("parpadeos", 2)) if Opciones.destellos else 0}) # --- proceso/113 --- sin parpadeo
 	return true
 
 
@@ -2846,6 +3009,22 @@ func _polvo_claro() -> void:
 	var f: Dictionary = _fx[_fx.size() - 1]
 	f["t"] = 0.15
 	(f["mat"] as StandardMaterial3D).albedo_color = Color(Palette.DIRT.lerp(Color.WHITE, 0.45), 0.7)
+
+
+## --- proceso/113 --- La unidad que sale de su edificio: unas nubecitas a los pies, si se ve.
+func _aparece(e: SimEntity) -> void:
+	var d: Dictionary = EfectosCombate.cfg().get("jugo", {}).get("aparece", {})
+	if e == null or not e.is_unit() or not bool(d.get("activo", true)) or fog_state(e) != 2:
+		return
+	var p := to_world(e.x, e.y, 0.1)
+	if not _cerca_de_pantalla(p):
+		return
+	efectos.polvo(p, EfectosCombate.col(d.get("polvo", "#a8916c"), 0.7), int(d.get("polvo_nubes", 4)), float(d.get("polvo_tam", 0.38)), float(d.get("polvo_radio", 0.35)))
+	jugo_cuenta["aparece"] = int(jugo_cuenta.get("aparece", 0)) + 1
+
+
+## Cuántas veces salió cada efecto del jugo (las pruebas lo leen).
+var jugo_cuenta := {}
 
 
 ## Cuántos efectos de un tipo hay vivos (el autotest lo lee).
@@ -2939,6 +3118,8 @@ func dibujar(alpha: float, delta: float) -> void:
 	us_edificios += Time.get_ticks_usec() - tb
 	_render_rally()
 	_render_fx(delta)
+	pulido.view = self
+	EstadoEdificio.vista = self # --- proceso/114 ---
 	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_focos() # --- proceso 72 ---
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
@@ -3056,6 +3237,8 @@ func _render_fog(delta: float) -> void:
 		var todos: Array = []
 		todos.append_array(_trees)
 		todos.append_array(_bushes)
+		if _penascos != null:
+			todos.append(_penascos)
 		for mmi: MultiMeshInstance3D in todos:
 			# --- realismo 2 (proceso/78) --- la vegetación de tarjetas hace su niebla en su sombreador
 			if mmi.multimesh.mesh.has_meta("tarjetas"):
@@ -3088,6 +3271,7 @@ func _render_fog(delta: float) -> void:
 
 # --- proceso 72 ---
 var _paisaje_niebla := false
+var _penascos: MultiMeshInstance3D # --- proceso 115 ---
 
 
 ## Aro rojo sobre el blanco de lo que tenés elegido (la orden de atacar en curso), como AoE4.
@@ -3324,7 +3508,10 @@ func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 	var look := _look(e)
 	if look != v["look"] and fs == 2:
 		var aged := e.built and str(v["look"]).begins_with("f")
+		var termino := e.built and str(v["look"]).begins_with("o") and Piezas.clase(e.def) == Piezas.Clase.NADA
 		_build_struct(e, v, look)
+		if termino: # --- proceso/114 --- se va el andamio con una ronda de polvo
+			EstadoEdificio.polvo_fin(v["node"], e.w, e.h)
 		if aged:
 			v["pop"] = 0.7
 	var struct: Node3D = v["struct"]
@@ -3332,10 +3519,14 @@ func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 		v["fog_drawn"] = fs
 		var ov := Meshes.fog_overlay() if fs == 1 else null
 		_each_geo(struct, func(g: GeometryInstance3D) -> void: g.material_overlay = ov)
+		v.erase("danio_capa") # --- proceso/114 --- la capa del daño se vuelve a poner encima
 	if v.has("obra") and not e.built: # --- animación pulida --- el modelo sube con la obra
 		Pulido.revelar(v["obra"], 100.0 * float(e.progress) / float(maxi(1, e.build_time)))
-	if fs == 2 and Piezas.clase(e.def) == Piezas.Clase.NADA:
-		Pulido.danio(v, e, struct) # --- animación pulida --- humo y fuego
+	var cls_d := Piezas.clase(e.def)
+	if fs == 2 and cls_d == Piezas.Clase.NADA:
+		Pulido.danio(v, e, struct) # --- animación pulida (proceso/114: grietas, hollín, humo, fuego y restos) ---
+	elif fs == 2 and cls_d == Piezas.Clase.MURO:
+		Pulido.danio(v, e, struct, true)
 	# --- rendimiento 70 --- la escala se escribe solo si cambia: cada escritura avisa a todas las
 	# piezas del edificio (un recinto tiene decenas) y con cientos de edificios era lo más caro.
 	found.visible = not e.built
@@ -3515,3 +3706,26 @@ func aplicar_suelo_ambiente() -> void:
 	ground_mat.set_shader_parameter("suelo_sat", Ambiente.pct(su.get("saturacion", 100)))
 	ground_mat.set_shader_parameter("suelo_calvas", Ambiente.pct(su.get("calvas", 0)))
 	ground_mat.set_shader_parameter("lecho_valor", Ambiente.pct(su.get("lecho", 100)))
+	# --- proceso 115 --- suelo en mosaico, cascajo, suelo desnudo y sendas (ambiente.json → mosaico, sendas)
+	var mo: Dictionary = Ambiente.of(sim.skin).get("mosaico", {})
+	var k4 := Vector4.ZERO
+	var v4 := Vector4.ONE
+	var nombres := ["humeda", "arena", "musgo", "ocre"]
+	for i in 4:
+		var mi: Dictionary = mo.get(nombres[i], {})
+		k4[i] = Ambiente.pct(mi.get("pct", 0))
+		v4[i] = Ambiente.pct(mi.get("valor", 100))
+		ground_mat.set_shader_parameter("mos_" + nombres[i], Ambiente.col(mi.get("color", "ffffff")))
+	ground_mat.set_shader_parameter("mos_k", k4)
+	ground_mat.set_shader_parameter("mos_v", v4)
+	ground_mat.set_shader_parameter("mos_escala", 1.0 / maxf(4.0, float(mo.get("tam_casillas", 34))))
+	ground_mat.set_shader_parameter("mos_borde", Ambiente.pct(mo.get("borde_pct", 14)))
+	for k: String in ["cascajo", "desnudo"]:
+		var c: Dictionary = mo.get(k, {})
+		var pre := "casc" if k == "cascajo" else "desn"
+		ground_mat.set_shader_parameter(pre + "_col", Ambiente.col(c.get("color", "ffffff")))
+		ground_mat.set_shader_parameter(pre + "_k", Ambiente.pct(c.get("fuerza", 0)))
+	var se: Dictionary = Ambiente.of(sim.skin).get("sendas", {})
+	ground_mat.set_shader_parameter("senda_col", Ambiente.col(se.get("color", "ffffff")))
+	ground_mat.set_shader_parameter("senda_k", Ambiente.pct(se.get("fuerza", 0)))
+	ground_mat.set_shader_parameter("senda_umbral", Ambiente.pct(se.get("umbral_suelo", 16)))

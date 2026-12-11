@@ -1,0 +1,209 @@
+[
+ {
+  "archivo": "assets/audio/jugo/orden_mover_1.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -23.9,
+  "pico_dbfs": -4.5,
+  "duracion_s": 0.35,
+  "bytes": 6457
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_mover_2.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -6.2,
+  "duracion_s": 0.31,
+  "bytes": 6072
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_mover_3.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.3,
+  "pico_dbfs": -6.3,
+  "duracion_s": 0.39,
+  "bytes": 6785
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_atacar_1.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -23.8,
+  "pico_dbfs": -3.2,
+  "duracion_s": 0.29,
+  "bytes": 5669
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_atacar_2.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -23.8,
+  "pico_dbfs": -3.8,
+  "duracion_s": 0.29,
+  "bytes": 5657
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_atacar_3.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -23.9,
+  "pico_dbfs": -5.1,
+  "duracion_s": 0.29,
+  "bytes": 5677
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_juntar_1.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -6.2,
+  "duracion_s": 0.24,
+  "bytes": 5714
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_juntar_2.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -7.3,
+  "duracion_s": 0.37,
+  "bytes": 6733
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_construir_1.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.0,
+  "pico_dbfs": -6.2,
+  "duracion_s": 0.29,
+  "bytes": 5495
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_construir_2.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -23.7,
+  "pico_dbfs": -5.8,
+  "duracion_s": 0.23,
+  "bytes": 5179
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_refugio_1.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -5.3,
+  "duracion_s": 0.4,
+  "bytes": 6615
+ },
+ {
+  "archivo": "assets/audio/jugo/orden_refugio_2.ogg",
+  "categoria": "orden",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -3.0,
+  "duracion_s": 0.34,
+  "bytes": 6144
+ },
+ {
+  "archivo": "assets/audio/jugo/aparece_1.ogg",
+  "categoria": "aparece",
+  "meta_lufs": -24.0,
+  "lufs": -24.1,
+  "pico_dbfs": -5.9,
+  "duracion_s": 0.36,
+  "bytes": 6272
+ },
+ {
+  "archivo": "assets/audio/jugo/aparece_2.ogg",
+  "categoria": "aparece",
+  "meta_lufs": -24.0,
+  "lufs": -24.3,
+  "pico_dbfs": -6.1,
+  "duracion_s": 0.41,
+  "bytes": 6787
+ },
+ {
+  "archivo": "assets/audio/jugo/entrega_1.ogg",
+  "categoria": "entrega",
+  "meta_lufs": -27.0,
+  "lufs": -27.6,
+  "pico_dbfs": -3.0,
+  "duracion_s": 0.3,
+  "bytes": 7283
+ },
+ {
+  "archivo": "assets/audio/jugo/entrega_2.ogg",
+  "categoria": "entrega",
+  "meta_lufs": -27.0,
+  "lufs": -27.2,
+  "pico_dbfs": -9.1,
+  "duracion_s": 0.21,
+  "bytes": 5562
+ },
+ {
+  "archivo": "assets/audio/jugo/caida_1.ogg",
+  "categoria": "caida",
+  "meta_lufs": -21.0,
+  "lufs": -21.1,
+  "pico_dbfs": -1.4,
+  "duracion_s": 0.48,
+  "bytes": 6739
+ },
+ {
+  "archivo": "assets/audio/jugo/caida_2.ogg",
+  "categoria": "caida",
+  "meta_lufs": -21.0,
+  "lufs": -21.0,
+  "pico_dbfs": -1.2,
+  "duracion_s": 0.31,
+  "bytes": 5544
+ },
+ {
+  "archivo": "assets/audio/jugo/caida_3.ogg",
+  "categoria": "caida",
+  "meta_lufs": -21.0,
+  "lufs": -22.4,
+  "pico_dbfs": -1.5,
+  "duracion_s": 0.36,
+  "bytes": 5992
+ },
+ {
+  "archivo": "assets/audio/jugo/arma_madera_1.ogg",
+  "categoria": "arma",
+  "meta_lufs": -23.0,
+  "lufs": -23.4,
+  "pico_dbfs": -4.0,
+  "duracion_s": 0.6,
+  "bytes": 8664
+ },
+ {
+  "archivo": "assets/audio/jugo/arma_madera_2.ogg",
+  "categoria": "arma",
+  "meta_lufs": -23.0,
+  "lufs": -23.6,
+  "pico_dbfs": -2.7,
+  "duracion_s": 0.58,
+  "bytes": 8319
+ },
+ {
+  "archivo": "assets/audio/jugo/arma_metal_1.ogg",
+  "categoria": "arma",
+  "meta_lufs": -23.0,
+  "lufs": -23.3,
+  "pico_dbfs": -10.5,
+  "duracion_s": 0.69,
+  "bytes": 9581
+ },
+ {
+  "archivo": "assets/audio/jugo/arma_metal_2.ogg",
+  "categoria": "arma",
+  "meta_lufs": -23.0,
+  "lufs": -23.1,
+  "pico_dbfs": -7.7,
+  "duracion_s": 0.68,
+  "bytes": 10213
+ }
+]

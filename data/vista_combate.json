@@ -86,7 +86,29 @@
     "saturacion": 0.22, "valor": 0.56, "tinte": "#d8dce6",
     "borde_casillas": 0.85, "ruido_casillas": 0.9, "ruido_escala": 0.07,
     "negro": "#1b1611", "papel": 0.45, "veladura": "#5a4632", "veladura_k": 0.6, "veladura_casillas": 3.0,
-    "recuerdo": { "saturacion": 0.2, "valor": 0.55, "tinte": "#d8dce6" }
+    "recuerdo": { "saturacion": 0.2, "valor": 0.55, "tinte": "#d8dce6" },
+    "_doc_estilos": "Proceso 115 (niebla como el AoE4): dos estilos que pisan lo de arriba, elegibles en Opciones → Gráficos → «Niebla» ([graficos] niebla_estilo; --niebla=pizarra|gouache). estilo_inicial: el de fábrica. Claves nuevas: borde_ancho (casillas del segundo anillo de muestras: el borde blando y ancho), animacion (casillas por segundo que se corre el quiebre del borde: se mueve apenas), linea_mapa (cuánto se ve la línea del borde del mapa en lo no explorado; antes 0,3 y se leía como una raya clara que cruzaba la niebla), minimapa (color de la niebla en el minimapa, y alfa de lo no explorado y lo explorado en 0–255), nombre (lo que dice Opciones).",
+    "estilo_inicial": "pizarra",
+    "estilos": {
+      "pizarra": {
+        "nombre": "Pizarra (como el AoE4)",
+        "saturacion": 0.32, "valor": 0.6, "tinte": "#c4cfe6",
+        "borde_casillas": 1.0, "borde_ancho": 2.4, "ruido_casillas": 1.1, "ruido_escala": 0.06, "animacion": 0.18,
+        "negro": "#080b11", "papel": 0.14, "veladura": "#1f2a3b", "veladura_k": 0.75, "veladura_casillas": 2.2,
+        "linea_mapa": 0.05,
+        "recuerdo": { "saturacion": 0.3, "valor": 0.6, "tinte": "#c4cfe6" },
+        "minimapa": { "color": "#0b0f17", "sin_explorar": 240, "explorado": 125 }
+      },
+      "gouache": {
+        "nombre": "Gouache (pintada)",
+        "saturacion": 0.4, "valor": 0.62, "tinte": "#eadfcc",
+        "borde_casillas": 1.0, "borde_ancho": 2.0, "ruido_casillas": 1.0, "ruido_escala": 0.07, "animacion": 0.14,
+        "negro": "#16141a", "papel": 0.5, "veladura": "#4a4650", "veladura_k": 0.6, "veladura_casillas": 1.6,
+        "linea_mapa": 0.08,
+        "recuerdo": { "saturacion": 0.36, "valor": 0.62, "tinte": "#eadfcc" },
+        "minimapa": { "color": "#1a1820", "sin_explorar": 230, "explorado": 115 }
+      }
+    }
   },
 
   "sonido": {
@@ -118,9 +140,11 @@
       "golpe_piedra": { "archivos": ["combate/edificio_piedra_1.ogg", "combate/edificio_piedra_2.ogg"], "db": -12.0, "prob": 0.3 },
       "derrumbe": { "archivos": ["grabado/derrumbe_1.ogg", "grabado/derrumbe_2.ogg", "mundo/mundo_edificio_destruido.ogg", "combate/derrumbe_2.ogg"], "db": -3.0 }
     },
-    "muerte": { "archivos": ["mundo/mundo_muerte_1.ogg", "mundo/mundo_muerte_2.ogg", "mundo/mundo_muerte_3.ogg"], "db": -13.0 },
-    "prioridad": { "derrumbe": 9, "asedio": 8, "bala": 7, "muerte": 5, "golpe": 4, "tiro": 3, "impacto": 2, "edificio": 4, "trabajo": 1, "carga": 6, "barrito": 6, "relincho": 3, "esfuerzo": 2 },
-    "max_por_clase": { "golpe": 6, "tiro": 5, "impacto": 5, "muerte": 3, "edificio": 3, "derrumbe": 2, "asedio": 3, "bala": 4, "carga": 1, "barrito": 1, "relincho": 2, "esfuerzo": 3 },
+    "_doc_muerte": "proceso/113: la muerte SIN gritos (antes, quejidos de dolor): el cuerpo que cae en la tierra (archivos) y, con arma_prob, el arma que se suelta según su material (golpe.arma_material; los de cuerpo y piedra no sueltan nada que suene). tools/audio/jugo.py.",
+    "muerte": { "archivos": ["jugo/caida_1.ogg", "jugo/caida_2.ogg", "jugo/caida_3.ogg"], "db": -12.0, "arma_prob": 0.7,
+      "arma": { "madera": { "archivos": ["jugo/arma_madera_1.ogg", "jugo/arma_madera_2.ogg"], "db": -15.0 }, "metal": { "archivos": ["jugo/arma_metal_1.ogg", "jugo/arma_metal_2.ogg"], "db": -16.0 } } },
+    "prioridad": { "derrumbe": 9, "asedio": 8, "bala": 7, "muerte": 5, "golpe": 4, "tiro": 3, "impacto": 2, "edificio": 4, "trabajo": 1, "carga": 6, "barrito": 6, "relincho": 3, "esfuerzo": 2, "aparece": 3, "entrega": 1 },
+    "max_por_clase": { "golpe": 6, "tiro": 5, "impacto": 5, "muerte": 3, "edificio": 3, "derrumbe": 2, "asedio": 3, "bala": 4, "carga": 1, "barrito": 1, "relincho": 2, "esfuerzo": 3, "aparece": 2, "entrega": 1 },
     "trabajo": {
       "_doc": "Bucles de trabajo: suenan donde trabajan tus aldeanos cerca de la cámara; el volumen sube con cuántos hay (hasta lleno_con) y se funde en fundido_s. Reemplazan los golpes sueltos de antes.",
       "hacha":   { "archivo": "grabado/trabajo_hacha_bucle.ogg",   "db": -15.0 },
@@ -144,6 +168,19 @@
     "buses": { "Musica": 0.0, "Efectos": 0.0, "Interfaz": 0.0, "Ambiente": 0.0 },
     "voces": 28, "voces_ui": 10,
     "distancia": { "alcance_zoom": 0.9, "borde_db": -16.0, "paneo": 0.55, "alto_oyente": 6.0 },
-    "duck": { "duck_db": -7.0, "ambiente_db": -4.0, "lleno_golpes": 6.0, "ataque_s": 0.4, "vuelta_s": 2.5 }
+    "duck": { "duck_db": -7.0, "ambiente_db": -4.0, "lleno_golpes": 6.0, "ataque_s": 0.4, "vuelta_s": 2.5 },
+    "_doc_realce": "proceso/113: lo importante corta la mezcla. Cuando suena la fanfarria de edad, la alarma del pueblo, una alerta de ataque (respuesta.json → alerta_*, aviso_sitios), la campana o el aviso de edad propio, la música, el ambiente y el mundo bajan (musica_db, ambiente_db, efectos_db, multiplicados por la fuerza de `por`) en ataque_s, se quedan dura_s y vuelven en vuelta_s. La interfaz no baja.",
+    "realce": { "activo": true, "musica_db": -9.0, "ambiente_db": -8.0, "efectos_db": -6.0, "ataque_s": 0.06, "dura_s": 1.4, "vuelta_s": 1.2,
+      "por": { "fanfarria": 1.0, "alarma": 1.0, "alerta": 0.8, "edad": 0.9, "campana": 0.8 } }
+  },
+
+  "jugo": {
+    "_doc": "proceso/113-respuesta-y-jugo: la respuesta de cada suceso, solo imagen y sonido (src/game/world_view.gd, efectos_combate.gd, rts_camera.gd, audio.gd, ui/mundo_capa.gd). aparece: la unidad que sale de su edificio (polvo a los pies, si se ve; sonido solo de las propias). El polvo de la obra terminada y el humo y el fuego del daño son de proceso/114 (src/game/estado_edificio.gd, data/arte_estado_edificio.json). entrega: el aldeano que descarga (sonido muy bajo y espaciado). sangre: OPCIONAL y apagada de fábrica (Opciones → «Sangre»): pocas gotas oscuras y chicas que caen enseguida, solo en golpes y tiros a gente que se ve. sacudida: la cámara tiembla apenas con los impactos grandes cerca del centro (asedio que cae, edificio que se derrumba): fuerza en casillas a zoom 28 (crece con el zoom), alcance = zoom × alcance_zoom, decae por segundo, frec en Hz; se apaga en Opciones → «Sacudida de cámara». numeros_recurso: el +N al entregar (Opciones → «Números de recursos»).",
+    "aparece": { "activo": true, "polvo_nubes": 4, "polvo_tam": 0.38, "polvo_radio": 0.35, "polvo": "#a8916c",
+      "sonido": { "archivos": ["jugo/aparece_1.ogg", "jugo/aparece_2.ogg"], "db": -11.0, "min_s": 0.25 } },
+    "entrega": { "sonido": { "archivos": ["jugo/entrega_1.ogg", "jugo/entrega_2.ogg"], "db": -19.0, "min_s": 0.6 } },
+    "sangre": { "color": "#5e1c17", "alfa": 0.85, "gotas": 2, "tam": 0.06, "vida": 0.45, "vel": 1.3, "gravedad": 9.0 },
+    "sacudida": { "asedio": 0.09, "derrumbe": 0.16, "max": 0.22, "alcance_zoom": 0.7, "decae": 9.0, "frec": 19.0 },
+    "numeros_recurso": { "tam_px": 15, "dur_s": 1.4, "alfa": 0.9, "max": 6 }
   }
 }

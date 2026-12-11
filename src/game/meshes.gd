@@ -993,14 +993,22 @@ static var _fog_overlay: Material
 ## niebla (--- proceso 72 --- shaders/recuerdo.gdshader; data/vista_combate.json → niebla.recuerdo).
 static func fog_overlay() -> Material:
 	if _fog_overlay == null:
-		var r: Dictionary = EfectosCombate.cfg().get("niebla", {}).get("recuerdo", {})
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://src/game/shaders/recuerdo.gdshader")
-		m.set_shader_parameter("sat", float(r.get("saturacion", 0.2)))
-		m.set_shader_parameter("valor", float(r.get("valor", 0.55)))
-		m.set_shader_parameter("tinte", Color.html(str(r.get("tinte", "#d8dce6"))))
 		_fog_overlay = m
+		fog_overlay_params()
 	return _fog_overlay
+
+
+## --- proceso 115 --- El recuerdo con el estilo de niebla elegido (WorldView.niebla_cfg).
+static func fog_overlay_params() -> void:
+	if _fog_overlay == null:
+		return
+	var r: Dictionary = WorldView.niebla_cfg().get("recuerdo", {})
+	var m := _fog_overlay as ShaderMaterial
+	m.set_shader_parameter("sat", float(r.get("saturacion", 0.2)))
+	m.set_shader_parameter("valor", float(r.get("valor", 0.55)))
+	m.set_shader_parameter("tinte", Color.html(str(r.get("tinte", "#d8dce6"))))
 
 
 ## Estandarte de equipo suelto para modelos importados (los GLB no traen el color del jugador).

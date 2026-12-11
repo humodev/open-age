@@ -6,6 +6,17 @@
     "elegir_ajeno": { "activo": true, "db": -18.0, "min_s": 0.12 },
     "error": { "activo": true, "db": -12.0, "min_s": 0.25, "_doc": "El clic no hace nada: clic derecho sin tropa propia elegida o cimiento en un lugar donde no entra." },
     "orden": { "activo": true, "_doc": "La orden por función usa el límite de audio.json → momentos.orden. Función: civil, a_pie, montado o asedio; a_pie es la orden de 4g." },
+    "accion": { "activo": true, "db": -9.0, "min_s": 0.12, "variacion": 0.06,
+      "_doc": "--- proceso/113 --- La capa de foley de cada orden, debajo del instrumento del pueblo (que dice de quién es): sin palabras, tela y cuero al mover, el aire del arma al atacar, la herramienta al juntar, la tabla golpeada al construir o reparar, una puerta de madera al refugiarse. Una por clic y con su espera (min_s), por más tropa que haya elegida. mapa: la acción del clic (la misma que el cursor, Controller._accion_blanco) a su lista; «recolectar_» vale para todos los recursos. db_por: corrección por lista. Archivos: tools/audio/jugo.py (OpenGameArt CC0).",
+      "mapa": { "mover": "mover", "reunion": "mover", "atacar": "atacar", "recolectar_": "juntar", "depositar": "juntar", "construir": "construir", "reparar": "construir", "refugio": "refugio" },
+      "archivos": {
+        "mover": ["jugo/orden_mover_1.ogg", "jugo/orden_mover_2.ogg", "jugo/orden_mover_3.ogg"],
+        "atacar": ["jugo/orden_atacar_1.ogg", "jugo/orden_atacar_2.ogg", "jugo/orden_atacar_3.ogg"],
+        "juntar": ["jugo/orden_juntar_1.ogg", "jugo/orden_juntar_2.ogg"],
+        "construir": ["jugo/orden_construir_1.ogg", "jugo/orden_construir_2.ogg"],
+        "refugio": ["jugo/orden_refugio_1.ogg", "jugo/orden_refugio_2.ogg"]
+      },
+      "db_por": { "mover": -1.0 } },
     "cimiento": { "activo": true, "db": -8.0, "min_s": 0.15 },
     "alerta_aldeanos": { "activo": true, "db": -6.0, "min_s": 1.0, "_doc": "--- fluidez 4 --- Alertas de ataque por tipo (src/game/ui/alertas.gd; tools/audio/generar_avisos.py): aldeanos, dos notas que bajan; tropa, tres golpes; edificio, golpe grave con eco; aliado, dos notas lejanas." },
     "alerta_tropa": { "activo": true, "db": -6.0, "min_s": 1.0 },

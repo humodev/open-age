@@ -105,8 +105,17 @@ func _init() -> void:
 	Graficos.restablecer()
 	Opciones.cargar(PRUEBA)
 	check.call("se recupera la luz suave y no cambia el preset (%s)" % Graficos.preset_actual(), Graficos.luz_suave and Graficos.preset_actual() == str(gcfg["preset_inicial"]))
+	# --- proceso 115 --- el estilo de la niebla se guarda aparte del preset
+	Graficos.restablecer()
+	check.call("de fábrica, la niebla %s" % Graficos.niebla_estilo, Graficos.niebla_estilo == Graficos.niebla_inicial() and Graficos.niebla_estilos().size() >= 2)
+	Graficos.niebla_estilo = "gouache"
+	Opciones.guardar(PRUEBA)
+	Graficos.restablecer()
+	Opciones.cargar(PRUEBA)
+	check.call("se recupera la niebla gouache y no cambia el preset (%s)" % Graficos.preset_actual(), Graficos.niebla_estilo == "gouache" and Graficos.preset_actual() == str(gcfg["preset_inicial"]))
+	Graficos.restablecer()
 	Ambiente.poner_luz_viva(false)
-	var suave := Ambiente.of("selva").duplicate(true)
+	var suave :=Ambiente.of("selva").duplicate(true)
 	Ambiente.poner_luz_viva(true)
 	var viva := Ambiente.of("selva")
 	check.call("la luz suave es la de antes y la viva cambia el sol (%s → %s)" % [suave["sol"]["color"], viva["sol"]["color"]], not suave.has("viva") and not viva.has("viva") and suave["sol"]["color"] != viva["sol"]["color"])

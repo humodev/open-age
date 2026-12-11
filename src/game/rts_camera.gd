@@ -113,6 +113,48 @@ func _process(delta: float) -> void:
 		focus += (right_xz() * dir.x + forward_xz() * dir.y) * zoom * _f("pan", 1.1) * delta * Opciones.velocidad_camara / 100.0 # --- opciones --- velocidad elegida
 	zoom = lerpf(zoom, _zoom_target, clampf(delta * 12.0, 0.0, 1.0))
 	_apply()
+	_temblar(delta) # --- proceso/113 ---
+
+
+# --- proceso/113 --- Sacudida apenas visible con los impactos grandes cerca del centro (el asedio que
+# cae, el edificio que se derrumba). Mueve el plano de la imagen (h_offset, v_offset), no el foco: lo
+# que se elige con el mouse no salta. Se apaga en Opciones → «Sacudida de cámara»
+# (data/vista_combate.json → jugo.sacudida).
+var _sac := 0.0
+var _sac_t := 0.0
+## Cuántas sacudidas se pidieron y cuántas salieron (las pruebas lo leen).
+var sacudidas := {"pedidas": 0, "salieron": 0}
+
+
+func sacudir(pos: Vector3, clase: String) -> void:
+	sacudidas["pedidas"] += 1
+	if not Opciones.sacudida or cam == null:
+		return
+	var sc: Dictionary = EfectosCombate.cfg().get("jugo", {}).get("sacudida", {})
+	var fuerza := float(sc.get(clase, 0.0))
+	var reach := zoom * float(sc.get("alcance_zoom", 0.7))
+	var d := Vector2(pos.x, pos.z).distance_to(Vector2(focus.x, focus.z))
+	if fuerza <= 0.0 or d > reach:
+		return
+	var k := fuerza * (1.0 - d / reach) * zoom / 28.0
+	_sac = minf(float(sc.get("max", 0.22)) * zoom / 28.0, maxf(_sac, k))
+	sacudidas["salieron"] += 1
+
+
+func _temblar(delta: float) -> void:
+	if _sac < 0.002:
+		if _sac != 0.0:
+			_sac = 0.0
+			cam.h_offset = 0.0
+			cam.v_offset = 0.0
+		return
+	var sc: Dictionary = EfectosCombate.cfg().get("jugo", {}).get("sacudida", {})
+	_sac_t += delta
+	var w := TAU * float(sc.get("frec", 19.0))
+	cam.h_offset = _sac * sin(_sac_t * w)
+	cam.v_offset = _sac * 0.7 * sin(_sac_t * w * 1.37 + 1.1)
+	_sac *= exp(-delta * float(sc.get("decae", 9.0)))
+# --- fin proceso/113 ---
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,8 +177,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Punto del suelo bajo una posición de pantalla.
 func ground_at(screen: Vector2) -> Vector3:
+	# --- proceso/113 --- con la cámara quieta: la sacudida no corre el punto del clic
+	var hv := Vector2(cam.h_offset, cam.v_offset)
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
 	var o := cam.project_ray_origin(screen)
 	var d := cam.project_ray_normal(screen)
+	cam.h_offset = hv.x
+	cam.v_offset = hv.y
 	if absf(d.y) < 0.0001:
 		return focus
 	# Intersección con el terreno: punto fijo sobre la altura suavizada.

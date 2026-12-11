@@ -20,6 +20,9 @@ void fragment() {
 		discard;
 	}
 	vec3 c = textureLod(pantalla, SCREEN_UV, 0.0).rgb;
-	ALBEDO = mix(vec3(niebla_luma(c)), c, niebla_sat) * niebla_valor * niebla_tinte;
+	// --- proceso 115 --- sin explorar, el negro de la niebla (los peñascos no se ven en lo que no se exploró;
+	// los árboles ya se esconden aparte).
+	float expl = smoothstep(0.12, 0.42, f);
+	ALBEDO = mix(niebla_negro, mix(vec3(niebla_luma(c)), c, niebla_sat) * niebla_valor * niebla_tinte, expl);
 	ALPHA = 1.0 - vis;
 }

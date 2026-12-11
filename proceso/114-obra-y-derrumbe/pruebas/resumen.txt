@@ -1,0 +1,14 @@
+test_determinism: 0 errores de script
+game_over=false winner=-1 entidades=2200
+DETERMINISMO: OK
+civ_smoke: 0 errores de script
+ayutthaya edad 2 pob 57/65 res { "alimento": 45, "madera": 140, "piedra": 220, "riqueza": 561 } tipos { "centro": 1, "aldeano": 31, "explorador": 1, "casa": 5, "elefante_rey": 2, "cuartel": 1, "almacen_mina": 2, "wat": 1, "granja": 9, "puesto_vigia": 2, "rebano": 2, "campo_tiro": 1, "mercado": 1, "guia": 2, "hondero": 10, "guerrero": 7, "comerciante": 2 }
+
+materiales_utileria: 0 errores de script
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+combate_vista: 0 errores de script
+WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+INCENDIO n=30 efectos=bajos fps_sin=54.0 fps_con=45.3 activos={ "edificios": 30, "fuego": 3, "humo": 6, "luz": 0 }
+DERRUMBE n=30 fps=44.0 escombros=30 trozos=0

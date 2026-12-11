@@ -35,7 +35,7 @@ func _frames(n: int) -> void:
 func _game_secs(s: float) -> void:
 	var until: int = main.sim.tick + int(s * 1000.0 / main.sim.tick_ms)
 	var guard := 0
-	while main.sim.tick < until and guard < 4000:
+	while main.sim.tick < until and guard < 4000 + int(s * 120.0): # --- proceso/115 --- esperas largas (minuto 15)
 		guard += 1
 		await process_frame
 
@@ -144,6 +144,7 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	while main.get("sim") == null or main.get("_cargando") or main.get("view") == null or main.get("cam") == null:
 		await process_frame
+	main.cam.edge_pan = false # --- proceso/115 --- el cursor en el borde de la ventana movía la cámara
 	await _game_secs(float(args.get("esperar", "3")))
 	if args.get("sin-hud", "0") == "1":
 		var ui := main.get_node_or_null("UI")
