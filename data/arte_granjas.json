@@ -1,0 +1,83 @@
+{
+ "_doc": "Granjas (proceso/109-granjas). Solo imagen: la huella y la simulación no cambian. UN campo común para todos los pueblos, como el AoE4 (decisión del autor: lo común se comparte y solo lo que respalda una mecánica es distinto): parcela con borde bajo de tierra (lindero) y estacas en las esquinas, tierra arada con surcos (textura PBR de Poly Haven, campo_tierra) y matas instanciadas (MultiMesh) con alto, viento y etapas. Lo que cambia por pueblo son parámetros baratos: el cultivo (forma, colores, paso entre hileras y matas) y el tinte de la tierra por bioma. Dos campos distintos, y solo porque respaldan una mecánica: el arrozal de Ayutthaya (bono_agua_pct: agua entre bordos) y el andén inca (permite_ladera y bono_ladera_pct: terrazas de pirca). activo: false vuelve a los campos de proceso/64. Calidad por preset en graficos.json → efectos.*.granjas (0 los de proceso/64, 1 liviano, 2 completo, 3 con sombras de las matas).",
+ "activo": true,
+ "suelo": {
+  "_doc": "Tierra arada. claro y oscuro: lomo y fondo del surco (los multiplica el tinte de la tierra del bioma, ambiente.json → suelo.tierra, y por_bioma). escala_m: metros por repetición de la textura. relieve: fuerza de la normal del surco. lindero_cm: ancho del borde de tierra pisada y pasto alrededor; lindero_color y pasto_color. estacas: alto en cm de las cuatro estacas de las esquinas (0 sin estacas). canopia_pct: cuánto del color del cultivo se ve en el suelo desde lejos (las matas se adelgazan con la distancia).",
+  "claro": "8a6a48",
+  "oscuro": "4a3424",
+  "escala_m": 1.3,
+  "relieve": 0.9,
+  "lindero_cm": 13,
+  "lindero_alto_cm": 6,
+  "lindero_color": "6f5f44",
+  "pasto_color": "5a6a34",
+  "estacas_cm": 26,
+  "estaca_color": "6e5236",
+  "canopia_pct": 55
+ },
+ "por_bioma": {
+  "_doc": "Tinte extra de la tierra arada por piel del mapa (además del de ambiente.json). Sin renglón: blanco.",
+  "andino": "f0e2cf",
+  "etiope": "9c8f86",
+  "siames": "d8c2b0",
+  "atlantico": "e8c4a8",
+  "mapuche": "c8beb0",
+  "selva": "e8c6a6"
+ },
+ "etapas": {
+  "_doc": "Etapas del cultivo, atadas al alimento: en los campos que se agotan (cantidad, el kokue) por lo que queda; en los infinitos por lo cosechado en el ciclo (ciclo_s segundos de juego trabajados). u: fracción del ciclo (0 recién sembrado). Hasta brota: semilla (brotes del alto_semilla_pct); hasta joven: crece al alto_joven_pct; hasta madura: llega al 100 % y toma el color de maduro; de ahí al final se cosecha hilera por hilera y queda el rastrojo (alto_rastrojo_pct). Sin trabajar, el campo se queda como está y se seca de a poco (seco_s hasta seco_pct).",
+  "ciclo_s": 90,
+  "brota": 0.12,
+  "joven": 0.38,
+  "madura": 0.55,
+  "alto_semilla_pct": 12,
+  "alto_joven_pct": 55,
+  "alto_rastrojo_pct": 14,
+  "seco_s": 25,
+  "seco_pct": 55
+ },
+ "aldeano": {"_doc": "El que trabaja la granja anda entre los surcos (solo la figura): paso_casillas_s, a qué velocidad va al frente de la carpida o de la cosecha (y vuelve a su lugar al irse).", "paso_casillas_s": 1.2},
+ "presets": {
+  "_doc": "Por nivel (graficos.json → efectos.*.granjas): densidad_pct de matas, detalle de la malla de cada mata (0 menos hojas), sombras de las matas, hasta: distancia de la cámara donde las matas se dejan de dibujar (desde ahí se ve el color en el suelo).",
+  "1": {"densidad_pct": 50, "detalle": 0, "sombras": false, "hasta": 70},
+  "2": {"densidad_pct": 100, "detalle": 1, "sombras": false, "hasta": 110},
+  "3": {"densidad_pct": 100, "detalle": 1, "sombras": true, "hasta": 120}
+ },
+ "cultivos": {
+  "_doc": "Por cultivo: forma de la mata (maiz, trigo, tef, arroz, mandioca, papa, sorgo), alto_cm maduro, surco_cm entre hileras (también los surcos del suelo), paso_cm entre matas de la hilera, al_voleo (sin hileras: tef), colores: hoja (joven), maduro (la hoja al madurar), espiga (la flor, la panoja o la mazorca), rastrojo. viento: cuánto se mece.",
+  "maiz": {"forma": "maiz", "alto_cm": 58, "surco_cm": 26, "paso_cm": 22, "hoja": "4f8a34", "maduro": "a59a4a", "espiga": "e0c25a", "rastrojo": "b09a62", "viento": 1.0},
+  "papa": {"forma": "papa", "alto_cm": 20, "surco_cm": 26, "paso_cm": 20, "hoja": "3f7a34", "maduro": "6a8a3a", "espiga": "d8c8e6", "rastrojo": "8a7448", "viento": 0.5},
+  "trigo": {"forma": "trigo", "alto_cm": 30, "surco_cm": 13, "paso_cm": 12, "hoja": "6a9a3c", "maduro": "d0ab52", "espiga": "e2c068", "rastrojo": "c8b072", "viento": 1.3},
+  "tef": {"forma": "tef", "alto_cm": 24, "surco_cm": 11, "paso_cm": 11, "al_voleo": true, "hoja": "6f9a42", "maduro": "b89060", "espiga": "a86e58", "rastrojo": "b8a070", "viento": 1.4},
+  "arroz": {"forma": "arroz", "alto_cm": 28, "surco_cm": 15, "paso_cm": 15, "hoja": "5c9a3a", "maduro": "c9b25a", "espiga": "dcc46c", "rastrojo": "b8a468", "viento": 1.1},
+  "mandioca": {"forma": "mandioca", "alto_cm": 46, "surco_cm": 30, "paso_cm": 28, "hoja": "3f7a2e", "maduro": "4f7a34", "espiga": "6f8f3a", "rastrojo": "8a6a48", "viento": 0.7},
+  "sorgo": {"forma": "sorgo", "alto_cm": 56, "surco_cm": 26, "paso_cm": 22, "hoja": "5a8a38", "maduro": "a8964c", "espiga": "a8452e", "rastrojo": "b09a62", "viento": 1.0}
+ },
+ "por_pueblo": {
+  "_doc": "Cultivo de la granja común de cada pueblo (las reglas de los historiadores en proceso/109). El andén y el arrozal llevan el suyo en especiales.",
+  "tawantinsuyu": "papa",
+  "chankas": "papa",
+  "canaris": "maiz",
+  "caranquis": "maiz",
+  "mapuches": "trigo",
+  "guaranies": "maiz",
+  "tupies": "mandioca",
+  "palmares": "mandioca",
+  "etiopia": "tef",
+  "adal": "sorgo",
+  "ayutthaya": "arroz",
+  "birmanos": "arroz",
+  "castilla": "trigo",
+  "portugal": "trigo",
+  "francia": "trigo",
+  "holanda": "trigo",
+  "paulistas": "maiz",
+  "invasores": "trigo",
+  "_defecto": "maiz"
+ },
+ "especiales": {
+  "_doc": "Los dos campos distintos, cada uno por la mecánica que lo respalda. arrozal (def.bono_agua_pct): agua entre bordos de tierra (bordo_cm de ancho, bordo_alto_cm), paños de 2 × 2 por campo, matas trasplantadas en cuadrícula; agua: color. anden (def.permite_ladera): las terrazas de pirca de proceso/64 con su cultivo.",
+  "arrozal": {"cultivo": "arroz", "bordo_cm": 14, "bordo_alto_cm": 7, "agua": "4f6650", "panos": 2},
+  "anden": {"cultivo": "maiz"}
+ }
+}

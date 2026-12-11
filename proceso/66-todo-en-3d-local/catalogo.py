@@ -339,7 +339,26 @@ def piezas_casillas():
                                                                         "suelo", "surcos_cm", "anden", "agua",
                                                                         "escalones", "escalon_min_cm", "hundido_cm")]
         if grupo_k == "campos":
-            estilos = list(g.get("cultivos", {}).keys())
+            # --- proceso 109 --- las granjas salen de data/arte_granjas.json (campo común y dos especiales)
+            G = J("data/arte_granjas.json")
+            for cu in [k for k in G.get("cultivos", {}) if not k.startswith("_")] + ["arrozal", "anden"]:
+                esp = cu in ("arrozal", "anden")
+                usos = ([{"civ": "ayutthaya", "tipo": "granja", "nombre": cu}] if cu == "arrozal" else
+                        [{"civ": "tawantinsuyu", "tipo": "anden", "nombre": cu}] if cu == "anden" else
+                        [{"civ": c, "tipo": "granja", "nombre": cu} for c, v in G.get("por_pueblo", {}).items()
+                         if not c.startswith("_") and v == cu][:20])
+                out.append({"grupo": "pieza", "modelo": f"campo:{cu}", "fuente": "procedural", "usos": usos, "glb": None,
+                            "receta": {"codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+                                       "datos": f"data/arte_granjas.json → {'especiales' if esp else 'cultivos'}.{cu}",
+                                       "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+                                       "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+                                       "proceso": "109"},
+                            "rig": None, "color_equipo": {"metodo": "sin color", "cobertura_pct": None},
+                            "debilidades": ("campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)" if not esp else
+                                            "arrozal: agua entre bordos de tierra, matas trasplantadas en cuadrícula (mecánica: bono_agua_pct)" if cu == "arrozal" else
+                                            "andén: las terrazas de pirca de proceso/64 con el suelo y las matas nuevas (mecánica: permite_ladera); el muro es la maqueta con dibujo de pirca, no el kit de Blender"),
+                            "rehacer_meshy": {"prioridad": "baja", "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"}})
+            continue
         for e in estilos or [grupo_k]:
             kit = grupo_k in ("muros", "empalizadas") and (R / f"assets/generados/murallas/{e}.glb").exists()
             if kit:

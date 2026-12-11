@@ -170,6 +170,7 @@ Licencias: Poly Haven CC0 (https://polyhaven.com/license), ambientCG CC0 (https:
 | `generados/materiales/piedra_tosca.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/stone_wall | Dario Barresi, Charlotte Baglioni | CC0 |
 | `generados/materiales/adobe.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_block_wall | Amal Kumar | CC0 |
 | `generados/materiales/barro.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/clay_plaster | Amal Kumar | CC0 |
+| `generados/materiales/campo_tierra.jpg` (tierra arada de las granjas, detalle y normal empaquetados, `tools/materiales/campos.py`; proceso/109) | https://polyhaven.com/a/farm_soil | Amal Kumar | CC0 |
 | `generados/materiales/revoque.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/white_plaster_rough_01 | Rob Tuytel | CC0 |
 | `generados/materiales/paja.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/reed_roof_04 | Rob Tuytel | CC0 |
 | `generados/materiales/palma.jpg` (detalle y normal empaquetados, `tools/materiales/materiales.py`) | https://polyhaven.com/a/thatch_roof_angled | Rob Tuytel, Dimitrios Savva | CC0 |
