@@ -4,6 +4,8 @@ Registro paso a paso del desarrollo, en orden cronológico. Cada etapa tiene su 
 
 Las preguntas para el autor están en [`CONSULTAS.md`](CONSULTAS.md) y se revisan en cada push.
 
+**Lo que se está haciendo ahora:** [`EN-CURSO.md`](EN-CURSO.md) (equipos trabajando, estado y últimas decisiones).
+
 | Etapa | Fecha | Qué se hizo |
 |---|---|---|
 | [01 · Fundación](01-fundacion/README.md) | 2026-11-10 | Documentos de diseño, simulación determinista, primer prototipo jugable |
