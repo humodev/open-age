@@ -105,20 +105,31 @@ El límite exacto es 26 casillas de borde a borde (2 × 11 de alcance + 4 de for
 
 ## Torneo corto de expertos
 
-PENDIENTE
+El torneo de estilos de los expertos, corto y dirigido: `tools/torneo_estilos.gd -- --nivel=experto --minutes=45 --por=1 --hilos=4 --terreno=pampa,vados,monte --registro=…`. Son los 15 cruces de los seis estilos en los tres mapas donde los sitios se movieron en 1 contra 1: 45 partidas, una corrida de 70 minutos, después de juntar con `main`. La comparación es con los expertos de `proceso/99` (`despues/expertos`, 45 partidas por mapa):
+
+| Mapa | Partidas | Terminan por sitios | Otras formas de terminar | Duración (mediana) | `proceso/99` |
+|---|---|---|---|---|---|
+| Pampa abierta | 15 | **33 %** (5) | puntaje 6, conquista 3, maravilla 1 | 38:54 | sitios 68 %, 37:27 |
+| Río con vados | 15 | **33 %** (5) | puntaje 8, conquista 1, rendición 1 | 45:00 | sitios 51 %, 40:19 |
+| Monte cerrado | 15 | **46 %** (7) | puntaje 6, conquista 2 | 42:02 | — |
+| Total | 45 | **37 %** | puntaje 44 %, conquista 13 % | 42:02 | 68 % en Pampa, Cerro y Vados |
+
+**Lectura de los expertos.** Los sitios dejan de comerse la partida: en Pampa bajan de 68 a 33 %, en Vados de 51 a 33 %. Ningún final pasa del 45 % en esos dos mapas, que era la meta del hito 3 de `diseno/32`. Con tres sitios que no se cubren entre sí, el que lidera tiene que repartir guarnición y el otro encuentra uno flojo: más partidas llegan al reloj (puntaje) y duran un poco más (Pampa +1:30, Vados al tope de 45:00). La contracara es que el reloj gana mucho en Vados (8 de 15). Habrá que ver si las oleadas y la remontada de `proceso/103` lo convierten en peleas.
+
+**Cuidado al leerlo**: son 15 partidas por mapa (±13 % de ruido), y entre `proceso/99` y esta corrida entraron a `main` otras etapas (106 a 112). El hash de la prueba es el mismo, pero no es un A/B limpio. Partidas: [`pruebas/estilos.jsonl.gz`](pruebas/estilos.jsonl.gz), salida: [`pruebas/estilos.txt.gz`](pruebas/estilos.txt.gz).
 
 ## Pruebas
 
 | Prueba | Resultado |
 |---|---|
-| `tests/test_determinism.gd` | **OK**, hash **827098674** (igual). La partida de la prueba sale en Riqueza al medio 1 contra 1 (semillas 1234 y 99), donde los sitios ya estaban al 62 % y no se mueven. Con otro mapa o más jugadores, la partida sí cambia |
-| `tests/mapas_validos.gd` | **OK**, 175 mapas (5 × 5 biomas × 2 a 8 jugadores). Un aviso: Monte con 7, el rival más cerca 13 % (ya estaba antes de esta etapa y 7 jugadores no se validaba; ver tropiezos) |
+| `tests/test_determinism.gd` | **OK**, hash **827098674** (igual, también después de juntar con `main`). La partida de la prueba sale en Riqueza al medio 1 contra 1 (semillas 1234 y 99), donde los sitios ya estaban al 62 % y no se mueven. Con otro mapa o más jugadores, la partida sí cambia |
+| `tests/mapas_validos.gd` | **OK** (también después de juntar con `main`), 175 mapas (5 × 5 biomas × 2 a 8 jugadores). Un aviso: Monte con 7, el rival más cerca 13 % (ya estaba antes de esta etapa y 7 jugadores no se validaba; ver tropiezos) |
 | `tests/mapas_validos.gd -- --clasicos` | **OK**, 91 mapas |
 | `tests/mapas_smoke.gd` | **MAPAS: OK** |
 | `tests/sitios.gd` | **SITIOS: OK** (al menos un sitio por jugador en islas, río, fortines, bosque, delta y llano con 3 a 8) |
 | `tests/equidad.gd` | **EQUIDAD: OK** |
 | `tests/civ_smoke.gd`, `tests/campaign_smoke.gd` | sin errores de script. Las campañas no ponen sitios (`sin_sitios`). `campaign_smoke` deja al salir un aviso de Godot, «15 resources still in use at exit», que no viene de la simulación |
-| `tests/guardado.gd` | **GUARDADO: OK** |
+| `tests/guardado.gd` | **GUARDADO: OK** (también después de juntar con `main`) |
 | `tests/bench.gd` | 4,62 ms de promedio (presupuesto 100) |
 | Autotest con ventana, `--autotest --civ=etiopia --terreno=cerro` | **AUTOTEST: OK** a la primera ([salida](pruebas/autotest_etiopia_cerro.txt)) |
 
@@ -134,4 +145,6 @@ PENDIENTE
 
 ## Commits
 
-- Proceso 105: sitios separados (ningún edificio que tira cubre dos), regla en data, validador de 2 a 8 jugadores, imágenes (este).
+- `48e03dcd` Proceso 105: sitios separados (ningún edificio que tira cubre dos), regla en data, validador de 2 a 8 jugadores, imágenes.
+- `a45875e1` Merge main en la etapa 105.
+- Proceso 105: torneo corto de expertos con los sitios separados (este).
