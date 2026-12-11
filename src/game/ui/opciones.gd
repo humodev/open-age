@@ -27,6 +27,15 @@ static var general := 100.0
 static var musica := 100.0
 static var efectos := 100.0
 static var ambiente := 100.0
+## --- proceso/113 --- Volumen de la interfaz (órdenes, elegir, avisos), aparte de los efectos del mundo.
+static var interfaz := 100.0
+## --- proceso/113 --- Respuesta y accesibilidad: destellos (el blanco que se aclara al recibir, el
+## fogonazo del arma de fuego y el parpadeo del aro del blanco), sacudida de la cámara con los impactos
+## grandes, sangre (sutil, apagada de fábrica) y el +N al entregar recursos.
+static var destellos := true
+static var sacudida := true
+static var sangre := false
+static var numeros_recurso := true
 static var bordes := true
 static var velocidad_camara := 100.0
 static var pantalla_completa := false
@@ -127,6 +136,11 @@ static func cargar(ruta: String = RUTA) -> void:
 	musica = float(cf.get_value("sonido", "musica", musica))
 	efectos = float(cf.get_value("sonido", "efectos", efectos))
 	ambiente = float(cf.get_value("sonido", "ambiente", ambiente))
+	interfaz = float(cf.get_value("sonido", "interfaz", interfaz)) # --- proceso/113 ---
+	destellos = bool(cf.get_value("pantalla", "destellos", destellos))
+	sacudida = bool(cf.get_value("pantalla", "sacudida", sacudida))
+	sangre = bool(cf.get_value("pantalla", "sangre", sangre))
+	numeros_recurso = bool(cf.get_value("pantalla", "numeros_recurso", numeros_recurso))
 	bordes = bool(cf.get_value("camara", "bordes", bordes))
 	velocidad_camara = float(cf.get_value("camara", "velocidad", velocidad_camara))
 	pantalla_completa = bool(cf.get_value("pantalla", "completa", pantalla_completa))
@@ -171,6 +185,11 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("sonido", "musica", musica)
 	cf.set_value("sonido", "efectos", efectos)
 	cf.set_value("sonido", "ambiente", ambiente)
+	cf.set_value("sonido", "interfaz", interfaz) # --- proceso/113 ---
+	cf.set_value("pantalla", "destellos", destellos)
+	cf.set_value("pantalla", "sacudida", sacudida)
+	cf.set_value("pantalla", "sangre", sangre)
+	cf.set_value("pantalla", "numeros_recurso", numeros_recurso)
 	cf.set_value("camara", "bordes", bordes)
 	cf.set_value("camara", "velocidad", velocidad_camara)
 	cf.set_value("pantalla", "completa", pantalla_completa)
@@ -195,6 +214,11 @@ static func restablecer() -> void:
 	musica = 100.0
 	efectos = 100.0
 	ambiente = 100.0
+	interfaz = 100.0 # --- proceso/113 ---
+	destellos = true
+	sacudida = true
+	sangre = false
+	numeros_recurso = true
 	bordes = true
 	velocidad_camara = 100.0
 	pantalla_completa = false
@@ -261,6 +285,7 @@ static func aplicar_sonido(main: Node) -> void:
 		au.set_volume(true, _db(musica))
 		au.set_volume(false, _db(efectos))
 		au.set_ambient_volume(_db(ambiente))
+		au.set_interfaz_volume(_db(interfaz)) # --- proceso/113 ---
 
 
 static func aplicar_camara(main: Node) -> void:
@@ -274,7 +299,7 @@ static func aplicar_pantalla() -> void:
 
 
 static func _volumen(k: String) -> float:
-	return {"general": general, "musica": musica, "efectos": efectos, "ambiente": ambiente}[k]
+	return {"general": general, "musica": musica, "efectos": efectos, "ambiente": ambiente, "interfaz": interfaz}[k]
 
 
 static func _fijar_volumen(k: String, v: float) -> void:
@@ -287,6 +312,25 @@ static func _fijar_volumen(k: String, v: float) -> void:
 			efectos = v
 		"ambiente":
 			ambiente = v
+		"interfaz": # --- proceso/113 ---
+			interfaz = v
+
+
+## --- proceso/113 --- Los interruptores de respuesta y accesibilidad, por nombre.
+static func _jugo_get(k: String) -> bool:
+	return {"destellos": destellos, "sacudida": sacudida, "sangre": sangre, "numeros_recurso": numeros_recurso}.get(k, false)
+
+
+static func _jugo_set(k: String, on: bool) -> void:
+	match k:
+		"destellos":
+			destellos = on
+		"sacudida":
+			sacudida = on
+		"sangre":
+			sangre = on
+		"numeros_recurso":
+			numeros_recurso = on
 
 
 static func _db(pct: float) -> float:
@@ -454,7 +498,7 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	# Sonido
 	_seccion(der, "Sonido")
 	var sliders := {}
-	for s in [["General", "general"], ["Música", "musica"], ["Efectos", "efectos"], ["Ambiente", "ambiente"]]:
+	for s in [["General", "general"], ["Música", "musica"], ["Efectos", "efectos"], ["Interfaz", "interfaz"], ["Ambiente", "ambiente"]]:
 		var key: String = s[1]
 		sliders[key] = _deslizador(der, s[0], 0, 100, 5, _volumen(key), "%d %%", func(v: float) -> void:
 			_fijar_volumen(key, v)
@@ -487,6 +531,20 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	efx.tooltip_text = "Chispas, polvo, humo de las armas de fuego, destello del golpe y sombra de las piedras del asedio.\nEn «Bajos», menos partículas y sin destello, humo ni sombras: para equipos lentos o batallas muy grandes."
 	efx.item_selected.connect(func(i: int) -> void: efectos_calidad = EFECTOS_CALIDAD[i])
 	_fila(der, "Efectos de combate", efx)
+	# --- proceso/113 --- respuesta y accesibilidad (fotosensibilidad: destellos y sacudida)
+	var jugo := {}
+	for par: Array in [["Destellos", "destellos", "Destellos", "El blanco que se aclara al recibir un golpe, el fogonazo del arma de fuego y el parpadeo del aro del blanco.\nApagalos si los destellos te molestan (fotosensibilidad)."],
+			["Sacudida", "sacudida", "Sacudida de cámara", "La cámara tiembla apenas con los impactos grandes cerca del centro: el asedio que cae y el edificio que se derrumba."],
+			["Sangre", "sangre", "Sangre (sutil)", "Dos gotas oscuras al recibir un golpe o un tiro. Apagada de fábrica."],
+			["NumerosRecurso", "numeros_recurso", "Números de recursos al entregar", "El +N que sube del depósito cuando un aldeano descarga."]]:
+		var it := _interruptor()
+		it.name = par[0]
+		var clave: String = par[1]
+		it.button_pressed = bool(_jugo_get(clave))
+		it.tooltip_text = par[3]
+		it.toggled.connect(func(on: bool) -> void: _jugo_set(clave, on))
+		_fila(der, par[2], it)
+		jugo[clave] = it
 
 	var nota := Label.new()
 	nota.text = "Los colores de las unidades y los edificios cambian desde la próxima partida."
@@ -558,6 +616,8 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		fs.button_pressed = false
 		for k in sliders:
 			(sliders[k] as HSlider).value = 100.0
+		for k: String in jugo: # --- proceso/113 ---
+			(jugo[k] as BaseButton).button_pressed = bool(_jugo_get(k))
 		vel.value = 100.0
 		Palette.aplicar(paleta)
 		aplicar_escala(host.get_window())

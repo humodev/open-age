@@ -9,7 +9,7 @@
     "borde": "#e8d8b0", "borde_m": 0.09
   },
   "danio": {
-    "activo": true, "humo_pct": 66, "fuego_pct": 33,
+    "activo": true, "humo_pct": 50, "fuego_pct": 25,
     "humo": { "cantidad": 14, "vida_s": 3.4, "sube_min": 0.45, "sube_max": 0.8, "empuje": 0.08, "viento_x": 0.14, "viento_z": 0.1, "radio": 0.15, "abre_grados": 14, "tam_min": 0.6, "tam_max": 1.0, "tam_inicio": 0.4, "tam_fin": 1.9, "colores": ["#3e3b38d8", "#5a5652c0", "#8a868000"] },
     "humo_fuego": { "cantidad": 18, "vida_s": 3.6, "sube_min": 0.6, "sube_max": 1.0, "empuje": 0.12, "viento_x": 0.16, "viento_z": 0.1, "radio": 0.2, "abre_grados": 14, "tam_min": 0.7, "tam_max": 1.2, "tam_inicio": 0.5, "tam_fin": 2.3, "colores": ["#2a2624d0", "#3e3a36b0", "#5a565000"] },
     "fuego": { "cantidad": 30, "vida_s": 0.75, "sube_min": 0.5, "sube_max": 0.95, "empuje": 0.4, "viento_x": 0.04, "viento_z": 0.02, "radio": 0.22, "abre_grados": 18, "tam_min": 0.6, "tam_max": 1.05, "tam_inicio": 1.0, "tam_fin": 0.3, "colores": ["#fff0a0ff", "#ff8a20f0", "#c0301000"] }
