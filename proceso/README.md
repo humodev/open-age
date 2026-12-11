@@ -4,7 +4,7 @@ Registro paso a paso del desarrollo, en orden cronológico. Cada etapa tiene su 
 
 Las preguntas para el autor están en [`CONSULTAS.md`](CONSULTAS.md) y se revisan en cada push.
 
-**Lo que se está haciendo ahora:** [`EN-CURSO.md`](EN-CURSO.md) (equipos trabajando, estado y últimas decisiones).
+**Lo que se está haciendo ahora:** [`EN-CURSO.md`](EN-CURSO.md) (equipos trabajando, estado y últimas decisiones). **Lo que falta, junto y en orden:** [`PENDIENTES.md`](PENDIENTES.md).
 
 | Etapa | Fecha | Qué se hizo |
 |---|---|---|

@@ -6,6 +6,8 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 **Lista de edificios, hitos y unidades por pueblo** (para buscar imágenes históricas): [`docs/lista-pueblos.md`](../docs/lista-pueblos.md).
 
+**Pendientes de todas las etapas, con el orden recomendado:** [`PENDIENTES.md`](PENDIENTES.md).
+
 ## Equipos trabajando
 
 | Etapa | Equipo | Estado |
