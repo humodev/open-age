@@ -2,7 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-11 (mudanza a `/home/humodev/_01_Projects/open-age`)
 
 **Lista de edificios, hitos y unidades por pueblo** (para buscar imágenes históricas): [`docs/lista-pueblos.md`](../docs/lista-pueblos.md).
 
@@ -10,10 +10,12 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Equipos trabajando
 
-| Etapa | Equipo | Estado |
+Ninguno: se pararon para mudar el repo (2026-12-11). Dos etapas quedaron a medias en su rama, para retomar:
+
+| Etapa | Rama | Dónde quedó |
 |---|---|---|
-| 117 · Ruido y ritmo | Balance y sistemas | Etapa 1 del plan aprobado (C-148 a): sacar el ruido por datos, maravillas sin efecto propio (C-158 a), cada pueblo con su árbol (C-159 c); la II a 400/200 con la IA que no sube sin su mínimo de aldeanos y tropa (C-143 b); torneo del hito con todo lo de hoy y pase de balance (guaraníes 23 %, Tawantinsuyu 77 %, Kraal, Wat) |
-| 120 · Retoques | Arte e interfaz | Senderos tempranos, lindero y arrozal de la granja, herramienta del granjero, ariete legible, andamio de Castilla, `control_cruza` sin argumentos, velo del sigilo para el dueño, escalinatas del camino |
+| 117 · Ruido y ritmo | `worktree-agent-af397c2da57779618` | Etapa 1 del plan, la II a 400/200 con el mínimo de la IA y el balance hechos y medidos con la IA normal (180 partidas: los seis entre 45 y 60 %; la II 5:47 → 5:14, primera escaramuza 6:22 → 5:34; hash nuevo 2450488439). Falta el torneo de expertos completo (~5 h; parcial con 36 de 90: carga temprana 77 → 43 %, castillo rápido 27 → 67 %, Kraal 75 → 52 %), la nota de su README (§7) y fusionar `main` |
+| 120 · Retoques | `worktree-agent-ac0ac007ca44243a5` | El código de los ocho retoques está; probados solo T10 (`control_cruza` sin argumentos) y T1 (senderos al minuto 2). Faltan las capturas de después y las pruebas |
 
 ## Terminadas hoy
 
