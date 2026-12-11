@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1160 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3095475 · esperado 3095475 · igual
+ronda 1: 30.3 fps · cuadro 33.03 ms (peor 291) · vista 3.40 · simulación 14.20 · render CPU 2.08 · GPU 19.75 ms · 1671 llamadas · 1607 mil triángulos
+    CPU: 2.56 núcleos en total · hilo principal 0.57
+    velocidad lograda: ×0.93 (4 s de juego en 4.29 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 7.25 ms · proceso del árbol 137.06 ms por cuadro (proceso/79)
+    instantánea 3.78 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.28)
+    hilo principal mientras corre la simulación 17.58 ms · con la simulación quieta 15.46 ms por cuadro · cuadros con el hilo corriendo 67 % · _process salteados 4.1 por cuadro
+    publicar: unidades 1.59 · edificios 1.88 · recursos 0.03 · nuevas 0.04 ms por cuadro
+    vista: unidades 2.16 ms (animación 0.31, actualizar 0.21, coros 0.06) · edificios 0.02 ms por cuadro
+    ventana (2032.0, 1080.0) · 3D al 100 % · sombras Altas
+    pasada vista: 103 objetos · 103 llamadas · 280 mil triángulos
+    pasada sombras: 449 objetos · 301 llamadas · 1307 mil triángulos
+    en cámara: 10 mallas con piel (0 con sombra) · 67 mallas sin piel (1 con sombra) · 10 con capa encima · 329 MultiMesh (23987 instancias) · 0 partículas (0 emiten) · 1 luces · 0 transparentes
+niebla: false · local 0
+FPS_PARTIDA minuto 40.2 · 790 unidades activas · 6 en pantalla · graficos alto · lod true · mediana 30.3 · min 30.3 · max 30.3

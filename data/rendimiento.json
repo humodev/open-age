@@ -7,6 +7,17 @@
 	"simulacion_entre_cuadros": true,
 	"vista": {
 		"_nota": "WorldView: las unidades fuera de la pantalla se mueven una vez por tick y no se animan; el margen (en casillas) es cuánto fuera del borde se sigue dibujando cada cuadro.",
-		"margen_pantalla": 2.5
+		"margen_pantalla": 2.5,
+		"_nota_caja": "Proceso 119: entre ticks, las figuras que ya estaban fuera de la pantalla y quedan fuera de esta caja ni se miran. La caja: las esquinas de la pantalla sobre el suelo y a caja_alto de altura, más caja_margen casillas (el margen de arriba de la pantalla crece con la inclinación: va holgado).",
+		"caja_alto": 8.0,
+		"caja_margen": 10.0,
+		"_nota_tick": "Proceso 119: las figuras y los edificios que quedan fuera de la caja de la pantalla con caja_margen_tick casillas se ponen al día (posición, niebla, obra, daño) uno de cada tick_fuera_cada ticks; 1 vuelve a cada tick.",
+		"caja_margen_tick": 20.0,
+		"tick_fuera_cada": 4
+	},
+	"_nota_control": "Proceso 119: umbrales de tests/fps_tardio.sh (tools/fps_partida.gd --control=4v4|ffa8): la mediana de cuadros por segundo del 4 contra 4 y del FFA de 8 en el minuto 40, con la cámara del juego, por preset. Medidos en la máquina del autor (RTX 2060 SUPER, ventana de 2032×1080, el menú abierto y torneos a la par): 4v4 27–36 fps en alto y 37–40 en bajo; FFA 36–39 y 48–52. El umbral deja margen para el ruido; si una etapa de arte lo rompe, hay que mirar el desglose antes de bajarlo.",
+	"control_fps": {
+		"4v4": { "alto": 20, "bajo": 26 },
+		"ffa8": { "alto": 20, "bajo": 26 }
 	}
 }

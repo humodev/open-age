@@ -257,6 +257,11 @@ func al_publicar(_i: Instantanea) -> void:
 	# este cuadro, antes de la largada del hilo)
 	if _redibujo_t <= 0.0:
 		_redibujo_t = _redibujo_s
+		# --- proceso/119 --- lo que lee la simulación se graba acá (quieta) y `_draw` lo repite sin
+		# esperar al hilo: el `_draw` pedido acá corría a veces con el lote ya largado y la barrera
+		# esperaba al hilo en uno de cada dos cuadros (29–38 ms por cuadro en el 4 contra 4 tardío).
+		_grab.cmds.clear()
+		_grabar(_grab)
 		queue_redraw()
 
 
@@ -296,22 +301,65 @@ var _redibujo_s := 0.1
 var _redibujo_t := 0.0
 
 
+## --- proceso/119 --- Grabador de trazos: tiene los `draw_*` de un CanvasItem y los guarda para
+## repetirlos en `_draw` (Minimap._grabar corre con la simulación quieta).
+class Grabador:
+	var cmds: Array = []
+	func draw_arc(...a: Array) -> void: cmds.append([&"draw_arc", a])
+	func draw_circle(...a: Array) -> void: cmds.append([&"draw_circle", a])
+	func draw_line(...a: Array) -> void: cmds.append([&"draw_line", a])
+	func draw_rect(...a: Array) -> void: cmds.append([&"draw_rect", a])
+	func draw_colored_polygon(...a: Array) -> void: cmds.append([&"draw_colored_polygon", a])
+	func draw_multiline_colors(...a: Array) -> void: cmds.append([&"draw_multiline_colors", a])
+	func draw_multiline(...a: Array) -> void: cmds.append([&"draw_multiline", a])
+
+var _grab := Grabador.new()
+
+
 func _draw() -> void:
-	SimHilo.quieta("minimap") # --- proceso/98 ---
+	# --- proceso/119 --- sin barrera: lo que lee la simulación ya está grabado (al_publicar)
 	# (el marco, el suelo y la niebla van en las capas de atrás: _draw_fondo y _draw_niebla)
 	var xf := _xf()
 	var n := float(sim.map.n)
 	draw_set_transform_matrix(xf)
+	for c: Array in _grab.cmds:
+		callv(c[0], c[1])
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	# Borde del mapa.
+	var corners := PackedVector2Array([xf * Vector2(0, 0), xf * Vector2(n, 0), xf * Vector2(n, n), xf * Vector2(0, n), xf * Vector2(0, 0)])
+	if Hud.compacto: # --- proceso/106 --- un filete fino de tinta: el borde del mapa sin marco
+		draw_polyline(corners, Color(Palette.UI_TEXT if Palette.claro() else Color(0, 0, 0), Hud.MARCO.num("borde_alfa", 0.5, "minimapa")), 1.2, true)
+	else:
+		draw_polyline(corners, Palette.filete(0.12), 1.0, true)
+	_draw_chips() # --- fluidez 4 ---
+
+
+## --- proceso/119 --- Edificios, unidades, capas del mundo y rutas, en casillas (antes en `_draw`):
+## con la simulación quieta, sobre el grabador.
+func _grabar(g: Grabador) -> void:
+	var xf := _xf()
 	# --- proceso 79 --- (C-122 a) en tandas: cada edificio es un trazo grueso (uno por alto, con
 	# el color de cada uno) y cada unidad un trazo corto; un dibujo por tanda en lugar de uno por
 	# entidad, y la niebla se mira una vez por entidad.
 	var view := ctrl.view
+	# --- proceso/119 --- colores y alianzas por dueño una vez (antes, por entidad); los bordes de
+	# los aliados en un solo trazo (antes, un rectángulo por edificio: cientos de llamadas de dibujo)
+	var np := sim.players.size()
+	var col_de: Array[Color] = []
+	var col_u: Array[Color] = []
+	var aliado: Array[bool] = []
+	for pid in np:
+		col_de.append(Palette.team(pid))
+		col_u.append(Palette.team(pid).lightened(0.15))
+		aliado.append(pid != local and not sim.enemies(local, pid))
+	var gris := Palette.team(-1)
 	if filtros.get("edificios", true): # --- fluidez 4 ---
 		var tandas := {} # alto -> [puntos, colores]
+		var bordes := PackedVector2Array()
 		for e in sim.all_buildings():
 			if not e.alive or e.inside >= 0 or view.fog_state(e) == 0:
 				continue
-			var col := Palette.team(e.owner)
+			var col := col_de[e.owner] if e.owner >= 0 and e.owner < np else gris
 			var t: Array = tandas.get(e.h, [])
 			if t.is_empty():
 				t = [[], []] # (arreglos comunes: los empaquetados se copian al sacarlos de otro arreglo)
@@ -321,15 +369,19 @@ func _draw() -> void:
 			(t[0] as Array).append(Vector2(e.tx + e.w, yc))
 			(t[1] as Array).append(col if e.built else Color(col, 0.55))
 			# Aliados (docs/11): sus edificios llevan borde claro, así se separan de los rivales.
-			if e.owner >= 0 and e.owner != local and not sim.enemies(local, e.owner):
-				draw_rect(Rect2(e.tx - 0.6, e.ty - 0.6, e.w + 1.2, e.h + 1.2), Color(1, 1, 1, 0.8), false, 0.8)
+			if e.owner >= 0 and e.owner < np and aliado[e.owner]:
+				var a := Vector2(e.tx - 0.6, e.ty - 0.6)
+				var b := Vector2(e.tx + e.w + 0.6, e.ty + e.h + 0.6)
+				bordes.append_array([a, Vector2(b.x, a.y), Vector2(b.x, a.y), b, b, Vector2(a.x, b.y), Vector2(a.x, b.y), a])
+		if not bordes.is_empty():
+			g.draw_multiline(bordes, Color(1, 1, 1, 0.8), 0.8)
 		for h: int in tandas:
-			draw_multiline_colors(PackedVector2Array(tandas[h][0]), PackedColorArray(tandas[h][1]), float(maxi(1, h)))
+			g.draw_multiline_colors(PackedVector2Array(tandas[h][0]), PackedColorArray(tandas[h][1]), float(maxi(1, h)))
 	# --- proceso 72 --- edificios que cayeron en la niebla y todavía se recuerdan
 	if filtros.get("edificios", true):
-		for g: Array in view.fantasmas():
-			var gr: Rect2i = g[0]
-			draw_rect(Rect2(gr.position, gr.size), Color(Palette.team(int(g[1])), 0.45))
+		for fg: Array in view.fantasmas():
+			var gr: Rect2i = fg[0]
+			g.draw_rect(Rect2(gr.position, gr.size), Color(Palette.team(int(fg[1])), 0.45))
 	var pts := PackedVector2Array()
 	var cs := PackedColorArray()
 	var mil: bool = filtros.get("militares", true)
@@ -338,19 +390,11 @@ func _draw() -> void:
 			var y := e.y / 1000.0
 			pts.append(Vector2(e.x / 1000.0 - 0.9, y))
 			pts.append(Vector2(e.x / 1000.0 + 0.9, y))
-			cs.append(Palette.team(e.owner).lightened(0.15))
+			cs.append(col_u[e.owner] if e.owner >= 0 and e.owner < np else gris)
 	if not pts.is_empty():
-		draw_multiline_colors(pts, cs, 1.8)
-	_extra.draw(self, ctrl.view, 1.0 / xf.x.length()) # --- mundo ---
-	_draw_rutas(1.0 / xf.x.length()) # --- comercio ---
-	draw_set_transform_matrix(Transform2D.IDENTITY)
-	# Borde del mapa.
-	var corners := PackedVector2Array([xf * Vector2(0, 0), xf * Vector2(n, 0), xf * Vector2(n, n), xf * Vector2(0, n), xf * Vector2(0, 0)])
-	if Hud.compacto: # --- proceso/106 --- un filete fino de tinta: el borde del mapa sin marco
-		draw_polyline(corners, Color(Palette.UI_TEXT if Palette.claro() else Color(0, 0, 0), Hud.MARCO.num("borde_alfa", 0.5, "minimapa")), 1.2, true)
-	else:
-		draw_polyline(corners, Palette.filete(0.12), 1.0, true)
-	_draw_chips() # --- fluidez 4 ---
+		g.draw_multiline_colors(pts, cs, 1.8)
+	_extra.draw(g, ctrl.view, 1.0 / xf.x.length()) # --- mundo ---
+	_draw_rutas(1.0 / xf.x.length(), g) # --- comercio ---
 
 
 ## --- rendimiento 70 --- La capa de arriba, en cada cuadro: lo que ve la cámara, las maravillas,
@@ -424,6 +468,7 @@ func lado() -> float:
 func filtrar(clave: String, on: bool) -> void:
 	filtros[clave] = on
 	_rebuild()
+	_redibujo_t = 0.0 # --- proceso/119 --- se vuelve a grabar en la próxima instantánea
 	queue_redraw()
 
 
@@ -543,14 +588,16 @@ func _get_tooltip(at: Vector2) -> String:
 
 # --- comercio --- (proceso/33-comercio, §3) rutas en el minimapa: las de lo seleccionado
 # siempre; con el botón «Rutas», todas las propias y aliadas, y las enemigas donde hay visión.
-func _draw_rutas(px: float) -> void:
+func _draw_rutas(px: float, ci: Variant = null) -> void:
+	if ci == null:
+		ci = self
 	var todas: bool = filtros.get("rutas", false)
 	var sel := {}
 	for e in ctrl.selected_entities():
 		sel[e.id] = true
 	var rutas := {}
-	for e in sim.actives:
-		if not e.is_unit() or e.order != SimEntity.Order.TRADE or e.owner < 0:
+	for e in sim.all_units(): # --- proceso/119 --- (antes, todas las entidades activas)
+		if not e.alive or e.order != SimEntity.Order.TRADE or e.owner < 0:
 			continue
 		var mine := sel.has(e.id) or sel.has(e.trade_home)
 		if not mine:
@@ -575,9 +622,9 @@ func _draw_rutas(px: float) -> void:
 			var n := int(a.distance_to(b) / 3.0)
 			for j in n:
 				if j % 2 == 0:
-					draw_line(a.lerp(b, float(j) / n), a.lerp(b, float(j + 1) / n), col, px * 1.6)
+					ci.draw_line(a.lerp(b, float(j) / n), a.lerp(b, float(j + 1) / n), col, px * 1.6)
 	for m in sim.comercio.neutrals:
-		draw_rect(Rect2(m.tx - 0.5, m.ty - 0.5, 4, 4), Palette.WEALTH, false, px * 1.5)
+		ci.draw_rect(Rect2(m.tx - 0.5, m.ty - 0.5, 4, 4), Palette.WEALTH, false, px * 1.5)
 # --- fin comercio ---
 
 

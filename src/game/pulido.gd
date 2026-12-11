@@ -521,22 +521,23 @@ func render(delta: float, velocidad: float) -> void:
 		var k: float = clampf(t / float(f["dur"]), 0.0, 1.0)
 		match f["kind"]:
 			"cuerpo":
-				var aps: Array = f["aps"]
-				if aps.is_empty():
-					var fall := clampf(t / float(f["cae"]), 0.0, 1.0)
-					fall = 1.0 - (1.0 - fall) * (1.0 - fall)
-					node.rotation = Vector3(fall * PI * 0.5 * 0.95, f["yaw"], 0)
+				# --- proceso/119 --- fuera de la pantalla el cuerpo no se anima ni se funde: junta el
+				# tiempo y lo aplica al volver (en el juego tardío hay decenas por el mapa).
+				if view != null and not view._en_pantalla(node.global_position):
+					f["acc"] = float(f.get("acc", 0.0)) + dt
 				else:
-					for ap: AnimationPlayer in aps:
-						if is_instance_valid(ap):
-							ap.advance(dt)
-				var queda: float = f["queda"]
-				if t > queda:
-					var fk := clampf((t - queda) / maxf(0.01, float(f["dur"]) - queda), 0.0, 1.0)
-					node.position.y = -fk * float(f["hundir"])
-					if absf(fk - float(f["fade"])) > 0.04:
-						f["fade"] = fk
-						WorldView._each_geo(node, func(g: GeometryInstance3D) -> void: g.transparency = fk)
+					var adt := dt + float(f.get("acc", 0.0))
+					f["acc"] = 0.0
+					var aps: Array = f["aps"]
+					if aps.is_empty():
+						var fall := clampf(t / float(f["cae"]), 0.0, 1.0)
+						fall = 1.0 - (1.0 - fall) * (1.0 - fall)
+						node.rotation = Vector3(fall * PI * 0.5 * 0.95, f["yaw"], 0)
+					else:
+						for ap: AnimationPlayer in aps:
+							if is_instance_valid(ap):
+								ap.advance(adt)
+					_cuerpo_se_va(f, node, t)
 			"derrumbe":
 				var base: Vector3 = f["base"]
 				var tb: float = f["temblor"]
@@ -598,3 +599,14 @@ func vivos(kind: String) -> int:
 		if f["kind"] == kind:
 			n += 1
 	return n
+
+
+## --- proceso/119 --- El cuerpo que queda se hunde y se funde al final (antes, dentro de render).
+static func _cuerpo_se_va(f: Dictionary, node: Node3D, t: float) -> void:
+	var queda: float = f["queda"]
+	if t > queda:
+		var fk := clampf((t - queda) / maxf(0.01, float(f["dur"]) - queda), 0.0, 1.0)
+		node.position.y = -fk * float(f["hundir"])
+		if absf(fk - float(f["fade"])) > 0.04:
+			f["fade"] = fk
+			WorldView._each_geo(node, func(g: GeometryInstance3D) -> void: g.transparency = fk)

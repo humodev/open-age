@@ -36,7 +36,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 | # | Ítem | Impacto | Tamaño | Autor |
 |---|---|---|---|---|
-| A12 | **Presupuesto de la vista tardía** (impostores, LOD lejanos, tropas lejanas a menos cuadros): habilita todo lo demás | habilitante | M–L | — |
+| A12 | ~~Presupuesto de la vista tardía~~ **hecho en `119`** (4v4 alto 8,7 → 27,8 fps, FFA 6,1 → 35,6; control `tests/fps_tardio.sh`). Queda: el peor cuadro (350–500 ms al publicar), SSAO en alto (4–5 ms de GPU), impostores si el arte vuelve a subir las llamadas | habilitante | C | — |
 | A6 | Efectos de batalla que se leen (estela de flechas, polvo de la carga, humo de pólvora, esquirlas) | alto | M | — |
 | A7 | Color del equipo en banderas y paños, no en techos enteros | alto | C | — |
 | A9 | La base que crece por edad y su utilería | alto | M | — |
@@ -57,7 +57,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | T4 | Ariete: de lejos es una caja marrón plana, sin detalle ni paño del equipo | 116 |
 | T5 | Centro etíope IV: chico y alto, se lee como torre (va con la silueta de centro de 112) | 116 |
 | T6 | Andamio chico del recinto de Castilla que no aparece | 114 |
-| T7 | Fps de las granjas en preset alto, a medir sin otra ventana en la GPU | 109 |
+| T7 | Fps de las granjas en preset alto, a medir sin otra ventana en la GPU (en el 4v4 tardío van dentro de los 27,8 fps de `119`) | 109 |
 | T8 | Tira de la tropa que sale y un video con sonido para escuchar la mezcla | 113 |
 | T9 | Torre de Ayutthaya alta y fina; tienda de la alianza estirada; maravillas de ~50 mil triángulos | 100 |
 | T10 | `tests/control_cruza.gd` falla sin argumentos | 104 |
@@ -66,7 +66,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 1. **Cerrar el juego primero (sin esperar al autor):** fusionar 103 cuando el arreglo guaraní pase, y correr **M1** (torneo del hito con todo lo de hoy) con un pase de balance que incluya **R4**. Es lo único que dice si lo de hoy dejó el juego parejo.
 2. **En paralelo, lo que no toca la simulación:**
-   - **A12** presupuesto de la vista tardía: cada etapa de arte suma triángulos; sin esto el 4v4 tardío se cae.
+   - **A12** hecho (`119`). Cada etapa de arte corre `tests/fps_tardio.sh` antes de fusionar; si falla, `fps_partida --desglose` dice qué creció.
    - **Retoques T1–T4, T6, T10 y M3–M4** en una sola etapa chica.
    - **A7 + A9** color del equipo y base que crece por edad (ojo: lo que dependa de las siluetas espera a P1).
 3. **Después del torneo:** **M2** (la IA y el camino) y **R3** (micro en la pelea), juntos, porque los dos son la IA de combate.

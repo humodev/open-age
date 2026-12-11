@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+=== ["tawantinsuyu", "mapuches"] terreno=cerro ganador=-1
+tawantinsuyu edad 2 pob 51/55 res { "alimento": 438, "madera": 84, "piedra": 390, "riqueza": 930, "mita": 444 } tipos { "centro": 1, "aldeano": 43, "explorador": 1, "casa": 4, "almacen_madera": 5, "camino": 44, "qollqa": 2, "campo_tiro": 1, "almacen_mina": 3, "taller_tejido": 1, "ushnu": 1, "puesto_vigia": 2, "guia": 2, "granja": 16, "torre": 1, "hondero": 3, "boleador": 2 }
+mapuches edad 2 pob 56/81 res { "alimento": 46, "madera": 25, "piedra": 290, "riqueza": 714 } tipos { "lof": 2, "aldeano": 34, "explorador": 1, "casa": 7, "corral": 3, "cuartel": 2, "rewe_malon": 1, "granja": 12, "hondero": 15, "puesto_vigia": 2, "guia": 2, "rebano": 3, "mercado": 1, "guerrero": 4 }
+
+=== ["etiopia", "palmares"] terreno=cerro ganador=-1
+etiopia edad 2 pob 55/65 res { "alimento": 44, "madera": 168, "piedra": 389, "riqueza": 452 } tipos { "aldeano": 33, "explorador": 1, "casa": 5, "almacen_madera": 3, "gult": 3, "establo": 2, "remonta": 1, "taller": 1, "almacen_alimento": 3, "almacen_mina": 3, "puesto_vigia": 2, "guerrero": 9, "cuartel": 1, "guia": 2, "hondero": 6, "guerrero_gasa": 4, "centro": 1, "mercado": 1, "torre": 1, "granja": 11 }
+palmares edad 2 pob 42/53 res { "alimento": 991, "madera": 15, "piedra": 580, "riqueza": 993, "fama": 9 } tipos { "centro": 1, "aldeano": 36, "explorador": 1, "casa": 3, "mocambo": 2, "quilombo_central": 1, "guia": 2, "almacen_mina": 2, "granja": 7, "puesto_vigia": 2, "hondero": 3 }
+
+=== ["guaranies", "ayutthaya"] terreno=cerro ganador=-1
+guaranies edad 2 pob 47/65 res { "alimento": 1210, "madera": 98, "piedra": 625, "riqueza": 324 } tipos { "centro": 1, "aldeano": 36, "explorador": 1, "casa": 5, "granja": 9, "almacen_madera": 3, "campo_tiro": 1, "karai_palabra": 1, "puesto_vigia": 2, "almacen_mina": 5, "guia": 2, "hondero": 5, "taller": 1, "ariete": 1, "cuartel": 1, "guerrero": 1 }
+ayutthaya edad 2 pob 56/75 res { "alimento": 14, "madera": 25, "piedra": 190, "riqueza": 622 } tipos { "centro": 1, "aldeano": 31, "explorador": 1, "casa": 6, "elefante_rey": 2, "cuartel": 1, "almacen_mina": 2, "wat": 1, "granja": 9, "puesto_vigia": 2, "rebano": 2, "campo_tiro": 1, "guerrero": 7, "mercado": 1, "guia": 2, "hondero": 10, "comerciante": 1 }
+

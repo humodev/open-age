@@ -103,6 +103,7 @@ var us_pub := [0, 0, 0, 0] # µs de publicar: unidades, edificios, recursos, nue
 func setup(s: Sim, local_player: int) -> void:
 	sim = s
 	_margen_pantalla = float(SimHilo.cfg().get("vista", {}).get("margen_pantalla", 2.5))
+	_vista_cfg = SimHilo.cfg().get("vista", {}) # --- proceso/119 ---
 	local = local_player
 	_unit_k = float(sim.data.reglas.get("escala_visual", {}).get("unidad_pct", 100)) / 100.0
 	_build_ground()
@@ -2392,12 +2393,23 @@ func _publicar(pre: Dictionary) -> void:
 	for e in sim.all_units():
 		if e.alive and e.inside < 0 and e.mv_tick >= sim.tick - 1 and (e.def.get("montado", false) or e.def.get("elefante", false)):
 			_jinetes.append(e)
+	# --- proceso/119 --- lo que está lejos de la pantalla se pone al día uno de cada `tick_fuera_cada`
+	# ticks (data/rendimiento.json → vista): no se ve, y al acercarse a la caja vuelve a cada tick.
+	var caja := _caja_pantalla(cam, float(_vista_cfg.get("caja_margen_tick", 20.0))) if cam != null else Rect2()
+	var cada := maxi(1, int(_vista_cfg.get("tick_fuera_cada", 1)))
+	var saltear := caja.size.x > 0.0 and cada > 1
 	for e in sim.all_units():
 		if not e.alive:
 			continue
 		var v: Dictionary = visuals.get(e.id, {})
 		if v.is_empty() or v["kind"] != "unit":
 			continue
+		if saltear and (sim.tick + e.id) % cada != 0 and v.has("afuera"):
+			var c: Vector3 = v["cur"]
+			if not caja.has_point(Vector2(c.x, c.z)):
+				v["prev"] = c
+				_unidades.append(v)
+				continue
 		if pre.has(e.id):
 			var p: Vector2i = pre[e.id]
 			v["prev"] = to_world(p.x, p.y)
@@ -2426,6 +2438,10 @@ func _publicar(pre: Dictionary) -> void:
 			(v["node"] as Node3D).position = v["cur"]
 		v["sx"] = e.x
 		v["sy"] = e.y
+		if saltear and (sim.tick + e.id) % cada != 0 and v.has("look") and v["look"] != "": # --- proceso/119 ---
+			var cb: Vector3 = v["cur"]
+			if not caja.has_point(Vector2(cb.x, cb.z)):
+				continue
 		_tick_edificio(e, v)
 	var t2 := Time.get_ticks_usec()
 	us_pub[1] += t2 - t1
@@ -3039,7 +3055,10 @@ func fx_vivos(kind: String) -> int:
 
 # ---------------------------------------------------------------- Imagen
 
+var _vista_cfg := {} # --- proceso/119 --- data/rendimiento.json → vista
+var _sol: DirectionalLight3D # --- proceso/119 --- el sol de main (sombras por el zoom)
 var us_unidades := 0 # --- rendimiento 70 --- medición (tools/fps_partida.gd)
+var us_partes := [0, 0, 0, 0, 0, 0] # --- proceso/119 --- µs de dibujar: antes de las unidades, coros, fx, pulido, efectos; y preparar
 var us_edificios := 0
 var us_anim := 0
 
@@ -3069,7 +3088,9 @@ func preparar(delta: float) -> void:
 			_road_t = 0.25
 			_road_sucio = false
 			_road_tex.update(_road_img)
-	render_us += Time.get_ticks_usec() - t0
+	var t1 := Time.get_ticks_usec()
+	us_partes[5] += t1 - t0
+	render_us += t1 - t0
 
 
 ## --- simulación en hilo (proceso/79) --- El dibujo del cuadro. No lee `sim`: el hilo de la
@@ -3096,13 +3117,29 @@ func dibujar(alpha: float, delta: float) -> void:
 	_planos.clear()
 	if _anim_cam != null:
 		_planos.assign(_anim_cam.get_frustum())
+		if _anim_cam.get_parent() is RtsCamera: # --- proceso/119 --- las sombras siguen al zoom
+			if _sol == null:
+				var sv: Variant = get_parent().get("_sun") if get_parent() != null else null
+				_sol = sv if sv is DirectionalLight3D else null
+			Graficos.sombras_por_zoom(_sol, (_anim_cam.get_parent() as RtsCamera).zoom * _anim_k)
 	# Esqueletos compartidos entre las figuras que hacen lo mismo (rendimiento.compartir).
 	_cuad_div = maxi(1, ceili(float(_cuad_vis) / float(CuadrupedoAnimado.max_por_cuadro))) # --- montados ---
 	_cuad_vis = 0
+	var tc := Time.get_ticks_usec()
 	AldeanoAnimado.preparar_coros(self)
 	AldeanoAnimado.avanzar_coros(delta * velocidad)
 	var tu := Time.get_ticks_usec() # --- rendimiento 70 --- medición
+	us_partes[0] += tu - t0
+	us_partes[1] += tu - tc
+	# --- proceso/119 --- las que ya estaban fuera y siguen lejos de la caja de la pantalla no se
+	# miran (sin tick nuevo no se mueven): en el 4 contra 4 tardío son ~750 de 800.
+	var caja := _caja_pantalla()
+	var con_caja := caja.size.x > 0.0 and not _tick_nuevo
 	for v: Dictionary in _unidades:
+		if con_caja and v.has("afuera"):
+			var c: Vector3 = v["cur"]
+			if not caja.has_point(Vector2(c.x, c.z)):
+				continue
 		if (v["node"] as Node3D).visible and v.has("e") and not v.has("fuera"):
 			_render_unit(v["e"], v, alpha, delta)
 	_tick_nuevo = false
@@ -3117,13 +3154,47 @@ func dibujar(alpha: float, delta: float) -> void:
 	_render_anillos()
 	us_edificios += Time.get_ticks_usec() - tb
 	_render_rally()
+	var tf := Time.get_ticks_usec()
 	_render_fx(delta)
 	pulido.view = self
 	EstadoEdificio.vista = self # --- proceso/114 ---
+	var tp := Time.get_ticks_usec()
 	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_focos() # --- proceso 72 ---
+	var te := Time.get_ticks_usec()
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
-	render_us += Time.get_ticks_usec() - t0
+	var t1 := Time.get_ticks_usec()
+	us_partes[2] += tp - tf
+	us_partes[3] += te - tp
+	us_partes[4] += t1 - te
+	render_us += t1 - t0
+
+
+## --- proceso/119 --- Caja (en x, z) que contiene todo lo que puede verse en este cuadro: las
+## esquinas de la pantalla sobre el suelo y a `caja_alto` de altura, más `caja_margen` casillas
+## (data/rendimiento.json → vista). Vacía si una esquina mira al cielo (entonces se mira todo).
+func _caja_pantalla(cam: Camera3D = null, margen := -1.0) -> Rect2:
+	if cam == null:
+		cam = _anim_cam
+	if cam == null:
+		return Rect2()
+	var vr := get_viewport().get_visible_rect()
+	var y1 := float(_vista_cfg.get("caja_alto", 8.0))
+	var r := Rect2()
+	var primero := true
+	for q: Vector2 in [vr.position, Vector2(vr.end.x, vr.position.y), vr.end, Vector2(vr.position.x, vr.end.y)]:
+		var o := cam.project_ray_origin(q)
+		var d := cam.project_ray_normal(q)
+		if d.y > -0.02:
+			return Rect2()
+		for y: float in [0.0, y1]:
+			var p := o + d * ((y - o.y) / d.y)
+			if primero:
+				r = Rect2(p.x, p.z, 0, 0)
+				primero = false
+			else:
+				r = r.expand(Vector2(p.x, p.z))
+	return r.grow(margen if margen >= 0.0 else float(_vista_cfg.get("caja_margen", 10.0)))
 
 
 ## --- simulación en hilo (proceso/79) --- ¿Se ve el punto, con un margen? (los planos de la
@@ -3304,6 +3375,31 @@ func _render_focos() -> void:
 # --- fin proceso 72 ---
 
 
+## --- proceso/119 --- La figura fuera de la pantalla (más el margen) no hace sombra: la sombra de
+## la gente no llega al borde desde más lejos que el margen, y las que estaban fuera de la cámara
+## pero dentro de la distancia de las sombras se dibujaban enteras (sin LOD, que se elige solo en
+## pantalla) en las cuatro cascadas: 13 millones de triángulos en el 4 contra 4 tardío. Al volver
+## se devuelve lo que tenía y la figura animada vuelve a elegir su detalle y su sombra.
+func _sombra_afuera(v: Dictionary, afuera: bool) -> void:
+	if afuera:
+		var gs: Array = []
+		_each_geo(v["body"], func(g: GeometryInstance3D) -> void:
+			if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				gs.append([g, g.cast_shadow])
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		v["sombra_fuera"] = gs
+		return
+	for x: Array in v.get("sombra_fuera", []):
+		if is_instance_valid(x[0]):
+			(x[0] as GeometryInstance3D).cast_shadow = x[1]
+	v.erase("sombra_fuera")
+	if v.has("anim"):
+		(v["anim"] as AldeanoAnimado.Estado).lod_ver = -1
+	elif v.has("cuad"):
+		for j: AldeanoAnimado.Estado in (v["cuad"] as CuadrupedoAnimado.Estado).jinetes:
+			j.lod_ver = -1
+
+
 ## `e`: la foto de la unidad (proceso/79), no la entidad de la simulación.
 func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> void:
 	var node: Node3D = v["node"]
@@ -3319,10 +3415,13 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 			node.position = np
 		if float(v["spawn"]) > 0.0: # la que nace fuera de la pantalla ya está crecida al verla
 			_escala_cuerpo(v, body, 1.0 if v.has("cuad") else float(v.get("k", _unit_k)), 10.0)
+		if not v.has("afuera"):
+			_sombra_afuera(v, true) # --- proceso/119 ---
 		v["afuera"] = true
 		return
 	if v.has("afuera"):
 		v.erase("afuera")
+		_sombra_afuera(v, false) # --- proceso/119 ---
 		before = np
 	if np != node.position: # --- rendimiento 70 --- escribir la posición avisa a todos los hijos: solo si cambió
 		node.position = np

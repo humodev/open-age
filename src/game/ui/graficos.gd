@@ -166,6 +166,7 @@ static func aplicar(main: Node) -> void:
 			s.directional_shadow_split_1 = float(cortes[0])
 			s.directional_shadow_split_2 = float(cortes[1])
 			s.directional_shadow_split_3 = float(cortes[2])
+	_sombra_d = -1.0 # --- proceso/119 --- la distancia por el zoom se vuelve a calcular en el cuadro
 	RenderingServer.directional_shadow_atlas_set_size(int(so.get("tamano", 8192)), true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(clampi(int(so.get("filtro", 3)), 0, 5) as RenderingServer.ShadowQuality)
 	AldeanoAnimado.sombra_personas = bool(so.get("personas", true)) and bool(so.get("activo", true))
@@ -223,6 +224,45 @@ static func aplicar(main: Node) -> void:
 	else:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 		Engine.max_fps = tope_fps
+
+
+## --- proceso/119 --- Las sombras del sol cubren lo que se ve con el zoom de la cámara y no más:
+## `distancia` del nivel queda como tope y `por_zoom` (data/graficos.json) la ajusta a
+## `k × distancia de la cámara + mas` (en profundidad de la vista: con el zoom inicial, la orilla de
+## arriba de la pantalla está a 1,7 × la distancia). Las cascadas se reparten con `cortes` sobre esa
+## distancia. Antes la cuarta cascada (de 49 a 110 casillas) no se veía con el zoom de juego y
+## dibujaba todo lo que había ahí. Se cambia de a pasos de `paso` casillas (al hacer zoom).
+static var _sombra_d := -1.0
+static var _sombra_sol := 0
+static var por_zoom_on := true # (tools/fps_partida.gd --sombras_fijas: la distancia fija de antes, para comparar)
+
+
+static func sombras_por_zoom(sun: DirectionalLight3D, dist_cam: float) -> void:
+	if sun == null or not sun.shadow_enabled or not por_zoom_on:
+		return
+	var so := nivel("sombras")
+	var pz: Dictionary = so.get("por_zoom", {})
+	if pz.is_empty():
+		return
+	var paso := maxf(1.0, float(pz.get("paso", 4)))
+	var d := minf(float(so.get("distancia", 110)), ceilf((dist_cam * float(pz.get("k", 2.2)) + float(pz.get("mas", 6))) / paso) * paso)
+	# Con la cámara lejos (zoom abierto), dos cascadas en lugar de cuatro: lo de cerca ya está lejos.
+	var dos := pz.has("dos_desde") and int(so.get("divisiones", 4)) >= 4 and dist_cam > float(pz["dos_desde"])
+	if dos:
+		d += 0.5 # (para distinguir el cambio de modo con la misma distancia)
+	if d == _sombra_d and sun.get_instance_id() == _sombra_sol:
+		return
+	_sombra_d = d
+	_sombra_sol = sun.get_instance_id() # (otra partida, otro sol)
+	sun.directional_shadow_max_distance = d
+	if int(so.get("divisiones", 4)) >= 4:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if dos else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	var cortes: Array = pz.get("cortes_dos" if dos else "cortes", [])
+	if cortes.size() >= 1:
+		sun.directional_shadow_split_1 = float(cortes[0])
+	if cortes.size() >= 3:
+		sun.directional_shadow_split_2 = float(cortes[1])
+		sun.directional_shadow_split_3 = float(cortes[2])
 
 
 # ---------------------------------------------------------------- Panel
