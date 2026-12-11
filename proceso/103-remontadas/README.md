@@ -30,7 +30,7 @@
 **Lo principal no es un número:** el diagnóstico muestra que la edad **no** decide las peleas y que la ventaja del
 defensor **ya** es enorme. Lo que hacía la bola de nieve era la IA (oleadas por cantidad, sin mirar ni retirarse) y,
 en el torneo de 30 minutos, el **puntaje acumulado** del reloj. Lo primero se arregló a medias; lo segundo va a
-consulta (**C-144**).
+consulta (**C-160**).
 
 ## 1 · El diagnóstico
 
@@ -185,7 +185,7 @@ HOSTIGADOR_PENDIENTE
 
 - **Gana el de más edad (91–94 %) y el de más ejército (78–81 %).** Se movieron poco porque miden la economía: el
   76–82 % de las partidas normales terminan por el **puntaje acumulado** del reloj, que no se puede dar vuelta
-  matando lo que el otro ya juntó. **C-144** pregunta si el puntaje del tiempo límite debería medir lo que hay en
+  matando lo que el otro ya juntó. **C-160** pregunta si el puntaje del tiempo límite debería medir lo que hay en
   pie (ejército, aldeanos, edificios, sitios) en lugar de lo juntado en toda la partida.
 - **La II se atrasó** 27–42 s (5:16 → 5:43 entre expertos, 5:49 → 6:31 con la normal): la tropa del acoso cuesta
   y la campana mete a la gente al centro. La primera escaramuza ya está en el rango del AoE4; la II se aleja (C-143).
@@ -218,7 +218,7 @@ igual valor de ejército):
 
 **A (analista):** «Por primera vez una etapa ataca la causa y no el síntoma. Las remontadas entre expertos cruzan la
 meta (27 → 34 %), los sitios dejan de ser el final de siempre (68 → 52 %) y el primero en la III gana la mitad
-(51 %). Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-144, no la IA.»
+(51 %). Con la normal no se mueven porque el reloj decide por lo juntado en 30 minutos: eso es C-160, no la IA.»
 
 **V (veterano):** «Lo que más me gusta es el hallazgo de la v4: la IA "lista" para los dos hacía todo más
 previsible, porque las remontadas salían de los errores del líder. Es el AoE4: el que va adelante se pasa de
@@ -289,7 +289,7 @@ pueblos 40–60 % no (33–63 %); ningún estilo > 65 % no (hostigador 73 %); va
   y experta), `data/estilos_ia.json` (boom, castillo y tortuga sin acoso), `data/civs/ayutthaya.json` (Kraal, Wat).
 - `tests/torneo.gd` (`--hilos`, suelta cada partida, oleadas en la línea), `tools/diversidad.gd` (frenadas y
   retiradas en el registro), `tools/remontadas.py` (nuevo).
-- `docs/04-decisiones.md` (D-040), `proceso/CONSULTAS.md` (C-144), `docs/diseno/32` (estado del hito 2),
+- `docs/04-decisiones.md` (D-040), `proceso/CONSULTAS.md` (C-160), `docs/diseno/32` (estado del hito 2),
   `docs/09-estado.md`, `proceso/README.md`.
 - Esta carpeta: `diagnostico/`, `experimentos/`, `pruebas/`, `img/`, los registros comprimidos.
 

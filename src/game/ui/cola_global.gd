@@ -15,6 +15,9 @@ extends Control
 ## interfaz.json → produccion.parado_rojo en false vuelve al gris de antes.
 
 const ICON := 38.0
+## --- proceso/106 --- lado de cada ícono: el de la compacta (hud_estilo.compacta.cola_global) o ICON
+static func _icono() -> float:
+	return Hud.MARCO.num("icono", ICON, "cola_global")
 const SEP := 4.0
 
 var hud: Hud
@@ -141,7 +144,7 @@ func _gui_input(ev: InputEvent) -> void:
 			else:
 				SimHilo.quieta("pista") # --- proceso/98 ---
 				var b: SimEntity = _hits[h][1]
-				hud.show_tip(_tip(b), Rect2(global_position + (_hits[h][0] as Rect2).position + Vector2(0, 190), Vector2(ICON, ICON)))
+				hud.show_tip(_tip(b), Rect2(global_position + (_hits[h][0] as Rect2).position + Vector2(0, 190), Vector2(_icono(), _icono())))
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		for h in _hits:
 			if (h[0] as Rect2).has_point(ev.position):
@@ -247,16 +250,16 @@ func _draw() -> void:
 	if list.is_empty():
 		return
 	var x := 0.0
-	var w := list.size() * (ICON + SEP) - SEP + 10.0
+	var w := list.size() * (_icono() + SEP) - SEP + 10.0
 	var sb := Hud.panel_box(8)
 	sb.shadow_size = 4
-	draw_style_box(sb, Rect2(0, 0, w, ICON + 8))
+	draw_style_box(sb, Rect2(0, 0, w, _icono() + 8))
 	x = 5.0
 	# Pulso de los parados (reloj de la interfaz, no de la simulación).
 	var pulso := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU / float(cfg().get("pulso_s", 1.2)))
 	for i in list.size():
 		var b := list[i]
-		var r := Rect2(x, 4, ICON, ICON)
+		var r := Rect2(x, 4, _icono(), _icono())
 		var cell := StyleBoxFlat.new()
 		cell.set_corner_radius_all(6)
 		var traba := trabada(b) # --- ronda 8 ---
@@ -300,7 +303,7 @@ func _draw() -> void:
 		if b.repeat != "":
 			Hud.draw_bucle(self, r.position + Vector2(9, 10), 5.0, Palette.UI_ACCENT)
 		_hits.append([r, b])
-		x += ICON + SEP
+		x += _icono() + SEP
 
 
 ## --- ronda 8 --- Candado chico (trabada).

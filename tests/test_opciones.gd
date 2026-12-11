@@ -97,6 +97,24 @@ func _init() -> void:
 	Opciones.cargar(PRUEBA)
 	check.call("se recuperan los gráficos (sombras %s, escala %d, tope %d)" % [Graficos.sombras, Graficos.escala_pct, Graficos.tope_fps], Graficos.sombras == str(gcfg["presets"]["bajo"]["sombras"]) and Graficos.escala_pct == 67 and Graficos.tope_fps == 144 and not Graficos.vsync)
 	check.call("cambiado a mano, el preset es «personalizado»", Graficos.preset_actual() == "personalizado")
+	# --- luz por bioma (proceso/107) --- «Luz suave» se guarda aparte del preset
+	Graficos.restablecer()
+	check.call("de fábrica, la luz viva (luz_suave %s)" % Graficos.luz_suave, Graficos.luz_suave == bool(gcfg.get("luz_suave_inicial", false)) and not Graficos.luz_suave)
+	Graficos.luz_suave = true
+	Opciones.guardar(PRUEBA)
+	Graficos.restablecer()
+	Opciones.cargar(PRUEBA)
+	check.call("se recupera la luz suave y no cambia el preset (%s)" % Graficos.preset_actual(), Graficos.luz_suave and Graficos.preset_actual() == str(gcfg["preset_inicial"]))
+	Ambiente.poner_luz_viva(false)
+	var suave := Ambiente.of("selva").duplicate(true)
+	Ambiente.poner_luz_viva(true)
+	var viva := Ambiente.of("selva")
+	check.call("la luz suave es la de antes y la viva cambia el sol (%s → %s)" % [suave["sol"]["color"], viva["sol"]["color"]], not suave.has("viva") and not viva.has("viva") and suave["sol"]["color"] != viva["sol"]["color"])
+	Graficos.usar_preset("bajo")
+	Graficos.escala_pct = 67
+	Graficos.tope_fps = 144
+	Graficos.vsync = false
+	Opciones.guardar(PRUEBA)
 	var cf2 := ConfigFile.new()
 	cf2.load(PRUEBA)
 	cf2.set_value("graficos", "sombras", "inexistente")

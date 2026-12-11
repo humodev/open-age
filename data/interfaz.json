@@ -123,7 +123,7 @@
     "planeada": { "relleno_alfa": 0.07, "rayado": 0.45, "borde_alfa": 0.6 },
     "rumbo": { "ancho": 0.07, "alfa": 0.7, "punta": 0.6, "texto_alfa": 0.75 },
     "bengala": { "ancho": 0.07, "alfa": 0.85, "radio_min": 0.6, "radio_max": 2.8 },
-    "_doc_barras": "Barras de vida y de obra (src/game/overlay.gd): fondo_alfa (y en batallas grandes), propia (la vida propia llena; baja hacia el malo), mezcla (hacia el tono de la escena), edificio_ancho_px y edificio_alto_px a zoom 40, obra_alto_px.",
+    "_doc_camino": "proceso/111: estela del Qhapaq Ñan. La tropa propia que va más rápido por el camino o su banda deja dos trazos cortos de pincel detrás, que nacen transparentes: `largo` y `ancho` en casillas, `alfa`, `color` (el polvo del camino) y `max` estelas por cuadro.", "camino": {"color": "d9bf86", "alfa": 0.34, "largo": 0.75, "ancho": 0.028, "max": 60}, "_doc_barras": "Barras de vida y de obra (src/game/overlay.gd): fondo_alfa (y en batallas grandes), propia (la vida propia llena; baja hacia el malo), mezcla (hacia el tono de la escena), edificio_ancho_px y edificio_alto_px a zoom 40, obra_alto_px.",
     "barras": { "fondo_alfa": 0.38, "fondo_alfa_grande": 0.55, "mezcla": 0.18, "edificio_ancho_px": 46, "edificio_alto_px": 4, "obra_alto_px": 2 }
   },
   "frases_ia": {
@@ -274,6 +274,93 @@
     "margen_borde": 4.0
   },
   "hud_estilo": {
+    "disposicion": "compacta",
+    "_doc_disposicion": "--- proceso/106 --- «compacta» (de fábrica, como el AoE4: una sola banda abajo con los recursos a la izquierda, la selección al lado, la grilla chica junto al minimapa sin marco abajo a la derecha y arriba solo una tira fina) o «clasica» (la de proceso/67–91: barra de recursos arriba, reloj arriba a la derecha y minimapa abajo a la izquierda). El jugador elige en Opciones → Interfaz → «Disposición del HUD» (user://opciones.cfg, interfaz.disposicion_hud). Para probar: --hud=clasico. Con la compacta, lo de «compacta» se pone encima de hud_estilo (como «claro»).",
+    "compacta": {
+      "_doc": "--- proceso/106 --- Valores que pisan a los de hud_estilo con la disposición compacta (Hud.compacto). grilla_hud: lado de cada casilla y hueco entre casillas (la de antes: 62 y 6), nombres false: solo el glifo y la tecla (el nombre está en la ayuda). recursos: el bloque de abajo a la izquierda (ancho, alto de cada fila de recurso, alto de la fila de la población y los ociosos, letra de las cantidades, pastilla de aldeanos). seleccion: medidas del panel de la selección (ret_*: retrato; *_y: renglones; cola_*: casillas de la cola; multi_*: retratos de varias). reloj: la tira de arriba (alto, letra). paneles: la botonera F5–F9 en la tira, y el puntaje y los sucesos arriba a la derecha (derecha_ancho, derecha_y). minimapa_tamanos: los tamaños del botón ±; minimapa: el borde fino y la sombra suave del rombo, sin panel detrás (borde_alfa, sombra_alfa, sombra_px) y el lado de sus botones. cola_global.icono: lado de cada ícono de la cola global. avisos.ancho: ancho de los avisos del momento (van abajo a la derecha, encima de los sucesos y del minimapa, apilados hacia arriba). banda.grilla_separacion: hueco entre la selección y la grilla (la grilla va al lado de la selección, hacia el centro); banda.grilla_hueco_minimapa: lo mínimo entre la grilla y el minimapa (en pantallas angostas se achica la selección).",
+      "banda": {
+        "margen_abajo": 0,
+        "separacion": 0,
+        "margen_lado": 8,
+        "minimapa_margen": 0,
+        "grupos_sobre": 8,
+        "grilla_separacion": 12,
+        "grilla_hueco_minimapa": 24
+      },
+      "grilla_hud": {
+        "casilla": 48,
+        "hueco": 4,
+        "nombres": false
+      },
+      "recursos": {
+        "ancho": 200,
+        "fila": 24,
+        "arriba": 34,
+        "letra": 17,
+        "pastilla_ancho": 42,
+        "pastilla_alto": 19
+      },
+      "seleccion": {
+        "ancho": 540,
+        "cabecera_alto": 34,
+        "cuerpo_dy": 0,
+        "nombre_y": 23,
+        "nombre_px": 18,
+        "dueno_y": 54,
+        "ret_x": 10,
+        "ret_y": 40,
+        "ret_lado": 80,
+        "col_x": 104,
+        "vida_y": 124,
+        "vida_txt_y": 148,
+        "datos_y": 82,
+        "estado_y": 106,
+        "recurso_y": 76,
+        "obra_y": [70, 80, 100, 118],
+        "alcance_y": [76, 91, 106],
+        "cola_y": 60,
+        "cola_lado": 46,
+        "cola_paso": 52,
+        "ayuda_y": 126,
+        "ayuda_paso": 15,
+        "multi_y": 42,
+        "multi_cols": 10,
+        "multi_filas": 2,
+        "multi_lado": 40,
+        "multi_paso": 44,
+        "multi_lado_grande": 46,
+        "multi_paso_grande": 51,
+        "tipo_lado": 48,
+        "tipo_paso": 56,
+        "tipo_fila": 60
+      },
+      "reloj": {
+        "alto": 30,
+        "letra": 15
+      },
+      "paneles": {
+        "boton_ancho": 98,
+        "boton_alto": 24,
+        "derecha_ancho": 300,
+        "derecha_y": 8
+      },
+      "minimapa_tamanos": [180, 220, 280],
+      "minimapa": {
+        "borde_alfa": 0.5,
+        "sombra_alfa": 0.16,
+        "sombra_px": 6,
+        "boton": 16
+      },
+      "cola_global": {
+        "icono": 30
+      },
+      "avisos": {
+        "ancho": 440
+      },
+      "pintado": {
+        "marca_px": 104
+      }
+    },
     "tema_hud": "claro",
     "_doc_tema_hud": "--- menú colorido --- (proceso/80) «claro» o «oscuro». proceso/91 (C-133 b): el claro (algodón y tinta, la paleta del menú) es el de fábrica; el jugador elige en Opciones → Interfaz → «HUD de la partida» (user://opciones.cfg, interfaz.tema_hud). Para probar: --tema_hud=oscuro.",
     "claro": {
@@ -402,6 +489,29 @@
         "media": 2,
         "dificil": 3
       }
+    }
+  },
+  "estados_menu": {
+    "_doc": "--- proceso/108 --- Estados de lo que se toca en el menú y en la pantalla de pueblos (tarjetas, botones de papel, botones de color con faja, ayudas), por tema. MenuColorido.estados(tema) los lee; tests/menu_contraste.gd mide cada par contra los dos extremos de «fondo» (el papel más oscuro y el más claro que puede quedar detrás) y falla debajo de WCAG 2.2: texto 4,5:1, bordes, anillos y foco 3:1. Reglas: el hover nunca baja el contraste (oscurece, no aclara) y suma una señal que no es solo color (un filete de hover_px); el foco del teclado o del mando es un anillo de foco_px separado foco_aire_px del borde, distinto del hover y de la elegida. Lo deshabilitado (WCAG lo exime) igual se lee a 3:1. *_alfa: con alfa sobre el fondo.",
+    "claro": {
+      "fondo": ["e2d3b6", "fffaf0"],
+      "tarjeta": { "hover_borde": "2b2233", "hover_alfa": 0.85, "hover_px": 2, "hover_relleno_alfa": 0.06, "hover_subrayado_px": 3, "sel": "8a4b00", "sel_px": 3, "sel_relleno_alfa": 0.16, "foco": "140f1c", "foco_px": 3, "foco_aire_px": 2 },
+      "boton": { "hover_borde": "2b2233", "hover_px": 2, "apretado_borde": "8a4b00", "apretado_px": 3, "foco": "140f1c", "foco_px": 3, "foco_aire_px": 3, "apagado_texto": "6b6070", "apagado_borde": "8f8577" },
+      "tejido": { "hover_oscurece": 0.1, "apretado_oscurece": 0.2, "hover_borde_sobre_oscuro": "f2c14e", "hover_borde_sobre_claro": "8a4b00", "hover_px": 3, "foco": "140f1c", "foco_px": 3, "foco_aire_px": 4, "apagado_gris": "77706a", "apagado_mezcla": 0.55 },
+      "ayuda": { "fondo": "fffaf0", "texto": "2b2233", "borde": "8a4b00", "borde_px": 2, "texto_px": 16, "columnas": 56 },
+      "chip": { "hover_borde": "2b2233", "hover_px": 2, "foco": "140f1c", "foco_px": 2 },
+      "ficha_velo": "f6eedd",
+      "ficha_velo_alfa": 0.62
+    },
+    "oscuro": {
+      "fondo": ["0a0a0a", "2f2a24"],
+      "tarjeta": { "hover_borde": "ece8e1", "hover_alfa": 0.85, "hover_px": 2, "hover_relleno_alfa": 0.07, "hover_subrayado_px": 3, "sel": "e3b23c", "sel_px": 3, "sel_relleno_alfa": 0.16, "foco": "ffffff", "foco_px": 3, "foco_aire_px": 2 },
+      "boton": { "hover_borde": "ece8e1", "hover_px": 2, "apretado_borde": "e3b23c", "apretado_px": 3, "foco": "ffffff", "foco_px": 3, "foco_aire_px": 3, "apagado_texto": "9a958c", "apagado_borde": "6f6a62" },
+      "tejido": { "hover_oscurece": 0.1, "apretado_oscurece": 0.2, "hover_borde_sobre_oscuro": "f2c14e", "hover_borde_sobre_claro": "8a4b00", "hover_px": 3, "foco": "ffffff", "foco_px": 3, "foco_aire_px": 4, "apagado_gris": "77706a", "apagado_mezcla": 0.55 },
+      "ayuda": { "fondo": "1c1a17", "texto": "ece8e1", "borde": "e3b23c", "borde_px": 2, "texto_px": 16, "columnas": 56 },
+      "chip": { "hover_borde": "ece8e1", "hover_px": 2, "foco": "ffffff", "foco_px": 2 },
+      "ficha_velo": "13110e",
+      "ficha_velo_alfa": 0.5
     }
   },
   "temas": {
