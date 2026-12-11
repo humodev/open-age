@@ -346,7 +346,8 @@ void fragment() {
 	col = mix(vec3(luma(col)), col, suelo_sat) * suelo_valor;
 	// Caminos: huella de tierra con dos rodadas y empedrado de losas con cordón de piedras.
 	if (road_on && d_out < 0.5) {
-		vec2 rd = texture(road_tex, p / map_size).rg;
+		vec3 rd3 = texture(road_tex, p / map_size).rgb; // proceso/111: B = corte de la losa y desagüe
+		vec2 rd = rd3.rg;
 		float tr = smoothstep(0.5, 0.64, rd.g + (n_fine - 0.5) * 0.22);
 		if (tr > 0.001) {
 			vec3 tc = capa(3.0, uv * 1.3, n_mid, far).rgb * road_earth * 1.55;
@@ -358,13 +359,18 @@ void fragment() {
 		float pv = smoothstep(0.5, 0.53, rd.r + (n_fine - 0.5) * 0.03);
 		if (pv > 0.001) {
 			float kerb = 1.0 - smoothstep(0.5 + road_kerb, 0.53 + road_kerb, rd.r);
-			vec2 l = losas(p * mix(7.5, 4.5, kerb));
+			vec2 l = losas(p * mix(7.5, 4.5, kerb) * mix(1.0, 0.62, smoothstep(0.7, 1.0, rd3.b)));
 			float junta = 1.0 - smoothstep(0.05, 0.13, l.x);
 			vec3 st = road_stone * (0.78 + 0.38 * l.y) * (0.75 + 0.55 * luma(texture(suelo_c, vec3(p * 0.6, 4.0)).rgb));
 			st *= mix(1.0, 0.8, kerb);
 			vec3 pc = mix(st, road_joint, junta * 0.85);
 			col = mix(col, pc, pv);
 			nr = mix(nr, mix(vec4(0.5, 0.5, 0.7, 1.0), texture(suelo_n, vec3(p * 0.6, 4.0)), 0.5), pv);
+		}
+		// Desagüe al costado del empedrado (edades III y IV del Qhapaq Ñan): una zanja angosta y oscura.
+		if (rd3.b > 0.5) {
+			float dz = smoothstep(0.34, 0.39, rd.r) * (1.0 - smoothstep(0.44, 0.48, rd.r));
+			col = mix(col, col * 0.55, dz * 0.8);
 		}
 	}
 	// Normal de detalle de cerca: la misma capa de arriba a otra escala, solo cerca de la cámara.

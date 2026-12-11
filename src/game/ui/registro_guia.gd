@@ -238,7 +238,7 @@ func add(ev: Dictionary) -> void:
 	mensajes.append({"t": hud.sim.tick * hud.sim.tick_ms / 1000, "quien": str(ev.get("quien", "")), "texto": str(ev.get("texto", ""))})
 	while mensajes.size() > max_msgs:
 		mensajes.pop_front()
-	boton.visible = true
+	boton.visible = not _espectador() # --- proceso/116 ---
 	if _panel.visible:
 		_rebuild()
 
@@ -276,7 +276,15 @@ func abrir_leccion(id: String, resaltar: Array = []) -> void:
 	_mostrar()
 
 
+## --- proceso/116 --- IA contra IA, observador o repetición (Hud.espectador): la Guía no se abre.
+func _espectador() -> bool:
+	return hud != null and bool(hud.get("espectador"))
+
+
 func _mostrar() -> void:
+	if _espectador():
+		_panel.visible = false
+		return
 	if _actual == "":
 		var ids := indice(hud.sim, maxi(hud.local, 0))
 		_actual = String(ids[0]) if not ids.is_empty() else ""
@@ -471,6 +479,8 @@ func al_publicar(_i: Instantanea) -> void:
 
 func _process(_d: float) -> void:
 	var sp: Control = hud.get("_sel")
+	if _panel.visible and _espectador(): # --- proceso/116 --- nada la deja abierta con el observador
+		_panel.visible = false
 	if _panel.visible:
 		_ubicar_panel(sp)
 	if _como_ids.is_empty() or sp == null or not sp.visible or _como_sel != hud.ctrl.selection:
@@ -537,6 +547,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if Teclas.es(k.physical_keycode, "como_se_usa") and boton_como.visible: # --- ronda 9 ---
 		_abrir_como()
 		get_viewport().set_input_as_handled()
+		return
+	if Teclas.es(k.physical_keycode, "guia") and _espectador(): # --- proceso/116 --- una tecla suelta no la abre
 		return
 	if Teclas.es(k.physical_keycode, "guia") or (k.physical_keycode == KEY_ESCAPE and _panel.visible):
 		toggle()

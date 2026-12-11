@@ -94,6 +94,8 @@ NOTAS = {
     "recinto/ayutthaya_torre_kit": ("torre de ladrillo encalado del kit con pabellón de vigía hecha en Blender (proceso/100, segunda tanda); sigue alta y angosta para la huella", "baja"),
     "recinto/birmanos_casa_kit": ("casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve", "baja"),
     "recinto/tawantinsuyu_aqllawasi": ("kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline", "baja"),
+    # --- proceso 116 --- (tools/murallas/arquitectura_3.py)
+    "recinto/etiopia_centro_gondar_kit": ("centro etíope de la edad IV hecho a mano en Blender (proceso/116) con la gramática del centro: sala de dos pisos con cúpula baja, dos tukul, fogón y mástil con el estandarte; reemplaza a la caja blanca con cúpulas", "baja"),
 }
 KIT = J("data/arte_kit_murallas.json")
 KIT_MAT = KIT.get("recintos", {}).get("por_material", {})
@@ -192,6 +194,11 @@ def edificios():
             if not b:
                 continue  # unidades (aldeano, jinete…): van en su grupo
             usos[m].append({"civ": k, "tipo": t, "nombre": b.get("nombre", t), "hito": t in hitos})
+    # --- proceso 116 --- modelos propios de una edad (data/arte_edades.json → civs.<pueblo>.edades[i].modelos)
+    for k, cv in J("data/arte_edades.json").get("civs", {}).items():
+        for i, ed in enumerate(cv.get("edades", [])):
+            for t, m in (ed.get("modelos", {}) if isinstance(ed, dict) else {}).items():
+                usos[m].append({"civ": k, "tipo": t, "nombre": f"{ED.get(t, {}).get('nombre', t)} (edad {i + 1})", "hito": False})
     for t, m in BASE.get("modelos_neutrales", {}).items():
         base_t = "mercado_neutral" if t.startswith("mercado_neutral") else t
         usos[m].append({"civ": "neutral", "tipo": t, "nombre": ED[base_t]["nombre"], "hito": False})
@@ -332,7 +339,26 @@ def piezas_casillas():
                                                                         "suelo", "surcos_cm", "anden", "agua",
                                                                         "escalones", "escalon_min_cm", "hundido_cm")]
         if grupo_k == "campos":
-            estilos = list(g.get("cultivos", {}).keys())
+            # --- proceso 109 --- las granjas salen de data/arte_granjas.json (campo común y dos especiales)
+            G = J("data/arte_granjas.json")
+            for cu in [k for k in G.get("cultivos", {}) if not k.startswith("_")] + ["arrozal", "anden"]:
+                esp = cu in ("arrozal", "anden")
+                usos = ([{"civ": "ayutthaya", "tipo": "granja", "nombre": cu}] if cu == "arrozal" else
+                        [{"civ": "tawantinsuyu", "tipo": "anden", "nombre": cu}] if cu == "anden" else
+                        [{"civ": c, "tipo": "granja", "nombre": cu} for c, v in G.get("por_pueblo", {}).items()
+                         if not c.startswith("_") and v == cu][:20])
+                out.append({"grupo": "pieza", "modelo": f"campo:{cu}", "fuente": "procedural", "usos": usos, "glb": None,
+                            "receta": {"codigo": "src/game/granjas.gd (suelo con Piezas.campo, lindero, matas en MultiMesh)",
+                                       "datos": f"data/arte_granjas.json → {'especiales' if esp else 'cultivos'}.{cu}",
+                                       "shader": "src/game/shaders/granja_suelo.gdshader, granja_cultivo.gdshader",
+                                       "textura": "assets/generados/materiales/campo_tierra.jpg (Poly Haven farm_soil, CC0)",
+                                       "proceso": "109"},
+                            "rig": None, "color_equipo": {"metodo": "sin color", "cobertura_pct": None},
+                            "debilidades": ("campo común para todos (proceso/109): lindero de tierra con pasto y estacas, tierra arada PBR con surcos en relieve, matas instanciadas con viento y etapas atadas al alimento, canopia en el suelo de lejos; las matas son tarjetas cruzadas (de muy cerca se ven planas)" if not esp else
+                                            "arrozal: agua entre bordos de tierra, matas trasplantadas en cuadrícula (mecánica: bono_agua_pct)" if cu == "arrozal" else
+                                            "andén: las terrazas de pirca de proceso/64 con el suelo y las matas nuevas (mecánica: permite_ladera); el muro es la maqueta con dibujo de pirca, no el kit de Blender"),
+                            "rehacer_meshy": {"prioridad": "baja", "motivo": "Meshy no da campos que sigan el suelo; las matas podrían pasar a mallas de Blender con más hojas"}})
+            continue
         for e in estilos or [grupo_k]:
             kit = grupo_k in ("muros", "empalizadas") and (R / f"assets/generados/murallas/{e}.glb").exists()
             if kit:
@@ -362,9 +388,35 @@ def piezas_casillas():
     return out
 
 
+def sin_maquetas_116():
+    """--- proceso/116 --- Lo que se hizo a mano en Blender para sacar la maqueta a la vista."""
+    AS = J("data/arte_asedio.json")
+    out = []
+    for m, desc in (("ariete", "armazón de vigas sobre cuatro ruedas de tablas, techo de cueros cosidos con comba, tronco colgado de sogas con cabeza de hierro y zunchos"),
+                    ("catapulta", "mangonel de torsión sobre ruedas: haz de sogas, brazo con cuchara de cuero y piedra, tope acolchado, torno"),
+                    ("canon", "cureña de dos gualderas con ruedas de rayos, caño con refuerzos (hierro, bronce o tacuara según la piel), cajón de munición")):
+        usos = [{"civ": "todos", "tipo": t, "nombre": t} for t, v in AS.get("modelos", {}).items() if v == m]
+        usos += [{"civ": c, "tipo": t, "nombre": t} for c, d in AS.get("por_pueblo", {}).items() for t, v in d.items() if v == m]
+        out.append({"grupo": "pieza", "modelo": "asedio:" + m, "fuente": "kit_blender", "usos": usos,
+                    "glb": f"assets/generados/asedio/{m}.glb",
+                    "receta": {"codigo": "tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd", "datos": "data/arte_asedio.json (pieles por pueblo)",
+                               "shader": "src/game/shaders/asedio.gdshader", "proceso": "116"},
+                    "rig": "partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)",
+                    "color_equipo": {"metodo": "paños y gallardete (superficie «equipo», uniforme por instancia)", "cobertura_pct": None},
+                    "debilidades": desc + "; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola",
+                    "rehacer_meshy": {"prioridad": "baja", "motivo": "hecho a mano en Blender con LOD del importador; Meshy no da partes móviles"}})
+    out.append({"grupo": "pieza", "modelo": "cerco_centro:kit", "fuente": "kit_blender",
+                "usos": [{"civ": "todos", "tipo": "centro", "nombre": "cerco"}], "glb": "assets/generados/murallas/<estilo>.glb",
+                "receta": {"codigo": "src/game/civ_meshes.gd → cerco_kit", "datos": "data/arte_kit_murallas.json → cercos; data/arte_edades.json → cerco", "proceso": "116"},
+                "rig": None, "color_equipo": {"metodo": "paños del equipo en la puerta del kit", "cobertura_pct": None},
+                "debilidades": "el cerco de los centros con las piezas del kit de murallas (antes cajas lisas sin material); en el preset bajo vuelven las cajas",
+                "rehacer_meshy": {"prioridad": "baja", "motivo": "es el kit modular"}})
+    return out
+
+
 def todo():
     ed, usados = edificios()
-    items = ed + piezas_casillas() + personas() + montados()
+    items = ed + piezas_casillas() + sin_maquetas_116() + personas() + montados()
     items += carpeta("animal", "assets/generados/modelos/animales", "procedural",
                      "tools/gen3d_rig_cuadrupedo.py: quieto, pastar, caminar, galope, golpeado, morir",
                      {"codigo": "src/game/animales.gd (silueta por especie, data/arte_animales.json)",

@@ -136,7 +136,7 @@ static func bandera_maqueta(type: String) -> bool:
 static func _building(type: String, def: Dictionary, team: Color, style: Dictionary, variant: int, tier: int, cfg: Dictionary = {}, lev: Dictionary = {}) -> ArrayMesh:
 	var forma: String = style.get("forma", "")
 	# La paleta entra en la clave: dos civs con la misma forma (Ayutthaya y Birmania) se ven distintas.
-	var key := "%s_%s_%s_%s_%s_%d_%d_%d_%d_%s_%s" % [forma, style.get("arcilla", ""), style.get("techo", ""), type, team.to_html(), variant, tier, str(cfg).hash(), str(lev).hash(), def.get("arte", ""), Meshes.bandera_firma()]
+	var key := "%s_%s_%s_%s_%s_%d_%d_%d_%d_%s_%s_%s" % [forma, style.get("arcilla", ""), style.get("techo", ""), type, team.to_html(), variant, tier, str(cfg).hash(), str(lev).hash(), def.get("arte", ""), Meshes.bandera_firma(), cerco_con_kit()]
 	if _cache.has(key):
 		return _cache[key]
 	var pal := _pal(style, cfg)
@@ -458,7 +458,7 @@ static func _center(p: Array, forma: String, w: float, d: float, pal: Array, tea
 static func decor_parts(p: Array, w: float, d: float, team: Color, cfg: Dictionary, whole: bool) -> void:
 	var m := margin()
 	var cerco: Dictionary = cfg.get("cerco", {})
-	if whole and not cerco.is_empty():
+	if whole and not cerco.is_empty() and not cerco_con_kit(): # --- proceso/116 --- con el kit, el cerco va aparte (cerco_kit)
 		_cerco(p, str(cerco.get("tipo", "pirca")), float(cerco.get("alto_cm", 60)) / 100.0, w / 2.0 - m, d / 2.0 - m, str(cerco.get("color", "")))
 	var rewe := float(cfg.get("rewe_cm", 0)) / 100.0
 	if whole and rewe > 0.0:
@@ -474,6 +474,88 @@ static func decor_parts(p: Array, w: float, d: float, team: Color, cfg: Dictiona
 	for i in extra:
 		var sx := -1.0 if i % 2 == 0 else 1.0
 		Meshes._banner(p, Vector3(sx * (w / 2.0 - m - 0.1), 0, d / 2.0 - m - 0.1), 2.2 + 0.3 * (i / 2), team)
+
+
+## --- proceso/116 --- ¿El cerco del centro se arma con el kit de murallas de Blender (piedra por
+## piedra, palo por palo) en vez de las cajas lisas? (data/arte_kit_murallas.json → cercos.activo
+## y el kit prendido en el preset; el bajo sigue con las cajas.)
+static func cerco_con_kit() -> bool:
+	return MurallaKit.en_preset and bool(MurallaKit.cfg().get("activo", false)) and bool((MurallaKit.cfg().get("cercos", {}) as Dictionary).get("activo", false))
+
+
+## El estilo del kit para el cerco `tipo` del pueblo `civ` de forma `forma`, o "" si no hay GLB
+## (data/arte_kit_murallas.json → cercos: por_pueblo pisa a por_forma, que pisa a por_tipo).
+static func cerco_kit_estilo(tipo: String, civ: String, forma: String) -> String:
+	var c: Dictionary = MurallaKit.cfg().get("cercos", {})
+	var e := String((c.get("por_tipo", {}) as Dictionary).get(tipo, ""))
+	e = String(((c.get("por_forma", {}) as Dictionary).get(forma, {}) as Dictionary).get(tipo, e))
+	e = String(((c.get("por_pueblo", {}) as Dictionary).get(civ, {}) as Dictionary).get(tipo, e))
+	if e.is_empty() or MurallaKit.mallas(e).is_empty():
+		return ""
+	return e
+
+
+## --- proceso/116 --- El cerco del centro con el kit de murallas: los cuatro lados en tramos que
+## guardan la proporción de las piedras (como los recintos), nudos en las esquinas y en el vano,
+## la puerta del kit en el vano del frente (+z, con media vuelta hacia la cámara como el modelo) y
+## la doble fila en las empalizadas dobles. `cfg`: el aspecto de la edad (cerco {tipo, alto_cm}).
+## Null si no va con el kit.
+static func cerco_kit(cfg: Dictionary, civ: String, forma: String, w: float, d: float, team: Color) -> Node3D:
+	var cerco: Dictionary = cfg.get("cerco", {})
+	if cerco.is_empty() or not cerco_con_kit():
+		return null
+	var tipo := str(cerco.get("tipo", "pirca"))
+	var estilo := cerco_kit_estilo(tipo, civ, forma)
+	if estilo == "":
+		return null
+	var k := MurallaKit.mallas(estilo)
+	var em: Dictionary = (Piezas.cfg().get("empalizadas", {}) as Dictionary).get(estilo, {})
+	var es_palo := not em.is_empty()
+	var md := MurallaKit.medidas(estilo)
+	var A := float(em.get("alto_cm", 120)) / 100.0 if es_palo else float(md["A"])
+	var hgt := float(cerco.get("alto_cm", 60)) / 100.0
+	var sy := hgt / maxf(A, 0.05)
+	var sz := 1.0 if es_palo else clampf(0.16 / (2.0 * float(md["hb"])), 0.2, 1.0)
+	var raiz := Node3D.new()
+	raiz.name = "cerco_kit"
+	var filas := 2 if tipo == "empalizada_doble" and estilo != "tacuara_doble" else 1
+	var gap := 0.55
+	var V := int(MurallaKit.cfg().get("variantes", 3))
+	var n := 0
+	for fila in filas:
+		var hx := w / 2.0 - margin() - fila * 0.24
+		var hz := d / 2.0 - margin() - fila * 0.24
+		var syf := sy * (1.0 - fila * 0.2)
+		var lados := [[Vector2(-gap, hz), Vector2(-hx, hz)], [Vector2(-hx, hz), Vector2(-hx, -hz)], [Vector2(-hx, -hz), Vector2(hx, -hz)], [Vector2(hx, -hz), Vector2(hx, hz)], [Vector2(hx, hz), Vector2(gap, hz)]]
+		for ld: Array in lados:
+			var a: Vector2 = ld[0]
+			var b: Vector2 = ld[1]
+			var largo := a.distance_to(b)
+			var piezas := maxi(1, roundi(largo / (0.5 * maxf(syf, 0.3))))
+			var paso := largo / piezas
+			var dv := (b - a) / largo
+			for i in piezas:
+				var o := a + dv * paso * i
+				_kit_pieza(raiz, k.get("tramo_%d" % ((n * 7 + i * 3) % V)), Vector3(o.x, 0, o.y), atan2(-dv.y, dv.x), Vector3(paso / 0.5, syf, sz), team)
+			n += 1
+			if not es_palo:
+				_kit_pieza(raiz, k.get("nudo"), Vector3(a.x, 0, a.y), 0.0, Vector3(sz * 1.1, syf, sz * 1.1), team)
+		if not es_palo:
+			_kit_pieza(raiz, k.get("nudo"), Vector3(gap, 0, hz), 0.0, Vector3(sz * 1.1, syf, sz * 1.1), team)
+	if k.has("puerta"):
+		_kit_pieza(raiz, k.get("puerta"), Vector3(0, 0, d / 2.0 - margin()), 0.0, Vector3(gap * 2.0, sy, sz if not es_palo else 1.0), team)
+	raiz.rotation.y = PI # la entrada del lado de la cámara (Meshes.face_camera)
+	return raiz
+
+
+static func _kit_pieza(raiz: Node3D, mesh: Mesh, at: Vector3, giro: float, esc: Vector3, team: Color) -> void:
+	if mesh == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.transform = Transform3D(Basis(Vector3.UP, giro) * Basis.from_scale(esc), at)
+	mi.set_instance_shader_parameter("equipo", team)
+	raiz.add_child(mi)
 
 
 ## Cerco alrededor del centro, en el borde del margen (el pasillo de la huella queda libre).
@@ -547,7 +629,7 @@ static func _cerco(p: Array, tipo: String, hgt: float, hx: float, hz: float, col
 ## Adornos de la edad para un modelo generado (GLB): cerco y rewe si es el centro, estandartes,
 ## remate a la altura `top` y horcones en las esquinas del cuerpo.
 static func decor(type: String, def: Dictionary, team: Color, cfg: Dictionary, w: float, d: float, top: float, body: float) -> ArrayMesh:
-	var key := "decor_%s_%s_%d_%d_%d_%d_%d" % [type, team.to_html(), str(cfg).hash(), int(w), int(d), int(top * 20.0), int(body * 20.0)]
+	var key := "decor_%s_%s_%d_%d_%d_%d_%d_%s" % [type, team.to_html(), str(cfg).hash(), int(w), int(d), int(top * 20.0), int(body * 20.0), cerco_con_kit()]
 	if _cache.has(key):
 		return _cache[key]
 	var p: Array = []

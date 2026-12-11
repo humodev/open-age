@@ -37,6 +37,7 @@ var _t_pilas := 0
 var _cultivo := {} # id -> [MeshInstance3D, ms trabajados, etapa dibujada]
 var _t_granjas := 0
 var _granjas: Array[int] = []
+var _frente := {} # --- proceso 109 --- id de la granja -> orden de cosecha (o -1)
 var _t_lista := 0
 var _mats := {} # color -> material
 
@@ -106,6 +107,7 @@ func olvidar(id: int) -> void:
 	_pilas.erase(id)
 	_niveles.erase(id)
 	_cultivo.erase(id)
+	_frente.erase(id)
 	_ultimo.erase(id)
 
 
@@ -295,6 +297,9 @@ func _dibujar_pila(d: SimEntity, v: Dictionary, res: String, lv: int, escalas: A
 # ---------------------------------------------------------------- Granjas
 
 func _revisar_granjas(dt: int, gr: Dictionary) -> void:
+	if Granjas.usar(): # --- proceso 109 --- el campo común con etapas atadas al alimento
+		_revisar_granjas_109(dt)
+		return
 	var ciclo := maxi(1, int(gr.get("ciclo_s", 90)) * 1000)
 	var altos: Array = gr.get("alto_pct", [25, 60, 90, 100])
 	var colores: Array = gr.get("color", ["8fbf5a", "5f9a3a", "a7a845", "d1a948"])
@@ -344,6 +349,75 @@ func _revisar_granjas(dt: int, gr: Dictionary) -> void:
 			c[2] = etapa
 			mi2.set_instance_shader_parameter("tinte", Color(str(colores[etapa]) if etapa >= 0 else str(gr.get("barbecho_color", "9a8a5a"))))
 			mi2.set_instance_shader_parameter("flor", 1.0 if etapa >= 2 else 0.0)
+
+
+## --- proceso 109 --- Etapas de las granjas (data/arte_granjas.json → etapas): en los campos que
+## se agotan (cantidad) por lo que queda; en los infinitos por el ciclo trabajado (lo cosechado).
+## La etapa va por instancia a las matas (Granjas.cultivo) y al suelo (la canopia de lejos).
+## Guarda el frente de la cosecha para la vista (el aldeano trabaja entre los surcos).
+func _revisar_granjas_109(dt: int) -> void:
+	var et: Dictionary = Granjas.cfg().get("etapas", {})
+	var ciclo := maxi(1, int(et.get("ciclo_s", 90)) * 1000)
+	var seco_ms := maxf(1.0, float(et.get("seco_s", 25)) * 1000.0)
+	var seco_max := float(et.get("seco_pct", 55)) / 100.0
+	_t_lista -= dt
+	if _t_lista <= 0:
+		_t_lista = 5000
+		_granjas.clear()
+		for e in sim.actives:
+			if e.is_building() and e.def.has("fuente"):
+				_granjas.append(e.id)
+	for id: int in _granjas:
+		var v: Dictionary = view.visuals.get(id, {})
+		var e: SimEntity = sim.by_id.get(id)
+		if v.is_empty() or e == null or not e.alive:
+			continue
+		# c: [matas, ms trabajados, ms sin trabajar, firma dibujada]
+		var c: Array = _cultivo.get(id, [])
+		if c.is_empty():
+			if not e.built:
+				continue
+			var mi := view.granja_cultivo(e)
+			(v["node"] as Node3D).add_child(mi)
+			c = [mi, 0, 0, ""]
+			_cultivo[id] = c
+		var f: SimEntity = sim.by_id.get(e.farmer) if e.farmer >= 0 else null
+		var trabajada: bool = f != null and f.alive and f.target == e.id
+		if trabajada:
+			c[1] = int(c[1]) + dt
+			c[2] = 0
+		else:
+			c[2] = int(c[2]) + dt
+		var u := 0.0
+		var cant := int(e.def.get("cantidad", 0))
+		if cant > 0:
+			u = 1.0 - float(e.amount) / float(cant)
+		else:
+			u = float(int(c[1]) % ciclo) / float(ciclo)
+		var st := Granjas.estado(u)
+		var seco := seco_max * clampf(float(c[2]) / seco_ms, 0.0, 1.0) if int(c[1]) > 0 or cant > 0 else 0.0
+		# Por dónde anda el que la trabaja: recorre las hileras mientras crece (carpe) y otra vez
+		# al cosechar, detrás del frente de la cosecha.
+		var md := float(et.get("madura", 0.55))
+		_frente[id] = (u / md if u < md else (u - md) / maxf(0.01, 1.0 - md)) if trabajada else -1.0
+		var firma := "%.3f|%.3f|%.3f|%.2f" % [st[0], st[1], st[2], seco]
+		if firma == String(c[3]):
+			continue
+		c[3] = firma
+		var geos: Array = [c[0], v.get("campo")]
+		for g: Variant in geos:
+			if g is GeometryInstance3D and is_instance_valid(g):
+				var gi := g as GeometryInstance3D
+				gi.set_instance_shader_parameter("crece", float(st[0]))
+				gi.set_instance_shader_parameter("madura", float(st[1]))
+				gi.set_instance_shader_parameter("cosecha", float(st[2]))
+				gi.set_instance_shader_parameter("seco", seco)
+
+
+## --- proceso 109 --- Orden de cosecha (0..1) de la granja `id` si alguien la está cosechando;
+## -1 si no (la vista deja al aldeano donde lo puso la simulación).
+func frente_cosecha(id: int) -> float:
+	return float(_frente.get(id, -1.0))
 
 
 func _mat(hex: String) -> StandardMaterial3D:

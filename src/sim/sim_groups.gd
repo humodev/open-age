@@ -284,7 +284,7 @@ func _update_speed(g: Dictionary) -> void:
 	for id in g["members"]:
 		var e: SimEntity = sim.by_id.get(id)
 		if e != null and e.order != O.ATTACK and e.slow_until <= sim.tick:
-			spd = mini(spd, sim.mods.speed(e))
+			spd = mini(spd, sim.mods.speed_en(e, int(g["ax"]) / P, int(g["ay"]) / P)) # --- proceso/111 --- el camino, en el ancla
 	g["spd"] = spd if spd < (1 << 30) else 0
 
 
@@ -478,7 +478,7 @@ func member_step(e: SimEntity) -> bool:
 	if e.rodeo and lag > holgura:
 		if e.rodeo_wp >= 0 and e.rodeo_wp < gp.size():
 			var wp: Vector2i = gp[e.rodeo_wp]
-			var spd0 := sim.mods.speed(e)
+			var spd0 := sim.mods.speed_en(e, int(g["ax"]) / P, int(g["ay"]) / P)
 			if e.cooldown <= 0:
 				spd0 = spd0 * (100 + int(c["corrida_aldeano_pct"] if e.fn == "civil" else c["corrida_pct"])) / 100
 			if sim.step_toward_speed(e, wp.x * P + P / 2, wp.y * P + P / 2, spd0) and e.rodeo_wp < int(g["path_i"]):
@@ -488,7 +488,7 @@ func member_step(e: SimEntity) -> bool:
 		# peleas entre bosques: bench).
 		t = Vector2i(g["ax"], g["ay"])
 		lag = Sim.dist(e.x, e.y, t.x, t.y)
-	var spd := sim.mods.speed(e)
+	var spd := sim.mods.speed_en(e, int(g["ax"]) / P, int(g["ay"]) / P) # --- proceso/111 ---
 	if lag > int(c["holgura"]) and e.cooldown <= 0:
 		spd = spd * (100 + int(c["corrida_aldeano_pct"] if e.fn == "civil" else c["corrida_pct"])) / 100
 	# --- movimiento 60 --- Zona quieta: a `quieto` de su lugar no da pasos (antes volvía cada tick

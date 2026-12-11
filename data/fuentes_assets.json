@@ -7,7 +7,7 @@
   "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
   "OpenGameArt": "https://opengameart.org (licencia de cada página, verificada al bajar)"
  },
- "fuentes": [
+ "fuentes": [{"tipo": "textura_campo", "id": "farm_soil", "sitio": "Poly Haven", "autor": "Amal Kumar", "licencia": "CC0-1.0", "url": "https://polyhaven.com/a/farm_soil", "usa": ["assets/generados/materiales/campo_tierra.jpg"], "clase": "campo_tierra", "bajar": "polyhaven_textura"}, 
   {
    "tipo": "textura",
    "id": "japanese_stone_wall",

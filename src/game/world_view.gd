@@ -1252,6 +1252,13 @@ func _make_visual(e: SimEntity) -> Dictionary:
 			body = _model_for(e.owner, e.type, msize, true, team)
 			if body == null and e.def.has("modelo"): # --- proceso/97 --- el ariete de campo usa el del taller
 				body = _model_for(e.owner, String(e.def["modelo"]), msize, true, team)
+		if body == null and e.owner >= 0 and e.owner < sim.players.size(): # --- proceso/116 --- ariete, catapulta y cañón de Blender
+			var am := AsedioModelo.modelo_de(str(sim.players[e.owner].get("civ", "")), e.type, e.def)
+			if am != "":
+				body = AsedioModelo.armar(am, str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), team)
+				if body != null:
+					v["asedio"] = body
+					bk *= FIGURE_H / MAQUETA_H # a la escala de la maqueta, como antes
 		if body == null:
 			body = MeshInstance3D.new()
 			(body as MeshInstance3D).mesh = unit_mesh_for(e)
@@ -1274,7 +1281,8 @@ func _make_visual(e: SimEntity) -> Dictionary:
 		# Silueta del color del equipo cuando la tapa un árbol o un edificio (proceso/24, 4p).
 		# --- montados --- un animal grande se tapa a sí mismo más que la mano o el escudo
 		var sil := _silueta(team, maxf(0.35, cuad.s * float(cuad.md["h0"]) * 0.9) if cuad != null else 0.35)
-		_each_geo(body, func(g: GeometryInstance3D) -> void: g.material_overlay = sil)
+		if not v.has("asedio"): # --- proceso/116 --- la máquina se tapa a sí misma (techo, tronco): la silueta la pintaba por dentro
+			_each_geo(body, func(g: GeometryInstance3D) -> void: g.material_overlay = sil)
 		var rr := maxf(0.85, e.radius / 500.0 + 0.3) * float(Overlay.mundo().get("anillo", {}).get("radio_pct", 100)) / 100.0
 		var ring := _ring_sel(0, Vector2(rr, rr))
 		root.add_child(ring)
@@ -1324,7 +1332,7 @@ func _cuadrupedo(e: SimEntity, team: Color) -> CuadrupedoAnimado.Estado:
 		var md := CuadrupedoAnimado.especie(sp)
 		if md.is_empty():
 			return null
-		return CuadrupedoAnimado.crear(md, _alto_especie(sp, md), team)
+		return CuadrupedoAnimado.crear(md, _alto_especie(sp, md), team, CuadrupedoAnimado.pelaje_especie(sp, e.id)) # --- proceso/116 ---
 	var m := CuadrupedoAnimado.montado_de(civ, e.type, e.def)
 	if m.is_empty():
 		return null
@@ -1361,7 +1369,7 @@ func _fauna(e: SimEntity, mi: MeshInstance3D, v: Dictionary) -> void:
 	var md := CuadrupedoAnimado.especie(sp)
 	if md.is_empty():
 		return
-	var st := CuadrupedoAnimado.crear(md, _alto_especie(sp, md) / _unit_k, Color.WHITE)
+	var st := CuadrupedoAnimado.crear(md, _alto_especie(sp, md) / _unit_k, CuadrupedoAnimado.pelaje_especie(sp, e.id)) # --- proceso/116 ---
 	if e.amount < int(v["max"]) or e.amount <= 0:
 		CuadrupedoAnimado.morir(st)
 	mi.mesh = null
@@ -1798,6 +1806,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	var team := Palette.team(e.owner)
 	var model: Node3D = null
 	v.erase("obra")
+	v["ruina"] = EstadoEdificio.familias_de(_modelo_de(e.owner, e.type), _civ_de(e.owner)) # --- proceso/114 ---
 	# --- animación pulida (proceso/71) --- en obra, el modelo local con cimiento, andamio y telas
 	var obra_local: bool = not e.built and Pulido.obra_local() and not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)) \
 			and _modelo_de(e.owner, e.type) != "" and not (cfg.get("sin_modelo", []) as Array).has(e.type)
@@ -1808,7 +1817,11 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 		var body := maxf(0.8, minf(e.w, e.h) - 2.0 * mg - cerco)
 		# sin_modelo: en esa edad el tipo deja el modelo generado y usa la maqueta (el centro
 		# etíope en Gondar pasa de la tienda real al castillo; proceso/24, 4i).
-		if not (cfg.get("sin_modelo", []) as Array).has(e.type):
+		# --- proceso/116 --- modelos.<tipo>: el modelo propio de esa edad (el centro etíope de Gondar).
+		var mod_edad := str((cfg.get("modelos", {}) as Dictionary).get(e.type, ""))
+		if mod_edad != "" and Recintos.es_recinto(mod_edad) and Recintos.existe(mod_edad):
+			model = Recintos.armar(mod_edad, body * esc, team)
+		elif not (cfg.get("sin_modelo", []) as Array).has(e.type):
 			model = _model_for(e.owner, e.type, body * esc, false, team)
 		if model != null:
 			if cfg.has("modelo_tinte"):
@@ -1821,7 +1834,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			model.scale.y *= k * alto
 			outer.add_child(model)
 			if obra_local: # --- animación pulida ---
-				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg)
+				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg, _civ_de(e.owner), e.id)
 				(v["node"] as Node3D).add_child(outer)
 				v["struct"] = outer
 				return
@@ -1852,11 +1865,24 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			var cuts: Array = CivMeshes.arte().get("obra", {}).get("corte_pct", [14, 50, 82])
 			var top := fin.get_aabb().end.y
 			var cut := top * float(cuts[clampi(stage, 0, cuts.size() - 1)]) / 100.0
+			var linea: bool = e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)
+			# --- proceso/114 --- la maqueta también sube de a poco, con andamio y tierra (como los modelos)
+			if Pulido.obra_local() and not linea:
+				mi.mesh = fin
+				v["obra"] = Pulido.obra(outer, mi, stage, e.w, e.h, cfg, _civ_de(e.owner), e.id)
+				(v["node"] as Node3D).add_child(outer)
+				v["struct"] = outer
+				return
 			mi.mesh = Meshes.clip_below(fin, cut)
-			if not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)):
+			if not linea:
 				var ex := MeshInstance3D.new()
 				ex.mesh = CivMeshes.obra(stage, e.w, e.h, cut * k, cfg)
 				outer.add_child(ex)
+	# --- proceso/116 --- el cerco del centro con el kit de murallas (no en los recintos, que traen el suyo)
+	if e.built and e.owner >= 0 and (CivMeshes._is_center(e.type, e.def) or e.capital) and not (model != null and model.has_meta("recinto")):
+		var ck := CivMeshes.cerco_kit(cfg, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)
+		if ck != null:
+			outer.add_child(ck)
 	(v["node"] as Node3D).add_child(outer)
 	v["struct"] = outer
 
@@ -1869,6 +1895,7 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 	var o := to_world(e.x, e.y)
 	var civ := _civ_de(e.owner)
 	var obra := 1.0
+	v.erase("obra")
 	if not e.built:
 		var cuts: Array = CivMeshes.arte().get("obra", {}).get("corte_pct", [14, 50, 82])
 		obra = float(cuts[clampi(int(look.substr(1, 1)), 0, cuts.size() - 1)]) / 100.0
@@ -1876,15 +1903,25 @@ func _build_pieza(e: SimEntity, v: Dictionary, look: String, cls: int) -> void:
 		Piezas.Clase.MURO:
 			var con := _conexiones(Vector2i(e.tx, e.ty), cls, e.owner)
 			var st := Piezas.estilo_muro(e.def, civ)
+			v["ruina"] = EstadoEdificio.familias_de("", civ, str(st.get("estilo", ""))) # --- proceso/114 ---
 			if MurallaKit.usar(st): # --- proceso 100 --- kit modular (piedra por piedra, de Blender)
-				outer.add_child(MurallaKit.armar(e, con, st, CivMeshes.pieza_muro(e.def), Palette.team(e.owner), o, obra))
+				var pz := CivMeshes.pieza_muro(e.def)
+				# --- proceso/114 --- en obra, entero y levantado de a poco (Pulido.revelar); torres y puertas con andamio
+				outer.add_child(MurallaKit.armar(e, con, st, pz, Palette.team(e.owner), o, 1.0 if not e.built and Pulido.obra_local() else obra))
+				if not e.built and Pulido.obra_local():
+					var con_andamio := (EstadoEdificio.sec("obra").get("piezas_con_andamio", []) as Array).has(pz)
+					v["obra"] = Pulido.obra_pieza(outer, int(look.substr(1, 1)), civ, e.id, con_andamio)
 			else:
 				var mi := MeshInstance3D.new()
 				mi.mesh = Piezas.muro(e, con, civ, Palette.team(e.owner), o, obra)
 				outer.add_child(mi)
 		Piezas.Clase.CAMPO:
 			var mi := MeshInstance3D.new()
-			mi.mesh = Piezas.campo(e, civ, o)
+			if Granjas.usar(): # --- proceso 109 --- el campo común (y el arrozal y el andén)
+				mi.mesh = Granjas.campo(e, civ, sim.skin, o)
+				v["campo"] = mi
+			else:
+				mi.mesh = Piezas.campo(e, civ, o)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if not e.def.get("permite_ladera", false) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			outer.add_child(mi)
 		Piezas.Clase.CAMINO:
@@ -1930,6 +1967,7 @@ func _refrescar_vecinos(t: Vector2i) -> void:
 		if o == null or v.is_empty() or Piezas.clase(o.def) != Piezas.Clase.MURO:
 			continue
 		_build_struct(o, v, v["look"])
+		v["sig"] = -1 # --- proceso/114 --- el próximo tick le vuelve a poner la capa del daño
 
 
 ## Se fue una pieza de muro o camino: los vecinos se sueltan.
@@ -1948,14 +1986,17 @@ func _quitar_pieza(id: int) -> void:
 
 
 ## Caminos pintados en el suelo (ground.gdshader → road_tex): R, losas del empedrado; G, huella de
-## tierra (y los caminos en obra). Cada píxel guarda la distancia al eje del camino más cercano,
-## así los tramos se unen solos, también en diagonal, y siguen el terreno.
+## tierra (y los caminos en obra, rotos o en escombro); B, el corte de la losa y el desagüe del
+## estilo. Cada píxel guarda la distancia al borde del camino más cercano, así los tramos se unen
+## solos, también en diagonal, y siguen el terreno. --- proceso/111 --- El estilo sale del pueblo
+## y de la edad del dueño (arte_piezas.json → caminos.<estilo>.por_edad); un tramo roto (bajo el
+## corte de vida) pierde las losas y el escombro de uno destruido queda como tierra revuelta.
 func _pintar_caminos(r: Rect2i) -> void:
 	var n := sim.map.n
 	var cc: Dictionary = Piezas.cfg()["caminos"]
 	if _road_img == null:
 		_road_res = int(cc.get("res", 6))
-		_road_img = Image.create(n * _road_res, n * _road_res, false, Image.FORMAT_RG8)
+		_road_img = Image.create(n * _road_res, n * _road_res, false, Image.FORMAT_RGB8)
 		_road_tex = ImageTexture.create_from_image(_road_img)
 		ground_mat.set_shader_parameter("road_tex", _road_tex)
 		ground_mat.set_shader_parameter("road_on", true)
@@ -1964,29 +2005,36 @@ func _pintar_caminos(r: Rect2i) -> void:
 		ground_mat.set_shader_parameter("road_earth", Color(String(cc["tierra_color"])))
 		ground_mat.set_shader_parameter("road_kerb", float(cc["empedrado"]["borde_cm"]) / 100.0 * 1.6)
 	r = r.intersection(Rect2i(0, 0, n, n))
+	var esc: Dictionary = cc.get("escombro", {})
 	# Esqueleto de cada camino del área (y su borde): segmentos del centro a cada vecino unido.
 	var esq := {}
 	for j in range(r.position.y - 1, r.end.y + 1):
 		for i in range(r.position.x - 1, r.end.x + 1):
 			var t := Vector2i(i, j)
+			var c := Vector2(i + 0.5, j + 0.5)
 			var id: int = _pieza_en.get(t, -1)
 			var o: SimEntity = sim.by_id.get(id)
 			if o == null or not o.alive or Piezas.clase(o.def) != Piezas.Clase.CAMINO:
+				# Escombro de un tramo destruido: tierra revuelta sin unir.
+				if not esc.is_empty() and sim.map.in_bounds(i, j) and sim.map.road_broken[j * n + i] != 0 and sim.map.road[j * n + i] == 0:
+					esq[t] = [c, [], float(esc.get("ancho_cm", 60)) / 200.0, false, 0.0, 0.0, false, 0.0, 0.0]
 				continue
-			var st: Dictionary = cc[String(Piezas.por_pueblo(cc["por_pueblo"], _civ_de(o.owner)))]
-			var c := Vector2(i + 0.5, j + 0.5)
+			var st := _estilo_camino(cc, o.owner)
 			var segs: Array = []
 			for d in _conexiones(t, Piezas.Clase.CAMINO, o.owner):
 				segs.append(c + Vector2(d) * 0.5)
-			var pav: bool = o.built and float(st.get("borde_cm", 0)) > 0.0
-			esq[t] = [c, segs, float(st["ancho_cm"]) / 200.0, pav]
+			var roto: bool = sim.map.in_bounds(i, j) and sim.map.road_broken[j * n + i] != 0
+			var pav: bool = o.built and not roto and float(st.get("borde_cm", 0)) > 0.0
+			esq[t] = [c, segs, float(st["ancho_cm"]) / 200.0, pav, float(st.get("orilla_cm", 0)) / 200.0 if o.built and not roto else 0.0,
+				float(st.get("orilla_alfa", 0.0)), bool(st.get("solo_borde", false)), float(st.get("borde_cm", 0)) / 100.0, float(st.get("losa", 0.0))]
 	var k := float(_road_res)
 	for py in range(r.position.y * _road_res, r.end.y * _road_res):
 		for px in range(r.position.x * _road_res, r.end.x * _road_res):
 			var p := Vector2((px + 0.5) / k, (py + 0.5) / k)
 			var tp := Vector2i(int(p.x), int(p.y))
-			var a := 0.0
-			var b := 0.0
+			var best_e := 1e9
+			var best: Array = []
+			var g := 0.0
 			for dj in range(-1, 2):
 				for di in range(-1, 2):
 					var s: Array = esq.get(tp + Vector2i(di, dj), [])
@@ -1996,13 +2044,49 @@ func _pintar_caminos(r: Rect2i) -> void:
 					var dmin := p.distance_to(c)
 					for q: Vector2 in s[1]:
 						dmin = minf(dmin, _dist_seg(p, c, q))
-					var val := clampf(0.5 + (float(s[2]) - dmin) * 1.6, 0.0, 1.0)
 					if s[3]:
-						a = maxf(a, val)
+						if dmin - float(s[2]) < best_e:
+							best_e = dmin - float(s[2])
+							best = s
+						if s[6]: # cordón de piedra con tierra adentro
+							g = maxf(g, clampf(0.5 + (float(s[2]) - dmin) * 1.6, 0.0, 0.62))
 					else:
-						b = maxf(b, val)
-			_road_img.set_pixel(px, py, Color(a, b, 0.0))
+						g = maxf(g, clampf(0.5 + (float(s[2]) - dmin) * 1.6, 0.0, 1.0))
+					if float(s[4]) > 0.0: # orilla: tierra tenue (G entre 0,5 y 0,5 + alfa·0,07: manchas sueltas, sin rodadas)
+						var vo := clampf((float(s[4]) - dmin) * 1.6, 0.0, 1.0)
+						if vo > 0.0:
+							g = maxf(g, 0.5 + vo * float(s[5]) * 0.07)
+			var a := 0.0
+			var bl := 0.0
+			if not best.is_empty():
+				a = clampf(0.5 - best_e * 1.6, 0.0, 1.0)
+				if best[6] and -best_e > float(best[7]):
+					a = 0.0
+				bl = float(best[8])
+			_road_img.set_pixel(px, py, Color(a, g, bl))
 	_road_sucio = true
+
+
+## --- proceso/111 --- Estilo del camino de `owner`: el de su pueblo y, si tiene `por_edad`, el de
+## su edad.
+func _estilo_camino(cc: Dictionary, owner: int) -> Dictionary:
+	var key := String(Piezas.por_pueblo(cc["por_pueblo"], _civ_de(owner)))
+	var st: Dictionary = cc[key]
+	if st.has("por_edad"):
+		var pe: Array = st["por_edad"]
+		st = cc[String(pe[clampi(_age_of(owner) - 1, 0, pe.size() - 1)])]
+	return st
+
+
+## --- proceso/111 --- Repintar los caminos de `owner` (subió de edad): por tandas, en `preparar`.
+var _road_pend: Array[Vector2i] = []
+
+
+func _repintar_caminos_de(owner: int) -> void:
+	for t: Vector2i in _pieza_en:
+		var o: SimEntity = sim.by_id.get(_pieza_en[t])
+		if o != null and o.alive and o.owner == owner and Piezas.clase(o.def) == Piezas.Clase.CAMINO:
+			_road_pend.append(t)
 
 
 static func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -2014,6 +2098,16 @@ static func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 ## Matas del cultivo de un campo, cada una sobre su suelo (BaseLinda las hace crecer).
 func cultivo_de(e: SimEntity) -> Mesh:
 	return Piezas.cultivo(e, _civ_de(e.owner), (visuals[e.id]["node"] as Node3D).position)
+
+
+## --- proceso 109 --- Matas de una granja (Granjas.cultivo): una MultiMesh sobre su suelo.
+func granja_cultivo(e: SimEntity) -> MultiMeshInstance3D:
+	return Granjas.cultivo(e, _civ_de(e.owner), (visuals[e.id]["node"] as Node3D).position)
+
+
+## --- proceso 109 --- Frente de la cosecha de una granja: [punto, dirección de la hilera].
+func granja_frente(e: SimEntity, orden: float) -> Array:
+	return Granjas.frente(e, _civ_de(e.owner), orden)
 
 
 static var _tint_cache := {}
@@ -2176,6 +2270,10 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 		_publicar(pre)
 	for ev in events:
 		match ev["t"]:
+			"camino": # --- proceso/111 --- un tramo se rompió, se reparó o quedó el escombro
+				_pintar_caminos(Rect2i(int(ev["x"]) - 2, int(ev["y"]) - 2, 5, 5))
+			"camino_edad": # --- proceso/111 --- el dueño subió de edad: su camino cambia de aspecto
+				_repintar_caminos_de(int(ev["p"]))
 			"recurso_nuevo":
 				# Recurso que aparece en la partida (la carne de un animal): la vista solo crea los del principio.
 				var re: SimEntity = sim.by_id.get(ev["id"])
@@ -2305,6 +2403,8 @@ func _publicar(pre: Dictionary) -> void:
 			v["arriba"] = e.muro >= 0
 			v["cur"] = to_world(e.x, e.y, _alto_adarve(e)) # --- proceso/97 --- de pie sobre el muro
 		_foto_unidad(e, v)
+		if e.carry_src == "granja" or v.has("off_granja"): # --- proceso 109 ---
+			_entre_surcos(e, v)
 		_unidades.append(v)
 	var t1 := Time.get_ticks_usec()
 	us_pub[0] += t1 - t0
@@ -2441,6 +2541,40 @@ func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
 				foto.by_id[t.id] = st
 			if e.order == O.ATTACK or e.anchored:
 				v["mira"] = to_world(t.x, t.y)
+
+
+## --- proceso 109 --- El que trabaja una granja anda entre los surcos: la figura va al frente de
+## lo que carpe o cosecha (BaseLinda.frente_cosecha, Granjas.frente) a paso corto, en saltos de un
+## cuarto de hilera, y mira a lo largo de la hilera. Solo imagen: la simulación lo deja donde está;
+## al irse, la figura vuelve a su lugar al mismo paso.
+func _entre_surcos(e: SimEntity, v: Dictionary) -> void:
+	var off: Vector3 = v.get("off_granja", Vector3.ZERO)
+	var quiere := Vector3.ZERO
+	var dir := Vector3.ZERO
+	if e.anchored and e.order == O.GATHER and e.target >= 0 and Granjas.usar():
+		var t: SimEntity = sim.by_id.get(e.target)
+		if t != null and t.is_building() and t.def.has("fuente"):
+			var orden := base_linda.frente_cosecha(t.id)
+			if orden >= 0.0:
+				var pasos := 4.0 * 8.0 # saltos por hilera × hileras (aprox.)
+				var fr := granja_frente(t, floorf(orden * pasos) / pasos)
+				var p: Vector3 = fr[0]
+				quiere = Vector3(p.x - e.x / P, 0.0, p.z - e.y / P)
+				dir = fr[1]
+	if off == quiere and quiere == Vector3.ZERO:
+		v.erase("off_granja")
+		return
+	var vel := float(Granjas.cfg().get("aldeano", {}).get("paso_casillas_s", 1.2))
+	off = off.move_toward(quiere, vel * sim.tick_ms / 1000.0)
+	if off.length_squared() < 0.000001 and quiere == Vector3.ZERO:
+		v.erase("off_granja")
+		v["cur"] = to_world(e.x, e.y)
+		return
+	v["off_granja"] = off
+	v["cur"] = to_world(e.x + int(off.x * P), e.y + int(off.z * P))
+	v["sx"] = -1 # que la posición se vuelva a medir en el próximo tick
+	if dir != Vector3.ZERO:
+		v["mira"] = v["cur"] + dir
 
 
 ## ¿Cerca de lo que ve la cámara? (con margen de sobra: la cámara se mueve entre tick y tick)
@@ -2898,6 +3032,10 @@ func preparar(delta: float) -> void:
 	_preparar_focos() # --- proceso 72 ---
 	_render_fog(delta)
 	base_linda.render(delta) # --- fluidez 7 ---
+	if not _road_pend.is_empty(): # --- proceso/111 --- de a pocos tramos por cuadro (sin tirón)
+		for q in mini(_road_pend.size(), 6):
+			var t: Vector2i = _road_pend.pop_back()
+			_pintar_caminos(Rect2i(t.x - 1, t.y - 1, 3, 3))
 	if _road_sucio: # --- proceso 64 --- caminos nuevos: se sube la textura (a lo sumo 4 veces por segundo)
 		_road_t -= delta
 		if _road_t <= 0.0:
@@ -2953,6 +3091,8 @@ func dibujar(alpha: float, delta: float) -> void:
 	us_edificios += Time.get_ticks_usec() - tb
 	_render_rally()
 	_render_fx(delta)
+	pulido.view = self
+	EstadoEdificio.vista = self # --- proceso/114 ---
 	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_focos() # --- proceso 72 ---
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
@@ -3211,8 +3351,16 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 		tilt = maxf(0.0, sin(_time * 6.0 + phase)) * 0.35
 	v["lunge"] = maxf(0.0, float(v["lunge"]) - delta * 5.0)
 	var lunge: float = v["lunge"]
-	body.position = Vector3(0, bob, lunge * 0.22)
-	body.rotation.x = tilt + lunge * 0.3
+	if v.has("asedio"): # --- proceso/116 --- la máquina no se hamaca: se mueven sus partes
+		var carga := 1.0
+		if e.order == O.ATTACK and e.anchored:
+			carga = clampf(1.0 - float(e.cooldown) / float(maxi(1, int(e.def.get("cadencia_ms", 1000)))), 0.0, 1.0)
+		AsedioModelo.animar(v["asedio"], float(v["walk"]) / maxf(0.01, body.scale.x), carga, lunge)
+		body.position = Vector3(0, bob * 0.3, 0)
+		body.rotation.x = tilt * 0.15
+	else:
+		body.position = Vector3(0, bob, lunge * 0.22)
+		body.rotation.x = tilt + lunge * 0.3
 	v["spawn"] = maxf(0.0, float(v["spawn"]) - delta * 3.0)
 	body.scale = Vector3.ONE * float(v.get("k", _unit_k)) * (1.0 - float(v["spawn"]) * 0.7)
 	var carry: MeshInstance3D = v["carry"]
@@ -3333,7 +3481,10 @@ func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 	var look := _look(e)
 	if look != v["look"] and fs == 2:
 		var aged := e.built and str(v["look"]).begins_with("f")
+		var termino := e.built and str(v["look"]).begins_with("o") and Piezas.clase(e.def) == Piezas.Clase.NADA
 		_build_struct(e, v, look)
+		if termino: # --- proceso/114 --- se va el andamio con una ronda de polvo
+			EstadoEdificio.polvo_fin(v["node"], e.w, e.h)
 		if aged:
 			v["pop"] = 0.7
 	var struct: Node3D = v["struct"]
@@ -3341,10 +3492,14 @@ func _render_building(e: SimEntity, v: Dictionary, fs: int) -> void:
 		v["fog_drawn"] = fs
 		var ov := Meshes.fog_overlay() if fs == 1 else null
 		_each_geo(struct, func(g: GeometryInstance3D) -> void: g.material_overlay = ov)
+		v.erase("danio_capa") # --- proceso/114 --- la capa del daño se vuelve a poner encima
 	if v.has("obra") and not e.built: # --- animación pulida --- el modelo sube con la obra
 		Pulido.revelar(v["obra"], 100.0 * float(e.progress) / float(maxi(1, e.build_time)))
-	if fs == 2 and Piezas.clase(e.def) == Piezas.Clase.NADA:
-		Pulido.danio(v, e, struct) # --- animación pulida --- humo y fuego
+	var cls_d := Piezas.clase(e.def)
+	if fs == 2 and cls_d == Piezas.Clase.NADA:
+		Pulido.danio(v, e, struct) # --- animación pulida (proceso/114: grietas, hollín, humo, fuego y restos) ---
+	elif fs == 2 and cls_d == Piezas.Clase.MURO:
+		Pulido.danio(v, e, struct, true)
 	# --- rendimiento 70 --- la escala se escribe solo si cambia: cada escritura avisa a todas las
 	# piezas del edificio (un recinto tiene decenas) y con cientos de edificios era lo más caro.
 	found.visible = not e.built

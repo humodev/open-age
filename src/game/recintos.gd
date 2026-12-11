@@ -65,6 +65,7 @@ static func armar(nombre: String, size: float, team: Color) -> Node3D:
 		var sl := MeshInstance3D.new()
 		sl.mesh = m["suelo"]
 		sl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sl.set_meta("recinto_parte", "suelo") # --- proceso/114 --- la obra sube el cerco y después cada pieza
 		holder.add_child(sl)
 	for k: String in m.get("kit", {}): # --- proceso 100 --- muros, puertas y torres del kit de murallas
 		var mmi := MultiMeshInstance3D.new()
@@ -78,6 +79,7 @@ static func armar(nombre: String, size: float, team: Color) -> Node3D:
 	for pz: Dictionary in cfg.get("piezas", []):
 		var n := _pieza(pz, size, team, suelo_y)
 		if n != null:
+			n.set_meta("recinto_parte", "pieza")
 			holder.add_child(n)
 	return holder
 
