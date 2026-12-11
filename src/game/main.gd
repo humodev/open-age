@@ -12,7 +12,7 @@ extends Node3D
 ##   --select=tipo      selecciona entidades de ese tipo del jugador local antes de la captura
 ##   --tipos=a,b,…      con --demo=base_completa, solo esos edificios
 ##   --neutrales=a,b,…  con --demo=base_completa, además esos neutrales del mapa (dueño -1)
-##   --demo=base|base_completa|obras|hitos|animales|batalla|multitud|formacion|bloque|bosque|reunion|llegada|piezas  escena armada para revisar modelos, hitos, animales, combate, el costo de 200 unidades, un grupo en marcha, la gente entre los árboles o los muros, caminos y campos en una ladera (piezas, con --lado=N)
+##   --demo=base|base_completa|obras|hitos|animales|batalla|multitud|formacion|camino|bloque|bosque|reunion|llegada|piezas  escena armada para revisar modelos, hitos, animales, combate, el costo de 200 unidades, un grupo en marcha, la gente entre los árboles o los muros, caminos y campos en una ladera (piezas, con --lado=N)
 ##   --menu             fuerza el menú de inicio (sin argumentos se abre solo)
 ##   --terreno=<clave de reglas.json "terrenos"> tipo de mapa (pampa, cerro, vados, monte, riqueza; llano, valle, delta…)
 ##   --bioma=<clave de reglas.json "biomas"> piel de los mapas con forma (andino, mapuche, atlantico, etiope, siames)
@@ -598,6 +598,7 @@ func _build_scene(aivai: bool) -> void:
 	add_child(layer)
 	hud = Hud.new()
 	layer.add_child(hud)
+	hud.espectador = aivai or _args.has("replay") or (not _menu_mode and Observador.activo(_args)) # --- proceso/116 --- sin Guía
 	hud.setup(self, sim, ctrl, cam, local)
 	ctrl.hud = hud
 	if not _menu_mode and Observador.activo(_args): # --- modo observador (proceso/94) ---
@@ -965,6 +966,40 @@ func _demo(kind: String) -> void:
 			ids.append(sim.spawn_unit(types[i % types.size()], local, t.x * 1000 + 500, t.y * 1000 + 500).id)
 		var c := sim.map.n / 2
 		sim.push_command({"t": "move", "player": local, "ids": ids, "x": c * 1000, "y": c * 1000})
+	elif kind == "camino":
+		# --- proceso/111 --- Qhapaq Ñan: un tramo recto de 26 casillas desde la base, con una tropa
+		# que sale a 2 casillas del camino y lo toma sola, y otra igual que va lejos de él (para
+		# comparar). Cámara: --cam=demo,0,0,16.
+		var cb := sim.bases[local]
+		var o := Vector2i(cb.x + 8, cb.y + 10)
+		for e in sim.entities:
+			if e.alive and e.is_resource() and e.tx >= o.x - 2 and e.tx <= o.x + 28 and e.ty >= o.y - 3 and e.ty <= o.y + 9:
+				sim.remove_quietly(e)
+				sim.map.clear(e.tx, e.ty, e.w, e.h, true)
+		sim._cleanup()
+		# --edad=N: el camino de esa edad (su aspecto y su bono); --roto=1: un tramo dañado y uno destruido.
+		var edad := clampi(int(_args.get("edad", "1")), 1, 4)
+		if edad > 1:
+			sim.players[local]["age"] = edad
+			sim.grant_age_purchases(local, edad)
+		var tramos: Array[SimEntity] = []
+		if sim.dp(local).edificios.has("camino"):
+			for i in 26:
+				if sim.map.occupant(o.x + i, o.y) == -1:
+					tramos.append(sim.spawn_building("camino", local, o.x + i, o.y, true))
+		sim.mods.road_age(local)
+		if _args.get("roto", "") == "1" and tramos.size() > 20:
+			tramos[9].hp = tramos[9].hp_max / 4
+			tramos[16].hp = 0
+			sim._kill(tramos[16])
+		var types: Array = ["guerrero", "lancero", "hondero"]
+		for fila in 2:
+			var gids := []
+			for i in 9:
+				var t := sim.map.nearest_free(o.x - 1 + i % 3, o.y + 2 + fila * 5 + i / 3, 4, local)
+				gids.append(sim.spawn_unit(types[i % 3], local, t.x * 1000 + 500, t.y * 1000 + 500).id)
+			sim.push_command({"t": "move", "player": local, "ids": gids, "x": (o.x + 26) * 1000, "y": (o.y + 2 + fila * 5) * 1000 + 500})
+		sim.set_meta("demo_cam", Vector2(o.x + 12, o.y + 3))
 	elif kind == "bloque":
 		# Diez aldeanos mandados a recolectar lejos: marchan en bloque y se sueltan cerca (proceso/21).
 		var bb := sim.bases[local]
@@ -3732,6 +3767,16 @@ func _autotest() -> void:
 	_key_tap(KEY_G)
 	await _frames(2)
 	check.call("G lo cierra", not rg.is_open())
+	# --- proceso/116 --- IA contra IA y observador: la Guía no se abre sola ni con una tecla suelta.
+	hud.espectador = true
+	rg.add({"quien": "Guía", "texto": "Mensaje de prueba en IA contra IA"})
+	_key_tap(KEY_G)
+	await _frames(3)
+	rg.abrir("lecciones")
+	rg.abrir_leccion("repeticion")
+	await _frames(2)
+	check.call("IA contra IA: ni G, ni un mensaje, ni una lección abren la Guía, y su botón no aparece", not rg.is_open() and not rg.boton.visible)
+	hud.espectador = false
 	rg.queue_free()
 	hud.paneles.show_end(rival)
 	await _frames(3)

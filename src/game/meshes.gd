@@ -671,7 +671,9 @@ const NATURE := {
 ## Ajuste de color por modelo sobre la textura (la latifoliada sale muy clara, la arcilla muy saturada).
 const NATURE_TINT := {"latifoliada": Color(0.9, 0.95, 0.9), "arbusto": Color(1.15, 1.15, 1.1), "arcilla": Color(0.88, 0.84, 0.84)}
 const TREE_MODELS := ["pino", "latifoliada", "araucaria", "palmera", "copa_plana"] # índice = especie de reglas.json
-const RESOURCE_MODELS := {"roca": "roca", "riqueza": "arcilla", "penasco": "penasco", "yerbal": "yerbal"}
+## --- proceso/116 --- La ka'a del monte (yerbal_silvestre, guaraníes) no tenía modelo y caía en las
+## cajas grises de respaldo (los «bultos blancos» de proceso/110): usa el del yerbal.
+const RESOURCE_MODELS := {"roca": "roca", "riqueza": "arcilla", "penasco": "penasco", "yerbal": "yerbal", "yerbal_silvestre": "yerbal"}
 
 
 ## Malla de un modelo del paisaje, ya escalada, centrada y apoyada en y = 0, con material

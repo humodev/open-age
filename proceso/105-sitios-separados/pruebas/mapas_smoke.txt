@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+pampa            tawantinsuyu vs etiopia      20:00  | edad 3 pob 67 edif 274  | edad 3 pob 69 edif 60
+cerro            mapuches     vs palmares     20:00  | edad 3 pob 47 edif 47  | edad 3 pob 75 edif 31
+vados            guaranies    vs ayutthaya    20:00  | edad 3 pob 67 edif 42  | edad 2 pob 63 edif 35
+monte            etiopia      vs tawantinsuyu 20:00  | edad 3 pob 82 edif 58  | edad 2 pob 69 edif 143
+riqueza          palmares     vs mapuches     20:00  | edad 3 pob 72 edif 31  | edad 3 pob 77 edif 36
+llano            ayutthaya    vs guaranies    20:00  | edad 3 pob 56 edif 41  | edad 3 pob 81 edif 34
+montana          tawantinsuyu vs etiopia      20:00  | edad 3 pob 91 edif 161  | edad 3 pob 64 edif 57
+rio              mapuches     vs palmares     20:00  | edad 3 pob 66 edif 49  | edad 2 pob 53 edif 25
+bosque           guaranies    vs ayutthaya    20:00  | edad 3 pob 63 edif 47  | edad 3 pob 63 edif 35
+valle            etiopia      vs tawantinsuyu 20:00  | edad 3 pob 104 edif 52  | edad 2 pob 51 edif 114
+altiplano        palmares     vs mapuches     20:00  | edad 2 pob 65 edif 27  | edad 3 pob 59 edif 44
+bosque_templado  ayutthaya    vs guaranies    20:00  | edad 2 pob 88 edif 41  | edad 2 pob 53 edif 34
+selva            tawantinsuyu vs etiopia      20:00  | edad 3 pob 106 edif 177  | edad 3 pob 39 edif 49
+mesetas          mapuches     vs palmares     20:00  | edad 2 pob 104 edif 41  | edad 2 pob 59 edif 30
+delta            guaranies    vs ayutthaya    20:00  | edad 3 pob 66 edif 50  | edad 3 pob 54 edif 36
+sierra           etiopia      vs tawantinsuyu 20:00  | edad 3 pob 75 edif 50  | edad 2 pob 58 edif 162
+islas            palmares     vs mapuches     17:20  | edad 2 pob 105 edif 44  | edad 1 pob 1 edif 10  ganó palmares
+fortines         ayutthaya    vs guaranies    20:00  | edad 2 pob 32 edif 47  | edad 3 pob 65 edif 71
+MAPAS: OK

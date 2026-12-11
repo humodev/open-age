@@ -1,0 +1,41 @@
+{
+ "_doc": "Máquinas de asedio hechas a mano en Blender (proceso/116-sin-maquetas; tools/murallas/asedio.py → assets/generados/asedio/<modelo>.glb; src/game/asedio_modelo.gd). Solo imagen: la simulación no lo lee. Son comunes a todos los pueblos (docs/diseno/33: mismo papel, la forma es piel): una malla por máquina y la piel del pueblo por superficie. activo: false vuelve a las maquetas de cajas. modelos: el modelo de cada tipo de unidad (o del 'modelo' de su definición: el ariete de campo usa el del ariete). por_pueblo: lo que cambia un pueblo (\"\" deja la unidad como estaba: el hondero de piedra caliente inca es gente). superficies: la capa de material real (data/materiales_edificio.json, texturas de assets/generados/materiales), escala (repeticiones por unidad del modelo), fuerza, relieve, rugosidad, metal y color de fábrica de cada superficie del GLB. pieles: por estilo.forma del pueblo, el color (y si hace falta la capa) de las superficies que cambian: la madera y el cuero de cada lugar, el caño de hierro, de bronce o de tacuara. Los LOD los genera el importador de Godot. Afirmaciones históricas con [verificar] (docs/00-indice.md, regla 5).",
+ "activo": true,
+ "ruta": "res://assets/generados/asedio/%s.glb",
+ "modelos": {"ariete": "ariete", "ariete_campo": "ariete", "catapulta": "catapulta"},
+ "por_pueblo": {
+  "etiopia": {"catapulta": "canon"},
+  "ayutthaya": {"catapulta": "canon"},
+  "birmanos": {"catapulta": "canon"},
+  "guaranies": {"catapulta": "canon", "ariete": "canon"},
+  "tawantinsuyu": {"catapulta": "", "ariete": ""}
+ },
+ "superficies": {
+  "madera": {"detalle": "troncos", "escala": 2.2, "fuerza": 0.6, "fuerza_normal": 0.7, "rugosidad": 0.9, "color": "#7a5a3e"},
+  "tablas": {"detalle": "madera", "escala": 2.4, "fuerza": 0.55, "fuerza_normal": 0.6, "rugosidad": 0.88, "color": "#6e5236"},
+  "cuerda": {"detalle": "paja", "escala": 6.0, "fuerza": 0.5, "fuerza_normal": 0.4, "rugosidad": 0.95, "color": "#8a7650"},
+  "cuero": {"detalle": "tela", "escala": 2.0, "fuerza": 0.5, "fuerza_normal": 0.6, "rugosidad": 0.75, "color": "#a07a54"},
+  "hierro": {"detalle": "", "escala": 1.0, "fuerza": 0.0, "fuerza_normal": 0.0, "rugosidad": 0.55, "color": "#36322e", "metal": 0.55},
+  "piedra": {"detalle": "piedra_tosca", "escala": 3.0, "fuerza": 0.6, "fuerza_normal": 0.7, "rugosidad": 0.9, "color": "#8c8478"},
+  "cano": {"detalle": "", "escala": 1.0, "fuerza": 0.0, "fuerza_normal": 0.0, "rugosidad": 0.5, "color": "#34302c", "metal": 0.6},
+  "cano_aro": {"detalle": "", "escala": 1.0, "fuerza": 0.0, "fuerza_normal": 0.0, "rugosidad": 0.5, "color": "#2a2724", "metal": 0.6},
+  "oscuro": {"detalle": "", "escala": 1.0, "fuerza": 0.0, "fuerza_normal": 0.0, "rugosidad": 1.0, "color": "#141210"},
+  "equipo": {"detalle": "tela", "escala": 2.0, "fuerza": 0.35, "fuerza_normal": 0.4, "rugosidad": 0.95, "color": "equipo"}
+ },
+ "pieles": {
+  "_defecto": {},
+  "inca": {"madera": {"color": "#7c6048"}, "cuero": {"color": "#8a6a4c"}},
+  "mapuche": {"madera": {"color": "#6e5a44"}, "tablas": {"color": "#66523c"}, "cuero": {"color": "#6a4c36"}},
+  "guarani": {"madera": {"color": "#806848"}, "cuerda": {"color": "#9a8a5a"},
+   "cano": {"color": "#b8a46a", "detalle": "cana", "escala": 3.0, "fuerza": 0.5, "fuerza_normal": 0.6, "rugosidad": 0.6, "metal": 0.0},
+   "cano_aro": {"color": "#6a4a30", "detalle": "tela", "escala": 3.0, "fuerza": 0.4, "rugosidad": 0.85, "metal": 0.0},
+   "_nota": "Cañón de tacuara: la caña gruesa zunchada con cuero crudo (los cañones de las misiones de 1754) [verificar]"},
+  "etiopia": {"madera": {"color": "#6a5038"}, "cano": {"color": "#8a6a3c", "metal": 0.7, "rugosidad": 0.4}, "cano_aro": {"color": "#7a5a30", "metal": 0.7, "rugosidad": 0.4},
+   "_nota": "Pieza ligera de bronce, de las que llegaron con los portugueses en 1541 [verificar]"},
+  "palmares": {"madera": {"color": "#6a5640"}, "cuero": {"color": "#6e4e38"}},
+  "ayutthaya": {"madera": {"color": "#5a3e2a"}, "tablas": {"color": "#5e4430"}, "cano": {"color": "#86683a", "metal": 0.7, "rugosidad": 0.4}, "cano_aro": {"color": "#745830", "metal": 0.7, "rugosidad": 0.4},
+   "_nota": "Teca oscura y caño de bronce [verificar]"},
+  "fuerte": {"madera": {"color": "#6c5038"}, "cuero": {"color": "#7a5a40"}},
+  "azotea": {"madera": {"color": "#806446"}, "cuero": {"color": "#8a6a48"}}
+ }
+}
