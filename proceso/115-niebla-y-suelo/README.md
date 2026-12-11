@@ -98,6 +98,7 @@ Al minuto 15 los pasillos entre los campos y los edificios tienen tierra apisona
 - **Las capturas salían corridas.** El cursor quedaba en el borde de la ventana y la cámara se paneaba sola mientras se esperaban los cuadros; con más cuadros, más corrida. `brecha_fotos.gd` ahora apaga el paneo por el borde. Las capturas de antes se sacaron con 20 cuadros y casi no se corrieron, pero la comparación de los números tiene ese margen.
 - **Manchas que no aparecían.** La mezcla de dos ruidos se junta cerca de 0,5, así que con los umbrales de la primera vuelta la arena y el ocre no salían nunca. Se abrió la distribución (×2,4) antes de umbralar.
 - **Tierra húmeda demasiado negra** en el bosque templado, a la sombra de la tarde: se subió su valor (74 %) y se aclaró su color.
+- **Después de fusionar `main`** (con 105, 109, 111, 114 y 116) el juego no arrancaba: faltaban en la caché de clases las nuevas (`Granjas`, `EstadoEdificio`, `AsedioModelo`). Se arregló con `godot --headless --import`. Después, `test_determinism` volvió a dar **827098674** y una captura de la niebla y el suelo salió igual que antes de fusionar.
 - **Godot en cola.** Otros siete agentes con torneos y capturas: cada vuelta esperó a que hubiera menos de 3 Godot de prueba.
 
 ## Pruebas
