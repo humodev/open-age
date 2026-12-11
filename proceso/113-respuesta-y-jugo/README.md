@@ -25,14 +25,14 @@ Medida contra el árbol de `main` al empezar (35f80d3d), leyendo el código y en
 | 1e | Sonido al elegir por clase | ✔ aldeano, tropa, distancia, montado, asedio, edificio, del pueblo | ✔ sin cambios |
 | 2a | Unidad que sale | ◐ el instrumento «entrenado» (interfaz); nada en el mundo | ✔ polvo a los pies (si se ve) y tela con un paso en el lugar (solo las propias) |
 | 2b | Investigación / edad | ✔ sonido de interfaz / fanfarria del pueblo y número que sube | ✔ y ahora **cortan la mezcla** (realce) |
-| 2c | Obra terminada | ◐ sonido de martillo y campana, el «pop» del modelo | ✔ y polvo alrededor de la huella |
+| 2c | Obra terminada | ◐ sonido de martillo y campana, el «pop» del modelo | ✔ el polvo alrededor de la huella lo trae `proceso/114` (`EstadoEdificio.polvo_fin`); esta etapa no lo duplica |
 | 2d | +N al entregar | ◐ siempre, con valores en el código | ✔ opción «Números de recursos al entregar», valores en datos; un tic muy bajo de cuentas o tablita (espera 0,6 s) |
 | 3a | Reacción al golpe | ✔ gesto de recibir (gente animada) y destello del cuerpo | ✔ el destello se apaga con «Destellos» |
 | 3b | Chispas o polvo por material | ✔ metal, madera, cuerpo, piedra | ✔ + **sangre opcional** (dos gotas oscuras que caen; apagada de fábrica) |
 | 3c | Impactos de flecha y piedra | ✔ polvo y sonido por clase de tiro | ✔ sin cambios |
 | 3d | Sacudida de cámara | ✘ | ✔ solo asedio que cae y derrumbe, cerca del centro; apenas (≤ 0,22 casillas a zoom 28); «Sacudida de cámara» |
 | 3e | Muerte sin gritos | ✘ eran quejidos de dolor (`mundo_muerte_*`, «death pain grunts») | ✔ cuerpo que cae en la tierra + el arma que se suelta según su material (madera o metal) |
-| 4a | Humo y fuego del edificio | ◐ humo bajo el 66 %, fuego bajo el 33 % | ✔ humo bajo el **50 %**, fuego bajo el **25 %** (lo pedido) |
+| 4a | Humo y fuego del edificio | ◐ humo bajo el 66 %, fuego bajo el 33 % | ✔ de `proceso/114` (`EstadoEdificio.danio`, `data/arte_estado_edificio.json`): humo leve bajo el 75 %, humo bajo el **50 %**, humo con fuego, chispas y brasas bajo el **25 %** (lo pedido); se reusa, no se duplica |
 | 4b | Polvo del derrumbe | ✔ dos tandas de polvo y escombros | ✔ + sacudida si está cerca |
 | 5a | Prioridades | ✔ voces con prioridad y tope por clase; la música baja en la pelea | ✔ clases nuevas con su prioridad y su tope |
 | 5b | Lo importante se oye | ✘ | ✔ **realce**: fanfarria, alarma, alertas, campana y edad propia bajan música (−9 dB), ambiente (−8) y mundo (−6) un momento; la interfaz no baja |
@@ -51,10 +51,10 @@ Medida contra el árbol de `main` al empezar (35f80d3d), leyendo el código y en
 
 ### 2 · Producción y economía
 
-`world_view.gd` (`_aparece`, `_obra_lista`), `audio.gd` (`_jugo_mundo`), `ui/mundo_capa.gd`, `data/vista_combate.json → jugo`.
+`world_view.gd` (`_aparece`), `audio.gd` (`_jugo_mundo`), `ui/mundo_capa.gd`, `data/vista_combate.json → jugo`.
 
 - **Unidad que sale**: cuatro nubecitas a los pies (si se ve y está cerca de la pantalla) y, si es propia, tela y un paso en el lugar (voz 3D, tope 2).
-- **Obra terminada**: polvo alrededor de la huella (tres nubes por casilla de lado, hasta 14), además del «pop» y del martillo con campana de siempre.
+- **Obra terminada**: el martillo con campana de siempre; el polvo alrededor de la huella es el de `proceso/114` (`EstadoEdificio.polvo_fin`, al irse el andamio). Esta etapa tenía uno propio (`_obra_lista`) y se sacó al fusionar `main`, para no duplicarlo.
 - **Entrega**: un tic de cuentas o tablita a −19 dB, uno cada 0,6 s como mucho, y el +N de siempre con sus valores en datos y la opción «Números de recursos al entregar».
 - Investigación y edad: sus sonidos ya estaban; ahora **realzan** (paso 5).
 
@@ -69,7 +69,7 @@ Medida contra el árbol de `main` al empezar (35f80d3d), leyendo el código y en
 
 ### 4 · Edificios dañados
 
-`data/arte_pulido.json → danio`: humo bajo el **50 %** (antes 66) y humo con fuego bajo el **25 %** (antes 33), lo pedido. El polvo del derrumbe ya estaba (`proceso/71`); suma la sacudida.
+Lo hizo `proceso/114-obra-y-derrumbe` en paralelo, con funciones para reusar (`src/game/estado_edificio.gd`: `zocalos`, `emisor`, `capa`, `escombros`): tres niveles con `umbrales_pct` 75, 50 y 25 (humo leve; humo, hollín y restos; humo con fuego, chispas, brasas y luz). Eso cumple lo pedido (humo bajo el 50 %, más bajo el 25 %), así que esta etapa **no** agrega fuego propio: había bajado los umbrales del daño viejo (`arte_pulido.json → danio`, 66/33 → 50/25) y ese cambio se deshizo al fusionar, porque `Pulido.danio` ya delega en `EstadoEdificio.danio`. El derrumbe con polvo y escombros por material también es de 114; esta etapa le suma la sacudida y el sonido sin quejidos de alrededor.
 
 ### 5 · Mezcla y accesibilidad
 
@@ -100,13 +100,9 @@ Ninguna voz. La identidad de cada pueblo sigue en su instrumento (la orden, la f
 
 ## Capturas (antes · después)
 
-`--demo=jugo --civ=tawantinsuyu --nofog --seed=7`, 1920 × 1020, una por segundo de juego (`--serie`), recortes reducidos al 60 %. El «antes» es el mismo árbol con `jugo.aparece` y `jugo.obra_lista` apagados y sin sacudida (el humo y el fuego ya usan los umbrales nuevos en los dos). Crudos fuera del repositorio (`/home/humodev/_01_Projects/raices_113_crudo/`).
+`--demo=jugo --civ=tawantinsuyu --nofog --seed=7`, 1920 × 1020, una por segundo de juego (`--serie`), recortes reducidos al 60 %. El «antes» es el mismo árbol con el polvo de la unidad que sale apagado y sin sacudida (el humo y el fuego ya usan los umbrales nuevos en los dos). Crudos fuera del repositorio (`/home/humodev/_01_Projects/raices_113_crudo/`).
 
-**La obra se termina** (t = 2–5 s): arriba sin nada; abajo, el polvo alrededor de la casa en el segundo en que se termina, que se va enseguida.
-
-![Obra terminada, antes arriba y después abajo](capturas/tira_obra_terminada.jpg)
-
-**El asedio voltea una casa enemiga** al 22 %: humo y fuego, polvo y escombros (de `proceso/71`, igual en las dos). Abajo la cámara además tiembla (en el cuadro de los 8 s se ve el corrimiento de unos píxeles; en movimiento se siente más que se ve).
+**El asedio voltea una casa enemiga** al 22 %: humo y fuego, polvo y escombros (de `proceso/71`, igual en las dos; capturas de antes de fusionar `proceso/114`, que rehízo el daño y el derrumbe). Abajo la cámara además tiembla (en el cuadro de los 8 s se ve el corrimiento de unos píxeles; en movimiento se siente más que se ve).
 
 ![Derrumbe, antes arriba y después abajo](capturas/tira_derrumbe.jpg)
 
@@ -118,18 +114,18 @@ Ninguna voz. La identidad de cada pueblo sigue en su instrumento (la orden, la f
 
 ## Pruebas
 
-Después de fusionar `main` (salidas en `pruebas/`):
+Después de la última fusión con `main` (con `proceso/109` y `114`; salidas en `pruebas/`):
 
 | Prueba | Resultado |
 |---|---|
 | `tests/test_determinism.gd` | **DETERMINISMO: OK**, hash **827098674** (igual) |
-| `tests/bench.gd` | 200 unidades, 600 ticks: promedio 5,46 ms, peor 59 ms (presupuesto 100) |
+| `tests/bench.gd` | 200 unidades, 600 ticks: promedio 4,75 ms, peor 66 ms (presupuesto 100) |
 | `tests/combate_vista.gd` | RESULTADO: OK |
 | `tests/test_opciones.gd` | OPCIONES: OK |
 | `tests/test_paleta.gd` | PALETA: OK |
 | `tests/sonido_civ.gd` | RESULTADO: OK (antes de fusionar) |
-| `tests/jugo.gd` (nueva) | RESULTADO: OK: 23 sonidos cargan y son cortos, muerte sin quejidos, las 10 acciones del cursor con capa, 40 órdenes → 1 capa, realce que baja la música y vuelve, sacudida solo cerca, nunca con un golpe común ni con la opción apagada, polvo al salir y al terminar, sangre y destellos según Opciones, ida y vuelta de las opciones |
-| Autotest con ventana, `--autotest --civ=palmares --terreno=llano` | **AUTOTEST: OK**, 262 controles, sin `SCRIPT ERROR` (ver tropiezos) |
+| `tests/jugo.gd` (nueva) | RESULTADO: OK: 23 sonidos cargan y son cortos, muerte sin quejidos, las 10 acciones del cursor con capa, 40 órdenes → 1 capa, realce que baja la música y vuelve, sacudida solo cerca, nunca con un golpe común ni con la opción apagada, polvo al salir, sangre y destellos según Opciones, ida y vuelta de las opciones |
+| Autotest con ventana, `--autotest --civ=palmares --terreno=llano` | **AUTOTEST: OK**, 263 controles, sin `SCRIPT ERROR` (ver tropiezos) |
 
 Captura del juego a los 3 s (Palmares, llano): ![Palmares a los 3 s](capturas/captura_palmares_3s.jpg)
 
@@ -148,4 +144,6 @@ Captura del juego a los 3 s (Palmares, llano): ![Palmares a los 3 s](capturas/ca
 
 - `c51ca0c7` Proceso 113 (en curso): respuesta y jugo
 - `4330bc73` Merge main en la etapa 113
-- el de este cierre: arreglos del autotest, escena `--demo=jugo`, capturas, pruebas e índice
+- `fa5db4aa` arreglos del autotest, escena `--demo=jugo`, capturas, pruebas e índice
+- `2f300a4b` Merge main (con `proceso/109` y `114`)
+- el de este cierre: se reusa el daño y el polvo de obra de `proceso/114` (sin duplicar), pruebas repetidas

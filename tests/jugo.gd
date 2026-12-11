@@ -5,7 +5,7 @@ extends SceneTree
 ## 2. La capa de la orden suena una vez por clic aunque haya cuarenta elegidas (espera min_s).
 ## 3. El realce: la alarma baja la mezcla un momento y vuelve.
 ## 4. La sacudida: solo cerca del centro y nunca con la opción apagada.
-## 5. Polvo al salir una unidad y al terminar un edificio; sangre solo con la opción; sin destellos con
+## 5. Polvo al salir una unidad (el de la obra terminada es de proceso/114); sangre solo con la opción; sin destellos con
 ##    «Destellos» apagado.
 ## 6. Las opciones nuevas se guardan y se recuperan.
 ## Uso: godot --headless --path . -s tests/jugo.gd
@@ -110,10 +110,6 @@ func _run() -> void:
 	var u := s.spawn_unit("aldeano", 0, b.x * 1000 + 3000, b.y * 1000 + 3000)
 	view.on_tick([{"t": "trained", "id": u.id, "player": 0, "type": "aldeano"}])
 	_check(int(view.jugo_cuenta.get("aparece", 0)) == 1, "la unidad que sale levanta polvo")
-	var casa := s.spawn_building("casa", 0, b.x + 6, b.y + 6, true)
-	var p0 := view.efectos.particulas_vivas()
-	view.on_tick([{"t": "built", "id": casa.id, "player": 0}])
-	_check(int(view.jugo_cuenta.get("obra_lista", 0)) == 1 and view.efectos.particulas_vivas() > p0, "el edificio terminado echa polvo (%d → %d)" % [p0, view.efectos.particulas_vivas()])
 	var ef := view.efectos
 	Opciones.sangre = false
 	ef.sangre(Vector3(10, 1, 10))

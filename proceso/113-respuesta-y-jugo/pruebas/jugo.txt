@@ -25,7 +25,6 @@ ok    lejos del centro, no
 ok    un golpe común, no
 ok    con «Sacudida de cámara» apagada, nunca
 ok    la unidad que sale levanta polvo
-ok    el edificio terminado echa polvo (4 → 10)
 ok    sin la opción, no hay sangre
 ok    con «Sangre», dos gotas
 ok    con «Destellos» apagado, el blanco no se aclara

@@ -2270,7 +2270,6 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 				if not v.is_empty():
 					v["pop"] = 1.0
 					v["sig"] = -1 # --- proceso 79 --- se redibuja en el próximo tick
-				_obra_lista(sim.by_id.get(ev["id"])) # --- proceso/113 ---
 			"trained": # --- proceso/113 --- la unidad que sale: polvo a los pies
 				_aparece(sim.by_id.get(ev["id"]))
 			"deposit":
@@ -2937,20 +2936,6 @@ func _aparece(e: SimEntity) -> void:
 		return
 	efectos.polvo(p, EfectosCombate.col(d.get("polvo", "#a8916c"), 0.7), int(d.get("polvo_nubes", 4)), float(d.get("polvo_tam", 0.38)), float(d.get("polvo_radio", 0.35)))
 	jugo_cuenta["aparece"] = int(jugo_cuenta.get("aparece", 0)) + 1
-
-
-## --- proceso/113 --- El edificio que se termina: polvo alrededor de la huella (además del «pop»).
-func _obra_lista(e: SimEntity) -> void:
-	var d: Dictionary = EfectosCombate.cfg().get("jugo", {}).get("obra_lista", {})
-	if e == null or not e.is_building() or not bool(d.get("activo", true)) or fog_state(e) != 2:
-		return
-	var p := to_world(e.x, e.y, 0.15)
-	if not _cerca_de_pantalla(p):
-		return
-	var lado := float(maxi(e.w, e.h))
-	var n := mini(int(d.get("nubes_max", 14)), int(ceil(lado * float(d.get("nubes_por_lado", 3)))))
-	efectos.polvo(p, EfectosCombate.col(d.get("polvo", "#b3a07e"), 0.75), n, float(d.get("tam", 0.6)), lado * float(d.get("radio_k", 0.55)))
-	jugo_cuenta["obra_lista"] = int(jugo_cuenta.get("obra_lista", 0)) + 1
 
 
 ## Cuántas veces salió cada efecto del jugo (las pruebas lo leen).
