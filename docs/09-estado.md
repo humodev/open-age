@@ -125,6 +125,7 @@ Qué está hecho, qué falta y qué sigue. El paso a paso, con capturas y video,
 
 | Tema | Detalle |
 |---|---|
+| Maqueta a la vista (`proceso/116`) | Hecho lo de la etapa 3 de `docs/analisis/brecha-aaa.md`: cercos con el kit, centro etíope de la IV, ka'a guaraní, llamas con pelaje, asedio de Blender. Quedan: los paños blancos de la obra (`proceso/114`), el hondero de piedra caliente inca en maqueta, una prueba que falle si un modelo en uso no tiene textura |
 | Balance | Lo mide el torneo; ver la última tabla en `proceso/` |
 | IA y mecánicas propias | Juega los seis motores (talleres, corrales y kawiñ, rozas, gult y corte que se funda, oficios, elefantes), traza caminos rodeando obstáculos, asalta ingenios y usa la campana parcial. Falta: caminos incas hacia la arcilla, menos dependencia del mercado |
 | Dificultades y estilos de la IA | Tres dificultades (fácil, normal, difícil) y cuatro estilos (pacífica, equilibrada, acosadora, agresiva) |

@@ -62,6 +62,11 @@ func _blanco(b: String) -> Vector2:
 			return base
 		"base1":
 			return _capital(1)
+		"tc": # --- proceso/116 --- el centro del jugador 0 (el que produce aldeanos), no la capital
+			for e: SimEntity in main.sim.actives:
+				if e.alive and e.owner == 0 and e.is_building() and e.type == "centro":
+					return _pos(e)
+			return base
 		"demo":
 			return sim.get_meta("demo_cam") if sim.has_meta("demo_cam") else base
 		"centro":
@@ -144,6 +149,7 @@ func _run() -> void:
 		var ui := main.get_node_or_null("UI")
 		if ui != null:
 			ui.visible = false
+	main.cam.edge_pan = false # --- proceso/116 --- el mouse en el borde corría la cámara entre la toma y la foto
 	for t in str(args.get("tomas", "lejos@base@28")).split(","):
 		var p := t.split("@")
 		var at := _blanco(p[1] if p.size() > 1 else "base")
@@ -152,6 +158,16 @@ func _run() -> void:
 			main.cam.zoom = float(p[2])
 			main.cam.set("_zoom_target", float(p[2]))
 		main.cam.pitch_deg = float(p[3]) if p.size() > 3 else float(args.get("inclinacion", "54"))
+		if args.has("centrar"): # --- proceso/116 --- que el blanco quede en el centro de la imagen
+			await _frames(4)
+			for i in 4:
+				var c := root.get_viewport().get_camera_3d()
+				var mid := root.get_viewport().get_visible_rect().size * 0.5
+				var o := c.project_ray_origin(mid)
+				var d := c.project_ray_normal(mid)
+				var hit := o + d * ((WorldView.height_at(at.x, at.y) - o.y) / minf(d.y, -0.01))
+				main.cam.look_at_point(main.cam.focus + Vector3(at.x - hit.x, 0, at.y - hit.z))
+				await _frames(4)
 		await _shot(p[0])
 		await _game_secs(float(args.get("entre", "0.5")))
 	main.get_tree().quit(0)

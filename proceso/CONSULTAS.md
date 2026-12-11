@@ -1078,3 +1078,9 @@ Hoy el clic derecho del ejército sobre un tramo de camino enemigo es «atacar»
 a) Dejarlo: clic derecho ataca el tramo; el cursor ya dice «atacar» *(por defecto)* · b) Clic derecho camina; con Ctrl + clic derecho (o la orden de atacar) se rompe · c) Clic derecho camina con el ejército y ataca con el asedio y los incendiarios
 
 **Respuesta:** a) Clic derecho ataca el tramo, a propósito (2026-12-10, por el coordinador). **Aplicado** (`proceso/111`): el cursor dice «atacar» sobre el camino enemigo y la orden avisa «Rompiendo el camino enemigo…».
+
+### C-160 · (interfaz, proceso/116) ¿La Guía se puede abrir en el observador?
+En IA contra IA, en el observador y en las repeticiones la Guía (G) apareció abierta tapando la partida (`proceso/110`, `ia30_*`). La causa más probable es una tecla suelta (la G) que llegó a la ventana de prueba; no hay nada en el juego que la abra solo. Ahora en esos modos no se abre con nada y su botón no aparece.
+a) Así: sin Guía en el observador *(por defecto)* · b) Que G la abra igual, pero nunca sola
+
+**Respuesta:**
