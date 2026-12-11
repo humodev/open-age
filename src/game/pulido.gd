@@ -171,6 +171,10 @@ static func _grupos_recinto(outer: Node3D, model: Node3D, oc: Dictionary, eo: Di
 			var b := WorldView._aabb(cerco[i], model.transform)
 			cb = b if i == 0 else cb.merge(b)
 		out.append(_grupo(cerco, oc, 0.0, cerco_hasta if not piezas.is_empty() else 100.0, cb, true))
+		# --- proceso 120 (T6) --- Sin piezas en el patio (la casa colonial de Castilla y Portugal, que
+		# va entera en la utilería del recinto), la obra no llevaba andamio: lo lleva el cerco.
+		if piezas.is_empty() and stage >= 1 and bool(rc.get("andamio_sin_piezas", true)):
+			_poner_andamio(outer, out[0], cb, civ, oc)
 	if piezas.is_empty():
 		return out
 	var s0 := cerco_hasta * (1.0 - sol) if not cerco.is_empty() else 0.0

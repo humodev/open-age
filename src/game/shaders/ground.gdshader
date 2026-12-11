@@ -43,6 +43,8 @@ uniform float desn_k = 0.0;
 uniform vec3 senda_col : source_color = vec3(1.0);
 uniform float senda_k = 0.0;
 uniform float senda_umbral = 0.18;
+uniform float senda_borde = 0.22; // --- proceso 120 (T1) --- ancho del borde de la senda
+uniform float senda_eje = 0.0; // cuánto se oscurece el eje (donde más se pisó)
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 // Niebla: 0 sin explorar, 1 explorado, 2 visible (bytes crudos de SimFog); proceso/72.
 #include "res://src/game/shaders/niebla.gdshaderinc"
@@ -62,6 +64,11 @@ uniform vec3 road_stone : source_color = vec3(0.65, 0.6, 0.53);
 uniform vec3 road_joint : source_color = vec3(0.37, 0.34, 0.29);
 uniform vec3 road_earth : source_color = vec3(0.56, 0.45, 0.32);
 uniform float road_kerb = 0.14;
+// --- proceso 120 (M4) --- escalinatas del Qhapaq Ñan en las laderas (edades III y IV, losa >= 0,5):
+// gradas a altura constante (las curvas de nivel cruzan el camino), solo donde el suelo se inclina.
+uniform float road_escalon = 0.09; // alto de cada grada (mundo)
+uniform float road_escalon_desde = 0.1; // pendiente (1 - normal.y) desde la que aparecen
+uniform float road_escalon_k = 0.0; // fuerza (0: sin escalinatas)
 // Valor y saturación del suelo (proceso/59, nota de arte 2: el suelo un punto más oscuro y menos
 // saturado que los edificios; data/ambiente.json → suelo).
 uniform float suelo_valor = 1.0;
@@ -288,11 +295,12 @@ void fragment() {
 		hgt = mix(hgt, c3.a, dirt);
 	}
 	// --- proceso 115 --- sendas: tierra apisonada por donde más se camina (se borran sin uso).
-	float senda = smoothstep(senda_umbral, senda_umbral + 0.22, sp.a + (n_fine - 0.5) * 0.16 + (n_mid - 0.5) * 0.08) * senda_k;
+	float senda = smoothstep(senda_umbral, senda_umbral + senda_borde, sp.a + (n_fine - 0.5) * 0.16 + (n_mid - 0.5) * 0.08) * senda_k;
 	if (senda > 0.001) {
 		vec4 cs = capa(3.0, uv * 1.25, n_mid, far);
 		float w = por_altura(senda, hgt, cs.a);
-		col = mix(col, cs.rgb * senda_col, w);
+		float eje = 1.0 - senda_eje * smoothstep(0.45, 0.95, sp.a); // --- proceso 120 --- la huella del medio, más oscura
+		col = mix(col, cs.rgb * senda_col * eje, w);
 		nr = mix(nr, capa_n(3.0, uv * 1.25), w);
 		hgt = mix(hgt, cs.a, w);
 	}
@@ -364,6 +372,17 @@ void fragment() {
 			vec3 st = road_stone * (0.78 + 0.38 * l.y) * (0.75 + 0.55 * luma(texture(suelo_c, vec3(p * 0.6, 4.0)).rgb));
 			st *= mix(1.0, 0.8, kerb);
 			vec3 pc = mix(st, road_joint, junta * 0.85);
+			// --- proceso 120 (M4) --- escalinata: en la ladera la losa se corta en gradas; cada grada tiene
+			// su contrahuella en sombra y el canto de la huella, más claro.
+			float esc = road_escalon_k * smoothstep(0.5, 0.75, rd3.b) * smoothstep(road_escalon_desde, road_escalon_desde * 2.0, 1.0 - wnorm.y) * (1.0 - kerb);
+			if (esc > 0.001) {
+				float h = fract(wpos.y / max(road_escalon, 0.01));
+				float aa = clamp(fwidth(wpos.y / max(road_escalon, 0.01)) * 1.5, 0.02, 0.45);
+				float contra = 1.0 - smoothstep(0.0, 0.16 + aa, h);
+				float canto = smoothstep(0.82 - aa, 0.97, h);
+				pc = mix(pc, road_joint * 0.55, contra * esc);
+				pc = mix(pc, pc * 1.25, canto * esc * 0.7);
+			}
 			col = mix(col, pc, pv);
 			nr = mix(nr, mix(vec4(0.5, 0.5, 0.7, 1.0), texture(suelo_n, vec3(p * 0.6, 4.0)), 0.5), pv);
 		}

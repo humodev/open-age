@@ -13,7 +13,7 @@
     "picar":     { "anim": "Pickaxing", "herramienta": "pico", "vel_pct": 140 },
     "juntar":    { "anim": "Juntar", "herramienta": "canasta" },
     "pescar":    { "anim": "Pescar", "herramienta": "cana" },
-    "cosechar":  { "anim": "Digging",   "herramienta": "azada" },
+    "cosechar":  { "anim": "Digging",   "herramienta": "azada", "_doc_por_civ": "Proceso 120 (T3): la herramienta propia del que trabaja la granja (la de la persona por retrato, personas.por_civ.<pueblo>.<sexo>.herramientas, la pisa): chakitaqlla, el arado de pie andino; hoz, para segar el arroz, el tef y el trigo; los demás, la azada.", "por_civ": { "tawantinsuyu": "chakitaqlla", "canaris": "chakitaqlla", "caranquis": "chakitaqlla", "chankas": "chakitaqlla", "etiopia": "hoz", "adal": "hoz", "ayutthaya": "hoz", "birmanos": "hoz", "castilla": "hoz", "portugal": "hoz", "francia": "hoz", "holanda": "hoz", "paulistas": "azada" } },
     "carnear":   { "anim": "Carnear", "herramienta": "cuchillo" },
     "construir": { "anim": "Hammering", "herramienta": "martillo" },
     "pegar":     { "anim": "Melee_1H_Attack_Chop", "herramienta": "hacha" },

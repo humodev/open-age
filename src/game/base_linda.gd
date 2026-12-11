@@ -405,6 +405,8 @@ func _revisar_granjas_109(dt: int) -> void:
 			continue
 		c[3] = firma
 		var geos: Array = [c[0], v.get("campo")]
+		if is_instance_valid(c[0]) and c[0] is Node:
+			geos.append_array((c[0] as Node).get_children()) # --- proceso 120 --- la malla de cerca
 		for g: Variant in geos:
 			if g is GeometryInstance3D and is_instance_valid(g):
 				var gi := g as GeometryInstance3D

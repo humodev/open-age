@@ -162,9 +162,13 @@ def ariete():
     for y in (-L + 0.05, 0.0, L - 0.05):
         viga(C, (-W - 0.04, y, zc + 0.02), (W + 0.04, y, zc + 0.02), (0.08, 0.08), "madera", tm(), rng)
     for y in (-0.5, 0.5):  # ejes
-        cil_eje(C, (-W - 0.1, y, zr), (W + 0.1, y, zr), 0.035, 0.035, 8, "madera", tm())
+        cil_eje(C, (-W - 0.14, y, zr + 0.03), (W + 0.14, y, zr + 0.03), 0.035, 0.035, 8, "madera", tm())
     # Postes, soleras y cumbrera.
-    H_al, H_cu = 0.98, 1.3
+    # --- proceso 120 (T4) --- de lejos era una caja marrón: cumbrera más alta (se lee el lomo),
+    # faldones que no tapan las ruedas, cueros claros y oscuros alternados con manchas, una faja
+    # del equipo a lo largo de cada faldón y el tronco que asoma bien adelante con su cabeza.
+    H_al, H_cu = 0.94, 1.46
+    ALERO = 0.03              # cuánto sale el faldón más allá del bastidor (era 0,1: tapaba las ruedas)
     for sx in (-1, 1):
         for y in (-L + 0.04, -0.02, L - 0.04):
             viga(C, (sx * (W - 0.02), y, zc), (sx * (W - 0.02), y, H_al), (0.075, 0.075), "madera", tm(), rng)
@@ -184,14 +188,14 @@ def ariete():
         for k in range(cueros):
             y0 = -L - 0.12 + (2 * L + 0.24) * k / cueros
             y1 = -L - 0.12 + (2 * L + 0.24) * (k + 1) / cueros + 0.02
-            t = K.tono(rng, 0.92, 0.12, 0.06)
+            t = K.tono(rng, 1.08 if k % 2 == 0 else 0.78, 0.08, 0.06)
             filas = []
             for j in range(nv + 1):
                 v = j / nv
                 fila = []
                 for i in range(nu + 1):
                     u = i / nu
-                    x = sx * (0.02 + (W + 0.1) * v)
+                    x = sx * (0.02 + (W + ALERO) * v)
                     z = H_cu + 0.05 - (H_cu + 0.05 - H_al + 0.02) * v - 0.06 * v
                     y = y0 + (y1 - y0) * u
                     comba = 0.025 * math.sin(u * math.pi) * math.sin(v * math.pi)
@@ -200,7 +204,10 @@ def ariete():
                 filas.append(fila)
             for j in range(nv):
                 for i in range(nu):
-                    f = C.cara([filas[j][i], filas[j][i + 1], filas[j + 1][i + 1], filas[j + 1][i]], "cuero", t, True)
+                    # Manchas del cuero crudo: cada parche con su tono (la piel no es pareja).
+                    m = 0.84 + 0.3 * rng.random() if (i + j * 3 + k) % 4 == 0 else 1.0
+                    tq = (min(1, t[0] * m), min(1, t[1] * m), min(1, t[2] * m))
+                    f = C.cara([filas[j][i], filas[j][i + 1], filas[j + 1][i + 1], filas[j + 1][i]], "cuero", tq, True)
             # El borde de abajo deshilachado: tiras colgando.
             for i in range(0, nu, 2):
                 p = filas[nv][i].co
@@ -208,8 +215,24 @@ def ariete():
         # Costuras y sogas que atan el cuero: tiras finas a lo largo de la pendiente.
         for k in range(cueros + 1):
             y = -L - 0.12 + (2 * L + 0.24) * k / cueros
-            cil_eje(C, (sx * 0.02, y, H_cu + 0.06), (sx * (W + 0.12), y, H_al - 0.03), 0.008, 0.008, 5, "cuerda", K.tono(rng, 0.85, 0.06), tapa=False)
-        pano_colgado(C, (sx * (W + 0.11), -0.45), (sx * (W + 0.11), 0.2), H_al - 0.06, 0.2, rng)
+            cil_eje(C, (sx * 0.02, y, H_cu + 0.06), (sx * (W + ALERO + 0.02), y, H_al - 0.03), 0.011, 0.011, 5, "cuerda", K.tono(rng, 0.6, 0.06), tapa=False)
+        # Faja del equipo a lo largo del faldón (se ve desde la cámara del juego), sobre el cuero.
+        v0, v1 = 0.5, 0.7
+        nu2 = 16
+        fa, fb = [], []
+        for i in range(nu2 + 1):
+            y = -L - 0.1 + (2 * L + 0.2) * i / nu2
+            pts = []
+            for v in (v0, v1):
+                x = sx * (0.02 + (W + ALERO) * v)
+                z = H_cu + 0.05 - (H_cu + 0.05 - H_al + 0.02) * v - 0.06 * v + 0.018
+                pts.append(C.v((x, y, z)))
+            fa.append(pts[0])
+            fb.append(pts[1])
+        for i in range(nu2):
+            q = [fa[i], fa[i + 1], fb[i + 1], fb[i]] if sx > 0 else [fb[i], fb[i + 1], fa[i + 1], fa[i]]
+            C.cara(q, "equipo", (0.95, 0.95, 0.95), True)
+        pano_colgado(C, (sx * (W + ALERO + 0.01), -0.45), (sx * (W + ALERO + 0.01), 0.2), H_al - 0.06, 0.16, rng)
     gallardete(C, 0.0, L, H_cu, 0.42, rng)
     # Asas de empuje atrás.
     for sx in (-1, 1):
@@ -218,16 +241,18 @@ def ariete():
     # Ruedas.
     for i, (sx, y) in enumerate(((-1, -0.5), (1, -0.5), (-1, 0.5), (1, 0.5))):
         R = K.Pieza("rueda_%d" % i)
-        rueda_tablas(R, 0.2, 0.07, rng)
-        piezas.append((R, (sx * (W + 0.07), y, zr)))
+        rueda_tablas(R, 0.23, 0.08, rng)
+        piezas.append((R, (sx * (W + 0.1), y, zr + 0.03)))
     # El tronco: cuelga de dos sogas desde la cumbrera; el pivote es la cumbrera.
     T = K.Pieza("tronco")
     zt = 0.66 - H_cu
-    cil_eje(T, (0, L + 0.05, zt), (0, -L + 0.02, zt), 0.085, 0.095, 10, "madera", K.tono(rng, 0.78, 0.05), tapa=True, anillos=4, ruido=0.04, rng=rng)
-    for y in (-L + 0.1, -0.25, 0.3, L - 0.05):  # zunchos
-        cil_eje(T, (0, y - 0.015, zt), (0, y + 0.015, zt), 0.1, 0.1, 10, "hierro", (0.9, 0.9, 0.9), tapa=False)
-    cil_eje(T, (0, -L + 0.02, zt), (0, -L - 0.12, zt), 0.1, 0.075, 10, "hierro", (0.85, 0.85, 0.85), tapa=True)
-    cil_eje(T, (0, -L - 0.12, zt), (0, -L - 0.2, zt), 0.075, 0.035, 10, "hierro", (0.8, 0.8, 0.8), tapa=True)
+    F = L + 0.3  # el tronco asoma adelante del techo (era L: quedaba debajo de los cueros)
+    cil_eje(T, (0, L + 0.05, zt), (0, -F + 0.02, zt), 0.085, 0.1, 10, "madera", K.tono(rng, 0.78, 0.05), tapa=True, anillos=5, ruido=0.04, rng=rng)
+    for y in (-F + 0.12, -L + 0.1, -0.25, 0.3, L - 0.05):  # zunchos
+        cil_eje(T, (0, y - 0.015, zt), (0, y + 0.015, zt), 0.105, 0.105, 10, "hierro", (0.9, 0.9, 0.9), tapa=False)
+    # La cabeza de hierro: un collar ancho y la punta roma (se lee de lejos).
+    cil_eje(T, (0, -F + 0.02, zt), (0, -F - 0.16, zt), 0.125, 0.105, 12, "hierro", (0.85, 0.85, 0.85), tapa=True)
+    cil_eje(T, (0, -F - 0.16, zt), (0, -F - 0.27, zt), 0.105, 0.05, 12, "hierro", (0.8, 0.8, 0.8), tapa=True)
     for y in (-0.32, 0.36):
         cil_eje(T, (0, y, 0.0), (0, y, zt + 0.08), 0.011, 0.011, 5, "cuerda", K.tono(rng, 0.85, 0.05), tapa=False)
         amarre(T, (0, y, zt), 0.1, (0, 1, 0), rng, 2)

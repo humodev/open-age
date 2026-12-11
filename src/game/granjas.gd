@@ -130,6 +130,7 @@ static func mat_suelo(cu: Dictionary, skin: String, esp: String) -> ShaderMateri
 		m.set_shader_parameter("agua_color", _col(ar["agua"]))
 		m.set_shader_parameter("bordo", _cm(ar["bordo_cm"]))
 		m.set_shader_parameter("panos", int(ar.get("panos", 2)))
+		m.set_shader_parameter("agua_canopia", float(ar.get("canopia_pct", 100)) / 100.0)
 	_mats[key] = m
 	return m
 
@@ -209,7 +210,8 @@ static func _lomo(st: SurfaceTool, a: Vector2, b: Vector2, ancho: float, alto: f
 	var u := d / largo
 	var nrm := Vector2(-u.y, u.x)
 	var pasos := maxi(2, int(ceil(largo / 0.2)))
-	var perfil := [[-0.5, 0.0], [-0.18, 0.85], [0.18, 1.0], [0.5, 0.0]] # (través, alto)
+	# --- proceso 120 (T2) --- perfil redondeado y bajo (de cerca era un murito de caras planas)
+	var perfil := [[-0.5, 0.0], [-0.3, 0.45], [-0.1, 0.92], [0.1, 1.0], [0.3, 0.5], [0.5, 0.0]] # (través, alto)
 	var filas: Array = []
 	for i in pasos + 1:
 		# Un poco más allá de las puntas, para que las esquinas se tapen.
@@ -230,8 +232,8 @@ static func _lomo(st: SurfaceTool, a: Vector2, b: Vector2, ancho: float, alto: f
 			var nn := (p01 - p00).cross(p10 - p00).normalized()
 			if nn.y < 0.0:
 				nn = -nn
-			nn = nn.lerp(Vector3.UP, 0.35).normalized()
-			var cresta := j == 1
+			nn = nn.lerp(Vector3.UP, float(cfg()["suelo"].get("lindero_suave_pct", 35)) / 100.0).normalized()
+			var cresta := j >= 1 and j <= perfil.size() - 3
 			var k := 0.85 + 0.3 * Piezas._hp(Vector2(p00.x, p00.z), 7)
 			var col := c_pas.lerp(c_lin, 0.35 * Piezas._hp(Vector2(p00.x, p00.z), 9)) * k if cresta else c_lin * k
 			col.a = 1.0
@@ -354,6 +356,28 @@ static func cultivo(e: SimEntity, civ: String, o: Vector3) -> MultiMeshInstance3
 	mi.visibility_range_end = hasta
 	mi.visibility_range_end_margin = hasta * 0.15
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	# --- proceso 120 (T2) --- De cerca, otra malla de la mata (hojas con nervio y más tarjetas
+	# cruzadas): un hijo con las mismas instancias, que se ve hasta `cerca` (presets → cerca).
+	var cerca := float(pr.get("cerca", 0))
+	var dc := int(pr.get("detalle_cerca", 2))
+	if cerca > 0.0 and dc > int(pr.get("detalle", 1)) and pts.size() > 0:
+		var mc := MultiMesh.new()
+		mc.transform_format = MultiMesh.TRANSFORM_3D
+		mc.use_custom_data = true
+		mc.mesh = malla_mata(String(cu["forma"]), dc)
+		mc.instance_count = mm.instance_count
+		mc.buffer = mm.buffer
+		var mic := MultiMeshInstance3D.new()
+		mic.name = "CultivoCerca"
+		mic.multimesh = mc
+		mic.material_override = mi.material_override
+		mic.cast_shadow = mi.cast_shadow
+		mic.visibility_range_end = cerca
+		mic.visibility_range_end_margin = cerca * 0.15
+		mic.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mi.visibility_range_begin = cerca
+		mi.visibility_range_begin_margin = cerca * 0.15
+		mi.add_child(mic)
 	return mi
 
 
@@ -422,6 +446,11 @@ static func malla_mata(forma: String, detalle: int) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
 	var full := detalle >= 1
+	# --- proceso 120 (T2) --- detalle 2 (la malla de cerca): nervio en las hojas y tres tarjetas cruzadas
+	var mc: Dictionary = cfg().get("mata_cerca", {})
+	_pliegue = float(mc.get("pliegue_pct", 35)) / 100.0 if detalle >= 2 else 0.0
+	_cruces = int(mc.get("cruces", 3)) if detalle >= 2 else 2
+	var mas := float(mc.get("hojas_pct", 150)) / 100.0 if detalle >= 2 else 1.0
 	match forma:
 		"maiz", "sorgo":
 			_tallo(st, Vector3.ZERO, Vector3(0, 0.9, 0), 0.035, 0.022, 0.0)
@@ -449,17 +478,19 @@ static func malla_mata(forma: String, detalle: int) -> ArrayMesh:
 			for i in (4 if full else 2):
 				_hoja(st, Vector3(0, 0.05, 0), i * 1.7, 0.24, 0.22, 0.04, 0.008, 2, 0.0)
 		"tef":
-			var hojas := 9 if full else 5
+			var hojas := int((9 if full else 5) * mas)
 			for i in hojas:
 				_hoja(st, Vector3(0, 0.02, 0), TAU * i / hojas + rng.randf() * 0.4, 0.22 + rng.randf() * 0.1, 0.5 + rng.randf() * 0.15, 0.03, 0.006, 2, 0.0)
-			for i in (4 if full else 2):
-				var ang := TAU * i / 4.0 + 0.4
+			var panojas := int((4 if full else 2) * mas)
+			for i in panojas:
+				var ang := TAU * i / float(panojas) + 0.4
 				var b0 := Vector3(cos(ang) * 0.05, 0.55, sin(ang) * 0.05)
 				_tallo(st, b0, b0 + Vector3(cos(ang) * 0.12, 0.42, sin(ang) * 0.12), 0.11, 0.04, 1.0, ang) # panoja suelta
 		"arroz":
-			var hojas := 8 if full else 5
+			# --- proceso 120 (T2) --- mata trasplantada: un manojo más parado (se ve el agua entre matas)
+			var hojas := int((8 if full else 5) * mas)
 			for i in hojas:
-				_hoja(st, Vector3(0, 0.02, 0), TAU * i / hojas + rng.randf() * 0.3, 0.3 + rng.randf() * 0.08, 0.78 + rng.randf() * 0.15, 0.035, 0.006, 3 if full else 2, 0.0)
+				_hoja(st, Vector3(0, 0.02, 0), TAU * i / hojas + rng.randf() * 0.3, 0.17 + rng.randf() * 0.06, 0.78 + rng.randf() * 0.15, 0.035, 0.006, 3 if full else 2, 0.0)
 			for i in (3 if full else 2):
 				_hoja(st, Vector3(0, 0.8, 0), i * 2.1 + 0.5, 0.2, 0.08, 0.04, 0.02, 3, 1.0, -0.25) # panoja que cae
 		"mandioca":
@@ -486,9 +517,15 @@ static func malla_mata(forma: String, detalle: int) -> ArrayMesh:
 				_tallo(st, p, p + Vector3(0, 0.12, 0), 0.08, 0.08, 1.0, ang) # flor
 		_:
 			_tallo(st, Vector3.ZERO, Vector3(0, 1, 0), 0.06, 0.02, 0.0)
+	_pliegue = 0.0
+	_cruces = 2
 	var mesh := st.commit()
 	_mallas[key] = mesh
 	return mesh
+
+
+static var _pliegue := 0.0 # --- proceso 120 --- alto del nervio de la hoja (fracción del ancho)
+static var _cruces := 2 # tarjetas cruzadas de cada tallo o espiga
 
 
 ## Vértice de la mata: COLOR con la sombra al pie (oclusión) y el tipo de parte en alfa.
@@ -502,8 +539,8 @@ static func _v(st: SurfaceTool, p: Vector3, n: Vector3, cabeza: float) -> void:
 
 ## Tallo o espiga: dos cuadriláteros cruzados de `a` a `b` (ancho wa abajo, wb arriba).
 static func _tallo(st: SurfaceTool, a: Vector3, b: Vector3, wa: float, wb: float, cabeza: float, giro := 0.0) -> void:
-	for k in 2:
-		var ang := giro + k * PI * 0.5
+	for k in _cruces:
+		var ang := giro + k * PI / _cruces
 		var side := Vector3(cos(ang), 0, sin(ang))
 		var nn := side.cross(b - a).normalized().lerp(Vector3.UP, 0.3).normalized()
 		var q := [a - side * wa * 0.5, a + side * wa * 0.5, b + side * wb * 0.5, b - side * wb * 0.5]
@@ -531,6 +568,18 @@ static func _hoja(st: SurfaceTool, base: Vector3, ang: float, largo: float, sube
 		if nn.y < 0.0:
 			nn = -nn
 		nn = nn.lerp(Vector3.UP, 0.35).normalized()
+		if _pliegue > 0.0:
+			# --- proceso 120 --- hoja con nervio: dos mitades que se levantan hacia el medio
+			var ua := Vector3.UP * w0 * 2.0 * _pliegue
+			var ub := Vector3.UP * w1 * 2.0 * _pliegue
+			var ma := a + ua
+			var mb := b + ub
+			var n1 := (nn + side * 0.45).normalized()
+			var n2 := (nn - side * 0.45).normalized()
+			for qq: Array in [[a - side * w0, ma, mb, b - side * w1, n2], [ma, a + side * w0, b + side * w1, mb, n1]]:
+				for idx in [0, 1, 2, 0, 2, 3]:
+					_v(st, qq[idx], qq[4], cabeza)
+			continue
 		var q := [a - side * w0, a + side * w0, b + side * w1, b - side * w1]
 		for idx in [0, 1, 2, 0, 2, 3]:
 			_v(st, q[idx], nn, cabeza)

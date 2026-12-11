@@ -998,6 +998,13 @@ static func _herramienta(parts: Array, tool: String, sk: Skeleton3D, wood: Color
 			parts.append([_box(Vector3(0.09, 0.014, 0.075)), X.call(Vector3(0.04, 0.45, 0)), stone, slot, M])
 		"cuchillo":
 			parts.append([_box(Vector3(0.022, 0.13, 0.01)), X.call(Vector3(0, 0.08, 0)), stone, slot, M])
+		"hoz": # --- proceso 120 (T3) --- hoz de segar: mango corto y la hoja curva en tres tramos
+			parts.append([_cyl(0.011, 0.012, 0.16), X.call(Vector3(0, 0.04, 0)), wood, slot, M])
+			var hoja := stone.lightened(0.25)
+			for i in 4:
+				var ang := -0.35 + i * 0.95
+				var pos := Vector3(0.075 - cos(ang) * 0.075, 0.13 + sin(ang) * 0.075, 0)
+				parts.append([_box(Vector3(0.02 - i * 0.003, 0.078, 0.006)), X.call(pos, Basis(Vector3.BACK, -ang)), hoja, slot, M])
 		"cana": # --- animación pulida --- caña de pescar: vara larga y fina, con el sedal en la punta
 			parts.append([_cyl(0.005, 0.011, 1.15, 5), X.call(Vector3(0, 0.45, 0)), wood.lightened(0.15), slot, M])
 			parts.append([_cyl(0.0025, 0.0025, 0.45, 3), X.call(Vector3(0.0, 1.02, 0.12), Basis(Vector3.RIGHT, 1.1)), Color("e8e0c8"), slot, M])
@@ -1688,6 +1695,8 @@ class Estado:
 	var tropa := false
 	var eq := {} # equipo del soldado (TropaAnimada.equipo)
 	var per := {} # ropa del aldeano por sexo y edad (personas); vacío: la de la forma
+	var civ := "" # --- proceso 120 (T3) --- el pueblo (la herramienta propia de cada trabajo)
+	var sin_espera := false # --- proceso 120 (T3) --- entre los surcos: camina y trabaja sin histéresis (no se desliza)
 	var modelo := {} # --- aldeanos de Meshy --- el modelo (modelo_de); vacío: la figura de KayKit
 	var montado := false # --- montados --- va sentado en un animal (crear_jinete): animaciones «@m»
 	var extra: MeshInstance3D # herramienta y carga del modelo de Meshy (piel aparte)
@@ -1736,6 +1745,15 @@ class Estado:
 ## Lo de data/arte_animaciones.json que se mira en cada cuadro, leído una vez.
 static var _anim_of := {} # acción -> nombre de la animación
 static var _tool_of := {} # acción -> herramienta
+static var _tool_civ := {} # --- proceso 120 (T3) --- "acción|pueblo" -> herramienta (acciones.<acción>.por_civ)
+
+
+## La herramienta de una acción para un pueblo: la suya (acciones.<acción>.por_civ) o la común.
+static func _tool_de(act: String, civ: String) -> String:
+	var k := act + "|" + civ
+	if _tool_civ.has(k):
+		return _tool_civ[k]
+	return _tool_of.get(act, "")
 static var _vel_of := {} # acción -> factor de velocidad
 static var _imp_of := {} # acción de ataque -> momento del golpe (s)
 static var _por_recurso := {}
@@ -1772,6 +1790,9 @@ static func _prep() -> void:
 		var names: Array = a.get("anims", [])
 		_anim_of[act] = "+".join(PackedStringArray(names)) if names.size() > 1 else str(a.get("anim", names[0] if names.size() == 1 else "Idle_A"))
 		_tool_of[act] = str(a.get("herramienta", ""))
+		var pc: Dictionary = a.get("por_civ", {})
+		for cv: String in pc:
+			_tool_civ[act + "|" + cv] = str(pc[cv])
 		_vel_of[act] = float(a.get("vel_pct", 100)) / 100.0
 	_tool_of[""] = ""
 	var lib0: AnimationLibrary = _template()["lib"] # --- montados --- «<acción>@m»
@@ -1836,6 +1857,7 @@ static func crear(style: Dictionary, team: Color, k: float, civ := "", type := "
 	st.k = k
 	st.style = style
 	st.team = team
+	st.civ = civ
 	var fn: String = def.get("funcion", "civil")
 	if fn == "comercio": # --- comercio --- la carga de su pueblo (tropas.por_civ.<civ>.comerciante.carga)
 		st.eq = TropaAnimada.equipo(civ, str(style.get("forma", "")), type, fn)
@@ -1975,7 +1997,7 @@ static func actualizar(st: Estado, e: SimEntity, sim: Variant, moving: bool, wal
 	var cur := st.accion
 	var base := "caminar" if cur == "correr" else cur
 	var ataque := act == st.golpe_act
-	if act != base and cur != "" and not (golpe and ataque):
+	if act != base and cur != "" and not (golpe and ataque) and not st.sin_espera:
 		if act == st.pend:
 			st.pend_t += dt
 		else:
@@ -2336,7 +2358,7 @@ static func _puede_reaccionar(st: Estado, act: String, ataque: bool, rate: float
 ## Herramienta del aldeano: la del trabajo; caminando o quieto, la del trabajo al que va o del
 ## que vuelve. Y el atado a la espalda del color del recurso que carga.
 static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Variant, act: String) -> void:
-	var tool: String = _tool_of.get(act, "")
+	var tool: String = _tool_de(act, st.civ)
 	if act == "caminar" or act == "quieto":
 		if e.order != st.work_order or e.target != st.work_target:
 			st.work_order = e.order
@@ -2346,7 +2368,7 @@ static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Variant, act: St
 				work = _trabajo(e, sim)
 			elif e.order == O.BUILD:
 				work = "construir"
-			st.work_tool = _tool_of.get(work, "")
+			st.work_tool = _tool_de(work, st.civ)
 		tool = st.work_tool
 	if st.per.has("herramientas"): # --- aldeanos por retrato --- las herramientas de su retrato
 		var hs: Dictionary = st.per["herramientas"]
@@ -2356,7 +2378,7 @@ static func _herramienta_y_carga(st: Estado, e: SimEntity, sim: Variant, act: St
 			tool = hs.get("quieto", "")
 		else:
 			for w: String in hs:
-				if w != "quieto" and _tool_of.get(w, "") == tool and tool != "":
+				if w != "quieto" and _tool_de(w, st.civ) == tool and tool != "":
 					tool = hs[w] # caminando al trabajo, la herramienta propia de ese trabajo
 					break
 	var carga := Color(0, 0, 0, 0)
