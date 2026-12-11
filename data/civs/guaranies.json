@@ -109,14 +109,7 @@
   "catapulta": {"nombre": "Cañón de tacuara", "reemplaza": "ariete", "pv": 140, "armadura": 0, "armadura_distancia": 1, "ataque": 18, "alcance": 7000, "cadencia_ms": 4500, "velocidad": 1000, "radio": 300, "pob": 2, "municion": 8, "contadores": {"choque": 100, "distancia": 100, "linea": 100, "civil": 100, "explorador": 100, "asedio": 100, "edificio": 600}, "costo": {"madera": 130, "riqueza": 60}, "desc": "Desde la edad III el cañón de tacuara pasa a la ranura del asedio de área: tacuara reforzada con cuero que tira metralla sobre la tropa (Mbororé, 1641: cartas anuas; Furlong, 1962). Pega a todos los enemigos cerca del blanco; le hace poco a la piedra y se rompe después de 8 disparos."},
   "aldeano": {
    "nombre": "Ava",
-   "tasa": {
-    "alimento": 1000,
-    "granja": 750,
-    "roza": 900, "yerba": 800,
-    "madera": 900,
-    "piedra": 650,
-    "riqueza": 800
-   }
+   "_doc_p117": "proceso/117 (plan 33, fila 39; C-151 a): las tasas del aldeano común (eran 900 de madera, 650 de piedra, 800 de riqueza y de yerba, y la caza a 750). La roza (kokue) sigue con su tasa, que está en la común (unidades.aldeano.tasa.roza)."
   },
   "explorador": {
    "nombre": "Baqueano"
@@ -124,10 +117,10 @@
   "guerrero": {
    "nombre": "Guerrero de macana"
   },
-  "hondero": {"nombre": "Arquero", "alcance": 5500, "ataque": 7, "pv": 70},
+  "hondero": {"nombre": "Arquero", "_doc_p117": "proceso/117 (plan 33, fila 31): los números del hondero común (la vida era 70)."},
   "lancero": {
    "nombre": "Lancero",
-   "pv": 115
+   "_doc_p117": "proceso/117 (plan 33, fila 31): la vida del lancero común (era 115)."
   },
   "ariete": {
    "nombre": "Cañón de tacuara",
@@ -162,16 +155,15 @@
  },
  "edificios": {
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
-  "maravilla": {"nombre": "La plaza y el cabildo de la tava", "arte": "maravilla_cabildo", "requiere_hito": "mision", "desc": "El cabildo guaraní de un pueblo de misión, con su escritura, sus talleres y la plaza; no la fachada de la iglesia (H-37). Mientras está en pie, la obra colectiva (potirõ) no tiene freno: cada constructor suma el doble. Solo por la vía de la misión. (Neumann, 2015; Wilde, 2009.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá.", "efectos_maravilla": [{"tipo": "obra_colectiva", "pct_por_constructor": 8}]},
-  "fortaleza": {"nombre": "Trinchera de tacuara", "material": "madera", "pv": 3700, "costo": {"madera": 250, "piedra": 225}, "desc": "Trinchera y empalizada doble de tacuara y troncos, con plataformas para los arqueros y los arcabuces, como las de las misiones contra las malocas (Furlong, 1962) [verificar el pasaje]. La defensa que aguanta de la edad III."},
+  "maravilla": {"_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "La plaza y el cabildo de la tava", "arte": "maravilla_cabildo", "requiere_hito": "mision", "desc": "El cabildo guaraní de un pueblo de misión, con su escritura, sus talleres y la plaza; no la fachada de la iglesia (H-37). Solo por la vía de la misión. (Neumann, 2015; Wilde, 2009.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá."},
+  "fortaleza": {"nombre": "Trinchera de tacuara", "material": "madera", "_doc_p117": "proceso/117 (plan 33, fila 29): vida y costo de la fortaleza común (eran 3700 y 250 de madera con 225 de piedra); la madera es la piel y queda.", "desc": "Trinchera y empalizada doble de tacuara y troncos, con plataformas para los arqueros y los arcabuces, como las de las misiones contra las malocas (Furlong, 1962) [verificar el pasaje]. La defensa que aguanta de la edad III."},
   "campo_tiro": {"nombre": "Guyrapa róga", "tam": [3, 3], "costo": {"madera": 125}, "_doc_c111": "C-111 b (proceso/69): 3×3 como el campo de tiro de los demás (era 2×2).", "desc": "Casa del arco, junto al monte."},
   "taller": {"nombre": "Taller de tacuara", "costo": {"madera": 150}},
   "almacen_madera": {"nombre": "Tapyi", "deposito": ["alimento", "madera"], "costo": {"madera": 60}, "desc": "Rancho al borde del monte: guarda la comida (caza, frutos y roza) y la madera. Levantalo junto a la caza o el monte, así no vuelven hasta el Oga guasu."},
   "almacen_mina": {"nombre": "Ñai'ũ renda"},
   "centro": {
    "nombre": "Oga guasu",
-   "guarnicion": 20,
-   "_doc_p86": "proceso/86 (D-037): la casa grande del linaje (tey'y), donde vivían decenas de familias bajo un techo, con empalizada alrededor (Montoya, Tesoro de la lengua guaraní, 1639; Melià, El guaraní conquistado y reducido, 1986 [verificar los pasajes]). Refugia a 20 (el común, 15); las flechas de los alojados, con el tope común (10)."
+   "_doc_p86": "proceso/86 (D-037): la casa grande del linaje (tey'y), donde vivían decenas de familias bajo un techo, con empalizada alrededor (Montoya, Tesoro de la lengua guaraní, 1639; Melià, El guaraní conquistado y reducido, 1986 [verificar los pasajes]). proceso/117 (plan 33, fila 1; C-151 a, D-042): refugia a los del centro común (antes 20)."
   },
   "casa": {
    "nombre": "Oga"
@@ -179,15 +171,14 @@
   "cuartel": {
    "nombre": "Aty de guerra"
   },
-  "granja": {"nombre": "Kokue (roza)", "tasa_clave": "roza", "cantidad": 500, "deja": "yerbal", "deja_requiere_hito": "mision", "capuera": "capuera", "yerbales_por_edad": [3, 4, 4, 4], "quemar_pct": 60, "costo": {"madera": 90}, "desc": "Chacra abierta en el monte: da alimento y, al agotarse, deja capuera (monte bajo, un poco de madera); con la vía misión, un yerbal plantado que da riqueza, y el mismo aldeano sigue ahí. Con el modo \"quemar\" se reabre al 60 %."}
+  "granja": {"nombre": "Kokue (roza)", "tasa_clave": "roza", "cantidad": 500, "deja": "yerbal", "deja_requiere_hito": "mision", "capuera": "capuera", "yerbales_por_edad": [3, 4, 4, 4], "quemar_pct": 60, "costo": {"madera": 60}, "_doc_p117": "proceso/117: el costo de la granja común (era 90 de madera). Con la II a 400/200, la IA guaraní a las 4:00 tenía 11 de 19 en la madera y 6 en el alimento (254 de alimento contra 400 del hito): la roza nueva cada 500 de alimento se comía la madera.", "desc": "Chacra abierta en el monte: da alimento y, al agotarse, deja capuera (monte bajo, un poco de madera); con la vía misión, un yerbal plantado que da riqueza, y el mismo aldeano sigue ahí. Con el modo \"quemar\" se reabre al 60 %."}
  },
  "obra_campo": "obra_mantelete",
  "_doc_obra_campo": "proceso/97 (C-131 a): con Ingeniería de asedio, la infantería arma un mantelete y no el ariete común (sin arietes documentados en los Andes; el cañón de tacuara no es obra de campo).",
- "tiro_cerca": true,
- "_doc_tiro_cerca": "proceso/97 (B1, C-130 a): sin muro de piedra no hay adarve; la distancia propia pegada a la empalizada, del lado de adentro, recibe menos daño de la distancia (reglas.tiro_cerca).",
+ "_doc_tiro_cerca": "proceso/97 (B1, C-130 a) tenía tiro desde la cerca; proceso/117 (plan 33, fila 44; C-151 a) lo saca: queda solo en Palmares, con las cercas con estrepes.",
  "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "establo", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
-  "maravilla_monte": {"hereda": "maravilla", "nombre": "Aldea grande del monte", "arte": "maravilla_aldea_monte", "requiere_hito": "monte", "desc": "Una gran aldea de óga guasu en el monte cerrado. Mientras está en pie, la tropa propia escondida en el monte se deja ver solo de más cerca. No se usa tekoha guasu: es una categoría de los avá guaraní y los kaiowá en los litigios por tierras de los siglos XX y XXI, y una palabra de lucha presente (C-85 a). Solo por la vía del monte. (Meliá, Grünberg y Grünberg, 1976.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá.", "efectos_maravilla": [{"tipo": "sigilo_monte", "deteccion_pct": 50}]},
+  "maravilla_monte": {"hereda": "maravilla", "_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "Aldea grande del monte", "arte": "maravilla_aldea_monte", "requiere_hito": "monte", "desc": "Una gran aldea de óga guasu en el monte cerrado. No se usa tekoha guasu: es una categoría de los avá guaraní y los kaiowá en los litigios por tierras de los siglos XX y XXI, y una palabra de lucha presente (C-85 a). Solo por la vía del monte. (Meliá, Grünberg y Grünberg, 1976.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá."},
   "karai_palabra": {"nombre_comun": "Casa del chamán", "nombre": "Casa del karai", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "aura": {"radio": 12000, "recoleccion_pct": 20, "recursos": ["alimento", "madera"]}, "efectos": [{"tipo": "potiro_extra", "n": 4}, {"tipo": "cantidad_pct", "tipos": ["granja"], "pct": 20}], "desc": "La palabra del karai convoca el trabajo colectivo: cada constructor suma más al potirõ, las rozas duran más y cerca de la casa se junta más alimento y madera."},
   "aty_guasu": {"nombre_comun": "Gran asamblea", "nombre": "Aty guasu", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["hondero", "guerrero"], "genera": {"unidad": "hondero", "cada_ms": 40000}, "efectos": [{"tipo": "emboscada_pct", "pct": 15}], "desc": "La gran asamblea de las aldeas: los aliados mandan arqueros sin costo cada tanto y la emboscada pega más. Para apretar temprano con arcos."},
   "mision": {"nombre": "Pueblo de misión", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "produce": ["arcabucero", "lancero", "caballeria_mision"], "guarnicion": 12, "flechas": 3, "ataque": 6, "alcance": 7000, "cadencia_ms": 2000, "ganado": {"inicial": 2, "max": 6, "max_pradera": 6, "riqueza_por_cabeza": 5, "cria_ms": 50000, "_doc": "C-67 a: ganado vacuno de la vía misión (las estancias de las reducciones). Mismo motor que los corrales mapuches, sin kawiñ."}, "efectos": [{"tipo": "comercio_pct", "pct": 25}], "desc": "Base fija con talleres, estancia de ganado vacuno y milicias con armas de fuego, a cambio de convocatorias. Abre la vía misión: yerbales plantados en las rozas agotadas y la yerba que se vende río abajo."},

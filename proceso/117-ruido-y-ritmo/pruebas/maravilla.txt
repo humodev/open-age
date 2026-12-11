@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    tawantinsuyu: maravilla con nombre propio Ollantaytambo
+OK    tawantinsuyu: con forma y sin efecto propio (C-158 a) 
+OK    tawantinsuyu: la construye el aldeano 
+OK    mapuches: maravilla con nombre propio El gran koyagtun
+OK    mapuches: con forma y sin efecto propio (C-158 a) 
+OK    mapuches: la construye el aldeano 
+OK    guaranies: maravilla con nombre propio La plaza y el cabildo de la tava
+OK    guaranies: con forma y sin efecto propio (C-158 a) 
+OK    guaranies: la construye el aldeano 
+OK    etiopia: maravilla con nombre propio Fasil Gəbbi
+OK    etiopia: con forma y sin efecto propio (C-158 a) 
+OK    etiopia: la construye el aldeano 
+OK    palmares: maravilla con nombre propio Cerca do Outeiro da Barriga
+OK    palmares: con forma y sin efecto propio (C-158 a) 
+OK    palmares: la construye el aldeano 
+OK    ayutthaya: maravilla con nombre propio Krung Si Ayutthaya y Pom Phet
+OK    ayutthaya: con forma y sin efecto propio (C-158 a) 
+OK    ayutthaya: la construye el aldeano 
+OK    guaraníes: la de la vía monte hereda costo y obra 
+OK    las facciones de IA no la tienen 
+OK    en la III no se puede 
+OK    en la IV se pone 
+OK    pagó el costo 
+OK    una por jugador Ya hay una maravilla
+OK    obra: 360 s con 10 constructores (ronda 8, 05) 1440000
+OK    sin cuenta en obra 
+OK    la cuenta corre al terminar 898
+OK    suma puntos 
+OK    gana por maravilla true 0 maravilla
+OK    si cae, la cuenta se pierde 897 -> -1
+OK    opción apagada: sin cuenta 
+OK    guaraníes sin vía: no 
+OK    vía monte: la aldea grande sí, el cabildo no 
+OK    Palmares sin pacto: sí 
+OK    Palmares con el Pacto de Cucaú: no Pacto de Cucaú cerró este camino
+OK    la Cerca no cae (sitiada) 1
+OK    con tropa enemiga adentro la cuenta se corta -1
+OK    sin enemigos vuelve a correr 897
+OK    Palmares: la acogida no cambia con la Cerca 
+OK    con Fasil Gəbbi la corte se sigue mudando (sin efecto) 
+OK    ninguna maravilla en pie da efecto 
+maravilla: OK

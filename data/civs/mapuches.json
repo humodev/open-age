@@ -102,25 +102,21 @@
   "explorador": {
    "nombre": "Werken"
   },
-  "guerrero": {"nombre": "Weichafe", "velocidad": 1750, "ataque": 11, "costo": {"alimento": 60, "riqueza": 25}},
+  "guerrero": {"nombre": "Weichafe", "_doc_p117": "proceso/117 (plan 33, fila 31): los números del guerrero común (la velocidad era 1750)."},
   "hondero": {
    "nombre": "Arquero",
    "alcance": 5500
   },
   "lancero": {
    "nombre": "Lanza larga",
-   "costo": {
-    "alimento": 50,
-    "madera": 25
-   },
-   "edad_min": 1
+   "_doc_p117": "proceso/117 (plan 33, fila 31): el costo del lancero común (era 50 de alimento y 25 de madera)."
   },
-  "jinete": { "carga_monta": {"extra": 10, "frena_ms": 500}, "nombre": "Kona montado", "edad_min": 2, "costo": {"alimento": 80, "riqueza": 55}}
+  "jinete": { "carga_monta": {"extra": 10, "frena_ms": 500}, "nombre": "Kona montado", "_doc_p117": "proceso/117 (plan 33, fila 31): el costo del jinete común (era 80 de alimento y 55 de riqueza); la carga queda (C-128 a)."}
  },
  "edificios": {
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
-  "maravilla": {"nombre": "El gran koyagtun", "arte": "maravilla_koyagtun", "desc": "Campo de parlamento (koyagtun; Febrés registra coyagh [verificar]) con ramadas y la gente de los ayllarewe. Mientras está en pie y sin enemigos dentro, los rivales no pueden tomar los sitios sagrados cercanos: es lo que lograron Quilín (1641) y los parlamentos siguientes, una frontera reconocida por tratado. Documentado (Zavala, 2008; Zavala, ed., 2015 [verificar el título]). El parlamento era bilateral y tenía rito: el juego no muestra el rito, y la consulta es imprescindible.", "efectos_maravilla": [{"tipo": "sitios_protegidos", "radio": 15, "libre_radio": 4}]},
-  "fortaleza": {"nombre": "Pukara", "material": "madera", "pv": 3500, "costo": {"madera": 300, "piedra": 200}, "desc": "Pukara de frontera: fuerte de madera y tierra en un cerro, con fosos y empalizada, sin cantería (la piedra del costo es el relleno de tierra y piedra suelta). Las crónicas llaman pucaraes a los fuertes mapuches y la arqueología los confirma (Dillehay, 2007). La defensa que aguanta de la edad III; arde más que la piedra."},
+  "maravilla": {"_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "El gran koyagtun", "arte": "maravilla_koyagtun", "desc": "Campo de parlamento (koyagtun; Febrés registra coyagh [verificar]) con ramadas y la gente de los ayllarewe. Quilín (1641) y los parlamentos siguientes lograron una frontera reconocida por tratado. Documentado (Zavala, 2008; Zavala, ed., 2015 [verificar el título]). El parlamento era bilateral y tenía rito: el juego no muestra el rito, y la consulta es imprescindible."},
+  "fortaleza": {"nombre": "Pukara", "material": "madera", "_doc_p117": "proceso/117 (plan 33, fila 29): vida y costo de la fortaleza común (eran 3500 y 300 de madera con 200 de piedra); la madera es la piel y queda.", "desc": "Pukara de frontera: fuerte de madera y tierra en un cerro, con fosos y empalizada, sin cantería (la piedra del costo es el relleno de tierra y piedra suelta). Las crónicas llaman pucaraes a los fuertes mapuches y la arqueología los confirma (Dillehay, 2007). La defensa que aguanta de la edad III; arde más que la piedra."},
   "casa": {"nombre": "Ruka", "_doc_d036": "D-036 (proceso/85): camino mongol, el autor cambió C-26 a. La ruka recibe todos los recursos, como el ger del AoE4, y sigue dando población. Cuesta más que la casa común para que no sea un almacén gratis: costo y tiempo medidos en el torneo dirigido. proceso/86: de 50 + 50 a 50 + 25; con 50 + 50 el mapuche gastaba en infraestructura casi el doble que los demás a los 10 minutos (tools/infra_temprana.gd), y el ger mongol, que es el modelo, cuesta 100 sin casas que pagar.",
    "costo": {"madera": 50, "alimento": 25}, "tiempo_ms": 22000,
    "deposito": ["alimento", "madera", "piedra", "riqueza"],
@@ -136,14 +132,11 @@
   },
   "empalizada": {
    "nombre": "Empalizada con foso",
-   "costo": {
-    "madera": 4
-   }
+   "_doc_p117": "proceso/117 (plan 33, fila 27): el costo de la empalizada común (era 4 de madera)."
   }
  },
  "sin_unidades": ["catapulta"],
- "tiro_cerca": true,
- "_doc_tiro_cerca": "proceso/97 (B1, C-130 a): sin muro de piedra no hay adarve; la distancia propia pegada a la empalizada, del lado de adentro, recibe menos daño de la distancia (reglas.tiro_cerca).",
+ "_doc_tiro_cerca": "proceso/97 (B1, C-130 a) tenía tiro desde la cerca; proceso/117 (plan 33, fila 44; C-150 a) lo saca: queda solo en Palmares, con las cercas con estrepes.",
  "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 45, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta). D-036 (proceso/85): el lof ya no es el almacén (lo es la ruka) y cuesta 150 de madera y 100 de alimento: el segundo 217 y 145, el tercero 285 y 190.",

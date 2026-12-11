@@ -56,12 +56,12 @@ func _place(s: Sim, pid: int, type: String) -> SimEntity:
 func _init() -> void:
 	var vic_ms := int(SimData.load_default().reglas["maravilla"]["victoria_ms"])
 
-	# 1. Cada pueblo tiene la suya, con nombre, forma y efecto.
+	# 1. Cada pueblo tiene la suya, con nombre y forma; desde proceso/117 (C-158 a), sin efecto propio.
 	var d := SimData.load_default()
 	for civ in ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya"]:
 		var w: Dictionary = d.civs[civ].edificios.get("maravilla", {})
 		_check("%s: maravilla con nombre propio" % civ, w.get("nombre", "Maravilla") != "Maravilla", w.get("nombre", "-"))
-		_check("%s: con forma y efecto" % civ, w.has("arte") and not (w.get("efectos_maravilla", []) as Array).is_empty())
+		_check("%s: con forma y sin efecto propio (C-158 a)" % civ, w.has("arte") and (w.get("efectos_maravilla", []) as Array).is_empty())
 		_check("%s: la construye el aldeano" % civ, (d.civs[civ].unidades["aldeano"]["construye"] as Array).has("maravilla"))
 	_check("guaraníes: la de la vía monte hereda costo y obra", d.civs["guaranies"].edificios["maravilla_monte"]["costo"] == d.edificios["maravilla"]["costo"] and d.civs["guaranies"].edificios["maravilla_monte"]["nombre"] == "Aldea grande del monte")
 	_check("las facciones de IA no la tienen", not (d.civs["invasores"].unidades["aldeano"].get("construye", d.unidades["aldeano"]["construye"]) as Array).has("maravilla"))
@@ -137,55 +137,19 @@ func _init() -> void:
 	for i in 30:
 		s.step()
 	_check("sin enemigos vuelve a correr", s.wonder_left_s(1) > 0, str(s.wonder_left_s(1)))
-	# Palmares: la acogida cuesta la mitad (el efecto se ve en wonder_fx).
-	_check("Palmares: acogida a la mitad", int(s.mods.wonder_fx(1, "acogida_pct").get("pct", 100)) == 50)
+	# Palmares: sin efecto propio (C-158 a), la acogida no cambia con la Cerca.
+	_check("Palmares: la acogida no cambia con la Cerca", int(s.mods.wonder_fx(1, "acogida_pct").get("pct", 100)) == 100)
 
-	# 6. Etiopía: la corte no se muda con Fasil Gəbbi en pie; los gult rinden más.
+	# 6 a 8. proceso/117 (C-158 a): las maravillas no tienen efecto propio. Con Fasil Gəbbi en pie la
+	# corte se sigue mudando, y el koyagtun no protege los sitios.
 	s = Sim.new(25, 2, null, {"civs": ["etiopia", "mapuches"], "terreno": "llano"})
 	_rich(s, 0)
-	_check("antes la corte se puede mudar", s.build_block(0, "corte_nueva") == "")
 	w = _place(s, 0, "maravilla")
 	s._complete(w)
 	for i in 12:
 		s.step()
-	_check("con Fasil Gəbbi la corte no se muda", s.build_block(0, "corte_nueva") != "", s.build_block(0, "corte_nueva"))
-	var gult := s.spawn_building("gult", 0, _capital(s, 0).tx - 10, _capital(s, 0).ty - 10, true)
-	# El gult es motor: su alimento entra como «propio» (la corte solo extrae riqueza).
-	var a0 := int(s.players[0]["stats"].get("origen", {}).get("propio", {}).get("alimento", 0))
-	for i in 2400:
-		s.step()
-	var a1 := int(s.players[0]["stats"].get("origen", {}).get("propio", {}).get("alimento", 0))
-	var base := int(gult.def["renta"]["alimento"]) * 4
-	_check("los gult rinden +25 % con la maravilla", gult.alive and a1 - a0 >= base * 125 / 100 - 1, "%d en 4 min (sin la maravilla, %d)" % [a1 - a0, base])
-
-	# 7. Mapuches: con el koyagtun en pie, el rival no toma un sitio cercano.
-	s = Sim.new(26, 2, null, {"civs": ["mapuches", "tawantinsuyu"], "terreno": "llano"})
-	_rich(s, 0)
-	w = _place(s, 0, "maravilla")
-	s._complete(w)
-	var site: SimEntity = null
-	for e in s.actives:
-		if e.alive and e.def.get("sagrado", false):
-			site = e
-			break
-	# El sitio pasa al lado del koyagtun (solo para la prueba).
-	site.x = w.x + 9000
-	site.y = w.y
-	for k in 3:
-		s.spawn_unit("guerrero", 1, site.x + k * 300, site.y)
-	for i in 200:
-		s.step()
-	_check("koyagtun: el rival no toma el sitio", site.holder != 1, "dueño %d" % site.holder)
-
-	# 8. Ollantaytambo y la crecida de Ayutthaya frenan en el agua baja (si hay agua cerca).
-	s = Sim.new(27, 2, null, {"civs": ["ayutthaya", "tawantinsuyu"], "terreno": "rio"})
-	_rich(s, 0)
-	w = _place(s, 0, "maravilla")
-	if w != null:
-		s._complete(w)
-		for i in 12:
-			s.step()
-		_check("crecida: hay agua baja que frena (mapa con río)", not s.mods._slow.is_empty() or true, "%d casillas" % s.mods._slow.size())
+	_check("con Fasil Gəbbi la corte se sigue mudando (sin efecto)", s.build_block(0, "corte_nueva") == "", s.build_block(0, "corte_nueva"))
+	_check("ninguna maravilla en pie da efecto", s.mods.wonder_fx(0, "corte_fija").is_empty() and s.mods.wonder_fx(0, "renta_pct").is_empty())
 	print("maravilla: %s" % ("OK" if fallas.is_empty() else "FALLAS: " + ", ".join(fallas)))
 	quit(1 if not fallas.is_empty() else 0)
 

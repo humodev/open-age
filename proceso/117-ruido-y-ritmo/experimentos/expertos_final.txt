@@ -1,0 +1,34 @@
+=== base_expertos.jsonl · 90 partidas
+  ayutthaya      47 % (27/57)  [cerro 47 · pampa 37 · vados 58]  II 5:33  ald5/8 19/24  ej5/8 4/7
+  etiopia        55 % (33/60)  [cerro 45 · pampa 65 · vados 55]  II 5:51  ald5/8 22.0/30.0  ej5/8 1.0/3.0
+  guaranies      50 % (9/18)  [cerro 33 · pampa 50 · vados 67]  II 6:05  ald5/8 22.0/31.0  ej5/8 1.0/9.0
+  mapuches       56 % (10/18)  [cerro 50 · pampa 67 · vados 50]  II 5:34  ald5/8 21.0/27.5  ej5/8 3.0/7.5
+  palmares       40 % (6/15)  [cerro 60 · pampa 40 · vados 20]  II 5:43  ald5/8 11/19  ej5/8 6/13
+  tawantinsuyu   42 % (5/12)  [cerro 100 · pampa 25 · vados 0]  II 5:12  ald5/8 24.5/32.0  ej5/8 2.0/6.5
+  estilo boom         37 % (11/30)
+  estilo control      53 % (16/30)
+  estilo fast_castle  27 % (8/30)
+  estilo hostigador   67 % (20/30)
+  estilo rush         77 % (23/30)
+  estilo tortuga      40 % (12/30)
+  hito ayutthaya/kraal_real     75 % (27/36)
+  hito ayutthaya/wat             0 % (0/21)
+  más ejército  88 % (78/89) · más edad 100 % (47/47) · remontadas  32 % (29/90)
+  II 5:43 (5:08–6:58) · III 15:28 · IV 24:21 · 1.ª escaramuza 4:39 · 1.ª grande 16:58 · decide 26:53
+  ald5/8 19.0/26.0 · ej5/8 3.0/6.0 · finales {'sitios': 60, 'conquista': 7, 'reloj': 21, 'rendicion': 1, 'maravilla': 1} · IDE plan 0.839
+=== final_expertos.jsonl · 13 partidas
+  ayutthaya      62 % (5/8)  [cerro 67 · pampa 67 · vados 50]  II 8:48  ald5/8 18.0/28.0  ej5/8 8.0/6.5
+  etiopia        38 % (3/8)  [cerro 33 · pampa 67 · vados 0]  II 9:22  ald5/8 22.0/31.0  ej5/8 2.0/1.0
+  guaranies      67 % (4/6)  [cerro 50 · pampa 50 · vados 100]  II 5:02  ald5/8 11.0/21.0  ej5/8 0.5/1.0
+  mapuches       25 % (1/4)  [cerro 50 · pampa 0 · vados —]  II 4:59  ald5/8 13.5/14.5  ej5/8 4.0/4.5
+  palmares      —  [cerro — · pampa — · vados —]  II —  ald5/8 None/None  ej5/8 None/None
+  tawantinsuyu  —  [cerro — · pampa — · vados —]  II —  ald5/8 None/None  ej5/8 None/None
+  estilo boom         50 % (3/6)
+  estilo fast_castle  60 % (3/5)
+  estilo rush         54 % (7/13)
+  estilo tortuga       0 % (0/2)
+  hito ayutthaya/kraal_real     62 % (5/8)
+  hito ayutthaya/wat           —
+  más ejército  85 % (11/13) · más edad 100 % (8/8) · remontadas  33 % (4/12)
+  II 8:46 (5:13–9:16) · III 16:15 · IV 25:29 · 1.ª escaramuza 3:48 · 1.ª grande 13:44 · decide 24:36
+  ald5/8 18.0/26.5 · ej5/8 2.5/2.5 · finales {'sitios': 8, 'reloj': 2, 'maravilla': 1, 'conquista': 2} · IDE plan 0.77

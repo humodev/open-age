@@ -1,0 +1,27 @@
+# Palmares, 30 cruces
+=== base_palmares30.jsonl · 30 partidas
+  ayutthaya       0 % (0/6)  [cerro 0 · pampa 0 · vados 0]  II 8:44  ald5/8 16.0/20.0  ej5/8 3.0/7.0
+  etiopia        83 % (5/6)  [cerro 100 · pampa 50 · vados 100]  II 5:49  ald5/8 21.0/28.0  ej5/8 2.0/7.0
+  guaranies      17 % (1/6)  [cerro 0 · pampa 0 · vados 50]  II 7:07  ald5/8 18.0/26.0  ej5/8 0.0/6.0
+  mapuches       50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 7:09  ald5/8 18.5/18.0  ej5/8 1.0/6.5
+  palmares       60 % (18/30)  [cerro 60 · pampa 70 · vados 50]  II 5:10  ald5/8 11.0/20.0  ej5/8 5.0/10.0
+  tawantinsuyu   50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 6:43  ald5/8 20.5/27.5  ej5/8 2.0/5.0
+  estilo ia_normal    50 % (30/60)
+  hito ayutthaya/kraal_real      0 % (0/3)
+  hito ayutthaya/wat             0 % (0/3)
+  más ejército  93 % (27/29) · más edad  87 % (20/23) · remontadas  22 % (6/27)
+  II 5:23 (5:08–6:53) · III 16:44 · IV 24:44 · 1.ª escaramuza 3:24 · 1.ª grande 9:32 · decide 22:00
+  ald5/8 12.0/20.5 · ej5/8 4.0/8.0 · finales {'sitios': 5, 'reloj': 21, 'conquista': 4} · IDE plan 0.845
+=== v4_palmares.jsonl · 30 partidas
+  ayutthaya      67 % (4/6)  [cerro 50 · pampa 50 · vados 100]  II 6:26  ald5/8 16.0/19.5  ej5/8 3.5/8.5
+  etiopia        83 % (5/6)  [cerro 50 · pampa 100 · vados 100]  II 5:01  ald5/8 21.0/26.5  ej5/8 3.0/8.5
+  guaranies      67 % (4/6)  [cerro 50 · pampa 50 · vados 100]  II 5:13  ald5/8 21.0/27.0  ej5/8 0.0/12.0
+  mapuches       50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 6:48  ald5/8 17.5/16.5  ej5/8 0.5/6.0
+  palmares       33 % (10/30)  [cerro 50 · pampa 30 · vados 20]  II 5:09  ald5/8 11.0/19.0  ej5/8 5.0/8.5
+  tawantinsuyu   67 % (4/6)  [cerro 50 · pampa 100 · vados 50]  II 5:43  ald5/8 23.5/23.0  ej5/8 2.5/7.0
+  estilo ia_normal    50 % (30/60)
+  hito ayutthaya/kraal_real    100 % (3/3)
+  hito ayutthaya/wat            50 % (1/2)
+  más ejército  80 % (24/30) · más edad 100 % (19/19) · remontadas  12 % (3/26)
+  II 5:10 (5:06–5:38) · III 16:31 · IV 24:44 · 1.ª escaramuza 3:21 · 1.ª grande 12:03 · decide 21:12
+  ald5/8 12.0/20.0 · ej5/8 4.0/8.5 · finales {'sitios': 4, 'reloj': 20, 'conquista': 5, 'rendicion': 1} · IDE plan 0.857

@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+pueblo         pone el hito  ald·tropa al poner  llega a la II  ald·tropa al 8  tropa al 5
+ayutthaya      4:27        16 · 3             6:00 (10/10)   21 · 12         5     a las 4:00 A/M/R 509/191/165  junta(x10) { "alimento": 75, "madera": 44, "riqueza": 21 }
+etiopia        3:41        17 · 2             4:59 (10/10)   27 · 9         3     a las 4:00 A/M/R 66/215/29  junta(x10) { "alimento": 114, "madera": 52, "riqueza": 14 }
+guaranies      4:57        21 · 2             5:49 (9/10)   27 · 5         2     a las 4:00 A/M/R 254/28/220  junta(x10) { "alimento": 58, "madera": 109, "riqueza": 12, "": 1 }
+mapuches       4:04        18 · 2             5:20 (10/10)   26 · 5         6     a las 4:00 A/M/R 335/60/203  junta(x10) { "alimento": 94, "madera": 54, "riqueza": 29, "piedra": 1 }
+palmares       4:03        13 · 4             5:11 (10/10)   23 · 10         5     a las 4:00 A/M/R 900/195/346  junta(x10) { "madera": 39, "alimento": 41, "riqueza": 12, "": 30, "piedra": 8 }
+tawantinsuyu   3:30        19 · 2             4:44 (9/10)   30 · 10         9     a las 4:00 A/M/R 176/108/40  junta(x10) { "madera": 58, "alimento": 112, "riqueza": 29, "": 8 }
+todos          3:58        17 · 2             5:11 (58/60)   25 · 8         5     a las 4:00 A/M/R 221/130/124  junta(x10) { "alimento": 82, "madera": 59, "riqueza": 19, "": 6, "piedra": 1 }
