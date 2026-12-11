@@ -190,6 +190,7 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 			if enemies(pid, q):
 				bits |= 1 << (q + 1)
 		_foe_bits.append(bits)
+	_road_setup() # --- proceso/111 ---
 	_generate_map()
 	_civ_landscape()
 	_update_players()
@@ -202,6 +203,26 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 			for i in g.size():
 				if g[i] == 0:
 					g[i] = 1
+
+
+## --- proceso/111 --- Caminos en la grilla: la banda más ancha de los datos (para las cuentas
+## de la grilla), la parte del bono que da la banda, la ruta que los aprovecha
+## (reglas.movimiento.camino_banda y camino_ruta) y el bono y la banda de cada jugador en la I.
+## Después, SimMods.road_age los pone al día con la edad de cada dueño.
+func _road_setup() -> void:
+	var mv: Dictionary = data.reglas["movimiento"]
+	var band: Dictionary = mv.get("camino_banda", {})
+	var bmax := int(band.get("casillas", 0))
+	for p in players:
+		var dd := data.for_civ(p["civ"])
+		if dd.has_mod("caminos"):
+			for ed: Dictionary in dd.mod("caminos").get("por_edad", []):
+				bmax = maxi(bmax, int(ed.get("banda", 0)))
+	map.road_band_max = bmax
+	map.road_band_pct = int(band.get("pct", 100))
+	map.road_cfg = mv.get("camino_ruta", {})
+	for pid in players.size():
+		mods.road_age(pid)
 
 
 ## C-50 a: población máxima de la partida (opts.pob_max, del menú; si no, reglas.pob_max).
@@ -1352,7 +1373,9 @@ func _apply_effects(pid: int, efectos: Array) -> void:
 	for ef: Dictionary in efectos:
 		match ef["tipo"]:
 			"tasa":
-				var keys: Array = ["alimento", "granja", "madera", "piedra", "riqueza"] if ef["recurso"] == "*" else [ef["recurso"]]
+				# --- proceso/111 --- «*» es toda la recolección: también la caza y la carne (`carne`) y la
+				# yerba (`yerba`); la roza guaraní ya suma la de las granjas (ver _do_gather).
+				var keys: Array = ["alimento", "granja", "madera", "piedra", "riqueza", "carne", "yerba"] if ef["recurso"] == "*" else [ef["recurso"]]
 				for k in keys:
 					_add_mod(pid, "tasa:" + k, ef["pct"])
 			"carga":
@@ -1375,8 +1398,10 @@ func _apply_effects(pid: int, efectos: Array) -> void:
 				for l in ef.get("lineas", []):
 					_add_mod(pid, "vida_l:" + l, ef["pct"])
 			"velocidad_pct":
-				for f in ef["funciones"]:
+				for f in ef.get("funciones", []):
 					_add_mod(pid, "vel:" + f, ef["pct"])
+				for ty in ef.get("tipos", []): # --- proceso/111 --- por tipo (la Remonta: los jinetes)
+					_add_mod(pid, "vel_t:" + str(ty), ef["pct"])
 			"edificio_vida_pct":
 				# --- paso 4 --- `tipos`: solo esos edificios (la fortaleza reforzada)
 				if ef.has("tipos"):
@@ -1499,7 +1524,7 @@ func _apply_stats(e: SimEntity) -> void:
 		e.hp = maxi(1, e.hp * new_max / e.hp_max)
 	e.hp_max = new_max
 	if e.is_unit():
-		e.speed = int(e.def["velocidad"]) * (100 + mod(e.owner, "vel:" + e.fn) + aura_mod(e, "vel:" + e.fn)) / 100 * int(data.reglas.get("velocidad_pct", 100)) / 100 * tick_ms / 1000
+		e.speed = int(e.def["velocidad"]) * (100 + mod(e.owner, "vel:" + e.fn) + mod(e.owner, "vel_t:" + e.type) + aura_mod(e, "vel:" + e.fn)) / 100 * int(data.reglas.get("velocidad_pct", 100)) / 100 * tick_ms / 1000
 
 
 func _cmd_rally(pid: int, bid: int, x: int, y: int, target_id: int) -> void:
@@ -1844,7 +1869,7 @@ func _split_aura(efectos: Array) -> Array:
 				for l in ef.get("lineas", []):
 					aura["vida_l:" + l] = int(aura.get("vida_l:" + l, 0)) + int(ef["pct"])
 			"velocidad_pct":
-				for f in ef["funciones"]:
+				for f in ef.get("funciones", []):
 					aura["vel:" + f] = int(aura.get("vel:" + f, 0)) + int(ef["pct"])
 			"ataque_pct":
 				for l in ef["lineas"]:
@@ -2494,7 +2519,10 @@ func _do_gather(e: SimEntity) -> void:
 		if tkey == "":
 			tkey = "tasa:" + rate_key
 			_tasa_keys[rate_key] = tkey
-		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
+		# --- proceso/111 --- Una granja con tasa propia (la roza guaraní) es una granja: las mejoras
+		# de las granjas (riego) también le valen. Antes los guaraníes compraban riego sin efecto.
+		var farm_extra := mod(e.owner, "tasa:granja") if t.cat == SimEntity.Cat.BUILDING and rate_key != "granja" else 0
+		rate = int(e.def["tasa"].get(rate_key, e.def["tasa"].get("granja", 0))) * (100 + mod(e.owner, tkey) + farm_extra + _site_bonus(t) + clay + _aura_gather(e.owner, t, kind)) / 100
 		if t_res and t.type == "riqueza":
 			e.rate_t = -1
 		else:
@@ -2710,6 +2738,69 @@ func repair_basis(b: SimEntity) -> Dictionary:
 				return dd.cost_of(b.type, i + 1)
 		return {}
 	return dd.cost_of(b.type, 1)
+
+
+## --- proceso/105 --- Distancia mínima (milésimas) entre los centros de dos sitios para que ningún
+## edificio que tira los cubra a los dos: dos alcances, más el edificio y el sitio cruzados en
+## diagonal (√2 ≈ 1415/1000), más el margen (reglas.sitios.separacion).
+func site_gap() -> int:
+	var sep: Dictionary = data.reglas["sitios"].get("separacion", {})
+	return 2 * int(sep.get("alcance_max", 0)) + (int(sep.get("ancho_max", 0)) + 2) * 1415 + int(sep.get("margen", 0))
+
+
+## --- proceso/105 --- Mapas de antes: lugar de un sitio por la recta que va del centro del mapa
+## hacia `sp`, desde site_gap() del centro hacia afuera (y hasta 2 casillas de costado), donde
+## _site_spot_ok; si en 24 casillas no entra, el lugar que sirve más cerca. (-1, -1) si no hay.
+func _site_far(sp: Vector2i) -> Vector2i:
+	var n := map.n
+	var mid := Vector2i(n / 2 - 1, n / 2 - 1)
+	var v := sp - mid
+	var l := isqrt((v.x * v.x + v.y * v.y) * 1000000)
+	if l <= 0:
+		return Vector2i(-1, -1)
+	var start := maxi(l, site_gap())
+	for k in 24:
+		var dd := start + k * 1000
+		var c := mid + Vector2i(v.x * dd / l, v.y * dd / l)
+		for rr in 3:
+			for dy in range(-rr, rr + 1):
+				for dx in range(-rr, rr + 1):
+					if maxi(absi(dx), absi(dy)) == rr and _site_spot_ok(c + Vector2i(dx, dy)):
+						return c + Vector2i(dx, dy)
+	# Por la recta no entra (islas con 6 a 8: agua honda): el lugar que sirve más cerca de ella.
+	var best := Vector2i(-1, -1)
+	var bd := 1 << 60
+	var aim := mid + Vector2i(v.x * start / l, v.y * start / l)
+	for y in n:
+		for x in n:
+			var d := (Vector2i(x, y) - aim).length_squared()
+			if d < bd and _site_spot_ok(Vector2i(x, y)):
+				bd = d
+				best = Vector2i(x, y)
+	return best
+
+
+## Libre y seco (con una casilla de aire), y a site_gap() o más (de centro a centro) de los sitios
+## ya puestos y del centro de cada base.
+func _site_spot_ok(t: Vector2i) -> bool:
+	if not map.in_bounds(t.x - 1, t.y - 1) or not map.in_bounds(t.x + 2, t.y + 2):
+		return false
+	if not map.is_free_rect(t.x - 1, t.y - 1, 4, 4):
+		return false
+	for yy in 2:
+		for xx in 2:
+			if map.is_water(t.x + xx, t.y + yy):
+				return false
+	var gap := site_gap()
+	var c := t * 1000 + Vector2i(1000, 1000)
+	for st in _sacred:
+		if dist(c.x, c.y, st.tx * 1000 + st.w * 500, st.ty * 1000 + st.h * 500) < gap:
+			return false
+	for i in mini(players.size(), bases.size()):
+		var b := (bases[i] + Vector2i(2, 2)) * 1000
+		if dist(c.x, c.y, b.x, b.y) < gap:
+			return false
+	return true
 
 
 ## C-69 a: tipo del sitio sagrado del centro: el de reglas.sitios.centro_por_civ del primer
@@ -5566,6 +5657,18 @@ func _generate_map() -> void:
 		var sites: int = data.reglas["sitios"]["cantidad"]
 		var spots: Array[Vector2i] = [Vector2i(n / 2 - 1, n / 2 - 1), Vector2i(n / 2 - 18, n / 2 + 14), Vector2i(n / 2 + 16, n / 2 - 16)]
 		for i in mini(sites, spots.size()):
+			# --- proceso/105 --- los de los costados, a site_gap() del centro y entre sí (el
+			# segundo, espejo del primero si entra); si no entra, como antes.
+			var far := Vector2i(-1, -1)
+			if i == 2 and _sacred.size() == 2:
+				var m := _mirror(Vector2i(_sacred[1].tx, _sacred[1].ty), 2, 2)
+				if _site_spot_ok(m):
+					far = m
+			if i > 0 and far.x < 0:
+				far = _site_far(spots[i])
+			if far.x >= 0:
+				spawn_building("sitio_sagrado", -1, far.x, far.y, true)
+				continue
 			var t := map.nearest_free(spots[i].x, spots[i].y, 8)
 			if t.x >= 0 and map.is_free_rect(t.x, t.y, 2, 2):
 				spawn_building(_site_type() if i == 0 else "sitio_sagrado", -1, t.x, t.y, true)
@@ -5757,6 +5860,13 @@ func _generate_map_n() -> void:
 		spots = []
 	for sp in spots:
 		var placed := false
+		# --- proceso/105 --- los de las costuras, a site_gap() del centro, de los otros y de las
+		# bases (antes se acercaban al centro hasta entrar: en islas, 3 a 8 sitios bajo una torre).
+		if sp != Vector2i(n / 2 - 1, n / 2 - 1): # el del centro (spots[0]) queda donde estaba
+			var far := _site_far(sp)
+			if far.x >= 0:
+				spawn_building("sitio_sagrado", -1, far.x, far.y, true)
+				continue
 		for k in 9:
 			var c: Vector2i = sp + (mid - sp) * k / 8
 			# El del centro no se corre: fuera del centro quedaría más cerca de alguien. Si el

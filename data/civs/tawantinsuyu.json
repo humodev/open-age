@@ -201,7 +201,7 @@
    "camino": true,
    "sin_blanco_automatico": true,
    "ranura": 10,
-   "desc": "Acelera a quien lo transite. Une los edificios a la llaqta: los conectados producen más rápido."
+   "desc": "Acelera a tu gente y a la de tus aliados (no al enemigo), sobre el camino y en su orilla; la tropa lo toma sola cuando le conviene y la formación entera marcha a su paso. Crece con cada edad: senda de tierra, camino con cordón de piedra, empedrado con desagüe y el Qhapaq Ñan entero, que además cura a los tuyos. Une los edificios a la llaqta: los conectados producen más rápido. El enemigo lo rompe con orden directa, tramo por tramo; un tramo dañado a la mitad o destruido corta el camino a su alrededor hasta que un runa lo repara o lo rehace."
   },
   "anden": {
    "nombre": "Andén",
@@ -243,11 +243,13 @@
    "produce": [
     "awqa"
    ],
+   "entrena_pct": 900,
+   "_doc_c146": "C-146 a (proceso/111): la leva al instante: la awqa sale en medio segundo (entrena_pct 900 = 10 veces más rápido); la frenan la mit'a y la población.",
    "deposito": [
     "alimento"
    ],
    "ranura": 7,
-   "desc": "Depósito estatal: guarda turnos de mit'a y leva escuadrones al instante."
+   "desc": "Depósito estatal: guarda turnos de mit'a y leva la awqa casi al instante (diez veces más rápido): lo que frena la leva es la mit'a, no el tiempo."
   },
   "ushnu": {"nombre_comun": "Plataforma ceremonial y plaza", "nombre": "Ushnu y plaza", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"mita": 60}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "produce": ["aldeano", "explorador"], "efectos": [{"tipo": "motor_pct", "pct": 25}], "desc": "La plaza del ushnu, donde se repartían los turnos de la mit'a: entrena runa y chaski como un segundo centro, y los turnos rinden más tela en los talleres."},
   "pukara_mayor": {"nombre": "Pukara de frontera", "edad_min": 1, "tam": [4, 4], "pv": 3600, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"mita": 60}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["awqa", "hondero", "guerrero"], "entrena_pct": 50, "guarnicion": 10, "flechas": 3, "ataque": 6, "alcance": 7500, "cadencia_ms": 2000, "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["awqa", "hondero"], "pct": -15}], "desc": "Fortaleza de frontera que tira andanadas: se levanta adelante y de ahí sale la leva, más rápida y más barata. Presión en el mapa desde la II."},
@@ -288,7 +290,14 @@
    }
   },
   "caminos": {
-   "velocidad_pct": 35,
+   "_doc": "proceso/111 (C-144 b): el camino acelera solo al dueño y a sus aliados. Crece con la edad del dueño, sin investigar nada: cada tramo cambia solo de aspecto y de fuerza al subir de edad (como la arquitectura por edad). por_edad: velocidad_pct (sobre el tramo; en la banda, reglas.movimiento.camino_banda.pct), banda (casillas a cada lado), pv_pct (vida de cada tramo), carga_pct (aldeanos cargados, más), sana (vida por segundo a la gente propia fuera de combate en el camino) y estilo (data/arte_piezas.json → caminos). corte_pct: un tramo bajo ese % de vida, o su escombro si lo destruyen, corta el camino a su alrededor (banda) hasta que lo reparan o lo rehacen.",
+   "por_edad": [
+    {"velocidad_pct": 25, "banda": 1, "pv_pct": 100, "estilo": "inca_1"},
+    {"velocidad_pct": 30, "banda": 2, "pv_pct": 125, "carga_pct": 15, "estilo": "inca_2"},
+    {"velocidad_pct": 35, "banda": 2, "pv_pct": 175, "carga_pct": 15, "estilo": "inca_3"},
+    {"velocidad_pct": 45, "banda": 3, "pv_pct": 250, "carga_pct": 15, "sana": {"n": 2, "espera_ms": 5000}, "estilo": "inca_4"}
+   ],
+   "corte_pct": 50,
    "bono_conectado_pct": 20,
    "penal_desconectado_pct": 0, "arcilla_pct": 20
   }
@@ -310,7 +319,7 @@
    "dificultad_motivo": "Recurso propio con tope, caminos que hay que trazar y un taller que convierte: tres cosas para atender a la vez.",
    "bonos": [
      "Mit'a: cada runa suma {modulos.recurso_propio.por_aldeano_por_edad.0} por minuto sin dejar su tarea; tope de {modulos.recurso_propio.tope}, que suben las qollqas (+{modulos.recurso_propio.tope_por_edificio.qollqa}) y los centros (+{modulos.recurso_propio.tope_por_edificio.centro}).",
-     "Qhapaq Ñan: por el camino se anda {modulos.caminos.velocidad_pct} % más rápido, y lo unido a la capital por camino produce {modulos.caminos.bono_conectado_pct} % más rápido.",
+     "Qhapaq Ñan: tu gente anda por el camino y su orilla de {modulos.caminos.por_edad.0.velocidad_pct} % (en la I) a {modulos.caminos.por_edad.3.velocidad_pct} % (en la IV) más rápido y lo busca sola; el enemigo no. Lo unido a la capital por camino produce {modulos.caminos.bono_conectado_pct} % más rápido. Un tramo roto corta el camino a su alrededor: hay que repararlo.",
      "Andenes: granjas en terrazas que rinden mucho más en lomas y laderas."
    ],
    "pico_iii": {

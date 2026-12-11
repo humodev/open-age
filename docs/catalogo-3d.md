@@ -13,9 +13,9 @@ Todas las piezas 3D del juego: de dónde salen, con qué receta, cómo toman el 
 | paisaje | meshy | 10 |
 | paisaje | poly_haven | 4 |
 | paisaje | procedural | 13 |
-| pieza | kit_blender | 9 |
+| pieza | kit_blender | 13 |
 | pieza | procedural | 10 |
-| recinto | recinto | 121 |
+| recinto | recinto | 122 |
 | sin_uso | meshy | 24 |
 | sin_uso | pipeline_local | 58 |
 | soldado | meshy | 23 |
@@ -1830,6 +1830,17 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Debilidades:** casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
 - **Rehacer en Meshy:** baja — casa encalada hecha a mano en Blender (proceso/100, prop casa_colonial)
 
+### `recinto/etiopia_centro_gondar_kit`
+
+- **Usos:** etiopia · `centro` (Centro (edad 4))
+- **Fuente:** recinto (proceso 116)
+- **Receta:** `data/arte_recintos.json → recintos.etiopia_centro_gondar_kit` — Centro etíope de la edad IV, la corte en Gondar (proceso/116): hecho a mano en Blender con la gramática del centro (docs/diseno/33 §3.2): la sala de piedra parda de dos pisos con balcón de madera y cúpula encalada baja, dos tukul bajos y simétricos, la plaza delantera con el fogón y el mástil alto con el estandarte del equipo atrás al centro. Sin anillo ni almenas: un anillo se lee como fortaleza. Reemplaza a la caja blanca con cúpulas.
+- **Piezas:** `kit/etiopia_centro`
+- **Utilería (Recintos._prop):** fardos, pila_lena, vasijas
+- **Color del equipo:** sin faja ni paños (neutral o sagrado); piezas con su máscara salvo "equipo": false
+- **Debilidades:** centro etíope de la edad IV hecho a mano en Blender (proceso/116) con la gramática del centro: sala de dos pisos con cúpula baja, dos tukul, fogón y mástil con el estandarte; reemplaza a la caja blanca con cúpulas
+- **Rehacer en Meshy:** baja — centro etíope de la edad IV hecho a mano en Blender (proceso/116) con la gramática del centro: sala de dos pisos con cúpula baja, dos tukul, fogón y mástil con el estandarte; reemplaza a la caja blanca con cúpulas
+
 ### `recinto/etiopia_fortaleza`
 
 - **Usos:** etiopia · `fortaleza` (Fortaleza de amba)
@@ -2767,6 +2778,53 @@ Para rehacer en Meshy un edificio del pipeline local: usar `receta.referencia` (
 - **Color del equipo:** sin color
 - **Debilidades:** se arma por casilla con sus vecinos y el terreno: tramos, esquinas, T y diagonales salen del mismo código
 - **Rehacer en Meshy:** baja — Meshy no da piezas modulares que empalmen; mejor un patrón de shader nuevo
+
+### `asedio:ariete`
+
+- **Usos:** todos · `ariete` (ariete); todos · `ariete_campo` (ariete_campo)
+- **Fuente:** kit_blender (proceso 116)
+- **GLB:** `assets/generados/asedio/ariete.glb`
+- **Receta:** `data/arte_asedio.json (pieles por pueblo)`
+- **Código:** `tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd`
+- **Rig:** partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)
+- **Color del equipo:** paños y gallardete (superficie «equipo», uniforme por instancia)
+- **Debilidades:** armazón de vigas sobre cuatro ruedas de tablas, techo de cueros cosidos con comba, tronco colgado de sogas con cabeza de hierro y zunchos; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola
+- **Rehacer en Meshy:** baja — hecho a mano en Blender con LOD del importador; Meshy no da partes móviles
+
+### `asedio:catapulta`
+
+- **Usos:** todos · `catapulta` (catapulta)
+- **Fuente:** kit_blender (proceso 116)
+- **GLB:** `assets/generados/asedio/catapulta.glb`
+- **Receta:** `data/arte_asedio.json (pieles por pueblo)`
+- **Código:** `tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd`
+- **Rig:** partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)
+- **Color del equipo:** paños y gallardete (superficie «equipo», uniforme por instancia)
+- **Debilidades:** mangonel de torsión sobre ruedas: haz de sogas, brazo con cuchara de cuero y piedra, tope acolchado, torno; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola
+- **Rehacer en Meshy:** baja — hecho a mano en Blender con LOD del importador; Meshy no da partes móviles
+
+### `asedio:canon`
+
+- **Usos:** etiopia · `catapulta` (catapulta); ayutthaya · `catapulta` (catapulta); birmanos · `catapulta` (catapulta); guaranies · `catapulta` (catapulta); guaranies · `ariete` (ariete)
+- **Fuente:** kit_blender (proceso 116)
+- **GLB:** `assets/generados/asedio/canon.glb`
+- **Receta:** `data/arte_asedio.json (pieles por pueblo)`
+- **Código:** `tools/murallas/asedio.py (bmesh) → src/game/asedio_modelo.gd`
+- **Rig:** partes con pivote: rueda_<i>, tronco, brazo, cano (las mueve world_view con lo andado, la carga y el golpe)
+- **Color del equipo:** paños y gallardete (superficie «equipo», uniforme por instancia)
+- **Debilidades:** cureña de dos gualderas con ruedas de rayos, caño con refuerzos (hierro, bronce o tacuara según la piel), cajón de munición; común a todos con piel por pueblo (docs/diseno/33). Sin dotación: la máquina va sola
+- **Rehacer en Meshy:** baja — hecho a mano en Blender con LOD del importador; Meshy no da partes móviles
+
+### `cerco_centro:kit`
+
+- **Usos:** todos · `centro` (cerco)
+- **Fuente:** kit_blender (proceso 116)
+- **GLB:** `assets/generados/murallas/<estilo>.glb`
+- **Receta:** `data/arte_kit_murallas.json → cercos; data/arte_edades.json → cerco`
+- **Código:** `src/game/civ_meshes.gd → cerco_kit`
+- **Color del equipo:** paños del equipo en la puerta del kit
+- **Debilidades:** el cerco de los centros con las piezas del kit de murallas (antes cajas lisas sin material); en el preset bajo vuelven las cajas
+- **Rehacer en Meshy:** baja — es el kit modular
 
 ## Aldeanos
 
