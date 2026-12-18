@@ -17,8 +17,7 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 | Etapa | Equipo | Estado |
 |---|---|---|
-| 124 · Efectos de batalla | Efectos | Ítem 6 de la brecha AAA: estela de flechas, arco de piedras, polvo de la carga y del choque, humo de pólvora, astillas del asedio, columna de humo visible de lejos, salpicaduras en los vados |
-| 125 · Base por edad y vida | Arte e historiadores | Ítems 9 y 11: la base más rica en la III–IV (materiales, plazas empedradas, utilería que se suma, más estandartes) y vida ambiente (bandadas, humo de fogones, aves de corral y perros, polvo con viento) |
+| 127 · Producción común | Sistemas, balance, arte | Etapa 2 de lo común y lo propio: cuartel, campo de tiro, establo (solo donde hubo caballo) y taller con los mismos papeles en los seis, con los modelos de 118; IA y tutorial al día; torneo sin reloj; Etiopía (38 %) y guaraníes entre expertos (67 %) dentro del rango |
 
 ## Terminadas hoy
 
