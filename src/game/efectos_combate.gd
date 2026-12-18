@@ -21,6 +21,9 @@ var _flash := {} # id de la visual -> {geos, t}
 var _aros: Array[Dictionary] = [] # avisos de baja
 var _focos: Array[MeshInstance3D] = []
 var _t := 0.0
+## --- proceso/124 --- pólvora, polvo, esquirlas, salpicaduras (reservas de GPUParticles3D).
+var batalla: EfectosBatalla
+var _cam_pos := Vector3.INF
 ## Cuántos de cada cosa salieron (las pruebas lo leen).
 var cuenta := {}
 
@@ -160,6 +163,10 @@ func setup(v: WorldView) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.custom_aabb = AABB(Vector3(-50, -20, -50), Vector3(1100, 200, 1100))
 		add_child(mmi)
+	batalla = EfectosBatalla.new() # --- proceso/124 ---
+	batalla.name = "Batalla"
+	add_child(batalla)
+	batalla.setup(v)
 
 
 func _contar(k: String) -> void:
@@ -219,9 +226,11 @@ func polvo(pos: Vector3, color: Color, nubes: int, tam: float, radio := 0.0) -> 
 		_mix.add(p, Vector3(cos(a) * 0.4, 0.4 + randf() * 0.3, sin(a) * 0.4), 0.9 + randf() * 0.5, tam * 0.4, tam * (1.2 + randf() * 0.5), -0.15, color, _tope(_mix))
 
 
-## La nube del arma de fuego y el fogonazo en la boca.
-func humo(pos: Vector3, dir: Vector3) -> void:
+## La nube del arma de fuego y el fogonazo en la boca. `canon`: la pieza de asedio (nube más grande).
+func humo(pos: Vector3, dir: Vector3, canon := false) -> void:
 	var pr: Dictionary = cfg().get("proyectiles", {})
+	if batalla != null: # --- proceso/124 --- el humo blanco que se queda y se va con el viento (también en la calidad baja)
+		batalla.polvora(pos, dir, canon)
 	if not calidad().get("humo", true):
 		return
 	var h: Dictionary = pr.get("humo", {})
@@ -279,6 +288,22 @@ func _malla_tiro(clase: String, d: Dictionary) -> Node3D:
 	var body := MeshInstance3D.new()
 	if forma == "esfera":
 		body.mesh = Meshes.sphere(grueso * 0.5, 6)
+	elif forma == "bolas": # --- proceso/124 --- las boleadoras: tres bolas que giran alrededor del centro
+		var giro := Node3D.new()
+		giro.name = "Giro"
+		var abre := float(d.get("abre", 0.2))
+		for k in 3:
+			var bo := MeshInstance3D.new()
+			bo.mesh = Meshes.sphere(grueso * 0.5, 6)
+			bo.material_override = Meshes.mat(col(d.get("color", "#5d4a36")))
+			bo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var a := TAU * float(k) / 3.0
+			bo.position = Vector3(cos(a) * abre, 0.0, sin(a) * abre)
+			giro.add_child(bo)
+		root.add_child(giro)
+		root.set_meta("giro", giro)
+		root.set_meta("giro_vps", float(d.get("giro", 3.0)))
+		body.mesh = Meshes.sphere(grueso * 0.25, 4) # el nudo del medio
 	else:
 		body.mesh = Meshes.box(grueso, grueso, largo)
 		var punta := MeshInstance3D.new()
@@ -301,6 +326,8 @@ func _malla_tiro(clase: String, d: Dictionary) -> Node3D:
 	if est > 0.0:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(Palette.UI_TEXT if forma != "esfera" else Palette.DIRT.lerp(Color.WHITE, 0.3), float(d.get("estela_alfa", 0.3)))
+		if EfectosBatalla.activo() and forma in ["flecha", "jabalina"]: # --- proceso/124 --- la estela clara
+			m.albedo_color = col(EfectosBatalla.cfg().get("estelas", {}).get("color", "#f4eee0"), float(d.get("estela_alfa", 0.3)))
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		var t := MeshInstance3D.new()
@@ -310,6 +337,7 @@ func _malla_tiro(clase: String, d: Dictionary) -> Node3D:
 		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		t.position = Vector3(0, 0, est * 0.5 + largo * 0.5)
 		root.add_child(t)
+		root.set_meta("estela", t) # --- proceso/124 --- engorda con la distancia a la cámara
 	root.set_meta("clase", clase)
 	return root
 
@@ -349,7 +377,9 @@ func _sombra() -> MeshInstance3D:
 ## Tiro de `clase` de `from` a `to`. `dur` y `arco` negativos: los de la clase (por la distancia).
 ## `sonar`: al llegar, la vista avisa al sonido (el asedio de área suena con su suceso "area").
 ## `id` y `cuerpo`: el blanco, que se aclara cuando el tiro llega (no cuando sale).
-func tiro(clase: String, from: Vector3, to: Vector3, dur := -1.0, arco := -1.0, sonar := true, id := -1, cuerpo: Node3D = null) -> void:
+## --- proceso/124 --- `esquirlas`: el material del edificio que recibe ("piedra" o "madera"): al llegar,
+## esquirlas o astillas (el asedio contra un edificio).
+func tiro(clase: String, from: Vector3, to: Vector3, dur := -1.0, arco := -1.0, sonar := true, id := -1, cuerpo: Node3D = null, esquirlas := "") -> void:
 	var pr: Dictionary = cfg().get("proyectiles", {})
 	var d: Dictionary = (pr.get("clases", {}) as Dictionary).get(clase, {})
 	if d.is_empty():
@@ -364,11 +394,11 @@ func tiro(clase: String, from: Vector3, to: Vector3, dur := -1.0, arco := -1.0, 
 		arco = dist * float(d.get("arco", 0.15))
 	var node := _sacar(clase, d)
 	node.position = from
-	var f := {"node": node, "clase": clase, "from": from, "to": to, "t": 0.0, "dur": dur, "arc": arco, "sonar": sonar, "imp": str(d.get("impacto", "piedra")), "id": id, "cuerpo": cuerpo}
+	var f := {"node": node, "clase": clase, "from": from, "to": to, "t": 0.0, "dur": dur, "arc": arco, "sonar": sonar, "imp": str(d.get("impacto", "piedra")), "id": id, "cuerpo": cuerpo, "pesado": bool(d.get("pesado", clase == "asedio")), "esq": esquirlas}
 	if d.get("humo", false):
 		var dir := (to - from)
 		dir.y = 0.0
-		humo(from, dir.normalized() if dir.length_squared() > 0.0001 else Vector3.FORWARD)
+		humo(from, dir.normalized() if dir.length_squared() > 0.0001 else Vector3.FORWARD, bool(d.get("pesado", false)))
 	if d.get("sombra", false) and calidad().get("sombras", true):
 		var s := _sombra()
 		var st := float((pr.get("sombra", {}) as Dictionary).get("tam", 0.5))
@@ -381,6 +411,11 @@ func tiro(clase: String, from: Vector3, to: Vector3, dur := -1.0, arco := -1.0, 
 
 func _paso_tiros(dt: float) -> void:
 	var keep: Array[Dictionary] = []
+	# --- proceso/124 --- las estelas engordan con la distancia a la cámara (batalla.estelas)
+	var est: Dictionary = EfectosBatalla.cfg().get("estelas", {})
+	var lejos := EfectosBatalla.activo() and _cam_pos != Vector3.INF
+	var ref := maxf(1.0, float(est.get("lejos_ref_m", 26.0)))
+	var tope := maxf(1.0, float(est.get("lejos_max", 2.5)))
 	for f in _tiros:
 		f["t"] = float(f["t"]) + dt
 		var k := clampf(float(f["t"]) / float(f["dur"]), 0.0, 1.0)
@@ -393,6 +428,11 @@ func _paso_tiros(dt: float) -> void:
 		if dir.length_squared() > 0.000001 and absf(dir.normalized().y) < 0.995:
 			node.look_at_from_position(node.position, p, Vector3.UP)
 		node.position = p
+		if lejos and node.has_meta("estela"):
+			var g := clampf(p.distance_to(_cam_pos) / ref, 1.0, tope)
+			(node.get_meta("estela") as Node3D).scale = Vector3(g, g, 1.0)
+		if node.has_meta("giro"):
+			(node.get_meta("giro") as Node3D).rotation.y = float(f["t"]) * TAU * float(node.get_meta("giro_vps", 3.0))
 		if f.has("sombra"):
 			var s: MeshInstance3D = f["sombra"]
 			s.position = Vector3(p.x, WorldView.height_at(p.x, p.z) + 0.05, p.z)
@@ -414,7 +454,9 @@ func _llego(f: Dictionary) -> void:
 		(f["sombra"] as MeshInstance3D).visible = false
 		_sombras.append(f["sombra"])
 	var to: Vector3 = f["to"]
-	if str(f["clase"]) == "asedio":
+	if str(f["esq"]) != "" and batalla != null: # --- proceso/124 --- esquirlas o astillas del edificio
+		batalla.esquirlas(to, str(f["esq"]), (to - (f["from"] as Vector3)).normalized())
+	if bool(f["pesado"]):
 		if f["sonar"] and view != null: # --- proceso/113 --- el asedio que pega cerca hace temblar la cámara
 			view.sacudida.emit(to, "asedio")
 		var aa: Dictionary = cfg().get("asedio_area", {})
@@ -425,7 +467,7 @@ func _llego(f: Dictionary) -> void:
 		view.sonido_combate.emit("impacto", str(f["clase"]), to)
 	if int(f["id"]) >= 0 and f["cuerpo"] != null and is_instance_valid(f["cuerpo"]):
 		destellar(int(f["id"]), f["cuerpo"])
-		if str(f["clase"]) != "asedio":
+		if not bool(f["pesado"]):
 			sangre(to) # --- proceso/113 --- (opcional, apagada de fábrica)
 
 
@@ -472,9 +514,12 @@ func _paso_destellos(dt: float) -> void:
 
 
 ## Aviso de baja: polvo en los pies y, si la tiró o la perdió el jugador, un aro que se abre.
-func baja(pos: Vector3, propia: bool, del_jugador: bool) -> void:
+## --- proceso/124 --- `grande`: montado o elefante (más polvo y más tarde, cuando toca el suelo).
+func baja(pos: Vector3, propia: bool, del_jugador: bool, grande := false) -> void:
 	var m: Dictionary = cfg().get("muerte", {})
 	polvo(pos + Vector3(0, 0.1, 0), col(m.get("polvo", "#8f7b61"), 0.7), int(calidad().get("muerte_polvo", 2)), 0.5, 0.25)
+	if batalla != null:
+		batalla.caida(pos + Vector3(0, 0.08, 0), grande)
 	if not del_jugador or view == null:
 		return
 	var tam := float(m.get("aro_tam", 1.1))
@@ -542,6 +587,9 @@ func focos(blancos: Array) -> void:
 func paso(delta: float, cam: Camera3D) -> void:
 	_t += delta
 	var b := cam.global_transform.basis if cam != null else Basis.IDENTITY
+	_cam_pos = cam.global_position if cam != null else Vector3.INF
+	if batalla != null:
+		batalla.paso(delta, cam) # --- proceso/124 ---
 	_mix.paso(delta, b, true)
 	_add.paso(delta, b, false)
 	_paso_tiros(delta)

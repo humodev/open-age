@@ -3,6 +3,7 @@
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
 **Última actualización:** 2026-12-18 (123 terminada: Megaazar)
+**Última actualización:** 2026-12-18 (124 terminada)
 **Última actualización:** 2026-12-18 (120 terminada)
 **Última actualización:** 2026-12-18 (proceso 121, estandartes y emblema)
 **Última actualización:** 2026-12-18 (117 terminada)
@@ -16,7 +17,6 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 | Etapa | Equipo | Estado |
 |---|---|---|
 | 122 · Rendirse | IA y balance | Toda IA se rinde cuando no ve vuelta, comparando el **poder** del ejército (mejoras, edad, contadores) y no su tamaño, sostenido varios minutos; con personalidad por estilo y «GG» contra el jugador. Torneos de medición sin reloj (C-162 c); medir cuántas terminan por rendición y cuánto duran, contra el AoE4 |
-| 124 · Efectos de batalla | Efectos | Ítem 6 de la brecha AAA: estela de flechas, arco de piedras, polvo de la carga y del choque, humo de pólvora, astillas del asedio, columna de humo visible de lejos, salpicaduras en los vados |
 | 125 · Base por edad y vida | Arte e historiadores | Ítems 9 y 11: la base más rica en la III–IV (materiales, plazas empedradas, utilería que se suma, más estandartes) y vida ambiente (bandadas, humo de fogones, aves de corral y perros, polvo con viento) |
 
 ## Terminadas hoy
@@ -25,6 +25,8 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 - **123 · Megaazar** ([carpeta](123-megaazar/README.md), D-043, C-165): Megaazar y Megaazar de tierra, recetas sorteadas con la semilla (centro, agua, relieve, monte, peñas, lagunas, recursos, bioma) que se prueban antes de ponerse y se vuelven a sortear si no son justas; la receta se lee al arrancar y en el resumen. 600 tiradas validadas (2 a 8 jugadores), hoja de 24. Hash igual (2450488439). Rama `worktree-agent-aa5ea314731507f1e`. Falta fusionar.
 
 - **126 · Cámara con peso, agua y orillas** ([carpeta](126-camara-y-agua/README.md)), 2026-12-18, rama `worktree-agent-acb49dfb8fb926cae`: A8 y A10 de la brecha AAA. Cámara con aceleración, zoom al cursor, inclinación al alejar, vista panorámica, doble Espacio y seguir (I), con «Suavizado de cámara» para apagarla; agua con bajío por bioma, espuma que respira, anillos en los vados, nenúfares, juncos densos, orilla mojada y reflejos por preset. Hash igual (2450488439); opciones, paleta, `control_cruza` y `fps_tardio` en OK. Falta: que el autor pruebe la cámara a mano, y fusionar.
+- **124 · Efectos de batalla** ([carpeta](124-efectos-de-batalla/README.md)), rama `worktree-agent-a22915ad8194f637b`: humo blanco de la pólvora que se queda y se va con el viento (arcabuces y cañones), polvo de la carga, del choque, del galope y de los elefantes, esquirlas y astillas cuando pega el asedio, polvo al caer, salpicaduras en los vados, columna de humo del incendio que se ve de lejos y en el minimapa, flechas con estela que se lee alejado. Batalla de 200: cuesta 1 fps en alto y medio en bajo. Hash igual. Falta fusionar.
+
 - **120 · Retoques** ([carpeta](120-retoques/README.md)), 2026-12-18, rama `worktree-agent-a3f3234442fe58162`: sendas al minuto 2, granja (lindero, agua del arrozal, matas de cerca), herramienta por pueblo al cosechar, ariete nuevo con la faja del equipo, andamio de la casa de Castilla, `control_cruza` sin argumentos, velo del sigilo (solo dueño y aliados) y escalinatas del Qhapaq Ñan en las laderas (no se veían: arreglado). Hash igual; todas las pruebas y `fps_tardio` en OK. Falta fusionar.
 - **121 · Estandartes y emblema** ([carpeta](121-estandartes-y-emblema/README.md), C-163 → C-164): el centro de cada pueblo con paños, bandera y pendones de tela como parte del modelo (la tela de cada tradición, viento, color del equipo), bandera de tela en los demás edificios, 18 emblemas del jugador (Opciones, partida personalizada, sala de red; puntaje y observador). Prueba a ciegas 24 de 24. Hash igual. Rama `worktree-agent-af0dea0b8f85745f3`.
 | 120 · Retoques | `worktree-agent-ac0ac007ca44243a5` | En curso (solo imagen e interfaz): los ocho retoques; faltan las capturas de después y las pruebas |

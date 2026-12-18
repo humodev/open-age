@@ -365,6 +365,11 @@ static func danio(v: Dictionary, e: SimEntity, struct: Node3D, pieza := false) -
 			var f := emisor_fuego(dc.get("fuego", {}), at, lado)
 			raiz.add_child(f)
 			ent["fuegos"].append(f)
+		# --- proceso/124 --- con fuego, la columna de humo alta que se ve de lejos (vista_combate.json → batalla.columna)
+		if nf > 0 and EfectosBatalla.activo() and not techo.is_empty():
+			var co := EfectosBatalla.columna(techo[0] + Vector3(0, caja.end.y * 0.1, 0), lado)
+			raiz.add_child(co)
+			ent["columna"] = co
 		if bool(nc.get("chispas", false)) and bool(calidad().get("chispas", true)) and not techo.is_empty():
 			var ch := emisor_fuego(dc.get("chispas", {}), techo[0], lado)
 			raiz.add_child(ch)
@@ -439,6 +444,18 @@ static func lod(delta: float) -> void:
 	var nf := 0
 	var nh := 0
 	var nl := 0
+	# --- proceso/124 --- las columnas de humo: hasta columna_max, y más lejos que el humo bajo
+	var bq := EfectosBatalla.calidad()
+	var ncol := 0
+	var col_max := int(bq.get("columna_max", 6))
+	var col_lejos := float(bq.get("columna_lejos_m", 120))
+	for a in _activos:
+		var co: Variant = a.get("columna")
+		if co != null and is_instance_valid(co):
+			var on := float(a["d"]) <= col_lejos and ncol < col_max
+			if on:
+				ncol += 1
+			_encender(co, on, 1.0)
 	for a in _activos:
 		var d := float(a["d"])
 		var dentro := d <= lejos
@@ -490,7 +507,12 @@ static func activos() -> Dictionary:
 		var luz: Variant = a.get("luz")
 		if luz != null and is_instance_valid(luz) and (luz as OmniLight3D).visible:
 			l += 1
-	return {"edificios": _activos.size(), "fuego": f, "humo": h, "luz": l}
+	var c := 0 # --- proceso/124 ---
+	for a in _activos:
+		var co: Variant = a.get("columna")
+		if co != null and is_instance_valid(co) and (co as GPUParticles3D).emitting:
+			c += 1
+	return {"edificios": _activos.size(), "fuego": f, "humo": h, "luz": l, "columna": c}
 
 
 # ---------------------------------------------------------------- Escombros por material

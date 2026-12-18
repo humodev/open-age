@@ -183,6 +183,8 @@ func _opciones_al_arrancar() -> void:
 		Opciones.destellos = _args["destellos"] == "1"
 	if _args.has("efectos"): # --- proceso 72 --- --efectos=alta|baja
 		Opciones.efectos_calidad = str(_args["efectos"])
+	if _args.has("efectos_batalla"): # --- proceso/124 --- --efectos_batalla=0: sin los efectos de batalla (las tiras de «antes»)
+		EfectosBatalla.forzar_apagado = str(_args["efectos_batalla"]) == "0"
 	if _args.has("nombres"): # --- aprender ---
 		Opciones.nombres_grilla = _args["nombres"] == "1"
 		EstadoCasilla.nombres = Opciones.nombres_grilla
@@ -1125,9 +1127,13 @@ func _demo(kind: String) -> void:
 				var ud: Dictionary = sim.dp(pid).unidades[k]
 				if ud.get("funcion", "") in ["choque", "distancia", "linea"]:
 					types.append(k)
-			for i in 30:
-				var x := (c - 7 + pid * 14 + (i % 5) * (1 if pid == 0 else -1)) * 1000 + 500
-				var y := (cy - 4 + i / 5) * 1000 + 500
+			# --- proceso/124 --- --por_lado=N (de fábrica 30): la batalla de 200 es --por_lado=100
+			var por_lado := int(_args.get("por_lado", "30"))
+			var filas := 5 if por_lado <= 30 else 10
+			for i in por_lado:
+				var off := 7 + (filas - 5)
+				var x := (c - off + pid * off * 2 + (i % filas) * (1 if pid == 0 else -1)) * 1000 + 500
+				var y := (cy - 4 + i / filas) * 1000 + 500
 				var u := sim.spawn_unit(types[i % 3], pid, x, y)
 				ids[pid].append(u.id)
 			# --- esport 1a --- dos de asedio de área atrás, si el pueblo lo tiene: se ve el tiro y dónde cae

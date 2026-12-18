@@ -44,7 +44,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | # | Ítem | Impacto | Tamaño | Autor |
 |---|---|---|---|---|
 | A12 | ~~Presupuesto de la vista tardía~~ **hecho en `119`** (4v4 alto 8,7 → 27,8 fps, FFA 6,1 → 35,6; control `tests/fps_tardio.sh`). Queda: el peor cuadro (350–500 ms al publicar), SSAO en alto (4–5 ms de GPU), impostores si el arte vuelve a subir las llamadas | habilitante | C | — |
-| A6 | Efectos de batalla que se leen (estela de flechas, polvo de la carga, humo de pólvora, esquirlas) | alto | M | — |
+| A6 | ~~Efectos de batalla que se leen~~ **hecho en `124`** (pólvora, polvo de carga, choque, galope y elefante, esquirlas, columna de humo con marca en el minimapa, vados, estelas de lejos; batalla de 200 con 1–3 % de costo). Queda: decir si el viento debería salir del bioma (`ambiente.json`) en lugar de uno común, y humo del cañón también en barcos si llegan | alto | M | — |
 | A7 | Color del equipo en banderas y paños, no en techos enteros | alto | C | — |
 | A9 | ~~La base que crece por edad y su utilería~~ **hecho en `125`** (materiales, plazas, utilería y estandartes por edad, por pueblo y en los datos). Queda: volver a correr `tests/fps_tardio.sh` con la GPU libre; fichas con cita de las reglas con [verificar] | alto | M | — |
 | A8 | Cámara con peso (aceleración, zoom al cursor, inclinación al alejar) | medio | C | probar a mano |
