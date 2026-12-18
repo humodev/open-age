@@ -1,6 +1,7 @@
 {
   "_doc": "Sonidos propios de cada pueblo (src/game/audio.gd), solo para el jugador local. Archivos relativos a res://assets/audio/. Todos sintetizados con tools/audio/generar_sonidos.py (obra propia, assets/CREDITOS.md). Diseño y fuentes: proceso/24-tras-la-segunda-ronda/4g-sonido.md y, para lo que se cambió por respeto a usos sagrados, 4h-sonido-con-respeto.md. Un pueblo sin entrada (los rivales de campaña) usa los genéricos de la interfaz.",
-  "ambiente": {
+  "aleteo": {"_doc": "proceso/125-base-por-edad-y-vida: la bandada que levanta vuelo al pasar la tropa (src/game/vida_ambiente.gd), sintetizado por tools/audio/aleteo.py. Suena en el bus Ambiente con el volumen del ambiente de Opciones, atenuado por la distancia a la cámara como las voces del mundo; más fuerte con más pájaros (lleno_con).", "archivos": ["ambiente/aleteo_1.ogg", "ambiente/aleteo_2.ogg"], "db": -15.0, "voces": 2, "lleno_con": 8},
+ "ambiente": {
     "_doc": "proceso/93: el ambiente de fondo según el terreno (bus Ambiente). Cada uno [archivo, db]: el db iguala la sonoridad (todos quedan cerca de −40 LUFS efectivos; medidas en tools/audio/medidas_grabados.json). Viento de altura (sintetizado) en los Andes, pájaros del monte (OpenGameArt CC0) en los bosques y la selva, ranas (Wikimedia Commons, CC BY 4.0) en el delta, los ríos y las islas. La sabana (grillos, OpenGameArt CC0) en el valle etíope.",
     "defecto": ["ambiente/ambiente_pajaros_loop.ogg", -20.0],
     "por_terreno": {

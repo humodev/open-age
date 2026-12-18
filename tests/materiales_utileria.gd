@@ -92,5 +92,95 @@ func _run() -> void:
 	_check(n0 != null and n0.find_child("Utileria", true, false) == null and _shader_de(n0) == 0, "nivel 0: sin utilería ni capas")
 	Utileria.calidad(3)
 	MaterialEdificio.calidad(2)
+	await _por_edad()
 	print("RESULTADO: ", "OK" if fails == 0 else "%d FALLAS" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## --- proceso/125-base-por-edad-y-vida --- La base que crece por edad: las reglas en las listas de
+## cada edad, los materiales de la III y la IV, y en la vista la utilería que se suma, la plaza del
+## centro, los estandartes de los hitos y la vida ambiente (con su nivel).
+func _por_edad() -> void:
+	for civ: String in ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "adal", "chankas", "tupies", "ayutthaya", "birmanos"]:
+		for ed in [2, 3, 4]:
+			for tipo: String in Utileria.cfg()["por_papel"]:
+				var l := Utileria.lista_edad(tipo, civ, ed)
+				if l.has("carreta") and not civ in ["ayutthaya", "birmanos"]:
+					_check(false, "%s/%s edad %d: carreta fuera de Ayutthaya y Birmania" % [civ, tipo, ed])
+				if l.has("tendedero") and civ in ["tawantinsuyu", "chankas", "mapuches", "guaranies", "tupies"]:
+					_check(false, "%s/%s edad %d: ropa tendida en cuerda donde no va" % [civ, tipo, ed])
+				if l.has("cerco_palos") and civ in ["tawantinsuyu", "chankas", "etiopia"]:
+					_check(false, "%s/%s edad %d: cerco de palos donde va pirka" % [civ, tipo, ed])
+	_check(Utileria.lista_edad("casa", "tawantinsuyu", 4).has("manta"), "Andes: la tela al sol sobre piedras (manta)")
+	_check(Utileria.lista_edad("casa", "guaranies", 3).has("hamaca"), "guaraníes: la hamaca entre horcones")
+	_check(Utileria.lista_edad("casa", "mapuches", 3).has("telar"), "mapuches: el witral")
+	_check(Utileria.lista_edad("mercado", "ayutthaya", 3).has("carreta"), "Ayutthaya: la carreta en el mercado de la III")
+	_check(Utileria.lista_edad("casa", "etiopia", 1).is_empty() and Utileria.lista_edad("casa", "etiopia", 4).size() >= 6, "la utilería de la edad se acumula (I: nada; IV: %d)" % Utileria.lista_edad("casa", "etiopia", 4).size())
+	# Materiales: la cantería fina solo en lo estatal; la teja nueva solo en Ayutthaya.
+	_check(MaterialEdificio.clases_de("local/tawantinsuyu_casa", 4).get("muro") == "piedra_tosca", "Andes: la casa común sigue en pirka en la IV")
+	_check(MaterialEdificio.clases_de("local/tawantinsuyu_cuartel", 3).get("muro") == "piedra_ajustada", "Andes: el cuartel en cantería fina desde la III")
+	_check(MaterialEdificio.clases_de("local/tawantinsuyu_casa", 4).get("techo") == "paja_nueva", "Andes: la paja renovada en la IV")
+	_check(MaterialEdificio.clases_de("local/etiopia_casa", 4).get("muro") == "piedra_cal", "Etiopía: piedra con cal en la IV")
+	_check(MaterialEdificio.clases_de("local/etiopia_casa", 1).get("muro") == "barro", "Etiopía: barro en la I")
+	_check(MaterialEdificio.clases_de("local/guaranies_mision", 4).get("techo") == "teja", "la misión no cambia con la edad")
+	for p: String in MaterialEdificio.cfg()["por_edad"]:
+		if p.begins_with("_"):
+			continue
+		for ed: String in MaterialEdificio.cfg()["por_edad"][p]:
+			var cl: Dictionary = MaterialEdificio.cfg()["por_edad"][p][ed]
+			if cl.values().has("teja"):
+				_check(p.contains("ayutthaya"), "teja nueva solo en Ayutthaya: %s" % p)
+			if cl.get("muro", "") == "piedra_ajustada":
+				_check(not p.contains("casa"), "cantería fina nunca en la casa común: %s" % p)
+	# En la vista: la misma casa en la I y en la IV; el centro con su plaza; el hito con sus estandartes.
+	var s := Sim.new(7, 2, null, {"civs": ["tawantinsuyu", "mapuches"]})
+	var view := WorldView.new()
+	root.add_child(view)
+	view.setup(s, 0)
+	var b := s.bases[0]
+	var casa := s.spawn_building("casa", 0, b.x + 6, b.y + 6, true)
+	var hito := s.spawn_building("pukara_mayor", 0, b.x - 8, b.y + 6, true)
+	view.on_tick([])
+	var tris1 := _tris_utileria(view, casa.id)
+	var est1 := _cuenta_nombre(view.visuals[hito.id]["node"], "estandartes_edad")
+	var centro_id := -1
+	for e in s.all_buildings():
+		if e.owner == 0 and e.type == "centro":
+			centro_id = e.id
+	_check(centro_id >= 0 and _cuenta_nombre(view.visuals[centro_id]["node"], "plaza") == 0, "Andes I: el centro sin losas")
+	s.players[0]["age"] = 4
+	view.on_tick([])
+	var tris4 := _tris_utileria(view, casa.id)
+	_check(tris4 > tris1, "la casa suma utilería al llegar a la IV (%d → %d triángulos)" % [tris1, tris4])
+	_check(centro_id >= 0 and _cuenta_nombre(view.visuals[centro_id]["node"], "plaza") == 1, "Andes IV: losas alrededor del centro")
+	var est4 := _cuenta_nombre(view.visuals[hito.id]["node"], "estandartes_edad")
+	_check(est1 == 0 and est4 == 1, "el hito suma estandartes en la IV (%d → %d grupos)" % [est1, est4])
+	# Vida ambiente: está, con su azar propio, y con nivel 0 no pone nada.
+	_check(view.vida != null and view.vida.rng.seed == int(VidaAmbiente.cfg().get("semilla", 125)), "vida ambiente con semilla propia")
+	VidaAmbiente.calidad(0)
+	for i in 3:
+		view.render(1.0, 0.05)
+		await process_frame
+	var c0: Dictionary = view.vida.cuenta()
+	_check(int(c0["aves"]) == 0 and int(c0["humo"]) == 0 and int(c0["corral"]) == 0, "vida en nivel 0: nada (%s)" % c0)
+	VidaAmbiente.calidad(3)
+	view.queue_free()
+	await process_frame
+	s.soltar()
+
+
+func _tris_utileria(view: WorldView, id: int) -> int:
+	var n: Node3D = view.visuals.get(id, {}).get("struct") # el cuerpo de ahora (el viejo se está yendo)
+	if n == null:
+		return 0
+	var ut := n.find_child("Utileria", true, false) as MeshInstance3D
+	if ut == null or ut.mesh == null:
+		return 0
+	return (ut.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+
+
+func _cuenta_nombre(n: Node, nombre: String) -> int:
+	var k := 1 if String(n.name).begins_with(nombre) and not n.is_queued_for_deletion() else 0
+	for c in n.get_children():
+		k += _cuenta_nombre(c, nombre)
+	return k

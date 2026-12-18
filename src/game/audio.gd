@@ -273,6 +273,48 @@ func _ready() -> void:
 	_ambient.bus = _bus("Ambiente") # --- proceso 72 ---
 	add_child(_ambient)
 	_ambient.finished.connect(_ambiente_otra_vez)
+	# --- proceso/125 --- el aleteo de las bandadas (VidaAmbiente), con el ambiente: bus Ambiente y su volumen
+	for i in int((cfg().get("aleteo", {}) as Dictionary).get("voces", 2)):
+		var a := AudioStreamPlayer3D.new()
+		a.bus = _bus("Ambiente")
+		a.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		a.panning_strength = float((mz.get("distancia", {}) as Dictionary).get("paneo", 0.55))
+		a.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+		add_child(a)
+		_aves.append(a)
+
+
+var _aves: Array[AudioStreamPlayer3D] = []
+var _amb_db := 0.0 # el volumen del ambiente de Opciones (también para el aleteo)
+var aleteos := 0 # cuántos sonaron (las pruebas lo leen)
+
+
+## --- proceso/125 --- Una bandada que levanta vuelo en `pos` (data/audio.json → aleteo): por la
+## distancia a la cámara, como las voces del mundo, pero en el bus del ambiente.
+func aleteo(pos: Vector3, pajaros: int) -> void:
+	var al: Dictionary = cfg().get("aleteo", {})
+	var fs: Array = al.get("archivos", [])
+	if _mudo or _aves.is_empty() or fs.is_empty():
+		return
+	var at: Variant = _atenuar(pos)
+	if at == null:
+		return
+	var s := _stream(str(fs[_rng.randi() % fs.size()]))
+	if s == null:
+		return
+	var v: AudioStreamPlayer3D = null
+	for a in _aves:
+		if not a.playing:
+			v = a
+			break
+	if v == null:
+		return
+	v.stream = s
+	v.volume_db = float(al.get("db", -16.0)) + float(at) + _amb_db + linear_to_db(clampf(float(pajaros) / float(al.get("lleno_con", 8)), 0.4, 1.0))
+	v.pitch_scale = _rng.randf_range(0.9, 1.12)
+	v.position = pos
+	v.play()
+	aleteos += 1
 
 
 func _ambiente_otra_vez() -> void:
@@ -292,6 +334,7 @@ func callar() -> void:
 	todos.append_array(_pool)
 	todos.append_array([_music, _ambient])
 	todos.append_array(_voces)
+	todos.append_array(_aves) # --- proceso/125 ---
 	for b: Dictionary in _bucles.values():
 		todos.append(b["p"])
 	for b: Dictionary in _extra.values(): # --- grabado (proceso/93) ---
@@ -358,6 +401,7 @@ static func _fijar_bus(b: String, db: float) -> void:
 # --- opciones --- volumen del ambiente (Opciones → Sonido)
 func set_ambient_volume(db: float) -> void:
 	_ambient.volume_db = -20.0 + db
+	_amb_db = db # --- proceso/125 ---
 # --- fin opciones ---
 
 
@@ -434,6 +478,9 @@ func conectar_vista(v: WorldView) -> void:
 
 ## Un sonido del combate: `tipo` y `clase` como en data/vista_combate.json → sonido.
 func combate(tipo: String, clase: String, pos: Vector3) -> void:
+	if tipo == "aleteo": # --- proceso/125 --- no es combate: la vista lo pasa por la misma señal
+		aleteo(pos, int(clase))
+		return
 	var sd: Dictionary = _vc().get("sonido", {})
 	var entry: Dictionary = {}
 	var prio_k := tipo

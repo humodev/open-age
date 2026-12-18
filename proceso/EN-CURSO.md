@@ -22,6 +22,8 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Terminadas hoy
 
+- **125 · Base por edad y vida ambiente** ([carpeta](125-base-por-edad-y-vida/README.md)), rama `worktree-agent-ac1aff958a1f6b731`: materiales, plazas, utilería y estandartes que crecen por edad en los seis pueblos (reglas de los historiadores en §2), y la vida ambiente (bandadas, humo, corral, polvo, aleteo). Hash igual. Falta: `tests/fps_tardio.sh` con la GPU libre (hoy la ocupaba el AoE4).
+
 - **120 · Retoques** ([carpeta](120-retoques/README.md)), 2026-12-18, rama `worktree-agent-a3f3234442fe58162`: sendas al minuto 2, granja (lindero, agua del arrozal, matas de cerca), herramienta por pueblo al cosechar, ariete nuevo con la faja del equipo, andamio de la casa de Castilla, `control_cruza` sin argumentos, velo del sigilo (solo dueño y aliados) y escalinatas del Qhapaq Ñan en las laderas (no se veían: arreglado). Hash igual; todas las pruebas y `fps_tardio` en OK. Falta fusionar.
 - **121 · Estandartes y emblema** ([carpeta](121-estandartes-y-emblema/README.md), C-163 → C-164): el centro de cada pueblo con paños, bandera y pendones de tela como parte del modelo (la tela de cada tradición, viento, color del equipo), bandera de tela en los demás edificios, 18 emblemas del jugador (Opciones, partida personalizada, sala de red; puntaje y observador). Prueba a ciegas 24 de 24. Hash igual. Rama `worktree-agent-af0dea0b8f85745f3`.
 | 120 · Retoques | `worktree-agent-ac0ac007ca44243a5` | En curso (solo imagen e interfaz): los ocho retoques; faltan las capturas de después y las pruebas |
