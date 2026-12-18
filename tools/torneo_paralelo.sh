@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Torneo en paralelo (proceso/21): reparte los cruces de tests/torneo.gd en N procesos y junta
 # las partidas con el resumen de victorias (con puntos) por civ.
-# Uso: tools/torneo_paralelo.sh SALIDA.txt [MINUTOS=30] [SEMILLAS=2] [PROCESOS=6]
+# Uso: tools/torneo_paralelo.sh SALIDA.txt [MINUTOS=0: sin reloj, tope de 90 (proceso/122)] [SEMILLAS=2] [PROCESOS=6]
 set -u
-out="$1"; minutes="${2:-30}"; seeds="${3:-2}"; n="${4:-6}"
+out="$1"; minutes="${2:-0}"; seeds="${3:-2}"; n="${4:-6}"
 tmp="$(mktemp -d)"
 for ((i = 0; i < n; i++)); do
 	godot --headless --path . -s tests/torneo.gd -- --minutes="$minutes" --seeds="$seeds" --parte="$i/$n" 2>/dev/null \

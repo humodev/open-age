@@ -54,6 +54,7 @@ var _said := {} # frase -> tick en que se dijo (para no repetir: reglas.equipos.
 var focus := -1 # jugador enemigo al que apunta el ataque; los aliados se suman (docs/11)
 var rally := Vector2i(-1, -1)
 var muro_ia: SimAIMuro = null # --- proceso/97 --- adarve, asedio de campo, campamentos, contra el ariete
+var rendirse: SimAIRendicion = null # --- proceso/122 --- se rinde cuando no ve manera de volver
 var _vill_now: Array[SimEntity] = []
 var calm_since := 0
 var threat_since := -1 # --- proceso/86 --- desde cuándo hay amenaza sin campana (reacción por dificultad)
@@ -107,6 +108,7 @@ func _init(s: Sim, pid: int, difficulty: String = "normal") -> void:
 	sim = s
 	player = pid
 	muro_ia = SimAIMuro.new(self)
+	rendirse = SimAIRendicion.new(self)
 	set_difficulty(difficulty)
 
 
@@ -213,6 +215,9 @@ func think() -> void:
 				centro = e
 			if e.built and (e.def.get("produce", []) as Array).has("aldeano"):
 				centers.append(e)
+	# --- proceso/122 --- antes de todo: sin centro también se rinde (D-043)
+	if rendirse.mira():
+		return
 	if centro == null:
 		if not army.is_empty():
 			_attack(army)
@@ -909,7 +914,8 @@ func _alarm(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], centr
 ## la partida está perdida y así el principiante gana su primera partida sin tener que
 ## arrasar hasta el último edificio. Se rinde si perdió `edificios_perdidos` edificios
 ## terminados (sin contar caminos) y todavía tiene tropa enemiga en la base, o si su capital
-## quedó en `capital_pct` % de la vida o menos. Las demás dificultades no la tienen.
+## quedó en `capital_pct` % de la vida o menos. Las demás, con los umbrales de abajo. La rendición por
+## poder, para todas las dificultades, está en SimAIRendicion (proceso/122).
 func _surrenders(by_type: Dictionary, centro: SimEntity) -> bool:
 	var cfg: Dictionary = level.get("rendicion", {})
 	if cfg.is_empty():
@@ -946,7 +952,7 @@ func _surrenders(by_type: Dictionary, centro: SimEntity) -> bool:
 		beaten = true
 	if not beaten:
 		return false
-	sim.push_command({"t": "resign", "player": player, "motivo": "rendicion"})
+	sim.push_command({"t": "resign", "player": player, "motivo": "rendicion", "causa": "base"})
 	return true
 
 

@@ -3,10 +3,13 @@ extends SceneTree
 ## jugando entre sí, en dos niveles que no se cruzan.
 ##   experto: los estilos del grupo «experto» entre sí (sin espejos), pueblos rotando.
 ##   dia:     regular contra regular y contra principiante, y cada uno contra la IA fácil y la normal.
-## Al reloj gana el de más Sim.score (no la edad). Una línea JSON por partida («PARTIDA {...}»):
+## --- proceso/122 (C-162 c) --- Sin reloj por defecto: termina por conquista, sitios, maravilla o rendición;
+## si no, al tope de seguridad (--tope, 90 minutos) gana el de más Sim.score y el final se cuenta aparte
+## («tope»). --minutes=N vuelve al reloj de antes. --sin_rendicion=1: la IA no se rinde por poder.
+## Al reloj (o al tope) gana el de más Sim.score (no la edad). Una línea JSON por partida («PARTIDA {...}»):
 ## ganador y cómo, minuto, edades y tiempos, el plan de cada estilo (lo que dice `verifica`),
 ## puntaje al minuto 15 (remontadas), qué decidió la partida y, en el día a día, las trabas.
-##   godot --headless --path . -s tools/torneo_estilos.gd -- --nivel=experto --minutes=45 --por=24 \
+##   godot --headless --path . -s tools/torneo_estilos.gd -- --nivel=experto [--minutes=45] [--tope=90] --por=24 \
 ##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=pampa[,rio]] [--bioma=andino] [--registro=f.jsonl]
 ## --- mapas con pregunta --- (proceso/92; docs/diseno/32, N1) --terreno= juega todo en ese mapa (sin él,
 ## el de la semilla) y --bioma= fija la piel; la línea de cada partida dice el mapa y el bioma.
@@ -23,18 +26,22 @@ const Diversidad := preload("res://tools/diversidad.gd")
 var _mutex := Mutex.new()
 var _next := 0
 var _games: Array = []
-var _minutes := 45
+var _minutes := 0 # --- proceso/122 --- 0: sin reloj
+var _tope := 90
+var _sin_rend := false
 var _data: SimData
 var _bioma := ""
 var _reg_file: FileAccess
 
 
 func _init() -> void:
-	var a := {"nivel": "experto", "minutes": "45", "por": "24", "parte": "0/1", "hilos": "1", "solo": "", "max": "0"}
+	var a := {"nivel": "experto", "minutes": "0", "tope": "90", "sin_rendicion": "0", "por": "24", "parte": "0/1", "hilos": "1", "solo": "", "max": "0"}
 	for x in OS.get_cmdline_user_args():
 		var kv := x.trim_prefix("--").split("=")
 		a[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_minutes = int(a["minutes"])
+	_tope = int(a["tope"])
+	_sin_rend = str(a["sin_rendicion"]) != "0"
 	_bioma = str(a.get("bioma", ""))
 	_data = SimData.load_default()
 	var all := _schedule(str(a["nivel"]), int(a["por"]), str(a["solo"]))
@@ -144,6 +151,8 @@ func _play(g: Dictionary) -> Dictionary:
 	var opts := {"civs": g["civs"]}
 	if g.has("terreno"):
 		opts["terreno"] = g["terreno"]
+	if _sin_rend:
+		opts["sin_rendicion"] = true
 	if _bioma != "":
 		opts["bioma"] = _bioma
 	var s := Sim.new(int(g["semilla"]), 2, null, opts)
@@ -158,7 +167,7 @@ func _play(g: Dictionary) -> Dictionary:
 	s.ais = ais
 	var names := [_name(g["p"][0]), _name(g["p"][1])]
 	var reg := Diversidad.new(s, {"fuente": "torneo_estilos", "nivel": g["nivel"], "semilla": g["semilla"], "civs": g["civs"],
-		"estilos": names, "minutos": _minutes, "bioma": _bioma if _bioma != "" else s.terrain})
+		"estilos": names, "minutos": _minutes if _minutes > 0 else _tope, "reloj": _minutes > 0, "bioma": _bioma if _bioma != "" else s.terrain})
 	var ver := []
 	for pid in 2:
 		ver.append((_data.estilos.get(names[pid], {}) as Dictionary).get("verifica", {}))
@@ -170,7 +179,8 @@ func _play(g: Dictionary) -> Dictionary:
 			"aldeanos_15": 0, "ejercito_max": 0,
 			"traba": {"sin_recursos": [0, 0], "pob_llena": [0, 0], "ociosos": [0, 0]}, "_st": {}})
 	var score15 := [0, 0]
-	while s.tick < _minutes * 600 and not s.game_over:
+	var limit := _minutes if _minutes > 0 else _tope
+	while s.tick < limit * 600 and not s.game_over:
 		s.step()
 		reg.paso()
 		for ev in s.events:
@@ -191,7 +201,7 @@ func _play(g: Dictionary) -> Dictionary:
 	if not s.game_over:
 		var sc := [s.score(0), s.score(1)]
 		winner = 0 if sc[0] > sc[1] else (1 if sc[1] > sc[0] else -1)
-		how = "puntaje"
+		how = "puntaje" if _minutes > 0 else "tope"
 	if s.tick < 9000:
 		score15 = [s.score(0), s.score(1)]
 	var final_sc := [s.score(0), s.score(1)]
@@ -315,7 +325,7 @@ func _plan_ok(v: Dictionary, mm: Dictionary) -> Dictionary:
 ## Qué decidió la partida: el final (conquista, sitios, maravilla, rendición) o, al reloj, la parte
 ## del puntaje que más separó al ganador (recursos, bajas, edificios, edad, investigaciones, maravilla).
 func _decided(s: Sim, w: int, how: String) -> String:
-	if how != "puntaje":
+	if how != "puntaje" and how != "tope":
 		return how
 	if w < 0:
 		return "empate"
@@ -327,7 +337,7 @@ func _decided(s: Sim, w: int, how: String) -> String:
 		if int(a[k]) - int(b[k]) > best_d:
 			best_d = int(a[k]) - int(b[k])
 			best = k
-	return "puntaje:" + best
+	return how + ":" + best
 
 
 func _parts(s: Sim, pid: int) -> Dictionary:

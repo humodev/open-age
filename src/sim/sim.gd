@@ -446,7 +446,7 @@ func _apply(c: Dictionary) -> void:
 						teams[team_of(pl["id"])] = true
 				if teams.size() <= 1:
 					end_reason = why
-				events.append({"t": "rendicion", "player": pid})
+				events.append({"t": "rendicion", "player": pid, "causa": String(c.get("causa", ""))})
 			_defeat(pid)
 
 
@@ -1554,6 +1554,10 @@ func soltar() -> void:
 			ai.muro_ia.sim = null
 			ai.muro_ia.ai = null
 			ai.muro_ia = null
+		if ai.rendirse != null: # --- proceso/122 --- el mismo ciclo con la rendición
+			ai.rendirse.sim = null
+			ai.rendirse.ai = null
+			ai.rendirse = null
 	ais = []
 	if mods != null:
 		mods.sim = null
