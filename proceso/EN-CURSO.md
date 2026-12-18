@@ -12,7 +12,13 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Equipos trabajando
 
-Ninguno. Lo próximo: la rendición como los jugadores reales con torneos sin reloj (R6, C-162 c) y la etapa 2 de lo común y lo propio.
+| Etapa | Equipo | Estado |
+|---|---|---|
+| 122 · Rendirse | IA y balance | Toda IA se rinde cuando no ve vuelta, comparando el **poder** del ejército (mejoras, edad, contadores) y no su tamaño, sostenido varios minutos; con personalidad por estilo y «GG» contra el jugador. Torneos de medición sin reloj (C-162 c); medir cuántas terminan por rendición y cuánto duran, contra el AoE4 |
+| 123 · Megaazar | Mapas | Pedido del autor: «megarandom» y «megarandom de tierra» como el AoE4. Cada semilla sortea una receta (relieve, peñas, lagunas, río con vados, monte, cerro, riqueza en el medio, bioma) y pasa por las mismas reglas de equidad y de sitios; si falla, se vuelve a sortear. La de tierra nunca pone agua que corte el paso. Validador con 300 semillas × 2–8 jugadores |
+| 124 · Efectos de batalla | Efectos | Ítem 6 de la brecha AAA: estela de flechas, arco de piedras, polvo de la carga y del choque, humo de pólvora, astillas del asedio, columna de humo visible de lejos, salpicaduras en los vados |
+| 125 · Base por edad y vida | Arte e historiadores | Ítems 9 y 11: la base más rica en la III–IV (materiales, plazas empedradas, utilería que se suma, más estandartes) y vida ambiente (bandadas, humo de fogones, aves de corral y perros, polvo con viento) |
+| 126 · Cámara y agua | Arte técnico e interfaz | Ítems 8 y 10: cámara con peso (aceleración y frenado, zoom al cursor, inclinación al alejar, doble tecla al último aviso, opción para apagarlo) y agua (bajío turquesa, espuma en la orilla, ondas en los vados, juncos y nenúfares) |
 
 ## Terminadas hoy
 
@@ -39,6 +45,8 @@ Ninguno. Lo próximo: la rendición como los jugadores reales con torneos sin re
 - **112 · Lo común y lo propio** ([carpeta](112-comun-y-propio/README.md), [diseño](../docs/diseno/33-comun-y-propio.md)): 55 elementos × 6 pueblos; 56 diferencias que son ruido, 26 firmas que quedan; base común de 15 edificios y 13 líneas de tropa; 11 modelos a re-siluetear y 5–8 nuevos, sin créditos de Meshy; plan en 5 etapas. **Esperan tu decisión: C-148 (aprobar el plan) a C-159** en la página de consultas.
 
 ## Últimas decisiones del autor
+
+- **2026-12-18:** C-123 a (relevo UDP, cerrada), C-135 a (antorchas confirmadas), C-140 a (leva de Ayutthaya, y pensar algo propio para el malón mapuche), C-160 a (sin Guía en el observador), C-162 c (torneos sin reloj), C-163 c (estandartes integrados y emblema del jugador: hecho en 121); rendirse como los jugadores reales comparando poder y no tamaño; megarandom y megarandom de tierra; más paralelo.
 
 - **2026-12-11 (página):** C-143 b (la II a 400/200 y la IA que no sube sin su mínimo), C-148 a (plan aprobado), C-149 a C-154 a (firmas de cada pueblo como las propuso el panel), C-155 a (taller para todos, establo solo donde hay caballo), C-156 a (tres motores de riqueza: mapuches, Etiopía y Ayutthaya), C-157 a (el sigilo solo para los guaraníes), C-158 a (maravilla común sin efecto), C-159 c (cada pueblo con su árbol), C-161 b (niebla pizarra). (2026-12-10)
 
