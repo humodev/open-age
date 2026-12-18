@@ -13,24 +13,25 @@
 
 ## En corto
 
-> **En pausa (2026-12-11, ~19:00):** el coordinador cortó la etapa porque el repositorio se muda de disco. Quedó
-> **hecho y medido** lo de la IA normal (abajo, §6). El **torneo de expertos de después** se cortó a las **36 de 90
-> partidas** ([parcial](experimentos/expertos_parcial.txt), registro en `registros/final_expertos_parcial.jsonl.gz`):
-> rush 77 → 43 %, castillo rápido 27 → 67 % (12 partidas), hostigador 67 → 67 % (6), Kraal real 75 → 52 %, Wat 0 de 3.
-> La II de los expertos sale tarde en el parcial (8:38–9:07 para Ayutthaya y Etiopía, las que juegan contra el rush
-> en estas primeras 36): **mirar** si el mínimo de la experta (17 aldeanos y 2 de tropa) traba la subida cuando el
-> rush ataca a los 4:00. **Para retomar:** correr de nuevo el de expertos entero (`--por=2`, ~5 h, en una copia sin
-> tocar `data/`), `archivar.sh`, llenar §7 y juntar `main`.
+> **Terminada (2026-12-18).** Se cortó el 2026-12-11 por la mudanza del repositorio y se retomó sobre la misma
+> rama: se juntó `main` (118, 119 y la mudanza, sin conflictos y sin tocar la simulación: el hash sigue en
+> 2450488439) y se corrió el torneo de expertos entero (90 partidas, §7). **Ningún estilo pasa el 65 %** (el más
+> alto, hostigador 63 %) y **ningún pueblo baja del 40 %** (el más bajo, 44 %): no hizo falta otro pase de balance.
+> La II tardía del parcial (8:38–9:07 para Ayutthaya y Etiopía) **no es el mínimo de la experta**: es el estilo
+> rush, que sube tarde a propósito (8:55, era 9:06 en la línea de base), y en las primeras 36 partidas esos dos
+> pueblos jugaban rush.
 
 | | Línea de base (`main 905e7799`) | **Después** |
 |---|---|---|
 | Pueblos, IA normal (180) | **22–68 %** (guaraníes 22, Palmares 68, Tawantinsuyu 65) | **45–60 %** |
-| Estilos, expertos (90 · parcial 36) | rush **77 %**, hostigador 67 %, castillo rápido 27 % | parcial: rush 43 %, castillo 67 %, hostigador 67 % |
-| Kraal real · Wat Mahathat (expertos, gana cuando sale) | **75 %** (27/36) · **0 %** (0/21) | parcial: 52 % (11/21) · 0 de 3 |
+| Pueblos, expertos (90) | 40–56 % | **44–72 %** (guaraníes 72 % en 18 partidas; los otros cinco 44–60) |
+| Estilos, expertos (90) | rush **77 %**, hostigador 67 %, castillo rápido 27 % | **30–63 %**: rush 43, hostigador 63, castillo rápido 60, boom 30 |
+| Kraal real · Wat Mahathat (expertos, gana cuando sale) | **75 %** (27/36) · **0 %** (0/21) | **61 %** (22/36) · **14 %** (3/21) |
 | Edad II, IA normal | 5:47 | **5:14** |
 | Primera escaramuza, IA normal | 6:22 | **5:34** |
 | Gana el de más edad · el de más ejército · remontadas (normal) | 95 · 79 · 21 % | 90 · 85 · 25 % |
-| Expertos, línea de base: más edad · más ejército · remontadas | 100 · 88 · 32 % | (parcial 100 · 83 · 34 %) |
+| Edad II · primera escaramuza, expertos | 5:43 · 4:39 | **5:17** · 4:39 |
+| Gana el de más edad · el de más ejército · remontadas (expertos) | 100 · 88 · 32 % | **94 · 85 · 36 %** |
 
 Decisión nueva: **D-042** (`docs/04-decisiones.md`). Hash de `test_determinism`: **827098674 → 2450488439**
 (la II más barata y el mínimo de la IA cambian la partida de la prueba). Guardado versión 4.
@@ -181,12 +182,47 @@ sigue trayendo elefantes y el wat sigue siendo el hito de la economía.
 
 ## 7 · Después: expertos
 
-**Pendiente** (ver la nota de arriba): el torneo se cortó a las 36 de 90 partidas. Línea de base (90): Ayutthaya
-47, Etiopía 55, guaraníes 50, mapuches 56, Palmares 40, Tawantinsuyu 42 %; rush 77, hostigador 67, control 53,
-tortuga 40, boom 37, castillo rápido 27 %; Kraal real 75 %, Wat 0 de 21; la II 5:43, la primera escaramuza 4:39; el
-de más edad 100 %, el de más ejército 88 %, remontadas 32 % (`proceso/103` final: 93 · 84 · 30 %).
+90 partidas, las mismas de la línea de base (`tools/torneo_estilos.gd -- --nivel=experto --minutes=45 --por=2
+--hilos=4 --terreno=pampa,cerro,vados`), corridas el 2026-12-18 sobre la rama con `main` ya junto. [Informe](despues/expertos/informe.md) ·
+[comparación](experimentos/expertos_final.txt) · [remontadas antes](experimentos/remontadas_base_expertos.txt) y
+[después](experimentos/remontadas_final_expertos.txt). Las primeras 36 salieron iguales al parcial del 2026-12-11.
 
-## 8 · La lectura del panel (con la IA normal; la de expertos espera el torneo)
+| Pueblo | Línea de base | **Después** | Estilo | Línea de base | **Después** |
+|---|---|---|---|---|---|
+| Ayutthaya (57) | 47 % | **44 %** | rush | **77 %** | **43 %** |
+| Etiopía (60) | 55 % | **48 %** | hostigador | 67 % | **63 %** |
+| Guaraníes (18) | 50 % | **72 %** | castillo rápido | **27 %** | **60 %** |
+| Mapuches (18) | 56 % | **44 %** | control | 53 % | 53 % |
+| Palmares (15) | 40 % | **60 %** | tortuga | 40 % | 50 % |
+| Tawantinsuyu (12) | 42 % | **50 %** | boom | 37 % | **30 %** |
+
+| Métrica (expertos) | Línea de base | **Después** |
+|---|---|---|
+| Edad II (mediana, Q1–Q3) | 5:43 (5:08–6:58) | **5:17** (4:59–7:20) |
+| Edad II sin el rush · el rush | — · 9:06 | 5:01–5:25 por estilo · 8:55 |
+| Edad III · IV | 15:28 · 24:21 | 15:36 · 25:17 |
+| Primera escaramuza · primera pelea grande · la que decide | 4:39 · 16:58 · 26:53 | 4:39 · 16:33 · 25:44 |
+| Gana el de más edad · el de más ejército | 100 · 88 % | **94 · 85 %** |
+| Remontadas | 32 % | **36 %** |
+| El primero en la II gana la partida | — | 56 % |
+| Kraal real · Wat Mahathat (gana cuando sale) | 75 % · 0 % (0/21) | **61 %** (22/36) · **14 %** (3/21) |
+| Finales: sitios · reloj · conquista · maravilla | 60 · 21 · 7 · 1 | 53 · 27 · 6 · 4 |
+
+- **Las metas de la etapa:** ningún estilo arriba del 65 % (antes el rush 77 %): **sí**. Pueblos entre 40 y 60 %
+  con la normal: **sí** (45–60). Entre expertos, cinco de seis entre 44 y 60 %.
+- **Guaraníes 72 % (13 de 18)** pasa el 65 % de `diseno/33`, pero son 6 cruces de 3 partidas y casi todo es un solo
+  cruce: tortuga contra el boom etíope, 0 → 3 de 3 (los dos que ya ganaban 3 de 3 siguen igual; contra el hostigador
+  etíope, 1 → 0 de 3). Con la normal, en 180 partidas, quedan en 45 %. No se tocó: con 18 partidas no hay causa
+  medida; se mira en el torneo de la etapa 2 (`PENDIENTES`).
+- **La II tardía del parcial era el rush.** Sin contar el rush, Ayutthaya sube a las 5:01 (era 5:19); Etiopía, a las
+  5:39 (era 5:02): es la única que sube más tarde, por el jinete noble más caro (90/45) y el mínimo de la experta
+  (17 aldeanos y 2 de tropa). Dentro de la espera de 45 s; queda anotado.
+- **El boom bajó a 30 %** (37): es el estilo que más sufre la carga del hostigador y la II barata de los demás. No
+  pasa ningún límite de las metas; va al pase de la etapa 2.
+- **Kraal real 75 → 61 %** y **Wat 0 → 14 %** (3 de 21): el Kraal ya no decide solo; el Wat sigue flojo entre
+  expertos (con la normal, 54 %).
+
+## 8 · La lectura del panel
 
 **A (analista):** «La banda se cerró de 22–68 a 45–60 con la normal, y por primera vez los guaraníes están adentro
 sin tocar su motor: les devolvimos la tasa de su riqueza, abaratamos la roza y frenamos a Etiopía, que se los comía.
@@ -198,15 +234,19 @@ puesto al ahorrar, la II se iba a las 6:22; puesto al colocar el hito, cuesta 6 
 pero va para el lado correcto con una etapa de solo datos. El de más ejército sube a 85: con la II antes, el que
 arranca la tropa antes llega con ventaja.»
 **V:** «El Wat: tres torneos seguidos casi en cero entre expertos. Tocar el porcentaje del arroz no alcanzaba; el aura
-a toda la recolección sí lo mueve (con 25 % se pasó, 83 %). Con 15 % la normal lo gana la mitad; falta ver a los
-expertos.»
+a toda la recolección sí lo mueve (con 25 % se pasó, 83 %). Con 15 % la normal lo gana la mitad; entre expertos pasó de 0 a 3 de
+21: sale del cero, no de la cola.»
+**A (expertos):** «El rush bajó de 77 a 43 y el castillo rápido subió de 27 a 60: con la II a 400/200, subir rápido
+vuelve a ser un plan, y el rush ya no gana solo por llegar primero. Los seis estilos entre 30 y 63.»
+**V (expertos):** «Los guaraníes a 72 me hacen ruido, pero es un cruce que se dio vuelta en 3 partidas. No toco nada
+con 18 partidas; lo miro en el próximo torneo.»
 
 ## Pruebas
 
 | Prueba | Resultado |
 |---|---|
 | `tests/test_determinism.gd` | **OK**, hash **2450488439** (era 827098674) ([salida](pruebas/test_determinism.txt)) |
-| `tests/bench.gd` | 200 unidades, 600 ticks: **4,70 ms** por tick, peor 57,4 (presupuesto 100), con el torneo de expertos al lado ([salida](pruebas/bench.txt)) |
+| `tests/bench.gd` | 200 unidades, 600 ticks: **4,66 ms** por tick, peor 57,6 (presupuesto 100) ([salida](pruebas/bench.txt)) |
 | `tests/civ_smoke.gd` | sin errores ([salida](pruebas/civ_smoke.txt)) |
 | `tests/campaign_smoke.gd` | igual que la línea de base, línea por línea ([salida](pruebas/campaign_smoke.txt), [antes](pruebas/campaign_smoke_linea_base.txt)) |
 | `tests/guardado.gd` | **GUARDADO: OK**; la versión del guardado pasa a 4 (lo guardado antes no llega al mismo hash) ([salida](pruebas/guardado.txt)) |
@@ -216,12 +256,22 @@ expertos.»
 | `tests/arte_guerra.gd` | **OK** |
 | `tests/maravilla.gd` | **OK**, al día con C-158 a (ninguna maravilla da efecto; la corte se muda con Fasil Gəbbi en pie) |
 | `tests/asedio.gd`, `tests/saberes.gd` | **OK** (el kamphaeng ya no pide madera: la prueba mira el costo común) |
-| Autotest con ventana, `--civ=guaranies --terreno=pampa` | **AUTOTEST: OK** (264), después de poner al día una cuenta de la prueba ([salida](pruebas/autotest_guaranies_pampa.txt)) |
+| Autotest con ventana, `--civ=guaranies --terreno=pampa` | **AUTOTEST: OK** (264), después de poner al día una cuenta de la prueba; repetido al retomar, con `main` junto: OK al primer intento ([salida](pruebas/autotest_guaranies_pampa.txt)) |
+
+Al retomar (2026-12-18), con `main` junto, se repitieron `test_determinism` (**2450488439**, igual), `guardado`
+(OK), `bench`, `civ_smoke`, `campaign_smoke` (igual línea por línea), `mecanicas`, `tutorial_letra` en los dos modos
+y el autotest con ventana: todo OK.
 
 ![Autotest con ventana, guaraníes en pampa](img/autotest_guaranies_pampa.jpg)
 
+![La partida al segundo 3, con main junto (guaraníes en pampa)](img/partida_tras_main.jpg)
+
 ## Tropiezos
 
+- **Al retomar, `.cache/res` ya no estaba** (la copia vieja se borró con la mudanza): los registros salieron de
+  `registros/*.jsonl.gz` y `archivar.sh` ahora saltea lo que falta (las mediciones dirigidas de Ayutthaya y la
+  prueba de las rozas quedan como se archivaron). La copia nueva no tenía `.godot`: hubo que importar el proyecto
+  una vez (`--import`, ~850 MB) antes de las pruebas.
 - **El autotest falló en una sola casilla**, «la ficha del hito en obra dice cuánto falta con 4» (0:45 contra 1:30):
   no era el entorno ni esta etapa. La prueba calculaba el potirõ con la cuenta de antes de `proceso/111` (que ahora
   suma sobre la regla común); se puso al día en `src/game/main.gd` y pasó.
@@ -244,8 +294,8 @@ expertos.»
   lo del hito en `_production`, `_min_army` con el mínimo.
 - `src/game/guardado.gd` (versión 4), `src/game/main.gd` (la cuenta del potirõ en el autotest), `tests/maravilla.gd`,
   `tests/asedio.gd`.
-- `docs/04-decisiones.md` (D-042). **Al retomar:** `docs/diseno/33` (etapa 1 hecha), `docs/09-estado.md`,
-  `proceso/PENDIENTES.md` y `proceso/README.md`, después del torneo de expertos.
+- `docs/04-decisiones.md` (D-042), `docs/diseno/33` (etapa 1 hecha), `docs/09-estado.md`, `proceso/PENDIENTES.md`,
+  `proceso/EN-CURSO.md` y `proceso/README.md`.
 - Esta carpeta: `ritmo.gd` (la subida partida por partida), `comparar.py` y `cruces.py` (los registros antes y
   después), `lanzar.sh`, `pruebas.sh`, `archivar.sh`, `experimentos/`, `linea_base/`, `despues/`, `registros/`
   (comprimidos), `pruebas/`, `img/`.
@@ -255,3 +305,5 @@ expertos.»
 - Proceso 117 (en curso): etapa 1 de lo común y lo propio, la II a 400/200 con el mínimo de la IA para subir, pase
   de balance por datos.
 - Proceso 117 (WIP, en pausa por la mudanza del repositorio): IA normal medida; expertos cortados a las 36 de 90.
+- Merge de `main` (118, 119, la mudanza) en la etapa 117.
+- Proceso 117: torneo de expertos entero (estilos 30–63 %, pueblos 44–72 %), §7, documentos al día.

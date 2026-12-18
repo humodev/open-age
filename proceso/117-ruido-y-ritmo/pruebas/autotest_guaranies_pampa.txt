@@ -5,14 +5,14 @@ SIMULACION: en hilo, entre cuadros
 (muralla: este pueblo no levanta muralla de piedra; sin la prueba)
 OK    fluidez 5: Ctrl + clic elige a los 7 guerrero en pantalla
 OK    fluidez 5: patrulla de 3 puntos con Mayús (sigue en el modo: true, ronda de 4)
-OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 1211)
-OK    fluidez 5: el escolta va con la patrulla (a 3984)
+OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 1205)
+OK    fluidez 5: el escolta va con la patrulla (a 1050)
 OK    fluidez 5: Mayús + mantener entra en la cola (en cola: true, después mantiene: true)
 OK    fluidez 5: números de daño apagados en «aoe4» (false) y prendidos de fábrica (true)
 OK    fluidez 5: ficha compacta (estadísticas 9 → 0, con el aviso de Mayús o Alt)
 OK    fluidez 5: la hoja de atajos dice que el botón del medio arrastra
 OK    fluidez 5: retratos por función (["a_pie", "civil"])
-aviso de la pelea: Perdiste 11 soldados lejos de casa sin matar a nadie | • Te frenaron: Arquero (6) y Lof (centro chico) con guarnición (5) | • Llevá: Cañón de tacuara (Taller de tacuara) y Guerrero de macana (Aty de guerra) | • 6 le pegaban a edificios: con A y clic van primero a los soldados
+aviso de la pelea: Perdiste 11 soldados lejos de casa sin matar a nadie | • Te frenaron: Hondero (6) y Llaqta (centro) con guarnición (5) | • Llevá: Cañón de tacuara (Taller de tacuara) y Guerrero de macana (Aty de guerra) | • 6 le pegaban a edificios: con A y clic van primero a los soldados
 OK    ayuda de la barra de recursos visible
 OK    selección por arrastre de los 6 aldeanos (6)
 OK    cursor de recolectar alimento sobre el arbusto (recolectar_alimento)
@@ -37,10 +37,10 @@ OK    ninguna casilla del centro tiene dos comandos (0 repetidas)
 OK    Q en el centro encola un aldeano
 OK    Ctrl+1 asigna el grupo
 OK    la fila de grupos muestra el grupo 1
-OK    los aldeanos construyen la casa (17300 ms)
-OK    entra alimento al banco (170)
+OK    los aldeanos construyen la casa (10800 ms)
+OK    entra alimento al banco (190)
 OK    arrastrar coloca una línea de empalizada (6)
-OK    la campana refugia aldeanos (7)
+OK    la campana refugia aldeanos (6)
 OK    el toque de calma los saca (0)
 OK    F5 abre el panel de economía
 OK    el ✕ cierra el panel de economía
@@ -80,7 +80,7 @@ OK    Alt + clic sin aliados no tira bengala
 OK    la casilla del hito muestra cada recurso que falta (2 de 2, [["alimento", "−400"], ["riqueza", "−200"]])
 OK    si falta uno solo, «−40»
 OK    la ayuda dice cuánto falta de cada uno (Faltan 400 de alimento y 200 de riqueza)
-OK    al colocar el hito se ve el aura (Aura: +20 % de recolección de alimento y madera a 12 casillas / En el aura: 5 fuentes de alimento, 4 árboles / )
+OK    al colocar el hito se ve el aura (Aura: +20 % de recolección de alimento y madera a 12 casillas / En el aura: 9 fuentes de alimento, 74 árboles / )
 OK    la ficha del hito en obra dice cuánto falta con 4 (Faltan 0:45 con 4 constructores; esperado 0:45)
 OK    sin constructores, «Parada» (Parada: sin constructores (con uno, 1:52))
 OK    Ctrl + Alt + 8 guarda y Alt + 8 vuelve (30, 24)
@@ -170,24 +170,24 @@ OK    la ficha de la maravilla nombra el hito («Pide el hito Pueblo de misión:
 OK    la ayuda del recurso dice el ingreso por minuto
 OK    hay 2 mercados neutrales en el mapa
 OK    mercado propio puesto
-OK    Mayús + clic derecho en el suelo: punto de paso marcado ((23500, 85500))
-OK    cursor sobre el neutral: ganancia esperada junto al cursor (Ruta a mercado neutral · 81 casillas / ~110 de riqueza por viaje, ~55 por minuto cada uno / )
+OK    Mayús + clic derecho en el suelo: punto de paso marcado ((20500, 86500))
+OK    cursor sobre el neutral: ganancia esperada junto al cursor (Ruta a mercado neutral · 80 casillas / ~108 de riqueza por viaje, ~54 por minuto cada uno / )
 OK    clic derecho en el neutral: ruta abierta (orden 10, destino 268435456)
-OK    la ruta pasa por el punto de paso (23500, 85500)
+OK    la ruta pasa por el punto de paso (20500, 86500)
 OK    el minimapa tiene el botón «Rutas»
 OK    clic en «Rutas»: se ven todas las rutas
-OK    el comerciante carga en el neutral (110 de riqueza)
+OK    el comerciante carga en el neutral (108 de riqueza)
 OK    «Atacan a tus comerciantes»: avisa una vez por ruta (true, false)
-OK    fluidez 2: hay lugar para tres casas ([(32, 23), (24, 30), (13, 23)])
+OK    fluidez 2: hay lugar para tres casas ([(32, 23), (23, 29), (13, 23)])
 OK    fluidez 2: los tres cimientos están puestos
 OK    fluidez 2: dos obras en la cola del aldeano (2)
-OK    fluidez 2: las tres casas se terminan en el orden puesto ([1185, 1186, 1187], puestas [1185, 1186, 1187])
+OK    fluidez 2: las tres casas se terminan en el orden puesto ([1177, 1178, 1179], puestas [1177, 1178, 1179])
 OK    fluidez 2: hay un árbol suelto para el muro
 OK    fluidez 2: el muro dice tramos, costo y cuántos alcanzan (6 tramos · 60 de madera · alcanzan 6)
 OK    fluidez 2: el trazo avisa el hueco antes de soltar (1 hueco: árboles)
-OK    fluidez 2: G marca la puerta en el trazo ((35, 19))
-OK    fluidez 2: el hueco queda marcado ([[33, 19]])
-OK    fluidez 2: aviso del hueco al soltar (Empalizada quedó con 1 hueco (árboles) / )
+OK    fluidez 2: G marca la puerta en el trazo ((36, 31))
+OK    fluidez 2: el hueco queda marcado ([[34, 31]])
+OK    fluidez 2: aviso del hueco al soltar (Empalizada quedó con 1 hueco (árboles) / Rojo · Tawantinsuyu llegó a la edad II / )
 OK    fluidez 2: la puerta quedó en el trazo (puerta)
 OK    fluidez 2: el resto del muro quedó puesto
 OK    fluidez 2: hay un lugar para la granja junto a centro
@@ -198,7 +198,7 @@ OK    fluidez 2: sobre la huella, el cursor es de construir (construir)
 OK    fluidez 2: la huella reconstruye el cimiento
 OK    fluidez 2: el aldeano va a levantarlo
 OK    fluidez 2: botón «Reparar (zona)» en la grilla ()
-OK    fluidez 2: reparar (zona) los manda a lo dañado (1187 en [1185, 1186, 1187])
+OK    fluidez 2: reparar (zona) los manda a lo dañado (1179 en [1177, 1178, 1179])
 OK    fluidez 4: dos ataques en zonas distintas avisan los dos (2 avisos, 2 con lugar)
 OK    fluidez 4: la misma zona no repite enseguida
 OK    fluidez 4: golpe a un edificio avisa como edificio
@@ -214,7 +214,7 @@ OK    fluidez 4: la rueda elige atacar, defender, juntarse, mirar o automática 
 OK    fluidez 4: el filtro de recursos los saca del minimapa (0)
 OK    fluidez 4: el minimapa cambia de tamaño (220 → 280)
 OK    se puede guardar la escaramuza
-OK    guardar en el tick 23 (1 órdenes con clics) y cargar llega al mismo hash
+OK    guardar en el tick 19 (1 órdenes con clics) y cargar llega al mismo hash
 OK    cargar con la foto (.foto) llega al mismo tick y hash sin re-simular
 OK    la pausa ofrece «Guardar partida»
 OK    F11 abre el panel «Mi base»
@@ -222,8 +222,8 @@ OK    «Mi base» cuenta los 20 edificios propios (20)
 OK    el clic en «Mi base» elige la capital
 OK    fluidez 5: Ctrl + clic elige a los 7 guerrero en pantalla
 OK    fluidez 5: patrulla de 3 puntos con Mayús (sigue en el modo: true, ronda de 4)
-OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 1211)
-OK    fluidez 5: el escolta va con la patrulla (a 3984)
+OK    fluidez 5: clic derecho en una unidad propia la escolta (orden 11, sigue a 1205)
+OK    fluidez 5: el escolta va con la patrulla (a 1050)
 OK    fluidez 5: Mayús + mantener entra en la cola (en cola: true, después mantiene: true)
 OK    fluidez 5: números de daño apagados en «aoe4» (false) y prendidos de fábrica (true)
 OK    fluidez 5: ficha compacta (estadísticas 9 → 0, con el aviso de Mayús o Alt)
@@ -269,4 +269,4 @@ OK    pueblos: Intro elige (etiopia)
 OK    pueblos: «al azar» al final
 OK    pueblos: Esc vuelve sin elegir
 AUTOTEST: OK
-Telemetría: /home/humodev/.local/share/godot/app_userdata/Raíces/telemetria/2026-12-11T17-48-11-25855.jsonl
+Telemetría: /home/humodev/.local/share/godot/app_userdata/Raíces/telemetria/2026-12-18T15-05-51-18654.jsonl

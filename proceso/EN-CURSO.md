@@ -2,7 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
-**Última actualización:** 2026-12-11 (mudanza a `/home/humodev/_01_Projects/open-age`)
+**Última actualización:** 2026-12-18 (117 terminada)
 
 **Lista de edificios, hitos y unidades por pueblo** (para buscar imágenes históricas): [`docs/lista-pueblos.md`](../docs/lista-pueblos.md).
 
@@ -10,15 +10,13 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Equipos trabajando
 
-Ninguno: se pararon para mudar el repo (2026-12-11). Dos etapas quedaron a medias en su rama, para retomar:
-
-| Etapa | Rama | Dónde quedó |
+| Etapa | Rama | Dónde está |
 |---|---|---|
-| 117 · Ruido y ritmo | `worktree-agent-af397c2da57779618` | Etapa 1 del plan, la II a 400/200 con el mínimo de la IA y el balance hechos y medidos con la IA normal (180 partidas: los seis entre 45 y 60 %; la II 5:47 → 5:14, primera escaramuza 6:22 → 5:34; hash nuevo 2450488439). Falta el torneo de expertos completo (~5 h; parcial con 36 de 90: carga temprana 77 → 43 %, castillo rápido 27 → 67 %, Kraal 75 → 52 %), la nota de su README (§7) y fusionar `main` |
-| 120 · Retoques | `worktree-agent-ac0ac007ca44243a5` | El código de los ocho retoques está; probados solo T10 (`control_cruza` sin argumentos) y T1 (senderos al minuto 2). Faltan las capturas de después y las pruebas |
+| 120 · Retoques | `worktree-agent-ac0ac007ca44243a5` | En curso (solo imagen e interfaz): los ocho retoques; faltan las capturas de después y las pruebas |
 
 ## Terminadas hoy
 
+- **117 · Ruido y ritmo** ([carpeta](117-ruido-y-ritmo/README.md), D-042): etapa 1 de lo común y lo propio (solo datos), maravillas sin efecto, la II a 400/200 con el mínimo de la IA para subir, y un pase de balance por datos. IA normal: pueblos 22–68 → **45–60 %**, la II 5:47 → 5:14. Expertos (90): estilos **30–63 %** (rush 77 → 43, castillo rápido 27 → 60), pueblos 44–72 % (guaraníes 72 en 18 partidas, a mirar en la etapa 2), Kraal real 75 → 61 %, Wat 0 → 14 %. Hash nuevo **2450488439**, guardado versión 4. Lista para fusionar (2026-12-18).
 - **119 · Presupuesto tardío** ([carpeta](119-presupuesto-tardio/README.md)): minuto 40, preset alto: 4v4 8,7 → 27,8 fps y FFA de 8 6,1 → 35,6 (bajo: 11,9 → 40,1 y 5,8 → 55,4). Las causas: el minimapa esperaba a la simulación cada dos cuadros, las figuras fuera de cuadro proyectaban sombra en 4 cascadas (15,4 M de triángulos de sombra) y el búfer por instancia se llenaba en el FFA. De cerca se ve igual. Prueba nueva `tests/fps_tardio.sh` (falla debajo de 20 fps).
 - **118 · Siluetas** ([carpeta](118-siluetas/README.md)): etapa 3 del plan. Kit de señales por papel en 33 modelos de los seis pueblos y 18 de los rivales (mástil con bandera, fogón, armero, blancos, cerco con bebedero, grúa, pilas de recurso); 11 re-siluetas (4 centros sin anillo, con el centro etíope IV como sala ancha; 4 cuarteles de nave larga; 3 campos de tiro con galpón y patio); modelos para la etapa 2 (campos de tiro de mapuches, Etiopía y Palmares; talleres). **Prueba a ciegas del jugador nuevo: 41 % → 100 %** de los papeles reconocidos. **C-163:** aprobar la hoja de antes y después.
 - **103 · Remontadas** ([carpeta](103-remontadas/README.md), D-041): punto de reunión en todas las dificultades (la tropa llega junta), los pueblos con sigilo se juntan al borde del monte, ninguna IA apunta a un aldeano oculto que no detecta; acoso temprano y retirada solo en difícil y experta (primera escaramuza experta 6:28 → 4:39). Guaraníes 1 → 7 de 30 (23 %): la presión venía de la IA rival; queda para el torneo del hito. Sin cumplir: el de más edad y el de más ejército siguen ganando casi siempre (**C-162**: puntaje del tiempo límite).
