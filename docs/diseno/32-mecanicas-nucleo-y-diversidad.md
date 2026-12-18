@@ -224,7 +224,7 @@ Sin esto, todo lo demás es opinión. Sobre `tools/torneo_estilos.gd` y la telem
 
 - **Índice de diversidad de estrategias (IDE):** entropía normalizada de los ganadores por la combinación *estilo × plan de hitos × forma de terminar* (de 0 a 1). Hoy se puede calcular con los JSON de `proceso/87`.
 - **Planes ganadores por pueblo:** cuántos estilos ganan el 40 % o más con ese pueblo (con al menos 8 partidas).
-- **Formas de terminar:** la parte de sitios, conquista, maravilla, puntaje y rendición. Meta: ninguna pasa del 45 %.
+- **Formas de terminar:** la parte de sitios, conquista, maravilla, puntaje y rendición. Meta: ninguna pasa del 45 %. **Cambio de `proceso/122` (D-044, C-162 c):** los torneos de medición van sin reloj y la IA se rinde como un jugador, así que la rendición es el final normal (en el AoE4, casi todas terminan así). La meta de los 45 % vale para los otros finales (conquista, sitios, maravilla), contados sobre las partidas que no terminan por rendición; el tope de seguridad (90 min) no pasa del 5 %.
 - **Edad contra resultado:** «gana el de más edad» (hoy 48 de 50).
 - **Ritmo 1v1:** subidas, primera escaramuza, primera pelea grande, duración (mediana y rango intercuartil) y forma de terminar, en la misma tabla que el análisis 1v1, §3.4 (con `tools/experta_edades.gd`).
 - **Por mapa:** `--terreno=` en el torneo de estilos, para saber si el estilo que gana cambia con el mapa.
@@ -429,8 +429,8 @@ Torneos **por hito, no por cambio**: cada hito se cierra con un torneo de estilo
 
 **Resultado medible:**
 - en al menos 3 de los 5 mapas, el estilo que más gana es distinto;
-- ninguna forma de terminar pasa del 45 % (hoy sitios 51–61 %);
-- duración: rango intercuartil de 15 minutos o más, con partidas que terminan antes del 25 (hoy casi ninguna: 9 de 180 en `proceso/35`);
+- ninguna forma de terminar pasa del 45 % (hoy sitios 51–61 %), sin contar la rendición, que desde `proceso/122` es el final normal (ver N1);
+- duración, **sin reloj** (`proceso/122`): mediana de 25 a 35 minutos (AoE4: 25–26 en la escalera 1v1, 37 en las partidas profesionales analizadas), rango intercuartil de 15 minutos o más, con partidas que terminan antes del 25 (con el reloj de 30, casi ninguna: 9 de 180 en `proceso/35`), y el tope de 90 en menos del 5 %;
 - IDE: +20 % sobre la línea de base del hito 1.
 
 ## Hito 4 · Pueblos que se juegan distinto (M–L) · N11, N12, N13, N9 (si C-139), N10

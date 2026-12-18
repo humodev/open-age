@@ -72,6 +72,32 @@ def main():
                 row.append("al %d: %s" % (m, pct(ok, n2)))
         if row:
             print("Gana el de más poder " + " · ".join(row))
+        row = []
+        for m in (10, 15, 20):
+            ok = n2 = 0
+            for r in R:
+                if r["fin"]["ganador"] not in (0, 1) or len(r["j"][0]["ejercito"]) <= m or len(r["j"][1]["ejercito"]) <= m:
+                    continue
+                a, b = sum(r["j"][0]["ejercito"][m].values()), sum(r["j"][1]["ejercito"][m].values())
+                if a != b:
+                    n2 += 1
+                    ok += (a > b) == (r["fin"]["ganador"] == 0)
+            if n2:
+                row.append("al %d: %s" % (m, pct(ok, n2)))
+        print("Gana el de más tropa (cantidad) " + " · ".join(row))
+        # Cuando el más chico gana: ¿tenía más poder? (el matiz del autor)
+        ok = n2 = 0
+        for r in R:
+            w = r["fin"]["ganador"]
+            if w not in (0, 1) or len(r["j"][0].get("poder_ejercito", [])) <= 15:
+                continue
+            a = [sum(r["j"][i]["ejercito"][15].values()) for i in (0, 1)]
+            pe = [r["j"][i]["poder_ejercito"][15] for i in (0, 1)]
+            if a[w] < a[1 - w]:
+                n2 += 1
+                ok += pe[w] > pe[1 - w]
+        if n2:
+            print("Ganó con menos tropa al minuto 15: %d partidas; con más poder de ejército en ese minuto: %s" % (n2, pct(ok, n2)))
         # El de más ejército (máximo) y el de más edad al final, para comparar con 117
         for nm, f in (("más ejército (máx.)", lambda r, p: r["j"][p]["ejercito_max"]), ("más edad al final", lambda r, p: r["fin"]["edades"][p])):
             ok = n2 = 0

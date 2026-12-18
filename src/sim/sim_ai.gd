@@ -215,7 +215,7 @@ func think() -> void:
 				centro = e
 			if e.built and (e.def.get("produce", []) as Array).has("aldeano"):
 				centers.append(e)
-	# --- proceso/122 --- antes de todo: sin centro también se rinde (D-043)
+	# --- proceso/122 --- antes de todo: sin centro también se rinde (D-044)
 	if rendirse.mira():
 		return
 	if centro == null:

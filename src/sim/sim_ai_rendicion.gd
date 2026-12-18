@@ -1,6 +1,6 @@
 class_name SimAIRendicion
 extends RefCounted
-## --- proceso/122 --- Rendirse como un jugador (D-043; reglas.ia_rendicion).
+## --- proceso/122 --- Rendirse como un jugador (D-044; reglas.ia_rendicion).
 ## En la escalera y entre profesionales casi nadie juega hasta el último edificio: cuando ve que
 ## no tiene manera de volver, escribe «gg» y abandona. Esta pieza mira cada `cada_s` si la partida
 ## está perdida y, si lo sigue estando `sostenido_s` (por el aguante del estilo) sin que su poder
