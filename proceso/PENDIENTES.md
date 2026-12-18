@@ -2,7 +2,7 @@
 
 Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de orden. Se actualiza cuando una etapa cierra algo o deja algo nuevo. Lo que está en curso va en [`EN-CURSO.md`](EN-CURSO.md); las decisiones del autor, en [`CONSULTAS.md`](CONSULTAS.md).
 
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-18
 
 ## 1. Mecánicas (de `111 · Revisión de mecánicas`)
 
@@ -10,8 +10,8 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 |---|---|---|---|
 | M1 | **Torneo de balance** de lo que cambió hoy: camino por edad (+25 a +45 %, banda ancha, curación en la IV), potirõ (×2,48 con 4), Iglesia, Mocambo de guerra, Remonta, Qollqa, sitios separados (105) y remontadas (103) | M (solo CPU) | — |
 | M2 | **La IA inca casi no usa el camino**: lo traza como conector, no como ruta al frente y a los sitios (2 rutas en 15 min); no repara tramos rotos; el rival nunca los corta | M | — |
-| M3 | **El sigilo es invisible**: ni el dueño ve que su gente está oculta. Un velo sutil sobre la figura | C | — |
-| M4 | Escalinatas del camino en las laderas (III y IV) sin pintar | C | — |
+| M3 | ~~**El sigilo es invisible**: ni el dueño ve que su gente está oculta. Un velo sutil sobre la figura~~ hecho en `120` (velo de hojas, solo dueño y aliados) | C | — |
+| M4 | ~~Escalinatas del camino en las laderas (III y IV) sin pintar~~ hecho en `120` | C | — |
 | M5 | Detalles: `cantidad_pct` solo vale para granjas nuevas; la trepanación no vale con el pisotón ni el daño de área | C | — |
 
 ## 2. Remontadas (de `103`, sin fusionar)
@@ -53,23 +53,23 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 | # | Pendiente | De |
 |---|---|---|
-| T1 | Senderos al minuto 2: se confunden con el pasto gastado del centro | 115 |
-| T2 | Granja: el lindero de cerca parece un murito; en el arrozal la canopia tapa el agua; las matas son tarjetas planas de muy cerca (tef) | 109 |
-| T3 | Granjeros: sin herramienta propia (chakitaqlla, hoz) y se deslizan entre puestos | 109 |
-| T4 | Ariete: de lejos es una caja marrón plana, sin detalle ni paño del equipo | 116 |
+| T1 | ~~Senderos al minuto 2: se confunden con el pasto gastado del centro~~ hecho en `120` | 115 |
+| T2 | ~~Granja: el lindero de cerca parece un murito; en el arrozal la canopia tapa el agua; las matas son tarjetas planas de muy cerca (tef)~~ hecho en `120` | 109 |
+| T3 | ~~Granjeros: sin herramienta propia (chakitaqlla, hoz) y se deslizan entre puestos~~ hecho en `120` | 109 |
+| T4 | ~~Ariete: de lejos es una caja marrón plana, sin detalle ni paño del equipo~~ hecho en `120` | 116 |
 | T5 | ~~Centro etíope IV: chico y alto, se lee como torre~~ hecho en `118` (sala ancha) | 116 |
-| T6 | Andamio chico del recinto de Castilla que no aparece | 114 |
+| T6 | ~~Andamio chico del recinto de Castilla que no aparece~~ hecho en `120` (bajo, a la altura del cerco) | 114 |
 | T7 | Fps de las granjas en preset alto, a medir sin otra ventana en la GPU (en el 4v4 tardío van dentro de los 27,8 fps de `119`) | 109 |
 | T8 | Tira de la tropa que sale y un video con sonido para escuchar la mezcla | 113 |
 | T9 | Torre de Ayutthaya alta y fina; tienda de la alianza estirada; maravillas de ~50 mil triángulos | 100 |
-| T10 | `tests/control_cruza.gd` falla sin argumentos | 104 |
+| T10 | ~~`tests/control_cruza.gd` falla sin argumentos~~ hecho en `120` | 104 |
 
 ## Recomendación de orden
 
 1. **Cerrar el juego primero (sin esperar al autor):** fusionar 103 cuando el arreglo guaraní pase, y correr **M1** (torneo del hito con todo lo de hoy) con un pase de balance que incluya **R4**. Es lo único que dice si lo de hoy dejó el juego parejo.
 2. **En paralelo, lo que no toca la simulación:**
    - **A12** hecho (`119`). Cada etapa de arte corre `tests/fps_tardio.sh` antes de fusionar; si falla, `fps_partida --desglose` dice qué creció.
-   - **Retoques T1–T4, T6, T10 y M3–M4** en una sola etapa chica.
+   - ~~**Retoques T1–T4, T6, T10 y M3–M4** en una sola etapa chica.~~ Hecho en `120`.
    - **A7 + A9** color del equipo y base que crece por edad (ojo: lo que dependa de las siluetas espera a P1).
 3. **Después del torneo:** **M2** (la IA y el camino) y **R3** (micro en la pelea), juntos, porque los dos son la IA de combate.
 4. **Cuando el autor conteste:** P2 y P3 (plan de lo común y lo propio), A13 (voces), A14 (créditos), A15 (tema oscuro).
