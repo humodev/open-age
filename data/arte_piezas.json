@@ -29,6 +29,8 @@
   "inca_4": {"ancho_cm": 150, "borde_cm": 12, "orilla_cm": 700, "orilla_alfa": 0.48, "losa": 1.0},
   "_doc_escombro": "proceso/111: el escombro de un tramo destruido (tierra revuelta, sin unir); un tramo roto (bajo el corte de vida) se pinta como huella de tierra, sin losas.",
   "escombro": {"ancho_cm": 70},
+  "_doc_escalinata": "proceso/120 (M4): las escalinatas del Qhapaq Ñan en las laderas, solo en el empedrado de las edades III y IV (losa ≥ 0,5): gradas a altura constante (siguen las curvas de nivel) donde la pendiente del suelo pasa pendiente_desde_pct (el seno de la inclinación, largo de normal.xz, en %; con 1 − normal.y no aparecían en las cuestas del cerro, que dan menos de 0,08); alto_cm: alto de cada grada (centésimas de casilla); fuerza_pct: cuánto se marca la contrahuella en sombra y el canto. El camino real tenía escalinatas talladas o de lajas en las cuestas (Hyslop [verificar capítulos]).",
+  "escalinata": {"alto_cm": 9, "pendiente_desde_pct": 6, "fuerza_pct": 90},
   "res": 6,
   "empedrado": {"ancho_cm": 104, "borde_cm": 10, "orilla_cm": 300, "orilla_alfa": 0.45},
   "tierra": {"ancho_cm": 64, "borde_cm": 0},

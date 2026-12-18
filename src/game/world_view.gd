@@ -1397,6 +1397,28 @@ static func _silueta(team: Color, margen := 0.35) -> ShaderMaterial:
 	return _siluetas[key]
 
 
+## --- proceso 120 (M3) --- La silueta `sil` (o nada) con el velo del oculto en el pase siguiente.
+static var _velos := {}
+static func _velo(sil: Material) -> Material:
+	var key := sil.get_instance_id() if sil != null else 0
+	if not _velos.has(key):
+		var sg: Dictionary = Overlay.mundo().get("sigilo", {})
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://src/game/shaders/sigilo_velo.gdshader")
+		var c := Color.from_string(str(sg.get("color", "c8f08a")), Color(0.78, 0.94, 0.54))
+		m.set_shader_parameter("color", Vector3(c.r, c.g, c.b))
+		m.set_shader_parameter("alfa", float(sg.get("alfa_pct", 55)) / 100.0)
+		m.set_shader_parameter("borde", float(sg.get("borde", 2.0)))
+		m.set_shader_parameter("manchas", float(sg.get("manchas_cm", 22)) / 100.0)
+		m.set_shader_parameter("velocidad", float(sg.get("velocidad", 0.6)))
+		if sil != null:
+			var d := sil.duplicate() as Material
+			d.next_pass = m
+			m = d
+		_velos[key] = m
+	return _velos[key]
+
+
 static var _models := {} # ruta -> PackedScene (o null si no existe)
 const FIGURE_H := 1.25 # alto de una persona generada, antes de escala_visual.unidad_pct
 const MAQUETA_H := 0.92 # alto de la persona de maqueta (CivMeshes._person: cabeza arriba a 0,92)
@@ -2035,6 +2057,10 @@ func _pintar_caminos(r: Rect2i) -> void:
 		ground_mat.set_shader_parameter("road_joint", Color(String(cc["junta"])))
 		ground_mat.set_shader_parameter("road_earth", Color(String(cc["tierra_color"])))
 		ground_mat.set_shader_parameter("road_kerb", float(cc["empedrado"]["borde_cm"]) / 100.0 * 1.6)
+		var ec: Dictionary = cc.get("escalinata", {}) # --- proceso 120 (M4) --- gradas en las laderas
+		ground_mat.set_shader_parameter("road_escalon", float(ec.get("alto_cm", 9)) / 100.0)
+		ground_mat.set_shader_parameter("road_escalon_desde", float(ec.get("pendiente_desde_pct", 10)) / 100.0)
+		ground_mat.set_shader_parameter("road_escalon_k", float(ec.get("fuerza_pct", 0)) / 100.0)
 	r = r.intersection(Rect2i(0, 0, n, n))
 	var esc: Dictionary = cc.get("escombro", {})
 	# Esqueleto de cada camino del área (y su borde): segmentos del centro a cada vecino unido.
@@ -2535,11 +2561,22 @@ func _foto_unidad(e: SimEntity, v: Dictionary) -> void:
 		v["age"] = edad
 		(body as MeshInstance3D).mesh = unit_mesh_for(e)
 	# Sigilo: las unidades propias escondidas en el monte se ven translúcidas.
-	if e.owner == local and (sim.tick + e.id) % 5 == 0:
+	# --- proceso 120 (M3) --- y con un velo de hojas que tiembla, para el dueño y sus aliados
+	# (nunca el rival: no es del equipo; data/interfaz.json → mundo.sigilo).
+	if (sim.tick + e.id) % 5 == 0 and local >= 0 and e.owner >= 0 and not sim.enemies(local, e.owner):
 		v["hidden"] = sim.mods.is_hidden_now(e)
 	if v.get("hidden", false) != v.get("hidden_drawn", false):
 		v["hidden_drawn"] = v.get("hidden", false)
-		_each_geo(body, func(g: GeometryInstance3D) -> void: g.transparency = 0.45 if v["hidden_drawn"] else 0.0)
+		var sg: Dictionary = Overlay.mundo().get("sigilo", {})
+		var tr := float(sg.get("transparencia_pct", 45)) / 100.0 if v["hidden_drawn"] else 0.0
+		var ov: Material = null
+		if not v.has("asedio"):
+			ov = _silueta(Palette.team(e.owner), maxf(0.35, v["cuad"].s * float(v["cuad"].md["h0"]) * 0.9) if v.get("cuad") != null else 0.35)
+		if v["hidden_drawn"]:
+			ov = _velo(ov)
+		_each_geo(body, func(g: GeometryInstance3D) -> void:
+			g.transparency = tr
+			g.material_overlay = ov)
 	var s: SimEntity = v.get("e")
 	if s == null:
 		s = SimEntity.new()
@@ -3555,6 +3592,7 @@ func _render_anim(e: SimEntity, v: Dictionary, moving: bool, walked: float, delt
 	if (e.id + _anim_frame) % div != 0 and not av.sin_pose():
 		return
 	var t0 := Time.get_ticks_usec()
+	av.sin_espera = v.has("off_granja") # --- proceso 120 (T3) --- los saltos entre hileras, con pasos
 	AldeanoAnimado.actualizar(av, e, foto, moving, av.walk_acc, av.dt_acc, av.golpe, av.recibe, lejos)
 	av.walk_acc = 0.0
 	av.dt_acc = 0.0
@@ -3855,3 +3893,5 @@ func aplicar_suelo_ambiente() -> void:
 	ground_mat.set_shader_parameter("senda_col", Ambiente.col(se.get("color", "ffffff")))
 	ground_mat.set_shader_parameter("senda_k", Ambiente.pct(se.get("fuerza", 0)))
 	ground_mat.set_shader_parameter("senda_umbral", Ambiente.pct(se.get("umbral_suelo", 16)))
+	ground_mat.set_shader_parameter("senda_borde", Ambiente.pct(se.get("borde_pct", 22))) # --- proceso 120 (T1) ---
+	ground_mat.set_shader_parameter("senda_eje", Ambiente.pct(se.get("oscuro_pct", 0)))

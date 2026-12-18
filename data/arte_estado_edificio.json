@@ -4,7 +4,7 @@
     "polvo_cada_pct": 7, "polvo_tam": 0.32,
     "terminar_polvo": 10, "terminar_polvo_tam": 0.5,
     "tierra": { "margen_m": 0.45, "color": "#5b4a36", "color_borde": "#6e5c44", "alfa": 0.85, "puntos": 22, "irregular_pct": 22 },
-    "recintos": { "cerco_hasta_pct": 50, "solape_pct": 30, "andamio_piezas": true },
+    "recintos": { "cerco_hasta_pct": 50, "solape_pct": 30, "andamio_piezas": true, "andamio_sin_piezas": true, "_doc_andamio_sin_piezas": "Proceso 120 (T6): el recinto sin piezas en el patio (la casa colonial de Castilla y Portugal va entera en la utilería) lleva el andamio alrededor del cerco; antes no llevaba ninguno." },
     "piezas_con_andamio": ["torre", "puerta"],
     "andamio": {
       "defecto": "madera",

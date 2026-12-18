@@ -24,6 +24,7 @@ uniform float lejos = 110.0;
 uniform bool al_voleo = false;
 uniform bool agua = false;
 uniform vec3 agua_color : source_color = vec3(0.31, 0.4, 0.31);
+uniform float agua_canopia = 1.0; // --- proceso 120 (T2) --- cuánto tapa la canopia el agua de cerca
 uniform float bordo = 0.14;
 uniform int panos = 2;
 instance uniform float crece = 0.1;
@@ -109,6 +110,9 @@ void fragment() {
 		float dist = length(CAMERA_POSITION_WORLD - wpos);
 		float k_lejos = smoothstep(lejos * 0.55, lejos * 0.95, dist);
 		float cubre = adentro ? canopia * (0.35 + 0.65 * k_lejos) * smoothstep(0.05, 0.6, crece) : 0.0;
+		if (agua) {
+			cubre *= mix(agua_canopia, 1.0, k_lejos); // de cerca se ve el agua entre las matas
+		}
 		vec3 cult = mix(hoja, maduro, madura);
 		bool cortada = fila < cosecha;
 		if (cortada) {

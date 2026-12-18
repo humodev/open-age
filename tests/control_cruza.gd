@@ -6,6 +6,8 @@ extends SceneTree
 ## con lo que da la simulación viva (lo que la simulación acepta al recibir la orden). Ninguna
 ## diferencia; lo que no está guardado se cuenta («no se sabe»: queda como estaba un lote).
 ##   godot --headless --path . -s tests/control_cruza.gd -- --civ=guaranies --terreno=llano --nofog --mute
+## Sin argumentos usa los de arriba (proceso/120): el terreno y la niebla de fábrica dejan todo «no se sabe».
+const POR_DEFECTO := {"civ": "guaranies", "terreno": "llano", "nofog": "1", "mute": "1"}
 
 var main: Node
 var ctrl: Controller
@@ -17,6 +19,8 @@ const R := 6 # casillas alrededor del centro que se prueban (lo guardado cubre C
 
 func _initialize() -> void:
 	main = load("res://src/game/main.tscn").instantiate()
+	# Los del encabezado de base; los de la línea de órdenes los pisan (main._ready los suma encima).
+	main.set("_args", POR_DEFECTO.duplicate())
 	root.add_child(main)
 	_run.call_deferred()
 	create_timer(400.0).timeout.connect(func() -> void:
