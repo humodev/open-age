@@ -374,7 +374,8 @@ func _info_mapa() -> void:
 	else:
 		var b := str(cfg.get("bioma", ""))
 		var bd: Dictionary = _data.reglas.get("biomas", {}).get(b, {})
-		t += "  Bioma: " + ("al azar, el de alguno de los pueblos." if b == "" else "%s, %s" % [bd.get("nombre", b), str(bd.get("descripcion", "")).to_lower()])
+		var azar_b := "al azar, cualquiera de los cinco (sale en la receta)." if td.has("megaazar") else "al azar, el de alguno de los pueblos." # --- megaazar ---
+		t += "  Bioma: " + (azar_b if b == "" else "%s, %s" % [bd.get("nombre", b), str(bd.get("descripcion", "")).to_lower()])
 	_mapa_info.text = t
 
 

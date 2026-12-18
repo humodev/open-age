@@ -117,6 +117,8 @@ func _draw() -> void:
 		C.text(self, o + Vector2(32 + hw + 28, 52), festejo, 28, Palette.UI_ACCENT.lightened(0.25 * glow), true)
 	var secs: int = datos.now_s()
 	var sub := "Duración %s · mapa %s" % [C.fmt_time(secs), sim.terrain]
+	if not sim.mega.is_empty(): # --- megaazar (proceso/123) --- la receta que tocó
+		sub = "Duración %s · %s" % [C.fmt_time(secs), sim.mega["texto"]]
 	if winner >= 0 and winner != hud.local:
 		sub += " · ganó %s" % _winner_name(winner) # --- equipos ronda 3 ---
 	C.text(self, o + Vector2(36, 86), sub, 15, Palette.UI_DIM)

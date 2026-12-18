@@ -15,6 +15,10 @@ extends SceneTree
 ## Uso: godot --headless --path . -s tests/mapas_validos.gd -- [--semillas=3] [--mapas=pampa,cerro]
 ##   [--biomas=andino] [--jugadores=2,3,4,5,6,7,8] [--clasicos] (solo la regla de los sitios en los
 ##   mapas de antes, 2 a 8 jugadores)
+##   [--megaazar[=megaazar,megaazar_tierra]] [--semillas=300] [--desde=0] (--- megaazar, proceso/123 ---
+##   las tiradas del Megaazar: cada semilla con 2 a 8 jugadores por turno, el bioma de la receta, y al
+##   final el reparto de las recetas; en la versión de tierra, además, que el agua honda no obligue a
+##   rodeos: el camino entre bases con el agua y como si fuera tierra no difiere más que TOL_RODEO)
 
 ## Un solo pueblo para todos: se mide el mapa, no lo propio de cada pueblo (los guaraníes traen más
 ## caza y ningún rebaño; Ayutthaya, su khlong).
@@ -33,6 +37,11 @@ var solo_sitios := false
 const NP_ESTRICTOS := [2, 4, 8]
 var avisar := false
 var avisos := 0
+## --- megaazar (proceso/123) ---
+const TOL_RODEO := 25 # % de rodeo que el agua honda puede imponer entre bases en el Megaazar de tierra
+var mega_mode := false
+var mega_stats := {} # "rasgo=opción" -> veces; "_recetas" -> {texto: veces}; "_intentos" -> {n: veces}
+var mega_rodeo := 0
 
 
 ## Edificios que tiran, de data: por pueblo, su alcance más las mejoras de alcance de edificios
@@ -125,11 +134,22 @@ func _init() -> void:
 				bios = Array(kv[1].split(","))
 			"jugadores":
 				nps = Array(kv[1].split(",")).map(func(x: String) -> int: return int(x))
+			"megaazar":
+				mega_mode = true
+				maps = ["megaazar", "megaazar_tierra"] if kv.size() < 2 else Array(kv[1].split(","))
+				bios = [""]
+				if not Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--semillas")):
+					seeds = 300
+			"desde":
+				mega_desde = int(kv[1])
 			"clasicos":
 				solo_sitios = true
 				maps = (data.reglas["terrenos"] as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("_") and not data.reglas["terrenos"][k].has("forma"))
 				bios = [""]
 	print("mapa        jug  partidas  caminos(peor %)  rival(peor %)  sitios n  centro(peor %)  sitio cerca(peor %)  recursos a 30 (peor %)  medio (vetas, piedra+arcilla por jugador)  inalcanzables  ms  | sitio-sitio min (cas.)  sitio-capital min (cas.)  cubre max  sitios en orden (peor %)")
+	if mega_mode:
+		_mega_run(maps, seeds)
+		return
 	for m in maps:
 		for np in nps:
 			var agg := {"sep": 1 << 30, "cap": 1 << 30, "cubre": 0, "orden": 0, "n": 0, "camino": 0, "rival": 0, "centro": 0, "cerca": 0, "sitios": [], "res": {}, "medio_n": 1 << 30, "medio_amt": 1 << 30, "inal": 0, "ms": 0}
@@ -143,6 +163,111 @@ func _init() -> void:
 			print("%-11s %3d  %8d  %15d  %13d  %8s  %14d  %19d  %s  %d vetas, %d  %13d  %d" % [m, np, agg["n"], agg["camino"], agg["rival"], "/".join(PackedStringArray((agg["sitios"] as Array).map(func(x: int) -> String: return str(x)))), agg["centro"], agg["cerca"], ", ".join(PackedStringArray(rs)), agg["medio_n"], agg["medio_amt"], agg["inal"], agg["ms"] / maxi(1, agg["n"])] + "  | %5.1f  %5.1f  %d  %d" % [int(agg["sep"]) / 1000.0 if int(agg["sep"]) < (1 << 30) else 0.0, int(agg["cap"]) / 1000.0, agg["cubre"], agg["orden"]])
 	print("MAPAS VALIDOS: ", "OK" if fails == 0 else "%d problemas" % fails, " (%d avisos con 3, 5, 6 o 7 jugadores fuera de los sitios)" % avisos if avisos > 0 else "")
 	quit(0 if fails == 0 else 1)
+
+
+var mega_desde := 0
+
+
+## --- megaazar --- Cada mapa (versión) con `seeds` semillas; la semilla k juega con 2 + k % 7
+## jugadores. Una línea por tirada con problemas y, al final, por versión y cantidad de jugadores, lo
+## mismo que en los mapas con pregunta; después el reparto de las recetas.
+func _mega_run(maps: Array, seeds: int) -> void:
+	var t0 := Time.get_ticks_msec()
+	for m in maps:
+		var by_np := {}
+		for k in range(mega_desde, mega_desde + seeds):
+			var np := 2 + k % 7
+			if not by_np.has(np):
+				by_np[np] = {"sep": 1 << 30, "cap": 1 << 30, "cubre": 0, "orden": 0, "n": 0, "camino": 0, "rival": 0, "centro": 0, "cerca": 0, "sitios": [], "res": {}, "medio_n": 1 << 30, "medio_amt": 1 << 30, "inal": 0, "ms": 0}
+			var before := fails + avisos
+			var sd := 9000 + k * 37 + (11 if str(m) == "megaazar_tierra" else 0)
+			_one(str(m), "", np, sd, by_np[np])
+			if fails + avisos > before:
+				print("   (%s %dj semilla %d: %s)" % [m, np, sd, mega_last])
+			Sim.soltar_todas()
+		for np in [2, 3, 4, 5, 6, 7, 8]:
+			if not by_np.has(np):
+				continue
+			var agg: Dictionary = by_np[np]
+			var rs := []
+			for k in ["comida", "roca", "riqueza", "arbol"]:
+				rs.append("%s %d" % [k, int(agg["res"].get(k, 0))])
+			print("%-16s %3d  %8d  %15d  %13d  %8s  %14d  %19d  %s  %d vetas, %d  %13d  %d" % [m, np, agg["n"], agg["camino"], agg["rival"], "/".join(PackedStringArray((agg["sitios"] as Array).map(func(x: int) -> String: return str(x)))), agg["centro"], agg["cerca"], ", ".join(PackedStringArray(rs)), agg["medio_n"], agg["medio_amt"], agg["inal"], agg["ms"] / maxi(1, agg["n"])] + "  | %5.1f  %5.1f  %d  %d" % [int(agg["sep"]) / 1000.0 if int(agg["sep"]) < (1 << 30) else 0.0, int(agg["cap"]) / 1000.0, agg["cubre"], agg["orden"]])
+	print("RECETAS (rasgo=opción: tiradas, por versión)")
+	var keys: Array = mega_stats.keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
+	keys.sort()
+	for k: String in keys:
+		print("  %-34s %s" % [k, str(mega_stats[k])])
+	var rec: Dictionary = mega_stats.get("_recetas", {})
+	var top := 0
+	for k: String in rec:
+		top = maxi(top, int(rec[k]))
+	print("Recetas distintas: %d de %d tiradas (la que más se repite: %d veces)" % [rec.size(), int(mega_stats.get("_n", 0)), top])
+	print("Recetas sorteadas por tirada (1 = la primera pasó): %s; de respaldo: %d" % [str(mega_stats.get("_intentos", {})), int(mega_stats.get("_respaldo", 0))])
+	print("Rodeo máximo por agua honda en la versión de tierra: %d %%" % mega_rodeo)
+	print("Tiempo: %d s" % ((Time.get_ticks_msec() - t0) / 1000))
+	print("MAPAS VALIDOS: ", "OK" if fails == 0 else "%d problemas" % fails, " (%d avisos con 3, 5, 6 o 7 jugadores fuera de los sitios)" % avisos if avisos > 0 else "")
+	quit(0 if fails == 0 else 1)
+
+
+var mega_last := ""
+
+
+func _mega_count(s: Sim) -> void:
+	var ver := str(s.mega.get("version", "?"))
+	mega_last = str(s.mega.get("texto", ""))
+	for r: String in s.mega.get("elegidas", {}):
+		var key := "%s=%s" % [r, s.mega["elegidas"][r]]
+		if not mega_stats.has(key):
+			mega_stats[key] = {}
+		mega_stats[key][ver] = int(mega_stats[key].get(ver, 0)) + 1
+	var bk := "bioma=" + s.biome
+	if not mega_stats.has(bk):
+		mega_stats[bk] = {}
+	mega_stats[bk][ver] = int(mega_stats[bk].get(ver, 0)) + 1
+	var rec: Dictionary = mega_stats.get("_recetas", {})
+	var rk := ver + " " + JSON.stringify(s.mega.get("elegidas", {}))
+	rec[rk] = int(rec.get(rk, 0)) + 1
+	mega_stats["_recetas"] = rec
+	var it: Dictionary = mega_stats.get("_intentos", {})
+	var ni := int(s.mega.get("intentos", 0))
+	it[ni] = int(it.get(ni, 0)) + 1
+	mega_stats["_intentos"] = it
+	mega_stats["_n"] = int(mega_stats.get("_n", 0)) + 1
+	if bool(s.mega.get("respaldo", false)):
+		mega_stats["_respaldo"] = int(mega_stats.get("_respaldo", 0)) + 1
+	if s.terrain == "megaazar_tierra" and str(s.mega["elegidas"].get("agua", "")) == "islas":
+		_bad("megaazar_tierra con islas")
+
+
+## Megaazar de tierra: el agua honda no obliga a rodeos. Camino medio entre bases, con el agua
+## y como si fuera tierra (los vados ya se pisan).
+func _mega_detour(s: Sim, tag: String) -> void:
+	var map := s.map
+	var n := map.n
+	var np := s.players.size()
+	var worst := 0
+	for pid in np:
+		var cap: SimEntity = null
+		for e in s.buildings_of(pid):
+			if e.capital:
+				cap = e
+		var f1 := _field(map, _ring(map, cap))
+		var f2 := _field(map, _ring(map, cap), true)
+		for q in np:
+			if q == pid:
+				continue
+			var cq: SimEntity = null
+			for e in s.buildings_of(q):
+				if e.capital:
+					cq = e
+			var a := _at(f1, _ring(map, cq), n)
+			var b := _at(f2, _ring(map, cq), n)
+			if a > 0 and b > 0:
+				worst = maxi(worst, (a - b) * 100 / b)
+	mega_rodeo = maxi(mega_rodeo, worst)
+	if worst > TOL_RODEO:
+		_bad("%s: el agua honda obliga a un rodeo de %d %% entre bases" % [tag, worst])
 
 
 func _bad(msg: String) -> void:
@@ -165,7 +290,11 @@ func _one(m: String, b: String, np: int, seed_v: int, agg: Dictionary) -> void:
 	if solo_sitios:
 		_separation(s, tag, agg, [])
 		return
-	if s.terrain != m or s.biome != b:
+	if mega_mode:
+		_mega_count(s)
+		if s.terrain == "megaazar_tierra":
+			_mega_detour(s, tag)
+	elif s.terrain != m or s.biome != b:
 		_bad("%s: salió %s/%s" % [tag, s.terrain, s.biome])
 	var map := s.map
 	var n := map.n
@@ -381,7 +510,7 @@ func _at(f: PackedInt32Array, tiles: Array[Vector2i], n: int) -> int:
 
 ## Dijkstra octil (10 de lado, 14 en diagonal, sin cortar esquinas como el A* del juego) desde
 ## varias casillas. -1 donde no se llega.
-func _field(map: SimMap, src: Array[Vector2i]) -> PackedInt32Array:
+func _field(map: SimMap, src: Array[Vector2i], water_ok := false) -> PackedInt32Array:
 	var n := map.n
 	var dist := PackedInt32Array()
 	dist.resize(n * n)
@@ -407,10 +536,10 @@ func _field(map: SimMap, src: Array[Vector2i]) -> PackedInt32Array:
 			for d: Vector2i in dirs:
 				var qx := x + d.x
 				var qy := y + d.y
-				if not map.in_bounds(qx, qy) or map.is_solid(qx, qy):
+				if not map.in_bounds(qx, qy) or _blk(map, qx, qy, water_ok):
 					continue
 				var diag := d.x != 0 and d.y != 0
-				if diag and (map.is_solid(x + d.x, y) or map.is_solid(x, y + d.y)):
+				if diag and (_blk(map, x + d.x, y, water_ok) or _blk(map, x, y + d.y, water_ok)):
 					continue
 				var nd := cur + (14 if diag else 10)
 				var j := qy * n + qx
@@ -422,6 +551,13 @@ func _field(map: SimMap, src: Array[Vector2i]) -> PackedInt32Array:
 					left += 1
 		cur += 1
 	return dist
+
+
+## Sólida para el campo de distancias; con `water_ok`, el agua honda cuenta como tierra (megaazar).
+static func _blk(map: SimMap, x: int, y: int, water_ok: bool) -> bool:
+	if not map.is_solid(x, y):
+		return false
+	return not (water_ok and map.water[y * map.n + x] == 1)
 
 
 func _flood(map: SimMap, a: Vector2i) -> PackedByteArray:

@@ -53,6 +53,7 @@ func _init() -> void:
 		["guaranies", "mapuches", "pampa", ""], ["etiopia", "ayutthaya", "llano", ""],
 		["tawantinsuyu", "palmares", "", ""], ["adal", "guaranies", "cerro", ""],
 		["palmares", "tupies", "pampa", "mapuche"], ["mapuches", "etiopia", "vados", ""],
+		["etiopia", "palmares", "megaazar", ""], ["guaranies", "mapuches", "megaazar_tierra", ""], # --- megaazar (proceso/123) ---
 	]:
 		var om := {"civs": [caso[0], caso[1]], "terreno": caso[2], "equipos": [0, 1]}
 		if caso[3] != "":
@@ -63,6 +64,20 @@ func _init() -> void:
 		var mm := Guardado.meta_escaramuza(5150, om, [1], {"1": {"dificultad": "normal", "estilo": aim.style_key if aim.style_key != "" else aim.personality}})
 		_ordenes(am, 600)
 		_comparar("%s en %s%s" % [caso[0], am.terrain, (" (" + am.biome + ")") if am.biome != "" else ""], am, 600, mm, 1200)
+
+	# 6b. --- megaazar (proceso/123) --- La receta sale entera de la semilla: armada dos veces, la
+	# misma receta (y con 6 jugadores también).
+	for t in ["megaazar", "megaazar_tierra"]:
+		for np in [2, 6]:
+			var oo := {"civs": ["etiopia", "palmares", "mapuches", "guaranies", "adal", "tupies"].slice(0, np), "terreno": t}
+			var a1 := Sim.new(8123, np, null, oo)
+			var a2 := Sim.new(8123, np, null, oo)
+			var same: bool = a1.mega.get("texto", "") == a2.mega.get("texto", "") and a1.state_hash() == a2.state_hash() and a1.mega.get("texto", "") != ""
+			print("  %s receta %s %dj: %s" % ["OK" if same else "FALLA", t, np, a1.mega.get("texto", "")])
+			if not same:
+				_fallas += 1
+			a1.soltar()
+			a2.soltar()
 
 	# 7. --- proceso/102 --- Fotos en medio de lo de proceso/97: gente en el adarve con un ariete
 	# en la puerta, obras de asedio de campo a medio armar, una carga en carrera y una antorcha.

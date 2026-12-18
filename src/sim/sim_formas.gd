@@ -240,6 +240,13 @@ func _seam_pts(pct: int, side: int = 0) -> Array:
 
 ## Relieve, agua y peñas de la forma; deja el monte para `plant` (después de los recursos).
 func carve() -> void:
+	sculpt()
+	apply()
+
+
+## Lo mismo, sin tocar la grilla: queda en hgt, wat, rck, wood y keep (--- megaazar --- así la
+## receta se prueba con `consistent` antes de ponerla, y si no pasa se sortea otra).
+func sculpt() -> void:
 	_geometry()
 	var nn := n * n
 	var claro := int(fd.get("claro_base", 220))
@@ -260,6 +267,8 @@ func carve() -> void:
 			_monte()
 		"riqueza":
 			_riqueza(at, at_pct)
+		"mega":
+			_mega(at, at_pct) # --- megaazar (proceso/123) ---
 	# Claros: sitios, bases y la subida de cada base al centro (adelante, a menos de `eje` del eje):
 	# sin ella, un manchón de monte o una peña que por el redondeo cerraba la cuña de una base y no
 	# la de otra mandaba a esa base a dar toda la vuelta (Cerro con 8: de 95 a 336 casillas).
@@ -305,7 +314,11 @@ func carve() -> void:
 			wat[idx] = mini(wat[idx], 2)
 			rck[idx] = 0
 			wood[idx] = mini(wood[idx], 30)
-	# A la grilla: alturas, agua y peñas.
+
+
+## A la grilla: alturas, agua y peñas.
+func apply() -> void:
+	var nn := n * n
 	for idx in nn:
 		map.height[idx] = hgt[idx]
 	for idx in nn:
@@ -532,6 +545,375 @@ func _riqueza(at: Dictionary, at_pct: int) -> void:
 		if dcw >= mes + 30 and _nz(idx, 8, sd3) > int(mt.get("umbral", 690)):
 			wood[idx] = _wood(int(mt.get("densidad", 72)))
 		_back(idx, at, at_pct)
+
+
+# ---------------------------------------------------------------- Megaazar
+
+## --- megaazar (proceso/123) --- Radio (décimas) de lo que ocupa el centro: la falda del cerro o
+## el borde de la hoya; 0 si el centro es llano. El agua y el monte cerrado empiezan más afuera.
+func center_feature_r() -> int:
+	var cer: Dictionary = fd.get("cerro", {})
+	if not cer.is_empty():
+		return R * int(cer.get("cima_pct", 16)) / 100 + int(cer.get("anillo", 50)) + int(cer.get("falda", 70))
+	var ho: Dictionary = fd.get("hoya_centro", {})
+	if not ho.is_empty():
+		return R * int(ho.get("hoya_pct", 34)) / 100 + int(ho.get("meseta", 66))
+	return 0
+
+
+## La receta sorteada (Sim._mega_roll) armada con las piezas de los cinco mapas, todas en el marco
+## de cada base: centro (cerro, hoya o llano), agua (arroyos, río con vados, islas), relieve, monte
+## (isletas, murallas con picadas, galería), peñas (peñascos, crestas) y lagunas. Cada pieza está
+## si su clave está en la forma.
+func _mega(at: Dictionary, at_pct: int) -> void:
+	var cer: Dictionary = fd.get("cerro", {})
+	var hoc: Dictionary = fd.get("hoya_centro", {})
+	var ar: Dictionary = fd.get("arroyo", {})
+	var rio: Dictionary = fd.get("rio", {})
+	var isl: Dictionary = fd.get("islas", {})
+	var mur: Dictionary = fd.get("murallas", {})
+	var gal: Dictionary = fd.get("galeria", {})
+	var cre: Dictionary = fd.get("crestas", {})
+	var mt: Dictionary = fd.get("monte", {})
+	var feat := center_feature_r()
+	# Cerro
+	var top := R * int(cer.get("cima_pct", 16)) / 100
+	var mid := top + int(cer.get("anillo", 50))
+	var foot := mid + int(cer.get("falda", 70))
+	var cth := int(cer.get("grosor", 15))
+	var ramp := int(cer.get("rampa", 46)) / 2
+	var seam_ramps := two and bool(cer.get("rampas_costura_2j", false))
+	# Hoya
+	var hoya := R * int(hoc.get("hoya_pct", 34)) / 100
+	var mes := hoya + int(hoc.get("meseta", 66))
+	var hth := int(hoc.get("grosor", 15))
+	var hpw := int(hoc.get("paso", 44)) / 2
+	# Agua por las costuras: río (o los brazos entre islas) desde `start`, con vados.
+	var wd: Dictionary = rio if not rio.is_empty() else isl
+	var w := int(wd.get("ancho", 0)) / 2
+	var aw := int(ar.get("ancho", 0)) / 2
+	var start := 0
+	var ring := 0
+	var ring_w := 0
+	var ring_ford := int(isl.get("vado_eje", 34))
+	if not rio.is_empty():
+		start = R * int(rio.get("desde_pct", 0)) / 100
+		if feat > 0:
+			start = maxi(start, feat + 30)
+	if not isl.is_empty():
+		ring = maxi(R * int(isl.get("foso_pct", 40)) / 100, feat + 50)
+		ring_w = int(isl.get("foso", 44)) / 2
+		start = ring
+	var isl_c := 0
+	var ford_c := 0
+	if w > 0 and start == 0:
+		# Río hasta el centro: isla al medio y vado alrededor, como Río con vados (con muchas bases
+		# los ríos se juntan cerca del centro y el vado tiene que pasar de donde se juntan).
+		var chord := _len10(seams[0] - seams[1 % seams.size()]) / 5
+		var merge := (w + 10) * 2000 / maxi(1, chord)
+		isl_c = maxi(int(rio.get("isla_centro", 58)), (center_r() + 3) * 10)
+		ford_c = maxi(int(rio.get("vado_centro", 84)), maxi(merge + 30, isl_c + 26))
+	var fords: Array = []
+	var ford_r: Array = []
+	crossings = [Vector2i(cen, cen)]
+	for vd: Dictionary in wd.get("vados", []):
+		for p in _seam_pts(_with_site(vd)):
+			fords.append(p)
+			ford_r.append(int(vd["radio"]))
+			crossings.append(p)
+	var lakes: Array = []
+	var lake_r: Array = []
+	for lk: Dictionary in fd.get("lagunas", []):
+		for p in _seam_pts(_with_site(lk)):
+			lakes.append(p)
+			lake_r.append(int(lk["radio"]))
+	var groves: Array = fd.get("isletas", [])
+	var crag := int(fd.get("penascos", 0))
+	var wline := w if w > 0 else aw # la orilla para la galería
+	var mpw := int(mur.get("picada", 34)) / 2
+	var mring := R * site_pct / 100
+	var mcc := maxi(int(mur.get("claro_centro", 100)), feat + 20)
+	var mdens := _wood(int(mur.get("densidad", 80)))
+	for idx in n * n:
+		var dc := g_dc[idx]
+		var ds := g_ds[idx]
+		var u := dc * 100 / R
+		var h := _lomas(idx)
+		var wt := 0
+		# Centro: cerro de tres niveles con una subida por base, u hoya con barrancas y pasos.
+		if not cer.is_empty() and dc < foot + 60:
+			var dcw := dc + (_nz(idx, 5, sd2) - 500) * 26 / 1000
+			var in_ramp := g_sd[idx] < ramp or (seam_ramps and ds < ramp)
+			if dcw < foot:
+				h = 3 if dcw < top else (2 if dcw < mid else 1)
+			if not in_ramp:
+				if dcw >= top and dcw < top + cth:
+					rck[idx] = 1
+				elif dcw >= mid and dcw < mid + cth - 4 and _nz(idx, 4, sd3 + 3) > 420:
+					rck[idx] = 1
+			elif dc < foot + 30:
+				keep[idx] = 1
+		if not hoc.is_empty() and dc < mes + 40:
+			var dcw := dc + (_nz(idx, 5, sd2) - 500) * 24 / 1000
+			var pass_ := g_sd[idx] < hpw or ds < hpw
+			if dcw < hoya:
+				h = 0
+			elif dcw < mes:
+				h = 2 if dcw < mes - 30 else 1
+				if dcw < hoya + hth and not pass_:
+					rck[idx] = 1
+			if pass_ and dcw < mes + 20:
+				keep[idx] = 1
+				h = mini(h, 1)
+		# Arroyos: agua baja por las costuras (se vadea, no se edifica).
+		if aw > 0:
+			if ds < aw and u >= int(ar.get("desde_pct", 30)) and u <= int(ar.get("hasta_pct", 160)):
+				wt = 2
+				h = 0
+			elif ds < aw + 25:
+				h = 0
+		# Río o brazos entre islas por las costuras, desde `start`.
+		var dcross := dc
+		if w > 0:
+			var dw := ds + (_nz(idx, 4, sd2) - 500) * 10 / 1000
+			if dw < w and dc >= start:
+				wt = 1
+			if dw < w + 34 and dc >= start - 34:
+				h = 0
+			if start == 0:
+				if dc < isl_c:
+					wt = 0
+					h = 1
+				elif dc < ford_c and wt == 1:
+					wt = 2
+			for k in fords.size():
+				var d := _dist_any(idx, [fords[k]])
+				dcross = mini(dcross, d)
+				if d < ford_r[k] and wt == 1:
+					wt = 2
+				# Las orillas del vado, sin monte ni peñas: con monte cerrado y el mercado neutral
+				# junto al vado de afuera, unas bases cruzaban y otras daban la vuelta (8 jugadores:
+				# 822 contra 1012 al vecino).
+				if d < ford_r[k] + int(wd.get("orilla_vado", 40)):
+					keep[idx] = 1
+		# Islas: foso alrededor del centro con un vado (bajío) en el eje de cada base.
+		if ring > 0:
+			var dr := absi(dc + (_nz(idx, 4, sd2 + 2) - 500) * 10 / 1000 - ring)
+			if dr < ring_w:
+				wt = 2 if g_sd[idx] < ring_ford and g_fw[idx] > 0 else 1
+				h = 0
+			elif dr < ring_w + 30:
+				h = mini(h, 1)
+		# Lagunas sobre las costuras.
+		for k in lakes.size():
+			var rr: int = lake_r[k] + (_nz(idx, 4, sd2) - 500) * 14 / 1000
+			if _dist(idx, lakes[k]) < rr:
+				wt = 1
+		# Monte: isletas en el marco de la base, manchones sueltos, murallas con picadas, galería.
+		for gv: Dictionary in groves:
+			var gx := R * int(gv["adelante_pct"]) / 100
+			var gy := R * int(gv["costado_pct"]) / 100
+			var dx := g_fw[idx] - gx
+			var dy := g_sd[idx] - gy
+			var rg := int(gv["radio"]) + (_nz(idx, 3, sd3) - 500) * 12 / 1000
+			if dx * dx + dy * dy < rg * rg:
+				wood[idx] = _wood(88)
+		if not mt.is_empty() and dc >= feat + 40 and _nz(idx, 8, sd3) > int(mt.get("umbral", 660)):
+			wood[idx] = maxi(wood[idx], _wood(int(mt.get("densidad", 72))))
+		if not mur.is_empty() and dc >= feat:
+			var wob := (_nz(idx, 4, sd2) - 500) * 12 / 1000
+			if (g_sd[idx] + wob < mpw and g_fw[idx] > 0) or absi(dc - mring + wob) < mpw or dc < mcc:
+				keep[idx] = 1
+				h = mini(h, 1)
+			else:
+				var v := _nz(idx, 6, sd3)
+				wood[idx] = 0 if v < 230 else (mdens * 70 / 100 if v < 330 else mdens)
+		if not gal.is_empty() and wt == 0 and wline > 0 and dc >= maxi(start, feat + 20):
+			if ds >= wline + 6 and ds < wline + int(gal.get("ancho", 46)) and dcross > int(gal.get("lejos_cruce", 115)) and _nz(idx, 5, sd3) > 360:
+				wood[idx] = maxi(wood[idx], _wood(int(gal.get("densidad", 62))))
+		# Peñas: peñascos sueltos o crestas a los dos lados de cada costura, cortadas.
+		if crag > 0 and wt == 0 and _nz(idx, 4, sd2 + 7) > crag and ds > 60 and u > 30 and u < 125 and dc >= feat:
+			rck[idx] = 1
+		if not cre.is_empty() and wt == 0 and dc >= feat + 30:
+			var ld := int(cre.get("lado", 70))
+			var gr := int(cre.get("grosor", 12)) / 2
+			if absi(ds - ld) < gr and u >= int(cre.get("desde_pct", 50)) and u <= int(cre.get("hasta_pct", 118)) and dcross > int(cre.get("lejos_cruce", 120)) and _nz(idx, 4, sd3) > int(cre.get("umbral", 400)):
+				rck[idx] = 1
+		if wt == 1 or keep[idx] != 0: # agua honda y claros (subidas, pasos, picadas, orillas de los vados)
+			rck[idx] = 0
+			wood[idx] = 0
+		if wt == 1:
+			h = 0
+		wat[idx] = wt
+		hgt[idx] = h
+		_back(idx, at, at_pct)
+	if not cer.is_empty():
+		for idx in n * n:
+			if g_dc[idx] < 40:
+				rck[idx] = 0
+				hgt[idx] = 3
+
+
+## Trazo de cada río para la imagen (la corriente va del borde hacia adentro), como en Río con
+## vados; no es estado. Se pone con la receta ya elegida.
+func trace_rivers() -> void:
+	var rio: Dictionary = fd.get("rio", {})
+	if rio.is_empty() and fd.get("islas", {}).is_empty():
+		return
+	var start := R * int(rio.get("desde_pct", 0)) / 100 if not rio.is_empty() else 0
+	for s in seams:
+		var path: Array[Vector2i] = []
+		var k := R * 2 * 2 / 10
+		while k > start * 2 / 10:
+			var p := Vector2i(cen, cen) + Vector2i(s.x * k / 1000, s.y * k / 1000)
+			var t := Vector2i(p.x / 2, p.y / 2)
+			if map.in_bounds(t.x, t.y) and (path.is_empty() or path[-1] != t):
+				path.append(t)
+			k -= 2
+		if path.size() > 1:
+			sim.rivers.append(path)
+
+
+## --- megaazar --- ¿La receta esculpida es justa? Antes de poner nada en la grilla: desde cada
+## base (por lo que no es agua honda ni peña) se llega a las demás bases, al centro y a cada sitio
+## de las costuras; y el camino al centro, al sitio más cercano y el medio a las demás bases no
+## difieren entre la mejor y la peor base más que `tol_path` / `tol_site` %. Caminos octiles, como el
+## validador (el monte todavía no está y deja picadas).
+func consistent(tol_path: int, tol_site: int) -> bool:
+	var nn := n * n
+	var ok := PackedByteArray()
+	ok.resize(nn)
+	for idx in nn:
+		ok[idx] = 1 if wat[idx] != 1 and rck[idx] == 0 else 0
+		# El monte planeado, como lo va a plantar `plant` (sin el aire alrededor de lo que todavía
+		# no está ni las picadas que abre): con 8 bases, río y monte cerrado, tres bases tenían al
+		# vecino a 1012 y las demás a 822 por árboles que el redondeo dejaba de un lado del vado.
+		var d := int(wood[idx])
+		if d > 0 and keep[idx] == 0 and wat[idx] == 0 and Sim._lattice(g_fw[idx] / 10 + 400, g_sd[idx] / 10 + 400, sd1 + 11) % 100 < d:
+			ok[idx] = 0
+	var bt: Array[Vector2i] = []
+	for b in bc:
+		bt.append(Vector2i(b.x / 2, b.y / 2))
+	var st: Array[Vector2i] = []
+	if site_pct > 0:
+		for j in seams.size():
+			var p := seam_point(j, site_pct)
+			st.append(Vector2i(p.x / 2, p.y / 2))
+	var cen_t := Vector2i(cen / 2, cen / 2)
+	var to_c: Array = []
+	var to_s: Array = []
+	var to_b: Array = []
+	var to_r: Array = [] # la base vecina más cerca
+	# Cada camino se divide por la distancia octil en línea recta (milésimas): lo que se mide es
+	# cuánto rodeo pone el terreno, no el redondeo de dónde cae cada base en el círculo (con 5
+	# bases, en llano, el centro ya queda a 672 de una y a 740 de otra).
+	for i in bt.size():
+		var dist := _bfs(ok, bt[i])
+		var dcn := _near(dist, cen_t)
+		if dcn < 0:
+			return false
+		to_c.append(dcn * 1000 / maxi(1, _oct(bt[i], cen_t)))
+		var best := 1 << 30
+		var best_o := 1
+		for t in st:
+			var d := _near(dist, t)
+			if d < 0:
+				return false
+			if d < best:
+				best = d
+				best_o = maxi(1, _oct(bt[i], t))
+		if not st.is_empty():
+			to_s.append(best * 1000 / best_o)
+		var tot := 0
+		var near := 1 << 30
+		for j in bt.size():
+			if j != i:
+				var d := _near(dist, bt[j])
+				if d < 0:
+					return false
+				tot += d * 1000 / maxi(1, _oct(bt[i], bt[j]))
+				near = mini(near, d)
+		to_b.append(tot / maxi(1, bt.size() - 1))
+		to_r.append(near)
+	return _even(to_c, tol_path) and _even(to_b, tol_path) and _even(to_r, tol_path) and _even(to_s, tol_site)
+
+
+## Distancia octil en línea recta entre dos casillas (10 de lado, 14 en diagonal).
+static func _oct(a: Vector2i, b: Vector2i) -> int:
+	var dx := absi(a.x - b.x)
+	var dy := absi(a.y - b.y)
+	return 10 * maxi(dx, dy) + 4 * mini(dx, dy)
+
+
+static func _even(vals: Array, tol: int) -> bool:
+	if vals.is_empty():
+		return true
+	var lo := int(vals.min())
+	return (int(vals.max()) - lo) * 100 <= tol * maxi(1, lo)
+
+
+## Dijkstra octil (10 de lado, 14 en diagonal, sin cortar esquinas), como tests/mapas_validos.gd:
+## con 4 vecinos una base en diagonal quedaba un 40 % más lejos que una de frente.
+func _bfs(ok: PackedByteArray, from: Vector2i) -> PackedInt32Array:
+	var dist := PackedInt32Array()
+	dist.resize(n * n)
+	dist.fill(-1)
+	var s0 := from.y * n + from.x
+	dist[s0] = 0
+	var buckets := {0: PackedInt32Array([s0])}
+	var left := 1
+	var cur := 0
+	while left > 0:
+		if not buckets.has(cur):
+			cur += 1
+			continue
+		var bk: PackedInt32Array = buckets[cur]
+		buckets.erase(cur)
+		left -= bk.size()
+		for c in bk:
+			if dist[c] != cur:
+				continue
+			var cx := c % n
+			var cy := c / n
+			for dy in range(-1, 2):
+				var y := cy + dy
+				if y < 0 or y >= n:
+					continue
+				for dx in range(-1, 2):
+					var x := cx + dx
+					if (dx == 0 and dy == 0) or x < 0 or x >= n:
+						continue
+					var j := y * n + x
+					if ok[j] == 0:
+						continue
+					var diag := dx != 0 and dy != 0
+					if diag and (ok[cy * n + x] == 0 or ok[y * n + cx] == 0):
+						continue
+					var nd := cur + (14 if diag else 10)
+					if dist[j] < 0 or nd < dist[j]:
+						dist[j] = nd
+						if not buckets.has(nd):
+							buckets[nd] = PackedInt32Array()
+						var pa: PackedInt32Array = buckets[nd]
+						pa.append(j)
+						buckets[nd] = pa
+						left += 1
+		cur += 1
+	return dist
+
+
+## Lo más cerca que se llega a la casilla `t` (en un cuadro de 5 × 5 a su alrededor), o -1.
+func _near(dist: PackedInt32Array, t: Vector2i) -> int:
+	var best := -1
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var x := t.x + dx
+			var y := t.y + dy
+			if x >= 0 and y >= 0 and x < n and y < n:
+				var d := dist[y * n + x]
+				if d >= 0 and (best < 0 or d < best):
+					best = d
+	return best
 
 
 # ---------------------------------------------------------------- Monte
