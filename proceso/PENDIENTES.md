@@ -24,6 +24,8 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | R4 | Kraal real (78 % entre expertos) y Wat Mahathat (10 %) siguen igual | C | — |
 | R5 | C-162: el puntaje del tiempo límite, ¿lo que está en pie o lo juntado? | — | **sí** |
 
+| R6 | **Rendirse como los jugadores reales** (pedido del autor, 2026-12-18): en la escalera y en las partidas profesionales casi nadie juega hasta el final; cuando no ve manera de volver, abandona. Hoy solo la IA fácil se rinde (`rendicion`). Que toda IA se rinda con criterios de jugador (ejército, aldeanos, edad y sitios muy por debajo durante varios minutos, sin centro o sin hitos), así los torneos de medición terminan como las partidas de verdad; medir la duración y cuántas terminan por rendición contra lo que se ve en el AoE4. Va con C-162 (puntaje del reloj) | M | — |
+
 ## 3. Lo común y lo propio (de `112`)
 
 | # | Pendiente | Tamaño | Autor |
