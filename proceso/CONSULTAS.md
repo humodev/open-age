@@ -818,7 +818,7 @@ a) Pasar el relevo a UDP (ENet en el servidor) con la misma ráfaga *(por defect
 
 ## Unidades religiosas (2026-11-29, `proceso/69`)
 
-**Respuesta:** a) Relevo por UDP, como ya estaba aplicado; pidió más explicación (dada en el chat) (2026-12-18, página de consultas).
+**Respuesta:** a) Relevo por UDP, como ya estaba aplicado. Cerrada (2026-12-18, página de consultas).
 
 ### C-124 · ¿Quién toma los sitios en cada pueblo?
 Para C-119 hacía falta una unidad religiosa y ningún pueblo tenía una. Sumé una que no pelea ni cura y que solo toma los sitios. Donde la tradición es una institución con nombre claro, es su religioso; donde los historiadores pidieron dejar afuera de las mecánicas al especialista de lo sagrado (la machi, el karai, el calundu), es una persona mayor que guarda la palabra. Todos los nombres llevan [verificar] y entran en las consultas a comunidades (`docs/diseno/29`, Q-29).
