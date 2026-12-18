@@ -652,6 +652,7 @@ func _build_scene(aivai: bool) -> void:
 		speed = 1.0
 		_menu = MainMenu.new()
 		layer.add_child(_menu)
+		_tope_cuadros() # el menú quieto no necesita la frecuencia del monitor
 		_menu.play.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.match_args().merged({"seed": str(sd), "civ": civ, "rival": rival, "dificultad": _menu.difficulty(), "estilo": _menu.style(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
 		_menu.watch.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.watch_args().merged({"aivai": "1", "seed": str(sd), "civ": civ, "rival": rival, "estilo": _menu.style(), "dificultad": _menu.difficulty(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
 		_menu.campaigns.connect(_open_campaigns.bind(layer))
@@ -1395,6 +1396,7 @@ func _start(args: Dictionary) -> void:
 	_menu_mode = false
 	speed = 1.0
 	restart(int(args.get("seed", str(randi() % 100000))))
+	_tope_cuadros() # fuera del menú vuelve el tope del preset
 
 
 # --- fluidez 6 ---
@@ -1690,6 +1692,31 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		salir()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_tope_cuadros()
+
+
+## Tope de cuadros fuera de la partida (data/graficos.json → tope_fps_menu y tope_fps_sin_foco):
+## en el menú o con la ventana sin foco no hace falta dibujar a la frecuencia del monitor, y la placa
+## queda libre para lo demás. Con foco y en partida vuelve el tope del preset. Solo imagen.
+func _tope_cuadros() -> void:
+	if _args.has("autotest"):
+		return
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/graficos.json"))
+	var tope := Graficos.tope_fps
+	if _menu_mode:
+		tope = _tope_menor(tope, int(g.get("tope_fps_menu", 0)))
+	if not get_window().has_focus():
+		tope = _tope_menor(tope, int(g.get("tope_fps_sin_foco", 0)))
+	Engine.max_fps = tope
+
+
+static func _tope_menor(a: int, b: int) -> int:
+	if a <= 0:
+		return b
+	if b <= 0:
+		return a
+	return mini(a, b)
 
 
 var _saliendo := false

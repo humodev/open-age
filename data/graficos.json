@@ -1,6 +1,9 @@
 {
   "_doc": "Opciones gráficas (src/game/ui/graficos.gd; proceso/70-rendimiento-y-red). Solo imagen: nada de esto toca la simulación. Se guardan en user://opciones.cfg, sección [graficos]. preset_inicial: el de un jugador nuevo. presets: cada uno fija todas las opciones; si el jugador cambia una a mano, el preset pasa a «personalizado». Cada opción es una lista de niveles con su nombre en pantalla y sus valores.",
   "preset_inicial": "alto",
+  "_doc_topes_extra": "Topes de cuadros fuera de la partida (2026-12-18): el menú con su fondo animado iba a la frecuencia del monitor y se llevaba el 50–90 % de la placa estando quieto. tope_fps_menu: en el menú principal; tope_fps_sin_foco: con la ventana sin foco (minimizada o detrás de otra), también en partida. 0 = sin tope. El autotest no los usa.",
+  "tope_fps_menu": 30,
+  "tope_fps_sin_foco": 10,
   "presets": {
     "bajo":  { "sombras": "baja",  "escala_pct": 75,  "lod": "cerca",  "animacion": "baja",  "efectos": "bajos",  "vsync": true, "tope_fps": 60 },
     "medio": { "sombras": "media", "escala_pct": 90,  "lod": "normal", "animacion": "media", "efectos": "medios", "vsync": true, "tope_fps": 0 },
