@@ -65,6 +65,7 @@ var place_type := ""
 var groups := {}
 var enabled := true
 var mouse_override := Vector2(-1, -1) # posición virtual para pruebas automáticas
+var _aviso_ms := -100000 # --- proceso/126 --- última vez que se apretó «Ir al último aviso» (doble toque)
 
 var _ghost: MeshInstance3D
 var _line_drag := false
@@ -1941,16 +1942,25 @@ func _key(k: InputEventKey) -> void:
 			return
 		"ir_aviso", "avisos_atras":
 			# --- avisos --- (Espacio: último ataque o suceso con lugar; Inicio: recorre los anteriores)
+			# --- proceso/126 --- Espacio dos veces seguidas (teclas.doble_toque_ms): el último aviso,
+			# sea del tipo que sea; con suavizado, la cámara vuela corto en vez de saltar.
 			if hud != null and hud.get("avisos") != null:
-				var at: Variant = hud.avisos.saltar(acc == "avisos_atras")
+				var ahora := Time.get_ticks_msec()
+				var doble := acc == "ir_aviso" and ahora - _aviso_ms < int(Teclas.cfg().get("doble_toque_ms", 350))
+				_aviso_ms = -100000 if doble else (ahora if acc == "ir_aviso" else -100000)
+				var at: Variant = hud.avisos.saltar_ultimo() if doble else hud.avisos.saltar(acc == "avisos_atras")
 				if at is Vector3:
-					cam.look_at_point(at)
+					cam.ir_a(at)
 					Respuesta.pulso(self, at)  # --- fluidez 3 ---
 				else:
 					hud_notify("No hay avisos con lugar para ir", "info")
 			return
 		"centro":
 			atajos.recorrer_centros(k.shift_pressed)
+			return
+		"seguir_camara": # --- proceso/126 --- la cámara sigue lo elegido (otra vez, o mover la cámara: suelta)
+			alternar_seguir()
+			get_viewport().set_input_as_handled()
 			return
 		# --- veterano ronda 5 --- atajos globales: campana, todos los aldeanos y la producción
 		"campana":
@@ -2035,6 +2045,29 @@ func _select_idle_villager() -> void:
 	_idle_cycle = (_idle_cycle + 1) % idle.size()
 	_set_selection([idle[_idle_cycle].id] as Array[int])
 	center_on_selection()
+
+
+# --- proceso/126 --- La cámara sigue lo elegido mientras haya algo vivo y visible de eso.
+func alternar_seguir() -> void:
+	if cam.seguir_a.is_valid():
+		cam.seguir_a = Callable()
+		hud_notify("La cámara deja de seguir", "info")
+		return
+	var ids := selection.duplicate()
+	if ids.is_empty():
+		hud_notify("Elegí algo para que la cámara lo siga", "info")
+		return
+	cam.seguir_a = func() -> Variant:
+		var c := Vector3.ZERO
+		var n := 0
+		for id: int in ids:
+			var v: Dictionary = view.visuals.get(id, {})
+			if v.is_empty() or not (v["node"] as Node3D).visible:
+				continue
+			c += (v["node"] as Node3D).position
+			n += 1
+		return c / n if n > 0 else null
+	hud_notify("La cámara sigue lo elegido (%s otra vez para soltarla)" % Teclas.texto("seguir_camara"), "info")
 
 
 func center_on_selection() -> void:

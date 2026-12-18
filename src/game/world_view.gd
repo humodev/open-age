@@ -391,6 +391,8 @@ func _build_terrain() -> void:
 			_water_mat.set_shader_parameter(pair[0], Ambiente.col(ag[pair[1]]))
 		_water_mat.set_shader_parameter("turbidity", Ambiente.pct(ag["turbidez"]))
 		_water_mat.set_shader_parameter("reflect_k", Ambiente.pct(ag["reflejo"]))
+		AguaVista.configurar(_water_mat, ag) # --- proceso/126 --- bajío, espuma que respira, ondas
+		AguaVista.preset(_water_mat, Graficos.nivel("efectos")) # --- proceso/126 --- reflejos por preset
 		_water_mat.set_shader_parameter("sky_top", Ambiente.col(amb["cielo"]["cenit"]))
 		_water_mat.set_shader_parameter("sky_hor", Ambiente.col(amb["cielo"]["horizonte"]))
 		var sun := Basis.from_euler(Vector3(deg_to_rad(-float(amb["sol"]["altura"])), deg_to_rad(float(amb["sol"]["rumbo"])), 0.0))
@@ -883,12 +885,22 @@ func _build_clutter() -> void:
 	var dens := int(det["densidad"])
 	var flower_pct := int(det["flores_pct"])
 	var reed_pct := int(det["juncos_pct"])
+	# --- proceso/126 --- nenúfares en el agua quieta cerca de la orilla y una segunda fila de juncos
+	var lily_pct := int(det.get("nenufares_pct", 0))
+	var reed2_pct := int(det.get("juncos_densos_pct", 0))
+	var corriente := {} # casillas cerca del trazo de un río (ahí no hay nenúfares)
+	if lily_pct > 0:
+		for path: Array in sim.rivers:
+			for t: Vector2i in path:
+				for dy in range(-3, 4):
+					for dx in range(-3, 4):
+						corriente[t + Vector2i(dx, dy)] = true
 	var lush := DetalleSuelo.lush_noise(sim.skin)
 	var lush_k := Ambiente.pct(det["pasto_alto"])
 	var grass_k := float(sim.data.reglas.get("escala_visual", {}).get("pasto_pct", 100)) / 100.0 # matas por debajo de la rodilla (proceso/24, 4p)
 	const BLOCK := 32
 	var nb := ceili(n / float(BLOCK))
-	var kinds := 6
+	var kinds := 7 # --- proceso/126 --- + nenúfares
 	var lists := [] # bloque * kinds + tipo -> [[transform, tx, ty, brillo]]
 	lists.resize(nb * nb * kinds)
 	for i in lists.size():
@@ -927,6 +939,31 @@ func _build_clutter() -> void:
 					# En tierra, contra el agua; en el agua, pegado a la orilla.
 					ox = 0.5 + tw.x * (0.38 if w == 0 else 0.3) + float(hsh % 21 - 10) / 100.0
 					oz = 0.5 + tw.y * (0.38 if w == 0 else 0.3) + float((hsh / 21) % 21 - 10) / 100.0
+			# --- proceso/126 --- nenúfares: agua honda quieta a una o dos casillas de la orilla.
+			if kind == -1 and w == 1 and lily_pct > 0 and not corriente.has(Vector2i(tx, ty)) and (hsh / 53) % 100 < lily_pct:
+				var cerca := to_water != Vector2.ZERO
+				if not cerca:
+					for d2: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+						if map.in_bounds(tx + d2.x, ty + d2.y) and map.water[(ty + d2.y) * n + tx + d2.x] == 0:
+							cerca = true
+							break
+				if cerca:
+					var lp := Vector3(tx + ox, -0.17, ty + oz) # sobre el agua (WorldView: el plano está a -0,18)
+					var lsc := 0.9 + float((hsh / 7) % 50) / 100.0
+					var lb := (ty / BLOCK) * nb + tx / BLOCK
+					lists[lb * kinds + DetalleSuelo.NENUFARES].append([Transform3D(Basis(Vector3.UP, float(hsh % 628) / 100.0).scaled(Vector3(lsc, lsc, lsc)), lp), tx, ty, 0.9 + float((hsh / 13) % 20) / 100.0])
+					continue
+			# --- proceso/126 --- juncos densos: una segunda fila en tierra, a dos casillas del agua honda.
+			if kind == -1 and w == 0 and reed2_pct > 0 and (hsh / 41) % 100 < reed2_pct:
+				var tw2 := Vector2.ZERO
+				for d2: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+					if map.in_bounds(tx + d2.x, ty + d2.y) and map.water[(ty + d2.y) * n + tx + d2.x] == 1:
+						tw2 += Vector2(d2)
+				if tw2 != Vector2.ZERO:
+					kind = DetalleSuelo.JUNCOS
+					var t2 := tw2.normalized()
+					ox = 0.5 + t2.x * 0.3 + float(hsh % 21 - 10) / 100.0
+					oz = 0.5 + t2.y * 0.3 + float((hsh / 21) % 21 - 10) / 100.0
 			if kind == -1 and w != 0:
 				continue
 			if kind == -1:
@@ -3889,6 +3926,7 @@ func aplicar_suelo_ambiente() -> void:
 	ground_mat.set_shader_parameter("suelo_sat", Ambiente.pct(su.get("saturacion", 100)))
 	ground_mat.set_shader_parameter("suelo_calvas", Ambiente.pct(su.get("calvas", 0)))
 	ground_mat.set_shader_parameter("lecho_valor", Ambiente.pct(su.get("lecho", 100)))
+	AguaVista.suelo(ground_mat, Ambiente.of(sim.skin)["agua"]) # --- proceso/126 --- arena mojada o barro en la orilla
 	# --- proceso 115 --- suelo en mosaico, cascajo, suelo desnudo y sendas (ambiente.json → mosaico, sendas)
 	var mo: Dictionary = Ambiente.of(sim.skin).get("mosaico", {})
 	var k4 := Vector4.ZERO

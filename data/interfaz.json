@@ -42,6 +42,7 @@
       ["puerta_muro", "Puerta en el trazo del muro (mientras se arrastra)", "Selección", "Y"],
       ["ir_aviso", "Ir al último aviso", "Selección", "Space"],
       ["avisos_atras", "Recorrer avisos anteriores", "Selección", "Home"],
+      ["seguir_camara", "Cámara: seguir lo elegido (otra vez: suelta)", "Selección", "L"],
       ["campana", "Campana (otra vez: toque de calma)", "Atajos globales", "B"],
       ["todos_aldeanos", "Todos los aldeanos", "Atajos globales", "N"],
       ["produccion_todos", "Todos los edificios de producción militar", "Atajos globales", "P"],
@@ -273,7 +274,20 @@
     "cerca": 0.5,
     "lejos": 400.0,
     "_doc_margen_borde": "Proceso 76: el centro de la vista no sale más de margen_borde casillas del mapa (el paisaje de afuera se ve, pero no se recorre).",
-    "margen_borde": 4.0
+    "margen_borde": 4.0,
+    "_doc_peso": "Proceso 126: cámara con peso, como el AoE4 (solo en las partidas de verdad; las capturas, las mediciones y el autotest la usan seca salvo --camara-peso=1). acel_s y freno_s: constante de tiempo (segundos) con que el paneo de flechas y borde llega a su velocidad y se para; vuelo_s: la del vuelo corto a un aviso (Espacio; dos veces seguidas: el último aviso de cualquier tipo); seguir_s: la del seguimiento de lo elegido (L); zoom_rapidez: por segundo, hacia el zoom pedido; zoom_al_cursor: el suelo bajo el mouse se queda quieto al girar la rueda. inclinacion_lejos_deg: grados que se para la cámara (mira más desde arriba) al llegar al zoom máximo, a partir de inclinacion_desde (en la escala del zoom; por debajo, la inclinación de siempre). panoramica_zoom_max y panoramica_inclinacion_deg: con Opciones → Cámara → «Vista panorámica». Con «Suavizado de cámara» apagado (mareo) la cámara arranca, frena, salta y sigue en seco; la inclinación y el zoom al cursor quedan.",
+    "peso": {
+      "acel_s": 0.09,
+      "freno_s": 0.07,
+      "vuelo_s": 0.12,
+      "seguir_s": 0.25,
+      "zoom_rapidez": 11.0,
+      "zoom_al_cursor": true,
+      "inclinacion_desde": 30.0,
+      "inclinacion_lejos_deg": 6.0,
+      "panoramica_zoom_max": 90.0,
+      "panoramica_inclinacion_deg": 10.0
+    }
   },
   "hud_estilo": {
     "disposicion": "compacta",

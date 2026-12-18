@@ -11,6 +11,8 @@ var mat: ShaderMaterial
 var _ids: Array[int] = []
 var _t := 0.0
 var _buf := PackedVector4Array()
+var _antes := {} # --- proceso/126 --- id -> posición del cuadro anterior (las ondas crecen al caminar)
+var _mov := {} # id -> cuánto se mueve (0 quieto, 1 caminando), suavizado
 
 
 func _ready() -> void:
@@ -45,7 +47,18 @@ func _process(delta: float) -> void:
 		var node: Node3D = v["node"]
 		if not node.visible:
 			continue
-		_buf[n] = Vector4(node.position.x, node.position.z, float(id % 7), 0.0)
+		# --- proceso/126 --- w: cuánto camina (más anillos y más espuma al cruzar que quieto)
+		var prev: Vector3 = _antes.get(id, node.position)
+		var vel := Vector2(node.position.x - prev.x, node.position.z - prev.z).length() / maxf(delta, 0.001)
+		var m := lerpf(float(_mov.get(id, 0.0)), clampf(vel / 1.2, 0.0, 1.0), clampf(delta * 6.0, 0.0, 1.0))
+		_mov[id] = m
+		_antes[id] = node.position
+		_buf[n] = Vector4(node.position.x, node.position.z, float(id % 7), m)
 		n += 1
+	if _antes.size() > MAX * 4: # los que salieron del agua
+		for id: int in _antes.keys():
+			if not _ids.has(id):
+				_antes.erase(id)
+				_mov.erase(id)
 	mat.set_shader_parameter("units", _buf)
 	mat.set_shader_parameter("unit_count", n)

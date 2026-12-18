@@ -56,6 +56,11 @@ uniform vec3 dirt_tint : source_color = vec3(1.0);
 uniform vec3 rock_tint : source_color = vec3(1.0);
 uniform vec3 lush_col : source_color = vec3(0.56, 0.66, 0.38);
 uniform float wet_k = 0.55;
+// --- proceso/126 --- orilla por bioma (data/ambiente.json → agua.orilla): arena mojada o barro
+uniform vec3 orilla_col : source_color = vec3(0.42, 0.35, 0.26);
+uniform float orilla_k = 0.0;
+uniform float orilla_alto = 0.38; // hasta qué altura sobre el agua llega la franja
+uniform float orilla_desde = 0.5; // cercanía al agua (mezcla G) desde la que empieza
 // Caminos pintados (proceso/64; WorldView._pintar_caminos): R losas del empedrado, G huella de
 // tierra; cada píxel, 0,5 en el borde y más hacia el eje.
 uniform sampler2D road_tex : filter_linear;
@@ -285,7 +290,7 @@ void fragment() {
 	vec3 dirt_c = vec3(0.0);
 	float under = smoothstep(-0.2, -0.32, wpos.y);
 	// Franja húmeda: la casilla que toca el agua y lo que está a ras de ella.
-	float wet = smoothstep(0.5, 0.9, sp.g + (n_fine - 0.5) * 0.3) * smoothstep(0.38, -0.08, wpos.y);
+	float wet = smoothstep(orilla_desde, orilla_desde + 0.4, sp.g + (n_fine - 0.5) * 0.3) * smoothstep(orilla_alto, -0.08, wpos.y);
 	if (dirt > 0.001 || under > 0.001 || wet > 0.001) {
 		vec4 c3 = capa(3.0, uv * 1.1, n_mid, far);
 		dirt_c = c3.rgb * dirt_tint;
@@ -341,6 +346,7 @@ void fragment() {
 		col = mix(col, c7.rgb * vec3(0.8, 0.76, 0.68), ww);
 		nr = mix(nr, capa_n(7.0, uv * 1.3), ww);
 	}
+	col = mix(col, orilla_col * mix(0.85, 1.1, n_fine), wet * orilla_k); // --- proceso/126 ---
 	col *= mix(1.0, 1.0 - wet_k, wet);
 	// Lecho bajo el agua: arena y canto rodado en lo bajo, oscuro en lo hondo.
 	if (under > 0.001) {

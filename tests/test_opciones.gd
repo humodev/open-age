@@ -20,16 +20,19 @@ func _init() -> void:
 	Opciones.ambiente = 10.0
 	Opciones.bordes = false
 	Opciones.velocidad_camara = 150.0
+	Opciones.suavizado_camara = false # --- proceso/126 ---
+	Opciones.vista_panoramica = true
 	Opciones.barras_siempre = true
 	Opciones.texto_grande = true # --- texto grande ---
 	Opciones.guardar(PRUEBA)
 	Opciones.restablecer()
-	check.call("restablecer vuelve a los valores de fábrica", Opciones.escala == 0.0 and Opciones.paleta == "normal" and Opciones.bordes and not Opciones.texto_grande)
+	check.call("restablecer vuelve a los valores de fábrica", Opciones.escala == 0.0 and Opciones.paleta == "normal" and Opciones.bordes and not Opciones.texto_grande and Opciones.suavizado_camara and not Opciones.vista_panoramica)
 	Opciones.cargar(PRUEBA)
 	check.call("se recupera la escala (%s)" % Opciones.escala, Opciones.escala == 1.25)
 	check.call("se recupera la paleta (%s)" % Opciones.paleta, Opciones.paleta == "tritanopia")
 	check.call("se recuperan los volúmenes", Opciones.musica == 35.0 and Opciones.ambiente == 10.0 and Opciones.efectos == 100.0)
 	check.call("se recupera la cámara", not Opciones.bordes and Opciones.velocidad_camara == 150.0)
+	check.call("se recuperan el suavizado y la vista panorámica (proceso/126)", not Opciones.suavizado_camara and Opciones.vista_panoramica)
 	check.call("se recuperan las barras siempre visibles", Opciones.barras_siempre)
 	# --- texto grande --- (proceso/46; data/interfaz.json → texto_grande)
 	check.call("se recupera el texto grande", Opciones.texto_grande)

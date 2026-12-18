@@ -11,9 +11,11 @@
     "saturacion": 112,
     "contraste": 104,
     "niebla": {"color": "aebdcc", "desde": 55, "hasta": 260, "maxima": 45},
-    "agua": {"hondo": "12334a", "bajo": "3a6b68", "turbio": "6b6b4c", "espuma": "dfe8e4", "turbidez": 25, "reflejo": 55},
+    "_doc_agua": "Proceso 126 (src/game/agua_vista.gd, water.gdshader): bajio y bajio_pct: color del agua baja y cuánto lo toma, hasta bajio_hondo_cm de espesor (turquesa claro en los biomas cálidos, verde azulado en los fríos); espuma_orilla: línea fina que sube y baja por la orilla (ancho_cm de espesor de agua, periodo_ds en décimas de segundo, fuerza %); ondas: anillos alrededor de los que cruzan los vados (radio_cm, periodo_ds; más al caminar que quietos); orilla: franja de arena mojada o barro en el suelo (color, fuerza %, alto_cm sobre el agua, desde: cercanía al agua de 0 a 100, menos es más ancha). En detalle: nenufares_pct (agua quieta a una o dos casillas de la orilla, lejos de la corriente), juncos_densos_pct (segunda fila de juncos), nenufar, nenufar_flor, nenufar_hojas. Los reflejos por preset van en data/graficos.json → efectos.*.agua.",
+    "agua": {"hondo": "12334a", "bajo": "3a6b68", "turbio": "6b6b4c", "espuma": "dfe8e4", "turbidez": 25, "reflejo": 55, "bajio": "4f9a90", "bajio_pct": 15, "bajio_hondo_cm": 30, "espuma_orilla": {"ancho_cm": 7, "periodo_ds": 55, "fuerza": 100}, "ondas": {"radio_cm": 150, "periodo_ds": 16}, "orilla": {"color": "6b5a43", "fuerza": 35, "alto_cm": 42, "desde": 42}},
     "suelo": {"seco": "ffffff", "tierra": "ffffff", "roca": "ffffff", "alto": "8fa860", "humedo": 55, "valor": 92, "saturacion": 84},
     "detalle": {
+      "nenufares_pct": 0, "juncos_densos_pct": 0, "nenufar": "4f7a3a", "nenufar_flor": ["f4f0e6", "f2c4d4"], "nenufar_hojas": 5,
       "pasto": ["5a7d36", "6e8f3e"],
       "seco": ["a39556", "b5a463"],
       "alto": ["58782f", "7d9440"],
@@ -58,7 +60,8 @@
     "sendas": {"muestreo_ms": 300, "por_paso": 24, "vecino_pct": 22, "militar_pct": 30, "umbral": 24, "lleno": 300, "tope_pct": 160, "decae_ms": 4000, "decae_pct": 4, "subir_ms": 1500, "color": "7a583c", "fuerza": 100, "umbral_suelo": 20, "borde_pct": 12, "oscuro_pct": 18}
   },
   "rio": {
-    "agua": {"turbidez": 40, "turbio": "6e6a48"}
+    "agua": {"turbidez": 40, "turbio": "6e6a48", "bajio": "4e9a86", "bajio_pct": 25},
+    "detalle": {"nenufares_pct": 15, "juncos_densos_pct": 20}
   },
   "selva": {
     "mosaico": {"humeda": {"color": "6a5444", "pct": 34}, "arena": {"color": "c9a27c", "pct": 22}, "musgo": {"color": "5f8a44", "pct": 40}, "ocre": {"color": "c8b070", "pct": 18}, "desnudo": {"color": "8a6046"}},
@@ -68,9 +71,10 @@
     "ambiente": 80,
     "saturacion": 118,
     "niebla": {"color": "b9c6b0", "desde": 40, "hasta": 200, "maxima": 55},
-    "agua": {"hondo": "1b3324", "bajo": "41603a", "turbio": "6a6a3e", "espuma": "d9dcc6", "turbidez": 45, "reflejo": 45},
+    "agua": {"hondo": "1b3324", "bajo": "41603a", "turbio": "6a6a3e", "espuma": "d9dcc6", "turbidez": 45, "reflejo": 45, "bajio": "4aa58e", "bajio_pct": 35, "orilla": {"color": "4f3e2e", "fuerza": 55}},
     "suelo": {"tierra": "c98a6a", "alto": "6f9a4c", "humedo": 65},
     "detalle": {
+      "nenufares_pct": 30, "juncos_densos_pct": 35, "nenufar": "3f7a30",
       "pasto": ["456f2c", "5b8434"],
       "alto": ["3f6e26", "5d8a35"],
       "flores": ["d9433a", "f08a24", "a24fc4", "f2d24a"],
@@ -85,12 +89,12 @@
     "sol": {"color": "ffeccc"},
     "cielo": {"horizonte": "d2d8d0"},
     "niebla": {"color": "bccac6", "desde": 45, "hasta": 220, "maxima": 50},
-    "agua": {"hondo": "203a33", "bajo": "4d6a4c", "turbio": "6f6c48", "turbidez": 42, "reflejo": 50},
+    "agua": {"hondo": "203a33", "bajo": "4d6a4c", "turbio": "6f6c48", "turbidez": 42, "reflejo": 50, "bajio": "52b0a0", "bajio_pct": 40, "orilla": {"color": "5a4a36", "fuerza": 50}},
     "suelo": {"tierra": "b08a6c", "humedo": 70},
-    "detalle": {"flores": ["f2efe0", "f2d24a", "8f6cc8"], "juncos": "6a8a3a", "pasto_alto": 55, "juncos_pct": 90}
+    "detalle": {"flores": ["f2efe0", "f2d24a", "8f6cc8"], "juncos": "6a8a3a", "pasto_alto": 55, "juncos_pct": 90, "nenufares_pct": 40, "juncos_densos_pct": 45, "nenufar_flor": ["f2a6c4", "f6d0dc", "f4f0e6"]}
   },
   "islas": {
-    "agua": {"hondo": "0f3d52", "bajo": "2f7f7a", "turbidez": 15, "reflejo": 60}
+    "agua": {"hondo": "0d4a63", "bajo": "2f7f7a", "turbidez": 15, "reflejo": 60, "bajio": "45c8b8", "bajio_pct": 75, "bajio_hondo_cm": 45, "orilla": {"color": "d8c49a", "fuerza": 60, "alto_cm": 50, "desde": 30}}
   },
   "altiplano": {
     "mosaico": {"humeda": {"color": "6e6052", "pct": 24}, "arena": {"color": "dcc8a4", "pct": 30}, "musgo": {"color": "7a8a56", "pct": 22}, "ocre": {"color": "e8cc8e", "pct": 40}, "cascajo": {"color": "c8c2b8"}},
@@ -103,9 +107,10 @@
     "saturacion": 104,
     "contraste": 110,
     "niebla": {"color": "c2d2e2", "desde": 90, "hasta": 400, "maxima": 25},
-    "agua": {"hondo": "0a2846", "bajo": "2a6880", "turbio": "5f7378", "espuma": "f2f6f8", "turbidez": 10, "reflejo": 70},
+    "agua": {"hondo": "0a2f44", "bajo": "2a6880", "turbio": "5f7378", "espuma": "f2f6f8", "turbidez": 10, "reflejo": 70, "bajio": "2f7f86", "bajio_pct": 25, "orilla": {"color": "8a7e6a", "fuerza": 35}},
     "suelo": {"seco": "f2d79a", "roca": "d8ccc0", "alto": "b9a254", "humedo": 50},
     "detalle": {
+      "juncos_densos_pct": 40,
       "pasto": ["8a8a48", "9a9150"],
       "seco": ["c2a557", "d1b466"],
       "alto": ["b69a4a", "cfb35e"],
@@ -123,16 +128,16 @@
     "sol": {"color": "fff6e6", "energia": 145, "altura": 56},
     "cielo": {"cenit": "3f6aa5", "horizonte": "b4c8d8"},
     "niebla": {"color": "bccbd8", "desde": 70, "hasta": 320, "maxima": 35},
-    "agua": {"hondo": "0e2e48", "bajo": "336f7c", "turbidez": 15, "reflejo": 65},
+    "agua": {"hondo": "0e2e48", "bajo": "336f7c", "turbidez": 15, "reflejo": 65, "bajio": "3f8f8a", "bajio_pct": 30, "orilla": {"color": "6e5a42", "fuerza": 40}},
     "suelo": {"seco": "f4dca8", "alto": "a49a54"},
-    "detalle": {"seco": ["b8a058", "c9b066"], "juncos": "8a9446", "viento": 130}
+    "detalle": {"seco": ["b8a058", "c9b066"], "juncos": "8a9446", "viento": 130, "nenufares_pct": 10, "juncos_densos_pct": 20}
   },
   "montana": {
     "sol": {"color": "fff4e4", "energia": 140, "altura": 55},
     "cielo": {"cenit": "4a72a8"},
-    "agua": {"hondo": "0e3048", "bajo": "336e78", "turbidez": 15},
+    "agua": {"hondo": "0c3444", "bajo": "336e78", "turbidez": 15, "bajio": "2f7a80", "bajio_pct": 25},
     "suelo": {"roca": "e6e0d8"},
-    "detalle": {"viento": 130}
+    "detalle": {"viento": 130, "juncos_densos_pct": 15}
   },
   "mesetas": {
     "sol": {"color": "ffe8c8", "energia": 145},
@@ -148,9 +153,10 @@
     "cielo": {"cenit": "6a87a8", "horizonte": "c4ccd0"},
     "ambiente": 82,
     "niebla": {"color": "a9b8bc", "desde": 40, "hasta": 220, "maxima": 50},
-    "agua": {"hondo": "102c30", "bajo": "2f5a54", "turbidez": 30},
+    "agua": {"hondo": "0e2e30", "bajo": "2f5a54", "turbidez": 30, "bajio": "2d6e62", "bajio_pct": 25, "orilla": {"color": "4a4032", "fuerza": 45}},
     "suelo": {"alto": "6d9050", "humedo": 65},
     "detalle": {
+      "nenufares_pct": 15, "juncos_densos_pct": 30, "nenufar": "466e3a", "nenufar_flor": ["f4f0e6"],
       "pasto": ["4c7334", "5d8540"],
       "alto": ["4a7030", "62883f"],
       "flores": ["f2efe6", "f2d24a", "d27aa0"],

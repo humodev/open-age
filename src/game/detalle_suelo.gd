@@ -4,7 +4,7 @@ class_name DetalleSuelo
 ## vértice (oscuro abajo, claro en la punta) y un único material con el
 ## sombreador de viento (shaders/grass.gdshader). Solo imagen.
 
-enum { MATA, MATA_SECA, PIEDRAS, FLORES, PASTO_ALTO, JUNCOS }
+enum { MATA, MATA_SECA, PIEDRAS, FLORES, PASTO_ALTO, JUNCOS, NENUFARES } # --- proceso/126 --- nenúfares
 
 static var _mat: ShaderMaterial
 
@@ -67,6 +67,20 @@ static func mesh(kind: int, det: Dictionary) -> Mesh:
 			for i in 24:
 				var tone := c.lightened(rng.randf_range(-0.05, 0.2))
 				_blade(st, rng, 0.3, 0.45, 0.95, 0.05, tone, 0.28)
+		NENUFARES: # --- proceso/126 --- hojas redondas con su muesca, planas sobre el agua, y una flor
+			var c := Ambiente.col(det.get("nenufar", "4f7a3a"))
+			var hojas := int(det.get("nenufar_hojas", 5))
+			var at := Vector3.ZERO
+			for i in hojas:
+				var a := rng.randf() * TAU
+				var r := sqrt(rng.randf()) * 0.32
+				var p := Vector3(cos(a) * r, 0.004 * i, sin(a) * r)
+				var rad := rng.randf_range(0.07, 0.15)
+				_hoja_redonda(st, p, rad, rng.randf() * TAU, c.lightened(rng.randf_range(-0.08, 0.14)))
+				if i == 0:
+					at = p
+			var fl := Ambiente.cols(det.get("nenufar_flor", ["f2c4d4"]) if det.get("nenufar_flor") is Array else [det.get("nenufar_flor", "f2c4d4")])
+			_head(st, at + Vector3(0.0, 0.025, 0.0), 0.04, fl[rng.randi() % fl.size()])
 	st.index() # vértices compartidos: menos trabajo para el sombreador de viento
 	return st.commit()
 
@@ -89,6 +103,17 @@ static func _blade(st: SurfaceTool, rng: RandomNumberGenerator, spread: float, h
 	_tri(st, base - side, dark, mid + side * 0.7, midc, mid - side * 0.7, midc)
 	_tri(st, mid - side * 0.7, midc, mid + side * 0.7, midc, tip, tipc)
 	return tip
+
+
+## --- proceso/126 --- Hoja de nenúfar: un abanico plano con una muesca, apenas más oscuro al centro.
+static func _hoja_redonda(st: SurfaceTool, p: Vector3, r: float, giro: float, c: Color) -> void:
+	const N := 9
+	var muesca := 0.55 # radianes que faltan
+	var centro := c.darkened(0.1)
+	for i in N:
+		var a0 := giro + muesca * 0.5 + (TAU - muesca) * float(i) / N
+		var a1 := giro + muesca * 0.5 + (TAU - muesca) * float(i + 1) / N
+		_tri(st, p, centro, p + Vector3(cos(a1), 0.0, sin(a1)) * r, c, p + Vector3(cos(a0), 0.0, sin(a0)) * r, c)
 
 
 ## Cabeza de flor: dos triángulos cruzados.
