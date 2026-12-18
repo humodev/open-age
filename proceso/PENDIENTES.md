@@ -24,7 +24,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | R4 | Kraal real (78 % entre expertos) y Wat Mahathat (10 %) siguen igual | C | — |
 | R5 | C-162: el puntaje del tiempo límite, ¿lo que está en pie o lo juntado? | — | **sí** |
 
-| R6 | **Rendirse como los jugadores reales** (pedido del autor, 2026-12-18): en la escalera y en las partidas profesionales casi nadie juega hasta el final; cuando no ve manera de volver, abandona. Hoy solo la IA fácil se rinde (`rendicion`). Que toda IA se rinda con criterios de jugador (ejército, aldeanos, edad y sitios muy por debajo durante varios minutos, sin centro o sin hitos), así los torneos de medición terminan como las partidas de verdad; medir la duración y cuántas terminan por rendición contra lo que se ve en el AoE4. Va con C-162 (puntaje del reloj) | M | — |
+| R6 | **Rendirse como los jugadores reales** (pedido del autor, 2026-12-18): en la escalera y en las partidas profesionales casi nadie juega hasta el final; cuando no ve manera de volver, abandona. Hoy solo la IA fácil se rinde (`rendicion`). Que toda IA se rinda con criterios de jugador (ejército, aldeanos, edad y sitios muy por debajo durante varios minutos, sin centro o sin hitos), así los torneos de medición terminan como las partidas de verdad; medir la duración y cuántas terminan por rendición contra lo que se ve en el AoE4. Va con C-162 (respuesta c, 2026-12-18: los torneos de medición sin tiempo límite; el reloj queda como está para el jugador). **Matiz del autor:** el ejército no se mide por tamaño: uno chico con mejoras fuertes puede ganar, así que se compara el **poder** (valor con mejoras, edad y contadores), no la cantidad | M | — |
 
 ## 3. Lo común y lo propio (de `112`)
 
@@ -35,6 +35,8 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | P3 | ~~Etapa 3: siluetas~~ hecha en `118` (41 → 87 → 100 % en la prueba a ciegas). Queda: que el autor apruebe la hoja (C-163) | — | **sí** |
 | P4 | Etapa 2: conectar los modelos nuevos de `118` (`arte_siluetas.json → nuevos`: campos de tiro M/E/Pa, talleres T/M/Pa, establo guaraní si hace falta) y pasar el hondero de Palmares del mocambo a su campo de tiro (el mocambo queda con las pilas) | — | — |
 | P5 | Siluetas, lo que quedó: el armero se lee con menos seguridad que las dianas y el mástil; los toldos del mercado y el zócalo de los hitos (las otras dos señales del plan); la señal del mocambo queda adentro de su estacada doble; el granero guaraní (tapyi) si la etapa 2 lo separa | C–M | — |
+
+| R7 | **La leva de Ayutthaya** (C-140 a: los *phrai* por su *krom*, desde la III, pagada en alimento) y **algo parecido para los mapuches con el malón** (pedido del autor): la junta de los lof, por acuerdo y no por leva, con su propia forma. Va con la etapa 4 (firmas) | M | — |
 
 ## 4. Brecha AAA (de `110`, ítems 6 a 15 sin empezar)
 
