@@ -1,0 +1,71 @@
+{
+ "_doc": "Vida ambiente (proceso/125-base-por-edad-y-vida; ítem 11 de docs/analisis/brecha-aaa.md): bandadas que levantan vuelo cuando pasa tropa, humo de los fogones de las casas, aves de corral, perros y cuyes que deambulan cerca de las casas y polvo de viento en los biomas secos. Solo imagen y sonido: la simulación no lo lee, el azar es propio (semilla fija, RandomNumberGenerator de la vista), nada va al minimapa (no son entidades) y solo pasa cerca de la cámara (lo de lejos no existe). Niveles por preset en graficos.json → efectos.*.vida (0 nada, 1 bajo, 2 medio, 3 alto); cada tope es por nivel [1, 2, 3]. Tiempos en segundos, distancias en casillas, colores en hex. src/game/vida_ambiente.gd.",
+ "activo": true,
+ "semilla": 125,
+ "zoom_max": 62,
+ "_doc_zoom": "zoom_max: con la cámara más lejos (zoom de RtsCamera) no se dibuja nada de esto; el polvo y las bandadas se apagan de a poco desde zoom_max - 10.",
+ "aves": {
+  "_doc": "Bandadas (MultiMesh, aleteo en el sombreador). Se posan en el suelo libre dentro de la pantalla; levantan vuelo cuando una tropa o un aldeano que se mueve (visible) pasa a menos de susto, o de vez en cuando (prob_s por segundo). Vuelan alto_vuelo, giran y se posan en otro lugar a 8–20 casillas. Una bandada que queda fuera de la pantalla vuelve volando desde el borde. tam: envergadura en casillas (una persona mide 1,25).",
+  "bandadas": [1, 3, 5],
+  "pajaros": [6, 10],
+  "tam": 0.62,
+  "susto": 3.6,
+  "prob_s": 0.012,
+  "vel": 5.5,
+  "alto_vuelo": [4.5, 8.0],
+  "vuelo_s": [4.0, 7.0],
+  "aleteo_hz": 9.0,
+  "color": "3b332c",
+  "por_terreno": { "altiplano": "4a4440", "valle": "5a4a3a", "selva": "2e2a26", "delta": "e8e4da", "rio": "e8e4da", "islas": "ece8de" },
+  "_nota_terreno": "En el delta, los ríos y las islas, garzas blancas; en el resto, pájaros pardos (palomas, tordos)."
+ },
+ "humo": {
+  "_doc": "Humo de los fogones: un emisor por casa (las más cercanas al centro de la pantalla), que se reparten cada 'cada_s'. Sale por el techo entero, no por una chimenea: las casas de los seis pueblos no la tenían (el humo atravesaba la paja; proceso/125 §2). en: papeles que llevan fogón.",
+  "emisores": [2, 5, 9],
+  "cada_s": 1.5,
+  "en": ["casa", "lof", "mocambo", "ruka"],
+  "color": "c9c4bb",
+  "alfa": 0.32,
+  "vida_s": 5.0,
+  "subida": 0.45,
+  "tam": [0.5, 1.6],
+  "viento": [0.12, 0.05]
+ },
+ "corral": {
+  "_doc": "Animales que deambulan (alto: escala de la malla, que mide cerca de 1 de alto en la gallina y el perro y 0,55 en el cuy) cerca de las casas (solo imagen; no son el ganado de la simulación). por_casa por casa, hasta el tope; la especie sale del pueblo (por_pueblo; _defecto si no está). Reglas de los historiadores (proceso/125 §2): cuy en los Andes (criado en la casa), pato criollo (Cairina moschata, domesticado en Sudamérica) entre guaraníes, tupíes y en los Andes, gallinas en el resto (en Chile y Paraguay ya en el siglo XVI) y perros en todos [verificar con fichas].",
+  "animales": [4, 10, 18],
+  "por_casa": 2,
+  "radio": [0.5, 1.8],
+  "especies": {
+   "gallina": { "alto": 0.44, "vel": 0.55, "espera_s": [1.0, 4.0], "picotea": true },
+   "pato": { "alto": 0.46, "vel": 0.45, "espera_s": [1.5, 5.0], "picotea": true },
+   "perro": { "alto": 0.62, "vel": 0.9, "espera_s": [2.0, 7.0], "picotea": false },
+   "cuy": { "alto": 0.4, "vel": 0.5, "espera_s": [0.8, 3.0], "picotea": true }
+  },
+  "por_pueblo": {
+   "_defecto": ["gallina", "gallina", "perro"],
+   "tawantinsuyu": ["cuy", "cuy", "pato", "perro"],
+   "chankas": ["cuy", "cuy", "perro"],
+   "canaris": ["cuy", "cuy", "perro"],
+   "caranquis": ["cuy", "cuy", "perro"],
+   "guaranies": ["pato", "pato", "perro"],
+   "tupies": ["pato", "pato", "perro"],
+   "mapuches": ["gallina", "gallina", "perro"],
+   "etiopia": ["gallina", "gallina", "perro"],
+   "adal": ["gallina", "gallina", "perro"],
+   "palmares": ["gallina", "gallina", "perro"],
+   "ayutthaya": ["gallina", "gallina", "perro"],
+   "birmanos": ["gallina", "gallina", "perro"]
+  }
+ },
+ "polvo": {
+  "_doc": "Polvo que arrastra el viento en los biomas secos (por_terreno: cuánto, 0 a 1). Nubes grandes y tenues a ras del suelo alrededor de la cámara, que van con el viento.",
+  "nubes": [0, 14, 24],
+  "por_terreno": { "altiplano": 1.0, "mesetas": 1.0, "valle": 0.7, "montana": 0.6, "sierra": 0.4, "llano": 0.35 },
+  "color": "c8b48e",
+  "alfa": 0.13,
+  "viento": [1.6, 0.5],
+  "vida_s": 6.0,
+  "tam": [2.5, 5.0]
+ }
+}

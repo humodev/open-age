@@ -6,7 +6,7 @@
     "quieto_listo": {"anim": "Idle_listo"},
     "quieto_guardia": {"anim": "Idle_guardia"},
     "quieto_tiro": {"anim": "Idle_tiro"},
-    "quieto":    { "anim": "Idle_A", "variantes": ["Idle_A", "Idle_mirar", "Idle_A", "Idle_peso"] },
+    "quieto":    { "anim": "Idle_A", "variantes": ["Idle_A", "Idle_mirar", "Idle_A", "Idle_peso"], "interaccion": {"_doc": "proceso/125: uno de cada `cada` quietos del aldeano (no de la tropa) es agacharse a acomodar la utilería del patio (cestos, leña, vasijas): solo imagen, elegido por el número de la unidad.", "cada": 5, "anims": ["Juntar"]} },
     "caminar":   { "anim": "Walking_A", "con_carga": "Walking_carga" },
     "correr":    { "anim": "Running_A" },
     "talar":     { "anim": "Chopping",  "herramienta": "hacha" },

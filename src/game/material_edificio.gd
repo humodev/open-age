@@ -12,6 +12,10 @@ const TEXTURAS := "res://assets/generados/materiales/%s.jpg"
 ## 0 = sin capas (el material de siempre), 1 = detalle del color, 2 = color y relieve. Lo pone
 ## Graficos.aplicar; cambiarlo actualiza los materiales ya hechos (de 0 a más, solo los nuevos).
 static var nivel := 2
+## --- proceso/125 --- La edad del dueño del edificio que se está armando (WorldView._build_struct la
+## pone antes de pedir el modelo y la vuelve a 1 después): `por_edad` cambia el material de muros y
+## techos en las edades III y IV (la cantería fina, la paja renovada, la piedra con cal).
+static var edad := 1
 static var _cfg := {}
 static var _equipo := {}
 static var _mats := {} # clave -> ShaderMaterial
@@ -34,21 +38,40 @@ static func calidad(n: int) -> void:
 
 
 ## Las dos clases (muro y techo) de un modelo: por_modelo exacto o el prefijo más largo.
-static func clases_de(nombre: String) -> Dictionary:
+static func clases_de(nombre: String, de_edad := -1) -> Dictionary:
 	var c := cfg()
 	var pm: Dictionary = c.get("por_modelo", {})
+	var base: Dictionary = {}
 	if pm.has(nombre):
-		return pm[nombre]
+		base = pm[nombre]
+	else:
+		base = c["por_prefijo"][_prefijo(nombre, c.get("por_prefijo", {}))] if not _prefijo(nombre, c.get("por_prefijo", {})).is_empty() else {}
+	# --- proceso/125 --- lo que cambia con la edad: el prefijo más largo de por_edad, sus edades hasta la actual
+	var ed := edad if de_edad < 0 else de_edad
+	var pe: Dictionary = c.get("por_edad", {})
+	var pr := _prefijo(nombre, pe)
+	if base.is_empty() or ed <= 1 or pr.is_empty():
+		return base
+	var out := base.duplicate()
+	for e in range(2, ed + 1):
+		var cambio: Variant = (pe[pr] as Dictionary).get(str(e))
+		if cambio is Dictionary:
+			out.merge(cambio, true)
+	return out
+
+
+static func _prefijo(nombre: String, tabla: Dictionary) -> String:
 	var mejor := ""
-	for p: String in c.get("por_prefijo", {}):
-		if nombre.begins_with(p) and p.length() > mejor.length():
+	for p: String in tabla:
+		if not p.begins_with("_") and nombre.begins_with(p) and p.length() > mejor.length():
 			mejor = p
-	return c["por_prefijo"][mejor] if not mejor.is_empty() else {}
+	return mejor
 
 
 static func _textura(clase: String) -> Texture2D:
 	if not _tex.has(clase):
-		var p := TEXTURAS % clase
+		# --- proceso/125 --- una clase puede usar la textura de otra (la paja renovada, la piedra con cal)
+		var p := TEXTURAS % str((cfg().get("clases", {}).get(clase, {}) as Dictionary).get("textura", clase))
 		_tex[clase] = load(p) if ResourceLoader.exists(p) else null
 	return _tex[clase]
 
@@ -122,6 +145,7 @@ static func _material(base: StandardMaterial3D, cl: Dictionary, mask: Texture2D,
 	m.set_shader_parameter("tono_muro", _tono(mu))
 	m.set_shader_parameter("tono_techo", _tono(te))
 	m.set_shader_parameter("tinte_k", Vector2(float(mu.get("tinte_pct", 0)) / 100.0, float(te.get("tinte_pct", 0)) / 100.0))
+	m.set_shader_parameter("valor", Vector2(float(mu.get("valor_pct", 100)) / 100.0, float(te.get("valor_pct", 100)) / 100.0)) # --- proceso/125 ---
 	m.set_shader_parameter("umbral_techo", float(c.get("umbral_techo", 0.5)))
 	m.set_shader_parameter("suave_techo", float(c.get("suave_techo", 0.18)))
 	m.set_shader_parameter("lejos", float(c.get("lejos_m", 60)))

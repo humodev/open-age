@@ -51,6 +51,7 @@ var _fog_tex: ImageTexture
 var _fog_t := 0.0
 var _fog_tick := -1
 var _water_mat: ShaderMaterial
+var vida: VidaAmbiente # --- proceso/125 --- vida ambiente (solo imagen)
 var velocidad := 1.0 # velocidad del juego (main.gd): las animaciones de trabajo la siguen
 var _anim_frame := 0
 var _anim_div := 1
@@ -129,6 +130,9 @@ func setup(s: Sim, local_player: int) -> void:
 	efectos.name = "EfectosCombate"
 	add_child(efectos)
 	efectos.setup(self)
+	vida = VidaAmbiente.new() # --- proceso/125 --- bandadas, humo de los fogones, corral y polvo
+	add_child(vida)
+	vida.setup(self)
 	_niebla_params(ground_mat)
 	if _water_mat != null:
 		_niebla_params(_water_mat)
@@ -772,7 +776,7 @@ func _settle_building(e: SimEntity, root: Node3D) -> void:
 		cim.layers = CAPA_CIMIENTO # --- realismo 2 --- la mugre de las paredes no pinta el cimiento
 		root.add_child(cim)
 		_mugre(e, root) # --- realismo 2 (proceso/78) ---
-		Utileria.vestir(root, e, civ) # --- materiales (proceso/93) ---
+		# --- proceso/125 --- la utilería va ahora en el cuerpo (_build_struct), que se rehace con la edad
 
 
 ## --- realismo 2 (proceso/78) --- Mugre al pie del edificio: una calcomanía que pinta las paredes
@@ -1866,10 +1870,12 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 		# etíope en Gondar pasa de la tienda real al castillo; proceso/24, 4i).
 		# --- proceso/116 --- modelos.<tipo>: el modelo propio de esa edad (el centro etíope de Gondar).
 		var mod_edad := Senales.reemplazo(str((cfg.get("modelos", {}) as Dictionary).get(e.type, "")))
+		MaterialEdificio.edad = age if e.owner >= 0 else 1 # --- proceso/125 --- muros y techos de la edad
 		if mod_edad != "" and Recintos.es_recinto(mod_edad) and Recintos.existe(mod_edad):
 			model = Recintos.armar(mod_edad, body * esc, team)
 		elif not (cfg.get("sin_modelo", []) as Array).has(e.type):
 			model = _model_for(e.owner, e.type, body * esc, false, team)
+		MaterialEdificio.edad = 1
 		if model != null:
 			if cfg.has("modelo_tinte"):
 				_tint(model, Color(cfg["modelo_tinte"]))
@@ -1955,6 +1961,18 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 				cerco_n = c
 		Estandartes.armar_en_modelo(outer, est_centro[0], GLB_FRENTE_YAW, mod_aj, Estandartes.lista_de(mod_aj, "centro"), est_centro[1],
 				est_centro[2], est_centro[3], team, Emblemas.de(e.owner), e.id, cerco_n)
+	# --- proceso/125 --- la base que crece por edad: la utilería de la edad, la plaza del centro y los
+	# estandartes que se suman en los hitos y el centro (todo dentro del cuerpo: se rehace al subir)
+	if e.built and piezas_on and not e.def.get("sagrado", false) and not e.def.get("transitable", false):
+		var civ_b := _civ_de(e.owner)
+		Utileria.vestir(outer, e, civ_b, age)
+		if e.owner >= 0:
+			var forma_b := str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", ""))
+			var centro_b := CivMeshes._is_center(e.type, e.def) or e.capital
+			if centro_b:
+				BasePorEdad.plaza(outer, civ_b, age, e.w, e.h, CAPA_SUELO)
+			if centro_b or e.def.get("hito", false):
+				BasePorEdad.estandartes(outer, "centro" if centro_b else "hito", age, e.w, e.h, civ_b, forma_b, team, Emblemas.de(e.owner), e.id, GLB_FRENTE_YAW)
 	(v["node"] as Node3D).add_child(outer)
 	v["struct"] = outer
 
@@ -2344,6 +2362,8 @@ func on_tick(events: Array, posiciones := true, pre: Dictionary = {}) -> void:
 		_nuevas()
 		us_pub[3] += Time.get_ticks_usec() - tn
 		_publicar(pre)
+		if vida != null: # --- proceso/125 --- con la simulación quieta
+			vida.al_tick()
 	for ev in events:
 		match ev["t"]:
 			"camino": # --- proceso/111 --- un tramo se rompió, se reparó o quedó el escombro
@@ -3246,6 +3266,8 @@ func dibujar(alpha: float, delta: float) -> void:
 	_render_focos() # --- proceso 72 ---
 	var te := Time.get_ticks_usec()
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
+	if vida != null: # --- proceso/125 --- no lee la simulación
+		vida.paso(delta * velocidad, _anim_cam)
 	var t1 := Time.get_ticks_usec()
 	us_partes[2] += tp - tf
 	us_partes[3] += te - tp
