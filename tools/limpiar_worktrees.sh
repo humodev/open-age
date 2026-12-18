@@ -3,7 +3,9 @@
 # el disco: cada una pesa 1–3 GB con su .godot. Se borra una copia solo si:
 #   - su rama ya está fusionada en main (nada se pierde: el trabajo está en main y en GitHub),
 #   - no tiene cambios sin guardar en archivos del repo,
-#   - ningún proceso está trabajando adentro.
+#   - ningún proceso está trabajando adentro,
+#   - tiene más de 12 horas y nada adentro cambió en las últimas 2 (una copia recién creada todavía
+#     no tiene commits propios y parece «fusionada»: así se borró una el 2026-12-18).
 # Las que no cumplen se dejan y se nombran en el informe. También poda las entradas de copias que
 # ya no existen y borra las ramas fusionadas. Corre solo cada hora (systemd del usuario:
 # raices-limpieza.timer) y se puede correr a mano: tools/limpiar_worktrees.sh [--seco]
@@ -24,7 +26,10 @@ for d in "$REPO"/.claude/worktrees/*/; do
 	d="${d%/}"
 	rama=$(git -C "$d" rev-parse --abbrev-ref HEAD 2>/dev/null) || { quedan=$((quedan+1)); continue; }
 	motivo=""
-	if ! git merge-base --is-ancestor "$rama" main 2>/dev/null; then motivo="rama sin fusionar"; fi
+	creada=$(stat -c %Y "$d/.git" 2>/dev/null || echo 0)
+	if [ $(( $(date +%s) - creada )) -lt 43200 ]; then motivo="recién creada (menos de 12 h)"; fi
+	if [ -z "$motivo" ] && [ -n "$(find "$d" -maxdepth 4 -newermt '-2 hours' -not -path '*/.godot/*' -print -quit 2>/dev/null)" ]; then motivo="cambios en las últimas 2 h"; fi
+	if [ -z "$motivo" ] && ! git merge-base --is-ancestor "$rama" main 2>/dev/null; then motivo="rama sin fusionar"; fi
 	if [ -z "$motivo" ] && [ -n "$(git -C "$d" status --porcelain --untracked-files=no 2>/dev/null)" ]; then motivo="cambios sin guardar"; fi
 	if [ -z "$motivo" ]; then
 		for p in /proc/[0-9]*; do
