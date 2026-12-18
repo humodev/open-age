@@ -38,6 +38,10 @@ static var sangre := false
 static var numeros_recurso := true
 static var bordes := true
 static var velocidad_camara := 100.0
+## --- proceso/126 --- cámara con peso: el suavizado (aceleración, frenado, vuelo a los avisos y
+## seguimiento) se puede apagar si marea; la vista panorámica deja alejar más y para la inclinación.
+static var suavizado_camara := true
+static var vista_panoramica := false
 static var pantalla_completa := false
 ## --- proceso 72 --- Efectos de combate: "alta" o "baja" (data/vista_combate.json → calidad).
 static var efectos_calidad := "alta"
@@ -146,6 +150,8 @@ static func cargar(ruta: String = RUTA) -> void:
 	numeros_recurso = bool(cf.get_value("pantalla", "numeros_recurso", numeros_recurso))
 	bordes = bool(cf.get_value("camara", "bordes", bordes))
 	velocidad_camara = float(cf.get_value("camara", "velocidad", velocidad_camara))
+	suavizado_camara = bool(cf.get_value("camara", "suavizado", suavizado_camara)) # --- proceso/126 ---
+	vista_panoramica = bool(cf.get_value("camara", "panoramica", vista_panoramica))
 	pantalla_completa = bool(cf.get_value("pantalla", "completa", pantalla_completa))
 	efectos_calidad = str(cf.get_value("pantalla", "efectos", efectos_calidad)) # --- proceso 72 ---
 	if not EFECTOS_CALIDAD.has(efectos_calidad):
@@ -196,6 +202,8 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("pantalla", "numeros_recurso", numeros_recurso)
 	cf.set_value("camara", "bordes", bordes)
 	cf.set_value("camara", "velocidad", velocidad_camara)
+	cf.set_value("camara", "suavizado", suavizado_camara) # --- proceso/126 ---
+	cf.set_value("camara", "panoramica", vista_panoramica)
 	cf.set_value("pantalla", "completa", pantalla_completa)
 	cf.set_value("pantalla", "efectos", efectos_calidad) # --- proceso 72 ---
 	cf.set_value("ayuda", "aprendizaje", aprendizaje) # --- ronda 8 ---
@@ -225,6 +233,8 @@ static func restablecer() -> void:
 	numeros_recurso = true
 	bordes = true
 	velocidad_camara = 100.0
+	suavizado_camara = true # --- proceso/126 ---
+	vista_panoramica = false
 	pantalla_completa = false
 	efectos_calidad = "alta" # --- proceso 72 ---
 	barras_siempre = false
@@ -523,6 +533,19 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		aplicar_camara(main))
 	_fila(der, "Mover con los bordes de la pantalla", borde)
 	var vel := _deslizador(der, "Velocidad", 50, 200, 10, velocidad_camara, "%d %%", func(v: float) -> void: velocidad_camara = v)
+	# --- proceso/126 --- cámara con peso
+	var suav := _interruptor()
+	suav.name = "SuavizadoCamara"
+	suav.button_pressed = suavizado_camara
+	suav.tooltip_text = "La cámara arranca y frena en un instante, vuela corto a los avisos y sigue con suavidad lo que se le pide.\nApagalo si el movimiento te marea: la cámara se mueve en seco."
+	suav.toggled.connect(func(on: bool) -> void: suavizado_camara = on)
+	_fila(der, "Suavizado de cámara", suav)
+	var pano := _interruptor()
+	pano.name = "VistaPanoramica"
+	pano.button_pressed = vista_panoramica
+	pano.tooltip_text = "Deja alejar la cámara un poco más; al alejarla, mira más desde arriba."
+	pano.toggled.connect(func(on: bool) -> void: vista_panoramica = on)
+	_fila(der, "Vista panorámica", pano)
 
 	# Pantalla
 	_seccion(der, "Pantalla")
@@ -629,6 +652,8 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		for k: String in jugo: # --- proceso/113 ---
 			(jugo[k] as BaseButton).button_pressed = bool(_jugo_get(k))
 		vel.value = 100.0
+		suav.button_pressed = true # --- proceso/126 ---
+		pano.button_pressed = false
 		Palette.aplicar(paleta)
 		aplicar_escala(host.get_window())
 		aplicar_sonido(main)

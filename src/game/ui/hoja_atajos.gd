@@ -90,8 +90,9 @@ static func secciones() -> Array:
 			["Mayús + órdenes", "encolar: mover, atacar, construir y también mantener posición"],
 			["Patrullar + Mayús + clics", "patrulla de varios puntos: recorre la ronda y vuelve a empezar"],
 			# --- fin fluidez 5 ---
-			[_k("ir_aviso"), "ir al último ataque o aviso"],
+			[_k("ir_aviso"), "ir al último ataque (dos veces: el último aviso de cualquier tipo)"],
 			[_k("avisos_atras"), "recorrer los avisos anteriores"],
+			[_k("seguir_camara"), "la cámara sigue lo elegido (otra vez: la suelta)"],
 			["Esc", "pausa (y cerrar esta hoja)"],
 		]],
 		["Elegir", [

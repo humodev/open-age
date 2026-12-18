@@ -172,6 +172,13 @@ func _opciones_al_arrancar() -> void:
 		Opciones.sacudida = _args["sacudida"] == "1"
 	elif _args.has("autotest"): # el autotest mide la puntería del mouse cuadro a cuadro: con la cámara quieta
 		Opciones.sacudida = false
+	# --- proceso/126 --- cámara con peso: solo en las partidas de verdad (--camara-peso=1 la prende en
+	# las capturas; --suavizado=0 apaga el suavizado sin tocar las opciones guardadas)
+	RtsCamera.peso = not prueba or _args.get("camara-peso", "") == "1"
+	if _args.has("suavizado"):
+		Opciones.suavizado_camara = _args["suavizado"] == "1"
+	if _args.has("panoramica"):
+		Opciones.vista_panoramica = _args["panoramica"] == "1"
 	if _args.has("destellos"):
 		Opciones.destellos = _args["destellos"] == "1"
 	if _args.has("efectos"): # --- proceso 72 --- --efectos=alta|baja

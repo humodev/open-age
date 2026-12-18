@@ -108,6 +108,14 @@ func saltar(ciclar: bool) -> Variant:
 	return historial[-1]["lugar"]
 
 
+## --- proceso/126 --- El último aviso con lugar, del tipo que sea (doble toque de Espacio).
+func saltar_ultimo() -> Variant:
+	if historial.is_empty():
+		return null
+	_ciclo = historial.size() - 1
+	return historial[-1]["lugar"]
+
+
 func _process(delta: float) -> void:
 	if lista.is_empty():
 		return

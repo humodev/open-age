@@ -21,6 +21,16 @@ var map_size := 128.0
 var edge_pan := true
 var _drag := false
 var yaw_cine := NAN # --- trailer (proceso/75) --- giro de la cinemática (--cine); NAN: el de los datos
+# --- proceso/126 --- cámara con peso (data/interfaz.json → camara.peso). `peso` lo prende main solo
+# en las partidas de verdad: las capturas, las mediciones y el autotest (que apunta con el mouse
+# cuadro a cuadro) siguen con la cámara seca de antes, salvo --camara-peso=1.
+static var peso := false
+var _vel := Vector3.ZERO # velocidad del paneo (casillas por segundo), con aceleración y frenado
+var _ancla := Vector2(-1, -1) # zoom hacia el cursor: punto de la pantalla que se queda quieto…
+var _ancla_suelo := Vector3.ZERO # …y el suelo que había debajo
+var _vuelo := Vector3(NAN, 0, NAN) # salto suave (avisos): adonde va el foco
+## Seguir algo (Controller → «Cámara: seguir lo elegido»): devuelve un Vector3, o null si ya no hay qué.
+var seguir_a: Callable
 
 
 ## data/interfaz.json → camara (se lee una vez).
@@ -67,7 +77,52 @@ func right_xz() -> Vector3:
 
 func look_at_point(p: Vector3) -> void:
 	focus = Vector3(p.x, 0, p.z)
+	_vuelo = Vector3(NAN, 0, NAN)
+	_vel = Vector3.ZERO
 	_apply()
+
+
+# --- proceso/126 --- cámara con peso
+## Los números del peso (data/interfaz.json → camara.peso).
+static func _p(key: String, def: float) -> float:
+	return float((cfg().get("peso", {}) as Dictionary).get(key, def))
+
+
+## Si se suaviza (Opciones → Cámara → «Suavizado»): con el suavizado apagado la cámara arranca,
+## frena y salta en seco, como antes (mareo).
+func suave() -> bool:
+	return peso and Opciones.suavizado_camara
+
+
+## Ir a un punto: con suavizado, un vuelo corto (data → peso.vuelo_s); sin él, en seco.
+func ir_a(p: Vector3) -> void:
+	if suave():
+		_vuelo = Vector3(p.x, 0, p.z)
+		_vel = Vector3.ZERO
+	else:
+		look_at_point(p)
+
+
+## Zoom máximo: con la vista panorámica (Opciones), un poco más lejos.
+func zoom_max() -> float:
+	if peso and Opciones.vista_panoramica:
+		return _p("panoramica_zoom_max", _f("zoom_max", 70.0))
+	return _f("zoom_max", 70.0)
+
+
+## Inclinación real: la de los datos (o la de --cam) más lo que se abre al alejar. Se para un poco
+## (mira más desde arriba) entre peso.inclinacion_desde y el zoom máximo, así lo lejano no se aplasta.
+func pitch_real() -> float:
+	if not peso:
+		return pitch_deg
+	var desde := _p("inclinacion_desde", 30.0)
+	var extra := _p("inclinacion_lejos_deg", 6.0)
+	var hasta := _f("zoom_max", 70.0)
+	if Opciones.vista_panoramica:
+		extra = _p("panoramica_inclinacion_deg", extra)
+		hasta = zoom_max()
+	return pitch_deg + extra * smoothstep(desde, maxf(hasta, desde + 1.0), zoom)
+# --- fin proceso/126 ---
 
 
 func _apply() -> void:
@@ -76,7 +131,7 @@ func _apply() -> void:
 	var mb := _f("margen_borde", 4.0)
 	focus.x = clampf(focus.x, -mb, map_size + mb)
 	focus.z = clampf(focus.z, -mb, map_size + mb)
-	var pitch := deg_to_rad(pitch_deg)
+	var pitch := deg_to_rad(pitch_real()) # --- proceso/126 --- se abre al alejar
 	var dist := zoom * k_dist()
 	var back := -forward_xz() * cos(pitch) * dist
 	var fh := WorldView.height_at(focus.x, focus.z)
@@ -108,12 +163,60 @@ func _process(delta: float) -> void:
 				dir.y += 1
 			elif m.y > size.y - edge:
 				dir.y -= 1
+	var quiere := Vector3.ZERO
 	if dir != Vector2.ZERO:
 		dir = dir.normalized()
-		focus += (right_xz() * dir.x + forward_xz() * dir.y) * zoom * _f("pan", 1.1) * delta * Opciones.velocidad_camara / 100.0 # --- opciones --- velocidad elegida
-	zoom = lerpf(zoom, _zoom_target, clampf(delta * 12.0, 0.0, 1.0))
+		quiere = (right_xz() * dir.x + forward_xz() * dir.y) * zoom * _f("pan", 1.1) * Opciones.velocidad_camara / 100.0 # --- opciones --- velocidad elegida
+	# --- proceso/126 --- aceleración y frenado cortos (data → peso.acel_s, peso.freno_s); tocar
+	# la cámara corta el vuelo y el seguimiento.
+	if dir != Vector2.ZERO or _drag:
+		_vuelo = Vector3(NAN, 0, NAN)
+		seguir_a = Callable()
+	if suave():
+		var tau := _p("acel_s", 0.12) if quiere.length() > _vel.length() * 0.98 else _p("freno_s", 0.1)
+		_vel = _vel.lerp(quiere, 1.0 - exp(-delta / maxf(tau, 0.001)))
+		if quiere == Vector3.ZERO and _vel.length() < 0.05:
+			_vel = Vector3.ZERO
+	else:
+		_vel = quiere
+	focus += _vel * delta
+	_seguir(delta)
+	if not peso: # la de antes (capturas, mediciones, autotest)
+		zoom = lerpf(zoom, _zoom_target, clampf(delta * 12.0, 0.0, 1.0))
+	elif suave():
+		zoom = lerpf(zoom, _zoom_target, clampf(delta * _p("zoom_rapidez", 12.0), 0.0, 1.0))
+	else:
+		zoom = _zoom_target
 	_apply()
+	# Zoom hacia el cursor: el suelo que estaba bajo el mouse al girar la rueda se queda ahí.
+	if _ancla.x >= 0.0:
+		var ahora := ground_at(_ancla)
+		focus += Vector3(_ancla_suelo.x - ahora.x, 0, _ancla_suelo.z - ahora.z)
+		_apply()
+		if absf(zoom - _zoom_target) < 0.01:
+			_ancla = Vector2(-1, -1)
 	_temblar(delta) # --- proceso/113 ---
+
+
+# --- proceso/126 --- el vuelo a un aviso y el seguimiento (suave o en seco).
+func _seguir(delta: float) -> void:
+	if not is_nan(_vuelo.x):
+		if suave():
+			var k := 1.0 - exp(-delta / maxf(_p("vuelo_s", 0.16), 0.001))
+			focus = focus.lerp(_vuelo, k)
+			if Vector2(focus.x - _vuelo.x, focus.z - _vuelo.z).length() < 0.05:
+				focus = _vuelo
+				_vuelo = Vector3(NAN, 0, NAN)
+		else:
+			focus = _vuelo
+			_vuelo = Vector3(NAN, 0, NAN)
+	if seguir_a.is_valid():
+		var p: Variant = seguir_a.call()
+		if not p is Vector3:
+			seguir_a = Callable()
+			return
+		var to := Vector3((p as Vector3).x, 0, (p as Vector3).z)
+		focus = focus.lerp(to, 1.0 - exp(-delta / maxf(_p("seguir_s", 0.3), 0.001))) if suave() else to
 
 
 # --- proceso/113 --- Sacudida apenas visible con los impactos grandes cerca del centro (el asedio que
@@ -161,8 +264,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		var zmin := _f("zoom_min", 16.0)
-		var zmax := _f("zoom_max", 70.0)
+		var zmax := zoom_max() # --- proceso/126 --- más lejos con la vista panorámica
 		var step := _f("rueda", 0.88)
+		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and mb.pressed and peso and bool((cfg().get("peso", {}) as Dictionary).get("zoom_al_cursor", true)):
+			_ancla = mb.position # --- proceso/126 --- zoom hacia el cursor
+			_ancla_suelo = ground_at(mb.position)
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			_zoom_target = clampf(_zoom_target * step, zmin, zmax)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:

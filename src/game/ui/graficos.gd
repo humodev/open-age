@@ -218,7 +218,7 @@ static func aplicar(main: Node) -> void:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if escala_pct < 100 else Viewport.SCALING_3D_MODE_BILINEAR
 	var agua: Variant = (wv as WorldView).get("_water_mat") if wv is WorldView else null
 	if agua is ShaderMaterial:
-		(agua as ShaderMaterial).set_shader_parameter("ssr_on", bool(ef.get("ssr_agua", false)))
+		AguaVista.preset(agua as ShaderMaterial, ef) # --- proceso/126 --- reflejos por preset (ssr_on y lo demás)
 	# Cuadros.
 	if sin_tope:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
