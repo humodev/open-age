@@ -818,6 +818,8 @@ a) Pasar el relevo a UDP (ENet en el servidor) con la misma ráfaga *(por defect
 
 ## Unidades religiosas (2026-11-29, `proceso/69`)
 
+**Respuesta:** a) Relevo por UDP, como ya estaba aplicado; pidió más explicación (dada en el chat) (2026-12-18, página de consultas).
+
 ### C-124 · ¿Quién toma los sitios en cada pueblo?
 Para C-119 hacía falta una unidad religiosa y ningún pueblo tenía una. Sumé una que no pelea ni cura y que solo toma los sitios. Donde la tradición es una institución con nombre claro, es su religioso; donde los historiadores pidieron dejar afuera de las mecánicas al especialista de lo sagrado (la machi, el karai, el calundu), es una persona mayor que guarda la palabra. Todos los nombres llevan [verificar] y entran en las consultas a comunidades (`docs/diseno/29`, Q-29).
 - Etiopía: **Monje (*mänäkos*)** · Ayutthaya: **Monje (*phra*)** · Tawantinsuyu: **Umu (sacerdote)**
@@ -911,7 +913,7 @@ a) Rehacerlo con FLUX pidiendo casas de barro y palma, en la próxima tanda *(po
 Sin aldeanos adentro, 6 jinetes le sacan a un centro 1500 de vida en 90 s (el choque pega 45 % a los edificios). En el AoE4 el jinete casi no le hace nada a un centro y lo que quema edificios es la infantería y el asedio.
 a) Bajar el choque montado contra edificios (por ejemplo, al 20 %), medido en un torneo *(por defecto)* · b) Dejarlo: la campana y las flechas nuevas ya lo castigan · c) Otra
 
-**Respuesta:** c) Otra — «Veamos cómo es en AoE, porque cierta caballería como los knights sí le pegan bastante a los edificios en masa, los queman. ¿Qué tendría más sentido para nosotros?» (2026-12-10, página de consultas).
+**Respuesta:** a) Confirmada la propuesta de antorchas, tal como está aplicada (`proceso/97`) (2026-12-18, página de consultas).
 
 **Propuesta del equipo de batalla** (`proceso/97`, **para que el autor la confirme**). *Cómo es en el AoE4:* toda la tropa de cuerpo a cuerpo (y el aldeano) quema los edificios con una **antorcha**, un daño parejo que sube con la edad (10, 13, 16–17 y 20–21) y que no mira la armadura del edificio; el aldeano, 10 fijo, que además quema el asedio; la distancia casi no le hace nada a un edificio. El caballero **no** tiene más antorcha que el lancero: «quema en masa» porque llega primero, llega muchos y no le importan las flechas de una casa ([aoe4labs, mecánicas](https://aoe4labs.pages.dev/mechanics.html); [Wiki: Attack (AoE4)](https://ageofempires.fandom.com/wiki/Attack_(Age_of_Empires_IV))). Las mejoras que la tocan son las de la edad; *Flechas incendiarias* da a la distancia un poco de daño a edificios en la IV.
 *Lo que proponemos para Raíces* (aplicado por defecto, en `reglas.antorcha`): **antorcha para todo el cuerpo a cuerpo, montados incluidos, igual por edad (8, 9, 11, 13)**, sin la armadura del edificio y **según el material**: lo de madera arde entero, lo de piedra al 55 %; los tramos, puertas y torres de piedra no arden. El aldeano, 4 contra edificios y 10 contra el asedio (sale a quemar el ariete). La distancia y el asedio siguen como estaban; los incendiarios mapuches conservan lo suyo (su bono de material). *Los historiadores:* el fuego es el arma del malón contra las estancias y los fuertes de madera de la frontera, y de las incursiones contra los techos de paja; la piedra de una llaqta, una amba o un kamphaeng no se quema con una antorcha [verificar en las fichas]. Por eso el material decide, no la clase de la unidad.
@@ -951,6 +953,8 @@ Un ejército que llega de una vez, con cargas limitadas (el «tema» de los pueb
 a) **Ayutthaya**: la leva de los *phrai* por su *krom*, desde la III, pagada en alimento; es el pueblo más bajo entre expertos (26 %) *(por defecto)* · b) Etiopía: el *kitet*, el llamado de la corte a las armas · c) Mapuches: la junta del malón · d) Ninguno por ahora
 
 **Respuesta:** d) Ninguno por ahora — «¿Tiene sentido histórico?» (2026-12-10, página de consultas).
+
+**Respuesta:** a) Ayutthaya: la leva de los *phrai* por su *krom* — «Y pensemos algo similar para los mapuches con el malón» (va a la etapa 4 de lo común y lo propio, como firma distinta: la junta de los lof, por acuerdo y no por leva) (2026-12-18, página de consultas).
 
 ### C-141 · (mapas) ¿Mapas por la pregunta que hacen?
 Hoy los 13 terrenos son biomas, y nunca medimos si un mapa cambia qué plan gana. Propuesta: cinco mapas por función, con el bioma como piel: **Pampa abierta** (¿atacás temprano?), **Cerro del medio** (un solo sitio en la cima, como el rey de la colina), **Río con vados** (¿por dónde se cruza?), **Monte cerrado** (¿dónde te esconden?) y **Riqueza al medio** (casa pobre en riqueza y piedra; vetas ricas y caza lejos y expuestas). En todos, la caza grande y una veta rica lejos rinden más que las de casa.
@@ -1082,13 +1086,16 @@ a) Dejarlo: clic derecho ataca el tramo; el cursor ya dice «atacar» *(por defe
 ### C-160 · (interfaz, proceso/116) ¿La Guía se puede abrir en el observador?
 En IA contra IA, en el observador y en las repeticiones la Guía (G) apareció abierta tapando la partida (`proceso/110`, `ia30_*`). La causa más probable es una tecla suelta (la G) que llegó a la ventana de prueba; no hay nada en el juego que la abra solo. Ahora en esos modos no se abre con nada y su botón no aparece.
 a) Así: sin Guía en el observador *(por defecto)* · b) Que G la abra igual, pero nunca sola
+
+**Respuesta:** a) Así: sin Guía en el observador (2026-12-18, página de consultas).
 > `proceso/103-remontadas` (por qué gana siempre el que va adelante).
+
 
 ### C-162 · (victoria) ¿Qué mide el puntaje del tiempo límite?
 Con tiempo límite gana el de más puntos, y el puntaje es **lo juntado en toda la partida** (recursos / 10, más bajas, edificios, edad e investigaciones). El 76–82 % de los torneos de la IA normal termina así, y una ventaja económica del minuto 10 ya no se da vuelta: matarle 30 aldeanos al rival no le resta lo que juntó. Por eso «gana el de más edad» (91–94 %) y «el de más ejército» (78–81 %) no bajan aunque las peleas cambien. En el AoE4 no hay final por puntaje.
 a) Dejarlo: el reloj es una comodidad del modo y los torneos se leen sabiéndolo *(por defecto)* · b) Que el puntaje del reloj mida lo que hay **en pie** al final (valor del ejército, aldeanos, edificios y sitios), así lo perdido cuenta · c) Los torneos de medición sin tiempo límite (más largos) y el reloj queda como está
 
-**Respuesta:**
+**Respuesta:** c) Los torneos de medición sin tiempo límite (más largos) y el reloj queda como está (2026-12-18, página de consultas).
 
 ## Niebla y suelo (2026-12-11, `proceso/115`)
 
@@ -1104,5 +1111,5 @@ a) Gouache · b) Pizarra *(por defecto)* · c) Otra mezcla (decir qué)
 La etapa 3 del plan (`docs/diseno/33` §5) pide el ojo del autor. En `proceso/118-siluetas/README.md`: la hoja de los seis centros, cuarteles, campos de tiro y casas antes, con la señal sola y después, en color y en grises. Prueba a ciegas de un jugador nuevo: **41 % → 87 % (señal sola) → 100 %** (con las re-siluetas y los campos de tiro nuevos de la etapa 2). Las señales (mástil con el estandarte del equipo atrás del centro, armero de lanzas cruzadas, dianas, cerco y bebedero, grúa en A, pilas del recurso) tienen la misma forma en los seis y el material de cada uno; los cuarteles se leen, pero con menos seguridad que las dianas y el mástil.
 a) Sí, así *(por defecto)* · b) Sí, pero el armero más fuerte (más grande o con otra forma) · c) Cambiar algo de los modelos (decir cuál)
 
-**Respuesta:**
+**Respuesta:** c) Cambiar algo — «La bandera del centro es malísima comparada con lo que tiene AoE como parte del modelo. Además tiene objetos que aparecen en el centro que son customizables por jugador; el resto lo veo bien» (2026-12-18, página de consultas).
 
