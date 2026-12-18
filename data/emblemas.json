@@ -1,0 +1,26 @@
+{
+  "_doc": "Emblemas del jugador (proceso/121-estandartes-y-emblema). Cada jugador elige uno (Opciones → Interfaz → «Emblema», la partida a medida y la sala de red); la IA y quien no elige reciben uno de la semilla. Se ve en los estandartes del centro, en las banderas de los demás edificios, en el puntaje y en las barras del observador. Solo imagen: no es estado de la simulación. Formas simples sacadas de la tradición textil y gráfica de cada pueblo, revisadas por los historiadores: nada sagrado (ni cruces, ni chakana, ni inti, ni kultrun, ni wünelfe, ni dikenga, ni loto, ni rueda, ni león de Judá, ni banderas reales de hoy). El dibujo sale de tools/murallas/emblemas.py (SVG por emblema y la hoja PNG que lee el sombreado, en el orden de esta lista).",
+  "hoja": "res://assets/generados/estandartes/emblemas.png",
+  "columnas": 6,
+  "filas": 3,
+  "lista": [
+    {"id": "escalon", "nombre": "Rombo escalonado", "pueblo": "tawantinsuyu", "nota": "Tocapu de los unku de cumbi: rombo de escalones con el centro vacío. Motivo geométrico de tela, sin significado religioso conocido [verificar: Frame, «Inca tocapu», Ñawpa Pacha 2007]."},
+    {"id": "greca", "nombre": "Llave", "pueblo": "tawantinsuyu", "nota": "La greca escalonada de los textiles y la cerámica de los Andes. Se elige la llave sola, no la chakana."},
+    {"id": "damero", "nombre": "Damero", "pueblo": "tawantinsuyu", "nota": "El tocapu ajedrezado del unku de los soldados (blanco y negro con un canesú rojo): ropa de guerra, no de culto [verificar: Rowe, «Standardization in Inca tapestry tunics», 1979]."},
+    {"id": "llama", "nombre": "Llama", "pueblo": "tawantinsuyu", "nota": "La llama de carga de las caravanas, de perfil. No la llama blanca de los ritos (napa): sin manto ni adorno."},
+    {"id": "rombos", "nombre": "Rombos encadenados", "pueblo": "mapuches", "nota": "Ñimin (el diseño tejido) de los makuñ y las fajas (trariwe): rombos en cadena. Se dejan fuera el lukutuwe (figura arrodillada) y el wünelfe (lucero), de sentido ritual [verificar: Wilson, Ñimin, 1992]."},
+    {"id": "caballo", "nombre": "Caballo", "pueblo": "mapuches", "nota": "El caballo de la caballería mapuche desde el siglo XVI, de perfil y sin jinete."},
+    {"id": "zigzag", "nombre": "Zigzag", "pueblo": "guaranies", "nota": "El zigzag de la cestería (ajaka) y de los tejidos de algodón. Geométrico, de uso diario."},
+    {"id": "ondas", "nombre": "Líneas onduladas", "pueblo": "guaranies", "nota": "Las líneas paralelas pintadas en rojo y negro de la cerámica tupiguaraní [verificar: Prous, «Arqueologia brasileira», 1992]."},
+    {"id": "pez", "nombre": "Pez", "pueblo": "guaranies", "nota": "El pira, la pesca de los ríos del Paraná y el Paraguay. Forma simple, sin el yaguareté ni las aves de los karai."},
+    {"id": "tibeb", "nombre": "Tibeb", "pueblo": "etiopia", "nota": "Los triángulos y rombos del tibeb, el borde tejido del shamma y la netela. Se toman los de forma geométrica, sin las cruces que a veces lleva el borde."},
+    {"id": "escudo", "nombre": "Escudo redondo", "pueblo": "etiopia", "nota": "El escudo de cuero de búfalo con el umbo al medio, de la tropa etíope. Ni el león de Judá ni la cruz: los dos son de la corona y la Iglesia."},
+    {"id": "kuba", "nombre": "Cuadros de rafia", "pueblo": "palmares", "nota": "Los cuadrados dentro de cuadrados de los paños de rafia del Congo y Angola, de donde venía buena parte del quilombo [verificar]. Sin el cosmograma (dikenga) ni los nkisi."},
+    {"id": "trenza", "nombre": "Trenza", "pueblo": "palmares", "nota": "El entrelazado de los paños de rafia y las esteras de la África central. Lazo sin fin, sin sentido de culto conocido [verificar]."},
+    {"id": "palmera", "nombre": "Palmera", "pueblo": "palmares", "nota": "Las palmeras que le dieron nombre a Palmares (pindoba y dendê)."},
+    {"id": "ikat", "nombre": "Rombo del mudmee", "pueblo": "ayutthaya", "nota": "El rombo con ganchos del mudmee (ikat) de los paños de seda y algodón. Sin el loto, la rueda ni la naga, que son del wat."},
+    {"id": "elefante", "nombre": "Elefante", "pueblo": "ayutthaya", "nota": "El elefante de trabajo y de guerra, de perfil y gris. No el elefante blanco del rey ni la bandera de 1855."},
+    {"id": "mazorca", "nombre": "Mazorca", "pueblo": "comun", "nota": "El maíz de los Andes, el Paraná y el Brasil; el grano común de la mayoría de los pueblos del juego."},
+    {"id": "lanzas", "nombre": "Lanzas", "pueblo": "comun", "nota": "Dos lanzas cruzadas en aspa, como el armero del cuartel (proceso/118): una forma de guerra de todos."}
+  ]
+}

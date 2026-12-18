@@ -15,7 +15,7 @@ var _estado: Label
 var _puerto_crear: LineEdit
 var _ip: LineEdit
 var _puerto_unir: LineEdit
-var _filas: Array = [] # [civ, color, listo] por jugador
+var _filas: Array = [] # [civ, color, listo, emblema] por jugador
 var _terreno: OptionButton
 var _sitios: CheckButton
 var _hitos: CheckButton
@@ -120,14 +120,18 @@ func _ready() -> void:
 		var color := _ob(Palette.TEAM_NAMES.slice(0, PartidaConfig.MAX), 120)
 		color.select(i)
 		var listo := _check("Listo")
+		var emb := Emblemas.opciones(140) # --- proceso/121 --- el emblema de cada uno
+		emb.select(clampi(Opciones.emblema + 1, 0, Emblemas.cantidad()) if i == 0 else 0)
 		r.add_child(civ)
 		r.add_child(SeleccionPueblo.boton_para(civ, _civ_keys, "Elegí tu pueblo", 34.0)) # --- elección de pueblo --- (proceso/74)
 		r.add_child(color)
+		r.add_child(emb)
 		r.add_child(listo)
+		emb.item_selected.connect(func(_x: int) -> void: _mio())
 		civ.item_selected.connect(func(_x: int) -> void: _mio())
 		color.item_selected.connect(func(_x: int) -> void: _mio())
 		listo.toggled.connect(func(_x: bool) -> void: _mio())
-		_filas.append([civ, color, listo])
+		_filas.append([civ, color, listo, emb])
 	var mrow := _row(_juego)
 	mrow.add_child(_label("Mapa", 90))
 	var tnames: Array = ["Al azar"]
@@ -369,9 +373,10 @@ func _mio() -> void:
 	var f: Array = _filas[_s.local]
 	var civ := "azar" if (f[0] as OptionButton).selected <= 0 else str(_civ_keys[(f[0] as OptionButton).selected - 1])
 	if _s.estado == "conectando": # todavía sin sala: va en el «hola»
-		_s.sala["jugadores"][_s.local] = {"civ": civ, "color": (f[1] as OptionButton).selected, "listo": (f[2] as CheckButton).button_pressed, "conectado": true}
+		_s.sala["jugadores"][_s.local] = {"civ": civ, "color": (f[1] as OptionButton).selected, "listo": (f[2] as CheckButton).button_pressed, "conectado": true,
+				"emblema": (f[3] as OptionButton).selected - 1}
 		return
-	_s.elegir(civ, (f[1] as OptionButton).selected, (f[2] as CheckButton).button_pressed)
+	_s.elegir(civ, (f[1] as OptionButton).selected, (f[2] as CheckButton).button_pressed, (f[3] as OptionButton).selected - 1)
 
 
 func _opciones() -> void:
@@ -405,6 +410,7 @@ func _refrescar() -> void:
 		(f[0] as OptionButton).select(0 if civ == "azar" else _civ_keys.find(civ) + 1)
 		(f[1] as OptionButton).select(int(j["color"]))
 		(f[2] as CheckButton).set_pressed_no_signal(bool(j["listo"]))
+		(f[3] as OptionButton).select(clampi(int(j.get("emblema", -1)) + 1, 0, Emblemas.cantidad())) # --- proceso/121 ---
 		for c: Control in f:
 			c.set("disabled", not mia)
 		if i == 1 and not j["conectado"]:

@@ -1,0 +1,46 @@
+{
+  "_doc": "Estandartes de tela como parte del modelo (proceso/121-estandartes-y-emblema; C-163: «la bandera del centro es malísima comparada con lo que tiene el AoE como parte del modelo»). Las piezas (colgante, pendon, bandera) salen de tools/murallas/estandartes.py; las telas de cada pueblo, de tools/murallas/telas.py; el emblema del jugador, de tools/murallas/emblemas.py (data/emblemas.json). src/game/estandartes.gd las pone sobre el modelo: `en: frente` busca el muro del frente con un rayo desde adelante a la altura `y` (fracción del alto del modelo) y cuelga la vara ahí; `en: techo` busca el techo con un rayo desde arriba en (x, z); `en: suelo` las planta en la huella (x, z: fracción de la media huella). x y z van de -1 a 1 (z = 1 es el frente); `escala` multiplica el tamaño de la pieza, que crece con el cuerpo del modelo (`escala_ref`, en casillas). Solo imagen: el hash no cambia. `activo: false` vuelve a la bandera de antes.",
+  "activo": true,
+  "ruta": "res://assets/generados/estandartes/estandartes.glb",
+  "texturas": "res://assets/generados/estandartes/%s_%s.png",
+  "escala_ref": 3.4,
+  "viento": {"amp": 0.07, "frec": 1.7, "ondas": 1.6},
+  "telas": {
+    "_doc": "Por pueblo: la tela (tela_<clave>.png y mascara_<clave>.png) y la caja del emblema [u, v, lado en u] sobre el campo del equipo. Los rivales de la IA y los pueblos sin tela propia usan _comun. Notas de los historiadores en tools/murallas/telas.py y proceso/121.",
+    "tawantinsuyu": {"emblema": [0.5, 0.477, 0.6]},
+    "mapuches": {"emblema": [0.5, 0.453, 0.52]},
+    "guaranies": {"emblema": [0.5, 0.458, 0.62]},
+    "etiopia": {"emblema": [0.5, 0.443, 0.62]},
+    "palmares": {"emblema": [0.5, 0.453, 0.58]},
+    "ayutthaya": {"emblema": [0.5, 0.456, 0.6]},
+    "_comun": {"emblema": [0.5, 0.456, 0.62]}
+  },
+  "centro": [
+    {"pieza": "colgante", "en": "frente", "x": -0.36, "y": 0.36, "escala": 1.15},
+    {"pieza": "colgante", "en": "frente", "x": 0.36, "y": 0.36, "escala": 1.15},
+    {"pieza": "bandera", "en": "techo", "x": 0.0, "z": 0.0, "escala": 1.0}
+  ],
+  "produccion": [
+    {"pieza": "bandera", "en": "suelo", "x": 0.84, "z": -0.84, "escala": 0.75}
+  ],
+  "modelos": {
+    "_doc": "Lo propio de cada centro (pisa a `centro`). Ver las tomas de cerca en proceso/121.",
+    "recinto/mapuches_lof_kit": [
+      {"pieza": "pendon", "en": "suelo", "x": -0.42, "z": 0.45, "escala": 1.0, "_nota": "Los dos pendones de la plaza, a los lados de la entrada del lof; no el rewe, que es de la machi."},
+      {"pieza": "pendon", "en": "suelo", "x": 0.42, "z": 0.45, "escala": 1.0},
+      {"pieza": "bandera", "en": "suelo", "x": 0.55, "z": -0.35, "escala": 1.1}
+    ],
+    "recinto/etiopia_centro_sala_kit": [
+      {"pieza": "colgante", "en": "frente", "x": -0.2, "y": 0.62, "escala": 1.0, "_nota": "Del piso alto de la sala, a los lados del balcón de las audiencias."},
+      {"pieza": "colgante", "en": "frente", "x": 0.2, "y": 0.62, "escala": 1.0},
+      {"pieza": "bandera", "en": "techo", "x": -0.3, "z": -0.2, "escala": 1.0}
+    ],
+    "recinto/ayutthaya_centro_kit": [
+      {"pieza": "colgante", "en": "frente", "x": -0.28, "y": 0.28, "escala": 1.0, "_nota": "Entre las columnas de la galería."},
+      {"pieza": "colgante", "en": "frente", "x": 0.28, "y": 0.28, "escala": 1.0},
+      {"pieza": "pendon", "en": "suelo", "x": -0.55, "z": 0.7, "escala": 1.05, "_nota": "Los pendones largos al pie de la escalinata: los de la corte y la guerra, no los del wat."},
+      {"pieza": "pendon", "en": "suelo", "x": 0.55, "z": 0.7, "escala": 1.05},
+      {"pieza": "bandera", "en": "techo", "x": 0.0, "z": 0.0, "escala": 0.9}
+    ]
+  }
+}

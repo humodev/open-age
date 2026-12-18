@@ -140,7 +140,7 @@ func _ready() -> void:
 
 	# Jugadores
 	var head := _row(col)
-	for h in [["", 6], ["", 70], ["Tipo", 100], ["Pueblo", 160 + 30 + 6], ["Dificultad", 110], ["Estilo", 125], ["Equipo", 110], ["Color", 120]]:
+	for h in [["", 6], ["", 70], ["Tipo", 100], ["Pueblo", 160 + 30 + 6], ["Dificultad", 110], ["Estilo", 125], ["Equipo", 110], ["Color", 120], ["Emblema", 150]]:
 		var l := _label(h[0], h[1])
 		l.add_theme_font_size_override("font_size", Hud.ts(13))
 		head.add_child(l)
@@ -156,16 +156,17 @@ func _ready() -> void:
 		dot.custom_minimum_size = Vector2(6, 26)
 		r.add_child(dot)
 		r.add_child(_label("Jugador %d" % (i + 1), 70))
-		var w := {"dot": dot, "tipo": _ob(TIPOS_NOMBRE, 100), "civ": _ob(civ_names, 160), "dif": _ob(dif_names, 110), "sty": _ob(sty_names, 125), "eq": _ob(eq_names, 110), "col": _ob([], 120)}
+		var w := {"dot": dot, "tipo": _ob(TIPOS_NOMBRE, 100), "civ": _ob(civ_names, 160), "dif": _ob(dif_names, 110), "sty": _ob(sty_names, 125), "eq": _ob(eq_names, 110), "col": _ob([], 120), "emb": Emblemas.opciones(150)} # --- proceso/121 --- emblema
 		for c in Palette.TEAM.size():
 			(w["col"] as OptionButton).add_icon_item(_swatch(Palette.TEAM[c]), Palette.TEAM_NAMES[c])
-		for k in ["tipo", "civ", "dif", "sty", "eq", "col"]:
+		(w["emb"] as OptionButton).tooltip_text = "El emblema del jugador %d en sus estandartes. «Al azar»: el de Opciones si es «Vos»; si no, uno de la semilla." % (i + 1)
+		for k in ["tipo", "civ", "dif", "sty", "eq", "col", "emb"]:
 			r.add_child(w[k])
 			if k == "civ": # --- elección de pueblo --- (proceso/74)
 				r.add_child(SeleccionPueblo.boton_para(w["civ"], _civ_keys, "Elegí el pueblo del jugador %d" % (i + 1), 30.0))
 		(w["tipo"] as OptionButton).item_selected.connect(func(t: int) -> void: _tipo(i, t))
 		(w["col"] as OptionButton).item_selected.connect(func(c: int) -> void: _color(i, c))
-		for k in ["civ", "dif", "sty", "eq"]:
+		for k in ["civ", "dif", "sty", "eq", "emb"]:
 			(w[k] as OptionButton).item_selected.connect(func(_x: int) -> void: _leer())
 		_rows.append(w)
 
@@ -233,6 +234,7 @@ func _poner() -> void:
 		(w["sty"] as OptionButton).selected = maxi(0, _sty_keys.find(str(j["estilo"])))
 		(w["eq"] as OptionButton).selected = clampi(int(j["equipo"]), 0, 4)
 		(w["col"] as OptionButton).selected = int(j["color"])
+		(w["emb"] as OptionButton).selected = clampi(int(j.get("emblema", -1)) + 1, 0, Emblemas.cantidad())
 	_quieto = false
 	_refrescar()
 
@@ -259,6 +261,7 @@ func _leer() -> void:
 		j["dificultad"] = str(_dif_keys[maxi(0, (w["dif"] as OptionButton).selected)])
 		j["estilo"] = str(_sty_keys[maxi(0, (w["sty"] as OptionButton).selected)])
 		j["equipo"] = (w["eq"] as OptionButton).selected
+		j["emblema"] = (w["emb"] as OptionButton).selected - 1 # --- proceso/121 ---
 	_refrescar()
 
 
@@ -305,7 +308,7 @@ func _refrescar() -> void:
 		var cerrado: bool = j["tipo"] == "cerrado"
 		var ia: bool = j["tipo"] == "ia"
 		(w["dot"] as ColorRect).color = Color(Palette.TEAM[int(j["color"]) % Palette.TEAM.size()], 0.25 if cerrado else 1.0)
-		for k in ["civ", "eq", "col"]:
+		for k in ["civ", "eq", "col", "emb"]:
 			(w[k] as OptionButton).disabled = cerrado
 		for k in ["dif", "sty"]:
 			(w[k] as OptionButton).disabled = not ia

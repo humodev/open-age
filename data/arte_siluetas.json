@@ -32,16 +32,11 @@
  },
  "papeles": {
   "centro": {
+   "_doc": "proceso/121: sin el mástil suelto (C-163); los estandartes de tela van en el modelo (data/arte_estandartes.json).",
    "cuerpo_pct": 88,
    "atras_pct": 4,
    "sin_bandera": true,
    "senales": [
-    {
-     "senal": "mastil",
-     "x": 0.0,
-     "z": -0.8,
-     "escala": 1.0
-    },
     {
      "senal": "fogon",
      "x": 0.18,
