@@ -469,7 +469,9 @@ func _aviso_megaazar() -> void:
 		return
 	print("MEGAAZAR: ", sim.mega["texto"])
 	if not _menu_mode and hud != null:
-		hud.notify(str(sim.mega["texto"]), 10.0, "info")
+		# El nombre arriba y la receta abajo (en una sola línea se cortaba).
+		var t := str(sim.mega["texto"])
+		hud.notify(t.get_slice(": ", 0) + "\n" + t.substr(t.find(": ") + 2).capitalize().substr(0, 1) + t.substr(t.find(": ") + 3), 12.0, "info")
 
 
 ## Opciones de partida (--sitios, --hitos, --tiempo, --recursos, --ubicacion; el menú pasa

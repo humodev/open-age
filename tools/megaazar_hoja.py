@@ -26,7 +26,7 @@ def main() -> None:
         p = ln.split("\t")
         if len(p) >= 5:
             filas.append(p)
-    rot = 62
+    rot = 78
     rows = (len(filas) + cols - 1) // cols
     hoja = Image.new("RGB", (cols * (cell + 6) + 6, rows * (cell + rot + 6) + 6), (24, 24, 22))
     dr = ImageDraw.Draw(hoja)
@@ -42,7 +42,7 @@ def main() -> None:
         cab = f"{'Tierra' if t.endswith('tierra') else 'Agua'} · {np} jug. · semilla {sd}"
         dr.text((x, y + cell + 2), cab, font=fb, fill=(240, 214, 140))
         cuerpo = texto.split(": ", 1)[-1]
-        for k, linea in enumerate(textwrap.wrap(cuerpo, 52)[:3]):
+        for k, linea in enumerate(textwrap.wrap(cuerpo, max(20, cell // 6 - 3))[:4]):
             dr.text((x, y + cell + 17 + k * 14), linea, font=f, fill=(225, 225, 220))
     q = 88
     while True:

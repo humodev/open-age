@@ -1133,7 +1133,7 @@ func place_contested() -> void:
 			# Vetas ricas de la hoya: la cantidad de la forma, sin el «casa pobre» de minerales_pct.
 			_vein("roca", axis_point(i, pct, 3), int(ho.get("roca", 1500)))
 			_vein("riqueza", axis_point(i, pct, -3), int(ho.get("riqueza", 1500)))
-			var vt := tile_of(axis_point(i, int(ho.get("venado_pct", 30)), 7), 1)
+			var vt := tile_of(axis_point(i, int(ho.get("venado_pct", 30)), int(ho.get("venado_costado", 7))), 1)
 			if two:
 				sim._cluster_sym("venado", vt, int(ho.get("venados", 6)))
 			else:

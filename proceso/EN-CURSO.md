@@ -2,6 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
+**Última actualización:** 2026-12-18 (123 terminada: Megaazar)
 **Última actualización:** 2026-12-18 (120 terminada)
 **Última actualización:** 2026-12-18 (proceso 121, estandartes y emblema)
 **Última actualización:** 2026-12-18 (117 terminada)
@@ -15,6 +16,8 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 Ninguno. Lo próximo: la rendición como los jugadores reales con torneos sin reloj (R6, C-162 c) y la etapa 2 de lo común y lo propio.
 
 ## Terminadas hoy
+
+- **123 · Megaazar** ([carpeta](123-megaazar/README.md), D-043, C-165): Megaazar y Megaazar de tierra, recetas sorteadas con la semilla (centro, agua, relieve, monte, peñas, lagunas, recursos, bioma) que se prueban antes de ponerse y se vuelven a sortear si no son justas; la receta se lee al arrancar y en el resumen. 600 tiradas validadas (2 a 8 jugadores), hoja de 24. Hash igual (2450488439). Rama `worktree-agent-aa5ea314731507f1e`. Falta fusionar.
 
 - **120 · Retoques** ([carpeta](120-retoques/README.md)), 2026-12-18, rama `worktree-agent-a3f3234442fe58162`: sendas al minuto 2, granja (lindero, agua del arrozal, matas de cerca), herramienta por pueblo al cosechar, ariete nuevo con la faja del equipo, andamio de la casa de Castilla, `control_cruza` sin argumentos, velo del sigilo (solo dueño y aliados) y escalinatas del Qhapaq Ñan en las laderas (no se veían: arreglado). Hash igual; todas las pruebas y `fps_tardio` en OK. Falta fusionar.
 - **121 · Estandartes y emblema** ([carpeta](121-estandartes-y-emblema/README.md), C-163 → C-164): el centro de cada pueblo con paños, bandera y pendones de tela como parte del modelo (la tela de cada tradición, viento, color del equipo), bandera de tela en los demás edificios, 18 emblemas del jugador (Opciones, partida personalizada, sala de red; puntaje y observador). Prueba a ciegas 24 de 24. Hash igual. Rama `worktree-agent-af0dea0b8f85745f3`.

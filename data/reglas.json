@@ -158,7 +158,7 @@
       },
       "recursos": {
         "pareja": {"peso": 4, "nombre": ""},
-        "medio_rico": {"peso": 2, "nombre": "vetas ricas al medio", "excluye": {"centro": ["cerro"]}, "terreno": {"minerales_pct": {"piedra": 60, "riqueza": 60}}, "forma": {"hoya": {"pct": 20, "roca": 1500, "riqueza": 1500, "venados": 6, "venado_pct": 24}}},
+        "medio_rico": {"peso": 2, "nombre": "vetas ricas al medio", "excluye": {"centro": ["cerro"]}, "terreno": {"minerales_pct": {"piedra": 60, "riqueza": 60}}, "forma": {"hoya": {"pct": 20, "roca": 1500, "riqueza": 1500, "venados": 6, "venado_pct": 24, "venado_costado": 3}}},
         "lejos_ricos": {"peso": 2, "nombre": "vetas lejanas ricas", "terreno": {"minerales_pct": {"piedra": 75, "riqueza": 75}}, "forma": {"lejos": [{"tipo": "roca", "pct": 112, "clave": "roca_lejos", "mult_pct": 200}, {"tipo": "riqueza", "pct": 100, "clave": "riqueza_lejos", "mult_pct": 200, "costado": 4}]}},
         "piedra_al_frente": {"peso": 2, "nombre": "piedra disputada", "forma": {"lejos": [{"tipo": "roca", "pct": 58, "clave": "roca_lejos", "mult_pct": 130, "costado": 3, "con_sitio": true}, {"tipo": "riqueza", "pct": 58, "clave": "riqueza_lejos", "mult_pct": 100, "costado": -3, "con_sitio": true}]}}
       }
