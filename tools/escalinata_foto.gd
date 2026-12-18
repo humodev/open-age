@@ -3,7 +3,7 @@ extends SceneTree
 ## tramo de 14 casillas (en fila o en columna) que cruza más ladera, pone ahí el camino en la edad
 ## --edad y saca una toma de cerca. Solo mira: la partida no se guarda.
 ##   godot --path . -s tools/escalinata_foto.gd -- --civ=tawantinsuyu --terreno=cerro --nofog --mute \
-##       --edad=4 [--escalinata=0] [--zoom=9] [--dir=DIR] [--nombre=escalinata]
+##       --edad=4 [--escalinata=0] [--zoom=9] [--despejar=4] [--dir=DIR] [--nombre=escalinata]
 
 var main: Node
 var args := {}
@@ -38,8 +38,8 @@ func _run() -> void:
 	var mejor := -1
 	var desde := Vector2i.ZERO
 	var paso := Vector2i(1, 0)
-	for oy in range(maxi(2, b.y - 30), mini(n - L - 2, b.y + 30)):
-		for ox in range(maxi(2, b.x - 30), mini(n - L - 2, b.x + 30)):
+	for oy in range(maxi(8, b.y - 30), mini(n - L - 8, b.y + 30)):
+		for ox in range(maxi(8, b.x - 30), mini(n - L - 8, b.x + 30)):
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
 				var k := 0
 				var ok := true
@@ -50,14 +50,24 @@ func _run() -> void:
 						break
 					if sim.map.is_slope(t.x, t.y):
 						k += 1
+				# que suba: la diferencia de altura entre las puntas pesa más que las casillas en ladera
+				if ok:
+					var hmin := 1 << 30
+					var hmax := -(1 << 30)
+					for i in L:
+						var t := Vector2i(ox, oy) + d * i
+						hmin = mini(hmin, sim.map.h_at(t.x, t.y))
+						hmax = maxi(hmax, sim.map.h_at(t.x, t.y))
+					k += 8 * (hmax - hmin)
 				if ok and k > mejor:
 					mejor = k
 					desde = Vector2i(ox, oy)
 					paso = d
+	var desp := int(args.get("despejar", "4")) # recursos (árboles) a quitar alrededor: las copas tapaban la toma
 	for i in L:
 		var t := desde + paso * i
 		for e in sim.entities:
-			if e.alive and e.is_resource() and absi(e.tx - t.x) <= 1 and absi(e.ty - t.y) <= 1:
+			if e.alive and e.is_resource() and absi(e.tx - t.x) <= desp and absi(e.ty - t.y) <= desp:
 				sim.remove_quietly(e)
 				sim.map.clear(e.tx, e.ty, e.w, e.h, true)
 	sim._cleanup()
@@ -85,5 +95,5 @@ func _run() -> void:
 		img.resize(w, img.get_height() * w / img.get_width(), Image.INTERPOLATE_LANCZOS)
 	var ruta := "%s/%s.jpg" % [args.get("dir", "screenshots"), args.get("nombre", "escalinata")]
 	img.save_jpg(ruta, 0.85)
-	print("ESCALINATA: %d tramos, %d en ladera, desde %s · captura: %s" % [puestos, mejor, desde, ruta])
+	print("ESCALINATA: %d tramos, puntaje %d (ladera + 8 × desnivel), desde %s · captura: %s" % [puestos, mejor, desde, ruta])
 	quit()

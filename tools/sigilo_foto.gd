@@ -58,15 +58,25 @@ func _run() -> void:
 	var until: int = sim.tick + int(float(args.get("esperar", "25")) * 1000.0 / sim.tick_ms)
 	while sim.tick < until:
 		await process_frame
+	# Espera (hasta --tope s más) a que la mayoría esté junto al árbol, oculta, y mira a los ocultos.
 	var ocultos := 0
 	var c := Vector2.ZERO
-	for i in ids.size():
-		var u: SimEntity = sim.by_id.get(ids[i])
-		if u != null and sim.mods.is_hidden_now(u):
-			ocultos += 1
-		if u != null:
-			c += Vector2(u.x, u.y) / 1000.0
-	c /= maxf(1.0, ids.size())
+	var tope: int = sim.tick + int(float(args.get("tope", "40")) * 1000.0 / sim.tick_ms)
+	while true:
+		ocultos = 0
+		c = Vector2.ZERO
+		for i in ids.size():
+			var u: SimEntity = sim.by_id.get(ids[i])
+			if u != null and sim.mods.is_hidden_now(u):
+				ocultos += 1
+				c += Vector2(u.x, u.y) / 1000.0
+		if ocultos * 2 > ids.size() or sim.tick >= tope:
+			break
+		await process_frame
+	if ocultos == 0:
+		c = Vector2(arbol.x, arbol.y) / 1000.0
+	else:
+		c /= float(ocultos)
 	main.cam.look_at_point(Vector3(c.x, 0, c.y))
 	var z := float(args.get("zoom", "6"))
 	main.cam.zoom = z

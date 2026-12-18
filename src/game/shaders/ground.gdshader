@@ -67,7 +67,7 @@ uniform float road_kerb = 0.14;
 // --- proceso 120 (M4) --- escalinatas del Qhapaq Ñan en las laderas (edades III y IV, losa >= 0,5):
 // gradas a altura constante (las curvas de nivel cruzan el camino), solo donde el suelo se inclina.
 uniform float road_escalon = 0.09; // alto de cada grada (mundo)
-uniform float road_escalon_desde = 0.1; // pendiente (1 - normal.y) desde la que aparecen
+uniform float road_escalon_desde = 0.1; // pendiente (seno: largo de normal.xz) desde la que aparecen
 uniform float road_escalon_k = 0.0; // fuerza (0: sin escalinatas)
 // Valor y saturación del suelo (proceso/59, nota de arte 2: el suelo un punto más oscuro y menos
 // saturado que los edificios; data/ambiente.json → suelo).
@@ -374,13 +374,13 @@ void fragment() {
 			vec3 pc = mix(st, road_joint, junta * 0.85);
 			// --- proceso 120 (M4) --- escalinata: en la ladera la losa se corta en gradas; cada grada tiene
 			// su contrahuella en sombra y el canto de la huella, más claro.
-			float esc = road_escalon_k * smoothstep(0.5, 0.75, rd3.b) * smoothstep(road_escalon_desde, road_escalon_desde * 2.0, 1.0 - wnorm.y) * (1.0 - kerb);
+			float esc = road_escalon_k * smoothstep(0.45, 0.6, rd3.b) * smoothstep(road_escalon_desde, road_escalon_desde * 2.0, length(wnorm.xz)) * (1.0 - kerb);
 			if (esc > 0.001) {
 				float h = fract(wpos.y / max(road_escalon, 0.01));
 				float aa = clamp(fwidth(wpos.y / max(road_escalon, 0.01)) * 1.5, 0.02, 0.45);
-				float contra = 1.0 - smoothstep(0.0, 0.16 + aa, h);
+				float contra = 1.0 - smoothstep(0.0, 0.22 + aa, h);
 				float canto = smoothstep(0.82 - aa, 0.97, h);
-				pc = mix(pc, road_joint * 0.55, contra * esc);
+				pc = mix(pc, road_joint * 0.45, contra * esc);
 				pc = mix(pc, pc * 1.25, canto * esc * 0.7);
 			}
 			col = mix(col, pc, pv);
