@@ -1,0 +1,260 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    arte_siluetas activo
+OK    papel centro: la señal mastil está en senales.glb
+OK    señal mastil con vértices
+OK    papel centro: la señal fogon está en senales.glb
+OK    señal fogon con vértices
+OK    papel cuartel: la señal armero está en senales.glb
+OK    señal armero con vértices
+OK    papel tiro: la señal dianas está en senales.glb
+OK    señal dianas con vértices
+OK    papel establo: la señal cerco está en senales.glb
+OK    señal cerco con vértices
+OK    papel taller: la señal grua está en senales.glb
+OK    señal grua con vértices
+OK    papel lenera: la señal pila_madera está en senales.glb
+OK    señal pila_madera con vértices
+OK    papel mina: la señal pila_piedra está en senales.glb
+OK    señal pila_piedra con vértices
+OK    papel granero: la señal pila_grano está en senales.glb
+OK    señal pila_grano con vértices
+OK    papel deposito: la señal pila_mixta está en senales.glb
+OK    señal pila_mixta con vértices
+OK    papel mocambo: la señal pila_mixta está en senales.glb
+OK    señal pila_mixta con vértices
+OK    papel mocambo: la señal dianas está en senales.glb
+OK    señal dianas con vértices
+OK    tawantinsuyu: tiene su piel
+OK    tawantinsuyu/armero: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/cerco: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/dianas: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/fogon: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/grua: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/mastil: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/pila_grano: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/pila_madera: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/pila_mixta: color del equipo solo en el estandarte del mástil
+OK    tawantinsuyu/pila_piedra: color del equipo solo en el estandarte del mástil
+OK    mapuches: tiene su piel
+OK    mapuches/armero: color del equipo solo en el estandarte del mástil
+OK    mapuches/cerco: color del equipo solo en el estandarte del mástil
+OK    mapuches/dianas: color del equipo solo en el estandarte del mástil
+OK    mapuches/fogon: color del equipo solo en el estandarte del mástil
+OK    mapuches/grua: color del equipo solo en el estandarte del mástil
+OK    mapuches/mastil: color del equipo solo en el estandarte del mástil
+OK    mapuches/pila_grano: color del equipo solo en el estandarte del mástil
+OK    mapuches/pila_madera: color del equipo solo en el estandarte del mástil
+OK    mapuches/pila_mixta: color del equipo solo en el estandarte del mástil
+OK    mapuches/pila_piedra: color del equipo solo en el estandarte del mástil
+OK    guaranies: tiene su piel
+OK    guaranies/armero: color del equipo solo en el estandarte del mástil
+OK    guaranies/cerco: color del equipo solo en el estandarte del mástil
+OK    guaranies/dianas: color del equipo solo en el estandarte del mástil
+OK    guaranies/fogon: color del equipo solo en el estandarte del mástil
+OK    guaranies/grua: color del equipo solo en el estandarte del mástil
+OK    guaranies/mastil: color del equipo solo en el estandarte del mástil
+OK    guaranies/pila_grano: color del equipo solo en el estandarte del mástil
+OK    guaranies/pila_madera: color del equipo solo en el estandarte del mástil
+OK    guaranies/pila_mixta: color del equipo solo en el estandarte del mástil
+OK    guaranies/pila_piedra: color del equipo solo en el estandarte del mástil
+OK    etiopia: tiene su piel
+OK    etiopia/armero: color del equipo solo en el estandarte del mástil
+OK    etiopia/cerco: color del equipo solo en el estandarte del mástil
+OK    etiopia/dianas: color del equipo solo en el estandarte del mástil
+OK    etiopia/fogon: color del equipo solo en el estandarte del mástil
+OK    etiopia/grua: color del equipo solo en el estandarte del mástil
+OK    etiopia/mastil: color del equipo solo en el estandarte del mástil
+OK    etiopia/pila_grano: color del equipo solo en el estandarte del mástil
+OK    etiopia/pila_madera: color del equipo solo en el estandarte del mástil
+OK    etiopia/pila_mixta: color del equipo solo en el estandarte del mástil
+OK    etiopia/pila_piedra: color del equipo solo en el estandarte del mástil
+OK    palmares: tiene su piel
+OK    palmares/armero: color del equipo solo en el estandarte del mástil
+OK    palmares/cerco: color del equipo solo en el estandarte del mástil
+OK    palmares/dianas: color del equipo solo en el estandarte del mástil
+OK    palmares/fogon: color del equipo solo en el estandarte del mástil
+OK    palmares/grua: color del equipo solo en el estandarte del mástil
+OK    palmares/mastil: color del equipo solo en el estandarte del mástil
+OK    palmares/pila_grano: color del equipo solo en el estandarte del mástil
+OK    palmares/pila_madera: color del equipo solo en el estandarte del mástil
+OK    palmares/pila_mixta: color del equipo solo en el estandarte del mástil
+OK    palmares/pila_piedra: color del equipo solo en el estandarte del mástil
+OK    ayutthaya: tiene su piel
+OK    ayutthaya/armero: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/cerco: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/dianas: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/fogon: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/grua: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/mastil: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/pila_grano: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/pila_madera: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/pila_mixta: color del equipo solo en el estandarte del mástil
+OK    ayutthaya/pila_piedra: color del equipo solo en el estandarte del mástil
+OK    lo sagrado sin señal: qorikancha
+OK    lo sagrado sin señal: rewe_lonko
+OK    lo sagrado sin señal: karai_palabra
+OK    lo sagrado sin señal: iglesia
+OK    lo sagrado sin señal: monasterio
+OK    lo sagrado sin señal: wat
+OK    lo sagrado sin señal: sitio_sagrado
+OK    lo sagrado sin señal: sitio_lalibela
+OK    lo sagrado sin señal: mision
+OK    recinto recinto/etiopia_centro_sala_kit en arte_recintos
+OK    recinto/etiopia_centro_sala_kit: la pieza etiopia_centro_sala carga (assets/generados/arquitectura)
+OK    recinto/etiopia_centro_sala_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/palmares_centro_kit en arte_recintos
+OK    recinto/palmares_centro_kit: la pieza palmares_centro_kit carga (assets/generados/arquitectura)
+OK    recinto/palmares_centro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/ayutthaya_centro_kit en arte_recintos
+OK    recinto/ayutthaya_centro_kit: la pieza ayutthaya_centro_kit carga (assets/generados/arquitectura)
+OK    recinto/ayutthaya_centro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/mapuches_lof_kit en arte_recintos
+OK    recinto/mapuches_lof_kit: la pieza mapuches_lof_kit carga (assets/generados/arquitectura)
+OK    recinto/mapuches_lof_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/tawantinsuyu_cuartel_kit en arte_recintos
+OK    recinto/tawantinsuyu_cuartel_kit: la pieza tawantinsuyu_cuartel_kit carga (assets/generados/arquitectura)
+OK    recinto/tawantinsuyu_cuartel_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/mapuches_cuartel_kit en arte_recintos
+OK    recinto/mapuches_cuartel_kit: la pieza mapuches_cuartel_kit carga (assets/generados/arquitectura)
+OK    recinto/mapuches_cuartel_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/etiopia_cuartel_kit en arte_recintos
+OK    recinto/etiopia_cuartel_kit: la pieza etiopia_cuartel_kit carga (assets/generados/arquitectura)
+OK    recinto/etiopia_cuartel_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/palmares_cuartel_kit en arte_recintos
+OK    recinto/palmares_cuartel_kit: la pieza palmares_cuartel_kit carga (assets/generados/arquitectura)
+OK    recinto/palmares_cuartel_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/tawantinsuyu_campo_tiro_kit en arte_recintos
+OK    recinto/tawantinsuyu_campo_tiro_kit: la pieza tawantinsuyu_campo_tiro_kit carga (assets/generados/arquitectura)
+OK    recinto/tawantinsuyu_campo_tiro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/guaranies_campo_tiro_kit en arte_recintos
+OK    recinto/guaranies_campo_tiro_kit: la pieza guaranies_campo_tiro_kit carga (assets/generados/arquitectura)
+OK    recinto/guaranies_campo_tiro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/ayutthaya_campo_tiro_kit en arte_recintos
+OK    recinto/ayutthaya_campo_tiro_kit: la pieza ayutthaya_campo_tiro_kit carga (assets/generados/arquitectura)
+OK    recinto/ayutthaya_campo_tiro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/mapuches_campo_tiro_kit en arte_recintos
+OK    recinto/mapuches_campo_tiro_kit: la pieza mapuches_campo_tiro_kit carga (assets/generados/arquitectura)
+OK    recinto/mapuches_campo_tiro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/mapuches_taller_kit en arte_recintos
+OK    recinto/mapuches_taller_kit: la pieza mapuches_taller_kit carga (assets/generados/arquitectura)
+OK    recinto/mapuches_taller_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/etiopia_campo_tiro_kit en arte_recintos
+OK    recinto/etiopia_campo_tiro_kit: la pieza etiopia_campo_tiro_kit carga (assets/generados/arquitectura)
+OK    recinto/etiopia_campo_tiro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/palmares_campo_tiro_kit en arte_recintos
+OK    recinto/palmares_campo_tiro_kit: la pieza palmares_campo_tiro_kit carga (assets/generados/arquitectura)
+OK    recinto/palmares_campo_tiro_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/palmares_taller_kit en arte_recintos
+OK    recinto/palmares_taller_kit: la pieza palmares_taller_kit carga (assets/generados/arquitectura)
+OK    recinto/palmares_taller_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/tawantinsuyu_taller_kit en arte_recintos
+OK    recinto/tawantinsuyu_taller_kit: la pieza tawantinsuyu_taller_kit carga (assets/generados/arquitectura)
+OK    recinto/tawantinsuyu_taller_kit: ajuste propio (ya trae su patio)
+OK    recinto recinto/guaranies_establo_kit en arte_recintos
+OK    recinto/guaranies_establo_kit: la pieza guaranies_establo_kit carga (assets/generados/arquitectura)
+OK    recinto/guaranies_establo_kit: ajuste propio (ya trae su patio)
+OK    tawantinsuyu: cuartel lleva su señal (cuartel)
+OK    tawantinsuyu: campo_tiro lleva su señal (tiro)
+OK    tawantinsuyu: almacen_madera lleva su señal (lenera)
+OK    tawantinsuyu: almacen_mina lleva su señal (mina)
+OK    tawantinsuyu: qollqa lleva su señal (granero)
+OK    tawantinsuyu: el centro lleva el mástil
+OK    mapuches: cuartel lleva su señal (cuartel)
+OK    mapuches: corral lleva su señal (establo)
+OK    mapuches: el lof lleva el mástil
+OK    guaranies: cuartel lleva su señal (cuartel)
+OK    guaranies: campo_tiro lleva su señal (tiro)
+OK    guaranies: taller lleva su señal (taller)
+OK    guaranies: almacen_madera lleva su señal (deposito)
+OK    guaranies: almacen_mina lleva su señal (mina)
+OK    guaranies: el centro lleva el mástil
+OK    etiopia: cuartel lleva su señal (cuartel)
+OK    etiopia: establo lleva su señal (establo)
+OK    etiopia: taller lleva su señal (taller)
+OK    etiopia: almacen_madera lleva su señal (lenera)
+OK    etiopia: almacen_mina lleva su señal (mina)
+OK    etiopia: almacen_alimento lleva su señal (granero)
+OK    etiopia: el centro lleva el mástil
+OK    palmares: cuartel lleva su señal (cuartel)
+OK    palmares: almacen_mina lleva su señal (mina)
+OK    palmares: almacen_alimento lleva su señal (granero)
+OK    palmares: mocambo lleva su señal (mocambo)
+OK    palmares: el centro lleva el mástil
+OK    ayutthaya: cuartel lleva su señal (cuartel)
+OK    ayutthaya: campo_tiro lleva su señal (tiro)
+OK    ayutthaya: kraal lleva su señal (establo)
+OK    ayutthaya: taller lleva su señal (taller)
+OK    ayutthaya: almacen_mina lleva su señal (mina)
+OK    ayutthaya: el centro lleva el mástil
+OK    tawantinsuyu (bajo): cuartel lleva su señal (cuartel)
+OK    tawantinsuyu (bajo): campo_tiro lleva su señal (tiro)
+OK    tawantinsuyu (bajo): almacen_madera lleva su señal (lenera)
+OK    tawantinsuyu (bajo): almacen_mina lleva su señal (mina)
+OK    tawantinsuyu (bajo): qollqa lleva su señal (granero)
+OK    tawantinsuyu (bajo): el centro lleva el mástil
+OK    mapuches (bajo): cuartel lleva su señal (cuartel)
+OK    mapuches (bajo): corral lleva su señal (establo)
+OK    mapuches (bajo): el lof lleva el mástil
+OK    guaranies (bajo): cuartel lleva su señal (cuartel)
+OK    guaranies (bajo): campo_tiro lleva su señal (tiro)
+OK    guaranies (bajo): taller lleva su señal (taller)
+OK    guaranies (bajo): almacen_madera lleva su señal (deposito)
+OK    guaranies (bajo): almacen_mina lleva su señal (mina)
+OK    guaranies (bajo): el centro lleva el mástil
+OK    etiopia (bajo): cuartel lleva su señal (cuartel)
+OK    etiopia (bajo): establo lleva su señal (establo)
+OK    etiopia (bajo): taller lleva su señal (taller)
+OK    etiopia (bajo): almacen_madera lleva su señal (lenera)
+OK    etiopia (bajo): almacen_mina lleva su señal (mina)
+OK    etiopia (bajo): almacen_alimento lleva su señal (granero)
+OK    etiopia (bajo): el centro lleva el mástil
+OK    palmares (bajo): cuartel lleva su señal (cuartel)
+OK    palmares (bajo): almacen_mina lleva su señal (mina)
+OK    palmares (bajo): almacen_alimento lleva su señal (granero)
+OK    palmares (bajo): mocambo lleva su señal (mocambo)
+OK    palmares (bajo): el centro lleva el mástil
+OK    ayutthaya (bajo): cuartel lleva su señal (cuartel)
+OK    ayutthaya (bajo): campo_tiro lleva su señal (tiro)
+OK    ayutthaya (bajo): kraal lleva su señal (establo)
+OK    ayutthaya (bajo): taller lleva su señal (taller)
+OK    ayutthaya (bajo): almacen_mina lleva su señal (mina)
+OK    ayutthaya (bajo): el centro lleva el mástil
+OK    tawantinsuyu: cuartel lleva su señal (cuartel)
+OK    tawantinsuyu: campo_tiro lleva su señal (tiro)
+OK    tawantinsuyu: almacen_madera lleva su señal (lenera)
+OK    tawantinsuyu: almacen_mina lleva su señal (mina)
+OK    tawantinsuyu: qollqa lleva su señal (granero)
+OK    tawantinsuyu: el centro lleva el mástil
+OK    mapuches: cuartel lleva su señal (cuartel)
+OK    mapuches: corral lleva su señal (establo)
+OK    mapuches: el lof lleva el mástil
+OK    guaranies: cuartel lleva su señal (cuartel)
+OK    guaranies: campo_tiro lleva su señal (tiro)
+OK    guaranies: taller lleva su señal (taller)
+OK    guaranies: almacen_madera lleva su señal (deposito)
+OK    guaranies: almacen_mina lleva su señal (mina)
+OK    guaranies: el centro lleva el mástil
+OK    etiopia: cuartel lleva su señal (cuartel)
+OK    etiopia: establo lleva su señal (establo)
+OK    etiopia: taller lleva su señal (taller)
+OK    etiopia: almacen_madera lleva su señal (lenera)
+OK    etiopia: almacen_mina lleva su señal (mina)
+OK    etiopia: almacen_alimento lleva su señal (granero)
+OK    etiopia: el centro lleva el mástil
+OK    palmares: cuartel lleva su señal (cuartel)
+OK    palmares: almacen_mina lleva su señal (mina)
+OK    palmares: almacen_alimento lleva su señal (granero)
+OK    palmares: mocambo lleva su señal (mocambo)
+OK    palmares: el centro lleva el mástil
+OK    ayutthaya: cuartel lleva su señal (cuartel)
+OK    ayutthaya: campo_tiro lleva su señal (tiro)
+OK    ayutthaya: kraal lleva su señal (establo)
+OK    ayutthaya: taller lleva su señal (taller)
+OK    ayutthaya: almacen_mina lleva su señal (mina)
+OK    ayutthaya: el centro lleva el mástil
+OK    activo: false apaga las señales
+OK    activo: false apaga los reemplazos
+RESULTADO: OK
+WARNING: 19 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

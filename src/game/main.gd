@@ -435,7 +435,12 @@ func _new_game() -> void:
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
 	Palette.colores = Array(colores_arg)
-	_replay_meta = Guardado.meta_escaramuza(_seed, opts, ai_ids, ai_cfg)
+	Palette.equipo_neutro = _args.has("equipo_neutro") # --- proceso/118 --- hojas de lectura sin color del equipo
+	WorldView.como = {}
+	for par: String in str(_args.get("como", "")).split(",", false): # --- proceso/118 --- --como=cuartel:campo_tiro
+		if par.contains(":"):
+			WorldView.como[par.get_slice(":", 0)] = par.get_slice(":", 1)
+	_replay_meta =Guardado.meta_escaramuza(_seed, opts, ai_ids, ai_cfg)
 	_replay_meta.merge({"dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores})
 	_replay_meta["args"] = Guardado.args_limpios(_args) # --- fluidez 6 --- (para «Nueva partida» después de cargar)
 	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto

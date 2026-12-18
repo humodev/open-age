@@ -103,6 +103,7 @@ var us_pub := [0, 0, 0, 0] # µs de publicar: unidades, edificios, recursos, nue
 func setup(s: Sim, local_player: int) -> void:
 	sim = s
 	_margen_pantalla = float(SimHilo.cfg().get("vista", {}).get("margen_pantalla", 2.5))
+	_vista_cfg = SimHilo.cfg().get("vista", {}) # --- proceso/119 ---
 	local = local_player
 	_unit_k = float(sim.data.reglas.get("escala_visual", {}).get("unidad_pct", 100)) / 100.0
 	_build_ground()
@@ -1498,7 +1499,22 @@ func _modelo_de(owner: int, type: String) -> String:
 		if type == "mercado_neutral":
 			k += "_" + str((sim.terrain_def().get("neutral", {}) as Dictionary).get("estilo", "feria"))
 		return str(CivMeshes.base_cfg().get("modelos_neutrales", {}).get(k, ""))
-	return str(sim.dp(owner).civ.get("estilo", {}).get("modelos", {}).get(type, ""))
+	# --- proceso/118 --- la gramática de siluetas: el modelo rehecho (reemplazos) y los modelos listos
+	# para los edificios que suma la etapa 2 (nuevos), si el pueblo todavía no declara uno.
+	type = tipo_arte(owner, type)
+	var n := str(sim.dp(owner).civ.get("estilo", {}).get("modelos", {}).get(type, ""))
+	if n == "":
+		n = Senales.nuevo(_civ_de(owner), type)
+	return Senales.reemplazo(n)
+
+
+## --- proceso/118 --- `--como=cuartel:campo_tiro` (solo las hojas de lectura): el jugador 0 dibuja
+## un tipo como si fuera otro (modelo y señal), para ver los modelos que suma la etapa 2.
+static var como := {}
+
+
+func tipo_arte(owner: int, type: String) -> String:
+	return str(como.get(type, type)) if owner == 0 and not como.is_empty() else type
 
 
 ## Arma una vez los recintos de los pueblos en juego (proceso/65-recintos-locales): las mallas y
@@ -1509,7 +1525,7 @@ func _precalentar_recintos() -> void:
 		var dd := sim.dp(i)
 		var modelos: Dictionary = dd.civ.get("estilo", {}).get("modelos", {})
 		for t: String in modelos:
-			var nombre := str(modelos[t])
+			var nombre := Senales.reemplazo(str(modelos[t])) # --- proceso/118 ---
 			if not Recintos.es_recinto(nombre) or not dd.edificios.has(t):
 				continue
 			var tam: Array = dd.edificios[t].get("tam", [2, 2])
@@ -1835,15 +1851,20 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	# --- animación pulida (proceso/71) --- en obra, el modelo local con cimiento, andamio y telas
 	var obra_local: bool = not e.built and Pulido.obra_local() and not (e.def.get("linea", false) or e.def.get("puerta", false) or e.def.get("transitable", false)) \
 			and _modelo_de(e.owner, e.type) != "" and not (cfg.get("sin_modelo", []) as Array).has(e.type)
+	# --- proceso/118 --- la señal de papel: el modelo se achica y se corre atrás para dejarle el patio
+	var mod_aj := Senales.reemplazo(str((cfg.get("modelos", {}) as Dictionary).get(e.type, ""))) # el de la edad, si tiene (el centro etíope de la IV)
+	if mod_aj == "":
+		mod_aj = _modelo_de(e.owner, e.type)
+	var aj: Dictionary = Senales.ajuste(_civ_de(e.owner), tipo_arte(e.owner, e.type), mod_aj) if e.owner >= 0 else {}
 	if e.built or obra_local:
 		var esc := minf(1.0, float(cfg.get("escala_pct", 100)) / 100.0)
 		var esc1 := minf(1.0, float(_age_cfg(e.owner, 1).get("escala_pct", 100)) / 100.0)
 		var cerco := 0.2 if cfg.has("cerco") and (CivMeshes._is_center(e.type, e.def) or e.capital) else 0.0
-		var body := maxf(0.8, minf(e.w, e.h) - 2.0 * mg - cerco)
+		var body := maxf(0.8, minf(e.w, e.h) - 2.0 * mg - cerco) * float(aj.get("cuerpo", 1.0))
 		# sin_modelo: en esa edad el tipo deja el modelo generado y usa la maqueta (el centro
 		# etíope en Gondar pasa de la tienda real al castillo; proceso/24, 4i).
 		# --- proceso/116 --- modelos.<tipo>: el modelo propio de esa edad (el centro etíope de Gondar).
-		var mod_edad := str((cfg.get("modelos", {}) as Dictionary).get(e.type, ""))
+		var mod_edad := Senales.reemplazo(str((cfg.get("modelos", {}) as Dictionary).get(e.type, "")))
 		if mod_edad != "" and Recintos.es_recinto(mod_edad) and Recintos.existe(mod_edad):
 			model = Recintos.armar(mod_edad, body * esc, team)
 		elif not (cfg.get("sin_modelo", []) as Array).has(e.type):
@@ -1857,6 +1878,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			var k := 1.0 if model.has_meta("recinto") else _stretch_k(e, h * esc1 / maxf(esc, 0.01))
 			var alto := float(cfg.get("alto_pct", 100)) / 100.0
 			model.scale.y *= k * alto
+			model.position.z += float(aj.get("atras", 0.0)) * e.h # el frente del modelo mira a -z (media vuelta)
 			outer.add_child(model)
 			if obra_local: # --- animación pulida ---
 				v["obra"] = Pulido.obra(outer, model, int(look.substr(1, 1)), e.w, e.h, cfg, _civ_de(e.owner), e.id)
@@ -1866,7 +1888,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			# El estandarte va aparte: no se estira con el modelo (media vuelta, como el modelo).
 			var flag_at := Node3D.new()
 			flag_at.rotation.y = GLB_FRENTE_YAW
-			if CivMeshes.bandera_para(e.type, e.def): # --- fluidez 7 --- solo donde importa y más chico
+			if CivMeshes.bandera_para(e.type, e.def) and not bool(aj.get("sin_bandera", false)): # --- fluidez 7 --- solo donde importa y más chico (proceso/118: el mástil del centro ya lo lleva)
 				Meshes.bandera_k = CivMeshes.bandera_escala()
 				Meshes.team_banner(flag_at, Vector3(e.w * 0.42, 0, -e.h * 0.42), team)
 				Meshes.bandera_k = 1.0
@@ -1903,6 +1925,12 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 				var ex := MeshInstance3D.new()
 				ex.mesh = CivMeshes.obra(stage, e.w, e.h, cut * k, cfg)
 				outer.add_child(ex)
+	# --- proceso/118 --- las señales de papel (data/arte_siluetas.json), al frente, hacia la cámara
+	if e.built and not aj.is_empty():
+		var sn := Senales.armar(aj, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)
+		if sn != null:
+			sn.rotation.y = GLB_FRENTE_YAW
+			outer.add_child(sn)
 	# --- proceso/116 --- el cerco del centro con el kit de murallas (no en los recintos, que traen el suyo)
 	if e.built and e.owner >= 0 and (CivMeshes._is_center(e.type, e.def) or e.capital) and not (model != null and model.has_meta("recinto")):
 		var ck := CivMeshes.cerco_kit(cfg, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)
@@ -2418,12 +2446,23 @@ func _publicar(pre: Dictionary) -> void:
 	for e in sim.all_units():
 		if e.alive and e.inside < 0 and e.mv_tick >= sim.tick - 1 and (e.def.get("montado", false) or e.def.get("elefante", false)):
 			_jinetes.append(e)
+	# --- proceso/119 --- lo que está lejos de la pantalla se pone al día uno de cada `tick_fuera_cada`
+	# ticks (data/rendimiento.json → vista): no se ve, y al acercarse a la caja vuelve a cada tick.
+	var caja := _caja_pantalla(cam, float(_vista_cfg.get("caja_margen_tick", 20.0))) if cam != null else Rect2()
+	var cada := maxi(1, int(_vista_cfg.get("tick_fuera_cada", 1)))
+	var saltear := caja.size.x > 0.0 and cada > 1
 	for e in sim.all_units():
 		if not e.alive:
 			continue
 		var v: Dictionary = visuals.get(e.id, {})
 		if v.is_empty() or v["kind"] != "unit":
 			continue
+		if saltear and (sim.tick + e.id) % cada != 0 and v.has("afuera"):
+			var c: Vector3 = v["cur"]
+			if not caja.has_point(Vector2(c.x, c.z)):
+				v["prev"] = c
+				_unidades.append(v)
+				continue
 		if pre.has(e.id):
 			var p: Vector2i = pre[e.id]
 			v["prev"] = to_world(p.x, p.y)
@@ -2452,6 +2491,10 @@ func _publicar(pre: Dictionary) -> void:
 			(v["node"] as Node3D).position = v["cur"]
 		v["sx"] = e.x
 		v["sy"] = e.y
+		if saltear and (sim.tick + e.id) % cada != 0 and v.has("look") and v["look"] != "": # --- proceso/119 ---
+			var cb: Vector3 = v["cur"]
+			if not caja.has_point(Vector2(cb.x, cb.z)):
+				continue
 		_tick_edificio(e, v)
 	var t2 := Time.get_ticks_usec()
 	us_pub[1] += t2 - t1
@@ -3076,7 +3119,10 @@ func fx_vivos(kind: String) -> int:
 
 # ---------------------------------------------------------------- Imagen
 
+var _vista_cfg := {} # --- proceso/119 --- data/rendimiento.json → vista
+var _sol: DirectionalLight3D # --- proceso/119 --- el sol de main (sombras por el zoom)
 var us_unidades := 0 # --- rendimiento 70 --- medición (tools/fps_partida.gd)
+var us_partes := [0, 0, 0, 0, 0, 0] # --- proceso/119 --- µs de dibujar: antes de las unidades, coros, fx, pulido, efectos; y preparar
 var us_edificios := 0
 var us_anim := 0
 
@@ -3106,7 +3152,9 @@ func preparar(delta: float) -> void:
 			_road_t = 0.25
 			_road_sucio = false
 			_road_tex.update(_road_img)
-	render_us += Time.get_ticks_usec() - t0
+	var t1 := Time.get_ticks_usec()
+	us_partes[5] += t1 - t0
+	render_us += t1 - t0
 
 
 ## --- simulación en hilo (proceso/79) --- El dibujo del cuadro. No lee `sim`: el hilo de la
@@ -3133,13 +3181,29 @@ func dibujar(alpha: float, delta: float) -> void:
 	_planos.clear()
 	if _anim_cam != null:
 		_planos.assign(_anim_cam.get_frustum())
+		if _anim_cam.get_parent() is RtsCamera: # --- proceso/119 --- las sombras siguen al zoom
+			if _sol == null:
+				var sv: Variant = get_parent().get("_sun") if get_parent() != null else null
+				_sol = sv if sv is DirectionalLight3D else null
+			Graficos.sombras_por_zoom(_sol, (_anim_cam.get_parent() as RtsCamera).zoom * _anim_k)
 	# Esqueletos compartidos entre las figuras que hacen lo mismo (rendimiento.compartir).
 	_cuad_div = maxi(1, ceili(float(_cuad_vis) / float(CuadrupedoAnimado.max_por_cuadro))) # --- montados ---
 	_cuad_vis = 0
+	var tc := Time.get_ticks_usec()
 	AldeanoAnimado.preparar_coros(self)
 	AldeanoAnimado.avanzar_coros(delta * velocidad)
 	var tu := Time.get_ticks_usec() # --- rendimiento 70 --- medición
+	us_partes[0] += tu - t0
+	us_partes[1] += tu - tc
+	# --- proceso/119 --- las que ya estaban fuera y siguen lejos de la caja de la pantalla no se
+	# miran (sin tick nuevo no se mueven): en el 4 contra 4 tardío son ~750 de 800.
+	var caja := _caja_pantalla()
+	var con_caja := caja.size.x > 0.0 and not _tick_nuevo
 	for v: Dictionary in _unidades:
+		if con_caja and v.has("afuera"):
+			var c: Vector3 = v["cur"]
+			if not caja.has_point(Vector2(c.x, c.z)):
+				continue
 		if (v["node"] as Node3D).visible and v.has("e") and not v.has("fuera"):
 			_render_unit(v["e"], v, alpha, delta)
 	_tick_nuevo = false
@@ -3154,13 +3218,47 @@ func dibujar(alpha: float, delta: float) -> void:
 	_render_anillos()
 	us_edificios += Time.get_ticks_usec() - tb
 	_render_rally()
+	var tf := Time.get_ticks_usec()
 	_render_fx(delta)
 	pulido.view = self
 	EstadoEdificio.vista = self # --- proceso/114 ---
+	var tp := Time.get_ticks_usec()
 	pulido.render(delta, velocidad) # --- animación pulida ---
 	_render_focos() # --- proceso 72 ---
+	var te := Time.get_ticks_usec()
 	efectos.paso(delta, _anim_cam) # --- proceso 72 ---
-	render_us += Time.get_ticks_usec() - t0
+	var t1 := Time.get_ticks_usec()
+	us_partes[2] += tp - tf
+	us_partes[3] += te - tp
+	us_partes[4] += t1 - te
+	render_us += t1 - t0
+
+
+## --- proceso/119 --- Caja (en x, z) que contiene todo lo que puede verse en este cuadro: las
+## esquinas de la pantalla sobre el suelo y a `caja_alto` de altura, más `caja_margen` casillas
+## (data/rendimiento.json → vista). Vacía si una esquina mira al cielo (entonces se mira todo).
+func _caja_pantalla(cam: Camera3D = null, margen := -1.0) -> Rect2:
+	if cam == null:
+		cam = _anim_cam
+	if cam == null:
+		return Rect2()
+	var vr := get_viewport().get_visible_rect()
+	var y1 := float(_vista_cfg.get("caja_alto", 8.0))
+	var r := Rect2()
+	var primero := true
+	for q: Vector2 in [vr.position, Vector2(vr.end.x, vr.position.y), vr.end, Vector2(vr.position.x, vr.end.y)]:
+		var o := cam.project_ray_origin(q)
+		var d := cam.project_ray_normal(q)
+		if d.y > -0.02:
+			return Rect2()
+		for y: float in [0.0, y1]:
+			var p := o + d * ((y - o.y) / d.y)
+			if primero:
+				r = Rect2(p.x, p.z, 0, 0)
+				primero = false
+			else:
+				r = r.expand(Vector2(p.x, p.z))
+	return r.grow(margen if margen >= 0.0 else float(_vista_cfg.get("caja_margen", 10.0)))
 
 
 ## --- simulación en hilo (proceso/79) --- ¿Se ve el punto, con un margen? (los planos de la
@@ -3341,6 +3439,31 @@ func _render_focos() -> void:
 # --- fin proceso 72 ---
 
 
+## --- proceso/119 --- La figura fuera de la pantalla (más el margen) no hace sombra: la sombra de
+## la gente no llega al borde desde más lejos que el margen, y las que estaban fuera de la cámara
+## pero dentro de la distancia de las sombras se dibujaban enteras (sin LOD, que se elige solo en
+## pantalla) en las cuatro cascadas: 13 millones de triángulos en el 4 contra 4 tardío. Al volver
+## se devuelve lo que tenía y la figura animada vuelve a elegir su detalle y su sombra.
+func _sombra_afuera(v: Dictionary, afuera: bool) -> void:
+	if afuera:
+		var gs: Array = []
+		_each_geo(v["body"], func(g: GeometryInstance3D) -> void:
+			if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				gs.append([g, g.cast_shadow])
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		v["sombra_fuera"] = gs
+		return
+	for x: Array in v.get("sombra_fuera", []):
+		if is_instance_valid(x[0]):
+			(x[0] as GeometryInstance3D).cast_shadow = x[1]
+	v.erase("sombra_fuera")
+	if v.has("anim"):
+		(v["anim"] as AldeanoAnimado.Estado).lod_ver = -1
+	elif v.has("cuad"):
+		for j: AldeanoAnimado.Estado in (v["cuad"] as CuadrupedoAnimado.Estado).jinetes:
+			j.lod_ver = -1
+
+
 ## `e`: la foto de la unidad (proceso/79), no la entidad de la simulación.
 func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> void:
 	var node: Node3D = v["node"]
@@ -3356,10 +3479,13 @@ func _render_unit(e: SimEntity, v: Dictionary, alpha: float, delta: float) -> vo
 			node.position = np
 		if float(v["spawn"]) > 0.0: # la que nace fuera de la pantalla ya está crecida al verla
 			_escala_cuerpo(v, body, 1.0 if v.has("cuad") else float(v.get("k", _unit_k)), 10.0)
+		if not v.has("afuera"):
+			_sombra_afuera(v, true) # --- proceso/119 ---
 		v["afuera"] = true
 		return
 	if v.has("afuera"):
 		v.erase("afuera")
+		_sombra_afuera(v, false) # --- proceso/119 ---
 		before = np
 	if np != node.position: # --- rendimiento 70 --- escribir la posición avisa a todos los hijos: solo si cambió
 		node.position = np

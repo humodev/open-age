@@ -1097,3 +1097,12 @@ La niebla parda de `proceso/72` se leía como barro. Ahora hay dos, elegibles en
 a) Gouache · b) Pizarra *(por defecto)* · c) Otra mezcla (decir qué)
 
 **Respuesta:** b) Pizarra (2026-12-11, página de consultas).
+
+## La gramática de siluetas (2026-12-11, `proceso/118`)
+
+### C-163 · (arte) ¿Se aprueba la hoja de antes y después de las siluetas?
+La etapa 3 del plan (`docs/diseno/33` §5) pide el ojo del autor. En `proceso/118-siluetas/README.md`: la hoja de los seis centros, cuarteles, campos de tiro y casas antes, con la señal sola y después, en color y en grises. Prueba a ciegas de un jugador nuevo: **41 % → 87 % (señal sola) → 100 %** (con las re-siluetas y los campos de tiro nuevos de la etapa 2). Las señales (mástil con el estandarte del equipo atrás del centro, armero de lanzas cruzadas, dianas, cerco y bebedero, grúa en A, pilas del recurso) tienen la misma forma en los seis y el material de cada uno; los cuarteles se leen, pero con menos seguridad que las dianas y el mástil.
+a) Sí, así *(por defecto)* · b) Sí, pero el armero más fuerte (más grande o con otra forma) · c) Cambiar algo de los modelos (decir cuál)
+
+**Respuesta:**
+

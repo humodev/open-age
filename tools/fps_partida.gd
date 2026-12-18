@@ -6,6 +6,11 @@ extends SceneTree
 ## --graficos=bajo o --lod_personas=0).
 ##
 ##   godot --path . -s tools/fps_partida.gd -- --cargar=user://pruebas/tardia_4v4.json --mute [--rondas=5] [--zoom=24] [--captura=ruta.png]
+##
+## --- proceso/119 --- --desglose: cuánto cuesta cada parte (sombras, unidades, edificios, árboles,
+## pasto, suelo, partículas, luces, posproceso…), apagándola de a una; --partes=a,b limita la lista.
+## --minimo=N o --control=4v4|ffa8 (umbral de data/rendimiento.json → control_fps): sale con 1 si la
+## mediana queda por debajo (tests/fps_tardio.sh). --sombras_fijas: las sombras de antes (sin zoom).
 
 var args := {}
 var main: Node
@@ -15,10 +20,16 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	# --- proceso/119 --- sin la partida guardada no hay nada que medir (tests/fps_tardio.sh la arma)
+	if args.has("cargar") and not FileAccess.file_exists(str(args["cargar"])):
+		print("FPS_PARTIDA: falta la partida %s (tools/partida_tardia.gd la arma)" % args["cargar"])
+		quit(2)
+		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Graficos.sin_tope = true
 	Opciones.solo_lectura = true # no se tocan las opciones del jugador
 	Controller.saltear_con_hilo = args.get("control_saltea", "0") == "1" # --- proceso/98 (segunda parte) --- el control de antes
+	Graficos.por_zoom_on = not args.has("sombras_fijas") # --- proceso/119 ---
 	SimHilo.medir_real = true # --- proceso/98 --- la simulación entre cuadros sin la red de las pruebas
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	main = load("res://src/game/main.tscn").instantiate()
@@ -168,11 +179,26 @@ func _medir() -> void:
 	if args.has("captura"):
 		await process_frame
 		root.get_texture().get_image().save_png(str(args["captura"]))
+	_inventario() # --- proceso/119 --- qué hay en el cuadro (pasadas, piel, multimesh, partículas, luces)
+	if args.has("desglose"): # --- proceso/119 --- cuánto cuesta cada parte (apagándola de a una)
+		await _desglose(foco, zoom)
 	fps.sort()
 	print("niebla: %s · local %d" % [main.view.fog_on, main.view.local])
 	print("FPS_PARTIDA minuto %.1f · %d unidades activas · %d en pantalla · graficos %s · lod %s · mediana %.1f · min %.1f · max %.1f" % [
 		sim.tick * sim.tick_ms / 60000.0, sim.actives.filter(func(e: SimEntity) -> bool: return e.is_unit()).size(), vis,
 		Graficos.preset_actual(), str(AldeanoAnimado.lod_cfg().get("activo", false)), fps[fps.size() / 2], fps[0], fps[-1]])
+	# --- proceso/119 --- modo de control: --minimo=N falla (código 1) si la mediana queda bajo N fps;
+	# --control=4v4|ffa8 toma N de data/rendimiento.json → control_fps.<partida>.<preset>.
+	if args.has("control") and not args.has("minimo"):
+		var cf: Dictionary = SimHilo.cfg().get("control_fps", {}).get(str(args["control"]), {})
+		if cf.has(Graficos.preset_actual()):
+			args["minimo"] = str(cf[Graficos.preset_actual()])
+	if args.has("minimo"):
+		var minimo := float(args["minimo"])
+		var ok := fps[fps.size() / 2] >= minimo
+		print("FPS_CONTROL %s · mediana %.1f · mínimo %.1f" % ["OK" if ok else "FALLA", fps[fps.size() / 2], minimo])
+		quit(0 if ok else 1)
+		return
 	quit(0)
 
 
@@ -284,3 +310,249 @@ func _latencia(n: int, foco: Vector3) -> void:
 	for x in ms:
 		suma += x
 	print("LATENCIA clic derecho a la marca: mediana %.1f ms · media %.1f · peor %.1f ms · %.1f cuadros de media (%d clics)" % [ms[ms.size() / 2], suma / ms.size(), ms[-1], cuadros_clic.reduce(func(a: int, b: int) -> int: return a + b, 0) / float(cuadros_clic.size()), ms.size()])
+
+
+# --- proceso/119 --- Presupuesto de la vista tardía -------------------------------------------
+
+## Mide `seg` segundos de reloj: fps, cuadro, GPU y CPU del motor (promedios por cuadro).
+func _tramo(seg: float) -> Dictionary:
+	var vp := root.get_viewport_rid()
+	var f0 := Engine.get_frames_drawn()
+	var t0 := Time.get_ticks_usec()
+	var gpu := 0.0
+	var cpu := 0.0
+	var vista := 0.0
+	var n := 0
+	var r0: int = main.view.render_us
+	_fases = [0, 0, 0]
+	_t_fase = [0, 0, 0]
+	main.view.us_partes = [0, 0, 0, 0, 0, 0]
+	var u0: int = main.view.us_unidades
+	RenderingServer.frame_pre_draw.connect(_pre)
+	RenderingServer.frame_post_draw.connect(_post)
+	process_frame.connect(_pf)
+	while Time.get_ticks_usec() - t0 < int(seg * 1000000.0):
+		await process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+		n += 1
+	RenderingServer.frame_pre_draw.disconnect(_pre)
+	RenderingServer.frame_post_draw.disconnect(_post)
+	process_frame.disconnect(_pf)
+	var fr := maxi(1, Engine.get_frames_drawn() - f0)
+	var secs := (Time.get_ticks_usec() - t0) / 1000000.0
+	var up: Array = main.view.us_partes
+	print("    vista: unidades %.2f ms por cuadro" % [(main.view.us_unidades - u0) / 1000.0 / fr])
+	print("    vista (ms por cuadro): antes de las unidades %.2f (coros %.2f) · fx %.2f · pulido y focos %.2f · efectos %.2f · preparar %.2f" % [up[0] / 1000.0 / fr, up[1] / 1000.0 / fr, up[2] / 1000.0 / fr, up[3] / 1000.0 / fr, up[4] / 1000.0 / fr, up[5] / 1000.0 / fr])
+	print("    fases del hilo principal (ms por cuadro): procesos y diferidas %.2f · dibujo del motor %.2f · entrada, física y espera %.2f" % [_fases[0] / 1000.0 / fr, _fases[1] / 1000.0 / fr, _fases[2] / 1000.0 / fr])
+	var tri_v := RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	var tri_s := RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	return {"tri_v": tri_v, "tri_s": tri_s, "fps": fr / secs, "ms": secs * 1000.0 / fr, "gpu": gpu / maxi(1, n), "cpu": cpu / maxi(1, n), "vista": (main.view.render_us - r0) / 1000.0 / fr,
+		"llamadas": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "tri": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
+
+
+## Lo que hay en el cuadro: por pasada (vista y sombras), las figuras con piel, las MultiMesh, las
+## partículas, las luces y lo transparente, contando solo lo visible dentro de la cámara.
+func _inventario() -> void:
+	var vp := root.get_viewport_rid()
+	print("    ventana %s · 3D al %d %% · sombras %s" % [str(root.get_viewport().get_visible_rect().size), roundi(root.get_viewport().scaling_3d_scale * 100.0), str(Graficos.nivel("sombras").get("nombre", ""))])
+	for tipo: Array in [[RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, "vista"], [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, "sombras"]]:
+		print("    pasada %s: %d objetos · %d llamadas · %.0f mil triángulos" % [tipo[1],
+			RenderingServer.viewport_get_render_info(vp, tipo[0], RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(vp, tipo[0], RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(vp, tipo[0], RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000.0])
+	var cam := root.get_viewport().get_camera_3d()
+	var c := {"piel": 0, "piel_sombra": 0, "mallas": 0, "mallas_sombra": 0, "overlay": 0, "mm": 0, "mm_inst": 0, "part": 0, "part_emiten": 0, "luces": 0, "transp": 0}
+	for n: Node in main.view.find_children("*", "", true, false):
+		if not (n is Node3D) or not (n as Node3D).is_visible_in_tree():
+			continue
+		if n is Light3D:
+			c["luces"] += 1
+			continue
+		if not (n is GeometryInstance3D):
+			continue
+		var g := n as GeometryInstance3D
+		var aabb := g.get_aabb()
+		var dentro := cam == null or cam.is_position_in_frustum(g.global_transform * aabb.get_center()) or aabb.size.length() > 30.0
+		if not dentro:
+			continue
+		if g is GPUParticles3D:
+			c["part"] += 1
+			if (g as GPUParticles3D).emitting:
+				c["part_emiten"] += 1
+		elif g is MultiMeshInstance3D:
+			var mm := (g as MultiMeshInstance3D).multimesh
+			if mm != null:
+				c["mm"] += 1
+				c["mm_inst"] += mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+		elif g is MeshInstance3D:
+			var mi := g as MeshInstance3D
+			var piel := mi.skin != null or (mi.skeleton != NodePath() and mi.get_node_or_null(mi.skeleton) is Skeleton3D)
+			c["piel" if piel else "mallas"] += 1
+			if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				c["piel_sombra" if piel else "mallas_sombra"] += 1
+		if g.material_overlay != null:
+			c["overlay"] += 1
+		if g.transparency > 0.0 or (g.material_override is BaseMaterial3D and (g.material_override as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			c["transp"] += 1
+	print("    en cámara: %d mallas con piel (%d con sombra) · %d mallas sin piel (%d con sombra) · %d con capa encima · %d MultiMesh (%d instancias) · %d partículas (%d emiten) · %d luces · %d transparentes" % [
+		c["piel"], c["piel_sombra"], c["mallas"], c["mallas_sombra"], c["overlay"], c["mm"], c["mm_inst"], c["part"], c["part_emiten"], c["luces"], c["transp"]])
+
+
+## Las geometrías de una parte del mundo (para apagarla en el desglose).
+func _parte(nombre: String) -> Array:
+	var out: Array = []
+	var v: WorldView = main.view
+	match nombre:
+		"unidades", "edificios", "recursos":
+			var k := {"unidades": "unit", "edificios": "building", "recursos": "rock"}[nombre] as String
+			for vv: Dictionary in v.visuals.values():
+				if vv.get("kind", "") == k and is_instance_valid(vv["node"]):
+					out.append(vv["node"])
+		"multimesh_suelo": # árboles, matorrales, pasto, grano y peñascos (MultiMesh sueltas en la vista)
+			for n in v.get_children():
+				if n is MultiMeshInstance3D:
+					out.append(n)
+		_:
+			if nombre.begins_with("mm:"): # una clase de MultiMesh suelta (por su material)
+				for n in v.get_children():
+					if n is MultiMeshInstance3D and _clase_mm(n) == nombre.substr(3):
+						out.append(n)
+		"terreno":
+			for n in v.get_children():
+				if n is MeshInstance3D and (n as MeshInstance3D).material_override == v.ground_mat:
+					out.append(n)
+		"particulas":
+			for n in v.find_children("*", "GPUParticles3D", true, false):
+				out.append(n)
+		"luces":
+			for n in v.find_children("*", "OmniLight3D", true, false):
+				out.append(n)
+	return out
+
+
+func _desglose(foco: Vector3, zoom: float) -> void:
+	main.cam.look_at_point(foco)
+	main.cam.zoom = zoom
+	main.cam.set("_zoom_target", zoom)
+	var seg := float(args.get("seg", "4"))
+	await _tramo(1.0)
+	var base: Dictionary = await _tramo(seg)
+	print("DESGLOSE base: %.1f fps · %.2f ms · GPU %.2f · CPU motor %.2f · vista %.2f ms · %d llamadas · triángulos vista %d mil, sombras %d mil" % [base["fps"], base["ms"], base["gpu"], base["cpu"], base["vista"], base["llamadas"], base["tri_v"] / 1000, base["tri_s"] / 1000])
+	var sun: DirectionalLight3D = main.get("_sun")
+	var env: Environment = main.get("_env")
+	var partes: Array = ["sombras", "unidades", "edificios", "recursos", "multimesh_suelo", "terreno", "particulas", "luces", "posproceso", "ssao", "glow", "sombra_personas", "sombra_edificios"]
+	if args.has("partes"): # --partes=sombras,ssao: solo esas
+		partes.assign(str(args["partes"]).split(","))
+	var clases := {}
+	for n in main.view.get_children():
+		if n is MultiMeshInstance3D:
+			var k := _clase_mm(n)
+			clases[k] = int(clases.get(k, 0)) + (n as MultiMeshInstance3D).multimesh.instance_count
+	print("    MultiMesh sueltas por clase: ", clases)
+	if not args.has("partes"):
+		for k: String in clases:
+			partes.append("mm:" + k)
+	for parte: String in partes:
+		var deshacer: Callable
+		match parte:
+			"sombras":
+				sun.shadow_enabled = false
+				deshacer = func() -> void: sun.shadow_enabled = true
+			"posproceso":
+				var a := [env.ssao_enabled, env.glow_enabled, env.ssil_enabled]
+				env.ssao_enabled = false
+				env.glow_enabled = false
+				env.ssil_enabled = false
+				deshacer = func() -> void:
+					env.ssao_enabled = a[0]
+					env.glow_enabled = a[1]
+					env.ssil_enabled = a[2]
+			"ssao", "glow":
+				var prop := "ssao_enabled" if parte == "ssao" else "glow_enabled"
+				var a0: bool = env.get(prop)
+				env.set(prop, false)
+				deshacer = func() -> void: env.set(prop, a0)
+			"sombra_personas", "sombra_edificios": # sin sombra (siguen a la vista)
+				var gs: Array = []
+				for n: Node in _parte("unidades" if parte == "sombra_personas" else "edificios"):
+					for g in (n as Node).find_children("*", "GeometryInstance3D", true, false):
+						if (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+							gs.append([g, (g as GeometryInstance3D).cast_shadow])
+							(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				deshacer = func() -> void:
+					for x: Array in gs:
+						if is_instance_valid(x[0]):
+							(x[0] as GeometryInstance3D).cast_shadow = x[1]
+			"luces":
+				var ls: Array = []
+				for n: Node in _parte("luces"):
+					ls.append([n, (n as Light3D).light_cull_mask])
+					(n as Light3D).light_cull_mask = 0
+				deshacer = func() -> void:
+					for x: Array in ls:
+						if is_instance_valid(x[0]):
+							(x[0] as Light3D).light_cull_mask = x[1]
+			_:
+				# Por capas y no por `visible` (la vista prende y apaga las figuras en cada tick): todo
+				# lo de la parte pasa a la capa 20, que no ve la cámara ni hace sombra.
+				const CAPA := 1 << 19
+				var antes: Array = []
+				for n: Node in _parte(parte):
+					var gs: Array = n.find_children("*", "VisualInstance3D", true, false)
+					if n is VisualInstance3D:
+						gs.append(n)
+					for g: VisualInstance3D in gs:
+						antes.append([g, g.layers])
+						g.layers = CAPA
+				var cm: int = main.cam.cam.cull_mask
+				var sm: int = sun.shadow_caster_mask
+				main.cam.cam.cull_mask = cm & ~CAPA
+				sun.shadow_caster_mask = sm & ~CAPA
+				deshacer = func() -> void:
+					main.cam.cam.cull_mask = cm
+					sun.shadow_caster_mask = sm
+					for x: Array in antes:
+						if is_instance_valid(x[0]):
+							(x[0] as VisualInstance3D).layers = x[1]
+		await _tramo(0.6)
+		var r: Dictionary = await _tramo(seg)
+		deshacer.call()
+		print("DESGLOSE sin %s: %.1f fps · %.2f ms (%+.2f) · GPU %.2f (%+.2f) · CPU motor %.2f (%+.2f) · %d llamadas (%+d) · triángulos vista %+d mil, sombras %+d mil" % [parte, r["fps"], r["ms"], r["ms"] - base["ms"], r["gpu"], r["gpu"] - base["gpu"], r["cpu"], r["cpu"] - base["cpu"], r["llamadas"], int(r["llamadas"]) - int(base["llamadas"]), (int(r["tri_v"]) - int(base["tri_v"])) / 1000, (int(r["tri_s"]) - int(base["tri_s"])) / 1000])
+
+
+## La clase de una MultiMesh suelta de la vista: el sombreador de su material (o el de su malla).
+func _clase_mm(n: MultiMeshInstance3D) -> String:
+	var m: Material = n.material_override
+	if m == null and n.multimesh != null and n.multimesh.mesh != null and n.multimesh.mesh.get_surface_count() > 0:
+		m = n.multimesh.mesh.surface_get_material(0)
+	if m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+		return (m as ShaderMaterial).shader.resource_path.get_file().get_basename()
+	return m.get_class() if m != null else "sin_material"
+
+
+# Fases del cuadro en el hilo principal: de process_frame (empiezan los procesos) a frame_pre_draw
+# (empieza el dibujo del motor), de ahí a frame_post_draw, y de ahí al process_frame siguiente.
+var _fases := [0, 0, 0]
+var _t_fase := [0, 0, 0]
+
+
+func _pf() -> void:
+	var t := Time.get_ticks_usec()
+	if _t_fase[2] > 0:
+		_fases[2] += t - _t_fase[2]
+	_t_fase[0] = t
+
+
+func _pre() -> void:
+	var t := Time.get_ticks_usec()
+	if _t_fase[0] > 0:
+		_fases[0] += t - _t_fase[0]
+	_t_fase[1] = t
+
+
+func _post() -> void:
+	var t := Time.get_ticks_usec()
+	if _t_fase[1] > 0:
+		_fases[1] += t - _t_fase[1]
+	_t_fase[2] = t

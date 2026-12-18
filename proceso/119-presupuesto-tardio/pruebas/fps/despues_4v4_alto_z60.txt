@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1148 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3095475 · esperado 3095475 · igual
+ronda 1: 21.2 fps · cuadro 47.24 ms (peor 331) · vista 10.70 · simulación 22.03 · render CPU 4.88 · GPU 25.98 ms · 3383 llamadas · 4663 mil triángulos
+    CPU: 2.84 núcleos en total · hilo principal 0.79
+    velocidad lograda: ×0.92 (4 s de juego en 4.35 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 10.91 ms · proceso del árbol 209.25 ms por cuadro (proceso/79)
+    instantánea 5.28 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.35)
+    hilo principal mientras corre la simulación 25.17 ms · con la simulación quieta 22.92 ms por cuadro · cuadros con el hilo corriendo 63 % · _process salteados 3.8 por cuadro
+    publicar: unidades 2.70 · edificios 2.12 · recursos 0.04 · nuevas 0.05 ms por cuadro
+    vista: unidades 7.30 ms (animación 3.67, actualizar 2.43, coros 1.79) · edificios 0.02 ms por cuadro
+ronda 2: 21.3 fps · cuadro 46.90 ms (peor 353) · vista 11.20 · simulación 20.91 · render CPU 5.10 · GPU 27.35 ms · 3418 llamadas · 4709 mil triángulos
+    CPU: 2.73 núcleos en total · hilo principal 0.80
+    velocidad lograda: ×0.96 (4 s de juego en 4.17 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 10.67 ms · proceso del árbol 150.24 ms por cuadro (proceso/79)
+    instantánea 4.86 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.36)
+    hilo principal mientras corre la simulación 24.86 ms · con la simulación quieta 21.42 ms por cuadro · cuadros con el hilo corriendo 64 % · _process salteados 3.8 por cuadro
+    publicar: unidades 2.70 · edificios 1.52 · recursos 0.04 · nuevas 0.05 ms por cuadro
+    vista: unidades 7.32 ms (animación 3.55, actualizar 2.25, coros 2.08) · edificios 0.02 ms por cuadro
+    ventana (2032.0, 1080.0) · 3D al 100 % · sombras Altas
+    pasada vista: 1483 objetos · 1257 llamadas · 2828 mil triángulos
+    pasada sombras: 1559 objetos · 911 llamadas · 1814 mil triángulos
+    en cámara: 284 mallas con piel (4 con sombra) · 315 mallas sin piel (198 con sombra) · 286 con capa encima · 453 MultiMesh (34615 instancias) · 1 partículas (1 emiten) · 1 luces · 2 transparentes
+niebla: false · local 0
+FPS_PARTIDA minuto 40.2 · 792 unidades activas · 145 en pantalla · graficos alto · lod true · mediana 21.3 · min 21.2 · max 21.3

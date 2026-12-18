@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1471 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3836267466 · esperado 3836267466 · igual
+ronda 1: 6.5 fps · cuadro 154.41 ms (peor 233) · vista 22.01 · simulación 92.41 · render CPU 5.45 · GPU 4.81 ms · 2324 llamadas · 3741 mil triángulos
+    CPU: 2.11 núcleos en total · hilo principal 0.49
+    velocidad lograda: ×0.81 (4 s de juego en 4.94 s de reloj; pedida ×1.0)
+    hilo: espera 69.05 ms · publicar 14.72 ms · proceso del árbol 229.03 ms por cuadro (proceso/79)
+    instantánea 9.70 ms por cuadro · barreras 72.86 ms por cuadro (veces por cuadro: minimap 0.50)
+    hilo principal mientras corre la simulación 23.78 ms · con la simulación quieta 57.91 ms por cuadro · cuadros con el hilo corriendo 50 % · _process salteados 3.0 por cuadro
+    publicar: unidades 9.16 · edificios 4.28 · recursos 0.05 · nuevas 0.21 ms por cuadro
+    vista: unidades 9.31 ms (animación 2.04, actualizar 1.33, coros 0.74) · edificios 0.04 ms por cuadro
+ronda 2: 5.8 fps · cuadro 172.83 ms (peor 643) · vista 20.36 · simulación 99.12 · render CPU 4.79 · GPU 8.07 ms · 2291 llamadas · 3719 mil triángulos
+    CPU: 2.07 núcleos en total · hilo principal 0.46
+    velocidad lograda: ×0.72 (4 s de juego en 5.53 s de reloj; pedida ×1.0)
+    hilo: espera 75.93 ms · publicar 32.68 ms · proceso del árbol 258.54 ms por cuadro (proceso/79)
+    instantánea 9.93 ms por cuadro · barreras 72.12 ms por cuadro (veces por cuadro: minimap 0.50)
+    hilo principal mientras corre la simulación 23.50 ms · con la simulación quieta 76.97 ms por cuadro · cuadros con el hilo corriendo 50 % · _process salteados 3.0 por cuadro
+    publicar: unidades 9.17 · edificios 17.92 · recursos 0.05 · nuevas 0.28 ms por cuadro
+    vista: unidades 8.88 ms (animación 1.95, actualizar 1.33, coros 0.75) · edificios 0.04 ms por cuadro
+ronda 3: 4.3 fps · cuadro 230.41 ms (peor 1940) · vista 30.32 · simulación 99.93 · render CPU 5.09 · GPU 6.14 ms · 2321 llamadas · 3740 mil triángulos
+    CPU: 1.84 núcleos en total · hilo principal 0.35
+    velocidad lograda: ×0.56 (4 s de juego en 7.14 s de reloj; pedida ×1.0)
+    hilo: espera 76.55 ms · publicar 78.66 ms · proceso del árbol 474.14 ms por cuadro (proceso/79)
+    instantánea 9.50 ms por cuadro · barreras 74.29 ms por cuadro (veces por cuadro: minimap 0.48 · entrada 0.03)
+    hilo principal mientras corre la simulación 34.03 ms · con la simulación quieta 122.81 ms por cuadro · cuadros con el hilo corriendo 48 % · _process salteados 2.9 por cuadro
+    publicar: unidades 10.02 · edificios 67.52 · recursos 0.05 · nuevas 0.12 ms por cuadro
+    vista: unidades 19.18 ms (animación 12.04, actualizar 11.40, coros 0.84) · edificios 0.04 ms por cuadro
+    ventana (2032.0, 1080.0) · 3D al 75 % · sombras Bajas
+    pasada vista: 577 objetos · 549 llamadas · 1224 mil triángulos
+    pasada sombras: 736 objetos · 536 llamadas · 5661 mil triángulos
+    en cámara: 108 mallas con piel (10 con sombra) · 168 mallas sin piel (50 con sombra) · 109 con capa encima · 510 MultiMesh (38088 instancias) · 1 partículas (0 emiten) · 0 luces · 4 transparentes
+niebla: false · local 0
+FPS_PARTIDA minuto 40.3 · 1309 unidades activas · 53 en pantalla · graficos bajo · lod true · mediana 5.8 · min 4.3 · max 6.5
+
+(proceso/119: 2962 líneas del error «Too many instances using shader instance variables» quitadas)
