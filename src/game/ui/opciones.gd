@@ -50,6 +50,8 @@ static var barras_pelea := false
 static var indicadores_marcados := false
 ## --- fluidez 7 --- Estandartes: "" (el de data/arte_base.json), importantes, todas o ninguna.
 static var banderas := ""
+## --- proceso/121 --- el emblema del jugador (índice de data/emblemas.json); -1: uno de la semilla.
+static var emblema := -1
 const BANDERAS := ["importantes", "todas", "ninguna"]
 # --- aprender --- (proceso/23-como-aoe4/03-aprender-a-jugar.md)
 ## --- ronda 8 --- Consejos de aprendizaje (src/game/ui/consejos.gd y los de gestión: población,
@@ -129,6 +131,7 @@ static func cargar(ruta: String = RUTA) -> void:
 	barras_pelea = bool(cf.get_value("interfaz", "barras_pelea", barras_pelea)) # --- veterano ronda 5 ---
 	indicadores_marcados = bool(cf.get_value("interfaz", "indicadores_marcados", indicadores_marcados)) # --- proceso/101 ---
 	banderas = str(cf.get_value("interfaz", "banderas", banderas)) # --- fluidez 7 ---
+	emblema = int(cf.get_value("interfaz", "emblema", emblema)) # --- proceso/121 ---
 	tema_hud = str(cf.get_value("interfaz", "tema_hud", tema_hud)) # --- proceso 91 ---
 	disposicion_hud = str(cf.get_value("interfaz", "disposicion_hud", disposicion_hud)) # --- proceso/106 ---
 	colores_por_edad = bool(cf.get_value("interfaz", "colores_por_edad", colores_por_edad)) # --- proceso/106 ---
@@ -178,6 +181,7 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("interfaz", "barras_pelea", barras_pelea) # --- veterano ronda 5 ---
 	cf.set_value("interfaz", "indicadores_marcados", indicadores_marcados) # --- proceso/101 ---
 	cf.set_value("interfaz", "banderas", banderas) # --- fluidez 7 ---
+	cf.set_value("interfaz", "emblema", emblema) # --- proceso/121 ---
 	cf.set_value("interfaz", "tema_hud", tema_hud) # --- proceso 91 ---
 	cf.set_value("interfaz", "disposicion_hud", disposicion_hud) # --- proceso/106 ---
 	cf.set_value("interfaz", "colores_por_edad", colores_por_edad) # --- proceso/106 ---
@@ -465,6 +469,12 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 	ban.selected = maxi(0, BANDERAS.find(CivMeshes.banderas_modo()))
 	ban.item_selected.connect(func(i: int) -> void: banderas = BANDERAS[i])
 	_fila(izq, "Estandartes de los edificios", ban)
+	# --- proceso/121 --- el emblema propio (en los estandartes, el puntaje y el observador)
+	var emb := Emblemas.opciones(200)
+	emb.name = "Emblema"
+	emb.selected = clampi(emblema + 1, 0, Emblemas.cantidad())
+	emb.item_selected.connect(func(i: int) -> void: emblema = i - 1)
+	_fila(izq, "Tu emblema", emb)
 
 	# --- aprender --- Ayuda para aprender a jugar
 	_seccion(izq, "Ayuda")

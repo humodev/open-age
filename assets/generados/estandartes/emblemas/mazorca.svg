@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+<ellipse cx="50.0" cy="38.0" rx="17.0" ry="30.0" fill="#fff"/>
+<polyline points="34.0,18.0 66.0,18.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34.0,28.0 66.0,28.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34.0,38.0 66.0,38.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34.0,48.0 66.0,48.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="34.0,58.0 66.0,58.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="43.0,10.0 43.0,64.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="57.0,10.0 57.0,64.0" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="50.0,94.0 20.0,40.0 30.0,42.0 46.0,72.0" fill="#fff"/>
+<polygon points="50.0,94.0 80.0,40.0 70.0,42.0 54.0,72.0" fill="#fff"/>
+<polygon points="46.0,70.0 54.0,70.0 54.0,96.0 46.0,96.0" fill="#fff"/>
+</mask>
+<rect width="100" height="100" fill="currentColor" mask="url(#m)"/>
+</svg>

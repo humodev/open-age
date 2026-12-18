@@ -91,12 +91,20 @@ func _run() -> void:
 				view.render(1.0, 0.016)
 				var nodo: Node3D = view.visuals.get(e.id, {}).get("node")
 				_check(nodo != null and _senal_de(nodo) != null, "%s%s: %s lleva su señal (%s)" % [civ, " (bajo)" if bajo else "", tipo, Senales.papel(civ, tipo)])
+				if nodo != null and CivMeshes.bandera_para(tipo, e.def): # --- proceso/121 --- la bandera de tela, no la de caja
+					_check(nodo.find_child("bandera", true, false) != null, "%s%s: %s lleva la bandera de tela" % [civ, " (bajo)" if bajo else "", tipo])
 			# El centro de arranque (o el lof) también.
 			for e: SimEntity in s.entities:
 				if e.owner == 0 and e.def.has("produce") and (e.type == "centro" or e.type == "lof"):
 					view.on_tick([])
 					var nodo: Node3D = view.visuals.get(e.id, {}).get("node")
-					_check(nodo != null and _senal_de(nodo) != null, "%s%s: el %s lleva el mástil" % [civ, " (bajo)" if bajo else "", e.type])
+					_check(nodo != null and _senal_de(nodo) != null, "%s%s: el %s lleva su señal (el fogón)" % [civ, " (bajo)" if bajo else "", e.type])
+					# --- proceso/121 --- y los estandartes de tela en el modelo (C-163), con el emblema del jugador
+					var est: Node3D = nodo.find_child("estandartes", true, false) as Node3D if nodo != null else null
+					_check(est != null and est.get_child_count() >= 2, "%s%s: el %s lleva sus estandartes de tela (%d)" % [civ, " (bajo)" if bajo else "", e.type, est.get_child_count() if est != null else 0])
+					if est != null and est.get_child_count() > 0:
+						var mi := est.get_child(0) as MeshInstance3D
+						_check(int(mi.get_instance_shader_parameter("emblema")) == Emblemas.de(0), "%s: el estandarte lleva el emblema del jugador" % civ)
 			view.queue_free()
 			await process_frame
 			s.soltar()

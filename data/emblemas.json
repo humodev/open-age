@@ -1,0 +1,116 @@
+{
+  "_doc": "Emblemas del jugador (proceso/121-estandartes-y-emblema). Cada jugador elige uno (Opciones → Interfaz → «Emblema», la partida a medida y la sala de red); la IA y quien no elige reciben uno de la semilla. Se ve en los estandartes del centro, en las banderas de los demás edificios, en el puntaje y en las barras del observador. Solo imagen: no es estado de la simulación. Formas simples sacadas de la tradición textil y gráfica de cada pueblo, revisadas por los historiadores: nada sagrado (ni cruces, ni chakana, ni inti, ni kultrun, ni wünelfe, ni dikenga, ni loto, ni rueda, ni león de Judá, ni banderas reales de hoy). El dibujo sale de tools/murallas/emblemas.py (SVG por emblema y la hoja PNG que lee el sombreado, en el orden de esta lista).",
+  "hoja": "res://assets/generados/estandartes/emblemas.png",
+  "columnas": 6,
+  "filas": 3,
+  "lista": [
+    {
+      "id": "escalon",
+      "nombre": "Rombo escalonado",
+      "pueblo": "tawantinsuyu",
+      "nota": "Tocapu de los unku de cumbi: rombo de escalones con el centro vacío. Motivo geométrico de la tela de élite, sin significado religioso conocido [verificar: Frame, «Inca tocapu», Revista Andina 44, 2007]."
+    },
+    {
+      "id": "greca",
+      "nombre": "Llave",
+      "pueblo": "tawantinsuyu",
+      "nota": "La espiral cuadrada de los textiles y la cerámica de los Andes (la «llave»). Se elige la espiral sola, no la chakana."
+    },
+    {
+      "id": "damero",
+      "nombre": "Damero",
+      "pueblo": "tawantinsuyu",
+      "nota": "El tocapu ajedrezado del unku blanco y negro con canesú rojo, que suele leerse como ropa de soldado [verificar: Rowe, «Standardization in Inca tapestry tunics», 1979]: ropa de guerra, no de culto."
+    },
+    {
+      "id": "llama",
+      "nombre": "Llama",
+      "pueblo": "tawantinsuyu",
+      "nota": "La llama de carga de las caravanas, de perfil. No la llama blanca de los ritos (napa): sin manto ni adorno."
+    },
+    {
+      "id": "rombos",
+      "nombre": "Rombos encadenados",
+      "pueblo": "mapuches",
+      "nota": "Ñimin (el diseño tejido) de los makuñ y las fajas (trariwe): rombos en cadena. Se dejan fuera el lukutuwe (figura arrodillada) y el wünelfe (lucero), de sentido ritual [verificar: Willson, Textilería mapuche: arte de mujeres, 1992]."
+    },
+    {
+      "id": "caballo",
+      "nombre": "Caballo",
+      "pueblo": "mapuches",
+      "nota": "El caballo de la caballería mapuche, adoptado en el siglo XVI y propio hacia 1600; de perfil y sin jinete."
+    },
+    {
+      "id": "zigzag",
+      "nombre": "Zigzag",
+      "pueblo": "guaranies",
+      "nota": "El zigzag de la cestería (ajaka) y de los tejidos de algodón. Geométrico, de uso diario."
+    },
+    {
+      "id": "ondas",
+      "nombre": "Líneas onduladas",
+      "pueblo": "guaranies",
+      "nota": "Las líneas paralelas pintadas en rojo y negro de la cerámica tupiguaraní [verificar: Prous, «Arqueologia brasileira», 1992]."
+    },
+    {
+      "id": "pez",
+      "nombre": "Pez",
+      "pueblo": "guaranies",
+      "nota": "El pira, la pesca de los ríos del Paraná y el Paraguay. Forma simple, sin el yaguareté."
+    },
+    {
+      "id": "tibeb",
+      "nombre": "Tibeb",
+      "pueblo": "etiopia",
+      "nota": "Los triángulos y rombos del tibeb, el borde tejido del shamma y la netela; sin las cruces que a veces lleva el borde. El tibeb multicolor de hoy es sobre todo de los siglos XIX y XX [verificar]."
+    },
+    {
+      "id": "escudo",
+      "nombre": "Escudo redondo",
+      "pueblo": "etiopia",
+      "nota": "El escudo de cuero (de búfalo o de hipopótamo [verificar]) con el umbo al medio, de la tropa etíope. Ni el león de Judá ni la cruz: los dos son de la corona y la Iglesia."
+    },
+    {
+      "id": "rafia",
+      "nombre": "Cuadros de rafia",
+      "pueblo": "palmares",
+      "nota": "Los cuadrados dentro de cuadrados del paño de rafia del Kongo y Loango (libongo), que también fue moneda [verificar: Martin 1986; Vansina]. De esa región y de los mbundu venía buena parte del quilombo [verificar: Anderson 1996; Gomes, Palmares, 2005]. Sin el cosmograma (dikenga) ni los nkisi."
+    },
+    {
+      "id": "trenza",
+      "nombre": "Trenza",
+      "pueblo": "palmares",
+      "nota": "El trenzado de las esteras y los paños de rafia de la África central: dos cordones que se cruzan a lo largo. Cuatro lazos en cruz se leían como cruz o como el cosmograma: se cambió [verificar]."
+    },
+    {
+      "id": "palmera",
+      "nombre": "Palmera",
+      "pueblo": "palmares",
+      "nota": "Las palmeras que le dieron nombre a Palmares [verificar: pindoba y dendê como origen del nombre]."
+    },
+    {
+      "id": "ikat",
+      "nombre": "Rombo del mudmee",
+      "pueblo": "ayutthaya",
+      "nota": "El rombo con ganchos del ikat (mudmee), más propio de Isan y Laos; la corte de Ayutthaya usaba mucha tela india estampada (pha lai) [verificar]. Sin el loto, la rueda ni la naga, que son del wat."
+    },
+    {
+      "id": "elefante",
+      "nombre": "Elefante",
+      "pueblo": "ayutthaya",
+      "nota": "El elefante de trabajo y de guerra, de perfil y gris. No el elefante blanco del rey ni la bandera de 1855."
+    },
+    {
+      "id": "mazorca",
+      "nombre": "Mazorca",
+      "pueblo": "comun",
+      "nota": "El maíz de los Andes, el Paraná y el Brasil. En Etiopía y Siam llega tarde (siglos XVII y XVIII): emblema común, no de esos pueblos."
+    },
+    {
+      "id": "lanzas",
+      "nombre": "Lanzas",
+      "pueblo": "comun",
+      "nota": "Dos lanzas paralelas, como el armero del cuartel (proceso/118). En aspa recordaban la cruz de Borgoña de la bandera española: se pusieron paralelas."
+    }
+  ]
+}

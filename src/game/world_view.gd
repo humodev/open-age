@@ -1856,6 +1856,7 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 	if mod_aj == "":
 		mod_aj = _modelo_de(e.owner, e.type)
 	var aj: Dictionary = Senales.ajuste(_civ_de(e.owner), tipo_arte(e.owner, e.type), mod_aj) if e.owner >= 0 else {}
+	var est_centro: Array = [] # --- proceso/121 --- [modelo, cuerpo, pueblo, forma] si el centro lleva estandartes
 	if e.built or obra_local:
 		var esc := minf(1.0, float(cfg.get("escala_pct", 100)) / 100.0)
 		var esc1 := minf(1.0, float(_age_cfg(e.owner, 1).get("escala_pct", 100)) / 100.0)
@@ -1888,10 +1889,20 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 			# El estandarte va aparte: no se estira con el modelo (media vuelta, como el modelo).
 			var flag_at := Node3D.new()
 			flag_at.rotation.y = GLB_FRENTE_YAW
-			if CivMeshes.bandera_para(e.type, e.def) and not bool(aj.get("sin_bandera", false)): # --- fluidez 7 --- solo donde importa y más chico (proceso/118: el mástil del centro ya lo lleva)
-				Meshes.bandera_k = CivMeshes.bandera_escala()
-				Meshes.team_banner(flag_at, Vector3(e.w * 0.42, 0, -e.h * 0.42), team)
-				Meshes.bandera_k = 1.0
+			# --- proceso/121 --- los estandartes de tela como parte del modelo: en el centro, colgados del
+			# frente y en el techo (data/arte_estandartes.json); en los demás, la bandera de asta.
+			var civ_e := _civ_de(e.owner)
+			var forma_e := str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")) if e.owner >= 0 else ""
+			var es_centro := e.owner >= 0 and (Senales.papel(civ_e, tipo_arte(e.owner, e.type)) == "centro" or CivMeshes._is_center(e.type, e.def))
+			if es_centro and Estandartes.activo():
+				est_centro = [model, body * esc, civ_e, forma_e] # se arman al final, con el cerco (los rayos lo ven)
+			elif CivMeshes.bandera_para(e.type, e.def) and not bool(aj.get("sin_bandera", false)): # --- fluidez 7 --- solo donde importa y más chico (proceso/118: el mástil del centro ya lo lleva)
+				if e.owner >= 0 and Estandartes.activo():
+					Estandartes.armar_en_huella(flag_at, Estandartes.lista_de(mod_aj, "produccion"), e.w, e.h, civ_e, forma_e, team, Emblemas.de(e.owner), e.id)
+				else:
+					Meshes.bandera_k = CivMeshes.bandera_escala()
+					Meshes.team_banner(flag_at, Vector3(e.w * 0.42, 0, -e.h * 0.42), team)
+					Meshes.bandera_k = 1.0
 			outer.add_child(flag_at)
 			var dm: ArrayMesh = null if model.has_meta("recinto") else CivMeshes.decor(e.type, e.def, team, cfg, e.w, e.h, top * k * alto, body * esc)
 			if dm != null:
@@ -1936,6 +1947,14 @@ func _build_struct(e: SimEntity, v: Dictionary, look: String) -> void:
 		var ck := CivMeshes.cerco_kit(cfg, _civ_de(e.owner), str(sim.dp(e.owner).civ.get("estilo", {}).get("forma", "")), e.w, e.h, team)
 		if ck != null:
 			outer.add_child(ck)
+	# --- proceso/121 --- los estandartes del centro: colgados del frente (del muro o del cerco) y en el techo
+	if not est_centro.is_empty():
+		var cerco_n: Node3D = null
+		for c in outer.get_children():
+			if c != est_centro[0] and c is Node3D and String(c.name).begins_with("cerco"):
+				cerco_n = c
+		Estandartes.armar_en_modelo(outer, est_centro[0], GLB_FRENTE_YAW, mod_aj, Estandartes.lista_de(mod_aj, "centro"), est_centro[1],
+				est_centro[2], est_centro[3], team, Emblemas.de(e.owner), e.id, cerco_n)
 	(v["node"] as Node3D).add_child(outer)
 	v["struct"] = outer
 

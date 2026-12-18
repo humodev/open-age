@@ -614,6 +614,10 @@ func _txt(ci: CanvasItem, p: Vector2, t: String, tam: int, col: Color, negrita :
 ## La faja del pueblo como estandarte (la del menú: una vuelta del tejido repetida).
 func _estandarte(ci: CanvasItem, r: Rect2, pid: int, alfa := 1.0) -> void:
 	ci.draw_rect(r, Color(_col(pid), 0.85 * alfa))
+	# --- proceso/121 --- el emblema del jugador a la izquierda del estandarte (el nombre se corre)
+	var lado := emblema_lado(r)
+	if lado > 0.0:
+		Emblemas.dibujar(ci, Rect2(r.position.x + 3.0, r.position.y + (r.size.y - lado) / 2.0 - 2.0, lado, lado), Emblemas.de(pid), Color(0.96, 0.92, 0.84, alfa))
 	# Un solo rectángulo repetido (no un cuadro por vuelta del tejido): son 8 estandartes en un FFA.
 	var t := MenuColorido.faja_tex(str(sim.players[pid]["civ"]))
 	if t == null:
@@ -622,6 +626,12 @@ func _estandarte(ci: CanvasItem, r: Rect2, pid: int, alfa := 1.0) -> void:
 	ci.draw_set_transform(r.position + Vector2(0, r.size.y - 6), 0.0, Vector2(k, k))
 	ci.draw_texture_rect(t, Rect2(0, 0, r.size.x / k, t.get_size().y), true, Color(1, 1, 1, alfa))
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+## --- proceso/121 --- El lado del emblema en un estandarte de alto r (0: no entra).
+static func emblema_lado(r: Rect2) -> float:
+	var lado := minf(r.size.y - 6.0, 24.0)
+	return lado if lado >= 10.0 else 0.0
 
 
 func _barra_avance(ci: CanvasItem, r: Rect2, k: float, col: Color) -> void:
@@ -704,8 +714,9 @@ func _bloque(ci: Lienzo, pid: int, r: Rect2) -> void:
 	# Estandarte: color del jugador y la faja de su pueblo; nombre, pueblo y edad con el hito en obra.
 	var ban := Rect2(r.position.x + 4, y + 4, r.size.x - 8, 30)
 	_estandarte(ci, ban, pid)
-	_txt(ci, Vector2(x, y + 25), _nombre(pid), 17, Palette.UI_SOBRE, true)
-	_txt(ci, Vector2(x + 86, y + 25), _civ_nombre(pid), 15, Color(Palette.UI_SOBRE, 0.92))
+	var xe := x + emblema_lado(ban) # --- proceso/121 ---
+	_txt(ci, Vector2(xe, y + 25), _nombre(pid), 17, Palette.UI_SOBRE, true)
+	_txt(ci, Vector2(xe + 86, y + 25), _civ_nombre(pid), 15, Color(Palette.UI_SOBRE, 0.92))
 	ci.hits.append([ban, func() -> void: _saltar_camara(_centro_de(pid)), "Clic: la cámara va a %s" % _nombre(pid)])
 	var edad := "Edad %s" % Sim._roman(int(j.get("age", 1)))
 	var oh: Dictionary = j.get("obra_hito", {})
@@ -780,8 +791,9 @@ func _bloque_compacto(ci: Lienzo, pid: int, r: Rect2) -> void:
 	var ban := Rect2(r.position.x + 3, y + 3, r.size.x - 6, 24)
 	_estandarte(ci, ban, pid)
 	ci.hits.append([ban, func() -> void: _saltar_camara(_centro_de(pid)), "%s · %s\nClic: la cámara va" % [_nombre(pid), _civ_nombre(pid)]])
-	_txt(ci, Vector2(x, y + 20), _nombre(pid), 13, Palette.UI_SOBRE, true)
-	_txt(ci, Vector2(x + 58, y + 20), _civ_nombre(pid), 11, Color(Palette.UI_SOBRE, 0.9), false, w - 90)
+	var xe := x + emblema_lado(ban) # --- proceso/121 ---
+	_txt(ci, Vector2(xe, y + 20), _nombre(pid), 13, Palette.UI_SOBRE, true)
+	_txt(ci, Vector2(xe + 58, y + 20), _civ_nombre(pid), 11, Color(Palette.UI_SOBRE, 0.9), false, w - 90 - (xe - x))
 	var oh: Dictionary = j.get("obra_hito", {})
 	var edad := Sim._roman(int(j.get("age", 1)))
 	_txt(ci, Vector2(x, y + 20), edad + (("→" + Sim._roman(int(oh["edad"]))) if not oh.is_empty() else ""), 13, Palette.UI_SOBRE, true, w, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -1269,7 +1281,7 @@ func _pintar_tarjetas(ci: Lienzo) -> void:
 		var r := Rect2(x0 + co * (cw + gap), y0 + fi * (ch + gap), cw, ch)
 		MARCO.panel(ci, r, [], true, true)
 		_estandarte(ci, Rect2(r.position + Vector2(4, 4), Vector2(r.size.x - 8, 34)), pid, a)
-		_txt(ci, r.position + Vector2(14, 28), _nombre(pid), 18, Color(Palette.UI_SOBRE, a), true)
+		_txt(ci, r.position + Vector2(14 + emblema_lado(Rect2(0, 0, 1, 34)), 28), _nombre(pid), 18, Color(Palette.UI_SOBRE, a), true) # --- proceso/121 --- después del emblema
 		if sim.players.size() > 2:
 			_txt(ci, r.position + Vector2(0, 28), "Equipo %d" % (sim.team_of(pid) + 1), 12, Color(Palette.UI_SOBRE, a), false, r.size.x - 12, HORIZONTAL_ALIGNMENT_RIGHT)
 		var civ := str(sim.players[pid]["civ"])

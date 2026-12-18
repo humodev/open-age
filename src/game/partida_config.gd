@@ -6,7 +6,8 @@ class_name PartidaConfig
 ## argumentos de main.gd (lugares, colores, terreno, semilla, opciones) y nada más.
 ##
 ## Un jugador: {"tipo": "vos"|"ia"|"cerrado", "civ": clave|"azar", "dificultad": clave,
-## "estilo": clave, "equipo": 0 (sin equipo) o 1..4, "color": índice de Palette.TEAM o -1}.
+## "estilo": clave, "equipo": 0 (sin equipo) o 1..4, "color": índice de Palette.TEAM o -1,
+## "emblema": índice de data/emblemas.json o -1 (de la semilla; «Vos», el de Opciones)} (proceso/121).
 
 const RUTA := "user://partida_a_medida.json"
 const MAX := 8
@@ -27,7 +28,7 @@ const PRESETS_NOMBRE := {"1v1": "1 contra 1", "1v3": "1 contra 3", "1v6": "1 con
 
 ## Jugador por defecto del renglón i.
 static func jugador(i: int) -> Dictionary:
-	return {"tipo": "vos" if i == 0 else ("ia" if i == 1 else "cerrado"), "civ": "azar", "dificultad": "normal", "estilo": "normal", "equipo": 0, "color": i}
+	return {"tipo": "vos" if i == 0 else ("ia" if i == 1 else "cerrado"), "civ": "azar", "dificultad": "normal", "estilo": "normal", "equipo": 0, "color": i, "emblema": -1}
 
 
 ## Configuración de siempre: 1 contra 1 al azar con las opciones de partida del menú.
@@ -200,12 +201,17 @@ static func a_args(cfg: Dictionary) -> Dictionary:
 				abiertos.insert(0, v)
 			break
 	var cols := colores(abiertos)
+	var emblemas: Array = [] # --- proceso/121 ---
+	for j: Dictionary in abiertos:
+		var em := int(j.get("emblema", -1))
+		emblemas.append(Opciones.emblema if em < 0 and j["tipo"] == "vos" and not bool(j.get("_red", false)) else em)
 	var lugares: Array = []
 	for j: Dictionary in abiertos:
 		lugares.append({"civ": str(j["civ"]), "equipo": _equipo_sim(j, int(j["_i"])), "ia": j["tipo"] != "vos", "dificultad": str(j["dificultad"]), "estilo": str(j["estilo"])})
 	var out := {
 		"lugares": lugares,
 		"colores": cols,
+		"emblemas": emblemas, # --- proceso/121 ---
 		"terreno": str(cfg.get("terreno", "")),
 		"bioma": str(cfg.get("bioma", "")), # --- mapas con pregunta ---
 		"tamano": str(cfg.get("tamano", "normal")),
@@ -247,7 +253,7 @@ static func cargar() -> Dictionary:
 			for k in ["tipo", "civ", "dificultad", "estilo"]:
 				if j.get(k, null) is String:
 					cfg["jugadores"][i][k] = j[k]
-			for k in ["equipo", "color"]:
+			for k in ["equipo", "color", "emblema"]:
 				if j.has(k):
 					cfg["jugadores"][i][k] = int(j[k])
 	return cfg

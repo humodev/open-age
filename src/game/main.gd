@@ -368,6 +368,19 @@ func _apply_ambiente(terrain: String) -> void:
 # --- fin ambiente por bioma ---
 
 
+## --- proceso/121 --- El emblema de cada jugador: el que viene en la partida (`emblemas`); al local
+## que no eligió, el de Opciones; a los demás, uno de la semilla (Emblemas.de). Solo imagen.
+func _poner_emblemas(pedidos: Array, aivai: bool) -> void:
+	Emblemas.semilla = _seed
+	var el: Array = pedidos.duplicate()
+	if not aivai and not _menu_mode and Opciones.emblema >= 0 and not _args.has("red"):
+		while el.size() <= local:
+			el.append(-1)
+		if int(el[local]) < 0:
+			el[local] = Opciones.emblema
+	Emblemas.elegidos = el
+
+
 func _new_game() -> void:
 	Palette.colores = [] # --- partida a medida ---
 	local = int(_args.get("red_jugador", "0")) # --- red --- en red el invitado es el jugador 1
@@ -435,13 +448,14 @@ func _new_game() -> void:
 	if colores_arg is String:
 		colores_arg = Array((colores_arg as String).split(",")).map(func(c: String) -> int: return int(c))
 	Palette.colores = Array(colores_arg)
+	_poner_emblemas(Emblemas.desde_args(_args.get("emblemas", [])), aivai) # --- proceso/121 ---
 	Palette.equipo_neutro = _args.has("equipo_neutro") # --- proceso/118 --- hojas de lectura sin color del equipo
 	WorldView.como = {}
 	for par: String in str(_args.get("como", "")).split(",", false): # --- proceso/118 --- --como=cuartel:campo_tiro
 		if par.contains(":"):
 			WorldView.como[par.get_slice(":", 0)] = par.get_slice(":", 1)
 	_replay_meta =Guardado.meta_escaramuza(_seed, opts, ai_ids, ai_cfg)
-	_replay_meta.merge({"dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores})
+	_replay_meta.merge({"dificultad": _args.get("dificultad", "normal"), "estilo": _args.get("estilo", "normal"), "colores": Palette.colores, "emblemas": Emblemas.elegidos})
 	_replay_meta["args"] = Guardado.args_limpios(_args) # --- fluidez 6 --- (para «Nueva partida» después de cargar)
 	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto
 		SesionRed.activa.volcar_foto()
@@ -1418,6 +1432,8 @@ func _cargar() -> void:
 		_args["campana"] = str(d["campana"])
 		_args["mision"] = str(int(d.get("mision", 0)))
 	Palette.colores = Array(d.get("colores", [])).map(func(c: Variant) -> int: return int(c))
+	Emblemas.semilla = int(d.get("semilla", _seed)) # --- proceso/121 --- el emblema de cada uno, como se jugó
+	Emblemas.elegidos = Emblemas.desde_args(d.get("emblemas", []))
 	var hasta: int = clampi(int(_args.get("desde", "0")), 0, int(d["tick"])) if repe else int(d["tick"])
 	var t_foto := Time.get_ticks_msec() # --- instantaneas ---
 	sim = Guardado.armar(d, hasta) # --- instantaneas --- vuelca la foto más cercana a `hasta`

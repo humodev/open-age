@@ -7,8 +7,8 @@ extends RefCounted
 
 ## Campos de cada mensaje: nombre -> tipo de Variant. Los marcados con "?" pueden faltar.
 const CAMPOS := {
-	"hola": {"civ": TYPE_STRING, "color": TYPE_INT, "listo": TYPE_BOOL, "inyectado?": TYPE_INT},
-	"elijo": {"civ": TYPE_STRING, "color": TYPE_INT, "listo": TYPE_BOOL},
+	"hola": {"civ": TYPE_STRING, "color": TYPE_INT, "listo": TYPE_BOOL, "inyectado?": TYPE_INT, "emblema?": TYPE_INT},
+	"elijo": {"civ": TYPE_STRING, "color": TYPE_INT, "listo": TYPE_BOOL, "emblema?": TYPE_INT}, # --- proceso/121 --- el emblema
 	"sala": {"sala": TYPE_DICTIONARY},
 	"empezar": {"args": TYPE_DICTIONARY},
 	"retomar": {"args": TYPE_DICTIONARY, "log": TYPE_ARRAY, "hashes": TYPE_ARRAY, "reanudado": TYPE_INT, "foto?": TYPE_PACKED_BYTE_ARRAY, "inyectado?": TYPE_INT, "pausas?": TYPE_DICTIONARY, "partida?": TYPE_STRING, "caido?": TYPE_INT},

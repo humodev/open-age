@@ -6,7 +6,7 @@ extends Node
 ## Mensajes (diccionarios con "tipo"):
 ##   hola {civ, color, listo, inyectado}  cliente → anfitrión, al conectarse (también al volver;
 ##                                 inyectado: hasta qué turno tiene la partida, -1 si volvió de cero)
-##   elijo {civ, color, listo}     cliente → anfitrión, al cambiar algo en la sala
+##   elijo {civ, color, listo, emblema}  cliente → anfitrión, al cambiar algo en la sala (el emblema: proceso/121)
 ##   sala {sala}                   anfitrión → cliente, el estado de la sala
 ##   empezar {args}                anfitrión → cliente, la partida (args de main.gd)
 ##   retomar {args, log, hashes, reanudado, foto, inyectado, pausas}  anfitrión → cliente que vuelve
@@ -74,8 +74,8 @@ func _init() -> void:
 	transporte.desconectado.connect(_al_desconectar)
 	sala = {
 		"jugadores": [
-			{"civ": "azar", "color": 0, "listo": false, "conectado": true},
-			{"civ": "azar", "color": 1, "listo": false, "conectado": false},
+			{"civ": "azar", "color": 0, "listo": false, "conectado": true, "emblema": Opciones.emblema},
+			{"civ": "azar", "color": 1, "listo": false, "conectado": false, "emblema": -1},
 		],
 		"opciones": {"terreno": "", "tamano": "normal", "recursos": "normal", "sitios": true, "hitos": true, "maravilla": true, "semilla": -1},
 	}
@@ -215,13 +215,13 @@ func conectado() -> bool:
 
 # ---------------------------------------------------------------- Sala
 
-## Cambia lo propio (pueblo, color, listo).
-func elegir(civ: String, color: int, listo: bool) -> void:
-	sala["jugadores"][local] = {"civ": civ, "color": color, "listo": listo, "conectado": true}
+## Cambia lo propio (pueblo, color, listo y emblema: -1 de la semilla).
+func elegir(civ: String, color: int, listo: bool, emblema := -1) -> void:
+	sala["jugadores"][local] = {"civ": civ, "color": color, "listo": listo, "conectado": true, "emblema": emblema}
 	if es_anfitrion():
 		_mandar_sala()
 	else:
-		transporte.enviar({"tipo": "elijo", "civ": civ, "color": color, "listo": listo})
+		transporte.enviar({"tipo": "elijo", "civ": civ, "color": color, "listo": listo, "emblema": emblema})
 	sala_cambio.emit()
 
 
@@ -265,7 +265,8 @@ func empezar_partida() -> void:
 		var civ := str(j["civ"])
 		if civ == "" or civ == "azar":
 			civ = civ_keys[randi() % civ_keys.size()]
-		pc["jugadores"][i] = {"tipo": "vos", "civ": civ, "dificultad": "normal", "estilo": "normal", "equipo": 0, "color": int(j["color"])}
+		pc["jugadores"][i] = {"tipo": "vos", "civ": civ, "dificultad": "normal", "estilo": "normal", "equipo": 0, "color": int(j["color"]),
+				"emblema": int(j.get("emblema", -1)), "_red": true} # --- proceso/121 --- el emblema de cada uno, en los argumentos
 	var a := PartidaConfig.a_args(pc)
 	a["red"] = "1"
 	a["red_partida"] = "%d-%d" % [int(Time.get_unix_time_from_system()), randi() % 1000000] # --- retomar con identificador ---
@@ -481,7 +482,8 @@ func _al_conectar(_id: int) -> void:
 		if estado == "conectando":
 			estado = "sala"
 		var yo: Dictionary = sala["jugadores"][local]
-		transporte.enviar({"tipo": "hola", "civ": yo["civ"], "color": yo["color"], "listo": yo["listo"], "inyectado": lock.inyectado_hasta if lock != null else -1})
+		transporte.enviar({"tipo": "hola", "civ": yo["civ"], "color": yo["color"], "listo": yo["listo"], "inyectado": lock.inyectado_hasta if lock != null else -1,
+				"emblema": int(yo.get("emblema", -1))})
 		if estado == "partida":
 			_decir("Conexión recuperada")
 
@@ -523,7 +525,7 @@ func _recibir(m: Dictionary) -> void:
 			if not es_anfitrion():
 				return
 			if estado == "sala":
-				sala["jugadores"][1] = {"civ": m["civ"], "color": int(m["color"]), "listo": bool(m["listo"]), "conectado": true}
+				sala["jugadores"][1] = {"civ": m["civ"], "color": int(m["color"]), "listo": bool(m["listo"]), "conectado": true, "emblema": int(m.get("emblema", -1))}
 				_mandar_sala()
 				sala_cambio.emit()
 				_decir("Se unió un rival")
@@ -547,7 +549,7 @@ func _recibir(m: Dictionary) -> void:
 				_decir("El rival volvió")
 		"elijo":
 			if es_anfitrion() and estado == "sala":
-				sala["jugadores"][1] = {"civ": m["civ"], "color": int(m["color"]), "listo": bool(m["listo"]), "conectado": true}
+				sala["jugadores"][1] = {"civ": m["civ"], "color": int(m["color"]), "listo": bool(m["listo"]), "conectado": true, "emblema": int(m.get("emblema", -1))}
 				_mandar_sala()
 				sala_cambio.emit()
 		"sala":

@@ -3,6 +3,7 @@
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
 **Última actualización:** 2026-12-18 (120 terminada)
+**Última actualización:** 2026-12-18 (proceso 121, estandartes y emblema)
 
 **Lista de edificios, hitos y unidades por pueblo** (para buscar imágenes históricas): [`docs/lista-pueblos.md`](../docs/lista-pueblos.md).
 
@@ -19,6 +20,7 @@ Ninguno: se pararon para mudar el repo (2026-12-11). Dos etapas quedaron a media
 ## Terminadas hoy
 
 - **120 · Retoques** ([carpeta](120-retoques/README.md)), 2026-12-18, rama `worktree-agent-a3f3234442fe58162`: sendas al minuto 2, granja (lindero, agua del arrozal, matas de cerca), herramienta por pueblo al cosechar, ariete nuevo con la faja del equipo, andamio de la casa de Castilla, `control_cruza` sin argumentos, velo del sigilo (solo dueño y aliados) y escalinatas del Qhapaq Ñan en las laderas (no se veían: arreglado). Hash igual; todas las pruebas y `fps_tardio` en OK. Falta fusionar.
+- **121 · Estandartes y emblema** ([carpeta](121-estandartes-y-emblema/README.md), C-163 → C-164): el centro de cada pueblo con paños, bandera y pendones de tela como parte del modelo (la tela de cada tradición, viento, color del equipo), bandera de tela en los demás edificios, 18 emblemas del jugador (Opciones, partida personalizada, sala de red; puntaje y observador). Prueba a ciegas 24 de 24. Hash igual. Rama `worktree-agent-af0dea0b8f85745f3`.
 - **119 · Presupuesto tardío** ([carpeta](119-presupuesto-tardio/README.md)): minuto 40, preset alto: 4v4 8,7 → 27,8 fps y FFA de 8 6,1 → 35,6 (bajo: 11,9 → 40,1 y 5,8 → 55,4). Las causas: el minimapa esperaba a la simulación cada dos cuadros, las figuras fuera de cuadro proyectaban sombra en 4 cascadas (15,4 M de triángulos de sombra) y el búfer por instancia se llenaba en el FFA. De cerca se ve igual. Prueba nueva `tests/fps_tardio.sh` (falla debajo de 20 fps).
 - **118 · Siluetas** ([carpeta](118-siluetas/README.md)): etapa 3 del plan. Kit de señales por papel en 33 modelos de los seis pueblos y 18 de los rivales (mástil con bandera, fogón, armero, blancos, cerco con bebedero, grúa, pilas de recurso); 11 re-siluetas (4 centros sin anillo, con el centro etíope IV como sala ancha; 4 cuarteles de nave larga; 3 campos de tiro con galpón y patio); modelos para la etapa 2 (campos de tiro de mapuches, Etiopía y Palmares; talleres). **Prueba a ciegas del jugador nuevo: 41 % → 100 %** de los papeles reconocidos. **C-163:** aprobar la hoja de antes y después.
 - **103 · Remontadas** ([carpeta](103-remontadas/README.md), D-041): punto de reunión en todas las dificultades (la tropa llega junta), los pueblos con sigilo se juntan al borde del monte, ninguna IA apunta a un aldeano oculto que no detecta; acoso temprano y retirada solo en difícil y experta (primera escaramuza experta 6:28 → 4:39). Guaraníes 1 → 7 de 30 (23 %): la presión venía de la IA rival; queda para el torneo del hito. Sin cumplir: el de más edad y el de más ejército siguen ganando casi siempre (**C-162**: puntaje del tiempo límite).

@@ -1,0 +1,263 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+OK    entre 12 y 20 emblemas (18)
+OK    la hoja tiene lugar para todos (6x3)
+OK    la hoja de emblemas carga
+OK    celdas de 128
+OK    emblema escalon con id único
+OK    escalon: su SVG
+OK    escalon: nombre y nota de los historiadores
+OK    escalon: nada sagrado como emblema
+OK    escalon: nada sagrado como emblema
+OK    escalon: nada sagrado como emblema
+OK    escalon: nada sagrado como emblema
+OK    escalon: nada sagrado como emblema
+OK    escalon: nada sagrado como emblema
+OK    escalon: nada sagrado como emblema
+OK    emblema greca con id único
+OK    greca: su SVG
+OK    greca: nombre y nota de los historiadores
+OK    greca: nada sagrado como emblema
+OK    greca: nada sagrado como emblema
+OK    greca: nada sagrado como emblema
+OK    greca: nada sagrado como emblema
+OK    greca: nada sagrado como emblema
+OK    greca: nada sagrado como emblema
+OK    greca: nada sagrado como emblema
+OK    emblema damero con id único
+OK    damero: su SVG
+OK    damero: nombre y nota de los historiadores
+OK    damero: nada sagrado como emblema
+OK    damero: nada sagrado como emblema
+OK    damero: nada sagrado como emblema
+OK    damero: nada sagrado como emblema
+OK    damero: nada sagrado como emblema
+OK    damero: nada sagrado como emblema
+OK    damero: nada sagrado como emblema
+OK    emblema llama con id único
+OK    llama: su SVG
+OK    llama: nombre y nota de los historiadores
+OK    llama: nada sagrado como emblema
+OK    llama: nada sagrado como emblema
+OK    llama: nada sagrado como emblema
+OK    llama: nada sagrado como emblema
+OK    llama: nada sagrado como emblema
+OK    llama: nada sagrado como emblema
+OK    llama: nada sagrado como emblema
+OK    emblema rombos con id único
+OK    rombos: su SVG
+OK    rombos: nombre y nota de los historiadores
+OK    rombos: nada sagrado como emblema
+OK    rombos: nada sagrado como emblema
+OK    rombos: nada sagrado como emblema
+OK    rombos: nada sagrado como emblema
+OK    rombos: nada sagrado como emblema
+OK    rombos: nada sagrado como emblema
+OK    rombos: nada sagrado como emblema
+OK    emblema caballo con id único
+OK    caballo: su SVG
+OK    caballo: nombre y nota de los historiadores
+OK    caballo: nada sagrado como emblema
+OK    caballo: nada sagrado como emblema
+OK    caballo: nada sagrado como emblema
+OK    caballo: nada sagrado como emblema
+OK    caballo: nada sagrado como emblema
+OK    caballo: nada sagrado como emblema
+OK    caballo: nada sagrado como emblema
+OK    emblema zigzag con id único
+OK    zigzag: su SVG
+OK    zigzag: nombre y nota de los historiadores
+OK    zigzag: nada sagrado como emblema
+OK    zigzag: nada sagrado como emblema
+OK    zigzag: nada sagrado como emblema
+OK    zigzag: nada sagrado como emblema
+OK    zigzag: nada sagrado como emblema
+OK    zigzag: nada sagrado como emblema
+OK    zigzag: nada sagrado como emblema
+OK    emblema ondas con id único
+OK    ondas: su SVG
+OK    ondas: nombre y nota de los historiadores
+OK    ondas: nada sagrado como emblema
+OK    ondas: nada sagrado como emblema
+OK    ondas: nada sagrado como emblema
+OK    ondas: nada sagrado como emblema
+OK    ondas: nada sagrado como emblema
+OK    ondas: nada sagrado como emblema
+OK    ondas: nada sagrado como emblema
+OK    emblema pez con id único
+OK    pez: su SVG
+OK    pez: nombre y nota de los historiadores
+OK    pez: nada sagrado como emblema
+OK    pez: nada sagrado como emblema
+OK    pez: nada sagrado como emblema
+OK    pez: nada sagrado como emblema
+OK    pez: nada sagrado como emblema
+OK    pez: nada sagrado como emblema
+OK    pez: nada sagrado como emblema
+OK    emblema tibeb con id único
+OK    tibeb: su SVG
+OK    tibeb: nombre y nota de los historiadores
+OK    tibeb: nada sagrado como emblema
+OK    tibeb: nada sagrado como emblema
+OK    tibeb: nada sagrado como emblema
+OK    tibeb: nada sagrado como emblema
+OK    tibeb: nada sagrado como emblema
+OK    tibeb: nada sagrado como emblema
+OK    tibeb: nada sagrado como emblema
+OK    emblema escudo con id único
+OK    escudo: su SVG
+OK    escudo: nombre y nota de los historiadores
+OK    escudo: nada sagrado como emblema
+OK    escudo: nada sagrado como emblema
+OK    escudo: nada sagrado como emblema
+OK    escudo: nada sagrado como emblema
+OK    escudo: nada sagrado como emblema
+OK    escudo: nada sagrado como emblema
+OK    escudo: nada sagrado como emblema
+OK    emblema rafia con id único
+OK    rafia: su SVG
+OK    rafia: nombre y nota de los historiadores
+OK    rafia: nada sagrado como emblema
+OK    rafia: nada sagrado como emblema
+OK    rafia: nada sagrado como emblema
+OK    rafia: nada sagrado como emblema
+OK    rafia: nada sagrado como emblema
+OK    rafia: nada sagrado como emblema
+OK    rafia: nada sagrado como emblema
+OK    emblema trenza con id único
+OK    trenza: su SVG
+OK    trenza: nombre y nota de los historiadores
+OK    trenza: nada sagrado como emblema
+OK    trenza: nada sagrado como emblema
+OK    trenza: nada sagrado como emblema
+OK    trenza: nada sagrado como emblema
+OK    trenza: nada sagrado como emblema
+OK    trenza: nada sagrado como emblema
+OK    trenza: nada sagrado como emblema
+OK    emblema palmera con id único
+OK    palmera: su SVG
+OK    palmera: nombre y nota de los historiadores
+OK    palmera: nada sagrado como emblema
+OK    palmera: nada sagrado como emblema
+OK    palmera: nada sagrado como emblema
+OK    palmera: nada sagrado como emblema
+OK    palmera: nada sagrado como emblema
+OK    palmera: nada sagrado como emblema
+OK    palmera: nada sagrado como emblema
+OK    emblema ikat con id único
+OK    ikat: su SVG
+OK    ikat: nombre y nota de los historiadores
+OK    ikat: nada sagrado como emblema
+OK    ikat: nada sagrado como emblema
+OK    ikat: nada sagrado como emblema
+OK    ikat: nada sagrado como emblema
+OK    ikat: nada sagrado como emblema
+OK    ikat: nada sagrado como emblema
+OK    ikat: nada sagrado como emblema
+OK    emblema elefante con id único
+OK    elefante: su SVG
+OK    elefante: nombre y nota de los historiadores
+OK    elefante: nada sagrado como emblema
+OK    elefante: nada sagrado como emblema
+OK    elefante: nada sagrado como emblema
+OK    elefante: nada sagrado como emblema
+OK    elefante: nada sagrado como emblema
+OK    elefante: nada sagrado como emblema
+OK    elefante: nada sagrado como emblema
+OK    emblema mazorca con id único
+OK    mazorca: su SVG
+OK    mazorca: nombre y nota de los historiadores
+OK    mazorca: nada sagrado como emblema
+OK    mazorca: nada sagrado como emblema
+OK    mazorca: nada sagrado como emblema
+OK    mazorca: nada sagrado como emblema
+OK    mazorca: nada sagrado como emblema
+OK    mazorca: nada sagrado como emblema
+OK    mazorca: nada sagrado como emblema
+OK    emblema lanzas con id único
+OK    lanzas: su SVG
+OK    lanzas: nombre y nota de los historiadores
+OK    lanzas: nada sagrado como emblema
+OK    lanzas: nada sagrado como emblema
+OK    lanzas: nada sagrado como emblema
+OK    lanzas: nada sagrado como emblema
+OK    lanzas: nada sagrado como emblema
+OK    lanzas: nada sagrado como emblema
+OK    lanzas: nada sagrado como emblema
+OK    Rombo escalonado: su ícono
+OK    Llave: su ícono
+OK    Damero: su ícono
+OK    Llama: su ícono
+OK    Rombos encadenados: su ícono
+OK    Caballo: su ícono
+OK    Zigzag: su ícono
+OK    Líneas onduladas: su ícono
+OK    Pez: su ícono
+OK    Tibeb: su ícono
+OK    Escudo redondo: su ícono
+OK    Cuadros de rafia: su ícono
+OK    Trenza: su ícono
+OK    Palmera: su ícono
+OK    Rombo del mudmee: su ícono
+OK    Elefante: su ícono
+OK    Mazorca: su ícono
+OK    Lanzas: su ícono
+OK    semilla 1, jugador 0: emblema 4 sin repetir
+OK    semilla 1, jugador 1: emblema 9 sin repetir
+OK    semilla 1, jugador 2: emblema 14 sin repetir
+OK    semilla 1, jugador 3: emblema 1 sin repetir
+OK    semilla 1, jugador 4: emblema 6 sin repetir
+OK    semilla 1, jugador 5: emblema 11 sin repetir
+OK    semilla 1, jugador 6: emblema 16 sin repetir
+OK    semilla 1, jugador 7: emblema 3 sin repetir
+OK    semilla 112, jugador 0: emblema 1 sin repetir
+OK    semilla 112, jugador 1: emblema 11 sin repetir
+OK    semilla 112, jugador 2: emblema 16 sin repetir
+OK    semilla 112, jugador 3: emblema 3 sin repetir
+OK    semilla 112, jugador 4: emblema 8 sin repetir
+OK    semilla 112, jugador 5: emblema 13 sin repetir
+OK    semilla 112, jugador 6: emblema 0 sin repetir
+OK    semilla 112, jugador 7: emblema 5 sin repetir
+OK    semilla 9999, jugador 0: emblema 13 sin repetir
+OK    semilla 9999, jugador 1: emblema 0 sin repetir
+OK    semilla 9999, jugador 2: emblema 5 sin repetir
+OK    semilla 9999, jugador 3: emblema 10 sin repetir
+OK    semilla 9999, jugador 4: emblema 15 sin repetir
+OK    semilla 9999, jugador 5: emblema 2 sin repetir
+OK    semilla 9999, jugador 6: emblema 7 sin repetir
+OK    semilla 9999, jugador 7: emblema 17 sin repetir
+OK    lo elegido gana
+OK    el de la semilla no repite el elegido
+OK    los neutrales sin emblema
+OK    desde los argumentos
+OK    tawantinsuyu: tiene su tela
+OK    tawantinsuyu: tela y máscara cargan
+OK    mapuches: tiene su tela
+OK    mapuches: tela y máscara cargan
+OK    guaranies: tiene su tela
+OK    guaranies: tela y máscara cargan
+OK    etiopia: tiene su tela
+OK    etiopia: tela y máscara cargan
+OK    palmares: tiene su tela
+OK    palmares: tela y máscara cargan
+OK    ayutthaya: tiene su tela
+OK    ayutthaya: tela y máscara cargan
+OK    los rivales de la IA, la tela común
+OK    pieza colgante en estandartes.glb
+OK    colgante: la tela con UV
+OK    colgante: tiene tela
+OK    colgante: lleva el emblema por instancia
+OK    pieza pendon en estandartes.glb
+OK    pendon: la tela con UV
+OK    pendon: tiene tela
+OK    pendon: lleva el emblema por instancia
+OK    pieza bandera en estandartes.glb
+OK    bandera: la tela con UV
+OK    bandera: tiene tela
+OK    bandera: lleva el emblema por instancia
+OK    el centro ya no lleva el mástil suelto (C-163)
+OK    la partida a medida manda los emblemas ([5, -1])
+OK    la sala acepta el emblema
+OK    y un cliente viejo sin emblema
+OK    un emblema que no es número se descarta
+RESULTADO: OK
