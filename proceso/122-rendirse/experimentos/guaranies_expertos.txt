@@ -1,0 +1,3 @@
+guaranies por duración: {'25-35': '2/3', '35-45': '5/7', '45+': '1/3', '<25': '4/5'}
+guaranies por rival: {'ayutthaya': '7/9', 'etiopia': '5/9'}
+guaranies adelante en el puntaje al minuto 30: 6 de 10 que llegan; de esas gana 6

@@ -1,0 +1,6 @@
+proceso/122-rendirse/registros/final_normal.jsonl.gz: 114 rendiciones; debajo del 30 % desde el minuto 32 (mediana); se rinde 2.8 min después (mediana; Q1 2.0, Q3 3.5)
+proceso/122-rendirse/registros/final_normal.jsonl.gz: 136 rendiciones; debajo del 40 % desde el minuto 32 (mediana); se rinde 3.8 min después (mediana; Q1 2.7, Q3 4.3)
+proceso/122-rendirse/registros/final_normal.jsonl.gz: 148 rendiciones; debajo del 50 % desde el minuto 31 (mediana); se rinde 4.7 min después (mediana; Q1 4.0, Q3 5.7)
+proceso/122-rendirse/registros/final_expertos.jsonl.gz: 25 rendiciones; debajo del 30 % desde el minuto 27 (mediana); se rinde 2.5 min después (mediana; Q1 1.8, Q3 3.7)
+proceso/122-rendirse/registros/final_expertos.jsonl.gz: 39 rendiciones; debajo del 40 % desde el minuto 26 (mediana); se rinde 3.2 min después (mediana; Q1 2.2, Q3 4.3)
+proceso/122-rendirse/registros/final_expertos.jsonl.gz: 49 rendiciones; debajo del 50 % desde el minuto 26 (mediana); se rinde 4.0 min después (mediana; Q1 2.5, Q3 5.8)
