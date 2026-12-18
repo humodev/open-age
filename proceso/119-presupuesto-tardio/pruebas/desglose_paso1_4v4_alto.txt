@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 2428 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3095475 · esperado 3095475 · igual
+ronda 1: 21.6 fps · cuadro 46.19 ms (peor 235) · vista 11.69 · simulación 24.31 · render CPU 4.70 · GPU 27.23 ms · 3536 llamadas · 16761 mil triángulos
+    CPU: 1.82 núcleos en total · hilo principal 0.79
+    velocidad lograda: ×0.93 (4 s de juego en 4.30 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 8.66 ms · proceso del árbol 152.22 ms por cuadro (proceso/79)
+    instantánea 4.80 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.24)
+    hilo principal mientras corre la simulación 27.28 ms · con la simulación quieta 18.71 ms por cuadro · cuadros con el hilo corriendo 76 % · _process salteados 4.6 por cuadro
+    publicar: unidades 2.67 · edificios 1.78 · recursos 0.03 · nuevas 0.82 ms por cuadro
+    vista: unidades 7.75 ms (animación 3.04, actualizar 2.37, coros 0.66) · edificios 0.03 ms por cuadro
+    ventana (2032.0, 1080.0) · 3D al 100 % · sombras Altas
+    pasada vista: 430 objetos · 427 llamadas · 1059 mil triángulos
+    pasada sombras: 3211 objetos · 1642 llamadas · 15571 mil triángulos
+    en cámara: 94 mallas con piel (1 con sombra) · 92 mallas sin piel (19 con sombra) · 94 con capa encima · 350 MultiMesh (25531 instancias) · 1 partículas (1 emiten) · 1 luces · 0 transparentes
+DESGLOSE base: 23.2 fps · 43.15 ms · GPU 27.36 · CPU motor 4.87 · vista 12.14 ms · 3506 llamadas · triángulos vista 934 mil, sombras 15738 mil
+DESGLOSE sin sombras: 24.5 fps · 40.88 ms (-2.27) · GPU 14.45 (-12.91) · CPU motor 3.01 (-1.85) · 1828 llamadas (-1678) · triángulos vista -115 mil, sombras -15738 mil
+DESGLOSE sin unidades: 27.9 fps · 35.89 ms (-7.26) · GPU 21.35 (-6.01) · CPU motor 3.69 (-1.18) · 3008 llamadas (-498) · triángulos vista -521 mil, sombras -13176 mil
+DESGLOSE sin edificios: 27.1 fps · 36.86 ms (-6.29) · GPU 22.61 (-4.75) · CPU motor 3.51 (-1.36) · 2409 llamadas (-1097) · triángulos vista -206 mil, sombras -1985 mil
+DESGLOSE sin recursos: 26.0 fps · 38.53 ms (-4.62) · GPU 24.82 (-2.54) · CPU motor 4.36 (-0.51) · 3452 llamadas (-54) · triángulos vista -118 mil, sombras -248 mil
+DESGLOSE sin multimesh_suelo: 28.7 fps · 34.90 ms (-8.25) · GPU 17.48 (-9.88) · CPU motor 3.92 (-0.94) · 3062 llamadas (-444) · triángulos vista -425 mil, sombras -1235 mil
+DESGLOSE sin terreno: 26.4 fps · 37.91 ms (-5.24) · GPU 23.33 (-4.03) · CPU motor 4.31 (-0.56) · 3396 llamadas (-110) · triángulos vista -126 mil, sombras -1913 mil
+DESGLOSE sin particulas: 26.0 fps · 38.47 ms (-4.68) · GPU 24.79 (-2.57) · CPU motor 4.36 (-0.50) · 3428 llamadas (-78) · triángulos vista -150 mil, sombras -2566 mil
+DESGLOSE sin luces: 24.4 fps · 40.95 ms (-2.20) · GPU 25.24 (-2.12) · CPU motor 4.39 (-0.48) · 3380 llamadas (-126) · triángulos vista -147 mil, sombras -3522 mil
+DESGLOSE sin posproceso: 22.2 fps · 45.12 ms (+1.98) · GPU 17.92 (-9.43) · CPU motor 4.66 (-0.21) · 3437 llamadas (-69) · triángulos vista -146 mil, sombras -3772 mil
+DESGLOSE sin sombra_personas: 26.1 fps · 38.30 ms (-4.85) · GPU 22.31 (-5.05) · CPU motor 4.29 (-0.58) · 3295 llamadas (-211) · triángulos vista -177 mil, sombras -12763 mil
+niebla: false · local 0
+FPS_PARTIDA minuto 41.0 · 791 unidades activas · 50 en pantalla · graficos alto · lod true · mediana 21.6 · min 21.6 · max 21.6

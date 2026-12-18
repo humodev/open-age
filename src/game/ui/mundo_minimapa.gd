@@ -74,7 +74,7 @@ func process(delta: float) -> void:
 
 
 ## Capas en coordenadas de casillas (la transformación del minimapa ya está puesta).
-func draw(ci: CanvasItem, view: WorldView, px: float) -> void:
+func draw(ci: Object, view: WorldView, px: float) -> void: # --- proceso/119 --- (CanvasItem o Minimap.Grabador)
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 	# Recursos disputados: aro dorado que late.
 	for e in _disputed:
@@ -86,8 +86,8 @@ func draw(ci: CanvasItem, view: WorldView, px: float) -> void:
 		ci.draw_arc(c, 2.6 + pulse * 0.8, 0, TAU, 16, Color(Palette.WEALTH, 0.55 + 0.35 * pulse), px * 1.5, true)
 	# Sitios sagrados: rombo con el color de quien lo tiene; si alguien lo está tomando, su color late.
 	var cfg: Dictionary = sim.data.reglas.get("sitios", {})
-	for e in sim.actives:
-		if not e.is_building() or not e.def.get("sagrado", false) or view.fog_state(e) == 0:
+	for e in sim.all_buildings(): # --- proceso/119 --- (antes, todas las entidades activas)
+		if not e.alive or not e.def.get("sagrado", false) or view.fog_state(e) == 0:
 			continue
 		var c := Vector2(e.x / P, e.y / P)
 		var r := 3.2
@@ -99,8 +99,8 @@ func draw(ci: CanvasItem, view: WorldView, px: float) -> void:
 			var k := clampf(float(e.capture) / float(cfg["captura_ms"]), 0.0, 1.0)
 			ci.draw_arc(c, r + 1.2, -PI * 0.5, -PI * 0.5 + TAU * k, 16, Palette.team(e.aux), px * 2.0, true)
 	# Aldeanos ociosos: aro claro que parpadea.
-	for e in sim.actives:
-		if e.owner == local and e.fn == "civil" and e.inside < 0 and e.order == O.IDLE:
+	for e in sim.all_units(): # --- proceso/119 --- (antes, todas las entidades activas)
+		if e.alive and e.owner == local and e.fn == "civil" and e.inside < 0 and e.order == O.IDLE:
 			ci.draw_arc(Vector2(e.x / P, e.y / P), 2.2, 0, TAU, 12, Color(Palette.UI_ACCENT, 0.4 + 0.6 * pulse), px * 1.5, true)
 	# --- proceso 72 --- peleas a la vista: dos espadas cruzadas chicas que laten
 	for f in _peleas:

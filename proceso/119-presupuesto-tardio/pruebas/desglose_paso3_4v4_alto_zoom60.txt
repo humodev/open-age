@@ -1,0 +1,147 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060 SUPER
+
+CARGA: foto del tick 24000 en 1167 ms
+SIMULACION: en hilo, entre cuadros
+CARGA: hash 3095475 · esperado 3095475 · igual
+ronda 1: 20.4 fps · cuadro 48.94 ms (peor 353) · vista 11.26 · simulación 22.43 · render CPU 5.85 · GPU 29.30 ms · 4220 llamadas · 6554 mil triángulos
+    CPU: 2.78 núcleos en total · hilo principal 0.75
+    velocidad lograda: ×0.90 (4 s de juego en 4.45 s de reloj; pedida ×1.0)
+    hilo: espera 0.00 ms · publicar 10.91 ms · proceso del árbol 201.68 ms por cuadro (proceso/79)
+    instantánea 4.36 ms por cuadro · barreras 0.00 ms por cuadro (veces por cuadro: recoger 0.26)
+    hilo principal mientras corre la simulación 26.63 ms · con la simulación quieta 20.71 ms por cuadro · cuadros con el hilo corriendo 73 % · _process salteados 4.4 por cuadro
+    publicar: unidades 2.20 · edificios 2.03 · recursos 0.03 · nuevas 0.05 ms por cuadro
+    vista: unidades 7.76 ms (animación 4.01, actualizar 2.68, coros 1.83) · edificios 0.02 ms por cuadro
+    ventana (2032.0, 1080.0) · 3D al 100 % · sombras Altas
+    pasada vista: 1437 objetos · 1211 llamadas · 2731 mil triángulos
+    pasada sombras: 3064 objetos · 1756 llamadas · 4262 mil triángulos
+    en cámara: 266 mallas con piel (4 con sombra) · 314 mallas sin piel (197 con sombra) · 267 con capa encima · 449 MultiMesh (34206 instancias) · 1 partículas (1 emiten) · 1 luces · 2 transparentes
+    vista: unidades 8.56 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.42 (coros 2.38) · fx 0.01 · pulido y focos 0.29 · efectos 0.56 · preparar 1.03
+    fases del hilo principal (ms por cuadro): procesos y diferidas 26.15 · dibujo del motor 12.15 · entrada, física y espera 0.69
+    vista: unidades 8.38 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.53 (coros 2.49) · fx 0.01 · pulido y focos 0.29 · efectos 0.50 · preparar 1.14
+    fases del hilo principal (ms por cuadro): procesos y diferidas 39.88 · dibujo del motor 12.19 · entrada, física y espera 0.82
+DESGLOSE base: 18.8 fps · 53.20 ms · GPU 27.71 · CPU motor 7.07 · vista 12.88 ms · 4267 llamadas · triángulos vista 2817 mil, sombras 3466 mil
+    MultiMesh sueltas por clase: { "corteza": 7944, "follaje": 2177, "grass": 181974, "StandardMaterial3D": 3040 }
+    vista: unidades 8.17 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.95 (coros 2.92) · fx 0.05 · pulido y focos 0.36 · efectos 0.54 · preparar 0.87
+    fases del hilo principal (ms por cuadro): procesos y diferidas 26.19 · dibujo del motor 9.99 · entrada, física y espera 0.70
+    vista: unidades 7.64 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.56 (coros 2.54) · fx 0.05 · pulido y focos 0.39 · efectos 0.44 · preparar 1.03
+    fases del hilo principal (ms por cuadro): procesos y diferidas 33.41 · dibujo del motor 8.81 · entrada, física y espera 0.74
+DESGLOSE sin sombras: 23.1 fps · 43.20 ms (-10.00) · GPU 19.95 (-7.76) · CPU motor 5.33 (-1.73) · 2519 llamadas (-1748) · triángulos vista -43 mil, sombras -3466 mil
+    vista: unidades 7.68 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.98 (coros 2.94) · fx 0.01 · pulido y focos 0.37 · efectos 0.46 · preparar 0.64
+    fases del hilo principal (ms por cuadro): procesos y diferidas 24.91 · dibujo del motor 9.56 · entrada, física y espera 0.76
+    vista: unidades 7.19 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.39 (coros 2.34) · fx 0.01 · pulido y focos 0.48 · efectos 0.48 · preparar 1.91
+    fases del hilo principal (ms por cuadro): procesos y diferidas 42.71 · dibujo del motor 10.17 · entrada, física y espera 0.83
+DESGLOSE sin unidades: 18.5 fps · 53.94 ms (+0.74) · GPU 25.43 (-2.28) · CPU motor 5.29 (-1.77) · 3605 llamadas (-662) · triángulos vista -1582 mil, sombras -354 mil
+    vista: unidades 7.74 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.62 (coros 2.58) · fx 0.07 · pulido y focos 0.46 · efectos 0.31 · preparar 1.70
+    fases del hilo principal (ms por cuadro): procesos y diferidas 27.90 · dibujo del motor 9.38 · entrada, física y espera 0.84
+    vista: unidades 8.24 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.66 (coros 2.62) · fx 0.02 · pulido y focos 0.54 · efectos 0.44 · preparar 0.93
+    fases del hilo principal (ms por cuadro): procesos y diferidas 31.56 · dibujo del motor 8.87 · entrada, física y espera 0.98
+DESGLOSE sin edificios: 24.0 fps · 41.73 ms (-11.46) · GPU 22.59 (-5.12) · CPU motor 5.36 (-1.70) · 2741 llamadas (-1526) · triángulos vista -648 mil, sombras -2768 mil
+    vista: unidades 7.62 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.44 (coros 2.40) · fx 0.01 · pulido y focos 0.55 · efectos 0.54 · preparar 1.34
+    fases del hilo principal (ms por cuadro): procesos y diferidas 40.38 · dibujo del motor 11.76 · entrada, física y espera 0.89
+    vista: unidades 8.54 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.88 (coros 2.83) · fx 0.02 · pulido y focos 0.64 · efectos 0.43 · preparar 2.23
+    fases del hilo principal (ms por cuadro): procesos y diferidas 38.79 · dibujo del motor 11.98 · entrada, física y espera 0.94
+DESGLOSE sin recursos: 19.2 fps · 52.02 ms (-1.18) · GPU 28.05 (+0.34) · CPU motor 7.42 (+0.36) · 4197 llamadas (-70) · triángulos vista -28 mil, sombras -271 mil
+    vista: unidades 8.27 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.80 (coros 2.76) · fx 0.03 · pulido y focos 0.63 · efectos 0.40 · preparar 1.34
+    fases del hilo principal (ms por cuadro): procesos y diferidas 30.81 · dibujo del motor 11.25 · entrada, física y espera 0.85
+    vista: unidades 7.33 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.47 (coros 2.43) · fx 0.03 · pulido y focos 0.56 · efectos 0.33 · preparar 1.16
+    fases del hilo principal (ms por cuadro): procesos y diferidas 31.33 · dibujo del motor 9.29 · entrada, física y espera 0.73
+DESGLOSE sin multimesh_suelo: 24.0 fps · 41.62 ms (-11.58) · GPU 19.61 (-8.10) · CPU motor 5.80 (-1.26) · 3719 llamadas (-548) · triángulos vista -627 mil, sombras -696 mil
+    vista: unidades 6.68 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.25 (coros 2.21) · fx 0.01 · pulido y focos 0.55 · efectos 0.35 · preparar 0.94
+    fases del hilo principal (ms por cuadro): procesos y diferidas 26.48 · dibujo del motor 12.65 · entrada, física y espera 0.53
+    vista: unidades 8.54 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.35 (coros 2.31) · fx 0.01 · pulido y focos 0.87 · efectos 0.36 · preparar 1.22
+    fases del hilo principal (ms por cuadro): procesos y diferidas 36.26 · dibujo del motor 11.86 · entrada, física y espera 0.78
+DESGLOSE sin terreno: 20.3 fps · 49.16 ms (-4.04) · GPU 28.00 (+0.29) · CPU motor 6.76 (-0.30) · 4239 llamadas (-28) · triángulos vista -77 mil, sombras -229 mil
+    vista: unidades 7.36 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.40 (coros 2.36) · fx 0.12 · pulido y focos 0.89 · efectos 0.85 · preparar 0.84
+    fases del hilo principal (ms por cuadro): procesos y diferidas 29.91 · dibujo del motor 11.56 · entrada, física y espera 0.73
+    vista: unidades 9.19 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.41 (coros 2.36) · fx 0.01 · pulido y focos 0.95 · efectos 0.43 · preparar 1.37
+    fases del hilo principal (ms por cuadro): procesos y diferidas 37.90 · dibujo del motor 11.64 · entrada, física y espera 0.88
+DESGLOSE sin particulas: 18.6 fps · 53.84 ms (+0.64) · GPU 27.81 (+0.10) · CPU motor 6.86 (-0.20) · 4168 llamadas (-99) · triángulos vista -112 mil, sombras -162 mil
+    vista: unidades 7.62 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.31 (coros 2.27) · fx 0.07 · pulido y focos 0.73 · efectos 0.32 · preparar 2.43
+    fases del hilo principal (ms por cuadro): procesos y diferidas 31.02 · dibujo del motor 11.25 · entrada, física y espera 0.81
+    vista: unidades 6.97 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.25 (coros 2.21) · fx 0.02 · pulido y focos 0.53 · efectos 0.38 · preparar 0.98
+    fases del hilo principal (ms por cuadro): procesos y diferidas 29.11 · dibujo del motor 11.94 · entrada, física y espera 0.70
+DESGLOSE sin luces: 23.8 fps · 42.02 ms (-11.18) · GPU 27.82 (+0.11) · CPU motor 6.64 (-0.42) · 4184 llamadas (-83) · triángulos vista -167 mil, sombras -203 mil
+    vista: unidades 6.19 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.20 (coros 2.16) · fx 0.02 · pulido y focos 0.49 · efectos 0.27 · preparar 2.46
+    fases del hilo principal (ms por cuadro): procesos y diferidas 25.65 · dibujo del motor 11.53 · entrada, física y espera 0.80
+    vista: unidades 6.50 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.17 (coros 2.13) · fx 0.01 · pulido y focos 0.46 · efectos 0.40 · preparar 0.76
+    fases del hilo principal (ms por cuadro): procesos y diferidas 28.19 · dibujo del motor 10.07 · entrada, física y espera 0.76
+DESGLOSE sin posproceso: 25.5 fps · 39.24 ms (-13.96) · GPU 20.89 (-6.82) · CPU motor 6.40 (-0.67) · 4198 llamadas (-69) · triángulos vista -202 mil, sombras -226 mil
+    vista: unidades 6.57 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.30 (coros 2.26) · fx 0.01 · pulido y focos 0.48 · efectos 0.43 · preparar 1.28
+    fases del hilo principal (ms por cuadro): procesos y diferidas 29.06 · dibujo del motor 10.42 · entrada, física y espera 0.82
+    vista: unidades 6.31 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.24 (coros 2.19) · fx 0.03 · pulido y focos 0.43 · efectos 0.47 · preparar 1.17
+    fases del hilo principal (ms por cuadro): procesos y diferidas 39.20 · dibujo del motor 10.27 · entrada, física y espera 0.85
+DESGLOSE sin ssao: 19.8 fps · 50.57 ms (-2.62) · GPU 23.00 (-4.71) · CPU motor 6.32 (-0.75) · 4176 llamadas (-91) · triángulos vista -265 mil, sombras -222 mil
+    vista: unidades 6.72 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.35 (coros 2.31) · fx 0.01 · pulido y focos 0.43 · efectos 0.55 · preparar 0.90
+    fases del hilo principal (ms por cuadro): procesos y diferidas 31.35 · dibujo del motor 10.47 · entrada, física y espera 0.57
+    vista: unidades 6.41 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.24 (coros 2.20) · fx 0.02 · pulido y focos 0.42 · efectos 0.44 · preparar 1.38
+    fases del hilo principal (ms por cuadro): procesos y diferidas 34.17 · dibujo del motor 11.31 · entrada, física y espera 0.78
+DESGLOSE sin glow: 21.5 fps · 46.48 ms (-6.72) · GPU 26.01 (-1.70) · CPU motor 6.13 (-0.93) · 4113 llamadas (-154) · triángulos vista -249 mil, sombras +132 mil
+    vista: unidades 6.34 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.36 (coros 2.33) · fx 0.03 · pulido y focos 0.38 · efectos 0.49 · preparar 0.76
+    fases del hilo principal (ms por cuadro): procesos y diferidas 65.66 · dibujo del motor 11.36 · entrada, física y espera 0.98
+    vista: unidades 6.66 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.55 (coros 2.51) · fx 0.02 · pulido y focos 0.57 · efectos 0.46 · preparar 1.42
+    fases del hilo principal (ms por cuadro): procesos y diferidas 57.46 · dibujo del motor 10.92 · entrada, física y espera 1.13
+DESGLOSE sin sombra_personas: 14.3 fps · 70.02 ms (+16.83) · GPU 28.10 (+0.38) · CPU motor 5.96 (-1.11) · 4179 llamadas (-88) · triángulos vista -168 mil, sombras -211 mil
+    vista: unidades 5.66 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.05 (coros 2.01) · fx 0.02 · pulido y focos 0.83 · efectos 0.32 · preparar 0.63
+    fases del hilo principal (ms por cuadro): procesos y diferidas 74.22 · dibujo del motor 13.62 · entrada, física y espera 0.73
+    vista: unidades 6.35 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.07 (coros 2.03) · fx 0.02 · pulido y focos 0.76 · efectos 0.40 · preparar 0.83
+    fases del hilo principal (ms por cuadro): procesos y diferidas 29.01 · dibujo del motor 10.65 · entrada, física y espera 0.82
+DESGLOSE sin sombra_edificios: 24.6 fps · 40.69 ms (-12.50) · GPU 26.82 (-0.89) · CPU motor 4.79 (-2.28) · 3142 llamadas (-1125) · triángulos vista -143 mil, sombras -2603 mil
+    vista: unidades 6.10 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.21 (coros 2.18) · fx 0.00 · pulido y focos 0.70 · efectos 0.48 · preparar 2.75
+    fases del hilo principal (ms por cuadro): procesos y diferidas 28.64 · dibujo del motor 10.52 · entrada, física y espera 0.95
+    vista: unidades 5.78 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.04 (coros 2.00) · fx 0.02 · pulido y focos 0.86 · efectos 0.36 · preparar 0.76
+    fases del hilo principal (ms por cuadro): procesos y diferidas 28.15 · dibujo del motor 9.89 · entrada, física y espera 0.78
+DESGLOSE sin mm:corteza: 25.6 fps · 38.99 ms (-14.21) · GPU 24.44 (-3.27) · CPU motor 5.41 (-1.65) · 3913 llamadas (-354) · triángulos vista -183 mil, sombras -335 mil
+    vista: unidades 7.48 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.52 (coros 2.48) · fx 0.04 · pulido y focos 0.72 · efectos 0.40 · preparar 1.23
+    fases del hilo principal (ms por cuadro): procesos y diferidas 34.61 · dibujo del motor 11.25 · entrada, física y espera 0.97
+    vista: unidades 7.03 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.79 (coros 2.75) · fx 0.01 · pulido y focos 1.13 · efectos 0.40 · preparar 1.28
+    fases del hilo principal (ms por cuadro): procesos y diferidas 35.13 · dibujo del motor 10.86 · entrada, física y espera 0.97
+DESGLOSE sin mm:follaje: 21.2 fps · 47.20 ms (-6.00) · GPU 27.98 (+0.27) · CPU motor 5.83 (-1.23) · 4320 llamadas (+53) · triángulos vista -96 mil, sombras -70 mil
+    vista: unidades 7.59 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.73 (coros 2.69) · fx 0.03 · pulido y focos 1.37 · efectos 0.43 · preparar 0.90
+    fases del hilo principal (ms por cuadro): procesos y diferidas 32.34 · dibujo del motor 9.59 · entrada, física y espera 1.41
+    vista: unidades 6.85 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.71 (coros 2.67) · fx 0.03 · pulido y focos 1.30 · efectos 0.39 · preparar 1.16
+    fases del hilo principal (ms por cuadro): procesos y diferidas 33.19 · dibujo del motor 9.38 · entrada, física y espera 1.06
+DESGLOSE sin mm:grass: 22.8 fps · 43.84 ms (-9.36) · GPU 24.92 (-2.79) · CPU motor 5.77 (-1.29) · 4213 llamadas (-54) · triángulos vista -543 mil, sombras +53 mil
+    vista: unidades 6.84 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.86 (coros 2.82) · fx 0.02 · pulido y focos 1.36 · efectos 0.34 · preparar 0.92
+    fases del hilo principal (ms por cuadro): procesos y diferidas 29.06 · dibujo del motor 10.44 · entrada, física y espera 0.86
+    vista: unidades 6.82 ms por cuadro
+    vista (ms por cuadro): antes de las unidades 2.78 (coros 2.74) · fx 0.02 · pulido y focos 0.96 · efectos 0.42 · preparar 1.32
+    fases del hilo principal (ms por cuadro): procesos y diferidas 32.27 · dibujo del motor 10.76 · entrada, física y espera 0.96
+DESGLOSE sin mm:StandardMaterial3D: 22.6 fps · 44.22 ms (-8.98) · GPU 27.99 (+0.28) · CPU motor 6.17 (-0.90) · 4228 llamadas (-39) · triángulos vista -250 mil, sombras -75 mil
+niebla: false · local 0
+FPS_PARTIDA minuto 41.2 · 811 unidades activas · 133 en pantalla · graficos alto · lod true · mediana 20.4 · min 20.4 · max 20.4

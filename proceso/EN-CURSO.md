@@ -2,7 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-11 (mudanza a `/home/humodev/_01_Projects/open-age`)
 
 **Lista de edificios, hitos y unidades por pueblo** (para buscar imágenes históricas): [`docs/lista-pueblos.md`](../docs/lista-pueblos.md).
 
@@ -10,11 +10,17 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Equipos trabajando
 
-| Etapa | Equipo | Estado |
+Ninguno: se pararon para mudar el repo (2026-12-11). Dos etapas quedaron a medias en su rama, para retomar:
+
+| Etapa | Rama | Dónde quedó |
 |---|---|---|
+| 117 · Ruido y ritmo | `worktree-agent-af397c2da57779618` | Etapa 1 del plan, la II a 400/200 con el mínimo de la IA y el balance hechos y medidos con la IA normal (180 partidas: los seis entre 45 y 60 %; la II 5:47 → 5:14, primera escaramuza 6:22 → 5:34; hash nuevo 2450488439). Falta el torneo de expertos completo (~5 h; parcial con 36 de 90: carga temprana 77 → 43 %, castillo rápido 27 → 67 %, Kraal 75 → 52 %), la nota de su README (§7) y fusionar `main` |
+| 120 · Retoques | `worktree-agent-ac0ac007ca44243a5` | El código de los ocho retoques está; probados solo T10 (`control_cruza` sin argumentos) y T1 (senderos al minuto 2). Faltan las capturas de después y las pruebas |
 
 ## Terminadas hoy
 
+- **119 · Presupuesto tardío** ([carpeta](119-presupuesto-tardio/README.md)): minuto 40, preset alto: 4v4 8,7 → 27,8 fps y FFA de 8 6,1 → 35,6 (bajo: 11,9 → 40,1 y 5,8 → 55,4). Las causas: el minimapa esperaba a la simulación cada dos cuadros, las figuras fuera de cuadro proyectaban sombra en 4 cascadas (15,4 M de triángulos de sombra) y el búfer por instancia se llenaba en el FFA. De cerca se ve igual. Prueba nueva `tests/fps_tardio.sh` (falla debajo de 20 fps).
+- **118 · Siluetas** ([carpeta](118-siluetas/README.md)): etapa 3 del plan. Kit de señales por papel en 33 modelos de los seis pueblos y 18 de los rivales (mástil con bandera, fogón, armero, blancos, cerco con bebedero, grúa, pilas de recurso); 11 re-siluetas (4 centros sin anillo, con el centro etíope IV como sala ancha; 4 cuarteles de nave larga; 3 campos de tiro con galpón y patio); modelos para la etapa 2 (campos de tiro de mapuches, Etiopía y Palmares; talleres). **Prueba a ciegas del jugador nuevo: 41 % → 100 %** de los papeles reconocidos. **C-163:** aprobar la hoja de antes y después.
 - **103 · Remontadas** ([carpeta](103-remontadas/README.md), D-041): punto de reunión en todas las dificultades (la tropa llega junta), los pueblos con sigilo se juntan al borde del monte, ninguna IA apunta a un aldeano oculto que no detecta; acoso temprano y retirada solo en difícil y experta (primera escaramuza experta 6:28 → 4:39). Guaraníes 1 → 7 de 30 (23 %): la presión venía de la IA rival; queda para el torneo del hito. Sin cumplir: el de más edad y el de más ejército siguen ganando casi siempre (**C-162**: puntaje del tiempo límite).
 - **113 · Respuesta y jugo** ([carpeta](113-respuesta-y-jugo/README.md)): cada orden suena según lo que hace (tela, arma, herramienta, martillo, puerta) bajo el instrumento del pueblo, una vez por clic; polvo y sonido al salir una tropa; muertes sin quejidos; sangre optativa y apagada; temblor leve solo con asedio y derrumbes cerca; la edad, la alarma y los ataques bajan la música; volumen de interfaz y llaves de destellos, temblor, sangre y números en Opciones. 23 sonidos CC0.
 - **115 · Niebla y suelo** ([carpeta](115-niebla-y-suelo/README.md)): niebla en dos estilos (gouache refinada o pizarra, la de fábrica; **C-161** para elegir), borde suave que se mueve, lo no explorado casi negro; suelo en mosaico (tierra húmeda, arena, musgo, ocre) con grava junto a piedra y oro y pasto gastado junto a edificios, contraste 0,125 → 0,143; senderos por el tránsito, marcados al minuto 15, al minuto 2 todavía se confunden (falta un ajuste).
@@ -28,7 +34,9 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 - **110 · Brecha AAA** ([carpeta](110-brecha-aaa/README.md), [análisis](../docs/analisis/brecha-aaa.md)): promedio 4,6/10 contra el AoE4 (menú 7; luz, vegetación, cámara e interfaz 6; suelo, agua, edificios, tropas, vida, respuesta, audio, aprendizaje y rendimiento 4–5; efectos de combate y niebla 3). Hoja de ruta de 15 etapas; en marcha las 1–5 (115, 116, 114, 113).
 - **112 · Lo común y lo propio** ([carpeta](112-comun-y-propio/README.md), [diseño](../docs/diseno/33-comun-y-propio.md)): 55 elementos × 6 pueblos; 56 diferencias que son ruido, 26 firmas que quedan; base común de 15 edificios y 13 líneas de tropa; 11 modelos a re-siluetear y 5–8 nuevos, sin créditos de Meshy; plan en 5 etapas. **Esperan tu decisión: C-148 (aprobar el plan) a C-159** en la página de consultas.
 
-## Últimas decisiones del autor (2026-12-10)
+## Últimas decisiones del autor
+
+- **2026-12-11 (página):** C-143 b (la II a 400/200 y la IA que no sube sin su mínimo), C-148 a (plan aprobado), C-149 a C-154 a (firmas de cada pueblo como las propuso el panel), C-155 a (taller para todos, establo solo donde hay caballo), C-156 a (tres motores de riqueza: mapuches, Etiopía y Ayutthaya), C-157 a (el sigilo solo para los guaraníes), C-158 a (maravilla común sin efecto), C-159 c (cada pueblo con su árbol), C-161 b (niebla pizarra). (2026-12-10)
 
 - Granjas y todo lo demás: base común y pocas firmas por pueblo (112); la granja va primero.
 - La IA en Fácil también agrupa y hace micro; Fácil se facilita por otras vías.

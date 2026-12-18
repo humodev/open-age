@@ -12,6 +12,9 @@ superficies con nombre que el juego pinta con las capas de material real).
                   bajos y simétricos (tukul de piedra con techo cónico de paja), la plaza delantera
                   con el fogón y el **mástil alto con el estandarte del equipo** atrás al centro.
                   Reemplaza a «la caja blanca con cúpulas» (CivMeshes + HitosMeshes.castillo).
+                  proceso/118: se leía como torre (chico y alto); en el juego lo reemplaza la sala
+                  ancha de tools/murallas/arquitectura_4.py (etiopia_centro_sala), por
+                  data/arte_siluetas.json → reemplazos. Este queda como estaba.
 Ejes: x a lo largo, el frente mira a -y, z arriba; suelo en z = 0. Lado mayor ≈ 1.
 """
 import math

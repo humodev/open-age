@@ -95,6 +95,17 @@ NOTAS = {
     "recinto/birmanos_casa_kit": ("casa sobre pilotes hecha a mano en Blender (proceso/100, segunda tanda), techo de paja pardo; las esterillas son planos sin tejido en relieve", "baja"),
     "recinto/tawantinsuyu_aqllawasi": ("kallanka hecha a mano en Blender (proceso/100, segunda tanda); el taller y la casa siguen siendo del pipeline", "baja"),
     # --- proceso 116 --- (tools/murallas/arquitectura_3.py)
+    # --- proceso 118 --- (data/arte_siluetas.json → reemplazos; tools/murallas/arquitectura_4.py)
+    "local/palmares_centro": ("reemplazado en el juego por recinto/palmares_centro_kit (proceso/118): la casa alta en la estacada se leía como fortaleza", "baja"),
+    "local/ayutthaya_centro": ("reemplazado en el juego por recinto/ayutthaya_centro_kit (proceso/118): el pabellón dentro del muro encalado se leía como fortaleza", "baja"),
+    "local/mapuches_lof": ("reemplazado en el juego por recinto/mapuches_lof_kit (proceso/118): dos rukas chicas iguales, sin masa central", "baja"),
+    "local/tawantinsuyu_cuartel": ("reemplazado en el juego por recinto/tawantinsuyu_cuartel_kit (proceso/118): en grises era una casa", "baja"),
+    "local/mapuches_cuartel": ("reemplazado en el juego por recinto/mapuches_cuartel_kit (proceso/118): en grises era una casa", "baja"),
+    "local/etiopia_cuartel": ("reemplazado en el juego por recinto/etiopia_cuartel_kit (proceso/118): una choza redonda como las casas", "baja"),
+    "local/palmares_cuartel": ("reemplazado en el juego por recinto/palmares_cuartel_kit (proceso/118): en grises era una casa", "baja"),
+    "local/tawantinsuyu_campo_tiro": ("reemplazado en el juego por recinto/tawantinsuyu_campo_tiro_kit (proceso/118): una choza chica sin patio", "baja"),
+    "local/guaranies_campo_tiro": ("reemplazado en el juego por recinto/guaranies_campo_tiro_kit (proceso/118): una choza chica sin patio", "baja"),
+    "local/ayutthaya_campo_tiro": ("reemplazado en el juego por recinto/ayutthaya_campo_tiro_kit (proceso/118): una casa sin patio", "baja"),
     "recinto/etiopia_centro_gondar_kit": ("centro etíope de la edad IV hecho a mano en Blender (proceso/116) con la gramática del centro: sala de dos pisos con cúpula baja, dos tukul, fogón y mástil con el estandarte; reemplaza a la caja blanca con cúpulas", "baja"),
 }
 KIT = J("data/arte_kit_murallas.json")
@@ -414,9 +425,58 @@ def sin_maquetas_116():
     return out
 
 
+def siluetas_118():
+    """--- proceso/118 --- La gramática de siluetas: el kit de señales de papel y los modelos rehechos o
+    nuevos (data/arte_siluetas.json → reemplazos y nuevos), hechos a mano en Blender."""
+    SI = J("data/arte_siluetas.json")
+    out = []
+    usos_senal = defaultdict(list)
+    for papel, pc in SI.get("papeles", {}).items():
+        tipos = sorted(t for t, v in SI.get("tipos", {}).items() if v == papel)
+        for s in pc.get("senales", []):
+            usos_senal[s["senal"]].append({"civ": "todos", "tipo": ", ".join(tipos) or papel, "nombre": papel})
+    DESC = {"mastil": "mástil alto con el estandarte colgado del equipo (el del juego, no un emblema), riendas y base de piedras",
+            "fogon": "fogón de la plaza: piedras, leños y brasas",
+            "armero": "caballete con once lanzas apoyadas y tres escudos redondos colgados",
+            "dianas": "dos dianas de anillos sobre caballetes, inclinadas para verse de arriba, flechas clavadas y un fardo",
+            "cerco": "esquina de cerco de palos y trancas, bebedero con agua, pesebre con forraje y una montura",
+            "grua": "cabria en A con torno, roldana, la viga colgada y troncos labrados",
+            "pila_madera": "troncos apilados con el corte claro hacia la cámara, tocón con hacha",
+            "pila_piedra": "bloques de piedra en bruto, pico y canasto",
+            "pila_grano": "costales, canastos llenos y una vasija",
+            "pila_mixta": "troncos, piedras, costales y un canasto (el depósito que recibe todo)"}
+    for k, d in DESC.items():
+        out.append({"grupo": "pieza", "modelo": "senal:" + k, "fuente": "kit_blender", "usos": usos_senal.get(k, []),
+                    "glb": "assets/generados/senales/senales.glb",
+                    "receta": {"codigo": "tools/murallas/senales.py (bmesh) → src/game/senales.gd",
+                               "datos": "data/arte_siluetas.json (papeles, pieles por pueblo)", "shader": "src/game/shaders/kit_muro.gdshader", "proceso": "118"},
+                    "rig": None, "color_equipo": {"metodo": "solo el estandarte del mástil (superficie «equipo»)" if k == "mastil" else "sin color: la piel del pueblo por superficie", "cobertura_pct": None},
+                    "debilidades": d + "; la misma forma en los seis pueblos (docs/diseno/33 §3.2), el material de cada uno. Más grande que el natural para leerse de lejos",
+                    "rehacer_meshy": {"prioridad": "baja", "motivo": "señal común hecha a mano; LOD del importador"}})
+    usos = defaultdict(list)
+    for viejo, nuevo in SI.get("reemplazos", {}).items():
+        usos[nuevo].append({"civ": viejo.split("/")[1].split("_")[0], "tipo": viejo, "nombre": "reemplaza a " + viejo})
+    for civ, tt in SI.get("nuevos", {}).items():
+        for t, m in tt.items():
+            usos[m].append({"civ": civ, "tipo": t, "nombre": t + " (nuevo de la etapa 2: listo, sin conectar)"})
+    for m, us in sorted(usos.items()):
+        clave = m.removeprefix("recinto/")
+        r = REC.get(clave, {})
+        pz = sorted({p["modelo"] for p in r.get("piezas", [])})
+        out.append({"grupo": "recinto", "modelo": m, "fuente": "recinto", "usos": us,
+                    "glb": "assets/generados/arquitectura/%s.glb" % pz[0].removeprefix("kit/") if pz else None,
+                    "receta": {"datos": f"data/arte_recintos.json → recintos.{clave}", "nota": r.get("nota"), "proceso": "118", "piezas": pz,
+                               "codigo": "tools/murallas/arquitectura_4.py (bmesh)",
+                               "utileria": sorted({u.get("tipo", "") for u in r.get("utileria", [])})},
+                    "rig": None, "color_equipo": {"metodo": "paños y toldos del modelo (superficie «equipo»); la señal de papel lleva el resto", "cobertura_pct": None},
+                    "debilidades": "hecho a mano en Blender con la gramática de siluetas (proceso/118); LOD del importador. Paja lisa con hileras, sin mechones sueltos",
+                    "rehacer_meshy": {"prioridad": "baja", "motivo": "silueta por regla; Hunyuan cierra los patios y los galpones abiertos"}})
+    return out
+
+
 def todo():
     ed, usados = edificios()
-    items = ed + piezas_casillas() + sin_maquetas_116() + personas() + montados()
+    items = ed + piezas_casillas() + sin_maquetas_116() + siluetas_118() + personas() + montados()
     items += carpeta("animal", "assets/generados/modelos/animales", "procedural",
                      "tools/gen3d_rig_cuadrupedo.py: quieto, pastar, caminar, galope, golpeado, morir",
                      {"codigo": "src/game/animales.gd (silueta por especie, data/arte_animales.json)",

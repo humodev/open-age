@@ -1,0 +1,16 @@
+== bajos con
+perf: 41 fps · tick 200 · 71 entidades activas · 2363 objetos dibujados · 2809 mil triángulos · texturas 835 MB · video 955 MB
+perf: 41 fps · tick 250 · 71 entidades activas · 2363 objetos dibujados · 2809 mil triángulos · texturas 835 MB · video 955 MB
+perf: 39 fps · tick 300 · 71 entidades activas · 2363 objetos dibujados · 2809 mil triángulos · texturas 835 MB · video 955 MB
+== bajos sin
+perf: 38 fps · tick 200 · 71 entidades activas · 2195 objetos dibujados · 2643 mil triángulos · texturas 853 MB · video 971 MB
+perf: 37 fps · tick 250 · 71 entidades activas · 2195 objetos dibujados · 2643 mil triángulos · texturas 853 MB · video 971 MB
+perf: 39 fps · tick 300 · 71 entidades activas · 2195 objetos dibujados · 2643 mil triángulos · texturas 853 MB · video 971 MB
+== altos con
+perf: 42 fps · tick 200 · 71 entidades activas · 2363 objetos dibujados · 2809 mil triángulos · texturas 835 MB · video 955 MB
+perf: 39 fps · tick 250 · 71 entidades activas · 2363 objetos dibujados · 2809 mil triángulos · texturas 835 MB · video 955 MB
+perf: 39 fps · tick 300 · 71 entidades activas · 2363 objetos dibujados · 2809 mil triángulos · texturas 835 MB · video 955 MB
+== altos sin
+perf: 42 fps · tick 200 · 71 entidades activas · 2195 objetos dibujados · 2643 mil triángulos · texturas 853 MB · video 971 MB
+perf: 41 fps · tick 250 · 71 entidades activas · 2195 objetos dibujados · 2643 mil triángulos · texturas 853 MB · video 971 MB
+perf: 42 fps · tick 300 · 71 entidades activas · 2195 objetos dibujados · 2643 mil triángulos · texturas 853 MB · video 971 MB
