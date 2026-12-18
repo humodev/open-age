@@ -1117,3 +1117,9 @@ a) Sí, así *(por defecto)* · b) Sí, pero el armero más fuerte (más grande 
 Respuesta a C-163 en `proceso/121-estandartes-y-emblema/README.md`: el centro sin el mástil suelto, con paños colgados del frente (o del cerco), bandera en el techo y pendones en la plaza, con la tela de cada pueblo (tocapu, ñimin, algodón pintado, tibeb, rafia, ikat), viento y color del equipo; bandera de tela en los demás edificios. 18 emblemas del jugador (Opciones, partida personalizada y sala de red), revisados por los historiadores. Prueba a ciegas: 24 de 24.
 a) Sí, así *(por defecto)* · b) Sí, pero los paños más grandes o más (decir en qué centro) · c) Cambiar emblemas (decir cuáles sacar o sumar)
 
+
+## Megaazar (2026-12-18, `proceso/123`)
+
+### C-165 · (mapas) ¿Cómo se llaman los mapas sorpresa?
+Pediste «un megarandom y un megarandom de tierra consistentes, como tiene el AoE4». Quedaron dos terrenos que sortean una receta con la semilla (centro, agua, relieve, monte, peñas, lagunas, recursos y bioma) y se prueban antes de jugarse; la receta se lee al arrancar y en el resumen («Megaazar de tierra: cerro con río vadeable y crestas de peña, bioma siamés»). Hoja de 24 tiradas en `proceso/123-megaazar/README.md`. Falta el nombre.
+a) «Megaazar» y «Megaazar de tierra», pregunta «¿Qué te tocó?» *(por defecto)* · b) «Mapa sorpresa» y «Mapa sorpresa de tierra» · c) Otro (decir cuál)

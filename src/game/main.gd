@@ -460,6 +460,18 @@ func _new_game() -> void:
 	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto
 		SesionRed.activa.volcar_foto()
 	_build_scene(aivai)
+	_aviso_megaazar()
+
+
+## --- megaazar (proceso/123) --- La receta sorteada, al arrancar (y en la consola, para las pruebas).
+func _aviso_megaazar() -> void:
+	if sim == null or sim.mega.is_empty():
+		return
+	print("MEGAAZAR: ", sim.mega["texto"])
+	if not _menu_mode and hud != null:
+		# El nombre arriba y la receta abajo (en una sola línea se cortaba).
+		var t := str(sim.mega["texto"])
+		hud.notify(t.get_slice(": ", 0) + "\n" + t.substr(t.find(": ") + 2).capitalize().substr(0, 1) + t.substr(t.find(": ") + 3), 12.0, "info")
 
 
 ## Opciones de partida (--sitios, --hitos, --tiempo, --recursos, --ubicacion; el menú pasa
@@ -1467,11 +1479,14 @@ func _cargar() -> void:
 		var t0 := Time.get_ticks_msec()
 		while not Guardado.avanzar(sim, hasta, ms_cuadro, _obs_avanzar):
 			lbl.text = "%s… %d %%" % ["Preparando la repetición" if repe else "Cargando la partida", sim.tick * 100 / hasta]
+			if not sim.mega.is_empty(): # --- megaazar (proceso/123) --- la receta que tocó
+				lbl.text += "\n" + str(sim.mega["texto"])
 			await get_tree().process_frame
 		print("CARGA: %d ticks en %d ms (%s)" % [hasta, Time.get_ticks_msec() - t0, path.get_file()])
 		capa.queue_free()
 		_cargando = false
-	_build_scene(repe or _args.has("aivai")) # --- rendimiento 70 --- una partida de espectador guardada vuelve sin niebla, como era
+	_build_scene(repe or _args.has("aivai")) # --- rendimiento 70 ---
+	_aviso_megaazar() # --- megaazar --- una partida de espectador guardada vuelve sin niebla, como era
 	var tms := sim.tick * sim.tick_ms
 	if repe:
 		ctrl.enabled = false

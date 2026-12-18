@@ -1,0 +1,21 @@
+pampa            tawantinsuyu vs etiopia      20:00  | edad 3 pob 64 edif 213  | edad 3 pob 65 edif 57
+cerro            mapuches     vs palmares     20:00  | edad 3 pob 68 edif 47  | edad 3 pob 67 edif 33
+vados            guaranies    vs ayutthaya    20:00  | edad 3 pob 70 edif 44  | edad 3 pob 74 edif 43
+monte            etiopia      vs tawantinsuyu 20:00  | edad 3 pob 69 edif 60  | edad 3 pob 81 edif 197
+riqueza          palmares     vs mapuches     20:00  | edad 3 pob 68 edif 37  | edad 3 pob 70 edif 40
+llano            ayutthaya    vs guaranies    20:00  | edad 3 pob 78 edif 47  | edad 3 pob 55 edif 39
+montana          tawantinsuyu vs etiopia      20:00  | edad 3 pob 85 edif 144  | edad 3 pob 69 edif 52
+rio              mapuches     vs palmares     20:00  | edad 3 pob 60 edif 36  | edad 3 pob 58 edif 35
+bosque           guaranies    vs ayutthaya    20:00  | edad 3 pob 59 edif 42  | edad 3 pob 91 edif 43
+valle            etiopia      vs tawantinsuyu 20:00  | edad 3 pob 64 edif 52  | edad 2 pob 100 edif 100
+altiplano        palmares     vs mapuches     20:00  | edad 3 pob 76 edif 41  | edad 3 pob 62 edif 39
+bosque_templado  ayutthaya    vs guaranies    20:00  | edad 3 pob 73 edif 43  | edad 3 pob 64 edif 47
+selva            tawantinsuyu vs etiopia      20:00  | edad 3 pob 75 edif 103  | edad 3 pob 70 edif 50
+mesetas          mapuches     vs palmares     20:00  | edad 3 pob 83 edif 45  | edad 2 pob 63 edif 27
+delta            guaranies    vs ayutthaya    20:00  | edad 3 pob 61 edif 36  | edad 3 pob 82 edif 43
+sierra           etiopia      vs tawantinsuyu 20:00  | edad 3 pob 67 edif 55  | edad 2 pob 81 edif 65
+islas            palmares     vs mapuches     20:00  | edad 3 pob 89 edif 42  | edad 2 pob 13 edif 18
+fortines         ayutthaya    vs guaranies    20:00  | edad 2 pob 100 edif 61  | edad 3 pob 64 edif 71
+megaazar         tawantinsuyu vs etiopia      20:00  | edad 3 pob 64 edif 180  | edad 3 pob 55 edif 55
+megaazar_tierra  mapuches     vs palmares     20:00  | edad 3 pob 68 edif 36  | edad 3 pob 80 edif 31
+MAPAS: OK

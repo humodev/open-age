@@ -18,7 +18,11 @@ func _init() -> void:
 	var civs: Array = ["tawantinsuyu", "mapuches", "guaranies", "etiopia", "palmares", "ayutthaya"]
 	var k := 0
 	var fails := 0
-	for t in data.reglas["terrenos"]:
+	# --- megaazar (proceso/123) --- los dos Megaazar al final: así los demás mapas siguen con la
+	# misma semilla y los mismos pueblos que antes.
+	var ts: Array = (data.reglas["terrenos"] as Dictionary).keys().filter(func(k: String) -> bool: return not data.reglas["terrenos"][k].has("megaazar"))
+	ts.append_array((data.reglas["terrenos"] as Dictionary).keys().filter(func(k: String) -> bool: return data.reglas["terrenos"][k].has("megaazar")))
+	for t in ts:
 		var pair: Array = [civs[k % civs.size()], civs[(k + 3) % civs.size()]]
 		for i in range(2, np):
 			pair.append(civs[(k + i * 2 + 1) % civs.size()])
