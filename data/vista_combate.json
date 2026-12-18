@@ -30,12 +30,13 @@
   "proyectiles": {
     "_doc": "Cada clase de tiro: forma (flecha, jabalina, esfera), largo y grosor en casillas, color, velocidad en casillas por segundo, arco (alto de la parábola en fracción de la distancia), estela (largo y alfa; 0 sin estela), humo (nube en la boca del arma), sombra (mancha en el suelo bajo el tiro, para el asedio) e impacto (material del polvo al llegar). arma_proyectil: el arma del que tira (data/arte_animaciones.json → tropas); tipo_proyectil: parte del nombre de la unidad, si el arma no alcanza; edificio: torres y centros; asedio: la función asedio.",
     "clases": {
-      "flecha":   { "forma": "flecha",   "largo": 0.4, "grosor": 0.022, "color": "#7a5a36", "punta": "#3c3a36", "vel": 18.0, "arco": 0.1, "estela": 0.5, "estela_alfa": 0.3, "impacto": "madera" },
+      "flecha":   { "forma": "flecha",   "largo": 0.4, "grosor": 0.022, "color": "#7a5a36", "punta": "#3c3a36", "vel": 18.0, "arco": 0.16, "estela": 0.9, "estela_alfa": 0.42, "impacto": "madera" },
       "jabalina": { "forma": "jabalina", "largo": 0.75, "grosor": 0.028, "color": "#8a6a42", "punta": "#4a463f", "vel": 13.0, "arco": 0.14, "estela": 0.3, "estela_alfa": 0.22, "impacto": "madera" },
-      "piedra":   { "forma": "esfera",   "largo": 0.12, "grosor": 0.12,  "color": "#6f6a60", "vel": 15.0, "arco": 0.12, "estela": 0.5, "estela_alfa": 0.3, "impacto": "piedra" },
-      "bola":     { "forma": "esfera",   "largo": 0.10, "grosor": 0.10,  "color": "#5d4a36", "vel": 14.0, "arco": 0.14, "estela": 0.4, "estela_alfa": 0.25, "impacto": "cuerpo" },
+      "piedra":   { "forma": "esfera",   "largo": 0.12, "grosor": 0.12,  "color": "#6f6a60", "vel": 14.0, "arco": 0.2, "estela": 0.7, "estela_alfa": 0.4, "impacto": "piedra" },
+      "bola":     { "forma": "bolas",    "largo": 0.10, "grosor": 0.09,  "color": "#5d4a36", "vel": 13.0, "arco": 0.22, "estela": 0.5, "estela_alfa": 0.32, "abre": 0.22, "giro": 3.0, "impacto": "cuerpo" },
       "bala":     { "forma": "esfera",   "largo": 0.05, "grosor": 0.05,  "color": "#2a2825", "vel": 40.0, "arco": 0.02, "estela": 1.2, "estela_alfa": 0.55, "humo": true, "impacto": "piedra" },
-      "asedio":   { "forma": "esfera",   "largo": 0.34, "grosor": 0.34,  "color": "#77705f", "vel": 9.0,  "arco": 0.35, "estela": 0.0, "estela_alfa": 0.0, "sombra": true, "impacto": "piedra" }
+      "asedio":   { "forma": "esfera",   "largo": 0.34, "grosor": 0.34,  "color": "#77705f", "vel": 9.0,  "arco": 0.35, "estela": 0.0, "estela_alfa": 0.0, "sombra": true, "pesado": true, "impacto": "piedra" },
+      "canon":    { "forma": "esfera",   "largo": 0.2,  "grosor": 0.2,   "color": "#2c2a27", "vel": 26.0, "arco": 0.08, "estela": 1.4, "estela_alfa": 0.4, "humo": true, "sombra": true, "pesado": true, "impacto": "piedra" }
     },
     "arma_proyectil": { "arco": "flecha", "ballesta": "flecha", "honda": "piedra", "boleadoras": "bola", "jabalina": "jabalina", "estolica": "jabalina", "arcabuz": "bala", "galga": "piedra" },
     "tipo_proyectil": { "arcab": "bala", "espingard": "bala", "mosquet": "bala", "tufang": "bala", "hond": "piedra", "bolead": "bola", "jabal": "jabalina", "zagai": "jabalina", "arquer": "flecha", "ballest": "flecha" },
@@ -45,7 +46,8 @@
     "humo": { "color": "#d8d2c4", "nubes": 4, "tam": 0.35, "vida": 1.1, "sube": 0.5 },
     "fogonazo": { "color": "#ffcf7a", "tam": 0.22, "vida": 0.08 },
     "sombra": { "color": "#1c1a16", "alfa": 0.4, "tam": 0.5 },
-    "max_vivos": { "alta": 160, "baja": 60 }
+    "max_vivos": { "alta": 160, "baja": 60 },
+    "_doc_124": "proceso/124: canon es el tiro de la pieza de asedio de pólvora (data/arte_asedio.json → por_pueblo con el modelo canon: Etiopía, Ayutthaya, Birmanos, guaraníes): sale con el humo y el fogonazo y vuela más chato que la piedra. pesado: al caer, polvo y sacudida como el asedio. bolas (las boleadoras): tres bolas que giran (abre: separación en casillas; giro: vueltas por segundo). Las estelas engordan con la distancia (batalla.estelas)."
   },
 
   "asedio_area": {
@@ -125,7 +127,8 @@
       "piedra":   { "archivos": ["mundo/mundo_honda_disparo.ogg", "combate/tiro_honda_2.ogg"], "db": -14.0 },
       "bola":     { "archivos": ["combate/tiro_honda_2.ogg"], "db": -14.0 },
       "bala":     { "archivos": ["combate/tiro_arcabuz_1.ogg", "combate/tiro_arcabuz_2.ogg"], "db": -9.0 },
-      "asedio":   { "archivos": ["combate/tiro_asedio_1.ogg"], "db": -8.0 }
+      "asedio":   { "archivos": ["combate/tiro_asedio_1.ogg"], "db": -8.0 },
+      "canon":    { "archivos": ["combate/tiro_arcabuz_1.ogg", "combate/tiro_arcabuz_2.ogg"], "db": -4.0 }
     },
     "impacto": {
       "flecha":   { "archivos": ["mundo/mundo_impacto_1.ogg", "mundo/mundo_impacto_2.ogg", "mundo/mundo_impacto_3.ogg"], "db": -16.0 },
@@ -133,7 +136,8 @@
       "piedra":   { "archivos": ["combate/impacto_piedra_1.ogg", "combate/impacto_piedra_2.ogg"], "db": -15.0 },
       "bola":     { "archivos": ["combate/impacto_piedra_1.ogg"], "db": -16.0 },
       "bala":     { "archivos": ["combate/impacto_bala_1.ogg", "combate/impacto_bala_2.ogg"], "db": -15.0 },
-      "asedio":   { "archivos": ["combate/impacto_asedio_1.ogg", "combate/impacto_asedio_2.ogg"], "db": -7.0 }
+      "asedio":   { "archivos": ["combate/impacto_asedio_1.ogg", "combate/impacto_asedio_2.ogg"], "db": -7.0 },
+      "canon":    { "archivos": ["combate/impacto_asedio_1.ogg", "combate/impacto_asedio_2.ogg"], "db": -7.0 }
     },
     "edificio": {
       "golpe_madera": { "archivos": ["combate/edificio_madera_1.ogg", "combate/edificio_madera_2.ogg"], "db": -12.0, "prob": 0.3 },
@@ -172,6 +176,38 @@
     "_doc_realce": "proceso/113: lo importante corta la mezcla. Cuando suena la fanfarria de edad, la alarma del pueblo, una alerta de ataque (respuesta.json → alerta_*, aviso_sitios), la campana o el aviso de edad propio, la música, el ambiente y el mundo bajan (musica_db, ambiente_db, efectos_db, multiplicados por la fuerza de `por`) en ataque_s, se quedan dura_s y vuelven en vuelta_s. La interfaz no baja.",
     "realce": { "activo": true, "musica_db": -9.0, "ambiente_db": -8.0, "efectos_db": -6.0, "ataque_s": 0.06, "dura_s": 1.4, "vuelta_s": 1.2,
       "por": { "fanfarria": 1.0, "alarma": 1.0, "alerta": 0.8, "edad": 0.9, "campana": 0.8 } }
+  },
+
+  "batalla": {
+    "_doc": "proceso/124-efectos-de-batalla: efectos que se leen desde la cámara del juego (src/game/efectos_batalla.gd; atlas propio de tools/vfx/atlas_batalla.py, 4 × 4 cuadros de 128 px: fila 0 humo, 1 polvo, 2 esquirlas de piedra (8-9) y astillas de madera (10-11), 3 gotas (12-13) y rocío (14-15)). Solo la vista: la simulación no lo lee y el hash no cambia. activo: false apaga todo (lo mismo --efectos_batalla=0). viento: hacia dónde se va el humo (casillas por segundo al cuadrado; el mismo rumbo que el humo de proceso/114). suave_m: el humo y el polvo se funden con el suelo en esa distancia (proximity fade; la calidad baja no lo usa). calidad: reservas (cuántos emisores de una tanda por clase, fijos desde el principio; 0 apaga la clase), cantidad (fracción de las partículas de cada tanda), rastros_max (cuántos polvos de galope, elefante o vado por muestra), choque_prob (probabilidad de polvo en cada golpe cuerpo a cuerpo a la vista), columna_max y columna_lejos_m (cuántas columnas de humo y hasta qué distancia de la cámara; las demás no salen), suave. clases: cuadros [primero, último] del atlas, cantidad, vida_s, explosividad, vel_min/vel_max, abre_grados, dir_sube (cuánto sube la dirección del tiro), sube (empuje hacia arriba), gravedad, viento (fracción del viento), freno, radio, tam_min/tam_max, tam_inicio/tam_fin, giro (grados por segundo), colores (del nacer al morir, con alfa), suave (se funde con el suelo), alto_caja y ancho_caja (la caja de visibilidad). rastros: cada_s entre muestras, umbral_mov (milésimas de casilla movidas para contar), lejos_m (más lejos de la cámara, nada) y la probabilidad por muestra del galope, el elefante y el agua. caida_retraso_s: el polvo del cuerpo sale cuando toca el suelo (los montados tardan más y levantan caida_grande). canon_escala: la nube del cañón contra la del arcabuz. columna: el humo alto del edificio con fuego (nivel 3 de data/arte_estado_edificio.json → danio), visible desde lejos. estelas: las estelas de los tiros engordan con la distancia a la cámara (lejos_ref_m: desde ahí; lejos_max: tope) para que la lluvia de flechas se lea alejado. minimapa: la marca del edificio que arde (color, alfa, tam en casillas).",
+    "activo": true,
+    "atlas": "res://assets/vfx/atlas_batalla.png",
+    "viento": { "x": 0.34, "z": 0.2 },
+    "suave_m": 0.6,
+    "calidad": {
+      "alta": { "reservas": { "polvora": 14, "polvo_carga": 8, "pisoton": 4, "polvo_choque": 12, "polvo_galope": 18, "polvo_elefante": 8, "esquirlas_piedra": 8, "astillas_madera": 8, "polvo_caida": 12, "salpicadura": 14 },
+        "cantidad": 1.0, "rastros_max": 10, "choque_prob": 0.3, "columna_max": 8, "columna_lejos_m": 160, "suave": true },
+      "baja": { "reservas": { "polvora": 6, "polvo_carga": 4, "pisoton": 2, "polvo_choque": 4, "polvo_galope": 6, "polvo_elefante": 3, "esquirlas_piedra": 4, "astillas_madera": 4, "polvo_caida": 5, "salpicadura": 5 },
+        "cantidad": 0.5, "rastros_max": 3, "choque_prob": 0.12, "columna_max": 3, "columna_lejos_m": 90, "suave": false }
+    },
+    "clases": {
+      "polvora":          { "cuadros": [0, 3],   "cantidad": 12, "vida_s": 6.0, "explosividad": 0.92, "vel_min": 0.7, "vel_max": 2.2, "abre_grados": 22, "dir_sube": 0.25, "sube": 0.1, "gravedad": 0.0, "viento": 1.0, "freno": 1.4, "radio": 0.12, "tam_min": 0.55, "tam_max": 0.9, "tam_inicio": 0.35, "tam_fin": 2.8, "giro": 25, "colores": ["#fbf9f4f4", "#efece4d0", "#e2ded480", "#d6d2c800"], "suave": true, "alto_caja": 5.0, "ancho_caja": 5.0 },
+      "polvo_carga":      { "cuadros": [4, 7],   "cantidad": 14, "vida_s": 2.6, "explosividad": 0.95, "vel_min": 1.2, "vel_max": 2.8, "abre_grados": 80, "sube": 0.05, "gravedad": 0.0, "viento": 0.5, "freno": 2.0, "radio": 0.5, "tam_min": 0.8, "tam_max": 1.3, "tam_inicio": 0.4, "tam_fin": 2.2, "giro": 20, "colores": ["#a89477e0", "#b3a184b0", "#bcae9400"], "suave": true },
+      "pisoton":          { "cuadros": [4, 7],   "cantidad": 18, "vida_s": 3.0, "explosividad": 1.0, "vel_min": 1.6, "vel_max": 3.4, "abre_grados": 88, "sube": 0.0, "gravedad": 0.0, "viento": 0.4, "freno": 2.4, "radio": 0.8, "tam_min": 1.0, "tam_max": 1.6, "tam_inicio": 0.4, "tam_fin": 2.4, "giro": 15, "colores": ["#9d8a6ce8", "#ab9a7cb8", "#b8aa9000"], "suave": true },
+      "polvo_choque":     { "cuadros": [4, 7],   "cantidad": 5,  "vida_s": 1.8, "explosividad": 0.9, "vel_min": 0.5, "vel_max": 1.2, "abre_grados": 85, "sube": 0.08, "gravedad": 0.0, "viento": 0.5, "freno": 1.8, "radio": 0.3, "tam_min": 0.55, "tam_max": 0.9, "tam_inicio": 0.4, "tam_fin": 1.7, "giro": 20, "colores": ["#a3906fc0", "#ad9c7f90", "#b8aa9000"], "suave": true },
+      "polvo_galope":     { "cuadros": [4, 7],   "cantidad": 4,  "vida_s": 1.7, "explosividad": 0.7, "vel_min": 0.4, "vel_max": 1.1, "abre_grados": 50, "dir_sube": 0.5, "sube": 0.12, "gravedad": 0.0, "viento": 0.7, "freno": 1.5, "radio": 0.25, "tam_min": 0.55, "tam_max": 0.95, "tam_inicio": 0.4, "tam_fin": 1.9, "giro": 15, "colores": ["#a8956fc8", "#b09e7d98", "#bcae9400"], "suave": true },
+      "polvo_elefante":   { "cuadros": [4, 7],   "cantidad": 6,  "vida_s": 2.2, "explosividad": 0.7, "vel_min": 0.4, "vel_max": 1.0, "abre_grados": 70, "dir_sube": 0.4, "sube": 0.08, "gravedad": 0.0, "viento": 0.6, "freno": 1.6, "radio": 0.55, "tam_min": 0.9, "tam_max": 1.4, "tam_inicio": 0.4, "tam_fin": 2.2, "giro": 12, "colores": ["#9f8a68d0", "#ab9a7ca0", "#b8aa9000"], "suave": true },
+      "esquirlas_piedra": { "cuadros": [8, 9],   "cantidad": 14, "vida_s": 0.95, "explosividad": 1.0, "vel_min": 2.6, "vel_max": 5.0, "abre_grados": 55, "dir_sube": 0.8, "sube": 0.0, "gravedad": 11.0, "viento": 0.0, "freno": 0.3, "radio": 0.25, "tam_min": 0.1, "tam_max": 0.22, "tam_inicio": 1.0, "tam_fin": 0.85, "giro": 540, "colores": ["#a49c90ff", "#8f877cff", "#7e776cff", "#7a736800"], "suave": false },
+      "astillas_madera":  { "cuadros": [10, 11], "cantidad": 12, "vida_s": 0.95, "explosividad": 1.0, "vel_min": 2.2, "vel_max": 4.4, "abre_grados": 55, "dir_sube": 0.8, "sube": 0.0, "gravedad": 10.0, "viento": 0.0, "freno": 0.4, "radio": 0.25, "tam_min": 0.14, "tam_max": 0.3, "tam_inicio": 1.0, "tam_fin": 0.85, "giro": 720, "colores": ["#c09a68ff", "#a6825aff", "#8e6e4aff", "#8a6a4800"], "suave": false },
+      "polvo_caida":      { "cuadros": [4, 7],   "cantidad": 5,  "vida_s": 1.6, "explosividad": 1.0, "vel_min": 0.5, "vel_max": 1.1, "abre_grados": 88, "sube": 0.0, "gravedad": 0.0, "viento": 0.4, "freno": 2.2, "radio": 0.25, "tam_min": 0.5, "tam_max": 0.8, "tam_inicio": 0.4, "tam_fin": 1.6, "giro": 15, "colores": ["#9a8668c8", "#a8977a90", "#b4a68c00"], "suave": true },
+      "salpicadura":      { "cuadros": [12, 15], "cantidad": 7,  "vida_s": 0.7, "explosividad": 0.95, "vel_min": 1.4, "vel_max": 2.6, "abre_grados": 32, "dir_sube": 2.0, "sube": 0.0, "gravedad": 7.5, "viento": 0.0, "freno": 0.2, "radio": 0.22, "tam_min": 0.3, "tam_max": 0.55, "tam_inicio": 0.6, "tam_fin": 1.2, "giro": 30, "colores": ["#f2f8faf0", "#dcebf0c8", "#c8dce400"], "suave": false }
+    },
+    "rastros": { "cada_s": 0.2, "umbral_mov": 40, "lejos_m": 75, "galope_prob": 0.55, "elefante_prob": 0.9, "agua_prob": 0.75 },
+    "caida_retraso_s": 0.35, "caida_grande": 1.8,
+    "canon_escala": 1.9,
+    "columna": { "cuadros": [0, 3], "cantidad": 22, "vida_s": 8.0, "vel_min": 1.1, "vel_max": 1.6, "abre_grados": 8, "sube": 0.12, "gravedad": 0.0, "viento": 0.9, "freno": 0.15, "radio": 0.3, "tam_min": 0.9, "tam_max": 1.4, "tam_inicio": 0.6, "tam_fin": 4.2, "giro": 10, "colores": ["#2e2a27e0", "#4a4642c8", "#6e6a6490", "#8c888200"], "suave": true, "alto_caja": 16.0, "ancho_caja": 8.0 },
+    "estelas": { "lejos_ref_m": 26, "lejos_max": 2.6, "color": "#f4eee0" },
+    "minimapa": { "color": "#d6d0c4", "alfa": 0.8, "tam": 2.0, "brasa": "#ff7a2a" }
   },
 
   "jugo": {

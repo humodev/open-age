@@ -89,6 +89,54 @@ func _run() -> void:
 	_check(EfectosCombate.material_golpe(arquero, "espada", arquero) == "metal", "espada → metal")
 	_check(EfectosCombate.material_golpe(arquero, "", mia) in ["madera", "piedra"], "contra un edificio → su material")
 
+	# 4. --- proceso/124 --- Efectos de batalla: reservas fijas de GPUParticles3D, pólvora, esquirlas,
+	#    polvo de la caída, calidad baja y la columna de humo.
+	var bt := ef.batalla
+	_check(bt != null and bt.emisores() > 0, "efectos de batalla: reservas armadas (%d emisores)" % (bt.emisores() if bt != null else 0))
+	var antes := bt.emisores()
+	var clases: Array = (EfectosBatalla.cfg().get("clases", {}) as Dictionary).keys()
+	for i in 300:
+		bt.emitir(str(clases[i % clases.size()]), Vector3(10, 0.2, 10), Vector3.FORWARD)
+	_check(bt.emisores() == antes, "300 tandas no crean emisores (%d → %d)" % [antes, bt.emisores()])
+	var res_alta: Dictionary = EfectosBatalla.cfg()["calidad"]["alta"]["reservas"]
+	_check(bt.vivos("polvora") <= int(res_alta["polvora"]), "pólvora: a lo sumo %d emisores ocupados (%d)" % [int(res_alta["polvora"]), bt.vivos("polvora")])
+	var p0 := int(bt.cuenta.get("polvora", 0))
+	ef.tiro("bala", Vector3(5, 1, 5), Vector3(12, 0.5, 9))
+	_check(int(bt.cuenta.get("polvora", 0)) == p0 + 1, "el arcabuz echa el humo blanco que se queda")
+	var e0 := int(bt.cuenta.get("esquirlas_piedra", 0))
+	ef.tiro("asedio", Vector3(5, 1, 5), Vector3(12, 0.5, 9), -1.0, -1.0, false, -1, null, "piedra")
+	for i in 60:
+		ef.paso(0.05, null)
+	_check(int(bt.cuenta.get("esquirlas_piedra", 0)) == e0 + 1, "el asedio que pega en piedra salta en esquirlas")
+	_check(int(ef.cuenta.get("tiro_canon", 0)) == 0, "la piedra del asedio no es la bala del cañón")
+	var c0 := int(bt.cuenta.get("polvora", 0))
+	ef.tiro("canon", Vector3(5, 1, 5), Vector3(14, 0.5, 9))
+	_check(int(bt.cuenta.get("polvora", 0)) == c0 + 1, "el cañón echa humo de pólvora")
+	var k0 := int(bt.cuenta.get("polvo_caida", 0))
+	ef.baja(Vector3(8, 0, 8), false, false)
+	_check(int(bt.cuenta.get("polvo_caida", 0)) == k0, "el polvo de la caída espera a que el cuerpo toque el suelo")
+	for i in 20:
+		ef.paso(0.05, null)
+	_check(int(bt.cuenta.get("polvo_caida", 0)) == k0 + 1, "y después sale")
+	Opciones.efectos_calidad = "baja"
+	var res_baja: Dictionary = EfectosBatalla.cfg()["calidad"]["baja"]["reservas"]
+	var usados := {}
+	for p: Node in bt.get_children(): # sin ventana las tandas no terminan solas
+		(p as GPUParticles3D).emitting = false
+	for i in 50:
+		bt.emitir("polvo_choque", Vector3(10, 0.2, 10))
+	for p: Node in bt.get_children():
+		if p.name.begins_with("polvo_choque") and (p as GPUParticles3D).emitting:
+			usados[p.name] = true
+	_check(usados.size() <= int(res_baja["polvo_choque"]), "calidad baja: el choque usa %d emisores (tope %d)" % [usados.size(), int(res_baja["polvo_choque"])])
+	Opciones.efectos_calidad = "alta"
+	var col := EfectosBatalla.columna(Vector3(3, 2, 3), 2.0)
+	_check(col is GPUParticles3D and not col.one_shot and col.visibility_aabb.size.y >= 10.0, "la columna de humo del incendio es alta y continua")
+	col.free()
+	EfectosBatalla.forzar_apagado = true
+	_check(not bt.emitir("polvora", Vector3.ZERO), "--efectos_batalla=0: no sale nada")
+	EfectosBatalla.forzar_apagado = false
+
 	view.queue_free()
 	print("RESULTADO: ", "OK" if fails == 0 else "%d FALLAS" % fails)
 	quit(1 if fails > 0 else 0)

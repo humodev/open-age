@@ -86,7 +86,21 @@ func draw(ci: Object, view: WorldView, px: float) -> void: # --- proceso/119 ---
 		ci.draw_arc(c, 2.6 + pulse * 0.8, 0, TAU, 16, Color(Palette.WEALTH, 0.55 + 0.35 * pulse), px * 1.5, true)
 	# Sitios sagrados: rombo con el color de quien lo tiene; si alguien lo está tomando, su color late.
 	var cfg: Dictionary = sim.data.reglas.get("sitios", {})
+	# --- proceso/124 --- lo que arde (el nivel con fuego) y se ve: una voluta gris corrida con el viento
+	# y la brasa (data/vista_combate.json → batalla.minimapa)
+	var bm: Dictionary = EfectosBatalla.cfg().get("minimapa", {}) if EfectosBatalla.activo() else {}
+	var humo_c := EfectosCombate.col(bm.get("color", "#d6d0c4"), float(bm.get("alfa", 0.8)))
+	var brasa_c := EfectosCombate.col(bm.get("brasa", "#ff7a2a"))
+	var vto := EfectosBatalla.viento()
+	var vdir := Vector2(vto.x, vto.z).normalized() if vto.length_squared() > 0.0 else Vector2.UP
+	var htam := float(bm.get("tam", 2.0))
 	for e in sim.all_buildings(): # --- proceso/119 --- (antes, todas las entidades activas)
+		if not bm.is_empty() and e.alive and e.built and EstadoEdificio.nivel_de(e.hp, e.hp_max, e.built) >= 3 and view.fog_state(e) == 2:
+			var hc := Vector2(e.x / P, e.y / P)
+			var ondea := 0.5 + 0.5 * sin(_t * 2.2 + float(e.id % 7))
+			ci.draw_circle(hc + vdir * htam * 0.9 + Vector2(0, -htam * 0.6), htam * (0.75 + 0.15 * ondea), Color(humo_c, humo_c.a * 0.55))
+			ci.draw_circle(hc + vdir * htam * 0.35 + Vector2(0, -htam * 0.25), htam * 0.6, humo_c)
+			ci.draw_circle(hc, htam * 0.32, Color(brasa_c, 0.6 + 0.4 * ondea))
 		if not e.alive or not e.def.get("sagrado", false) or view.fog_state(e) == 0:
 			continue
 		var c := Vector2(e.x / P, e.y / P)

@@ -2746,7 +2746,7 @@ func _on_died(id: int, ev: Dictionary = {}) -> void:
 			return
 	if v["kind"] == "unit" and node.visible:
 		var por := int(ev.get("by", -1))
-		efectos.baja(node.position, int(v.get("owner", -1)) == local, int(v.get("owner", -1)) == local or por == local)
+		efectos.baja(node.position, int(v.get("owner", -1)) == local, int(v.get("owner", -1)) == local or por == local, v.has("cuad")) # --- proceso/124 --- (cuad: montado o elefante)
 		# --- proceso/113 --- con el material del arma que suelta (sin gritos: cae el cuerpo y el arma)
 		var am: Dictionary = EfectosCombate.cfg().get("golpe", {}).get("arma_material", {})
 		sonido_combate.emit("muerte", str(am.get(_arma(v), "")), node.position)
@@ -2785,6 +2785,7 @@ func _on_carga(ev: Dictionary) -> void:
 	var k := String(ev["t"])
 	var rr := float(ev.get("r", 600)) / 1000.0
 	efectos.polvo(c, Color(Palette.DIRT, 0.85), int(cc.get("polvo_nubes_" + k, 6)), float(cc.get("polvo_tam", 0.5)), rr * 0.6)
+	efectos.batalla.carga(Vector3(c.x, height_at(c.x, c.z) + 0.05, c.z), k) # --- proceso/124 ---
 	var b: SimEntity = sim.by_id.get(int(ev.get("b", -1)))
 	if b != null:
 		var pb := to_world(b.x, b.y, 0.6)
@@ -2808,6 +2809,8 @@ func _on_hit(ev: Dictionary) -> void:
 			vr["recibe"] = true
 		if b_visto and not vr.is_empty() and vr["kind"] == "unit":
 			efectos.destellar(b.id, vr["body"]) # --- proceso 72 ---
+		elif b_visto and b.is_building(): # --- proceso/124 --- el asedio de área que pega en un edificio
+			efectos.batalla.esquirlas(to_world(b.x, b.y, 0.9), EfectosCombate.material_golpe(null, "", b))
 		return
 	# --- proceso 72 --- tiros por clase y golpes por material (data/vista_combate.json)
 	var arma := _arma(va)
@@ -2816,9 +2819,10 @@ func _on_hit(ev: Dictionary) -> void:
 		var to := to_world(b.x, b.y, 0.45) if b != null else from
 		if b != null and not b.is_unit():
 			to.y = 0.8
-		var clase := EfectosCombate.clase_tiro(a, arma)
+		var clase := _clase_tiro(a, arma) # --- proceso/124 --- (el cañón de pólvora)
 		var cuerpo: Node3D = vr.get("body") if b_visto and not vr.is_empty() and vr["kind"] == "unit" else null
-		efectos.tiro(clase, from, to, -1.0, -1.0, true, b.id if cuerpo != null else -1, cuerpo)
+		var esq := EfectosCombate.material_golpe(null, "", b) if b != null and b_visto and b.is_building() and a.fn == "asedio" else ""
+		efectos.tiro(clase, from, to, -1.0, -1.0, true, b.id if cuerpo != null else -1, cuerpo, esq)
 		sonido_combate.emit("tiro", clase, from)
 		if not va.is_empty() and va["kind"] == "unit":
 			va["golpe"] = true # el tiro sale con el gesto (gente animada)
@@ -2838,6 +2842,11 @@ func _on_hit(ev: Dictionary) -> void:
 				pb = (vr["node"] as Node3D).position - dir * 0.18 + Vector3(0, 0.75 * _unit_k, 0)
 			if b_visto:
 				efectos.golpe(pb, "madera" if mat == "ariete" else mat, dir, 1.6 if mat == "ariete" else 1.0)
+				# --- proceso/124 --- polvo a los pies del choque; esquirlas donde pega el ariete
+				if b.is_unit():
+					efectos.batalla.choque(Vector3(pb.x, height_at(pb.x, pb.z) + 0.05, pb.z))
+				elif mat == "ariete" or a.fn == "asedio":
+					efectos.batalla.esquirlas(pb, EfectosCombate.material_golpe(null, "", b), dir)
 				if b.is_unit() and not b.def.get("solo_edificios", false) and b.fn != "asedio": # --- proceso/113 --- (opcional)
 					efectos.sangre(pb, dir)
 			sonido_combate.emit("golpe", mat, pb)
@@ -2852,6 +2861,17 @@ func _on_hit(ev: Dictionary) -> void:
 		if randf() < 0.35:
 			var pc: Variant = EfectosCombate.cfg().get("golpe", {}).get("materiales", {}).get(pm, {}).get("polvo", "#a08a6a")
 			efectos.polvo(to_world(b.x, b.y, 0.3) + Vector3(randf_range(-0.8, 0.8), 0.2, randf_range(-0.8, 0.8)), EfectosCombate.col(pc, 0.7), 1, 0.35)
+
+
+## --- proceso/124 --- Clase del tiro con el cañón: la pieza de asedio que se dibuja como cañón
+## (data/arte_asedio.json → por_pueblo) tira "canon" (con humo de pólvora), si los datos la tienen.
+func _clase_tiro(a: SimEntity, arma: String) -> String:
+	var clase := EfectosCombate.clase_tiro(a, arma)
+	if a != null and clase == "asedio" and EfectosBatalla.activo() and a.owner >= 0 and a.owner < sim.players.size():
+		if AsedioModelo.modelo_de(str(sim.players[a.owner].get("civ", "")), a.type, a.def) == "canon":
+			if (EfectosCombate.cfg().get("proyectiles", {}).get("clases", {}) as Dictionary).has("canon"):
+				return "canon"
+	return clase
 
 
 ## Arma de una figura animada (data/arte_animaciones.json → tropas), o "" si no es gente animada.
@@ -2943,8 +2963,11 @@ func _on_shell(ev: Dictionary) -> void:
 	if a != null:
 		# --- proceso 72 --- la piedra de la reserva, con su sombra; suena al caer con el suceso "area"
 		var from := to_world(a.x, a.y, 1.0)
-		efectos.tiro("asedio", from, to, dur, maxf(1.5, from.distance_to(to) * 0.35), false)
-		sonido_combate.emit("tiro", "asedio", from)
+		# --- proceso/124 --- la pieza de pólvora tira la bala más chata, con humo y fogonazo
+		var ct := _clase_tiro(a, "")
+		var ca := float((EfectosCombate.cfg().get("proyectiles", {}).get("clases", {}).get(ct, {}) as Dictionary).get("arco", 0.35))
+		efectos.tiro(ct, from, to, dur, maxf(1.5 if ct == "asedio" else 0.4, from.distance_to(to) * ca), false)
+		sonido_combate.emit("tiro", ct, from)
 	var r := 1.0
 	if a != null:
 		r = float(a.def.get("area", 1000)) / 1000.0
