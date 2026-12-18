@@ -12,7 +12,7 @@ extends RefCounted
 
 const DIR_PARTIDAS := "user://partidas/"
 const DIR_REPES := "user://repeticiones/"
-const VERSION := 3 # 2: con .foto al lado; 3: opciones como se pidieron (proceso/102)
+const VERSION := 4 # 2: con .foto al lado; 3: opciones como se pidieron (proceso/102); 4: datos de la etapa 1 de lo común y lo propio y la II a 400/200 (proceso/117: lo guardado antes no llega al mismo hash)
 ## Lo que no tiene que volver a pasar al cargar (capturas, pruebas, la carga misma).
 const ARGS_FUERA := ["autotest", "shot", "shot-at", "panel", "select", "cam", "abrir", "ayuda", "grilla", "cargar", "replay", "desde", "velocidad", "salir-a", "perf", "contar-avisos", "menu"]
 

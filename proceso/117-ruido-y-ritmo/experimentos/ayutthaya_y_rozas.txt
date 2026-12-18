@@ -1,0 +1,74 @@
+# Ayutthaya, 30 cruces: línea de base, v5, v8 (Wat 25 %, cortado) y v9 (Wat 15 %, final)
+=== base_ayu30.jsonl · 30 partidas
+  ayutthaya      37 % (11/30)  [cerro 40 · pampa 30 · vados 40]  II 6:21  ald5/8 18.0/22.5  ej5/8 3.0/9.0
+  etiopia        33 % (2/6)  [cerro 50 · pampa 50 · vados 0]  II 5:38  ald5/8 20.0/7.0  ej5/8 1.5/0.5
+  guaranies      50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 6:00  ald5/8 21.0/20.5  ej5/8 0.5/5.0
+  mapuches       50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 5:53  ald5/8 21.0/23.5  ej5/8 1.0/2.5
+  palmares      100 % (6/6)  [cerro 100 · pampa 100 · vados 100]  II 5:02  ald5/8 11.5/19.0  ej5/8 5.5/11.5
+  tawantinsuyu   83 % (5/6)  [cerro 50 · pampa 100 · vados 100]  II 5:24  ald5/8 23.5/28.0  ej5/8 4.0/9.0
+  estilo ia_normal    50 % (30/60)
+  hito ayutthaya/kraal_real     25 % (3/12)
+  hito ayutthaya/wat            44 % (8/18)
+  más ejército  80 % (24/30) · más edad 100 % (19/19) · remontadas  17 % (5/29)
+  II 5:53 (5:37–6:23) · III 17:38 · IV 23:54 · 1.ª escaramuza 6:36 · 1.ª grande 13:06 · decide 21:41
+  ald5/8 18.0/22.0 · ej5/8 3.0/6.5 · finales {'reloj': 25, 'sitios': 5} · IDE plan 0.745
+=== v5_ayu30.jsonl · 30 partidas
+  ayutthaya      63 % (19/30)  [cerro 60 · pampa 70 · vados 60]  II 5:36  ald5/8 17.0/22.0  ej5/8 5.0/11.5
+  etiopia        50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 4:57  ald5/8 20.0/25.5  ej5/8 3.0/4.0
+  guaranies      17 % (1/6)  [cerro 50 · pampa 0 · vados 0]  II 4:53  ald5/8 21.0/26.0  ej5/8 2.5/2.5
+  mapuches       33 % (2/6)  [cerro 50 · pampa 0 · vados 50]  II 5:09  ald5/8 20.0/15.5  ej5/8 6.0/1.5
+  palmares       33 % (2/6)  [cerro 50 · pampa 50 · vados 0]  II 5:08  ald5/8 11.5/17.0  ej5/8 4.5/6.5
+  tawantinsuyu   33 % (2/6)  [cerro 0 · pampa 50 · vados 50]  II 4:41  ald5/8 23.5/29.0  ej5/8 9.0/6.0
+  estilo ia_normal    48 % (29/60)
+  hito ayutthaya/kraal_real     58 % (7/12)
+  hito ayutthaya/wat            71 % (12/17)
+  más ejército  75 % (21/28) · más edad  90 % (18/20) · remontadas  25 % (7/28)
+  II 5:11 (4:52–5:36) · III 18:00 · IV 26:28 · 1.ª escaramuza 5:43 · 1.ª grande 13:26 · decide 23:50
+  ald5/8 18.0/22.5 · ej5/8 5.0/6.0 · finales {'reloj': 27, 'sitios': 3} · IDE plan 0.731
+=== v8_ayu.jsonl · 24 partidas
+  ayutthaya      75 % (18/24)  [cerro 62 · pampa 88 · vados 75]  II 5:36  ald5/8 17.0/22.0  ej5/8 5.0/9.5
+  etiopia         0 % (0/6)  [cerro 0 · pampa 0 · vados 0]  II 5:08  ald5/8 20.5/10.5  ej5/8 3.0/1.0
+  guaranies      17 % (1/6)  [cerro 50 · pampa 0 · vados 0]  II 4:53  ald5/8 21.0/19.5  ej5/8 2.5/2.5
+  mapuches       17 % (1/6)  [cerro 0 · pampa 0 · vados 50]  II 5:09  ald5/8 20.0/24.5  ej5/8 6.0/2.5
+  palmares       67 % (4/6)  [cerro 100 · pampa 50 · vados 50]  II 5:08  ald5/8 11.5/17.0  ej5/8 4.5/6.5
+  tawantinsuyu  —  [cerro — · pampa — · vados —]  II —  ald5/8 None/None  ej5/8 None/None
+  estilo ia_normal    50 % (24/48)
+  hito ayutthaya/kraal_real     78 % (7/9)
+  hito ayutthaya/wat            79 % (11/14)
+  más ejército  88 % (21/24) · más edad  88 % (15/17) · remontadas  33 % (8/24)
+  II 5:12 (5:07–5:36) · III 16:38 · IV 25:51 · 1.ª escaramuza 6:17 · 1.ª grande 15:31 · decide 25:04
+  ald5/8 18.0/22.0 · ej5/8 4.0/5.0 · finales {'reloj': 20, 'sitios': 4} · IDE plan 0.617
+=== v9_ayutthaya.jsonl · 30 partidas
+  ayutthaya      53 % (16/30)  [cerro 50 · pampa 70 · vados 40]  II 5:36  ald5/8 17.0/22.0  ej5/8 5.0/11.0
+  etiopia         0 % (0/6)  [cerro 0 · pampa 0 · vados 0]  II 5:08  ald5/8 20.5/10.5  ej5/8 3.0/1.0
+  guaranies      33 % (2/6)  [cerro 50 · pampa 0 · vados 50]  II 4:53  ald5/8 21.0/26.0  ej5/8 2.5/4.0
+  mapuches       17 % (1/6)  [cerro 0 · pampa 0 · vados 50]  II 5:09  ald5/8 20.0/15.0  ej5/8 6.0/2.5
+  palmares       83 % (5/6)  [cerro 100 · pampa 50 · vados 100]  II 5:08  ald5/8 11.5/17.0  ej5/8 4.5/6.5
+  tawantinsuyu  100 % (6/6)  [cerro 100 · pampa 100 · vados 100]  II 4:41  ald5/8 23.5/29.0  ej5/8 9.0/6.0
+  estilo ia_normal    50 % (30/60)
+  hito ayutthaya/kraal_real     58 % (7/12)
+  hito ayutthaya/wat            53 % (9/17)
+  más ejército  90 % (27/30) · más edad  95 % (20/21) · remontadas  33 % (10/30)
+  II 5:12 (5:04–5:36) · III 18:20 · IV 26:49 · 1.ª escaramuza 5:43 · 1.ª grande 14:59 · decide 24:48
+  ald5/8 18.0/22.0 · ej5/8 5.0/7.5 · finales {'reloj': 26, 'conquista': 2, 'sitios': 2} · IDE plan 0.739
+# Guaraníes v7 (rozas desde 14 aldeanos; no aplicado)
+=== v7_guaranies_rozas.jsonl · 30 partidas
+  ayutthaya       0 % (0/6)  [cerro 0 · pampa 0 · vados 0]  II 5:43  ald5/8 16.5/22.0  ej5/8 3.5/7.5
+  etiopia        83 % (5/6)  [cerro 100 · pampa 100 · vados 50]  II 5:10  ald5/8 20.0/27.5  ej5/8 3.0/7.5
+  guaranies      43 % (13/30)  [cerro 40 · pampa 30 · vados 60]  II 6:07  ald5/8 21.0/28.0  ej5/8 2.0/4.5
+  mapuches       50 % (3/6)  [cerro 50 · pampa 50 · vados 50]  II 4:54  ald5/8 21.0/26.0  ej5/8 4.5/6.0
+  palmares       83 % (5/6)  [cerro 100 · pampa 100 · vados 50]  II 5:08  ald5/8 11.5/20.5  ej5/8 5.0/10.0
+  tawantinsuyu   67 % (4/6)  [cerro 50 · pampa 100 · vados 50]  II 4:41  ald5/8 24.0/30.0  ej5/8 8.0/7.5
+  estilo ia_normal    50 % (30/60)
+  hito ayutthaya/kraal_real      0 % (0/3)
+  hito ayutthaya/wat             0 % (0/3)
+  más ejército  68 % (19/28) · más edad  90 % (18/20) · remontadas  10 % (3/30)
+  II 5:38 (5:08–6:11) · III 16:07 · IV 24:29 · 1.ª escaramuza 6:19 · 1.ª grande 12:31 · decide 25:01
+  ald5/8 21.0/27.0 · ej5/8 3.0/6.0 · finales {'reloj': 24, 'sitios': 3, 'conquista': 3} · IDE plan 0.827
+             ayutthaya     etiopia       guaranies     mapuches      palmares      tawantinsuyu  
+guaranies     6/6          1/6           —            3/6          1/6          2/6         
+  vs ayutthaya    ald10 30 · ej10 5 · mata 3.5 · le matan 0.7
+  vs etiopia      ald10 34 · ej10 13 · mata 5.0 · le matan 10.0
+  vs mapuches     ald10 32 · ej10 6 · mata 4.5 · le matan 2.5
+  vs palmares     ald10 28 · ej10 9 · mata 2.3 · le matan 16.8
+  vs tawantinsuyu ald10 33 · ej10 10 · mata 1.5 · le matan 16.7

@@ -1,0 +1,658 @@
+{
+ "partidas": 180,
+ "decididas": 179,
+ "ide": {
+  "plan": {
+   "valor": 0.753,
+   "categorias": 41,
+   "ganadoras": 28,
+   "top": [
+    [
+     "rush/III/choque+distancia",
+     28
+    ],
+    [
+     "estandar/III/distancia",
+     21
+    ],
+    [
+     "estandar/III/distancia+montado",
+     19
+    ],
+    [
+     "rush/III/distancia",
+     18
+    ],
+    [
+     "estandar/III/choque+distancia",
+     16
+    ],
+    [
+     "rush/II/distancia",
+     14
+    ],
+    [
+     "estandar/III/distancia+linea",
+     7
+    ],
+    [
+     "boom/III/distancia",
+     7
+    ]
+   ]
+  },
+  "doc": {
+   "valor": 0.879,
+   "categorias": 62,
+   "ganadoras": 51,
+   "top": [
+    [
+     "ia_normal|eco-eco-mil|reloj",
+     13
+    ],
+    [
+     "ia_normal|eco-def-mil|reloj",
+     11
+    ],
+    [
+     "ia_normal|mil-eco-mil|reloj",
+     9
+    ],
+    [
+     "ia_normal|eco-eco|reloj",
+     8
+    ],
+    [
+     "ia_normal|eco-def|reloj",
+     8
+    ],
+    [
+     "ia_normal|eco-eco-eco|reloj",
+     7
+    ],
+    [
+     "ia_normal|mil-map-mil|reloj",
+     7
+    ],
+    [
+     "ia_normal|mil-def|reloj",
+     7
+    ]
+   ]
+  }
+ },
+ "ide_partes": {
+  "apertura": {
+   "valor": 0.708,
+   "jugados": {
+    "rush": 115,
+    "estandar": 192,
+    "castillo": 9,
+    "boom": 44
+   },
+   "ganados": {
+    "rush": 88,
+    "estandar": 73,
+    "castillo": 2,
+    "boom": 16
+   }
+  },
+  "edad": {
+   "valor": 0.401,
+   "jugados": {
+    "III": 246,
+    "II": 107,
+    "IV": 6,
+    "I": 1
+   },
+   "ganados": {
+    "III": 147,
+    "II": 26,
+    "IV": 6
+   }
+  },
+  "mezcla": {
+   "valor": 0.723,
+   "jugados": {
+    "distancia+linea": 18,
+    "distancia+montado": 54,
+    "choque+linea": 14,
+    "choque+distancia": 101,
+    "montado": 6,
+    "distancia": 154,
+    "choque": 12,
+    "distancia+polvora": 1
+   },
+   "ganados": {
+    "distancia+linea": 13,
+    "choque+linea": 8,
+    "distancia+montado": 25,
+    "choque+distancia": 60,
+    "montado": 4,
+    "distancia": 66,
+    "choque": 2,
+    "distancia+polvora": 1
+   }
+  }
+ },
+ "min_n": 8,
+ "planes_por_pueblo": {
+  "ayutthaya": {
+   "planes_que_ganan": 9,
+   "planes_jugados": 15,
+   "estilos_40": [
+    "ia_normal"
+   ],
+   "top": [
+    [
+     "rush/III/choque+distancia",
+     [
+      11,
+      15
+     ]
+    ],
+    [
+     "estandar/III/choque+distancia",
+     [
+      4,
+      9
+     ]
+    ],
+    [
+     "rush/III/distancia+linea",
+     [
+      3,
+      3
+     ]
+    ]
+   ]
+  },
+  "etiopia": {
+   "planes_que_ganan": 6,
+   "planes_jugados": 7,
+   "estilos_40": [
+    "ia_normal"
+   ],
+   "top": [
+    [
+     "estandar/III/distancia+montado",
+     [
+      19,
+      39
+     ]
+    ],
+    [
+     "rush/III/distancia+montado",
+     [
+      4,
+      4
+     ]
+    ],
+    [
+     "estandar/III/montado",
+     [
+      2,
+      2
+     ]
+    ]
+   ]
+  },
+  "guaranies": {
+   "planes_que_ganan": 4,
+   "planes_jugados": 7,
+   "estilos_40": [],
+   "top": [
+    [
+     "estandar/III/distancia",
+     [
+      10,
+      31
+     ]
+    ],
+    [
+     "estandar/II/distancia",
+     [
+      1,
+      17
+     ]
+    ],
+    [
+     "castillo/III/distancia",
+     [
+      1,
+      6
+     ]
+    ]
+   ]
+  },
+  "mapuches": {
+   "planes_que_ganan": 9,
+   "planes_jugados": 18,
+   "estilos_40": [
+    "ia_normal"
+   ],
+   "top": [
+    [
+     "estandar/III/choque+distancia",
+     [
+      7,
+      11
+     ]
+    ],
+    [
+     "estandar/III/distancia+linea",
+     [
+      5,
+      5
+     ]
+    ],
+    [
+     "boom/III/choque+distancia",
+     [
+      4,
+      6
+     ]
+    ]
+   ]
+  },
+  "palmares": {
+   "planes_que_ganan": 9,
+   "planes_jugados": 11,
+   "estilos_40": [
+    "ia_normal"
+   ],
+   "top": [
+    [
+     "rush/III/choque+distancia",
+     [
+      11,
+      12
+     ]
+    ],
+    [
+     "rush/III/distancia",
+     [
+      10,
+      13
+     ]
+    ],
+    [
+     "rush/II/distancia",
+     [
+      9,
+      16
+     ]
+    ]
+   ]
+  },
+  "tawantinsuyu": {
+   "planes_que_ganan": 9,
+   "planes_jugados": 12,
+   "estilos_40": [
+    "ia_normal"
+   ],
+   "top": [
+    [
+     "estandar/III/distancia",
+     [
+      9,
+      11
+     ]
+    ],
+    [
+     "rush/III/distancia",
+     [
+      8,
+      9
+     ]
+    ],
+    [
+     "boom/III/distancia",
+     [
+      7,
+      10
+     ]
+    ]
+   ]
+  }
+ },
+ "hitos": {
+  "filas": [
+   [
+    "ayutthaya",
+    "II",
+    "wat",
+    36,
+    "kraal_real",
+    24,
+    60
+   ],
+   [
+    "ayutthaya",
+    "III",
+    "puerto_real",
+    22,
+    "fortaleza_rio",
+    33,
+    55
+   ],
+   [
+    "ayutthaya",
+    "IV",
+    "junco_tributo",
+    6,
+    "guardia_extranjera",
+    19,
+    25
+   ],
+   [
+    "etiopia",
+    "II",
+    "iglesia",
+    27,
+    "remonta",
+    33,
+    60
+   ],
+   [
+    "etiopia",
+    "III",
+    "monasterio",
+    22,
+    "amba",
+    35,
+    57
+   ],
+   [
+    "etiopia",
+    "IV",
+    "gondar",
+    9,
+    "alianza",
+    6,
+    15
+   ],
+   [
+    "guaranies",
+    "II",
+    "karai_palabra",
+    34,
+    "aty_guasu",
+    25,
+    59
+   ],
+   [
+    "guaranies",
+    "III",
+    "mision",
+    32,
+    "monte",
+    17,
+    49
+   ],
+   [
+    "guaranies",
+    "IV",
+    "tava",
+    13,
+    "yvy_marane",
+    11,
+    24
+   ],
+   [
+    "mapuches",
+    "II",
+    "rewe_malon",
+    30,
+    "rewe_lonko",
+    30,
+    60
+   ],
+   [
+    "mapuches",
+    "III",
+    "rewe_caballeria",
+    24,
+    "rewe_monte",
+    19,
+    43
+   ],
+   [
+    "mapuches",
+    "IV",
+    "parlamento",
+    19,
+    "weichan",
+    11,
+    30
+   ],
+   [
+    "palmares",
+    "II",
+    "quilombo_central",
+    42,
+    "mocambo_guerra",
+    18,
+    60
+   ],
+   [
+    "palmares",
+    "III",
+    "cerca_real",
+    33,
+    "ferraria",
+    21,
+    54
+   ],
+   [
+    "palmares",
+    "IV",
+    "pacto_cucau",
+    9,
+    "guerra_zumbi",
+    28,
+    37
+   ],
+   [
+    "tawantinsuyu",
+    "II",
+    "ushnu",
+    33,
+    "pukara_mayor",
+    27,
+    60
+   ],
+   [
+    "tawantinsuyu",
+    "III",
+    "qorikancha",
+    22,
+    "kallanka_real",
+    28,
+    50
+   ],
+   [
+    "tawantinsuyu",
+    "IV",
+    "aqllawasi",
+    9,
+    "vilcabamba",
+    14,
+    23
+   ]
+  ],
+  "dispersion_media": 0.219,
+  "opciones_bajo_25": 2
+ },
+ "duracion": {
+  "mediana": 1800,
+  "q1": 1800,
+  "q3": 1800,
+  "min": 648,
+  "max": 1800
+ },
+ "finales": {
+  "reloj": 138,
+  "rendicion": 5,
+  "sitios": 18,
+  "conquista": 19
+ },
+ "final_dominante_pct": 77,
+ "remontadas": [
+  36,
+  174
+ ],
+ "cambios_lider_mediana": 1,
+ "predictores": {
+  "mas_ejercito_max": [
+   141,
+   178
+  ],
+  "mas_edad_al_final": [
+   121,
+   128
+  ],
+  "mas_aldeanos_muertos": [
+   143,
+   168
+  ],
+  "mas_sitios": [
+   148,
+   178
+  ],
+  "mas_aldeanos_max": [
+   86,
+   159
+  ],
+  "mas_expansiones": [
+   57,
+   117
+  ]
+ },
+ "ritmo": [
+  {
+   "que": "Edad II",
+   "n": 359,
+   "de": 360,
+   "mediana": 347,
+   "q1": 319,
+   "q3": 373,
+   "aoe4": [
+    258,
+    280
+   ]
+  },
+  {
+   "que": "Edad III",
+   "n": 308,
+   "de": 360,
+   "mediana": 989,
+   "q1": 878,
+   "q3": 1114,
+   "aoe4": [
+    520,
+    1020
+   ]
+  },
+  {
+   "que": "Edad IV",
+   "n": 154,
+   "de": 360,
+   "mediana": 1449,
+   "q1": 1332,
+   "q3": 1557,
+   "aoe4": [
+    780,
+    1980
+   ]
+  },
+  {
+   "que": "Primera escaramuza",
+   "n": 180,
+   "de": 180,
+   "mediana": 382,
+   "q1": 211,
+   "q3": 404,
+   "aoe4": [
+    80,
+    290
+   ]
+  },
+  {
+   "que": "Primera pelea grande",
+   "n": 177,
+   "de": 180,
+   "mediana": 742,
+   "q1": 572,
+   "q3": 896,
+   "aoe4": [
+    720,
+    1500
+   ]
+  },
+  {
+   "que": "Pelea que decide",
+   "n": 176,
+   "de": 179,
+   "mediana": 1323,
+   "q1": 965,
+   "q3": 1518,
+   "aoe4": [
+    1500,
+    2100
+   ]
+  },
+  {
+   "que": "Duración",
+   "n": 180,
+   "de": 180,
+   "mediana": 1800,
+   "q1": 1800,
+   "q3": 1800,
+   "aoe4": [
+    1613,
+    3715
+   ]
+  }
+ ],
+ "peleas": {
+  "por_partida": 28.4,
+  "tipos": {
+   "pelea": 1651,
+   "incursion": 107,
+   "escaramuza": 2617,
+   "pelea_grande": 737
+  },
+  "zonas": {
+   "medio": 1441,
+   "base_j1": 624,
+   "base_j0": 430
+  },
+  "incursiones_por_jugador": 0.3,
+  "aldeanos_en_incursiones_por_jugador": 2.6
+ },
+ "expansiones_por_jugador": 0.62,
+ "maravillas": {
+  "empezadas": 42,
+  "terminadas": 1
+ },
+ "por_terreno": {
+  "cerro": {
+   "estandar": 20,
+   "rush": 31,
+   "castillo": 1,
+   "boom": 7
+  },
+  "pampa": {
+   "rush": 30,
+   "estandar": 25,
+   "boom": 4,
+   "castillo": 1
+  },
+  "vados": {
+   "rush": 27,
+   "estandar": 28,
+   "boom": 5
+  }
+ }
+}

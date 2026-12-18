@@ -3,12 +3,13 @@
 Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de orden. Se actualiza cuando una etapa cierra algo o deja algo nuevo. Lo que está en curso va en [`EN-CURSO.md`](EN-CURSO.md); las decisiones del autor, en [`CONSULTAS.md`](CONSULTAS.md).
 
 **Última actualización:** 2026-12-18
+**Última actualización:** 2026-12-18 (117 terminada)
 
 ## 1. Mecánicas (de `111 · Revisión de mecánicas`)
 
 | # | Pendiente | Tamaño | Autor |
 |---|---|---|---|
-| M1 | **Torneo de balance** de lo que cambió hoy: camino por edad (+25 a +45 %, banda ancha, curación en la IV), potirõ (×2,48 con 4), Iglesia, Mocambo de guerra, Remonta, Qollqa, sitios separados (105) y remontadas (103) | M (solo CPU) | — |
+| M1 | ~~**Torneo de balance**~~ **hecho en `117`** (normal 180: pueblos 45–60 %; expertos 90: estilos 30–63 %, pueblos 44–72 %). Era el torneo de lo que cambió el 2026-12-10: camino por edad (+25 a +45 %, banda ancha, curación en la IV), potirõ (×2,48 con 4), Iglesia, Mocambo de guerra, Remonta, Qollqa, sitios separados (105) y remontadas (103) | M (solo CPU) | — |
 | M2 | **La IA inca casi no usa el camino**: lo traza como conector, no como ruta al frente y a los sitios (2 rutas en 15 min); no repara tramos rotos; el rival nunca los corta | M | — |
 | M3 | ~~**El sigilo es invisible**: ni el dueño ve que su gente está oculta. Un velo sutil sobre la figura~~ hecho en `120` (velo de hojas, solo dueño y aliados) | C | — |
 | M4 | ~~Escalinatas del camino en las laderas (III y IV) sin pintar~~ hecho en `120` | C | — |
@@ -18,11 +19,11 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 | # | Pendiente | Tamaño | Autor |
 |---|---|---|---|
-| R1 | **Regresión guaraní** (1 de 30 contra la IA normal): en arreglo | en curso | — |
-| R2 | Metas sin cumplir: el de más edad gana el 90–93 %, el de más ejército el 84–86 %, la carga temprana el 73 % entre expertos; remontadas con la IA normal 30 → 20 % | L | — |
+| R1 | ~~**Regresión guaraní**~~ cerrada en `117`: 45 % con la normal (180) y 72 % entre expertos (13 de 18, un cruce dado vuelta). **Mirar** en el torneo de la etapa 2 si los guaraníes expertos siguen arriba del 65 % | C | — |
+| R2 | Metas sin cumplir: el de más edad gana el 90 % (normal) y 94 % (expertos), el de más ejército el 85 %; remontadas 25 % (normal) y 36 % (expertos). La carga temprana ya no: 77 → 43 % (`117`). Entre expertos el boom quedó en 30 % y Etiopía sube a la II a las 5:39 sin el rush (era 5:02) | L | — |
 | R3 | La micro en la pelea (foco, kiteo, lanceros adelante, retirar heridos): el punto de reunión ya está, el intercambio no mejoró | M | — |
-| R4 | Kraal real (78 % entre expertos) y Wat Mahathat (10 %) siguen igual | C | — |
-| R5 | C-162: el puntaje del tiempo límite, ¿lo que está en pie o lo juntado? | — | **sí** |
+| R4 | Kraal real 75 → 61 % y Wat 0 → 14 % entre expertos (`117`); con la normal 50 y 54 %. El Wat sigue flojo entre expertos | C | — |
+| R5 | ~~C-162~~ contestada (c, 2026-12-18): torneos de medición sin reloj; va con R6 | — | — |
 
 | R6 | **Rendirse como los jugadores reales** (pedido del autor, 2026-12-18): en la escalera y en las partidas profesionales casi nadie juega hasta el final; cuando no ve manera de volver, abandona. Hoy solo la IA fácil se rinde (`rendicion`). Que toda IA se rinda con criterios de jugador (ejército, aldeanos, edad y sitios muy por debajo durante varios minutos, sin centro o sin hitos), así los torneos de medición terminan como las partidas de verdad; medir la duración y cuántas terminan por rendición contra lo que se ve en el AoE4. Va con C-162 (respuesta c, 2026-12-18: los torneos de medición sin tiempo límite; el reloj queda como está para el jugador). **Matiz del autor:** el ejército no se mide por tamaño: uno chico con mejoras fuertes puede ganar, así que se compara el **poder** (valor con mejoras, edad y contadores), no la cantidad | M | — |
 
@@ -31,7 +32,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | # | Pendiente | Tamaño | Autor |
 |---|---|---|---|
 | P1 | **Aprobar el plan (C-148)** y las firmas por pueblo (C-149 a C-159). Sin eso no arranca ninguna de las 5 etapas | — | **sí** |
-| P2 | Etapa 1: sacar el ruido (solo datos: 56 diferencias que no pagan) | M | — |
+| P2 | ~~Etapa 1: sacar el ruido~~ **hecha en `117`** (D-042). Quedan la fila 45 (hoyo mapuche) y el asedio inca y guaraní de la fila 35, para la etapa 2 | — | — |
 | P3 | ~~Etapa 3: siluetas~~ hecha en `118` (41 → 87 → 100 % en la prueba a ciegas). Queda: que el autor apruebe la hoja (C-163) | — | **sí** |
 | P4 | Etapa 2: conectar los modelos nuevos de `118` (`arte_siluetas.json → nuevos`: campos de tiro M/E/Pa, talleres T/M/Pa, establo guaraní si hace falta) y pasar el hondero de Palmares del mocambo a su campo de tiro (el mocambo queda con las pilas) | — | — |
 | P5 | Siluetas, lo que quedó: el armero se lee con menos seguridad que las dianas y el mástil; los toldos del mercado y el zócalo de los hitos (las otras dos señales del plan); la señal del mocambo queda adentro de su estacada doble; el granero guaraní (tapyi) si la etapa 2 lo separa | C–M | — |
@@ -70,7 +71,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 ## Recomendación de orden
 
-1. **Cerrar el juego primero (sin esperar al autor):** fusionar 103 cuando el arreglo guaraní pase, y correr **M1** (torneo del hito con todo lo de hoy) con un pase de balance que incluya **R4**. Es lo único que dice si lo de hoy dejó el juego parejo.
+1. ~~Cerrar el juego primero~~: **M1**, **R1** y **R4** hechos en `117` (y la etapa 1 del plan, P2). Lo siguiente de la simulación es la **etapa 2** (P4, el núcleo de producción común) con su torneo, mirando a los guaraníes expertos y al boom.
 2. **En paralelo, lo que no toca la simulación:**
    - **A12** hecho (`119`). Cada etapa de arte corre `tests/fps_tardio.sh` antes de fusionar; si falla, `fps_partida --desglose` dice qué creció.
    - ~~**Retoques T1–T4, T6, T10 y M3–M4** en una sola etapa chica.~~ Hecho en `120`.

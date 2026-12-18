@@ -357,6 +357,7 @@ Cada etapa deja el juego jugable y balanceado. Torneos **por hito** (memoria del
 - **Riesgo:** los guaraníes (fila 39) y Palmares (fila 1) estaban al borde. Se mide pueblo por pueblo con `--civ=` antes del torneo.
 - **Pruebas:** `test_determinism` (el hash cambia: se anota el nuevo), `bench`, `civ_smoke`, `campaign_smoke`, `guardado` (versión nueva), los dos torneos.
 - **Autor:** C-148 (el plan) y C-158 (maravillas).
+- **Hecha (`proceso/117-ruido-y-ritmo`, D-042, hash 2450488439).** Filas 1, 7, 15, 24, 25, 27, 29, 31, 35 (Etiopía y Ayutthaya), 36, 39 y 44, y la maravilla sin efecto propio (C-158 a); quedan para después la fila 45 (el hoyo mapuche, C-159 c) y el asedio de la fila 35 para el Tawantinsuyu y los guaraníes (va con el taller común de la etapa 2). Con la etapa entró la II a 400/200 con el mínimo de aldeanos y tropa de la IA (C-143 b) y un pase de balance por datos con causa medida. **Medido:** IA normal (180) pueblos 22–68 → **45–60 %**, la II 5:47 → 5:14, primera escaramuza 6:22 → 5:34; expertos (90, `--por=2`) estilos 27–77 → **30–63 %** (rush 77 → 43, castillo rápido 27 → 60), pueblos 40–56 → 44–72 % (guaraníes 72 % en 18 partidas, un solo cruce dado vuelta), Kraal real 75 → 61 %, Wat 0 → 14 %.
 
 ### Etapa 2 · El núcleo de producción común · M
 

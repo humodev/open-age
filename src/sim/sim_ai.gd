@@ -81,6 +81,9 @@ var _peak_built := 0 # lo más que tuvo terminado a la vez (`rendicion.quedan_pc
 var _army_n := 0 # ejército propio en la pensada (para `_min_army`)
 var _seen := 0 # mayor ejército rival visto hace poco (`ejercito_segun_rival`)
 var _seen_tick := -100000
+var _climb_wait := -1 # --- proceso/117 --- tick en que el hito ya alcanzaba y faltaba la tropa del mínimo (C-143 b)
+var _climb_wait_age := 0
+var _n_inside := 0
 # --- paso 7 --- (docs/diseno/27, §4; reglas.ia_edad_iv, ia_maravilla)
 var _goal := "" # lo que se ahorra este turno: el hito de la edad siguiente o la maravilla
 var _age4_tick := -1 # cuándo llegó a la IV
@@ -248,6 +251,7 @@ func think() -> void:
 	var held := _reserve(p, 1)
 	_army_n = army.size()
 	_n_vill = vill.size()
+	_n_inside = inside_civ # --- proceso/117 --- los de adentro cuentan para el mínimo de subir
 	_watch_rival_army()
 	# --- paso 7 --- en la IV se ahorra para la maravilla (si le conviene) con lo mismo que el hito.
 	if int(p["age"]) >= 4 and _age4_tick < 0:
@@ -1329,9 +1333,19 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 	# Expansión (experta): segundo y tercer centro, aunque se esté ahorrando para el hito.
 	_expand(p, vill, centro, by_type, saving, unbuilt)
 	# Hito.
-	if saving and sim.can_afford(player, _goal_cost(p)):
+	if saving and sim.can_afford(player, _goal_cost(p)) and (_goal_is_wonder() or not _climb_short(p, true)):
 		_try_build(_goal, p, vill, centro, _goal_builders())
 		return
+	# --- proceso/117 --- Le falta tropa para subir y no tiene dónde hacerla: el edificio de
+	# producción va primero (la IA guaraní llegaba a las 4:00 sin casa del arco en 9 de 10).
+	if saving and not _goal_is_wonder() and _climb_short(p, false, true):
+		var has_prod := false
+		for k in by_type:
+			for b: SimEntity in by_type[k]:
+				if _makes_military(b) or (not b.built and k == _main_producer()):
+					has_prod = true
+		if not has_prod and p["age"] >= int(sim.dp(player).edificios[_main_producer()].get("edad_min", 1)):
+			_try_build(_main_producer(), p, vill, centro, 2)
 	_center_towers(p, vill, by_type, unbuilt)
 	# Juntando para el centro, lo demás espera (como con el mercado): si no, la madera se va
 	# siempre antes en granjas, cuarteles y almacenes (Ayutthaya con 1 centro a los 25 minutos).
@@ -1519,6 +1533,7 @@ func _center_towers(p: Dictionary, vill: Array[SimEntity], by_type: Dictionary, 
 func _min_army(p: Dictionary) -> int:
 	var mins: Array = level.get("ejercito_minimo_ahorrando", sim.data.reglas["ia_economia"]["ejercito_minimo_ahorrando"])
 	var n := int(mins[clampi(int(p["age"]) - 1, 0, mins.size() - 1)])
+	n = maxi(n, _climb_min(p, "ejercito")) # --- proceso/117 --- el mínimo para subir (C-143 b)
 	# --- proceso/103 --- quien acosa temprano junta su grupito en la I aunque ahorre para la II
 	if _early_troop_wanted(p):
 		n = maxi(n, int(sim.data.reglas["ia_acoso_temprano"]["tropa"]))
@@ -1526,6 +1541,40 @@ func _min_army(p: Dictionary) -> int:
 	if not cfg.is_empty() and sim.tick - _seen_tick <= int(cfg["memoria_ticks"]):
 		n = maxi(n, mini(_seen * int(cfg["pct"]) / 100, int(cfg["tope"])))
 	return n
+
+
+## --- proceso/117 --- C-143 b: el mínimo para subir de edad (`dificultades.<nivel>.subir_minimo`), de
+## la edad actual: `aldeanos` y `ejercito`, uno por paso (I→II, II→III, III→IV). Con la II barata (400/200)
+## la IA subía apenas le alcanzaba y llegaba sin economía ni tropa (proceso/99: guaraníes al 0–13 %).
+func _climb_min(p: Dictionary, what: String) -> int:
+	var arr: Array = (level.get("subir_minimo", {}) as Dictionary).get(what, [])
+	var i := int(p["age"]) - 1
+	var n := int(arr[i]) if i >= 0 and i < arr.size() else 0
+	# El pueblo que no entrena aldeanos (Palmares: llegan por la fama) pide menos (`ia_subir_aldeanos_pct`).
+	if what == "aldeanos":
+		n = n * int(sim.dp(player).civ.get("ia_subir_aldeanos_pct", 100)) / 100
+	return n
+
+
+## --- proceso/117 --- ¿Le falta algo del mínimo para subir (aldeanos o, con `solo_tropa`, tropa)?
+## El hito se ahorra igual, pero no se pone hasta tenerlo; mientras falta tropa, la tropa sale antes
+## que lo apartado para el hito. Si no lo junta en `espera_max_s` desde que el hito ya alcanzaba
+## (sin cuartel, base atacada), sube igual: el mínimo no traba la partida. `marca`: lo llama quien
+## pondría el hito (empieza la cuenta).
+func _climb_short(p: Dictionary, marca: bool = false, solo_tropa: bool = false) -> bool:
+	var falta_tropa := _army_n < _climb_min(p, "ejercito")
+	var falta_gente := not solo_tropa and _n_vill + _n_inside < _climb_min(p, "aldeanos")
+	if not falta_tropa and not falta_gente:
+		return false
+	if _climb_wait_age != int(p["age"]):
+		_climb_wait_age = int(p["age"])
+		_climb_wait = -1
+	if _climb_wait < 0:
+		if not marca:
+			return true
+		_climb_wait = sim.tick
+	var esp := int((level.get("subir_minimo", {}) as Dictionary).get("espera_max_s", 0)) * 10
+	return esp <= 0 or sim.tick - _climb_wait < esp
 
 
 ## --- proceso/103 --- ¿Le falta el grupito del acoso temprano (edad I, `ia_acoso_temprano.tropa`)?
@@ -2251,7 +2300,7 @@ func _production(p: Dictionary, vill: Array[SimEntity], army: Array[SimEntity], 
 			return
 		# --- proceso/103 --- el grupito del acoso temprano sale antes que lo del hito de la II
 		# (descontando el hito, la tropa no salía hasta el minuto 5 aunque hubiera cuartel a las 3:00).
-		if not _early_troop_short(p, army):
+		if not _early_troop_short(p, army) and (_goal_is_wonder() or not _climb_short(p, false, true)):
 			var hc: Dictionary = _goal_cost(p)
 			for k in hc:
 				budget[k] = maxi(0, int(budget.get(k, 0)) - int(hc[k]))

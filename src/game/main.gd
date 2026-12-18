@@ -2810,10 +2810,11 @@ func _autotest_veterano(check: Callable) -> void:
 	h.progress = h.build_time / 4
 	h.workers_prev = 4
 	h.workers_now = 4
-	# Con 4: tiempo × 3/(4+2) (P-006), o la obra colectiva guaraní (+pct por constructor extra).
+	# Con 4: tiempo × 3/(4+2) (P-006); la obra colectiva guaraní suma además +pct por constructor
+	# extra sobre esa regla común (proceso/111; la prueba seguía con la cuenta de antes: proceso/117).
 	var per_tick := sim.tick_ms * 6 / 3
 	if dd.has_mod("obra_colectiva"):
-		per_tick = sim.tick_ms * (100 + int(dd.mod("obra_colectiva")["pct_por_constructor"]) * 3) / 100
+		per_tick = per_tick * (100 + int(dd.mod("obra_colectiva")["pct_por_constructor"]) * 3) / 100
 	var want_ms := (h.build_time - h.progress) * sim.tick_ms / per_tick
 	var txt := Hud.obra_restante(sim, h)
 	var want_txt := "%d:%02d" % [want_ms / 60000, (want_ms / 1000) % 60]

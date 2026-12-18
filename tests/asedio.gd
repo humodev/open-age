@@ -242,7 +242,8 @@ func _muralla() -> void:
 		tramo.hp_max > 5 * emp.hp_max and s.dp(0).build_time_of("muralla", 2) >= 4 * s.dp(0).build_time_of("empalizada", 2))
 	var s2 := _sim(["tawantinsuyu", "ayutthaya"])
 	check("Tawantinsuyu: la pirca es su muro, sin empalizada", s2.dp(0).edificios["muralla"]["nombre"] == "Pirca" and not s2.dp(0).edificios.has("empalizada") and (s2.dp(0).unidades["aldeano"]["construye"] as Array).has("muralla"))
-	check("Ayutthaya: el kamphaeng de ladrillo pide madera", int(s2.dp(1).cost_of("muralla", 2).get("madera", 0)) > 0 and (s2.dp(1).unidades["aldeano"]["construye"] as Array).has("muralla"))
+	# proceso/117 (plan 33, fila 25): el kamphaeng es la muralla común con piel (antes pedía madera).
+	check("Ayutthaya: el kamphaeng cuesta lo de la muralla común", s2.dp(1).cost_of("muralla", 2) == s2.data.cost_of("muralla", 2) and (s2.dp(1).unidades["aldeano"]["construye"] as Array).has("muralla"))
 	check("mapuches, guaraníes y Palmares: sin muralla de piedra", not s.dp(1).edificios.has("muralla") and not s.data.for_civ("guaranies").edificios.has("muralla") and not s.data.for_civ("palmares").edificios.has("muralla"))
 
 

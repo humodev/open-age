@@ -6,7 +6,7 @@
     "pv": 50, "armadura": 0, "armadura_distancia": 0, "ataque": 3, "alcance": 400, "cadencia_ms": 1500,
     "velocidad": 1250, "vision": 7000, "radio": 220,
     "carga": 10,
-    "tasa": { "carne": 1200, "alimento": 1000, "granja": 750, "madera": 850, "piedra": 700, "yerba": 700, "riqueza": 700 },
+    "tasa": { "carne": 1200, "alimento": 1000, "granja": 750, "roza": 900, "madera": 850, "piedra": 700, "yerba": 800, "riqueza": 700 }, "_doc_roza": "roza y yerba: lo que solo junta el ava guaraní (el kokue, con tasa_clave roza, y la ka'a silvestre, su riqueza). proceso/117: el ava pasó a las tasas comunes y estas dos quedaron acá con las de antes (900 y 800), porque son la firma del kokue (C-151 a, C-156 a); en sus 30 cruces, con la yerba a 700 ganaban 1 y con 800, 3 (proceso/117, experimentos/guaranies.txt).",
     "construye": ["casa", "granja", "deposito", "cuartel", "torre", "centro", "empalizada", "puerta", "mercado", "muralla", "puerta_piedra", "torre_muralla", "puesto_vigia"]
   },
   "guerrero": {
