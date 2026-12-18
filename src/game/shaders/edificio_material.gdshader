@@ -34,6 +34,7 @@ uniform vec3 fuerza_normal = vec3(0.6, 0.7, 0.3);
 uniform vec3 tono_muro = vec3(1.0);
 uniform vec3 tono_techo = vec3(1.0);
 uniform vec2 tinte_k = vec2(0.0, 0.0); // cuánto se corre el tono hacia el del material
+uniform vec2 valor = vec2(1.0, 1.0); // --- proceso/125 --- cuánto se aclara muro y techo (la cal, la paja nueva), también de lejos
 uniform float umbral_techo = 0.5;
 uniform float suave_techo = 0.18;
 uniform float nivel = 2.0; // 1 solo el color; 2 color y relieve
@@ -96,6 +97,10 @@ void fragment() {
 					+ t.yzw * fuerza_normal.z * m) * cerca;
 			NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(dn, 0.0)).xyz);
 		}
+	}
+	if (nivel > 0.5) {
+		float tc = smoothstep(umbral_techo - suave_techo, umbral_techo + suave_techo, normalize(w_nrm).y);
+		o *= mix(mix(valor.x, valor.y, tc), 1.0, m); // lo del equipo no se aclara
 	}
 	ALBEDO = o * tinte;
 	ROUGHNESS = 0.92;

@@ -1744,6 +1744,8 @@ class Estado:
 
 ## Lo de data/arte_animaciones.json que se mira en cada cuadro, leído una vez.
 static var _anim_of := {} # acción -> nombre de la animación
+static var _interaccion: Array = [] # --- proceso/125 --- quietos del aldeano con la utilería (acciones.quieto.interaccion)
+static var _inter_cada := 4
 static var _tool_of := {} # acción -> herramienta
 static var _tool_civ := {} # --- proceso 120 (T3) --- "acción|pueblo" -> herramienta (acciones.<acción>.por_civ)
 
@@ -1814,6 +1816,13 @@ static func _prep() -> void:
 	for an: String in ac.get("quieto", {}).get("variantes", []):
 		if _len.has(an):
 			_quietos.append(an)
+	# --- proceso/125 --- de vez en cuando el aldeano quieto se agacha a acomodar la utilería
+	var it: Dictionary = ac.get("quieto", {}).get("interaccion", {})
+	_interaccion.clear()
+	for an: String in it.get("anims", []):
+		if _len.has(an):
+			_interaccion.append(an)
+	_inter_cada = maxi(2, int(it.get("cada", 4)))
 	_con_carga = str(ac.get("caminar", {}).get("con_carga", ""))
 	if not _len.has(_con_carga):
 		_con_carga = ""
@@ -2313,6 +2322,8 @@ static func _quieto_de(st: Estado, cur: String, dt: float) -> String:
 		st.quieto_t -= ln
 		st.quieto_k += 1
 		st.quieto_anim = str(_quietos[_h(st.id, st.quieto_k) % _quietos.size()])
+		if not st.tropa and not _interaccion.is_empty() and _h(st.id, st.quieto_k + 7) % _inter_cada == 0:
+			st.quieto_anim = str(_interaccion[_h(st.id, st.quieto_k) % _interaccion.size()]) # --- proceso/125 ---
 	return st.quieto_anim
 
 

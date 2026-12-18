@@ -50,6 +50,11 @@ var biome := ""
 var skin := ""
 var _tdef := {} # terrain_def() ya mezclado con lo del bioma
 var _formas: SimFormas = null # mientras se arma el mapa
+## --- megaazar (proceso/123) --- La receta sorteada en los terrenos con `megaazar`: version
+## ("agua"/"tierra"), elegidas {rasgo: opción}, def (el terreno armado), texto (lo que se lee en la
+## carga y el resumen), intentos (recetas sorteadas), respaldo (si salió la de respaldo). Vacía en
+## los demás mapas. Sale entera de la semilla: guardar y cargar la vuelve a sortear igual.
+var mega := {}
 var water_form := "" # forma del agua elegida (cruce, lago, costados, anillo, brazos)
 var rivers: Array = [] # trazos de río para la imagen; no son estado
 var _fort_gaps: Array = [] # [jugador, casillas, puerta] de las salidas de cada fortín
@@ -179,6 +184,8 @@ func _init(seed_value: int, num_players: int = 2, data_override: SimData = null,
 		var kinds: Array = data.reglas.get("mapas_azar", data.reglas["terrenos"].keys())
 		terrain = kinds[rng.range_i(0, kinds.size() - 1)]
 	_pick_biome(str(opts.get("bioma", "")))
+	if data.reglas["terrenos"].get(terrain, {}).has("megaazar"):
+		_mega_roll(false) # --- megaazar ---
 	# Equipos fijos durante la partida; las puertas dejan pasar a todo el equipo (docs/11, paso 4).
 	for pid in players.size():
 		_teams.append(int(players[pid].get("equipo", pid)))
@@ -6410,6 +6417,8 @@ func _cluster_sym(type: String, c: Vector2i, count: int) -> void:
 func terrain_def() -> Dictionary:
 	if _tdef.is_empty() or _tdef.get("_clave", "") != terrain + "/" + biome:
 		var td: Dictionary = data.reglas["terrenos"].get(terrain, data.reglas["terrenos"]["llano"])
+		if not mega.is_empty():
+			td = mega["def"] # --- megaazar --- la receta sorteada
 		_tdef = td.duplicate()
 		if biome != "":
 			var b: Dictionary = data.reglas.get("biomas", {}).get(biome, {})
@@ -6432,6 +6441,8 @@ func _pick_biome(want: String) -> void:
 	var keys: Array = bm.keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
 	if bm.has(want) and not want.begins_with("_"):
 		biome = want
+	elif td.has("megaazar"):
+		biome = keys[rng.range_i(0, keys.size() - 1)] # --- megaazar --- cualquier bioma
 	else:
 		var cands: Array = []
 		for p in players:
@@ -6444,6 +6455,123 @@ func _pick_biome(want: String) -> void:
 	skin = biome
 
 
+## --- megaazar (proceso/123) --- Sortea la receta con el rng de la partida: una opción por rasgo
+## (reglas.megaazar.orden), al azar con su peso, entre las que permiten la versión y lo ya elegido
+## (excluye, requiere, solo). Con `respaldo`, la receta fija de respaldo. Arma el terreno (`def`) y
+## el texto de la receta.
+func _mega_roll(respaldo: bool) -> void:
+	var cfg: Dictionary = data.reglas["megaazar"]
+	var base_td: Dictionary = data.reglas["terrenos"][terrain]
+	var ver := str(base_td["megaazar"])
+	var vcfg: Dictionary = (cfg.get("versiones", {}) as Dictionary).get(ver, {})
+	var rasgos: Dictionary = _mega_merge(cfg["rasgos"], vcfg.get("rasgos", {}))
+	var prohibe: Dictionary = vcfg.get("prohibe", {})
+	var pick := {}
+	for r: String in cfg["orden"]:
+		var ops: Dictionary = rasgos[r]
+		if respaldo:
+			pick[r] = str(cfg["respaldo"][r])
+			continue
+		var cands: Array = []
+		var tot := 0
+		for k: String in ops:
+			var o: Dictionary = ops[k]
+			if (prohibe.get(r, []) as Array).has(k) or (o.has("solo") and str(o["solo"]) != ver):
+				continue
+			if not _mega_fits(r, k, o, pick, rasgos):
+				continue
+			cands.append(k)
+			tot += maxi(0, int(o.get("peso", 1)))
+		var roll := rng.range_i(0, maxi(0, tot - 1))
+		pick[r] = cands[0]
+		for k: String in cands:
+			roll -= maxi(0, int(ops[k].get("peso", 1)))
+			if roll < 0:
+				pick[r] = k
+				break
+	var td: Dictionary = base_td.duplicate(true)
+	var forma: Dictionary = (cfg["forma"] as Dictionary).duplicate(true)
+	for r: String in cfg["orden"]:
+		var o: Dictionary = rasgos[r][pick[r]]
+		forma = _mega_merge(forma, o.get("forma", {}))
+		td = _mega_merge(td, o.get("terreno", {}))
+	td["forma"] = forma
+	td.erase("_clave")
+	var n_int := int(mega.get("intentos", 0)) + 1
+	mega = {"version": ver, "elegidas": pick, "def": td, "intentos": n_int, "respaldo": respaldo}
+	mega["texto"] = _mega_text(rasgos, pick)
+	_tdef = {}
+
+
+## ¿La opción `k` del rasgo `r` va con lo ya elegido? (excluye de los dos lados, requiere)
+static func _mega_fits(r: String, k: String, o: Dictionary, pick: Dictionary, rasgos: Dictionary) -> bool:
+	var ex: Dictionary = o.get("excluye", {})
+	for rr: String in ex:
+		if pick.has(rr) and (ex[rr] as Array).has(pick[rr]):
+			return false
+	for rr: String in pick:
+		var other: Dictionary = (rasgos[rr][pick[rr]] as Dictionary).get("excluye", {})
+		if (other.get(r, []) as Array).has(k):
+			return false
+	var rq: Dictionary = o.get("requiere", {})
+	for rr: String in rq:
+		if not (pick.has(rr) and (rq[rr] as Array).has(pick[rr])):
+			return false
+	return true
+
+
+## Mezcla `b` encima de `a` (los diccionarios se mezclan; lo demás, listas incluidas, se reemplaza).
+static func _mega_merge(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate(true)
+	for k: String in b:
+		if out.get(k) is Dictionary and b[k] is Dictionary:
+			out[k] = _mega_merge(out[k], b[k])
+		else:
+			out[k] = b[k].duplicate(true) if (b[k] is Dictionary or b[k] is Array) else b[k]
+	return out
+
+
+## «Megaazar: cerro con río con vados y monte cerrado, vetas lejanas ricas, bioma etíope».
+func _mega_text(rasgos: Dictionary, pick: Dictionary) -> String:
+	var cfg: Dictionary = data.reglas["megaazar"]
+	var parts: Array = []
+	for r: String in cfg["orden"]:
+		if r == "centro" or r == "recursos":
+			continue
+		var nm := str(rasgos[r][pick[r]].get("nombre", ""))
+		if nm != "":
+			parts.append(nm)
+	var t := str(rasgos["centro"][pick["centro"]].get("nombre", ""))
+	if not parts.is_empty():
+		t += " con " + (parts[0] if parts.size() == 1 else ", ".join(PackedStringArray(parts.slice(0, parts.size() - 1))) + " y " + str(parts[-1]))
+	var rn := str(rasgos["recursos"][pick["recursos"]].get("nombre", ""))
+	if rn != "":
+		t += ", " + rn
+	var bd: Dictionary = data.reglas.get("biomas", {}).get(biome, {})
+	if not bd.is_empty():
+		t += ", bioma " + str(bd.get("corto", bd.get("nombre", biome)))
+	return "%s: %s" % [str(data.reglas["terrenos"][terrain].get("nombre", terrain)), t]
+
+
+## --- megaazar --- Esculpe la receta y la prueba (SimFormas.consistent) antes de ponerla; si no
+## es justa, sortea otra con el mismo rng (determinista), hasta reglas.megaazar.intentos, y si
+## ninguna pasa, la de respaldo.
+func _mega_sculpt() -> void:
+	var cfg: Dictionary = data.reglas["megaazar"]
+	var cs: Dictionary = cfg.get("consistencia", {})
+	var bio: Dictionary = data.reglas.get("biomas", {}).get(biome, {})
+	_formas.sculpt()
+	while not _formas.consistent(int(cs.get("camino_pct", 10)), int(cs.get("sitio_pct", 10))):
+		if bool(mega.get("respaldo", false)):
+			break # la de respaldo va igual
+		_mega_roll(int(mega["intentos"]) >= int(cfg.get("intentos", 6)))
+		_formas.sim = null
+		_formas = SimFormas.new(self, terrain_def()["forma"], bio)
+		_formas.sculpt()
+	_formas.apply()
+	_formas.trace_rivers()
+
+
 ## Relieve y agua con simetría puntual; las bases quedan llanas (D-027, docs/10).
 func _generate_terrain() -> void:
 	var td := terrain_def()
@@ -6452,7 +6580,10 @@ func _generate_terrain() -> void:
 		return
 	if td.has("forma"): # --- mapas con pregunta --- (proceso/92)
 		_formas = SimFormas.new(self, td["forma"], data.reglas.get("biomas", {}).get(biome, {}))
-		_formas.carve()
+		if mega.is_empty():
+			_formas.carve()
+		else:
+			_mega_sculpt()
 		water_form = str(td["forma"].get("tipo", ""))
 		_ensure_crossings()
 		return

@@ -2,6 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
+**Última actualización:** 2026-12-18 (123 terminada: Megaazar)
 **Última actualización:** 2026-12-18 (120 terminada)
 **Última actualización:** 2026-12-18 (proceso 121, estandartes y emblema)
 **Última actualización:** 2026-12-18 (117 terminada)
@@ -12,9 +13,17 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 ## Equipos trabajando
 
-Ninguno. Lo próximo: la rendición como los jugadores reales con torneos sin reloj (R6, C-162 c) y la etapa 2 de lo común y lo propio.
+| Etapa | Equipo | Estado |
+|---|---|---|
+| 122 · Rendirse | IA y balance | Toda IA se rinde cuando no ve vuelta, comparando el **poder** del ejército (mejoras, edad, contadores) y no su tamaño, sostenido varios minutos; con personalidad por estilo y «GG» contra el jugador. Torneos de medición sin reloj (C-162 c); medir cuántas terminan por rendición y cuánto duran, contra el AoE4 |
+| 124 · Efectos de batalla | Efectos | Ítem 6 de la brecha AAA: estela de flechas, arco de piedras, polvo de la carga y del choque, humo de pólvora, astillas del asedio, columna de humo visible de lejos, salpicaduras en los vados |
+| 125 · Base por edad y vida | Arte e historiadores | Ítems 9 y 11: la base más rica en la III–IV (materiales, plazas empedradas, utilería que se suma, más estandartes) y vida ambiente (bandadas, humo de fogones, aves de corral y perros, polvo con viento) |
+| 126 · Cámara y agua | Arte técnico e interfaz | Ítems 8 y 10: cámara con peso (aceleración y frenado, zoom al cursor, inclinación al alejar, doble tecla al último aviso, opción para apagarlo) y agua (bajío turquesa, espuma en la orilla, ondas en los vados, juncos y nenúfares) |
 
 ## Terminadas hoy
+
+- **125 · Base por edad y vida ambiente** ([carpeta](125-base-por-edad-y-vida/README.md)), rama `worktree-agent-ac1aff958a1f6b731`: materiales, plazas, utilería y estandartes que crecen por edad en los seis pueblos (reglas de los historiadores en §2), y la vida ambiente (bandadas, humo, corral, polvo, aleteo). Hash igual. Falta: `tests/fps_tardio.sh` con la GPU libre (hoy la ocupaba el AoE4).
+- **123 · Megaazar** ([carpeta](123-megaazar/README.md), D-043, C-165): Megaazar y Megaazar de tierra, recetas sorteadas con la semilla (centro, agua, relieve, monte, peñas, lagunas, recursos, bioma) que se prueban antes de ponerse y se vuelven a sortear si no son justas; la receta se lee al arrancar y en el resumen. 600 tiradas validadas (2 a 8 jugadores), hoja de 24. Hash igual (2450488439). Rama `worktree-agent-aa5ea314731507f1e`. Falta fusionar.
 
 - **120 · Retoques** ([carpeta](120-retoques/README.md)), 2026-12-18, rama `worktree-agent-a3f3234442fe58162`: sendas al minuto 2, granja (lindero, agua del arrozal, matas de cerca), herramienta por pueblo al cosechar, ariete nuevo con la faja del equipo, andamio de la casa de Castilla, `control_cruza` sin argumentos, velo del sigilo (solo dueño y aliados) y escalinatas del Qhapaq Ñan en las laderas (no se veían: arreglado). Hash igual; todas las pruebas y `fps_tardio` en OK. Falta fusionar.
 - **121 · Estandartes y emblema** ([carpeta](121-estandartes-y-emblema/README.md), C-163 → C-164): el centro de cada pueblo con paños, bandera y pendones de tela como parte del modelo (la tela de cada tradición, viento, color del equipo), bandera de tela en los demás edificios, 18 emblemas del jugador (Opciones, partida personalizada, sala de red; puntaje y observador). Prueba a ciegas 24 de 24. Hash igual. Rama `worktree-agent-af0dea0b8f85745f3`.
@@ -39,6 +48,8 @@ Ninguno. Lo próximo: la rendición como los jugadores reales con torneos sin re
 - **112 · Lo común y lo propio** ([carpeta](112-comun-y-propio/README.md), [diseño](../docs/diseno/33-comun-y-propio.md)): 55 elementos × 6 pueblos; 56 diferencias que son ruido, 26 firmas que quedan; base común de 15 edificios y 13 líneas de tropa; 11 modelos a re-siluetear y 5–8 nuevos, sin créditos de Meshy; plan en 5 etapas. **Esperan tu decisión: C-148 (aprobar el plan) a C-159** en la página de consultas.
 
 ## Últimas decisiones del autor
+
+- **2026-12-18:** C-123 a (relevo UDP, cerrada), C-135 a (antorchas confirmadas), C-140 a (leva de Ayutthaya, y pensar algo propio para el malón mapuche), C-160 a (sin Guía en el observador), C-162 c (torneos sin reloj), C-163 c (estandartes integrados y emblema del jugador: hecho en 121); rendirse como los jugadores reales comparando poder y no tamaño; megarandom y megarandom de tierra; más paralelo.
 
 - **2026-12-11 (página):** C-143 b (la II a 400/200 y la IA que no sube sin su mínimo), C-148 a (plan aprobado), C-149 a C-154 a (firmas de cada pueblo como las propuso el panel), C-155 a (taller para todos, establo solo donde hay caballo), C-156 a (tres motores de riqueza: mapuches, Etiopía y Ayutthaya), C-157 a (el sigilo solo para los guaraníes), C-158 a (maravilla común sin efecto), C-159 c (cada pueblo con su árbol), C-161 b (niebla pizarra). (2026-12-10)
 

@@ -460,6 +460,18 @@ func _new_game() -> void:
 	if SesionRed.activa != null: # --- instantaneas --- el invitado que vuelve de cero sigue desde la foto
 		SesionRed.activa.volcar_foto()
 	_build_scene(aivai)
+	_aviso_megaazar()
+
+
+## --- megaazar (proceso/123) --- La receta sorteada, al arrancar (y en la consola, para las pruebas).
+func _aviso_megaazar() -> void:
+	if sim == null or sim.mega.is_empty():
+		return
+	print("MEGAAZAR: ", sim.mega["texto"])
+	if not _menu_mode and hud != null:
+		# El nombre arriba y la receta abajo (en una sola línea se cortaba).
+		var t := str(sim.mega["texto"])
+		hud.notify(t.get_slice(": ", 0) + "\n" + t.substr(t.find(": ") + 2).capitalize().substr(0, 1) + t.substr(t.find(": ") + 3), 12.0, "info")
 
 
 ## Opciones de partida (--sitios, --hitos, --tiempo, --recursos, --ubicacion; el menú pasa
@@ -652,6 +664,7 @@ func _build_scene(aivai: bool) -> void:
 		speed = 1.0
 		_menu = MainMenu.new()
 		layer.add_child(_menu)
+		_tope_cuadros() # el menú quieto no necesita la frecuencia del monitor
 		_menu.play.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.match_args().merged({"seed": str(sd), "civ": civ, "rival": rival, "dificultad": _menu.difficulty(), "estilo": _menu.style(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
 		_menu.watch.connect(func(sd: int, civ: String, rival: String) -> void: _start(_menu.watch_args().merged({"aivai": "1", "seed": str(sd), "civ": civ, "rival": rival, "estilo": _menu.style(), "dificultad": _menu.difficulty(), "terreno": _menu.terrain(), "lugares": _menu.slots()})))
 		_menu.campaigns.connect(_open_campaigns.bind(layer))
@@ -1395,6 +1408,7 @@ func _start(args: Dictionary) -> void:
 	_menu_mode = false
 	speed = 1.0
 	restart(int(args.get("seed", str(randi() % 100000))))
+	_tope_cuadros() # fuera del menú vuelve el tope del preset
 
 
 # --- fluidez 6 ---
@@ -1465,11 +1479,14 @@ func _cargar() -> void:
 		var t0 := Time.get_ticks_msec()
 		while not Guardado.avanzar(sim, hasta, ms_cuadro, _obs_avanzar):
 			lbl.text = "%s… %d %%" % ["Preparando la repetición" if repe else "Cargando la partida", sim.tick * 100 / hasta]
+			if not sim.mega.is_empty(): # --- megaazar (proceso/123) --- la receta que tocó
+				lbl.text += "\n" + str(sim.mega["texto"])
 			await get_tree().process_frame
 		print("CARGA: %d ticks en %d ms (%s)" % [hasta, Time.get_ticks_msec() - t0, path.get_file()])
 		capa.queue_free()
 		_cargando = false
-	_build_scene(repe or _args.has("aivai")) # --- rendimiento 70 --- una partida de espectador guardada vuelve sin niebla, como era
+	_build_scene(repe or _args.has("aivai")) # --- rendimiento 70 ---
+	_aviso_megaazar() # --- megaazar --- una partida de espectador guardada vuelve sin niebla, como era
 	var tms := sim.tick * sim.tick_ms
 	if repe:
 		ctrl.enabled = false
@@ -1690,6 +1707,31 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		salir()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_tope_cuadros()
+
+
+## Tope de cuadros fuera de la partida (data/graficos.json → tope_fps_menu y tope_fps_sin_foco):
+## en el menú o con la ventana sin foco no hace falta dibujar a la frecuencia del monitor, y la placa
+## queda libre para lo demás. Con foco y en partida vuelve el tope del preset. Solo imagen.
+func _tope_cuadros() -> void:
+	if _args.has("autotest"):
+		return
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/graficos.json"))
+	var tope := Graficos.tope_fps
+	if _menu_mode:
+		tope = _tope_menor(tope, int(g.get("tope_fps_menu", 0)))
+	if not get_window().has_focus():
+		tope = _tope_menor(tope, int(g.get("tope_fps_sin_foco", 0)))
+	Engine.max_fps = tope
+
+
+static func _tope_menor(a: int, b: int) -> int:
+	if a <= 0:
+		return b
+	if b <= 0:
+		return a
+	return mini(a, b)
 
 
 var _saliendo := false

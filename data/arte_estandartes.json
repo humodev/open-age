@@ -47,5 +47,30 @@
       {"pieza": "pendon", "en": "suelo", "x": 0.55, "z": 0.7, "escala": 1.05},
       {"pieza": "bandera", "en": "techo", "x": 0.0, "z": 0.0, "escala": 0.9}
     ]
+  },
+  "_doc_por_edad": "proceso/125-base-por-edad-y-vida: los estandartes que se SUMAN con la edad del dueño, plantados en la huella (como produccion; x y z de -1 a 1, z = 1 el frente), acumulados de la II a la edad actual. hito: los hitos no sagrados (nada en templos, iglesias, wat ni el Qorikancha: proceso/121); centro: el centro y la capital, además de los suyos.",
+  "por_edad": {
+    "hito": {
+      "3": [
+        {"pieza": "pendon", "en": "suelo", "x": -0.95, "z": 1.0, "escala": 0.95},
+        {"pieza": "pendon", "en": "suelo", "x": 0.95, "z": 1.0, "escala": 0.95}
+      ],
+      "4": [
+        {"pieza": "pendon", "en": "suelo", "x": -0.95, "z": -1.0, "escala": 0.9},
+        {"pieza": "pendon", "en": "suelo", "x": 0.95, "z": -1.0, "escala": 0.9},
+        {"pieza": "bandera", "en": "suelo", "x": -1.08, "z": 0.1, "escala": 0.85},
+        {"pieza": "bandera", "en": "suelo", "x": 1.08, "z": 0.1, "escala": 0.85}
+      ]
+    },
+    "centro": {
+      "3": [
+        {"pieza": "bandera", "en": "suelo", "x": -1.12, "z": 1.12, "escala": 0.8}
+      ],
+      "4": [
+        {"pieza": "bandera", "en": "suelo", "x": 1.12, "z": 1.12, "escala": 0.8},
+        {"pieza": "pendon", "en": "suelo", "x": -1.12, "z": -1.12, "escala": 0.85},
+        {"pieza": "pendon", "en": "suelo", "x": 1.12, "z": -1.12, "escala": 0.85}
+      ]
+    }
   }
 }

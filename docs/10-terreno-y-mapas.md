@@ -50,6 +50,15 @@ Cada uno tiene su paleta, su vegetación y su distribución de recursos.
 4. Detalle en el suelo y vegetación por bioma.
 5. Escala y velocidad (sección 4), junto con la regeneración de modelos sin base, para medir todos los modelos una sola vez.
 
+## 6. Megaazar y Megaazar de tierra (proceso/123, D-043)
+Pedido del autor (2026-12-18): «un megarandom y un megarandom de tierra consistentes, como tiene el AoE4».
+- **Qué es**: dos terrenos más (`megaazar`, `megaazar_tierra`) que con la semilla de la partida sortean una **receta**: un centro (llanura, cerro, hoya), un agua (seca, arroyos, río con vados, islas), un relieve, un monte (ralo, isletas, monte cerrado con picadas, galería), unas peñas (peñascos, crestas), lagunas o no, un reparto de recursos (parejo, vetas ricas al medio, vetas lejanas ricas, piedra disputada) y un bioma (cualquiera de los cinco). Todo en `data/reglas.json → megaazar`: pesos, exclusiones (`excluye`, `requiere`, `solo`) y lo que cambia cada versión.
+- **De tierra**: sin islas; el río sale «vadeable» (no llega al centro y tiene tres vados por costura); lagunas y arroyos sí.
+- **Las piezas** son las de los cinco mapas con pregunta, armadas en el marco de cada base (`src/sim/sim_formas.gd`, tipo `mega`): todas las bases reciben lo mismo, con 2 a 8 jugadores.
+- **Consistente**: antes de poner nada, la receta esculpida pasa por `SimFormas.consistent` (toda base llega a las demás, al centro y a los sitios; el rodeo que pone el terreno al centro, al sitio más cercano y a las demás bases no difiere entre bases más que `consistencia`). Si no pasa, se sortea otra con el mismo rng; después de `intentos`, sale la de `respaldo`. Lo demás (sitios separados de proceso/105, recursos por base, inalcanzables, claro de las bases) lo valida `tests/mapas_validos.gd -- --megaazar` sobre cientos de tiradas.
+- **Se lee**: la receta («Megaazar: cerro con río con vados y monte cerrado, bioma etíope») sale al arrancar, en la carga de una partida guardada y en el resumen final. Guardar y cargar la vuelve a sortear igual (sale entera de la semilla).
+- Las campañas y los demás mapas no cambian; el «al azar» sigue siendo uno de los cinco mapas con pregunta.
+
 ## Riesgos
 - **Rendimiento**: la malla de 256×256, la mezcla de texturas y el detalle instanciado entran en el presupuesto actual (140 fps a ×6), pero hay que medirlos.
 - **Determinismo**: los recortes de elevación son archivos de datos; la simulación usa solo sus niveles enteros.

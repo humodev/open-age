@@ -1,0 +1,4 @@
+OK   sitios: en la I no se toman (dueño -1) y en la II sí (dueño 0)
+OK   sitios: el guerrero solo no lo toma (dueño -1); la guía sí
+OK   sitios: con un guerrero rival al lado, la guía no lo toma (dueño -1)
+SITIOS: OK

@@ -5,7 +5,7 @@ extends SceneTree
 func _init() -> void:
 	var civs := ["guaranies", "mapuches", "etiopia", "palmares", "ayutthaya", "tawantinsuyu", "guaranies", "mapuches"]
 	var fails := 0
-	for t in ["islas", "rio", "fortines", "bosque", "delta", "llano"]:
+	for t in ["islas", "rio", "fortines", "bosque", "delta", "llano", "megaazar", "megaazar_tierra"]: # (megaazar: proceso/123)
 		for np in [3, 4, 6, 8]:
 			var worst := 99
 			for sd in 6:

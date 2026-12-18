@@ -192,6 +192,7 @@ static func aplicar(main: Node) -> void:
 	GranoSuelo.calidad(int(ef.get("grano", 3))) # --- arte y detalle (proceso/81) ---
 	MaterialEdificio.calidad(int(ef.get("materiales", 2))) # --- materiales (proceso/93) ---
 	Utileria.calidad(int(ef.get("utileria", 3)))
+	VidaAmbiente.calidad(int(ef.get("vida", 3))) # --- proceso/125 --- bandadas, humo, corral y polvo
 	MurallaKit.en_preset = bool(ef.get("murallas_kit", true)) # --- proceso 100 --- kit modular de murallas
 	Senales.en_preset = bool(ef.get("senales", true)) # --- proceso/118 --- señales de papel (prendidas en todos: es lectura)
 	Granjas.calidad(int(ef.get("granjas", 2))) # --- proceso 109 --- granjas (los campos nuevos)

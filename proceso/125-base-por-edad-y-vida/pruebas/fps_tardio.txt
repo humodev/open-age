@@ -1,0 +1,21 @@
+[4v4 alto] FPS_PARTIDA minuto 40.3 · 797 unidades activas · 37 en pantalla · graficos alto · lod true · mediana 1.9 · min 1.6 · max 2.1
+[4v4 alto] FPS_CONTROL FALLA · mediana 1.9 · mínimo 20.0
+ronda 1: 2.1 fps · cuadro 482.36 ms (peor 998) · vista 33.14 · simulación 89.21 · render CPU 6.32 · GPU 458.42 ms · 3163 llamadas · 5786 mil triángulos
+ronda 2: 1.9 fps · cuadro 535.50 ms (peor 1264) · vista 18.07 · simulación 91.52 · render CPU 6.29 · GPU 442.26 ms · 3204 llamadas · 5660 mil triángulos
+ronda 3: 1.6 fps · cuadro 625.75 ms (peor 2279) · vista 20.99 · simulación 95.02 · render CPU 6.37 · GPU 456.19 ms · 3115 llamadas · 4508 mil triángulos
+[4v4 bajo] FPS_PARTIDA minuto 40.3 · 795 unidades activas · 32 en pantalla · graficos bajo · lod true · mediana 8.7 · min 8.5 · max 10.0
+[4v4 bajo] FPS_CONTROL FALLA · mediana 8.7 · mínimo 26.0
+ronda 1: 10.0 fps · cuadro 100.44 ms (peor 634) · vista 20.26 · simulación 59.33 · render CPU 5.84 · GPU 63.07 ms · 2271 llamadas · 2086 mil triángulos
+ronda 2: 8.7 fps · cuadro 115.43 ms (peor 725) · vista 18.32 · simulación 65.35 · render CPU 6.61 · GPU 71.77 ms · 2285 llamadas · 1829 mil triángulos
+ronda 3: 8.5 fps · cuadro 118.00 ms (peor 970) · vista 17.68 · simulación 55.46 · render CPU 7.76 · GPU 61.25 ms · 2267 llamadas · 1644 mil triángulos
+[ffa8 alto] FPS_PARTIDA minuto 40.3 · 1312 unidades activas · 48 en pantalla · graficos alto · lod true · mediana 2.1 · min 1.8 · max 2.4
+[ffa8 alto] FPS_CONTROL FALLA · mediana 2.1 · mínimo 20.0
+ronda 1: 2.4 fps · cuadro 409.54 ms (peor 582) · vista 38.90 · simulación 150.35 · render CPU 6.27 · GPU 405.07 ms · 2524 llamadas · 1604 mil triángulos
+ronda 2: 2.1 fps · cuadro 470.76 ms (peor 1494) · vista 41.22 · simulación 146.14 · render CPU 5.83 · GPU 395.43 ms · 2491 llamadas · 1571 mil triángulos
+ronda 3: 1.8 fps · cuadro 552.29 ms (peor 4496) · vista 33.23 · simulación 152.56 · render CPU 6.71 · GPU 380.28 ms · 2511 llamadas · 1543 mil triángulos
+[ffa8 bajo] FPS_PARTIDA minuto 40.3 · 1308 unidades activas · 51 en pantalla · graficos bajo · lod true · mediana 12.0 · min 11.1 · max 12.8
+[ffa8 bajo] FPS_CONTROL FALLA · mediana 12.0 · mínimo 26.0
+ronda 1: 11.1 fps · cuadro 90.37 ms (peor 1246) · vista 18.51 · simulación 59.52 · render CPU 5.77 · GPU 55.60 ms · 2239 llamadas · 1120 mil triángulos
+ronda 2: 12.0 fps · cuadro 83.51 ms (peor 682) · vista 16.46 · simulación 59.19 · render CPU 5.96 · GPU 54.67 ms · 2205 llamadas · 1067 mil triángulos
+ronda 3: 12.8 fps · cuadro 78.30 ms (peor 601) · vista 17.09 · simulación 59.14 · render CPU 5.60 · GPU 61.10 ms · 2213 llamadas · 1048 mil triángulos
+FPS_TARDIO: FALLA (4)

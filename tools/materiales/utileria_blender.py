@@ -168,6 +168,104 @@ def hecho(tipo):
         for s in (-1, 1):
             obs.append(cil(0.38, 0.07, (0.0, s * 0.36, 0.38), rot=(math.pi / 2, 0, 0), seg=14))
         obs.append(cil(0.04, 1.3, (1.05, 0, 0.5), rot=(0, math.pi / 2 - 0.15, 0), seg=6))
+    # --- proceso/125 --- lo que se suma con la edad: puestos, ropa tendida, secaderos, cercos de piedra,
+    # leña atada, fardos, mantas al sol, hamacas y el telar mapuche (witral).
+    elif tipo == "puesto":
+        for x in (-0.55, 0.55):
+            for y in (-0.3, 0.3):
+                obs.append(cil(0.035, 0.95 if y < 0 else 0.8, (x, y, (0.95 if y < 0 else 0.8) / 2), seg=6))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.45))
+        t = bpy.context.active_object
+        t.scale = (1.15, 0.6, 0.05)
+        obs.append(t)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.9))
+        r = bpy.context.active_object
+        r.scale = (1.3, 0.8, 0.03)
+        r.rotation_euler = (0.25, 0, 0)
+        obs.append(r)
+        for i in range(5):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.09, location=(-0.4 + i * 0.2, rnd.uniform(-0.1, 0.1), 0.52))
+            obs.append(bpy.context.active_object)
+    elif tipo == "tendedero":
+        for x in (-0.65, 0.65):
+            obs.append(cil(0.03, 1.0, (x, 0, 0.5), seg=6))
+        obs.append(cil(0.008, 1.3, (0, 0, 0.95), rot=(0, math.pi / 2, 0), seg=4))
+        for i, x in enumerate((-0.38, 0.0, 0.36)):
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(x, 0, 0.95 - 0.2 - 0.04 * i))
+            c = bpy.context.active_object
+            c.scale = (0.28, 0.015, 0.4 + 0.08 * i)
+            c.rotation_euler = (rnd.uniform(-0.1, 0.1), 0, 0)
+            obs.append(c)
+    elif tipo == "secadero":
+        for x in (-0.5, 0.5):
+            obs.append(cil(0.025, 0.95, (x, -0.12, 0.45), rot=(0.25, 0, 0), seg=5))
+            obs.append(cil(0.025, 0.95, (x, 0.12, 0.45), rot=(-0.25, 0, 0), seg=5))
+        for z in (0.55, 0.8):
+            obs.append(cil(0.02, 1.1, (0, 0, z), rot=(0, math.pi / 2, 0), seg=5))
+        for i in range(7):
+            x = -0.42 + i * 0.14
+            for z in (0.55, 0.8):
+                if rnd.random() < 0.75:
+                    obs.append(cil(0.035, 0.18, (x, 0, z - 0.1), seg=5, r2=0.015))
+    elif tipo == "cerco_piedra":
+        for i in range(12):
+            for f in range(2):
+                bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.09, location=(i * 0.12 - 0.66 + f * 0.05, rnd.uniform(-0.02, 0.02), 0.07 + f * 0.13))
+                o = bpy.context.active_object
+                o.scale = (rnd.uniform(0.9, 1.3), rnd.uniform(0.8, 1.1), rnd.uniform(0.6, 0.85))
+                obs.append(o)
+    elif tipo == "lena_atado":
+        for i in range(9):
+            a = i / 9.0 * math.tau
+            obs.append(cil(0.04 + rnd.uniform(-0.01, 0.01), 0.9, (math.cos(a) * 0.09, math.sin(a) * 0.09, 0.45), rot=(rnd.uniform(-0.06, 0.06), rnd.uniform(-0.06, 0.06), 0), seg=5))
+        for z in (0.25, 0.65):
+            obs.append(cil(0.15, 0.04, (0, 0, z), seg=10))
+    elif tipo == "fardo":
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.25))
+        o = bpy.context.active_object
+        o.scale = (0.9, 0.55, 0.5)
+        bpy.ops.object.modifier_add(type="BEVEL")
+        o.modifiers[-1].width = 0.08
+        o.modifiers[-1].segments = 2
+        bpy.ops.object.modifier_apply(modifier=o.modifiers[-1].name)
+        obs.append(o)
+        for x in (-0.25, 0.25):
+            obs.append(cil(0.29, 0.03, (x, 0, 0.25), rot=(0, math.pi / 2, 0), seg=10))
+    elif tipo == "manta":
+        for i in range(4):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.08, location=(-0.4 + i * 0.27, rnd.uniform(-0.2, 0.2), 0.05))
+            obs.append(bpy.context.active_object)
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=8, y_subdivisions=6, size=1, location=(0, 0, 0.09))
+        g = bpy.context.active_object
+        g.scale = (1.0, 0.7, 1)
+        for v in g.data.vertices:
+            v.co.z += rnd.uniform(-0.02, 0.03)
+        bpy.ops.object.modifier_add(type="SOLIDIFY")
+        g.modifiers[-1].thickness = 0.02
+        bpy.ops.object.modifier_apply(modifier=g.modifiers[-1].name)
+        obs.append(g)
+    elif tipo == "hamaca":
+        for x in (-0.7, 0.7):
+            obs.append(cil(0.04, 1.0, (x, 0, 0.5), seg=6))
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=12, y_subdivisions=3, size=1, location=(0, 0, 0))
+        g = bpy.context.active_object
+        g.scale = (1.3, 0.4, 1)
+        bpy.ops.object.transform_apply(scale=True)
+        for v in g.data.vertices:
+            v.co.z = 0.75 - 0.35 * (1.0 - (v.co.x / 0.65) ** 2) + abs(v.co.y) * 0.4
+        bpy.ops.object.modifier_add(type="SOLIDIFY")
+        g.modifiers[-1].thickness = 0.02
+        bpy.ops.object.modifier_apply(modifier=g.modifiers[-1].name)
+        obs.append(g)
+    elif tipo == "telar":
+        for x in (-0.45, 0.45):
+            obs.append(cil(0.035, 1.2, (x, 0, 0.6), seg=6))
+        for z in (0.15, 1.1):
+            obs.append(cil(0.03, 1.0, (0, 0, z), rot=(0, math.pi / 2, 0), seg=6))
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.55))
+        c = bpy.context.active_object
+        c.scale = (0.8, 0.02, 0.7)
+        obs.append(c)
     else:
         raise KeyError(tipo)
     o = unir(obs)

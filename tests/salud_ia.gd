@@ -4,6 +4,7 @@ extends SceneTree
 ## (sin mercado, sin una función, sin ejército, recursos parados). Los umbrales son de la
 ## prueba, no de balance.
 ## Uso: godot --headless --path . -s tests/salud_ia.gd [-- --terreno=monte --bioma=atlantico]
+##   [--semilla=901] (--- megaazar, proceso/123 --- otra tirada del Megaazar)
 
 const PAIRS := [["tawantinsuyu", "mapuches"], ["guaranies", "etiopia"], ["palmares", "ayutthaya"]]
 const AGE2_MAX_S := 630 # edad II antes de las 10:30 (hitos de 190 s: +65 s de obra con 4 constructores, proceso/24 paso 2)
@@ -18,14 +19,19 @@ func _init() -> void:
 	# --- mapas con pregunta --- (proceso/92) --terreno=pampa (y --bioma=) mira la IA en otro mapa.
 	var terreno := "llano"
 	var bioma := ""
+	var semilla := 901
 	for x in OS.get_cmdline_user_args():
+		if x.begins_with("--semilla="):
+			semilla = int(x.split("=")[1])
 		if x.begins_with("--terreno="):
 			terreno = x.split("=")[1]
 		elif x.begins_with("--bioma="):
 			bioma = x.split("=")[1]
 	print("mapa: ", terreno, (" · " + bioma) if bioma != "" else "")
 	for pair in PAIRS:
-		var s := Sim.new(901, 2, null, {"civs": pair, "terreno": terreno, "bioma": bioma})
+		var s := Sim.new(semilla, 2, null, {"civs": pair, "terreno": terreno, "bioma": bioma})
+		if not s.mega.is_empty():
+			print("  ", s.mega["texto"])
 		s.ais = [SimAI.new(s, 0), SimAI.new(s, 1)]
 		var age2 := [-1, -1]
 		var funcs := [{}, {}]

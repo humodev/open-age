@@ -19,6 +19,29 @@
   "inca": "pukara", "redonda": "cresta", "guarani": "mangrullo", "mapuche": "mangrullo", "palmares": "mangrullo",
   "etiopia": "amba", "ayutthaya": "fortin_rio", "azotea": "jugol", "fuerte": "almenada"
  },
+ "_doc_plazas": "--- proceso/125-base-por-edad-y-vida --- La plaza alrededor del centro (y de la capital) por pueblo y por edad: una calcomanía sobre el suelo (no pinta los edificios) con la textura del tipo (tools/plazas.py → assets/generados/plazas). tipos: patron (voronoi, espina o liso), celdas (piedras por lado), junta, relieve, borde (ancho del borde que se apaga), alfa. civs.<pueblo>.<edad>: {tipo, color (el tono del pueblo), sale_cm (cuánto pasa de la huella)}; la edad más alta que no pase la del dueño manda. Reglas de los historiadores (proceso/125 §2): en los Andes las calles y los patios de las kanchas del Estado eran de losas (Ollantaytambo, Machu Picchu), pero la gran plaza del Cusco era de tierra con arena traída de la costa: losas alrededor del centro, no una plaza enlosada entera; en Gondar, patios empedrados de piedra con cal; en Ayutthaya, patios de ladrillo en los recintos del rey y los wat; guaraníes, mapuches y Palmares: tierra barrida y apisonada (la plaza de la aldea guaraní, el paliwe, el terreiro), nunca empedrado [verificar con fichas].",
+ "plazas": {
+  "tipos": {
+   "lajas": {"patron": "voronoi", "celdas": 13, "estirar": 1.25, "junta": 0.1, "relieve": 6.0, "borde": 0.35, "alfa": 0.85, "semilla": 11},
+   "empedrado": {"patron": "voronoi", "celdas": 30, "junta": 0.14, "relieve": 7.0, "borde": 0.3, "alfa": 0.95, "semilla": 12},
+   "ladrillo": {"patron": "espina", "celdas": 22, "relieve": 4.0, "borde": 0.3, "alfa": 0.95, "semilla": 13},
+   "barrida": {"patron": "liso", "relieve": 1.5, "borde": 0.5, "alfa": 0.6, "semilla": 14}
+  },
+  "civs": {
+   "tawantinsuyu": {"3": {"tipo": "lajas", "color": "#968d7f", "sale_cm": 130}, "4": {"tipo": "lajas", "color": "#8f877a", "sale_cm": 210}},
+   "chankas": {"4": {"tipo": "lajas", "color": "#b0a693", "sale_cm": 150}},
+   "etiopia": {"3": {"tipo": "barrida", "color": "#c7ad8a", "sale_cm": 150}, "4": {"tipo": "empedrado", "color": "#9a9284", "sale_cm": 210}},
+   "adal": {"4": {"tipo": "empedrado", "color": "#cfc3a8", "sale_cm": 170}},
+   "ayutthaya": {"3": {"tipo": "ladrillo", "color": "#c98a68", "sale_cm": 130}, "4": {"tipo": "ladrillo", "color": "#c28565", "sale_cm": 210}},
+   "birmanos": {"4": {"tipo": "ladrillo", "color": "#b87a5c", "sale_cm": 170}},
+   "guaranies": {"2": {"tipo": "barrida", "color": "#cdb28e", "sale_cm": 140}, "4": {"tipo": "barrida", "color": "#d3ba96", "sale_cm": 240}},
+   "tupies": {"3": {"tipo": "barrida", "color": "#cdb28e", "sale_cm": 160}},
+   "mapuches": {"3": {"tipo": "barrida", "color": "#bfa889", "sale_cm": 150}, "4": {"tipo": "barrida", "color": "#c4ad8d", "sale_cm": 220}},
+   "palmares": {"2": {"tipo": "barrida", "color": "#c39f7c", "sale_cm": 140}, "4": {"tipo": "barrida", "color": "#c8a682", "sale_cm": 230}},
+   "castilla": {"4": {"tipo": "empedrado", "color": "#b5ada0", "sale_cm": 180}},
+   "portugal": {"4": {"tipo": "empedrado", "color": "#b8b0a2", "sale_cm": 180}}
+  }
+ },
  "formas": {
   "redonda": {
    "obra_material": ["piedra", "paja"],

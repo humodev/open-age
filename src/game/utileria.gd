@@ -89,22 +89,53 @@ static func lista(tipo: String, civ: String) -> Array:
 	return out
 
 
+## --- proceso/125 --- Lo que se suma con la edad (de la II a `edad`, en orden): por_edad del papel y
+## del pueblo, con sus reglas de cambiar y quitar.
+static func lista_edad(tipo: String, civ: String, edad: int) -> Array:
+	var c := cfg()
+	var pe: Dictionary = c.get("por_edad", {})
+	var pp: Dictionary = (c.get("por_pueblo", {}) as Dictionary).get(civ, {})
+	var cambiar: Dictionary = pp.get("cambiar", {})
+	var quitar: Array = pp.get("quitar", [])
+	var out := []
+	for ed in range(2, edad + 1):
+		var items: Array = ((pe.get(str(ed), {}) as Dictionary).get(tipo, []) as Array).duplicate()
+		for it: Array in (pp.get("por_edad", {}) as Dictionary).get(str(ed), []):
+			if str(it[0]) == tipo:
+				items.append([it[1], it[2]])
+		for it: Array in items:
+			var nombre := str(cambiar.get(str(it[0]), str(it[0])))
+			if nombre in quitar:
+				continue
+			for i in int(it[1]):
+				out.append(nombre)
+	return out
+
+
 ## Viste el edificio `e` (ya puesto en `root`): agrega la malla de su utilería.
-static func vestir(root: Node3D, e: SimEntity, civ: String) -> void:
+## --- proceso/125 --- `edad`: la del dueño; lo de su edad se suma en un segundo anillo (por_edad) y
+## el edificio se rehace al subir (WorldView._build_struct).
+static func vestir(root: Node3D, e: SimEntity, civ: String, edad := 1) -> void:
 	var c := cfg()
 	if nivel <= 0 or not bool(c.get("activo", true)) or not Ambiente.realismo_on:
 		return
 	if e.def.get("sagrado", false) or e.def.get("transitable", false):
 		return
 	var nombres := lista(e.type, civ)
-	if nombres.is_empty() or not _cargar():
+	var extra := lista_edad(e.type, civ, edad)
+	if (nombres.is_empty() and extra.is_empty()) or not _cargar():
 		return
 	var tope: Array = c.get("por_nivel", [3, 6, 10])
 	var n := mini(nombres.size(), int(tope[clampi(nivel - 1, 0, tope.size() - 1)]))
+	var pne: Array = c.get("por_nivel_edad", [])
+	var n_ed := 0
+	if not pne.is_empty():
+		var fila: Array = pne[clampi(nivel - 1, 0, pne.size() - 1)]
+		n_ed = clampi(int(fila[clampi(edad - 1, 0, fila.size() - 1)]) - n, 0, extra.size())
 	var variante := posmod(e.id * 7919, VARIANTES)
-	var clave := "%s|%s|%d|%d|%d|%d" % [civ, e.type, e.w, e.h, variante, n]
+	var clave := "%s|%s|%d|%d|%d|%d|%d" % [civ, e.type, e.w, e.h, variante, n, n_ed]
 	if not _mallas.has(clave):
-		_mallas[clave] = _armar(nombres.slice(0, n), e.w, e.h, hash(clave))
+		_mallas[clave] = _armar(nombres.slice(0, n), e.w, e.h, hash(clave), extra.slice(0, n_ed))
 	var malla: ArrayMesh = _mallas[clave]
 	if malla == null:
 		return
@@ -121,10 +152,13 @@ static func vestir(root: Node3D, e: SimEntity, civ: String) -> void:
 
 
 ## Una malla con todas las piezas alrededor de una huella de w × h casillas (centro en 0).
-static func _armar(nombres: Array, w: int, h: int, semilla: int) -> ArrayMesh:
+static func _armar(nombres: Array, w: int, h: int, semilla: int, de_edad: Array = []) -> ArrayMesh:
 	var c := cfg()
 	var defs: Dictionary = c.get("piezas", {})
-	var fuera: Array = c.get("fuera_cm", [-20, 45])
+	var fuera_base: Array = c.get("fuera_cm", [-20, 45])
+	var fuera := fuera_base
+	var n_base := nombres.size()
+	nombres = nombres + de_edad
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semilla
 	var hw := w / 2.0 - CivMeshes.margin()
@@ -134,14 +168,17 @@ static func _armar(nombres: Array, w: int, h: int, semilla: int) -> ArrayMesh:
 	var vn := PackedVector3Array()
 	var vu := PackedVector2Array()
 	var vc := PackedColorArray()
-	for nombre: String in nombres:
+	for idx in nombres.size():
+		var nombre: String = nombres[idx]
+		fuera = fuera_base if idx < n_base else (c.get("fuera_edad_cm", fuera_base) as Array) # --- proceso/125 ---
 		if not _piezas.has(nombre) or not defs.has(nombre):
 			continue
 		var d: Dictionary = defs[nombre]
 		var tam := float(d.get("tam", 0.4))
 		var r := tam * 0.5
 		var lugar := Vector2.INF
-		for intento in 12:
+		var lado_ok := 0
+		for intento in 16:
 			# Un lado de la huella al azar (más largo, más probable) y un punto a lo largo.
 			var lado := rng.randi_range(0, 3)
 			var largo := (hw if lado < 2 else hh) * 2.0
@@ -160,11 +197,14 @@ static func _armar(nombres: Array, w: int, h: int, semilla: int) -> ArrayMesh:
 					break
 			if libre:
 				lugar = p
+				lado_ok = lado
 				break
 		if lugar == Vector2.INF:
 			continue
 		puestos.append([lugar, r])
 		var giro := rng.randf() * TAU if bool(c.get("giro_azar", true)) else 0.0
+		if bool(d.get("alinear", false)): # --- proceso/125 --- cercos, puestos y cuerdas, paralelos al lado
+			giro = (0.0 if lado_ok < 2 else PI * 0.5) + rng.randf_range(-0.15, 0.15)
 		var col := Color(String(d.get("color", "ffffff")))
 		var b := rng.randf_range(0.88, 1.05)
 		col = Color(col.r * b, col.g * b, col.b * b)
