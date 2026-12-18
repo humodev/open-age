@@ -441,8 +441,8 @@ func _explain() -> void:
 				by_sites = true
 		var mine := not sim.enemies(me, real)
 		var who := _winner_name(real) # --- equipos ronda 3 ---
-		if sim.end_reason == "rendicion": # --- 4q --- la IA fácil abandona
-			_why = "Ganaste: %s se rindió después de perder sus edificios con tu tropa en su base." % _rival_name_for(real, me) if mine else "Te rendiste."
+		if sim.end_reason == "rendicion": # --- 4q --- la IA abandona (proceso/122: también cuando no ve manera de volver)
+			_why = "Ganaste: %s se rindió («GG»): no veía manera de volver." % _rival_name_for(real, me) if mine else "Te rendiste."
 		elif by_sites:
 			_why = ("Ganaste por sitios sagrados: los tuviste todos durante %s." if mine else "Perdiste por sitios sagrados: %s los tuvo todos durante %s seguidos.") % ([C.fmt_time(win_ms / 1000)] if mine else [who, C.fmt_time(win_ms / 1000)])
 		elif sim._opts.get("hitos_sin_victoria", false):

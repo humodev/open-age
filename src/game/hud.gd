@@ -804,9 +804,9 @@ func on_events(events: Array) -> void:
 			"tributo":
 				if int(ev["a"]) == local:
 					notify("Tributo de %s: %d de %s" % [Palette.team_name(int(ev["de"])), int(ev["n"]), ev["recurso"]], -1.0, "info")
-			"rendicion": # --- 4q --- la IA fácil abandona
+			"rendicion": # --- 4q --- la IA abandona; --- proceso/122 --- con el «GG» del jugador que se va
 				if pid != local:
-					notify("%s se rinde" % Palette.team_name(pid), -1.0, "hito")
+					notify("%s: «GG». Se rinde: no ve manera de volver" % Palette.team_name(pid) if str(ev.get("causa", "")) == "poder" else "%s: «GG». Se rinde" % Palette.team_name(pid), -1.0, "hito")
 			# --- paso 7 --- La maravilla: todos se enteran, con el lugar (docs/diseno/27, §4.1).
 			"maravilla_obra", "maravilla", "maravilla_cae", "maravilla_sitiada", "inundacion":
 				_wonder_notice(ev)

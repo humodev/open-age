@@ -1,0 +1,6 @@
+etiopia por duración: {'25-35': '5/12', '35-45': '6/27', '45+': '9/15', '<25': '3/6'}
+etiopia por rival: {'ayutthaya': '0/12', 'guaranies': '7/12', 'mapuches': '4/12', 'palmares': '4/12', 'tawantinsuyu': '8/12'}
+etiopia adelante en el puntaje al minuto 30: 22 de 47 que llegan; de esas gana 15
+etiopia por duración: {'25-35': '27/59', '<25': '1/1'}
+etiopia por rival: {'ayutthaya': '2/12', 'guaranies': '7/12', 'mapuches': '4/12', 'palmares': '9/12', 'tawantinsuyu': '6/12'}
+etiopia adelante en el puntaje al minuto 30: 23 de 52 que llegan; de esas gana 23

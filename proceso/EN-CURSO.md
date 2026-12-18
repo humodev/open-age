@@ -2,6 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
+**Última actualización:** 2026-12-18 (122 terminada: rendirse y torneos sin reloj)
 **Última actualización:** 2026-12-18 (123 terminada: Megaazar)
 **Última actualización:** 2026-12-18 (124 terminada)
 **Última actualización:** 2026-12-18 (120 terminada)
@@ -16,10 +17,12 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 | Etapa | Equipo | Estado |
 |---|---|---|
-| 122 · Rendirse | IA y balance | Toda IA se rinde cuando no ve vuelta, comparando el **poder** del ejército (mejoras, edad, contadores) y no su tamaño, sostenido varios minutos; con personalidad por estilo y «GG» contra el jugador. Torneos de medición sin reloj (C-162 c); medir cuántas terminan por rendición y cuánto duran, contra el AoE4 |
+| 124 · Efectos de batalla | Efectos | Ítem 6 de la brecha AAA: estela de flechas, arco de piedras, polvo de la carga y del choque, humo de pólvora, astillas del asedio, columna de humo visible de lejos, salpicaduras en los vados |
 | 125 · Base por edad y vida | Arte e historiadores | Ítems 9 y 11: la base más rica en la III–IV (materiales, plazas empedradas, utilería que se suma, más estandartes) y vida ambiente (bandadas, humo de fogones, aves de corral y perros, polvo con viento) |
 
 ## Terminadas hoy
+
+- **122 · Rendirse** ([carpeta](122-rendirse/README.md), D-044, rama `worktree-agent-a7092a985c32b5081`): toda IA se rinde cuando no ve manera de volver, comparando **poder** (ejército por costo y calidad contra la mezcla rival, economía, edad) y no tamaño, sostenido 3 minutos; aguante por estilo (rush 140 %, boom 75 %), en equipo solo con el equipo perdido, «GG» contra el jugador. Torneos de medición sin reloj (C-162 c), tope de 90 aparte. Normal: rendición 95 %, mediana 36:50, remontadas 25 → 33 %, pueblos 38–57 % (Etiopía 38, R8). Expertos: rendición 82 %, mediana 32:00, estilos 27–60 %, guaraníes 67 % (18 partidas), remontadas 36 → 40 %. Hash igual (2450488439). Lista para fusionar.
 
 - **125 · Base por edad y vida ambiente** ([carpeta](125-base-por-edad-y-vida/README.md)), rama `worktree-agent-ac1aff958a1f6b731`: materiales, plazas, utilería y estandartes que crecen por edad en los seis pueblos (reglas de los historiadores en §2), y la vida ambiente (bandadas, humo, corral, polvo, aleteo). Hash igual. Falta: `tests/fps_tardio.sh` con la GPU libre (hoy la ocupaba el AoE4).
 - **123 · Megaazar** ([carpeta](123-megaazar/README.md), D-043, C-165): Megaazar y Megaazar de tierra, recetas sorteadas con la semilla (centro, agua, relieve, monte, peñas, lagunas, recursos, bioma) que se prueban antes de ponerse y se vuelven a sortear si no son justas; la receta se lee al arrancar y en el resumen. 600 tiradas validadas (2 a 8 jugadores), hoja de 24. Hash igual (2450488439). Rama `worktree-agent-aa5ea314731507f1e`. Falta fusionar.

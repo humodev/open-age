@@ -1,0 +1,26 @@
+=== final_normal.jsonl.gz · 180 partidas
+  ayutthaya      52 % (31/60)  [cerro 50 · pampa 65 · vados 40]  II 5:36  ald5/8 17.0/22.0  ej5/8 4.5/10.5
+  etiopia        47 % (28/60)  [cerro 35 · pampa 65 · vados 40]  II 5:09  ald5/8 21.0/26.0  ej5/8 3.0/7.0
+  guaranies      45 % (27/60)  [cerro 30 · pampa 30 · vados 75]  II 5:14  ald5/8 21.0/27.0  ej5/8 0.0/4.5
+  mapuches       47 % (28/60)  [cerro 45 · pampa 50 · vados 45]  II 5:17  ald5/8 21.0/25.0  ej5/8 5.0/6.0
+  palmares       50 % (30/60)  [cerro 65 · pampa 40 · vados 45]  II 5:17  ald5/8 11.0/19.0  ej5/8 5.0/8.5
+  tawantinsuyu   60 % (36/60)  [cerro 75 · pampa 50 · vados 55]  II 4:44  ald5/8 24.0/30.0  ej5/8 8.0/6.0
+  estilo ia_normal    50 % (180/360)
+  hito ayutthaya/kraal_real     50 % (12/24)
+  hito ayutthaya/wat            54 % (19/35)
+  más ejército  85 % (150/176) · más edad  90 % (114/126) · remontadas  25 % (43/175)
+  II 5:14 (4:55–5:32) · III 16:27 · IV 25:02 · 1.ª escaramuza 5:34 · 1.ª grande 12:55 · decide 22:38
+  ald5/8 20.0/25.0 · ej5/8 4.0/7.0 · finales {'reloj': 142, 'sitios': 18, 'conquista': 18, 'rendicion': 2} · IDE plan 0.798
+=== final_normal.jsonl.gz · 180 partidas
+  ayutthaya      55 % (33/60)  [cerro 50 · pampa 65 · vados 50]  II 5:36  ald5/8 17.0/22.0  ej5/8 4.5/10.5
+  etiopia        38 % (23/60)  [cerro 30 · pampa 55 · vados 30]  II 5:09  ald5/8 21.0/26.0  ej5/8 3.0/7.0
+  guaranies      53 % (32/60)  [cerro 45 · pampa 40 · vados 75]  II 5:14  ald5/8 21.0/27.0  ej5/8 0.0/4.5
+  mapuches       42 % (25/60)  [cerro 35 · pampa 50 · vados 40]  II 5:17  ald5/8 21.0/25.0  ej5/8 5.0/6.0
+  palmares       57 % (34/60)  [cerro 70 · pampa 45 · vados 55]  II 5:17  ald5/8 11.0/19.0  ej5/8 5.0/8.5
+  tawantinsuyu   55 % (33/60)  [cerro 70 · pampa 45 · vados 50]  II 4:44  ald5/8 24.0/30.0  ej5/8 8.0/6.0
+  estilo ia_normal    50 % (180/360)
+  hito ayutthaya/kraal_real     62 % (15/24)
+  hito ayutthaya/wat            51 % (18/35)
+  más ejército  95 % (170/179) · más edad  97 % (100/103) · remontadas  33 % (54/164)
+  II 5:14 (4:55–5:32) · III 16:25 · IV 26:49 · 1.ª escaramuza 5:34 · 1.ª grande 12:59 · decide 28:48
+  ald5/8 20.0/25.0 · ej5/8 4.0/7.0 · finales {'rendicion': 171, 'sitios': 3, 'conquista': 6} · IDE plan 0.774

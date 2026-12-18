@@ -25,6 +25,7 @@ var _peleas: Array = []
 var _cap: Array = [null, null] # centro inicial de cada uno (para zonas y para «llega»)
 var _centros_vistos: Array = [{}, {}]
 var _st: Array = []
+var _ing_prev: Array = [0, 0] # --- proceso/122 --- ingreso acumulado al minuto anterior
 
 
 func _init(sim: Sim, meta: Dictionary) -> void:
@@ -35,7 +36,8 @@ func _init(sim: Sim, meta: Dictionary) -> void:
 	_plan = cfg.get("plan", {})
 	rec = {"v": 1, "fuente": str(meta.get("fuente", "")), "nivel": str(meta.get("nivel", "")),
 		"semilla": int(meta.get("semilla", 0)), "terreno": s.terrain, "bioma": str(s.biome) if str(s.biome) != "" else str(meta.get("bioma", s.terrain)),
-		"civs": meta.get("civs", []), "estilos": meta.get("estilos", ["", ""]), "minutos_max": int(meta.get("minutos", 0))}
+		"civs": meta.get("civs", []), "estilos": meta.get("estilos", ["", ""]), "minutos_max": int(meta.get("minutos", 0)),
+		"reloj": bool(meta.get("reloj", true))} # --- proceso/122 --- sin reloj, minutos_max es el tope de seguridad
 	var j := []
 	for pid in 2:
 		j.append({"civ": str(rec["civs"][pid]) if pid < (rec["civs"] as Array).size() else "",
@@ -44,7 +46,7 @@ func _init(sim: Sim, meta: Dictionary) -> void:
 			"expansiones": [], "sitios_s": 0, "sitios_primero_s": -1,
 			"maravilla": {"inicio_s": -1, "terminada_s": -1, "cae_s": -1},
 			"llega_s": -1, "muralla_max": 0, "torres_max": 0, "aldeanos_que_mato": 0, "soldados_que_mato": 0,
-			"incursiones": 0, "aldeanos_en_incursiones": 0})
+			"incursiones": 0, "aldeanos_en_incursiones": 0, "poder": [], "poder_ejercito": [], "ingreso_min": []})
 		_st.append({"muralla0": -1, "mezcla": {}, "muralla_al": -1, "torres_al": -1})
 	rec["j"] = j
 
@@ -62,6 +64,8 @@ func paso() -> void:
 		var k := str(ev.get("t", ""))
 		if k == "died":
 			_muerte(ev)
+		elif k == "rendicion" and int(ev.get("player", -1)) in [0, 1]: # --- proceso/122 ---
+			rec["rendicion"] = {"player": int(ev["player"]), "causa": str(ev.get("causa", "")), "s": _seg(t)}
 		elif k == "maravilla_cae" and int(ev.get("player", -1)) in [0, 1]:
 			var mv: Dictionary = rec["j"][int(ev["player"])]["maravilla"]
 			if int(mv["cae_s"]) < 0:
@@ -263,6 +267,29 @@ func _muestra(t: int) -> void:
 			j["ejercito"].append(c["ejercito"].duplicate())
 			j["aldeanos"].append(c["aldeanos"])
 			j["puntaje"].append(s.score(pid))
+	if minuto: # --- proceso/122 --- el poder de cada uno (SimAIRendicion.poder, el que mira la IA)
+		var pw := _poderes()
+		for pid in 2:
+			var j: Dictionary = rec["j"][pid]
+			j["poder"].append(int(pw[pid]["total"]))
+			j["poder_ejercito"].append(int(pw[pid]["ejercito"]))
+			j["ingreso_min"].append(int(pw[pid]["ingreso"]))
+
+
+## --- proceso/122 --- Poder de los dos jugadores (ejército contra la tropa del otro, ingreso del último
+## minuto y edad), con la misma cuenta con que la IA decide rendirse.
+func _poderes() -> Array:
+	var c: Dictionary = s.data.reglas.get("ia_rendicion", {})
+	var g := [SimAIRendicion.grupos(s, [0]), SimAIRendicion.grupos(s, [1])]
+	var out := []
+	for pid in 2:
+		var tot := SimAIRendicion.ingreso_total(s, pid)
+		var ing := tot - int(_ing_prev[pid])
+		_ing_prev[pid] = tot
+		var pw := SimAIRendicion.poder(s, pid, g[pid], g[1 - pid], ing, c)
+		pw["ingreso"] = ing
+		out.append(pw)
+	return out
 
 
 ## Al terminar. ganador: -1 empate; como: end_reason de la Sim o «reloj» (gana el de más puntaje).
@@ -270,14 +297,17 @@ func cerrar(ganador: int = -2, como: String = "") -> Dictionary:
 	_cerrar_viejas(s.tick, true)
 	if ganador == -2:
 		ganador = s.winner
+		var al_corte := como # --- proceso/122 --- "tope" sin reloj (si no, «reloj»)
 		como = s.end_reason
 		if not s.game_over:
 			var a := s.score(0)
 			var b := s.score(1)
 			ganador = 0 if a > b else (1 if b > a else -1)
-			como = "reloj"
+			como = al_corte if al_corte != "" else "reloj"
 	rec["fin"] = {"ganador": ganador, "como": como, "s": _seg(s.tick), "edades": [int(s.players[0]["age"]), int(s.players[1]["age"])],
 		"puntaje": [s.score(0), s.score(1)]}
+	var pw := _poderes() # --- proceso/122 --- el poder al final («más poder gana»)
+	rec["fin"]["poder"] = [int(pw[0]["total"]), int(pw[1]["total"])]
 	rec["peleas"] = _peleas
 	for pid in 2:
 		var j: Dictionary = rec["j"][pid]

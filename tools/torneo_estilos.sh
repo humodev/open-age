@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Torneo de estilos en paralelo (proceso/35): reparte tools/torneo_estilos.gd en N procesos de K
 # hilos, junta las partidas (una línea JSON cada una) y escribe el resumen del nivel.
-# Uso: tools/torneo_estilos.sh NIVEL(experto|dia) CARPETA [MINUTOS=45] [POR_CRUCE=24] [PROCESOS=3] [HILOS=4]
+# Uso: tools/torneo_estilos.sh NIVEL(experto|dia) CARPETA [MINUTOS=0: sin reloj, tope de 90 (proceso/122)] [POR_CRUCE=24] [PROCESOS=3] [HILOS=4]
 # Sale: CARPETA/NIVEL.jsonl (partidas) y CARPETA/NIVEL-resumen.md (tablas).
 set -u
-nivel="$1"; dir="$2"; minutes="${3:-45}"; per="${4:-24}"; n="${5:-3}"; k="${6:-4}"
+nivel="$1"; dir="$2"; minutes="${3:-0}"; per="${4:-24}"; n="${5:-3}"; k="${6:-4}"
 mkdir -p "$dir"
 for ((i = 0; i < n; i++)); do
 	godot --headless --path . -s tools/torneo_estilos.gd -- --nivel="$nivel" --minutes="$minutes" --por="$per" \

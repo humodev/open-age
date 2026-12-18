@@ -1,0 +1,23 @@
+=== proceso/122-rendirse/registros/final_expertos.jsonl.gz (90 partidas, 90 decididas)
+Peleas en una base (gana el que ataca; valor perdido por pelea, atacante / defensor):
+  ataca el de adelante   10 a 20         29/133 = 22 %        648 / 364
+  ataca el de adelante   antes del 10    25/93 = 27 %         316 / 192
+  ataca el de adelante   después del 20  44/324 = 14 %       1726 / 799
+  ataca el de atrás      10 a 20         14/60 = 23 %         597 / 328
+  ataca el de atrás      antes del 10    12/55 = 22 %         336 / 189
+  ataca el de atrás      después del 20  7/208 = 3 %         1321 / 156
+El que pierde una pelea pierde (mediana) 120 % de la tropa con que empezó; el 80 % o más en 79 %
+Gana la pelea el lado en menor número: 264/979 = 27 %
+Gana la pelea el lado de más edad: 273/420 = 65 % · en menor número: 62/142 = 44 %
+El primero en la II gana la partida: 45/87 = 52 %
+El primero en la III gana la partida: 51/85 = 60 %
+Líder al minuto  5 gana: puntaje 51/90 = 57 % · ejército 34/82 = 41 % · aldeanos 45/80 = 56 %
+Líder al minuto  8 gana: puntaje 53/90 = 59 % · ejército 56/85 = 66 % · aldeanos 48/83 = 58 %
+Líder al minuto 10 gana: puntaje 56/89 = 63 % · ejército 56/85 = 66 % · aldeanos 52/88 = 59 %
+Líder al minuto 15 gana: puntaje 53/86 = 62 % · ejército 64/83 = 77 % · aldeanos 52/86 = 60 %
+Líder al minuto 20 gana: puntaje 55/83 = 66 % · ejército 66/83 = 80 % · aldeanos 54/83 = 65 %
+Remontadas por final: maravilla 1/3 = 33 %, rendicion 26/71 = 37 %, sitios 6/11 = 55 %, tope 1/1 = 100 %
+Primera pelea (mediana): 4:33
+Ejército por minuto (mediana): {3: 3.0, 4: 4.0, 5: 5.0, 6: 6.0, 8: 7.5, 10: 9.0}
+Oleadas frenadas por jugador: 0.1 · retiradas: 0.2
+
