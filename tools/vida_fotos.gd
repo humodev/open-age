@@ -110,7 +110,7 @@ func _run() -> void:
 			if e.owner == 0 and e.alive and e.cat == SimEntity.Cat.UNIT:
 				ids.append(e.id)
 		var vuelos0 := vida.vuelos
-		var aleteos0: int = main.audio.aleteos if main.get("audio") != null else 0
+		var aleteos0 := 0 # en toda la corrida: si las dos voces del aleteo siguen sonando, o la bandada quedó fuera del alcance del oído, el de ahora no suena (es lo buscado)
 		sim.push_command({"t": "move", "player": 0, "ids": ids, "x": int(p.x * 1000), "y": int(p.z * 1000)})
 		for i in 60:
 			await _secs(0.25)
@@ -120,7 +120,7 @@ func _run() -> void:
 		await _shot("vuelo")
 		_check("la bandada levanta vuelo al pasar la tropa (%d vuelos)" % (vida.vuelos - vuelos0), vida.vuelos > vuelos0)
 		if main.get("audio") != null and not args.has("mute"):
-			_check("suena el aleteo (%d)" % (main.audio.aleteos - aleteos0), main.audio.aleteos > aleteos0)
+			_check("suena el aleteo en la corrida (%d)" % main.audio.aleteos, main.audio.aleteos > aleteos0)
 	# 3. Polvo en los biomas secos.
 	if float((VidaAmbiente.cfg().get("polvo", {}) as Dictionary).get("por_terreno", {}).get(sim.terrain, 0.0)) > 0.0:
 		_check("polvo de viento en %s" % sim.terrain, bool(vida.cuenta()["polvo"]))

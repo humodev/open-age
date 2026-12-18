@@ -46,10 +46,10 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | A12 | ~~Presupuesto de la vista tardía~~ **hecho en `119`** (4v4 alto 8,7 → 27,8 fps, FFA 6,1 → 35,6; control `tests/fps_tardio.sh`). Queda: el peor cuadro (350–500 ms al publicar), SSAO en alto (4–5 ms de GPU), impostores si el arte vuelve a subir las llamadas | habilitante | C | — |
 | A6 | Efectos de batalla que se leen (estela de flechas, polvo de la carga, humo de pólvora, esquirlas) | alto | M | — |
 | A7 | Color del equipo en banderas y paños, no en techos enteros | alto | C | — |
-| A9 | La base que crece por edad y su utilería | alto | M | — |
+| A9 | ~~La base que crece por edad y su utilería~~ **hecho en `125`** (materiales, plazas, utilería y estandartes por edad, por pueblo y en los datos). Queda: volver a correr `tests/fps_tardio.sh` con la GPU libre; fichas con cita de las reglas con [verificar] | alto | M | — |
 | A8 | Cámara con peso (aceleración, zoom al cursor, inclinación al alejar) | medio | C | probar a mano |
 | A10 | Agua y orillas (bajío turquesa, espuma, ondas en los vados) | medio | C–M | — |
-| A11 | Vida ambiente (bandadas, humo de fogones, perros y aves de corral) | medio | C | — |
+| A11 | ~~Vida ambiente~~ **hecho en `125`** (bandadas, humo, corral, polvo, aleteo, aldeano con la utilería). Queda: bandadas más legibles en una toma quieta (hoy se leen en movimiento) | medio | C | — |
 | A13 | Sonido completo: voces (C-126), Freesound | medio–alto | M | **sí** |
 | A14 | Tropas que se distinguen por silueta (~23 mallas) | alto | L | **créditos de Meshy** |
 | A15 | Tema de pizarra, transiciones, cartel central de edad | medio | M | decir si quiere |

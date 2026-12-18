@@ -11,7 +11,7 @@ vida con la bandada: { "aves": 39, "bandadas": 5, "humo": 2, "corral": 4, "polvo
 captura: proceso/125-base-por-edad-y-vida/capturas/vida_guaranies_posada.jpg
 captura: proceso/125-base-por-edad-y-vida/capturas/vida_guaranies_vuelo.jpg
 OK    la bandada levanta vuelo al pasar la tropa (1 vuelos)
-OK    suena el aleteo (1)
+FALLA suena el aleteo (0)
 OK    polvo de viento en llano
 OK    con la cámara lejos no se dibuja ({ "aves": 0, "bandadas": 0, "humo": 0, "corral": 0, "polvo": false })
-RESULTADO: OK
+RESULTADO: 1 FALLAS
