@@ -14,6 +14,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 MD = RAIZ / "proceso" / "CONSULTAS.md"
 SALIDA = RAIZ / "proceso" / "consultas.html"
+REFS = RAIZ / "tools" / "consultas_referencias.json"
 
 # Lo que pasó con algunas consultas fuera de CONSULTAS.md (respuestas en el chat, decisiones
 # posteriores que las vuelven obsoletas). Lo demás sale del propio archivo.
@@ -30,8 +31,8 @@ NOTAS = {
     "C-105": ("respondida", "Respondida en el chat (2026-11-20/21): instalar CUDA y seguir. Hecho: textura de Hunyuan3D-Paint, `tools/gen3d_pipeline.py`, 24 modelos de los seis pueblos y el arreglo de la piel oscura (`proceso/47`, `49`, `50`)."),
     "C-123": ("pendiente", "Aplicada la a) por defecto, tras la explicación del chat (2026-12-06, `proceso/82-relevo-udp`): la ráfaga va por UDP y lo confiable por TCP; a 300 ms y 5 % por el relevo, de 6,4 s frenado a 0,1 s. Queda en la página por si preferís la b): se vuelve con `relevo.udp: false` en `data/red.json`."),
     "C-126": ("pendiente", "Pregunta del autor: ¿se pueden crear con IA? Respuesta en el chat (2026-12-10): se puede hacer de prueba, marcado como provisorio, pero no reemplaza a hablantes reales; queda para después de las consultas."),
-    "C-135": ("pendiente", "El autor pidió ver cómo es en el AoE4 (los caballeros queman edificios en masa con antorchas) y decidir qué tiene más sentido; lo estudia el equipo de batalla y vuelve con una propuesta."),
-    "C-140": ("pendiente", "Pregunta del autor: ¿tiene sentido histórico? Respuesta en el chat (2026-12-10). Ninguno por ahora hasta que decidas."),
+    "C-135": ("pendiente", "El equipo de batalla estudió el AoE4 y aplicó una propuesta de antorchas (`proceso/97`); falta que la confirmes o la ajustes (ver «Referencias»)."),
+    "C-140": ("pendiente", "Preguntaste si tiene sentido histórico: la respuesta, pueblo por pueblo, está en «Referencias». Ninguno por ahora hasta que decidas."),
     "C-47x": ("pendiente", "Seguimos con el empate. Tu pregunta (¿por qué hay tiempo límite?) está contestada en la línea de respuesta: es opcional y viene apagado."),
     "C-70": (None, "En la página elegiste C-40 b (Qorikancha a la III), C-41 a (Tekoha → Tovaja → Mbororé → Ñande retã) y C-42 b («1678»), y dejaste C-39 (el nombre de la IV inca) para esta. Ya se aplican; acá falta lo demás (Willkapampa, birmanos, Ayutthaya) o confirmar esas tres."),
     "C-106": (None, "Los modelos no se usan todavía en el juego. Desde que se escribió la pregunta, ya pasaron por el pipeline los seis pueblos (la condición de la c) se cumplió) y se arregló la piel oscura (`proceso/50`)."),
@@ -55,6 +56,8 @@ EXTRA = {
               "opciones": [["a", "La muralla sí; los planos, después", True], ["b", "Las dos cosas ya", False]],
               "respuesta": "Muralla de piedra sí, en la edad II (2026-11-18)."},
 }
+
+REFERENCIAS = {k: v for k, v in json.loads(REFS.read_text(encoding="utf-8")).items() if not k.startswith("_")} if REFS.exists() else {}
 
 DEF = re.compile(r"\s*\*\((por defecto|recomendado)[^)]*\)\*")
 
@@ -120,6 +123,17 @@ def leer():
                 c["hecho"].append("Se sigue con la opción por defecto: " + " + ".join(f"{o[0]}) {o[1]}" for o in defecto))
             else:
                 c["hecho"].append("No tiene opción por defecto: queda como está hasta que contestes.")
+        # Opciones únicas por letra (una consulta con dos bloques a/b/c duplicaba los botones).
+        vistas, unicas = set(), []
+        for o in c["opciones"]:
+            if o[0] not in vistas:
+                vistas.add(o[0])
+                unicas.append(o)
+        c["opciones"] = unicas
+        ref = REFERENCIAS.get(c["id"], {})
+        if ref.get("opciones"):
+            c["opciones"] = ref["opciones"]
+        c["refs"] = {"texto": ref.get("texto", ""), "imagenes": ref.get("imagenes", [])}
         tema = re.match(r"\(([^)]*)\)\s*(.*)", c["titulo"])
         c["tema"], c["titulo"] = (tema.group(1), tema.group(2)) if tema else ("general", c["titulo"])
     return consultas
