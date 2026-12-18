@@ -27,7 +27,7 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	while main.get("sim") == null or main.sim.tick < 10:
 		await process_frame
-	RtsCamera.peso = false # la toma con la inclinación de siempre
+	# (zoom 15: por debajo de camara.peso.inclinacion_desde, la inclinación es la de siempre; sin RtsCamera.peso para que corra también con el código de main)
 	main.cam.edge_pan = false
 	var sim: Sim = main.sim
 	sim.ais = []

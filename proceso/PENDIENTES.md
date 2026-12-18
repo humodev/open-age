@@ -47,8 +47,8 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | A6 | Efectos de batalla que se leen (estela de flechas, polvo de la carga, humo de pólvora, esquirlas) | alto | M | — |
 | A7 | Color del equipo en banderas y paños, no en techos enteros | alto | C | — |
 | A9 | La base que crece por edad y su utilería | alto | M | — |
-| A8 | Cámara con peso (aceleración, zoom al cursor, inclinación al alejar) | medio | C | probar a mano |
-| A10 | Agua y orillas (bajío turquesa, espuma, ondas en los vados) | medio | C–M | — |
+| A8 | ~~Cámara con peso~~ **hecho en `126`** (aceleración y frenado, zoom al cursor, inclinación al alejar, vista panorámica, doble Espacio, seguir con I, «Suavizado de cámara» en Opciones). Queda: que el autor la pruebe a mano | medio | C | probar a mano |
+| A10 | ~~Agua y orillas~~ **hecho en `126`** (bajío por bioma, espuma que respira, anillos en los vados, nenúfares y juncos densos, arena mojada o barro, reflejos por preset). Queda: nenúfares en los brazos quietos del delta (hoy toda el agua del delta es corriente) | medio | C–M | — |
 | A11 | Vida ambiente (bandadas, humo de fogones, perros y aves de corral) | medio | C | — |
 | A13 | Sonido completo: voces (C-126), Freesound | medio–alto | M | **sí** |
 | A14 | Tropas que se distinguen por silueta (~23 mallas) | alto | L | **créditos de Meshy** |

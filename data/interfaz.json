@@ -42,7 +42,7 @@
       ["puerta_muro", "Puerta en el trazo del muro (mientras se arrastra)", "Selección", "Y"],
       ["ir_aviso", "Ir al último aviso", "Selección", "Space"],
       ["avisos_atras", "Recorrer avisos anteriores", "Selección", "Home"],
-      ["seguir_camara", "Cámara: seguir lo elegido (otra vez: suelta)", "Selección", "L"],
+      ["seguir_camara", "Cámara: seguir lo elegido (otra vez: suelta)", "Selección", "I"],
       ["campana", "Campana (otra vez: toque de calma)", "Atajos globales", "B"],
       ["todos_aldeanos", "Todos los aldeanos", "Atajos globales", "N"],
       ["produccion_todos", "Todos los edificios de producción militar", "Atajos globales", "P"],
