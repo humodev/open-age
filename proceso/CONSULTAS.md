@@ -1113,3 +1113,7 @@ a) Sí, así *(por defecto)* · b) Sí, pero el armero más fuerte (más grande 
 
 **Respuesta:** c) Cambiar algo — «La bandera del centro es malísima comparada con lo que tiene AoE como parte del modelo. Además tiene objetos que aparecen en el centro que son customizables por jugador; el resto lo veo bien» (2026-12-18, página de consultas).
 
+### C-164 · (arte) ¿Se aprueban los estandartes de tela y los emblemas?
+Respuesta a C-163 en `proceso/121-estandartes-y-emblema/README.md`: el centro sin el mástil suelto, con paños colgados del frente (o del cerco), bandera en el techo y pendones en la plaza, con la tela de cada pueblo (tocapu, ñimin, algodón pintado, tibeb, rafia, ikat), viento y color del equipo; bandera de tela en los demás edificios. 18 emblemas del jugador (Opciones, partida personalizada y sala de red), revisados por los historiadores. Prueba a ciegas: 24 de 24.
+a) Sí, así *(por defecto)* · b) Sí, pero los paños más grandes o más (decir en qué centro) · c) Cambiar emblemas (decir cuáles sacar o sumar)
+

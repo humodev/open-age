@@ -1,0 +1,98 @@
+{
+ "01.png": {
+  "papel": "centro",
+  "pueblo": "palmares"
+ },
+ "02.png": {
+  "papel": "cuartel",
+  "pueblo": "guaranies"
+ },
+ "03.png": {
+  "papel": "centro",
+  "pueblo": "mapuches"
+ },
+ "04.png": {
+  "papel": "cuartel",
+  "pueblo": "mapuches"
+ },
+ "05.png": {
+  "papel": "tiro",
+  "pueblo": "ayutthaya"
+ },
+ "06.png": {
+  "papel": "centro",
+  "pueblo": "etiopia"
+ },
+ "07.png": {
+  "papel": "casa",
+  "pueblo": "guaranies"
+ },
+ "08.png": {
+  "papel": "tiro",
+  "pueblo": "guaranies"
+ },
+ "09.png": {
+  "papel": "cuartel",
+  "pueblo": "ayutthaya"
+ },
+ "10.png": {
+  "papel": "tiro",
+  "pueblo": "etiopia"
+ },
+ "11.png": {
+  "papel": "centro",
+  "pueblo": "tawantinsuyu"
+ },
+ "12.png": {
+  "papel": "casa",
+  "pueblo": "palmares"
+ },
+ "13.png": {
+  "papel": "casa",
+  "pueblo": "etiopia"
+ },
+ "14.png": {
+  "papel": "tiro",
+  "pueblo": "mapuches"
+ },
+ "15.png": {
+  "papel": "casa",
+  "pueblo": "ayutthaya"
+ },
+ "16.png": {
+  "papel": "cuartel",
+  "pueblo": "etiopia"
+ },
+ "17.png": {
+  "papel": "cuartel",
+  "pueblo": "palmares"
+ },
+ "18.png": {
+  "papel": "casa",
+  "pueblo": "mapuches"
+ },
+ "19.png": {
+  "papel": "tiro",
+  "pueblo": "palmares"
+ },
+ "20.png": {
+  "papel": "centro",
+  "pueblo": "ayutthaya"
+ },
+ "21.png": {
+  "papel": "tiro",
+  "pueblo": "tawantinsuyu"
+ },
+ "22.png": {
+  "papel": "casa",
+  "pueblo": "tawantinsuyu"
+ },
+ "23.png": {
+  "papel": "cuartel",
+  "pueblo": "tawantinsuyu"
+ },
+ "24.png": {
+  "papel": "centro",
+  "pueblo": "guaranies"
+ }
+}

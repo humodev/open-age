@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+2026-12-18 14:09:37,480 relevo en 127.0.0.1:47990 (versión exigida: la del anfitrión)
+RELEVO: escuchando en 127.0.0.1:47990 (TCP; UDP también)
+2026-12-18 14:09:37,936 ('127.0.0.1', 40456) en la sala CFPPBL como 0 (1 salas)
+2026-12-18 14:09:37,943 ('127.0.0.1', 54446): UDP de la sala CFPPBL, lado 0
+relevo: canal UDP andando
+2026-12-18 14:09:37,951 ('127.0.0.1', 40468) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+2026-12-18 14:09:37,951 ('127.0.0.1', 40478) rechazado: no hay ninguna sala ZZZZZZ
+RED: Entrando a la sala CFPPBL…
+2026-12-18 14:09:37,965 ('127.0.0.1', 40492) rechazado: versión distinta de la del anfitrión: actualicen los dos a la última versión
+RED: Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.
+2026-12-18 14:09:37,978 ('127.0.0.1', 40506) en la sala YFWQQL como 0 (2 salas)
+relevo: sin respuesta por UDP: todo por TCP
+relevo: UDP del anfitrión ok · UDP sin respuesta: bloqueado (sala YFWQQL por TCP)
+2026-12-18 14:09:39,496 ('127.0.0.1', 40506) dejó la sala YFWQQL
+relevo: aviso en la sala: «Tu amigo tiene otra versión del juego: actualicen los dos a la última. La tuya es otra-version.»
+relevo: sala CFPPBL · otra versión: «versión distinta de la del anfitrión: actualicen los dos a la última versión» · código falso: «no hay ninguna sala ZZZZZZ» · mensaje gigante cortado: true · otra versión no se cuela: true
+2026-12-18 14:09:39,502 ('127.0.0.1', 40456) dejó la sala CFPPBL
+RED: Pidiendo sala al relevo…
+2026-12-18 14:09:39,504 ('127.0.0.1', 40514) en la sala UEPFGE como 0 (3 salas)
+RED: Sala UEPFGE: pasale el código al rival
+2026-12-18 14:09:39,509 ('127.0.0.1', 60347): UDP de la sala UEPFGE, lado 0
+anfitrión: sala UEPFGE en el relevo
+relevo: canal UDP andando
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+RED: Entrando a la sala UEPFGE…
+2026-12-18 14:09:43,156 ('127.0.0.1', 55390) en la sala UEPFGE como 1 (3 salas)
+2026-12-18 14:09:43,164 ('127.0.0.1', 37696): UDP de la sala UEPFGE, lado 1
+RED: Se unió un rival
+relevo: canal UDP andando
+RED: ping 9 ms · retardo de entrada 3 → 2 turnos
+RED: ping 11 ms · retardo de entrada 3 → 2 turnos
+cliente: me caigo en el tick 400
+RED: jugador 1 · tick 400 · hashes iguales hasta el tick 350 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-18 14:09:46,131 ('127.0.0.1', 55390) dejó la sala UEPFGE
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: Entrando a la sala UEPFGE…
+2026-12-18 14:09:47,660 ('127.0.0.1', 55392) en la sala UEPFGE como 1 (3 salas)
+2026-12-18 14:09:47,665 ('127.0.0.1', 33537): UDP de la sala UEPFGE, lado 1
+relevo: canal UDP andando
+RED: El rival volvió
+RED: Recuperando la partida…
+RED: Partida recuperada en el tick 402 (foto en 230 ms)
+RED: ping 235 ms · retardo de entrada 3 → 2 turnos
+anfitrión: tick 1200 hash 2227628738 · cliente 2227628738 · comandos por el relevo [26, 25] · retardo 2 turnos (ping 76 ms) · UDP ok: 1216 recibidos, 1219 mandados
+cliente: tick 1200 hash 2227628738 · anfitrión 2227628738 · recuperada por foto en el tick 402
+RED: jugador 1 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-18 14:09:52,238 ('127.0.0.1', 55392) dejó la sala UEPFGE
+RED: Se cortó la conexión: esperando hasta 60 s
+RED: jugador 0 · tick 1200 · hashes iguales hasta el tick 1200 · desincronización no · pausas { 0: 0, 1: 0 }
+2026-12-18 14:09:52,413 ('127.0.0.1', 40514) dejó la sala UEPFGE
+RELEVO: partida de 1200 ticks en 12.9 s
+RED RELEVO: OK
