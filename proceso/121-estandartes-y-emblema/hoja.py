@@ -34,10 +34,10 @@ def recorte(fase, civ, edad, w):
     return im.resize((w, w), Image.LANCZOS)
 
 
-def rotulo(im, texto):
+def rotulo(im, texto, t=26):
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, im.width, 38], fill=(30, 26, 22))
-    d.text((10, 6), texto, fill=(240, 230, 210), font=fuente())
+    d.rectangle([0, 0, im.width, t + 12], fill=(30, 26, 22))
+    d.text((8, 5), texto, fill=(240, 230, 210), font=fuente(t))
 
 
 def grilla(fase, salida, edad=4, w=420):
@@ -54,7 +54,7 @@ def par(fa, fb, salida, edad=4, w=300, civs=PUEBLOS):
     for i, civ in enumerate(civs):
         for j, (f, t) in enumerate(((fa, "antes"), (fb, "después"))):
             im = recorte(f, civ, edad, w)
-            rotulo(im, f"{NOMBRES[civ]} · {t}")
+            rotulo(im, f"{NOMBRES[civ]} · {t}", 17)
             hoja.paste(im, (((i % 3) * 2 + j) * w, (i // 3) * w))
     hoja.save(salida, quality=78, optimize=True)
 

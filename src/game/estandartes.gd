@@ -115,7 +115,9 @@ static func pieza(nombre: String, civ: String, forma: String, team: Color, emble
 
 
 ## Las piezas de un centro (u otro papel con lugares propios) sobre `model`, ya puesto en `outer`
-## (media vuelta). Devuelve el nodo (en el marco del modelo, con la media vuelta) o null.
+## (media vuelta). Devuelve el nodo (en el marco del modelo, con la media vuelta) o null. Los lugares se
+## buscan en el marco propio del modelo (sin su escala): valen para todas las edades y tamaños; el
+## cerco (otra escala por edad) entra en la clave.
 static func armar_en_modelo(outer: Node3D, model: Node3D, yaw: float, modelo: String, lista: Array, body: float,
 		civ: String, forma: String, team: Color, emblema: int, semilla: int, cerco: Node3D = null) -> Node3D:
 	if not activo() or lista.is_empty():
@@ -124,16 +126,27 @@ static func armar_en_modelo(outer: Node3D, model: Node3D, yaw: float, modelo: St
 	raiz.name = "estandartes"
 	raiz.rotation.y = yaw
 	outer.add_child(raiz)
-	var key := "%s|%.2f|%.3f|%.3f|%s" % [modelo, body, model.scale.y, model.position.z, "c" if cerco != null else ""]
+	var rel := raiz.transform.affine_inverse() * model.transform # del modelo al marco de las piezas
+	var key := modelo
+	if cerco != null:
+		key += "|c%.2f" % (cerco.scale.x / maxf(model.scale.x, 0.001)) + "|%.2f" % (body / maxf(model.scale.x, 0.001))
 	if not _lugares.has(key):
-		_lugares[key] = _buscar_lugares(raiz, model, lista, body, cerco)
+		_lugares[key] = _buscar_lugares(model, lista, cerco)
+	var k_cuerpo := clampf(body / float(cfg().get("escala_ref", 3.4)), 0.5, 1.6)
 	var k := 0
 	for l: Array in _lugares[key]:
+		var s: Dictionary = l[2]
+		var esc := float(s.get("escala", 1.0)) * k_cuerpo
+		var pos: Vector3 = rel * (l[1] as Vector3)
+		if str(l[3]) == "frente": # el clavo de la pieza a la altura del rayo, un poco afuera del muro
+			pos += Vector3(0, -0.35 * esc, float(s.get("separar", 0.04)))
+		elif str(l[3]) == "techo":
+			pos.y -= float(s.get("hundir", 0.05))
 		var mi := pieza(str(l[0]), civ, forma, team, emblema, float((semilla * 37 + k * 11) % 628) / 100.0)
 		k += 1
 		if mi == null:
 			continue
-		mi.transform = l[1]
+		mi.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(s.get("giro", 0.0)))).scaled(Vector3.ONE * esc), pos)
 		raiz.add_child(mi)
 	if raiz.get_child_count() == 0:
 		raiz.queue_free()
@@ -172,16 +185,7 @@ static func lista_de(modelo: String, papel: String) -> Array:
 
 # ---------------------------------------------------------------- dónde va cada pieza
 
-## Los triángulos del modelo en el marco de `raiz` (el del modelo: frente en +z).
-static func _triangulos(raiz: Node3D, model: Node3D) -> PackedVector3Array:
-	var out := PackedVector3Array()
-	if model == null:
-		return out
-	var inv := raiz.transform.affine_inverse()
-	_juntar(model, inv * model.transform, out)
-	return out
-
-
+## Los triángulos de `n` y lo de adentro, con `xf` (del nodo al marco buscado).
 static func _juntar(n: Node, xf: Transform3D, out: PackedVector3Array) -> void:
 	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).visible:
 		var f := (n as MeshInstance3D).mesh.get_faces()
@@ -192,72 +196,71 @@ static func _juntar(n: Node, xf: Transform3D, out: PackedVector3Array) -> void:
 			_juntar(c, xf * (c as Node3D).transform, out)
 
 
-## El primer triángulo que corta el rayo (o INF).
+## El primer triángulo que corta el rayo (o INF). Los rayos van por un eje (z o y): descarte por caja.
 static func _rayo(tri: PackedVector3Array, desde: Vector3, dir: Vector3) -> float:
 	var mejor := INF
 	var i := 0
 	var n := tri.size()
+	var por_z := dir.z != 0.0
+	var b := desde.y if por_z else desde.z
 	while i + 2 < n:
 		var a := tri[i]
-		var b := tri[i + 1]
+		var bb := tri[i + 1]
 		var c := tri[i + 2]
 		i += 3
-		# descarte rápido por caja (los rayos van por un eje)
-		if dir.z != 0.0:
-			if desde.x < minf(a.x, minf(b.x, c.x)) or desde.x > maxf(a.x, maxf(b.x, c.x)) \
-					or desde.y < minf(a.y, minf(b.y, c.y)) or desde.y > maxf(a.y, maxf(b.y, c.y)):
+		if desde.x < minf(a.x, minf(bb.x, c.x)) or desde.x > maxf(a.x, maxf(bb.x, c.x)):
+			continue
+		if por_z:
+			if b < minf(a.y, minf(bb.y, c.y)) or b > maxf(a.y, maxf(bb.y, c.y)):
 				continue
-		else:
-			if desde.x < minf(a.x, minf(b.x, c.x)) or desde.x > maxf(a.x, maxf(b.x, c.x)) \
-					or desde.z < minf(a.z, minf(b.z, c.z)) or desde.z > maxf(a.z, maxf(b.z, c.z)):
-				continue
-		var p: Variant = Geometry3D.ray_intersects_triangle(desde, dir, a, b, c)
+		elif b < minf(a.z, minf(bb.z, c.z)) or b > maxf(a.z, maxf(bb.z, c.z)):
+			continue
+		var p: Variant = Geometry3D.ray_intersects_triangle(desde, dir, a, bb, c)
 		if p != null:
 			mejor = minf(mejor, ((p as Vector3) - desde).length())
 	return mejor
 
 
-static func _buscar_lugares(raiz: Node3D, model: Node3D, lista: Array, body: float, cerco: Node3D = null) -> Array:
-	var tri := _triangulos(raiz, model)
+## Dónde va cada pieza, en el marco propio del modelo: [pieza, punto, renglón, en]. La caja (para las
+## fracciones x, y, z) es la del modelo; los rayos ven también el cerco (en la empalizada los paños
+## cuelgan de la estacada, a los lados de la puerta). Ojo: el modelo tiene la media vuelta y el marco de
+## las piezas también, así que en el marco propio el frente sigue en +z.
+static func _buscar_lugares(model: Node3D, lista: Array, cerco: Node3D = null) -> Array:
+	var tri := PackedVector3Array()
+	_juntar(model, Transform3D.IDENTITY, tri)
 	if tri.is_empty():
 		return []
-	# La caja es la del modelo (las fracciones x, y, z); los rayos ven también el cerco (en el cerco de
-	# empalizada los paños cuelgan de la estacada, a los lados de la puerta).
 	var caja := AABB(tri[0], Vector3.ZERO)
 	for p in tri:
 		caja = caja.expand(p)
-	tri.append_array(_triangulos(raiz, cerco))
+	if cerco != null:
+		_juntar(cerco, model.transform.affine_inverse() * cerco.transform, tri)
 	var cx := caja.get_center().x
 	var cz := caja.get_center().z
 	var hx := caja.size.x / 2.0
 	var hz := caja.size.z / 2.0
 	var alto := caja.end.y
-	var k_cuerpo := clampf(body / float(cfg().get("escala_ref", 3.4)), 0.5, 1.6)
 	var out: Array = []
 	for s: Dictionary in lista:
 		var nombre := str(s.get("pieza", "colgante"))
-		var esc := float(s.get("escala", 1.0)) * k_cuerpo
 		var en := str(s.get("en", "frente"))
 		var x := cx + float(s.get("x", 0.0)) * hx
 		var pos := Vector3.ZERO
-		var giro := deg_to_rad(float(s.get("giro", 0.0)))
 		match en:
 			"frente":
-				var y := float(s.get("y", 0.6)) * alto
-				var z0 := caja.end.z + 3.0
+				var y := caja.position.y + float(s.get("y", 0.6)) * (alto - caja.position.y)
+				var z0 := caja.end.z + 50.0
 				var d := _rayo(tri, Vector3(x, y, z0), Vector3(0, 0, -1))
 				if d == INF:
 					continue
-				var z := z0 - d + float(s.get("separar", 0.04))
-				pos = Vector3(x, y - 0.35 * esc, z) # el clavo de la pieza queda a la altura pedida
+				pos = Vector3(x, y, z0 - d)
 			"techo":
 				var z := cz + float(s.get("z", 0.0)) * hz
-				var d := _rayo(tri, Vector3(x, alto + 1.0, z), Vector3(0, -1, 0))
+				var d := _rayo(tri, Vector3(x, alto + 50.0, z), Vector3(0, -1, 0))
 				if d == INF:
 					continue
-				pos = Vector3(x, alto + 1.0 - d - float(s.get("hundir", 0.05)), z)
+				pos = Vector3(x, alto + 50.0 - d, z)
 			_:
 				pos = Vector3(x, 0.0, cz + float(s.get("z", 0.0)) * hz)
-		var b := Basis(Vector3.UP, giro).scaled(Vector3.ONE * esc)
-		out.append([nombre, Transform3D(b, pos)])
+		out.append([nombre, pos, s, en])
 	return out

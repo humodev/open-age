@@ -128,7 +128,7 @@ def tawantinsuyu():
     roj, ama, neg, alg, ver = "#9a2a22", "#d4a238", "#2a2420", "#e6dabe", "#4c6a3a"
     t = Tela(neg)
     t.rect(0, 0, W, 22, roj)
-    pal = [(neg, ama, roj), (neg, alg, neg), (neg, roj, ama), (neg, ver, alg)]
+    pal = [(neg, ama, roj), (neg, alg, neg), (neg, roj, ama), (neg, alg, roj)]  # pocos colores: una hilera de cuadros multicolor se lee como wiphala
     for i in range(4):
         tocapu(t, i * 64, 22, 64, 48, i, pal[i])
     t.rect(0, 70, W, 76, ama)
@@ -169,7 +169,7 @@ def mapuches():
 
 
 def guaranies():
-    """Typoi de algodón pintado: crudo con líneas rojas de urucum y negras de genipa (las de la
+    """Paño de algodón crudo con líneas rojas de urucum y negras de genipa [verificar: documentadas sobre todo como pintura del cuerpo] (las de la
     cerámica tupiguaraní), el zigzag de la cestería y el borde de abajo en dientes."""
     cru, roj, neg = "#e4dbc4", "#9a3a24", "#262220"
     t = Tela(cru)
@@ -200,7 +200,7 @@ def etiopia():
     t.rect(0, 0, W, 14, bla)
     t.rect(0, 14, W, 18, roj)
     for i in range(16):
-        rombo(t, 8 + i * 16, 28, 7, 9, [roj, azu, oro, ver][i % 4])
+        rombo(t, 8 + i * 16, 28, 7, 9, [roj, azu, oro, azu][i % 4])  # sin verde: verde, oro y rojo juntos son la tricolor de hoy
     t.rect(0, 38, W, 42, roj)
     t.rect(0, 42, W, 52, bla)
     t.campo(0, 52, W, 286)
@@ -218,7 +218,7 @@ def etiopia():
 
 
 def palmares():
-    """Paño de rafia (la tela de la África central que se tejía y se usaba de moneda): paja natural
+    """Paño de rafia (la tela de la África central que se tejía y se usaba de moneda; Martin 1986, Vansina [verificar]): paja natural
     con la trama a la vista, guardas de cuadros y zigzag en pardo oscuro y rojo de tukula, y un
     fleco largo de rafia. Sin el cosmograma ni los nkisi."""
     paj, par, toc, osc = "#c6ad74", "#4a3422", "#8a3a28", "#2e241a"

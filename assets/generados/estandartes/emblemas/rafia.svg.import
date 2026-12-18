@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvml3gq84osnr"
-path="res://.godot/imported/kuba.svg-20ffb44852688cae473a08e6ab6c1461.ctex"
+uid="uid://bkrkkgypxw2yx"
+path="res://.godot/imported/rafia.svg-ab5542eb2fd1230dfaec92a4508a6465.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/generados/estandartes/emblemas/kuba.svg"
-dest_files=["res://.godot/imported/kuba.svg-20ffb44852688cae473a08e6ab6c1461.ctex"]
+source_file="res://assets/generados/estandartes/emblemas/rafia.svg"
+dest_files=["res://.godot/imported/rafia.svg-ab5542eb2fd1230dfaec92a4508a6465.ctex"]
 
 [params]
 

@@ -208,6 +208,10 @@ func _ready() -> void:
 	_go.add_theme_font_override("font", Hud.font_b)
 	brow.add_child(_go)
 	_poner()
+	if OS.get_cmdline_user_args().has("--desplegar_emblema"): # --- proceso/121 --- (capturas) la lista de emblemas abierta
+		(func() -> void:
+			await get_tree().create_timer(1.0).timeout
+			(_rows[0]["emb"] as OptionButton).show_popup()).call()
 
 
 ## Controles ← cfg.
