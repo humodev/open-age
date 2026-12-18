@@ -257,18 +257,19 @@ func _e_carga() -> void:
 
 ## El asedio que pega en piedra (esquirlas) y el ariete en madera (astillas).
 func _e_asedio() -> void:
-	var c := _campo(10, 7)
+	var c := _campo(10, 7, 30) # lejos de las escenas de antes (el humo que queda)
 	var torre_t := "torre" if sim.dp(1).edificios.has("torre") else "casa"
-	var t := sim.spawn_building(torre_t, 1, c.x + 3, c.y - 3, true)
-	var casa := sim.spawn_building(sim.dp(1).civ.get("casa", "casa"), 1, c.x + 3, c.y + 2, true)
+	var t := sim.spawn_building(torre_t, 1, c.x + 2, c.y - 2, true)
+	var casa := sim.spawn_building(sim.dp(1).civ.get("casa", "casa"), 1, c.x + 2, c.y + 2, true)
+	print("ASEDIO ", torre_t, " ", t.type, " (", t.tx, ",", t.ty, ") casa ", casa.type, " (", casa.tx, ",", casa.ty, ") material ", EfectosCombate.material_golpe(null, "", t), "/", EfectosCombate.material_golpe(null, "", casa))
 	_hechos.append(t)
 	_hechos.append(casa)
 	var piezas: Array[SimEntity] = []
 	for i in 2:
-		piezas.append(_unidad("catapulta" if sim.dp(0).unidades.has("catapulta") else "hondero", 0, c.x - 6.0, c.y - 3.5 + float(i)))
+		piezas.append(_unidad("catapulta" if sim.dp(0).unidades.has("catapulta") else "hondero", 0, c.x - 4.0, c.y - 2.5 + float(i)))
 	var ariete: SimEntity = null
 	if sim.dp(0).unidades.has("ariete"):
-		ariete = _unidad("ariete", 0, c.x + 1.2, c.y + 2.5)
+		ariete = _unidad("ariete", 0, c.x + 0.8, c.y + 2.8)
 	_mirar(_w(c.x, c.y), float(args.get("zoom", "28")))
 	await _segs(2.0)
 	var tiro := func() -> void:
@@ -279,7 +280,7 @@ func _e_asedio() -> void:
 	var golpe := func() -> void:
 		if ariete != null:
 			view.on_tick([{"t": "hit", "a": ariete.id, "b": casa.id, "ranged": false}], false)
-	var fila := await _serie(_w(c.x + 1.0, c.y, 0.8), 18.0, [0.45, 0.62, 0.85, 1.2, 1.6], [[0.0, tiro], [0.3, golpe], [0.55, golpe], [0.8, golpe]])
+	var fila := await _serie(_w(c.x + 1.5, c.y + 0.5, 0.8), 13.0, [0.3, 0.5, 0.7, 0.95, 1.3], [[0.0, tiro], [0.2, golpe], [0.4, tiro], [0.45, golpe], [0.7, golpe]])
 	_guardar(fila, "asedio")
 
 

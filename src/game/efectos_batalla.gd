@@ -237,7 +237,10 @@ func choque(pos: Vector3) -> void:
 
 ## Esquirlas de piedra o astillas de madera donde pega el asedio (o el ariete).
 func esquirlas(pos: Vector3, material_edificio: String, dir := Vector3.ZERO) -> void:
-	emitir("esquirlas_piedra" if material_edificio == "piedra" else "astillas_madera", pos, -dir)
+	if emitir("esquirlas_piedra" if material_edificio == "piedra" else "astillas_madera", pos, -dir):
+		var k := float(cfg().get("esquirlas_polvo", 0.0)) # y la nube del golpe, que se lee de lejos
+		if k > 0.0:
+			emitir("polvo_carga", pos, Vector3.ZERO, k)
 
 
 ## Polvo cuando el cuerpo toca el suelo (un momento después de la baja: caida_retraso_s).
