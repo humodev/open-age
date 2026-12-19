@@ -10,7 +10,7 @@ extends SceneTree
 ## ganador y cómo, minuto, edades y tiempos, el plan de cada estilo (lo que dice `verifica`),
 ## puntaje al minuto 15 (remontadas), qué decidió la partida y, en el día a día, las trabas.
 ##   godot --headless --path . -s tools/torneo_estilos.gd -- --nivel=experto [--minutes=45] [--tope=90] --por=24 \
-##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=pampa[,rio]] [--bioma=andino] [--registro=f.jsonl]
+##       [--parte=i/n] [--hilos=K] [--solo=rush,boom] [--max=N] [--terreno=pampa[,rio]] [--bioma=andino] [--registro=f.jsonl] [--civ=pueblo]
 ## --- mapas con pregunta --- (proceso/92; docs/diseno/32, N1) --terreno= juega todo en ese mapa (sin él,
 ## el de la semilla) y --bioma= fija la piel; la línea de cada partida dice el mapa y el bioma.
 ## --- proceso/96 --- con varios terrenos separados por coma, cada cruce se juega en cada uno (mismas
@@ -65,6 +65,11 @@ func _init() -> void:
 	if con != "":
 		var cons: Array = con.split(",")
 		all = all.filter(func(g: Dictionary) -> bool: return (g["p"] as Array).any(func(pp: Dictionary) -> bool: return cons.has(str(pp.get("estilo", "")))))
+	# --- proceso/127 --- --civ=pueblo: solo las partidas donde juega ese pueblo (medición dirigida; con --por=2
+	# el primer pueblo es siempre Ayutthaya o Etiopía, así que para ver a uno contra todos hace falta --por=6).
+	var solo_civ := str(a.get("civ", ""))
+	if solo_civ != "":
+		all = all.filter(func(g: Dictionary) -> bool: return (g["civs"] as Array).has(solo_civ))
 	for i in all.size():
 		if i % parts == part:
 			_games.append(all[i])
