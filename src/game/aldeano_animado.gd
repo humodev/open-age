@@ -1084,7 +1084,8 @@ static func _skinned(parts: Array) -> ArrayMesh:
 	const TRAMA := [1.0, 0.35, 0.15, 0.6, 0.5] # TELA, PIEL, METAL, MADERA, PELO
 	const BRILLO := [0.0, 0.05, 1.0, 0.0, 0.1]
 	for p in parts:
-		var arr: Array = (p[0] as PrimitiveMesh).get_mesh_arrays()
+		# --- proceso/131 --- también las piezas de Blender (KitTropa: la primera superficie del GLB)
+		var arr: Array = (p[0] as PrimitiveMesh).get_mesh_arrays() if p[0] is PrimitiveMesh else (p[0] as Mesh).surface_get_arrays(0)
 		var xf: Transform3D = p[1]
 		var c: Color = p[2]
 		var bone: int = p[3]
@@ -1111,8 +1112,12 @@ static func _skinned(parts: Array) -> ArrayMesh:
 			uv2s.append(uv2)
 			bones.append_array([bone, 0, 0, 0])
 			weights.append_array([1.0, 0.0, 0.0, 0.0])
-		for i: int in arr[Mesh.ARRAY_INDEX]:
-			idx.append(base + i)
+		if arr[Mesh.ARRAY_INDEX] == null: # --- proceso/131 --- sin índices: de a tres
+			for i in pv.size():
+				idx.append(base + i)
+		else:
+			for i: int in arr[Mesh.ARRAY_INDEX]:
+				idx.append(base + i)
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts
@@ -1335,6 +1340,12 @@ static func _leg_modelo(id: String) -> Dictionary:
 				var s: Dictionary = l.get("soldados", {})
 				var pc: Dictionary = s.get("por_civ", {}).get(civ, {})
 				var r := mezclar(mezclar(s.get("_", {}), pc.get("_", {})), pc.get(tipo, {}))
+				# --- proceso/131 --- el color del equipo en faja (no en tabardo) y lo demás del kit:
+				# legibilidad.kit.soldados («_», por_civ[pueblo][«_» | tipo]), encima de lo de antes.
+				var ks: Dictionary = (l.get("kit", {}) as Dictionary).get("soldados", {}) if bool((l.get("kit", {}) as Dictionary).get("activo", false)) else {}
+				if not ks.is_empty():
+					var kc: Dictionary = ks.get("por_civ", {}).get(civ, {})
+					r = mezclar(mezclar(mezclar(r, ks.get("_", {})), kc.get("_", {})), kc.get(tipo, {}))
 				r["_clase"] = "soldado"
 				return r
 	for civ: String in mc.get("por_civ", {}):
@@ -1925,6 +1936,15 @@ static func _h(id: int, sal: int) -> int:
 static func crear_jinete(style: Dictionary, team: Color, k: float, civ := "", type := "", def := {}, tropa := {}, id := -1) -> Estado:
 	var st := crear(style, team, k, civ, type, def, tropa, id)
 	st.montado = true
+	# --- proceso/131 --- el jinete lleva las piezas del montado (el penacho alto: legibilidad.kit)
+	if st.tropa and KitTropa.activo():
+		st.eq = st.eq.duplicate()
+		st.eq["_montado"] = true
+		var md := modelo_tropa(civ, type)
+		if md.is_empty():
+			st.mi.mesh = TropaAnimada.malla(style, team, st.eq, tropa)
+		else:
+			st.extra.mesh = TropaAnimada.malla_modelo(md, style, team, st.eq)
 	for a: String in ["golpe_act", "quieto_act"]:
 		var act := str(st.get(a))
 		if _anim_of.has(act + "@m"):

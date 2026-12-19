@@ -34,6 +34,9 @@ var cantidad_propio := 0
 var seleccion: Array = []
 ## µs que costó armarla (para medir).
 var us := 0
+## --- proceso/131 --- «¿Voy ganando?»: la última cuenta de PoderPartida (de solo lectura; vacía si
+## la barra está apagada). La arma main._instantanea cada `poder.cada_s`, con la simulación quieta.
+var poder := {}
 
 
 static func armar(sim: Sim, local: int, ctrl: Controller, _previa: Instantanea) -> Instantanea:

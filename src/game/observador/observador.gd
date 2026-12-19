@@ -193,7 +193,7 @@ func _lienzo(nombre: String, f: Callable, clic: bool) -> Lienzo:
 
 ## Las piezas del HUD que son del jugador local (y no del que mira) quedan ocultas.
 func _ocultar_hud() -> void:
-	for k in ["_top", "_clock", "_sel", "_card", "cola_global", "grupos", "avisos", "alertas", "cuenta", "_guardado_icono", "ordenes_capa"]:
+	for k in ["_top", "_clock", "_sel", "_card", "cola_global", "grupos", "avisos", "alertas", "cuenta", "_guardado_icono", "ordenes_capa", "_poder_barra"]:
 		var c: Variant = hud.get(k)
 		if c is CanvasItem and (c as CanvasItem).visible:
 			(c as CanvasItem).visible = false
@@ -295,7 +295,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_pagina = (_pagina + (-1 if k.shift_pressed else 1) + _paginas_cfg().size()) % maxi(1, _paginas_cfg().size())
 		_estado["pagina"] = _pagina
 	elif _tecla(code, "tira"):
-		_modo_tira = (_modo_tira + 1) % maxi(1, (cfg.get("tira_modos", ["puntaje"]) as Array).size())
+		_modo_tira = (_modo_tira + 1) % maxi(1, _tira_modos().size())
 		_estado["tira"] = _modo_tira
 	elif _tecla(code, "seguir_pelea"):
 		modo_camara("" if _cam_modo == "pelea" else "pelea")
@@ -873,6 +873,8 @@ func _cola(ci: Lienzo, pid: int, r: Rect2, compacto: bool) -> void:
 func _valor_tira(pid: int) -> int:
 	var j := _j(pid)
 	match _modo_tira_clave():
+		"poder": # --- proceso/131 --- de la instantánea (PoderPartida, modo completo)
+			return int((_poder().get("jugadores", {}) as Dictionary).get(pid, {}).get("total", 0))
 		"ejercito":
 			return int(j.get("ejercito", 0))
 		"economia":
@@ -881,12 +883,39 @@ func _valor_tira(pid: int) -> int:
 
 
 func _modo_tira_clave() -> String:
-	var modos: Array = cfg.get("tira_modos", ["puntaje"])
+	var modos := _tira_modos()
 	return str(modos[_modo_tira % modos.size()])
 
 
+## --- proceso/131 --- Los modos de la tira; sin la cuenta del poder (apagada en Opciones o todavía
+## sin medir), sin «poder».
+func _tira_modos() -> Array:
+	var modos: Array = (cfg.get("tira_modos", ["puntaje"]) as Array).duplicate()
+	if _poder().is_empty():
+		modos.erase("poder")
+	return modos if not modos.is_empty() else ["puntaje"]
+
+
+## --- proceso/131 --- La última cuenta del poder (de la instantánea), o vacío.
+func _poder() -> Dictionary:
+	var i: Instantanea = main.get("inst") if main != null else null
+	if i == null or not Opciones.poder_observador:
+		return {}
+	return i.poder if str(i.poder.get("modo", "")) == "completo" else {}
+
+
+## --- proceso/131 --- La causa del poder en palabras, con el nombre del que va arriba.
+func _causa_poder() -> String:
+	var p := _poder()
+	if p.is_empty():
+		return ""
+	var t := str(p.get("causa", ""))
+	var lid := int(p.get("lider", -1))
+	return t % _nombre(lid) if lid >= 0 and t.contains("%s") else t
+
+
 func _cambiar_tira() -> void:
-	_modo_tira = (_modo_tira + 1) % maxi(1, (cfg.get("tira_modos", ["puntaje"]) as Array).size())
+	_modo_tira = (_modo_tira + 1) % maxi(1, _tira_modos().size())
 	_estado["tira"] = _modo_tira
 	_redibujo = 0.0
 
@@ -912,7 +941,8 @@ func _tira(ci: Lienzo, r: Rect2, con_rotulo: bool) -> void:
 		if w > 40:
 			_txt(ci, Vector2(x, br.position.y + br.size.y - 3), _k(v), 11, Palette.UI_SOBRE, true, w, HORIZONTAL_ALIGNMENT_CENTER)
 		x += w
-	ci.hits.append([r, _cambiar_tira, "Tira y afloja: %s\nClic o %s: cambiar (puntaje, ejército, economía)" % [nombre, str((cfg.get("teclas", {}) as Dictionary).get("tira", "T"))]])
+	var causa := _causa_poder() if _modo_tira_clave() == "poder" else "" # --- proceso/131 ---
+	ci.hits.append([r, _cambiar_tira, "Tira y afloja: %s%s\nClic o %s: cambiar (poder, puntaje, ejército, economía)" % [nombre, ("\n" + causa) if causa != "" else "", str((cfg.get("teclas", {}) as Dictionary).get("tira", "T"))]])
 
 
 func _reloj_chico(ci: Lienzo, r: Rect2) -> void:
@@ -944,7 +974,10 @@ func _centro(ci: Lienzo, r: Rect2) -> void:
 		_txt(ci, Vector2(r.position.x + 12, y + 17), str(f[1]), 18, _col_txt(a), true, r.size.x / 2.0 - 30, HORIZONTAL_ALIGNMENT_RIGHT)
 		_txt(ci, Vector2(cx + 18, y + 17), str(f[2]), 18, _col_txt(b), true)
 		y += 21
-	_txt(ci, Vector2(r.position.x, r.end.y - 22), str((cfg.get("tira_nombres", {}) as Dictionary).get(_modo_tira_clave(), "")), 11, Palette.UI_DIM, false, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var rot := str((cfg.get("tira_nombres", {}) as Dictionary).get(_modo_tira_clave(), ""))
+	if _modo_tira_clave() == "poder" and _causa_poder() != "": # --- proceso/131 --- la causa en palabras
+		rot = _causa_poder()
+	_txt(ci, Vector2(r.position.x, r.end.y - 22), rot, 11, Palette.UI_DIM, false, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	_tira(ci, Rect2(r.position.x + 10, r.end.y - 18, r.size.x - 20, 12), false)
 
 

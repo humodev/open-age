@@ -791,5 +791,40 @@
     "avance_alto_px": 3,
     "avance_color": "f2c14e",
     "linea_obra_color": "f2c14e"
+  },
+  "poder": {
+    "_doc": "--- proceso/131 --- «¿Voy ganando?» (src/game/ui/poder_partida.gd): el poder comparado con la cuenta de SimAIRendicion.poder (proceso/122: ejército por costo y calidad con mejoras, bonos y contadores; economía por minuto; edad). Se mide cada cada_s, con la simulación quieta, y queda en la instantánea. El ingreso por minuto, en ventana_s. JUGADOR: no filtra nada que tape la niebla: del rival cuenta solo la tropa que se vio (se olvida a los olvido_s o al ver el lugar vacío) y compara ejército contra ejército visto; el poder total propio va como tendencia (sube o baja tendencia_pct % en tendencia_s). OBSERVADOR: todo, por jugador y por equipo, como primer modo de la tira. Cortes de las causas (en % del de arriba contra el de abajo): doble_pct, arriba_pct, debajo_pct; distancia_pct: desde qué parte del valor a distancia se dice «a distancia»; viejo_s: desde cuándo se avisa que lo visto es viejo. jugador_de_fabrica / observador_de_fabrica: si la barra se ve de fábrica (Opciones → Interfaz). barra: tamaño de la barra del hud. textos: las causas en palabras.",
+    "cada_s": 3,
+    "ventana_s": 60,
+    "olvido_s": 90,
+    "viejo_s": 45,
+    "tendencia_s": 120,
+    "tendencia_pct": 10,
+    "doble_pct": 200,
+    "arriba_pct": 133,
+    "debajo_pct": 75,
+    "distancia_pct": 60,
+    "jugador_de_fabrica": true,
+    "observador_de_fabrica": true,
+    "barra": { "ancho_px": 168, "alto_px": 8, "alfa": 0.85 },
+    "textos": {
+      "sin_ver": "No viste tropa rival hace rato: explorá.",
+      "doble": "Tu ejército dobla al que viste.",
+      "arriba": "Tu ejército es más fuerte que lo que viste.",
+      "parejo": "Tu ejército y lo que viste del suyo están parejos.",
+      "debajo": "Lo que viste de su ejército es más fuerte que el tuyo.",
+      "debajo_distancia": "Lo que viste de su ejército te gana a distancia.",
+      "viejo": "Lo viste hace %d s.",
+      "sube": "Tu poder sube.",
+      "baja": "Tu poder baja.",
+      "obs_parejo": "Poder parejo.",
+      "obs_arriba": "%s arriba: {m}.",
+      "obs_eco_doble": "su economía es el doble",
+      "obs_eco": "junta más",
+      "obs_ejercito": "su ejército pesa más",
+      "obs_ejercito_distancia": "su ejército gana a distancia",
+      "obs_edad": "va una edad adelante",
+      "obs_suma": "suma más"
+    }
   }
 }

@@ -6,8 +6,9 @@
   "centro_ancho_px": 300,
   "cola_max": 7,
   "cola_max_compacto": 5,
-  "tira_modos": ["puntaje", "ejercito", "economia"],
-  "tira_nombres": { "puntaje": "Puntaje", "ejercito": "Valor del ejército", "economia": "Ingreso por minuto" },
+  "tira_modos": ["poder", "puntaje", "ejercito", "economia"],
+  "tira_nombres": { "poder": "Poder", "puntaje": "Puntaje", "ejercito": "Valor del ejército", "economia": "Ingreso por minuto" },
+  "_doc_poder": "--- proceso/131 --- «poder»: el poder comparado de cada jugador (src/game/ui/poder_partida.gd, la cuenta de SimAIRendicion.poder: ejército con mejoras y contadores, economía, edad), primero de la tira; con Opciones → «Poder en el observador» apagado, la tira salta ese modo. La causa en palabras va en el centro del 1 contra 1 y en el globo de la tira.",
   "paginas": [
     { "id": "economia", "nombre": "Economía", "columnas": ["recolectado", "ingreso", "ocioso_s", "aldeanos_muertos", "comercio"] },
     { "id": "combate", "nombre": "Combate", "columnas": ["bajas", "muertes", "valor_destruido", "valor_perdido", "ejercito"] },

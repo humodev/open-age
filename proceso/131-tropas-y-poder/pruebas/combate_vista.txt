@@ -1,0 +1,25 @@
+ok    cayó en la niebla: queda como fantasma (1)
+ok    al volver a ver el lugar, el fantasma se va
+ok    lo propio se ve siempre
+ok    calidad baja: 160 partículas vivas (tope 160)
+ok    ráfaga de 400 tiros: 160 en el aire (tope 160)
+ok    los tiros llegan y vuelven a la reserva
+ok    otra ráfaga igual reusa los nodos (263 → 263)
+ok    la bala echa humo
+ok    honda → piedra
+ok    arcabuz → bala
+ok    edificio → flecha
+ok    espada → metal
+ok    contra un edificio → su material
+ok    efectos de batalla: reservas armadas (106 emisores)
+ok    300 tandas no crean emisores (106 → 106)
+ok    pólvora: a lo sumo 14 emisores ocupados (14)
+ok    el arcabuz echa el humo blanco que se queda
+ok    el asedio que pega en piedra salta en esquirlas
+ok    la piedra del asedio no es la bala del cañón
+ok    el cañón echa humo de pólvora
+ok    el polvo de la caída espera a que el cuerpo toque el suelo
+ok    y después sale
+ok    calidad baja: el choque usa 4 emisores (tope 4)
+ok    la columna de humo del incendio es alta y continua
+ok    --efectos_batalla=0: no sale nada

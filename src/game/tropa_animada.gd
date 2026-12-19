@@ -18,8 +18,21 @@ static func equipo(civ: String, forma: String, type: String, fn: String) -> Dict
 	var eq: Dictionary = (tipos.get(type, tipos.get("_" + fn, {})) as Dictionary).duplicate()
 	eq.merge(tr.get("por_forma", {}).get(forma, {}).get(type, {}), true)
 	eq.merge(tr.get("por_civ", {}).get(civ, {}).get(type, {}), true)
+	# --- proceso/131 --- las armas y escudos del papel (legibilidad.kit.tropas: tipos, por_forma y
+	# por_civ, como tropas), encima: el choque con escudo grande, el lancero con pica…
+	var kl: Dictionary = AldeanoAnimado.leg().get("kit", {})
+	if bool(kl.get("activo", false)):
+		var kt: Dictionary = kl.get("tropas", {})
+		var kti: Dictionary = kt.get("tipos", {})
+		if kti.has(type):
+			eq.merge(kti[type], true)
+		elif not tipos.has(type):
+			eq.merge(kti.get("_" + fn, {}), true)
+		eq.merge(kt.get("por_forma", {}).get(forma, {}).get(type, {}), true)
+		eq.merge(kt.get("por_civ", {}).get(civ, {}).get(type, {}), true)
 	eq["_civ"] = civ # --- proceso 81 --- para la ropa de las figuras de KayKit (legibilidad.kaykit)
 	eq["_tipo"] = type
+	eq["_fn"] = fn # --- proceso/131 --- el papel (legibilidad.kit.por_funcion)
 	return eq
 
 
@@ -56,6 +69,9 @@ static func malla(style: Dictionary, team: Color, eq: Dictionary, tropa: Diction
 		_tocado(parts, str(eq["tocado"]), Color(eq.get("tocado_color", "#a63a2a")), head, hb)
 	_armas(parts, eq, sk, c, team, Color(tropa.get("escudo_borde", (c["cuero"] as Color).to_html())))
 	_ropa_kaykit(parts, sk, team, str(eq.get("_civ", "")), str(eq.get("_tipo", "")))
+	var mdp := _md_plantilla(sk) # --- proceso/131 --- las piezas del papel (cresta, penacho)
+	mdp["leg"] = {"piezas": piezas_papel(eq)}
+	parts.append_array(_piezas_modelo(mdp, team))
 	var mesh := AldeanoAnimado._skinned(parts)
 	_meshes[key] = mesh
 	return mesh
@@ -91,13 +107,37 @@ static func _ropa_kaykit(parts: Array, sk: Skeleton3D, team: Color, civ: String,
 	var piezas: Array = lg.get("piezas", [])
 	if piezas.is_empty():
 		return
-	# Las medidas de la plantilla, como las de un modelo (tools/regiones_equipo.py): la cabeza
-	# de la figura (AldeanoAnimado.cuerpo) está 7,8 cm sobre el hueso y mide 6,8 cm de radio.
-	var head: Vector3 = A._P(sk, "head") + Vector3(0, 0.078, 0.005)
-	var H := head.y + 0.072
-	var md := {"leg": {"piezas": piezas}, "sk": sk, "aabb": AABB(Vector3.ZERO, Vector3(0.3, H, 0.3)),
-		"medidas": {"cabeza": [head.x / H, head.y / H, head.z / H], "cabeza_r": 0.068 / H, "coronilla": 1.0, "cintura": [0.095 / H, 0.07 / H, 0.0]}}
+	var md := _md_plantilla(sk)
+	md["leg"] = {"piezas": piezas}
 	parts.append_array(_piezas_modelo(md, team))
+
+
+## Las medidas de la plantilla, como las de un modelo (tools/regiones_equipo.py): la cabeza de la
+## figura (AldeanoAnimado.cuerpo) está 7,8 cm sobre el hueso y mide 6,8 cm de radio.
+static func _md_plantilla(sk: Skeleton3D) -> Dictionary:
+	var head: Vector3 = AldeanoAnimado._P(sk, "head") + Vector3(0, 0.078, 0.005)
+	var H := head.y + 0.072
+	return {"leg": {}, "sk": sk, "aabb": AABB(Vector3.ZERO, Vector3(0.3, H, 0.3)),
+		"medidas": {"cabeza": [head.x / H, head.y / H, head.z / H], "cabeza_r": 0.068 / H, "coronilla": 1.0, "cintura": [0.095 / H, 0.07 / H, 0.0]}}
+
+
+## --- proceso/131 --- Las piezas que dicen el papel (la cresta del choque, el penacho del montado):
+## legibilidad.kit.por_funcion[función] (y «montado» si va a caballo), con lo del pueblo encima
+## (kit.por_civ[pueblo][función | tipo | «montado»]). Una lista de piezas como las de legibilidad.
+static func piezas_papel(eq: Dictionary) -> Array:
+	if not KitTropa.activo():
+		return []
+	var k: Dictionary = AldeanoAnimado.leg().get("kit", {})
+	var fn := str(eq.get("_fn", ""))
+	var civ := str(eq.get("_civ", ""))
+	var tipo := str(eq.get("_tipo", ""))
+	var clave := "montado" if eq.get("_montado", false) else fn
+	var pc: Dictionary = (k.get("por_civ", {}) as Dictionary).get(civ, {})
+	var out: Variant = (k.get("por_funcion", {}) as Dictionary).get(clave, {}).get("piezas", [])
+	for c: String in [clave, tipo + ("@montado" if clave == "montado" else "")]:
+		if pc.has(c) and (pc[c] as Dictionary).has("piezas"):
+			out = pc[c]["piezas"]
+	return out as Array
 
 
 ## --- soldados de Meshy (proceso/62) --- Solo el arma, el escudo (centro del color del equipo) y
@@ -112,7 +152,13 @@ static func malla_modelo(md: Dictionary, style: Dictionary, team: Color, eq: Dic
 	var c := AldeanoAnimado.colores(style)
 	var parts: Array = []
 	_armas(parts, eq, sk, c, team, c["cuero"])
-	var mesh := AldeanoAnimado.llevar(md, parts, _piezas_modelo(md, team))
+	var en_modelo := _piezas_modelo(md, team)
+	var pp := piezas_papel(eq) # --- proceso/131 --- cresta, penacho (del kit de Blender)
+	if not pp.is_empty():
+		var md2 := md.duplicate()
+		md2["leg"] = {"piezas": pp}
+		en_modelo.append_array(_piezas_modelo(md2, team))
+	var mesh := AldeanoAnimado.llevar(md, parts, en_modelo)
 	cache[key] = mesh
 	return mesh
 
@@ -132,13 +178,15 @@ static func _armas(parts: Array, eq: Dictionary, sk: Skeleton3D, c: Dictionary, 
 		largo *= float(la.get("lanza_largo_pct", 100)) / 100.0
 	var esc_k: Dictionary = la.get("escala", {})
 	var n := parts.size()
+	cw["_equipo"] = team # --- proceso/131 --- la borla de la pica
 	_arma(parts, arma, sk, cw, largo)
 	_escalar(parts, n, sk, float(esc_k.get(arma, esc_k.get("_", 1.0))))
 	var esc := str(eq.get("escudo", "ninguno"))
 	if esc != "ninguno":
 		n = parts.size()
 		_escudo(parts, esc, sk, team, Color(str(la["borde_escudo"])) if la.has("borde_escudo") else borde, cw)
-		_escalar(parts, n, sk, float(la.get("escudo_escala", 1.0)))
+		var ke: Dictionary = (AldeanoAnimado.leg().get("kit", {}) as Dictionary).get("escudos", {}).get(esc, {}) # --- proceso/131 ---
+		_escalar(parts, n, sk, float(ke.get("escala", la.get("escudo_escala", 1.0))))
 	if eq.get("carcaj", false):
 		n = parts.size()
 		_carcaj(parts, sk, cw)
@@ -224,6 +272,15 @@ static func _piezas_modelo(md: Dictionary, team: Color) -> Array:
 					var p := sk.get_bone_global_rest(ub).origin
 					var sp := A._sphere(0.04 * H * k, 8)
 					out.append([sp, Transform3D(Basis.from_scale(Vector3(1.2, 0.7, 1.1)), p + Vector3(0, 0.01 * H, 0)), col, ub, A.Pieza.TELA])
+			"cresta", "penacho_alto": # --- proceso/131 --- del kit de Blender (KitTropa), a escala del modelo
+				var nombres: Array = [["cresta_plumas", col], ["cresta_base", Color(str(pz.get("base", "#3b2918")))]] if str(pz["tipo"]) == "cresta" else [["penacho_plumas", col], ["penacho_nudo", Color(str(pz.get("base", "#3b2918")))]]
+				var esc := H * k * float(pz.get("tam", 1.0))
+				var p := Vector3(head.x, top - r * float(pz.get("hundir", 0.25)) + float(pz.get("sobre", 0.0)) * H, head.z + float(pz.get("atras", 0.0)) * H)
+				var gir := Basis(Vector3.UP, deg_to_rad(float(pz.get("giro", 0.0))))
+				for nm: Array in nombres:
+					var mm := KitTropa.malla(str(nm[0]))
+					if mm != null:
+						out.append([mm, Transform3D(gir.scaled(Vector3.ONE * esc), p), nm[1], hb, A.Pieza.TELA])
 			"bolsa":
 				var hip := sk.find_bone("hips")
 				var cin: Array = med.get("cintura", [0.07, 0.07, 0.0])
@@ -315,6 +372,19 @@ static func _arma(parts: Array, arma: String, sk: Skeleton3D, c: Dictionary, lar
 			parts.append([AldeanoAnimado._sphere(0.025, 6), X.call(Vector3(0, 0.34, 0)), Color("f2c14a"), slot, AldeanoAnimado.Pieza.PIEL])
 		"vara":
 			parts.append([AldeanoAnimado._cyl(0.01, 0.011, 0.95), X.call(Vector3(0, 0.15, 0)), wood, slot, M])
+		"pica": # --- proceso/131 --- lanza larga del kit de Blender: asta, hoja y la borla del equipo
+			if KitTropa.malla("pica_asta") == null:
+				_arma(parts, "lanza", sk, c, largo)
+				return
+			var b := Basis.from_scale(Vector3(1.0, largo, 1.0))
+			parts.append([KitTropa.malla("pica_asta"), X.call(Vector3.ZERO, b), dark, slot, M])
+			parts.append([KitTropa.malla("pica_punta"), X.call(Vector3(0, 1.58 * (largo - 1.0), 0)), metal, slot, AldeanoAnimado.Pieza.METAL])
+			parts.append([KitTropa.malla("pica_borla"), X.call(Vector3(0, 1.58 * (largo - 1.0), 0)), c.get("_equipo", Color("a63a2a")), slot])
+		"macana_grande": # --- proceso/131 --- garrote ancho del kit de Blender
+			if KitTropa.malla("macana_grande") == null:
+				_arma(parts, "macana", sk, c, largo)
+				return
+			parts.append([KitTropa.malla("macana_grande"), X.call(Vector3.ZERO), dark, slot, M])
 		"facao": # --- arte y detalle (proceso/81) --- facão de Palmares: hoja ancha de un filo,
 			# que se ensancha hacia la punta, con mango de madera oscura (proceso/49-arte-palmares)
 			parts.append([AldeanoAnimado._cyl(0.013, 0.015, 0.12), X.call(Vector3(0, 0.0, 0)), dark, slot, M])
@@ -330,6 +400,14 @@ static func _arco(parts: Array, sk: Skeleton3D, c: Dictionary) -> void:
 	var slot := sk.find_bone("handslot.l")
 	var g := sk.get_bone_global_rest(slot)
 	var wood: Color = (c["madera"] as Color).darkened(0.2)
+	# --- proceso/131 --- el arco largo del kit de Blender (más alto que la persona, se lee de lejos)
+	if KitTropa.activo() and bool((AldeanoAnimado.leg().get("kit", {}) as Dictionary).get("arco", false)):
+		var ka := float((AldeanoAnimado.leg().get("kit", {}) as Dictionary).get("arco_escala", 1.0))
+		wood = Color(str((AldeanoAnimado.leg().get("kit", {}) as Dictionary).get("arco_color", wood.to_html())))
+		var giro := Basis(Vector3.BACK, deg_to_rad(float((AldeanoAnimado.leg().get("kit", {}) as Dictionary).get("arco_giro", 0.0)))) # alrededor de las palas
+		parts.append([KitTropa.malla("arco_largo_palas"), g * Transform3D(giro.scaled(Vector3.ONE * ka), Vector3.ZERO), wood, slot, AldeanoAnimado.Pieza.MADERA])
+		parts.append([KitTropa.malla("arco_largo_cuerda"), g * Transform3D(giro.scaled(Vector3.ONE * ka), Vector3.ZERO), c["cuerda"], slot])
+		return
 	var curva := float(AldeanoAnimado.cfg().get("tropas", {}).get("arco_curva", 0.07))
 	var L := 0.42
 	for s in [1.0, -1.0]:
@@ -393,6 +471,18 @@ static func _escudo(parts: Array, kind: String, sk: Skeleton3D, team: Color, bor
 	var g := sk.get_bone_global_rest(slot)
 	var cara := Basis(Vector3.RIGHT, PI / 2) # el eje del cilindro, hacia +z
 	var z := float(AldeanoAnimado.cfg().get("tropas", {}).get("escudo_z", 0.06))
+	# --- proceso/131 --- el escudo grande y el alto del choque, del kit de Blender (KitTropa)
+	if kind in ["grande", "alto"] and KitTropa.malla("escudo_%s_cara" % kind) != null:
+		var ke: Dictionary = (AldeanoAnimado.leg().get("kit", {}) as Dictionary).get("escudos", {}).get(kind, {})
+		var pos := g * Transform3D(Basis.IDENTITY, Vector3(0, float(ke.get("y", 0.02)), z + float(ke.get("z", 0.0))))
+		var cara_col := team.darkened(float(ke.get("cara_oscuro", 0.1)))
+		var lomo: Color = Color(str(ke["lomo"])) if ke.has("lomo") else (c["madera"] as Color).darkened(0.3)
+		for par: Array in [["escudo_%s_borde" % kind, borde, AldeanoAnimado.Pieza.MADERA], ["escudo_%s_cara" % kind, cara_col, AldeanoAnimado.Pieza.TELA],
+				["escudo_grande_umbo", c["metal"], AldeanoAnimado.Pieza.METAL], ["escudo_alto_lomo", lomo, AldeanoAnimado.Pieza.MADERA]]:
+			if (str(par[0]).ends_with("umbo") and kind != "grande") or (str(par[0]).ends_with("lomo") and kind != "alto"):
+				continue
+			parts.append([KitTropa.malla(str(par[0])), pos, par[1], slot, par[2]])
+		return
 	if kind == "palma": # --- arte y detalle (proceso/81) --- escudo largo de palma tejida (Palmares,
 		# proceso/49): tablillas horizontales en óvalo, de dos tonos de paja, con el borde oscuro
 		# y una franja del color del equipo de arriba abajo en las dos caras.

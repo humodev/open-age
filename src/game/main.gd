@@ -63,6 +63,7 @@ extends Node3D
 ##   --observador[=0]   capa del observador y del relator (proceso/94); sale sola con --aivai y en las repeticiones (=0 la apaga)
 ##   --guardar-repe=ruta  al salir, guarda la repetición ahí (también IA contra IA; con «obs»)
 ##   --adelantar=S      juega S segundos sin dibujar antes de armar la vista (capturas del observador)
+##   --ia_propia=1      la IA juega también por vos, con tu niebla y tu hud (capturas de «¿voy ganando?», proceso/131)
 ##   --obs=a,b          con --shot: tarjetas, pagina=N, tira=N, vision=N, pelea, director (capturas del observador)
 ##   --panel=a,b        abre paneles de información antes de la captura (economia, edad, pueblo, sucesos, puntaje, fin, fin-derrota, fin-tiempo, atajos)
 
@@ -451,7 +452,7 @@ func _new_game() -> void:
 	var ai_ids := []
 	var ai_cfg := {}
 	for pid in sim.players.size():
-		if (pid != local or aivai) and not (_args.has("red") and not slots[pid].get("ia", true)): # --- red --- el rival humano no es IA
+		if (pid != local or aivai or _args.has("ia_propia")) and not (_args.has("red") and not slots[pid].get("ia", true)): # --- red --- el rival humano no es IA
 			var sl: Dictionary = slots[pid]
 			var ai := SimAI.new(sim, pid, sl.get("dificultad", "normal"))
 			ai.set_style(str(sl.get("estilo", "normal")))
@@ -2063,6 +2064,7 @@ func _instantanea() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	inst = Instantanea.armar(sim, local, ctrl, inst)
+	inst.poder = _poder_medir() # --- proceso/131 ---
 	hud.al_publicar(inst)
 	ctrl.al_publicar(inst) # --- proceso/98 (segunda parte) --- lo que el control lee con el hilo corriendo
 	get_tree().call_group("instantanea", "al_publicar", inst) # --- proceso/98 (segunda parte) --- la capa de barras, paneles, grupos, la guía
@@ -2070,6 +2072,25 @@ func _instantanea() -> void:
 		_obs.al_publicar(inst)
 	inst_us += Time.get_ticks_usec() - t0
 # --- fin proceso/98 ---
+
+
+## --- proceso/131 --- «¿Voy ganando?»: la cuenta del poder comparado (PoderPartida), cada
+## `poder.cada_s`, con la simulación quieta; la última va en cada instantánea.
+var _poder: PoderPartida = null
+var _poder_ult := {}
+
+
+func _poder_medir() -> Dictionary:
+	var obs := _obs != null
+	if not (Opciones.poder_observador if obs else Opciones.poder_jugador) or sim.scenario != null and not obs:
+		return {}
+	if _poder == null or _poder.sim != sim:
+		_poder = PoderPartida.new(sim, local)
+		_poder_ult = {}
+	_poder.local = local
+	if _poder.toca() or _poder_ult.is_empty() or str(_poder_ult.get("modo", "")) != ("completo" if obs else "jugador"):
+		_poder_ult = _poder.medir(obs, view != null and view.fog_on)
+	return _poder_ult
 
 
 var _solapa_dibujo := false # --- proceso/89 ---

@@ -24,9 +24,10 @@ func _init() -> void:
 	Opciones.vista_panoramica = true
 	Opciones.barras_siempre = true
 	Opciones.texto_grande = true # --- texto grande ---
+	Opciones.poder_jugador = false # --- proceso/131 ---
 	Opciones.guardar(PRUEBA)
 	Opciones.restablecer()
-	check.call("restablecer vuelve a los valores de fábrica", Opciones.escala == 0.0 and Opciones.paleta == "normal" and Opciones.bordes and not Opciones.texto_grande and Opciones.suavizado_camara and not Opciones.vista_panoramica)
+	check.call("restablecer vuelve a los valores de fábrica", Opciones.escala == 0.0 and Opciones.paleta == "normal" and Opciones.bordes and not Opciones.texto_grande and Opciones.suavizado_camara and not Opciones.vista_panoramica and Opciones.poder_jugador and Opciones.poder_observador)
 	Opciones.cargar(PRUEBA)
 	check.call("se recupera la escala (%s)" % Opciones.escala, Opciones.escala == 1.25)
 	check.call("se recupera la paleta (%s)" % Opciones.paleta, Opciones.paleta == "tritanopia")
@@ -34,6 +35,7 @@ func _init() -> void:
 	check.call("se recupera la cámara", not Opciones.bordes and Opciones.velocidad_camara == 150.0)
 	check.call("se recuperan el suavizado y la vista panorámica (proceso/126)", not Opciones.suavizado_camara and Opciones.vista_panoramica)
 	check.call("se recuperan las barras siempre visibles", Opciones.barras_siempre)
+	check.call("se recupera la barra «¿voy ganando?» (proceso/131)", not Opciones.poder_jugador and Opciones.poder_observador)
 	# --- texto grande --- (proceso/46; data/interfaz.json → texto_grande)
 	check.call("se recupera el texto grande", Opciones.texto_grande)
 	var tg: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/interfaz.json")) as Dictionary)["texto_grande"]
