@@ -3,7 +3,7 @@
 Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de orden. Se actualiza cuando una etapa cierra algo o deja algo nuevo. Lo que está en curso va en [`EN-CURSO.md`](EN-CURSO.md); las decisiones del autor, en [`CONSULTAS.md`](CONSULTAS.md).
 
 **Última actualización:** 2026-12-18
-**Última actualización:** 2026-12-18 (117 terminada)
+**Última actualización:** 2026-12-19 (127 terminada)
 
 ## 1. Mecánicas (de `111 · Revisión de mecánicas`)
 
@@ -19,14 +19,16 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 | # | Pendiente | Tamaño | Autor |
 |---|---|---|---|
-| R1 | ~~**Regresión guaraní**~~ cerrada en `117`: 45 % con la normal (180) y 72 % entre expertos (13 de 18, un cruce dado vuelta). **Mirar** en el torneo de la etapa 2 si los guaraníes expertos siguen arriba del 65 % (sin reloj, `122`: 67 %, 12 de 18; solo cruzan con Ayutthaya y Etiopía) | C | — |
+| R1 | ~~**Regresión guaraní**~~ cerrada en `117` y **en `127`**: el camino del Aty guasu ganaba 22 de 27 con la normal y 12 de 14 entre expertos (un arquero gratis cada 40 s); con uno cada 90 s y la emboscada +10 %, guaraníes expertos 67 → **56 %** y normal 52 % | — | — |
 | R2 | Metas sin cumplir, medidas sin reloj (`122`): el de más edad al final gana el 97 % (normal) y 96 % (expertos), el de más ejército (máximo) el 95 y 88 %; **remontadas 33 y 40 % (cumplen)**. Sin reloj, la edad y el ejército *al final* miden el final (el que pierde termina sin nada): conviene que la meta mire un minuto fijo, donde la tropa al 20 gana el 67 % (normal) y el **poder** al 20 el 79 %. La carga temprana ya no: 77 → 43 % (`117`). Entre expertos el boom quedó en 27 % y Etiopía sube a la II a las 5:39 sin el rush (era 5:02) | L | — |
 | R3 | La micro en la pelea (foco, kiteo, lanceros adelante, retirar heridos): el punto de reunión ya está, el intercambio no mejoró | M | — |
 | R4 | Kraal real 75 → 61 % y Wat 0 → 14 % entre expertos (`117`); con la normal 50 y 54 %. El Wat sigue flojo entre expertos | C | — |
 | R5 | ~~C-162~~ contestada (c) y **hecha en `122`**: `tests/torneo.gd` y `tools/torneo_estilos.gd` sin reloj, con tope de 90 min contado aparte («tope») | — | — |
 
 | R6 | ~~**Rendirse como los jugadores reales**~~ **hecho en `122`** (D-044): toda IA se rinde cuando su poder (ejército por calidad contra la mezcla rival, economía, edad) queda debajo del 40 % con 4 puntos de «partida perdida» durante 3 minutos y no sube; aguante por estilo, en equipo solo si el equipo entero está perdido, «GG» contra el jugador. Sin reloj terminan por rendición el 95 % (normal) y el 82 % (expertos), con mediana de 37 y 32 minutos (AoE4: 25–26 en la escalera, 37 en las profesionales). Queda: **Etiopía 38 % con la normal** (R8) | — | — |
-| R8 | **Etiopía 38 % con la normal sin reloj** (`122`; era 47 % con el reloj de 30): pierde el juego largo (contra Palmares 9 → 4 de 12, contra Ayutthaya 2 → 0); con el reloj ganaba las 23 que iba adelante al minuto 30, sin reloj 15 de 22. Pase de balance con causa medida, en la etapa 2 | C | — |
+| R8 | ~~**Etiopía 38 % con la normal sin reloj**~~ **hecho en `127`**: su ingreso era el único que bajaba después del minuto 15 (8–11 aldeanos en la arcilla, granjas a la mitad: el motor no los liberaba); el gult rinde 24 (era 17) y llega a 5 en la III y 7 en la IV: **37 → 52 %** | — | — |
+| R9 | **El torneo de expertos está sesgado** (`127`): con `--por=2` el primer pueblo es siempre Ayutthaya o Etiopía, así que guaraníes, mapuches, Palmares y el Tawantinsuyu juegan 12–18 partidas y solo contra esos dos (en `127`: Tawantinsuyu 75 % en 12, Palmares 27 % en 15). Pasar a `--por=6` con menos mapas, o rotar los dos pueblos | C | — |
+| R10 | Entre expertos, **remontadas 40 → 27 %** y **maravillas 3 → 10 de 90** (mediana 52:33) después de la etapa 2 (`127`); con la normal, remontadas 31 % (en la meta). **Palmares 42 %** con la normal, el más bajo: pierde con guaraníes (3 de 12) y mapuches (4 de 12) desde que su arquero necesita el campo de tiro | C | — |
 
 ## 3. Lo común y lo propio (de `112`)
 
@@ -35,8 +37,8 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | P1 | **Aprobar el plan (C-148)** y las firmas por pueblo (C-149 a C-159). Sin eso no arranca ninguna de las 5 etapas | — | **sí** |
 | P2 | ~~Etapa 1: sacar el ruido~~ **hecha en `117`** (D-042). Quedan la fila 45 (hoyo mapuche) y el asedio inca y guaraní de la fila 35, para la etapa 2 | — | — |
 | P3 | ~~Etapa 3: siluetas~~ hecha en `118` (41 → 87 → 100 % en la prueba a ciegas). Queda: que el autor apruebe la hoja (C-163) | — | **sí** |
-| P4 | Etapa 2: conectar los modelos nuevos de `118` (`arte_siluetas.json → nuevos`: campos de tiro M/E/Pa, talleres T/M/Pa, establo guaraní si hace falta) y pasar el hondero de Palmares del mocambo a su campo de tiro (el mocambo queda con las pilas) | — | — |
-| P5 | Siluetas, lo que quedó: el armero se lee con menos seguridad que las dianas y el mástil; los toldos del mercado y el zócalo de los hitos (las otras dos señales del plan); la señal del mocambo queda adentro de su estacada doble; el granero guaraní (tapyi) si la etapa 2 lo separa | C–M | — |
+| P4 | ~~Etapa 2: el núcleo de producción común~~ **hecha en `127`** (D-045): los modelos de `118` conectados, el hondero de Palmares a su campo de tiro. Quedan: C-166 (empalizada inca), las filas 37 y 38 (galgueros, defensores de Suan Phlu) para la etapa 4, y el establo guaraní de `118` sin usar | — | **C-166** |
+| P5 | Siluetas, lo que quedó: el armero se lee con menos seguridad que las dianas y el mástil; los toldos del mercado y el zócalo de los hitos (las otras dos señales del plan); la señal del mocambo queda adentro de su estacada doble; el granero guaraní ya está (`127`: el modelo del tapyi con la pila de grano; un modelo propio, a futuro) | C–M | — |
 
 | R7 | **La leva de Ayutthaya** (C-140 a: los *phrai* por su *krom*, desde la III, pagada en alimento) y **algo parecido para los mapuches con el malón** (pedido del autor): la junta de los lof, por acuerdo y no por leva, con su propia forma. Va con la etapa 4 (firmas) | M | — |
 
@@ -76,7 +78,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 ## Recomendación de orden
 
-1. ~~Cerrar el juego primero~~: **M1**, **R1** y **R4** hechos en `117` (y la etapa 1 del plan, P2). Lo siguiente de la simulación es la **etapa 2** (P4, el núcleo de producción común) con su torneo, mirando a los guaraníes expertos y al boom.
+1. ~~Cerrar el juego primero~~: **M1**, **R1** y **R4** hechos en `117` (y la etapa 1 del plan, P2). La **etapa 2** (P4) quedó hecha en `127`; lo siguiente de la simulación es la **etapa 4** (las firmas), con R9 (el sesgo del torneo de expertos) y R10 antes del torneo.
 2. **En paralelo, lo que no toca la simulación:**
    - **A12** hecho (`119`). Cada etapa de arte corre `tests/fps_tardio.sh` antes de fusionar; si falla, `fps_partida --desglose` dice qué creció.
    - ~~**Retoques T1–T4, T6, T10 y M3–M4** en una sola etapa chica.~~ Hecho en `120`.

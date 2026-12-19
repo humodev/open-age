@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+1v1 en el minuto 3                 comandos=6 · hash en T 1677027616 / cargada 1677027616 · carga 1638 ms · en T2 3882581663 / 3882581663 → OK
+2v2 en el minuto 5                 comandos=9 · hash en T 142962262 / cargada 142962262 · carga 9012 ms · en T2 1779808133 / 1779808133 → OK
+campaña etiopía 1 en el minuto 2   comandos=5 · hash en T 1989092645 / cargada 1989092645 · carga 1751 ms · en T2 72646846 / 72646846 → OK
+foto 1v1 en el minuto 3                2272 entidades · foto 60 KB en 138 ms · carga 355 ms (armar 137) · T+600 1403294508 / 1403294508 · foto igual true → OK
+foto 2v2 en el minuto 5                3137 entidades · foto 98 KB en 198 ms · carga 534 ms (armar 223) · T+600 1663207723 / 1663207723 · foto igual true → OK
+foto 4v4 en el minuto 4                5162 entidades · foto 157 KB en 354 ms · carga 1050 ms (armar 470) · T+600 1838216570 / 1838216570 · foto igual true → OK
+foto campaña etiopía 1 en el minuto 2  1826 entidades · foto 72 KB en 111 ms · carga 258 ms (armar 93) · T+600 1564131259 / 1564131259 · foto igual true → OK
+archivo 1v1 de 7 min, salto al 6       fotos [3000.0] · carga 328 ms · salto desde 3000 en 1227 ms · OK
+guaranies en pampa (atlantico)     comandos=3 · hash en T 1424587052 / cargada 1424587052 · carga 917 ms · en T2 563624343 / 563624343 → OK
+etiopia en llano                   comandos=3 · hash en T 3715390814 / cargada 3715390814 · carga 639 ms · en T2 2906487029 / 2906487029 → OK
+tawantinsuyu en vados (atlantico)  comandos=3 · hash en T 285353397 / cargada 285353397 · carga 859 ms · en T2 1028738210 / 1028738210 → OK
+adal en cerro (etiope)             comandos=3 · hash en T 871203713 / cargada 871203713 · carga 680 ms · en T2 1461760414 / 1461760414 → OK
+palmares en pampa (mapuche)        comandos=3 · hash en T 3945011412 / cargada 3945011412 · carga 869 ms · en T2 796906303 / 796906303 → OK
+mapuches en vados (mapuche)        comandos=3 · hash en T 1450015160 / cargada 1450015160 · carga 856 ms · en T2 718794269 / 718794269 → OK
+etiopia en megaazar (atlantico)    comandos=3 · hash en T 3724410246 / cargada 3724410246 · carga 965 ms · en T2 145983503 / 145983503 → OK
+guaranies en megaazar_tierra (atlantico) comandos=3 · hash en T 453176153 / cargada 453176153 · carga 847 ms · en T2 180494746 / 180494746 → OK
+  OK receta megaazar 2j: Megaazar: hoya con río con vados, quebradas y isletas de monte, vetas lejanas ricas, bioma andino
+  OK receta megaazar 6j: Megaazar: hoya con río con vados, quebradas y isletas de monte, vetas lejanas ricas, bioma andino
+  OK receta megaazar_tierra 2j: Megaazar de tierra: hoya con río vadeable, quebradas y isletas de monte, vetas lejanas ricas, bioma andino
+  OK receta megaazar_tierra 6j: Megaazar de tierra: hoya con río vadeable, quebradas y isletas de monte, vetas lejanas ricas, bioma andino
+foto con gente en el adarve            tick 160 (6 arriba) · T+300 2645522865 / 2645522865 → OK
+foto con ariete y mantelete en obra    tick 22 (2 obras a medio armar) · T+300 531423147 / 531423147 → OK
+foto en medio de la carga              tick 40 (8 en carrera) · T+300 879265258 / 879265258 → OK
+foto con la antorcha contra una casa   tick 73 (casa en 329/450) · T+300 3510609669 / 3510609669 → OK
+GUARDADO: OK

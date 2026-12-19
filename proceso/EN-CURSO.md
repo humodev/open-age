@@ -2,6 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
+**Última actualización:** 2026-12-19 (127 terminada: el núcleo de producción común)
 **Última actualización:** 2026-12-18 (122 terminada: rendirse y torneos sin reloj)
 **Última actualización:** 2026-12-18 (123 terminada: Megaazar)
 **Última actualización:** 2026-12-18 (124 terminada)
@@ -17,9 +18,11 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 
 | Etapa | Equipo | Estado |
 |---|---|---|
-| 127 · Producción común | Sistemas, balance, arte | Etapa 2 de lo común y lo propio: cuartel, campo de tiro, establo (solo donde hubo caballo) y taller con los mismos papeles en los seis, con los modelos de 118; IA y tutorial al día; torneo sin reloj; Etiopía (38 %) y guaraníes entre expertos (67 %) dentro del rango |
+| 127 · Producción común | Sistemas, balance, arte | **Terminada** (ver abajo); rama `worktree-agent-a3d7b1f1fdf8ad51a`, lista para fusionar |
 
 ## Terminadas hoy
+
+- **127 · El núcleo de producción común** ([carpeta](127-produccion-comun/README.md), D-045, rama `worktree-agent-a3d7b1f1fdf8ad51a`): etapa 2 de lo común y lo propio. Cuartel, campo de tiro, establo (solo donde hubo caballo) y taller con los mismos números, huella, tecla e ícono en los seis; cinco edificios nuevos con los modelos de `118` (campos de tiro M/E/Pa, talleres T/M/Pa); cada unidad en su edificio sin perder ninguna (el asedio inca al taller, el flecheiro al campo de tiro, el tapyi en leñera y granero); grilla igual con página «Más». Balance con causa medida: gult etíope (R8, 37 → 52 %) y Aty guasu guaraní (R1, expertos 67 → 56 %). Normal (180) pueblos 42–55 %, expertos (90) estilos 33–60 %. Hash de `test_determinism` igual (2450488439), guardado versión 5. **C-166** (empalizada inca).
 
 - **122 · Rendirse** ([carpeta](122-rendirse/README.md), D-044, rama `worktree-agent-a7092a985c32b5081`): toda IA se rinde cuando no ve manera de volver, comparando **poder** (ejército por costo y calidad contra la mezcla rival, economía, edad) y no tamaño, sostenido 3 minutos; aguante por estilo (rush 140 %, boom 75 %), en equipo solo con el equipo perdido, «GG» contra el jugador. Torneos de medición sin reloj (C-162 c), tope de 90 aparte. Normal: rendición 95 %, mediana 36:50, remontadas 25 → 33 %, pueblos 38–57 % (Etiopía 38, R8). Expertos: rendición 82 %, mediana 32:00, estilos 27–60 %, guaraníes 67 % (18 partidas), remontadas 36 → 40 %. Hash igual (2450488439). Lista para fusionar.
 

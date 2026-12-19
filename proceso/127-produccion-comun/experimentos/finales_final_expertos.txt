@@ -1,0 +1,20 @@
+=== .cache/res/final_expertos.jsonl: 90 partidas
+Finales: rendicion 74 (82 %) · maravilla 10 (11 %) · sitios 4 (4 %) · conquista 1 (1 %) · tope 1 (1 %)
+Duración: mediana 35:20 (Q1 26:30, Q3 46:37), máx 90:00
+  rendicion  mediana 34:55 (Q1 25:50, Q3 42:00)
+  sitios     mediana 26:55 (Q1 25:38, Q3 44:21)
+  conquista  mediana 10:23 (Q1 10:23, Q3 10:23)
+  maravilla  mediana 52:33 (Q1 49:55, Q3 57:02)
+  tope       mediana 90:00 (Q1 90:00, Q3 90:00)
+  terminan antes del 20: 7 % · 30: 37 % · 40: 63 % · 45: 70 % · 60: 93 %
+Se rinde el que va atrás en el puntaje: 68/74 = 92 %; con menos edad: 39/74 = 53 %
+Poder del que se rinde sobre el del ganador (mediana): 30 %
+Gana el de más poder al final: 83/90 = 92 %
+Gana el de más poder al 10: 65/89 = 73 % · al 15: 69/88 = 78 % · al 20: 61/82 = 74 %
+Gana el de más tropa (cantidad) al 10: 52/86 = 60 % · al 15: 59/84 = 70 % · al 20: 58/82 = 71 %
+Ganó con menos tropa al minuto 15: 25 partidas; con más poder de ejército en ese minuto: 5/25 = 20 %
+Gana el de más ejército (máx.): 72/89 = 81 %
+Gana el de más edad al final: 41/41 = 100 %
+Remontadas (atrás en el puntaje al 15, gana): 24/88 = 27 %
+Rendición por causa: {'poder': 73, 'base': 1}
+

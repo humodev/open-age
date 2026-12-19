@@ -1,0 +1,10 @@
+Mediana por minuto (etiopia, 10 partidas): _aldeanos, _granjas, _gult, _mil, _mudanzas, a_alimento, a_llevando, a_madera, a_ociosos, a_otra, a_piedra, a_riqueza, casa, comercio, disputado, granja, ingenio, mercado, propio, recoleccion, renta, sitios
+min  5 (10): _aldeanos 21 · _granjas 0 · _gult 2 · _mil 3 · _mudanzas 0 · a_alimento 13 · a_llevando 2 · a_madera 6 · a_piedra 1 · a_riqueza 1 · casa 680 · propio 54 · recoleccion 10
+min 10 (10): _aldeanos 29 · _granjas 10 · _gult 3 · _mil 12 · _mudanzas 0 · a_alimento 11 · a_llevando 2 · a_madera 10 · a_piedra 2 · a_riqueza 5 · casa 620 · disputado 13 · granja 270 · propio 79 · recoleccion 39 · sitios 60
+min 15 (9): _aldeanos 41 · _granjas 13 · _gult 3 · _mil 16 · _mudanzas 1 · a_alimento 18 · a_llevando 4 · a_madera 15 · a_ociosos 1 · a_otra 1 · a_piedra 4 · a_riqueza 4 · casa 754 · comercio 68 · disputado 160 · granja 410 · mercado 440 · propio 95 · recoleccion 10 · sitios 89
+min 20 (9): _aldeanos 42 · _granjas 17 · _gult 4 · _mil 13 · _mudanzas 2 · a_alimento 18 · a_llevando 3 · a_madera 14 · a_ociosos 6 · a_piedra 2 · a_riqueza 11 · casa 350 · comercio 103 · disputado 320 · granja 416 · ingenio 100 · mercado 0 · propio 95 · recoleccion 20 · renta 40 · sitios 96
+min 25 (8): _aldeanos 44 · _granjas 23 · _gult 4 · _mil 21 · _mudanzas 2 · a_alimento 20 · a_llevando 4 · a_madera 15 · a_piedra 1 · a_riqueza 8 · casa 143 · comercio 117 · disputado 528 · granja 526 · ingenio 0 · mercado 0 · propio 115 · recoleccion 13 · renta 40 · sitios 33
+min 30 (8): _aldeanos 42 · _granjas 26 · _gult 4 · _mil 18 · _mudanzas 2 · a_alimento 21 · a_llevando 7 · a_madera 15 · a_ociosos 15 · a_piedra 1 · a_riqueza 6 · casa 60 · comercio 130 · disputado 454 · granja 650 · ingenio 100 · mercado 0 · propio 115 · recoleccion 0 · renta 40 · sitios 8
+mudanzas 0: 6 minutos · ociosos por minuto 0.2 · granjas 339 por minuto
+mudanzas 1: 74 minutos · ociosos por minuto 1.3 · granjas 458 por minuto
+mudanzas 2: 86 minutos · ociosos por minuto 4.1 · granjas 471 por minuto

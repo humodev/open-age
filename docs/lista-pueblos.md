@@ -194,7 +194,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Inchet bet** | Leñera | I | Almacén de madera: al borde del bosque. Quien lo levanta se pone a talar. |
 | **Dängay bet** | Barrero | I | Casa de la piedra: lo que se cava. La corte se lleva la arcilla de su entorno; la que juntan los aldeanos viene acá. |
 | **Campamento de chewa** | Cuartel | I | Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este. |
-| **Campo de los jabalineros** | Campo de tiro | I | Cobertizo de piedra parda y patio de tiro: el jabalinero y, desde la III, el mosquetero. |
+| **Campo de los jabalineros** | Campo de tiro | I | Cobertizo de piedra parda y patio de tiro: el jabalinero. |
 | **Färäs bet** | Corral de guerra | I | Casa del caballo: el jinete noble desde la edad I. |
 | **Taller de asedio** | común | II | Construye el asedio: lo único que derriba murallas y edificios grandes. |
 | **Torre de la amba** | Torre | II |  |
@@ -203,7 +203,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Puerta de la amba** | Puerta de piedra | II | Puerta de piedra con arco, encima de una puerta de madera o de un tramo. |
 | **Torre del muro** | Torre de muralla | II | Torre redonda de piedra sobre un tramo del muro. |
 | **Kätäma (corte)** | Centro | II |  |
-| **Gult** | propio | I | Derecho de tributo dado a un señor: lo paga el gäbbar que trabaja esa tierra, y llega a la corte en amole (barras de sal) sin aldeanos. Rinde 17 de riqueza y 3 de alimento por minuto, y 19 de riqueza si está a 14 casillas o menos de la corte. |
+| **Gult** | propio | I | Derecho de tributo dado a un señor: lo paga el gäbbar que trabaja esa tierra, y llega a la corte en amole (barras de sal) sin aldeanos. Rinde 24 de riqueza y 3 de alimento por minuto, y 27 de riqueza si está a 14 casillas o menos de la corte. |
 | **Empalizada** | común | I |  |
 | **Puerta** | común | I |  |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |

@@ -5,7 +5,7 @@ P=proceso/127-produccion-comun
 R=.cache/res
 B=proceso/122-rendirse/registros
 mkdir -p $P/registros $P/pruebas $P/experimentos
-for f in a_normal b_etiopia final_normal final_expertos d_guaranies; do
+for f in a_normal b_etiopia c_normal_parcial final_normal final_expertos final_expertos_corrida d_guaranies_antes e_guaranies_normal_60s e_guaranies_normal f_guaranies_expertos_60s g_guaranies_expertos; do
   [ -s $R/$f.jsonl ] && gzip -c $R/$f.jsonl > $P/registros/$f.jsonl.gz
 done
 C=proceso/117-ruido-y-ritmo/comparar.py

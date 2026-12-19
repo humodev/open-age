@@ -1,0 +1,18 @@
+=== .cache/res/a_normal.jsonl: 180 partidas
+Finales: rendicion 174 (97 %) · conquista 5 (3 %) · sitios 1 (1 %)
+Duración: mediana 37:35 (Q1 25:00, Q3 45:30), máx 66:20
+  rendicion  mediana 37:35 (Q1 24:50, Q3 45:30)
+  conquista  mediana 43:45 (Q1 36:45, Q3 46:32)
+  sitios     mediana 26:03 (Q1 26:03, Q3 26:03)
+  terminan antes del 20: 12 % · 30: 33 % · 40: 56 % · 45: 73 % · 60: 97 %
+Se rinde el que va atrás en el puntaje: 171/174 = 98 %; con menos edad: 84/174 = 48 %
+Poder del que se rinde sobre el del ganador (mediana): 14 %
+Gana el de más poder al final: 179/180 = 99 %
+Gana el de más poder al 10: 114/176 = 65 % · al 15: 121/169 = 72 % · al 20: 119/157 = 76 %
+Gana el de más tropa (cantidad) al 10: 115/171 = 67 % · al 15: 117/165 = 71 % · al 20: 96/152 = 63 %
+Ganó con menos tropa al minuto 15: 48 partidas; con más poder de ejército en ese minuto: 4/48 = 8 %
+Gana el de más ejército (máx.): 175/180 = 97 %
+Gana el de más edad al final: 87/91 = 96 %
+Remontadas (atrás en el puntaje al 15, gana): 62/170 = 36 %
+Rendición por causa: {'poder': 170, 'base': 4}
+

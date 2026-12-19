@@ -1,0 +1,9 @@
+== etiopia  30/60 = 50 %
+   por duración: {'25-35': '12/25', '35-45': '8/16', '45+': '3/11', '<25': '7/8'}
+   por rival:    {'ayutthaya': '4/12', 'guaranies': '4/12', 'mapuches': '6/12', 'palmares': '7/12', 'tawantinsuyu': '9/12'}
+   III 16:48 · IV 27:26 · mezcla {'distancia+montado': 48, 'distancia': 11, 'montado': 1}
+   min 10 ( 60): ald   28 · ingreso  1142 (1.16) · ejército  1202 (1.82) · poder 1.28
+   min 15 ( 58): ald   41 · ingreso  1855 (1.38) · ejército  1606 (2.64) · poder 1.53
+   min 20 ( 56): ald   42 · ingreso  1794 (1.01) · ejército  2031 (1.37) · poder 1.24
+   min 25 ( 52): ald   42 · ingreso  1686 (0.97) · ejército  2293 (1.22) · poder 0.97
+   min 30 ( 45): ald   42 · ingreso  1672 (0.87) · ejército  2972 (1.68) · poder 0.91

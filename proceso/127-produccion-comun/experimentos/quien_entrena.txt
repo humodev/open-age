@@ -1,0 +1,44 @@
+## tawantinsuyu
+  cuartel     antes: Kallanka (I, 150 mad) — guerrero, lancero
+  campo_tiro  antes: Warak'a kancha (I, 150 mad) — hondero, boleador, galgueros, ariete, catapulta
+              ahora: Warak'a kancha (I, 150 mad) — hondero, boleador, galgueros
+  taller      antes: —
+              ahora: Ruray wasi [verificar] (II, 200 mad) — ariete, catapulta
+## mapuches
+  cuartel     antes: Junta de guerra (I, 150 mad) — lancero, hondero, incendiarios
+              ahora: Junta de guerra (I, 150 mad) — guerrero, lancero
+  campo_tiro  antes: —
+              ahora: Ramada de los arqueros (I, 150 mad) — hondero
+  corral      antes: Corral (I, 120 mad) — jinete, infanteria_montada, kona_waiki
+  taller      antes: —
+              ahora: Taller de roble (II, 200 mad) — ariete, incendiarios
+  lof         antes: Lof (I, 150 mad+100 ali) — guerrero
+## guaranies
+  cuartel     antes: Aty de guerra (I, 150 mad) — guerrero, lancero
+  campo_tiro  antes: Guyrapa róga (I, 125 mad) — hondero
+              ahora: Guyrapa róga (I, 150 mad) — hondero
+  taller      antes: Taller de tacuara (II, 150 mad) — ariete, catapulta
+              ahora: Taller de tacuara (II, 200 mad) — ariete, catapulta
+## etiopia
+  cuartel     antes: Campamento de chewa (I, 150 mad) — lancero, hondero, guerrero_gasa
+              ahora: Campamento de chewa (I, 150 mad) — lancero, guerrero_gasa
+  campo_tiro  antes: —
+              ahora: Campo de los jabalineros (I, 150 mad) — hondero
+  establo     antes: Färäs bet (I, 150 mad) — guerrero, jinete, farasanna
+              ahora: Färäs bet (I, 175 mad) — guerrero, jinete, farasanna
+  taller      antes: Taller de asedio (II, 200 mad) — ariete, catapulta
+## palmares
+  cuartel     antes: Casa de guerra (I, 150 mad) — guerrero, lancero, arcabucero, zagaieiro, guarnicao_cerca, capitao_mocambo
+              ahora: Casa de guerra (I, 150 mad) — guerrero, lancero, guarnicao_cerca, capitao_mocambo
+  campo_tiro  antes: —
+              ahora: Casa dos flecheiros (I, 150 mad) — hondero, zagaieiro, arcabucero
+  taller      antes: —
+              ahora: Carpintaria de guerra (II, 200 mad) — ariete
+  mocambo     antes: Mocambo (I, 130 mad) — hondero
+              ahora: —
+## ayutthaya
+  cuartel     antes: Cuartel de la guardia (I, 150 mad) — guerrero, lancero, ngao, defensores_suan_phlu
+              ahora: Cuartel de la guardia (I, 150 mad) — guerrero, lancero, ngao
+  campo_tiro  antes: Sanam ying thanu (I, 150 mad) — hondero
+  kraal       antes: Kraal de elefantes (II, 200 mad+50 riq) — chang_suek
+  taller      antes: Taller de asedio (II, 200 mad) — ariete, catapulta

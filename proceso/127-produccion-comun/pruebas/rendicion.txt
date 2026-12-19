@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+A · 1v1                              OK  rendidos=[1] causa=poder a las 11:10  fin=rendicion
+B · 2v2, el aliado entero            OK  rendidos=[] causa= a las -  fin=(sigue)
+C · 2v2, el equipo entero perdido    OK  rendidos=[0, 1] causa=poder a las 16:40  fin=rendicion
+D · sin_rendicion                    OK  rendidos=[] causa= a las -  fin=(sigue)
+RENDICION: OK

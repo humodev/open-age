@@ -1,0 +1,54 @@
+== ayutthaya  30/60 = 50 %
+   por duración: {'25-35': '7/14', '35-45': '7/14', '45+': '11/20', '<25': '5/12'}
+   por rival:    {'etiopia': '11/12', 'guaranies': '7/12', 'mapuches': '5/12', 'palmares': '4/12', 'tawantinsuyu': '3/12'}
+   III 18:43 · IV 29:36 · mezcla {'choque+distancia': 39, 'choque': 11, 'choque+linea': 6, 'distancia+linea': 4}
+   min 10 ( 60): ald   24 · ingreso   904 (0.83) · ejército   964 (1.62) · poder 0.88
+   min 15 ( 60): ald   35 · ingreso  1296 (0.91) · ejército  1320 (0.91) · poder 0.85
+   min 20 ( 56): ald   42 · ingreso  1493 (0.87) · ejército  1507 (0.87) · poder 0.88
+   min 25 ( 48): ald   42 · ingreso  1632 (0.95) · ejército  1960 (1.06) · poder 0.99
+   min 30 ( 43): ald   43 · ingreso  1781 (0.83) · ejército  2737 (1.41) · poder 0.88
+== etiopia  22/60 = 37 %
+   por duración: {'25-35': '6/18', '35-45': '5/16', '45+': '5/13', '<25': '6/13'}
+   por rival:    {'ayutthaya': '1/12', 'guaranies': '5/12', 'mapuches': '2/12', 'palmares': '5/12', 'tawantinsuyu': '9/12'}
+   III 16:55 · IV 30:26 · mezcla {'distancia+montado': 53, 'distancia': 7}
+   min 10 ( 60): ald   29 · ingreso  1115 (1.15) · ejército  1164 (2.91) · poder 1.32
+   min 15 ( 59): ald   41 · ingreso  1833 (1.37) · ejército  1633 (1.48) · poder 1.34
+   min 20 ( 56): ald   42 · ingreso  1612 (0.94) · ejército  2004 (1.18) · poder 1.00
+   min 25 ( 47): ald   42 · ingreso  1485 (0.89) · ejército  2360 (1.25) · poder 0.94
+   min 30 ( 40): ald   42 · ingreso  1468 (0.83) · ejército  2138 (0.85) · poder 0.76
+== guaranies  33/60 = 55 %
+   por duración: {'25-35': '2/5', '35-45': '11/23', '45+': '11/20', '<25': '9/12'}
+   por rival:    {'ayutthaya': '5/12', 'etiopia': '7/12', 'mapuches': '6/12', 'palmares': '10/12', 'tawantinsuyu': '5/12'}
+   III 15:40 · IV 22:18 · mezcla {'distancia': 34, 'choque+distancia': 23, 'choque': 2, 'distancia+linea': 1}
+   min 10 ( 60): ald   32 · ingreso  1224 (1.16) · ejército   492 (0.60) · poder 1.10
+   min 15 ( 56): ald   42 · ingreso  1580 (1.03) · ejército  1520 (1.24) · poder 1.16
+   min 20 ( 53): ald   42 · ingreso  1642 (0.96) · ejército  1349 (1.06) · poder 1.01
+   min 25 ( 48): ald   42 · ingreso  1735 (0.98) · ejército  1854 (1.25) · poder 1.06
+   min 30 ( 46): ald   44 · ingreso  1812 (0.92) · ejército  2064 (0.81) · poder 0.95
+== mapuches  35/60 = 58 %
+   por duración: {'25-35': '8/10', '35-45': '15/22', '45+': '6/9', '<25': '6/19'}
+   por rival:    {'ayutthaya': '7/12', 'etiopia': '10/12', 'guaranies': '6/12', 'palmares': '8/12', 'tawantinsuyu': '4/12'}
+   III 14:23 · IV 26:05 · mezcla {'choque+distancia': 42, 'choque': 11, 'distancia': 3, 'choque+linea': 2}
+   min 10 ( 59): ald   29 · ingreso  1026 (0.90) · ejército   772 (1.00) · poder 0.92
+   min 15 ( 54): ald   38 · ingreso  1513 (1.04) · ejército  1376 (1.82) · poder 1.13
+   min 20 ( 48): ald   42 · ingreso  1876 (1.05) · ejército  1744 (1.23) · poder 1.13
+   min 25 ( 41): ald   42 · ingreso  2059 (1.14) · ejército  2278 (1.24) · poder 1.17
+   min 30 ( 37): ald   42 · ingreso  2014 (1.32) · ejército  2928 (1.61) · poder 1.36
+== palmares  26/60 = 43 %
+   por duración: {'25-35': '9/13', '35-45': '5/14', '45+': '8/21', '<25': '4/12'}
+   por rival:    {'ayutthaya': '8/12', 'etiopia': '7/12', 'guaranies': '2/12', 'mapuches': '4/12', 'tawantinsuyu': '5/12'}
+   III 17:47 · IV 27:00 · mezcla {'distancia': 23, 'distancia+polvora': 20, 'choque+distancia': 16, 'distancia+linea': 1}
+   min 10 ( 60): ald   22 · ingreso   906 (0.84) · ejército   508 (0.67) · poder 0.80
+   min 15 ( 58): ald   34 · ingreso  1228 (0.78) · ejército   758 (0.48) · poder 0.71
+   min 20 ( 55): ald   42 · ingreso  1842 (1.05) · ejército  1383 (0.81) · poder 0.96
+   min 25 ( 48): ald   43 · ingreso  1815 (1.05) · ejército  1741 (0.73) · poder 0.89
+   min 30 ( 43): ald   48 · ingreso  2051 (1.03) · ejército  2274 (1.13) · poder 1.15
+== tawantinsuyu  34/60 = 57 %
+   por duración: {'25-35': '4/12', '35-45': '8/13', '45+': '7/13', '<25': '15/22'}
+   por rival:    {'ayutthaya': '9/12', 'etiopia': '3/12', 'guaranies': '7/12', 'mapuches': '8/12', 'palmares': '7/12'}
+   III 16:41 · IV 24:43 · mezcla {'distancia': 48, 'choque+distancia': 9, 'choque': 3}
+   min 10 ( 59): ald   32 · ingreso  1176 (1.22) · ejército   569 (0.50) · poder 0.95
+   min 15 ( 53): ald   42 · ingreso  1621 (1.06) · ejército   965 (0.64) · poder 0.93
+   min 20 ( 50): ald   42 · ingreso  1792 (1.09) · ejército  1455 (0.73) · poder 0.98
+   min 25 ( 38): ald   42 · ingreso  1854 (1.03) · ejército  1497 (0.56) · poder 0.99
+   min 30 ( 33): ald   42 · ingreso  2144 (1.21) · ejército  1510 (0.57) · poder 1.04

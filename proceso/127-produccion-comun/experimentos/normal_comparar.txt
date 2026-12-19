@@ -1,0 +1,40 @@
+# IA normal: 122 · etapa sola (ronda A) · final
+=== final_normal.jsonl.gz · 180 partidas
+  ayutthaya      55 % (33/60)  [cerro 50 · pampa 65 · vados 50]  II 5:36  ald5/8 17.0/22.0  ej5/8 4.5/10.5
+  etiopia        38 % (23/60)  [cerro 30 · pampa 55 · vados 30]  II 5:09  ald5/8 21.0/26.0  ej5/8 3.0/7.0
+  guaranies      53 % (32/60)  [cerro 45 · pampa 40 · vados 75]  II 5:14  ald5/8 21.0/27.0  ej5/8 0.0/4.5
+  mapuches       42 % (25/60)  [cerro 35 · pampa 50 · vados 40]  II 5:17  ald5/8 21.0/25.0  ej5/8 5.0/6.0
+  palmares       57 % (34/60)  [cerro 70 · pampa 45 · vados 55]  II 5:17  ald5/8 11.0/19.0  ej5/8 5.0/8.5
+  tawantinsuyu   55 % (33/60)  [cerro 70 · pampa 45 · vados 50]  II 4:44  ald5/8 24.0/30.0  ej5/8 8.0/6.0
+  estilo ia_normal    50 % (180/360)
+  hito ayutthaya/kraal_real     62 % (15/24)
+  hito ayutthaya/wat            51 % (18/35)
+  más ejército  95 % (170/179) · más edad  97 % (100/103) · remontadas  33 % (54/164)
+  II 5:14 (4:55–5:32) · III 16:25 · IV 26:49 · 1.ª escaramuza 5:34 · 1.ª grande 12:59 · decide 28:48
+  ald5/8 20.0/25.0 · ej5/8 4.0/7.0 · finales {'rendicion': 171, 'sitios': 3, 'conquista': 6} · IDE plan 0.774
+=== a_normal.jsonl · 180 partidas
+  ayutthaya      50 % (30/60)  [cerro 55 · pampa 45 · vados 50]  II 5:35  ald5/8 17.0/22.0  ej5/8 4.0/10.0
+  etiopia        37 % (22/60)  [cerro 25 · pampa 35 · vados 50]  II 5:06  ald5/8 20.5/26.0  ej5/8 3.0/10.0
+  guaranies      55 % (33/60)  [cerro 50 · pampa 55 · vados 60]  II 5:16  ald5/8 21.0/28.0  ej5/8 1.0/5.5
+  mapuches       58 % (35/60)  [cerro 65 · pampa 60 · vados 50]  II 5:26  ald5/8 21.0/26.0  ej5/8 4.0/5.5
+  palmares       43 % (26/60)  [cerro 45 · pampa 55 · vados 30]  II 5:19  ald5/8 11.0/18.0  ej5/8 6.0/7.0
+  tawantinsuyu   57 % (34/60)  [cerro 60 · pampa 50 · vados 60]  II 4:35  ald5/8 24.0/30.0  ej5/8 9.0/6.5
+  estilo ia_normal    50 % (180/360)
+  hito ayutthaya/kraal_real     58 % (14/24)
+  hito ayutthaya/wat            44 % (16/36)
+  más ejército  97 % (175/180) · más edad  96 % (87/91) · remontadas  36 % (62/170)
+  II 5:17 (5:04–5:31) · III 16:51 · IV 25:50 · 1.ª escaramuza 5:53 · 1.ª grande 12:23 · decide 26:51
+  ald5/8 21.0/25.0 · ej5/8 4.0/8.0 · finales {'rendicion': 174, 'conquista': 5, 'sitios': 1} · IDE plan 0.763
+=== final_normal.jsonl · 180 partidas
+  ayutthaya      45 % (27/60)  [cerro 45 · pampa 50 · vados 40]  II 5:35  ald5/8 17.0/22.0  ej5/8 4.0/9.5
+  etiopia        52 % (31/60)  [cerro 55 · pampa 45 · vados 55]  II 4:54  ald5/8 21.0/26.0  ej5/8 4.0/8.5
+  guaranies      52 % (31/60)  [cerro 55 · pampa 45 · vados 55]  II 5:16  ald5/8 21.0/27.5  ej5/8 1.0/5.0
+  mapuches       55 % (33/60)  [cerro 50 · pampa 60 · vados 55]  II 5:26  ald5/8 21.0/26.0  ej5/8 4.0/6.0
+  palmares       42 % (25/60)  [cerro 40 · pampa 55 · vados 30]  II 5:19  ald5/8 11.0/18.0  ej5/8 6.0/6.5
+  tawantinsuyu   55 % (33/60)  [cerro 55 · pampa 45 · vados 65]  II 4:35  ald5/8 24.0/30.0  ej5/8 9.0/7.0
+  estilo ia_normal    50 % (180/360)
+  hito ayutthaya/kraal_real     54 % (13/24)
+  hito ayutthaya/wat            39 % (14/36)
+  más ejército  98 % (175/179) · más edad  94 % (87/93) · remontadas  31 % (53/171)
+  II 5:16 (4:54–5:31) · III 16:37 · IV 26:22 · 1.ª escaramuza 5:53 · 1.ª grande 12:32 · decide 27:30
+  ald5/8 21.0/25.0 · ej5/8 4.0/7.0 · finales {'rendicion': 176, 'conquista': 4} · IDE plan 0.768

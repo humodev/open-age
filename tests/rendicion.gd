@@ -2,7 +2,7 @@ extends SceneTree
 ## --- proceso/122 --- La IA se rinde cuando no ve manera de volver (SimAIRendicion, reglas.ia_rendicion).
 ## Cuatro casos, sin ventana:
 ##   A. 1v1: al minuto 7 la IA pierde la tropa y casi todos los aldeanos; tiene que rendirse por poder
-##      antes del 15 y la partida termina por «rendicion». Contra una persona es la misma cuenta (mira la
+##      antes del 20 y la partida termina por «rendicion». Contra una persona es la misma cuenta (mira la
 ##      tropa, el ingreso y la edad del rival, tenga IA o no); una persona que deja de jugar no sirve de
 ##      rival acá: sin IA su economía se para y la IA golpeada la pasa;
 ##   B. 2 contra 2: a un jugador le pasa lo mismo, pero su aliado está entero: no se rinde (su equipo
@@ -11,7 +11,9 @@ extends SceneTree
 ##   D. el caso A con el opt sin_rendicion: no se rinde.
 ## Uso: godot --headless --path . -s tests/rendicion.gd
 
-const HASTA := 15 * 600
+## --- proceso/127 --- 20 minutos (eran 15): con el gult que rinde más (R8), la Etiopía golpeada del caso C ve
+## subir su poder con el tributo unos minutos más (sigue «perdida», pero «subiendo»): el equipo se rinde a las 16:40.
+const HASTA := 20 * 600
 const GOLPE := 7 * 600
 
 

@@ -1123,3 +1123,9 @@ a) Sí, así *(por defecto)* · b) Sí, pero los paños más grandes o más (dec
 ### C-165 · (mapas) ¿Cómo se llaman los mapas sorpresa?
 Pediste «un megarandom y un megarandom de tierra consistentes, como tiene el AoE4». Quedaron dos terrenos que sortean una receta con la semilla (centro, agua, relieve, monte, peñas, lagunas, recursos y bioma) y se prueban antes de jugarse; la receta se lee al arrancar y en el resumen («Megaazar de tierra: cerro con río vadeable y crestas de peña, bioma siamés»). Hoja de 24 tiradas en `proceso/123-megaazar/README.md`. Falta el nombre.
 a) «Megaazar» y «Megaazar de tierra», pregunta «¿Qué te tocó?» *(por defecto)* · b) «Mapa sorpresa» y «Mapa sorpresa de tierra» · c) Otro (decir cuál)
+
+## El núcleo de producción común (2026-12-19, `proceso/127`)
+
+### C-166 · (incas) ¿El Tawantinsuyu suma la empalizada?
+La etapa 2 del plan (fila 26) suma la empalizada común al Tawantinsuyu y a Ayutthaya. Ayutthaya la sumó. En el Tawantinsuyu los datos dicen «los incas no levantan empalizada: la pirca es su cerco» (la descripción de la pirca, con las reglas de los historiadores de `proceso/58`), así que no se sumó: el inca sigue sin cerco en la I (la pirca llega en la II), como los pueblos sin piedra siguen sin muralla de piedra.
+a) Así: sin empalizada; la falta de cerco en la I es la debilidad, con fuente *(por defecto)* · b) Sumarla igual, con el nombre de un cerco de palos andino a revisar con los historiadores · c) Adelantar la pirca a la I

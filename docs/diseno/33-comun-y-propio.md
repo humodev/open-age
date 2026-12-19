@@ -17,7 +17,7 @@
 - **Modelo objetivo:** un **núcleo común** de 15 papeles de edificio y 13 líneas de unidades con el mismo papel, huella, números, tecla e ícono en los seis; una **gramática de siluetas** (planta, banda de altura, perfil del techo y una **señal de papel** igual en todos: dianas para el tiro, armero para el cuartel, cerco para el establo, grúa para el taller, mástil para el centro); y **3 a 5 firmas por pueblo, de tipos distintos** (camino y explorador inca, depósito móvil siamés, recurso propio de Palmares, granja propia guaraní, capital que se muda etíope, asentamiento disperso mapuche).
 - **Cuánto cambia:** de 108 casillas distintas, **56 convergen** a lo común, **9 se juntan**, **10 se sacan**, **26 quedan como firma** y el resto queda como piel. Se suman **10 edificios del núcleo** a pueblos que no los tienen (3 campos de tiro, 1 taller, 2 empalizadas, hasta 3 establos según C-155, granero y leñera donde corresponda).
 - **Arte:** de **105 modelos de edificio** de los seis pueblos, **11 se rehacen** (silueta), **38 llevan la señal de papel** (un kit de Blender, sin rehacer el modelo), **7 son nuevos** y el resto (los 36 hitos, las maravillas y lo demás) **no se toca**. Unas **5 a 6 etapas de arte** con el pipeline local y el kit de Blender, **0 créditos de Meshy** obligatorios.
-- **Plan en 5 etapas**, siempre jugable: (1) sacar el ruido solo con datos, (2) el núcleo de producción común, (3) la gramática de siluetas en el arte, (4) las firmas, (5) que se lean (selección, observador, tutorial). Cada etapa cierra con el torneo de la IA normal y el de estilos contra la línea de base de `proceso/99`.
+- **Plan en 5 etapas**, siempre jugable: (1) sacar el ruido solo con datos, (2) el núcleo de producción común, (3) la gramática de siluetas en el arte, (4) las firmas, (5) que se lean (selección, observador, tutorial); **hechas la 1, la 2 y la 3** (`proceso/117`, `127` y `118`). Cada etapa cierra con el torneo de la IA normal y el de estilos contra la línea de base de `proceso/99`.
 
 ---
 
@@ -366,6 +366,17 @@ Cada etapa deja el juego jugable y balanceado. Torneos **por hito** (memoria del
 - **Tutorial:** el Arte de la guerra y las lecciones que nombran dónde se entrena cada cosa (`tests/lecciones.gd`, `tests/tutorial_letra.gd`).
 - **Pruebas:** las de la etapa 1, `autotest` con ventana (`--civ=guaranies --terreno=llano` y uno por pueblo tocado), `iconos`, `seleccion_pueblo`, los dos torneos.
 - **Autor:** C-155 (establo y taller para todos).
+- **Hecha (`proceso/127-produccion-comun`, D-045, hash de `test_determinism` igual, guardado versión 5).** Cuartel,
+  campo de tiro, establo y taller con los números, la huella, la tecla y el ícono comunes en los seis (filas 14, 16–20
+  y la empalizada de Ayutthaya de la 26). Cinco edificios nuevos con los modelos de la etapa 3 (no con la maqueta):
+  campos de tiro de mapuches, Etiopía y Palmares y talleres del Tawantinsuyu, los mapuches y Palmares (C-155 a: el
+  ariete común). Establo solo donde hubo caballo: corral, färäs bet (en la I, firma) y kraal en la casilla del establo.
+  El tapyi se separa en leñera y granero; el mocambo deja de entrenar el flecheiro. No entraron: la empalizada inca (la
+  pirca es su cerco, C-166) y las filas 37 y 38 (galgueros, defensores de Suan Phlu), que pasan a la etapa 4 porque la
+  etapa conserva todas las unidades. La grilla por edad es igual en los seis, con una página «Más» para el panel que
+  no alcanza (Etiopía en la I). **Medido** (torneos sin reloj, `proceso/122`): IA normal (180) pueblos 38–57 → **42–55
+  %**; expertos (90) estilos 27–60 → **33–60 %**. Dos pases de balance con causa medida: el gult etíope (R8, Etiopía
+  37 → 52 %) y el Aty guasu guaraní (R1, guaraníes expertos 67 → 56 %).
 
 ### Etapa 3 · La gramática de siluetas (arte) · M–L
 

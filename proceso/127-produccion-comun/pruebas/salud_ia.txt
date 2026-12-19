@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.arch_linux.ed1daf0bf (2026-08-17 01:18:38 UTC) - https://godotengine.org
+
+mapa: llano
+tawantinsuyu  edad II 4:39 · ejército 23 · producción 5 · mercado no · parados 2 · ociosa 11 · viajes a/m/r/p 1/1/0/0  ⚠ sin mercado al minuto 15
+mapuches      edad II 6:05 · ejército 16 · producción 6 · mercado sí · parados 0 · ociosa 10 · viajes a/m/r/p 1/1/0/0  OK
+guaranies     edad II 6:01 · ejército 4 · producción 3 · mercado sí · parados 1 · ociosa 2 · viajes a/m/r/p 2/2/1/0  ⚠ ejército de 4
+etiopia       edad II 5:15 · ejército 22 · producción 2 · mercado sí · parados 0 · ociosa 3 · viajes a/m/r/p 2/1/1/1  OK
+palmares      edad II 5:22 · ejército 19 · producción 4 · mercado sí · parados 5 · ociosa 5 · viajes a/m/r/p 0/2/1/0  ⚠ 5 veces con recursos parados
+ayutthaya     edad II 5:18 · ejército 10 · producción 5 · mercado sí · parados 0 · ociosa 8 · viajes a/m/r/p 2/1/0/3  OK
+SALUD IA: 3 civs con problemas
