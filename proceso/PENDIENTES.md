@@ -5,6 +5,7 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 **Última actualización:** 2026-12-18
 **Última actualización:** 2026-12-19 (127 terminada)
 **Última actualización:** 2026-12-19 (129: hoja de ruta nueva, sección 0; reemplaza la recomendación de orden de abajo)
+**Última actualización:** 2026-12-19 (130: H1 hecha)
 
 ## 0. Hoja de ruta de la segunda revisión (de `129`)
 
@@ -12,7 +13,7 @@ La revisión de `proceso/129` ([análisis](../docs/analisis/brecha-aaa-2.md)): *
 
 | # | Etapa | Toma de | Impacto | Tamaño | Autor |
 |---|---|---|---|---|---|
-| H1 | **Lo que delata**: tierra húmeda casi negra, aves negras planas, humo en todas las casas, corral blanco, lof mapuche de domos lisos, plaza siamesa saturada, espuma recta del vado, línea del borde del mapa en la niebla, íconos rosas sobre las granjas, bruma siamesa de lejos, tope de estandartes | A11, P5, nuevo | alto | C–M | — |
+| H1 | ~~**Lo que delata**~~ **Hecha en `130`** (queda: repetir la prueba a ciegas de `118` con el lof nuevo, [verificar] aves y pelajes, medir la saturación de las 12 bases): tierra húmeda casi negra, aves negras planas, humo en todas las casas, corral blanco, lof mapuche de domos lisos, plaza siamesa saturada, espuma recta del vado, línea del borde del mapa en la niebla, íconos rosas sobre las granjas, bruma siamesa de lejos, tope de estandartes | A11, P5, nuevo | alto | C–M | — |
 | H2 | **Tropas que se distinguen, con el kit**: piezas de Blender por papel sobre KayKit, color del equipo en faja, escudo y tocado (no en todo el cuerpo), proyectiles a escala; prueba a ciegas ≥ 90 % | A14 (parte sin créditos), A7 | muy alto | M | — |
 | H3 | **«¿Voy ganando?»**: barra de poder comparado con la cuenta de `122` y su causa en palabras, lección de leer la partida | nuevo | alto | C–M | — |
 | H4 | **Prueba cerrada con gente**: versiones con `tools/publicar.sh --subir`, relevo en el VPS, formulario y lectura de registros (qué hitos eligen las personas) | — | muy alto | C | **sí: crear el VPS (4–6 USD/mes), conseguir testers, claves de itch.io** |

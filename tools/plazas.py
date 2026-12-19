@@ -8,7 +8,8 @@ alfa) y <tipo>_n.png (relieve), una por tipo de data/arte_edades.json → plazas
 cada pueblo lo pone el juego (modulate de la calcomanía). Tipos:
   lajas      losas grandes e irregulares con juntas de tierra (Andes estatales, Etiopía);
   empedrado  canto rodado chico (Gondar);
-  ladrillo   ladrillo en hiladas en diagonal (Ayutthaya);
+  ladrillo   ladrillo en hiladas en diagonal (Ayutthaya); con «variacion» (proceso/130) cada pieza
+             con su cocción, polvo y tierra en manchas («polvo») y huecos gastados;
   barrida    tierra barrida y apisonada, sin juntas (guaraníes, mapuches, Palmares).
 Solo imagen; azar con semilla fija.
 """
@@ -120,6 +121,18 @@ def main():
             val = 0.82 + 0.2 * (r - 0.5) + 0.08 * (ruido(rng, N, 6) - 0.5)
         alfa = borde(rng, N, float(t.get("borde", 0.35))) * float(t.get("alfa", 1.0))
         rgb = np.stack([val * 1.0, val * 0.96, val * 0.9], -1)
+        var = float(t.get("variacion", 0.0))
+        if var > 0.0:
+            # --- proceso/130 --- ladrillo que no es baldosa: cada pieza con su cocción (más roja,
+            # más amarilla o más quemada), polvo y tierra en manchas, y gastado donde se pisa más.
+            h2 = (np.sin(ident * 78.233 + 1.3) * 12543.17) % 1.0
+            h3 = (np.sin(ident * 39.425 + 4.1) * 31415.92) % 1.0
+            val2 = val * (1.0 - var * 0.28 * (h3 < 0.08)) * (1.0 + var * 0.12 * (tono - 0.5))
+            rgb = np.stack([val2, val2 * (0.88 + 0.08 * h2), val2 * (0.8 + 0.06 * h2)], -1)
+            polvo = np.clip((ruido(rng, N, 5) - 0.45) * 1.8, 0, 1) * float(t.get("polvo", 0.5))
+            tierra = np.array([0.86, 0.8, 0.7])
+            rgb = rgb * (1 - polvo[..., None]) + (tierra * (0.8 + 0.2 * r[..., None])) * polvo[..., None]
+            alfa = alfa * (1.0 - 0.45 * np.clip((ruido(rng, N, 4) - 0.55) * 3.0, 0, 1))
         img = np.concatenate([np.clip(rgb, 0, 1), alfa[..., None]], -1)
         Image.fromarray((img * 255).astype(np.uint8), "RGBA").save(os.path.join(SAL, tipo + ".png"), optimize=True)
         alto = piedra * 0.8 + r * 0.2

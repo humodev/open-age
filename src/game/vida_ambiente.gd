@@ -20,6 +20,7 @@ var rng := RandomNumberGenerator.new()
 var _ticks := 0
 var _reloj := 0.0
 var _terreno := ""
+var _bioma := "" # --- proceso/130 --- los colores de las aves van por bioma
 var _caja := Rect2()
 var _foco := Vector3.ZERO
 var _zoom := 28.0
@@ -44,6 +45,7 @@ var _corral_t := 0.0
 # Polvo
 var _polvo: GPUParticles3D
 var _polvo_k := 0.0
+var _foco_niebla := false # --- proceso/130 --- el foco de la cámara está en la niebla
 
 ## Cuántas veces levantó vuelo una bandada (las pruebas lo leen).
 var vuelos := 0
@@ -72,6 +74,7 @@ func setup(v: WorldView) -> void:
 	name = "VidaAmbiente"
 	rng.seed = int(cfg().get("semilla", 125))
 	_terreno = str(v.sim.terrain) if v.sim != null else ""
+	_bioma = str(v.sim.skin) if v.sim != null else ""
 	_armar_aves()
 	_armar_humo()
 	_armar_corral()
@@ -98,6 +101,15 @@ func al_tick() -> void:
 				if view.fog_on and e.owner != view.local and not sim.fog.is_visible(view.local, e):
 					continue
 				_movidos.append(p)
+		# --- proceso/130 --- ni polvo ni aves sobre la niebla: sin explorar se veían sobre el negro
+		var fx := int(_foco.x)
+		var fz := int(_foco.z)
+		_foco_niebla = view.fog_on and (not sim.map.in_bounds(fx, fz) or sim.fog.state(view.local, fx, fz) != 2)
+		for b: Dictionary in _bandadas:
+			var bp: Vector3 = b["pos"]
+			var tx := int(bp.x)
+			var ty := int(bp.z)
+			b["niebla"] = view.fog_on and (not sim.map.in_bounds(tx, ty) or sim.fog.state(view.local, tx, ty) != 2)
 	if _ticks % 20 == 1 and _caja.size.x > 0.0:
 		_buscar_lugares(sim)
 	if _ticks % 25 == 2:
@@ -163,41 +175,101 @@ func paso(delta: float, cam: Camera3D) -> void:
 
 # ---------------------------------------------------------------- bandadas
 
+## --- proceso/130 --- (lo que delata: «aves negras planas que de quietas parecen sombras») Un pájaro
+## con volumen: cuerpo en huso, cabeza, pico, cola en abanico y alas en dos tramos que se afinan hacia
+## la punta. El color por zonas va en el color del vértice (r: lomo 1 / vientre 0; g: punta del ala y
+## cola; b: pico) y el sombreador lo pinta con los colores del bioma. El frente mira a -z.
 func _malla_pajaro() -> ArrayMesh:
-	# Cuerpo en rombo, dos alas (que el sombreador bate) y la cola. El frente mira a -z.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var tris := [
-		[Vector3(0, 0.05, -0.5), Vector3(-0.09, 0.0, -0.05), Vector3(0.09, 0.0, -0.05)],
-		[Vector3(-0.09, 0.0, -0.05), Vector3(0, 0.02, 0.35), Vector3(0.09, 0.0, -0.05)],
-		[Vector3(0, 0.05, -0.5), Vector3(0.09, 0.0, -0.05), Vector3(0, 0.1, -0.05)],
-		[Vector3(0, 0.05, -0.5), Vector3(0, 0.1, -0.05), Vector3(-0.09, 0.0, -0.05)],
-		[Vector3(-0.06, 0.02, -0.18), Vector3(-0.5, 0.0, 0.0), Vector3(-0.06, 0.02, 0.08)],
-		[Vector3(0.06, 0.02, -0.18), Vector3(0.06, 0.02, 0.08), Vector3(0.5, 0.0, 0.0)],
-		[Vector3(0, 0.02, 0.25), Vector3(-0.1, 0.02, 0.5), Vector3(0.1, 0.02, 0.5)],
-	]
-	for t: Array in tris:
-		st.set_normal(Vector3.UP)
-		for p: Vector3 in t:
-			st.add_vertex(p)
+	# Cuerpo: anillos a lo largo de z, elipses de ancho w y alto h (con el lomo más alto que el vientre).
+	var anillos := [[-0.3, 0.0, 0.0], [-0.24, 0.055, 0.05], [-0.12, 0.08, 0.07], [0.02, 0.075, 0.062], [0.14, 0.05, 0.04], [0.24, 0.02, 0.016]]
+	var lados := 8
+	var prev: Array = []
+	for a: Array in anillos:
+		var ring: Array = []
+		for k in lados:
+			var t := TAU * k / lados
+			var y := sin(t)
+			ring.append([Vector3(cos(t) * float(a[1]), y * float(a[2]) + (0.012 if y > 0.0 else 0.0), float(a[0])), clampf(y * 0.8 + 0.5, 0.0, 1.0)])
+		if not prev.is_empty():
+			for k in lados:
+				var k2 := (k + 1) % lados
+				_tri_pj(st, prev[k], ring[k], ring[k2])
+				_tri_pj(st, prev[k], ring[k2], prev[k2])
+		prev = ring
+	# Cabeza (un octaedro estirado) y pico.
+	var hc := Vector3(0, 0.05, -0.33)
+	var hr := 0.055
+	var hv := [hc + Vector3(hr, 0, 0), hc + Vector3(-hr, 0, 0), hc + Vector3(0, hr, 0), hc + Vector3(0, -hr * 0.8, 0), hc + Vector3(0, 0, -hr * 1.1), hc + Vector3(0, 0, hr)]
+	var hz := [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]]
+	for f: Array in hz:
+		_tri_pj(st, [hv[f[0]], 0.9 if f[0] == 2 or f[1] == 2 else 0.4], [hv[f[1]], 0.7], [hv[f[2]], 0.7])
+	var pk := [hc + Vector3(0.018, 0.0, -hr), hc + Vector3(-0.018, 0.0, -hr), hc + Vector3(0, 0.014, -hr), hc + Vector3(0, -0.004, -hr - 0.07)]
+	for f: Array in [[0, 2, 3], [2, 1, 3], [1, 0, 3]]:
+		for q: int in f:
+			st.set_color(Color(0.5, 0.0, 1.0))
+			st.add_vertex(pk[q])
+	# Cola en abanico.
+	var cola := [Vector3(-0.03, 0.02, 0.2), Vector3(0.03, 0.02, 0.2), Vector3(0.11, 0.01, 0.46), Vector3(0.0, 0.015, 0.5), Vector3(-0.11, 0.01, 0.46)]
+	for f: Array in [[0, 1, 3], [1, 2, 3], [0, 3, 4]]:
+		for q: int in f:
+			st.set_color(Color(0.8, 0.55 if q >= 2 else 0.15, 0.0))
+			st.add_vertex(cola[q])
+	# Alas: dos tramos por lado, con el borde de ataque más grueso y la punta barrida hacia atrás.
+	for sx: float in [-1.0, 1.0]:
+		var r0 := Vector3(sx * 0.05, 0.03, -0.16)
+		var r1 := Vector3(sx * 0.05, 0.03, 0.06)
+		var m0 := Vector3(sx * 0.27, 0.045, -0.13)
+		var m1 := Vector3(sx * 0.27, 0.04, 0.07)
+		var t0 := Vector3(sx * 0.52, 0.03, -0.02)
+		var t1 := Vector3(sx * 0.46, 0.03, 0.1)
+		var quads := [[r0, m0, m1, r1, 0.0, 0.25], [m0, t0, t1, m1, 0.25, 1.0]]
+		for q: Array in quads:
+			var v := [q[0], q[1], q[2], q[3]]
+			var g := [float(q[4]), float(q[5]), float(q[5]), float(q[4])]
+			var orden := [0, 1, 2, 0, 2, 3] if sx > 0.0 else [0, 2, 1, 0, 3, 2]
+			for o: int in orden:
+				st.set_color(Color(0.85, g[o], 0.0))
+				st.add_vertex(v[o])
+	st.generate_normals()
 	return st.commit()
+
+
+func _tri_pj(st: SurfaceTool, a: Array, b: Array, c: Array) -> void:
+	for v: Array in [a, b, c]:
+		st.set_color(Color(float(v[1]), 0.0, 0.0))
+		st.add_vertex(v[0])
 
 
 const _AVES_SHADER := """
 shader_type spatial;
 render_mode cull_disabled;
-uniform vec3 color : source_color = vec3(0.23, 0.2, 0.17);
+uniform vec3 lomo : source_color = vec3(0.36, 0.3, 0.24);
+uniform vec3 vientre : source_color = vec3(0.7, 0.62, 0.52);
+uniform vec3 punta : source_color = vec3(0.2, 0.17, 0.14);
+uniform vec3 pico : source_color = vec3(0.85, 0.65, 0.25);
 uniform float hz = 9.0;
+varying vec3 zona;
 void vertex() {
 	// INSTANCE_CUSTOM: x = cuánto bate (0 posado, 1 en vuelo), y = fase
 	float ala = smoothstep(0.07, 0.5, abs(VERTEX.x));
 	float bate = INSTANCE_CUSTOM.x;
 	VERTEX.x *= mix(0.3, 1.0, bate);
 	VERTEX.y += sin(TIME * hz * 6.2831 + INSTANCE_CUSTOM.y * 6.2831) * ala * 0.45 * bate;
+	zona = COLOR.rgb;
 }
 void fragment() {
-	ALBEDO = color;
-	ROUGHNESS = 0.9;
+	vec3 c = mix(vientre, lomo, zona.r);
+	c = mix(c, punta, zona.g);
+	c = mix(c, pico, zona.b);
+	ALBEDO = c;
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.25;
+	BACKLIGHT = vec3(0.25) * c; // las plumas dejan pasar algo de luz
 }
 """
 
@@ -220,8 +292,14 @@ func _armar_aves() -> void:
 	var sh := Shader.new()
 	sh.code = _AVES_SHADER
 	m.shader = sh
-	var col := Color(str((ac.get("por_terreno", {}) as Dictionary).get(_terreno, ac.get("color", "3b332c"))))
-	m.set_shader_parameter("color", col)
+	# --- proceso/130 --- colores por bioma (lomo, vientre, punta del ala, pico); el bioma pisa al terreno
+	var pt: Dictionary = ac.get("por_terreno", {})
+	var pal: Variant = pt.get(_bioma, pt.get(_terreno, ac.get("colores", {})))
+	if not pal is Dictionary:
+		pal = ac.get("colores", {})
+	var base: Dictionary = ac.get("colores", {})
+	for k: String in ["lomo", "vientre", "punta", "pico"]:
+		m.set_shader_parameter(k, Color(str((pal as Dictionary).get(k, base.get(k, "5a4a3a")))))
 	m.set_shader_parameter("hz", float(ac.get("aleteo_hz", 9.0)))
 	_aves.material_override = m
 	_aves.extra_cull_margin = 16384.0 # se mueven por todo el mapa: que no las recorte una caja vieja
@@ -258,7 +336,7 @@ func _paso_aves(dt: float, activo: bool) -> void:
 	var vel := float(ac.get("vel", 5.5))
 	for b: Dictionary in _bandadas:
 		_mover_bandada(b, dt, ac, susto, vel)
-		if b["estado"] == "fuera":
+		if b["estado"] == "fuera" or bool(b.get("niebla", false)):
 			continue
 		var c: Vector3 = b["pos"]
 		var volando: bool = b["estado"] != "posada"
@@ -486,7 +564,7 @@ func _paso_humo(dt: float, activo: bool) -> void:
 	if quiero > 0:
 		for c: Array in _casas:
 			var p: Vector3 = c[0]
-			if _caja.has_point(Vector2(p.x, p.z)):
+			if _caja.has_point(Vector2(p.x, p.z)) and _fogon_prendido(int(c[2])):
 				orden.append([Vector2(p.x, p.z).distance_squared_to(Vector2(_foco.x, _foco.z)), c])
 		orden.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var elegidas := {}
@@ -519,6 +597,20 @@ func _paso_humo(dt: float, activo: bool) -> void:
 			_humos[i].visible = false
 
 
+## --- proceso/130 --- (lo que delata: «humo en todas las casas: la base parece incendiada») Solo
+## una de cada `uno_de` casas tiene el fogón prendido (por su número), y no siempre: cada una lo
+## prende `prendido_pct` de un ciclo de `ciclo_s` segundos, con su propia fase.
+func _fogon_prendido(id: int) -> bool:
+	var hc: Dictionary = cfg().get("humo", {})
+	var h := (id * 7919 + 104729) % 997
+	if h % maxi(1, int(hc.get("uno_de", 1))) != 0:
+		return false
+	var ciclo := maxf(1.0, float(hc.get("ciclo_s", 0.0)))
+	if float(hc.get("ciclo_s", 0.0)) <= 0.0:
+		return true
+	return fmod(_reloj / ciclo + float(h) / 997.0, 1.0) < Ambiente.pct(hc.get("prendido_pct", 100))
+
+
 ## Alto del cuerpo de un edificio (la caja de su modelo), para el humo.
 func _alto_de(id: int) -> float:
 	var v: Dictionary = view.visuals.get(id, {})
@@ -534,65 +626,141 @@ func _alto_de(id: int) -> float:
 
 # ---------------------------------------------------------------- el corral
 
+## --- proceso/130 --- (lo que delata: «los animales del corral son bloques blancos sin textura»)
+## Animales con forma: bollos y husos suaves (elipsoides con normales lisas) en lugar de cajas. El
+## color del vértice lleva el tono de cada parte; alfa 1 es el pelaje o el plumaje, que se tiñe con el
+## pelaje de cada animal (INSTANCE_CUSTOM: por especie y por pueblo, data/vida_ambiente.json →
+## corral.especies.*.pelajes y corral.pelajes_por_pueblo); alfa 0, lo que no cambia (pico, cresta,
+## patas, ojos). El frente mira a -z; mide más o menos 1 de alto (el cuy 0,55).
 func _malla_bicho(especie: String) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var P := Color(1, 1, 1, 1) # pelaje (se tiñe)
+	var Ps := Color(0.78, 0.78, 0.78, 1) # pelaje a la sombra (alas, lomo)
 	match especie:
 		"gallina":
-			_caja_st(st, Vector3(0, 0.45, 0.05), Vector3(0.36, 0.34, 0.55), Color("b8875a"))
-			_caja_st(st, Vector3(0, 0.75, -0.25), Vector3(0.2, 0.24, 0.22), Color("c4935f"))
-			_caja_st(st, Vector3(0, 0.92, -0.25), Vector3(0.05, 0.1, 0.16), Color("b3362a"))
-			_caja_st(st, Vector3(0, 0.74, -0.39), Vector3(0.06, 0.05, 0.08), Color("d9a640"))
-			_caja_st(st, Vector3(0, 0.62, 0.32), Vector3(0.16, 0.3, 0.16), Color("5a3b26"))
-			_caja_st(st, Vector3(-0.08, 0.14, 0.02), Vector3(0.04, 0.28, 0.04), Color("d9a640"))
-			_caja_st(st, Vector3(0.08, 0.14, 0.02), Vector3(0.04, 0.28, 0.04), Color("d9a640"))
+			_bola(st, Vector3(0, 0.45, 0.04), Vector3(0.17, 0.17, 0.25), P, Basis(Vector3.RIGHT, -0.25))
+			_bola(st, Vector3(-0.14, 0.47, 0.06), Vector3(0.05, 0.11, 0.18), Ps) # alas
+			_bola(st, Vector3(0.14, 0.47, 0.06), Vector3(0.05, 0.11, 0.18), Ps)
+			_bola(st, Vector3(0, 0.64, -0.14), Vector3(0.08, 0.12, 0.08), P) # cuello
+			_bola(st, Vector3(0, 0.77, -0.2), Vector3(0.075, 0.08, 0.09), P) # cabeza
+			_bola(st, Vector3(0, 0.66, 0.26), Vector3(0.05, 0.15, 0.11), Ps, Basis(Vector3.RIGHT, 0.5)) # cola
+			_bola(st, Vector3(0, 0.87, -0.2), Vector3(0.022, 0.05, 0.07), Color("b3362a", 0)) # cresta
+			_bola(st, Vector3(0, 0.69, -0.27), Vector3(0.02, 0.035, 0.02), Color("b3362a", 0)) # barbilla
+			_cono(st, Vector3(0, 0.76, -0.28), Vector3(0, 0.75, -0.36), 0.025, Color("d9a640", 0)) # pico
+			_bola(st, Vector3(-0.045, 0.79, -0.25), Vector3(0.012, 0.012, 0.012), Color("1a1410", 0))
+			_bola(st, Vector3(0.045, 0.79, -0.25), Vector3(0.012, 0.012, 0.012), Color("1a1410", 0))
+			for x: float in [-0.06, 0.06]:
+				_cono(st, Vector3(x, 0.3, 0.04), Vector3(x, 0.0, 0.0), 0.018, Color("d9a640", 0))
 		"pato":
-			_caja_st(st, Vector3(0, 0.36, 0.05), Vector3(0.4, 0.3, 0.7), Color("2f2b2a"))
-			_caja_st(st, Vector3(0, 0.62, -0.3), Vector3(0.2, 0.24, 0.22), Color("e8e4dc"))
-			_caja_st(st, Vector3(0, 0.6, -0.45), Vector3(0.1, 0.06, 0.14), Color("b3483a"))
-			_caja_st(st, Vector3(0.0, 0.42, 0.08), Vector3(0.42, 0.12, 0.4), Color("f0ece4"))
-			_caja_st(st, Vector3(-0.08, 0.1, 0.05), Vector3(0.05, 0.2, 0.05), Color("c98a40"))
-			_caja_st(st, Vector3(0.08, 0.1, 0.05), Vector3(0.05, 0.2, 0.05), Color("c98a40"))
+			_bola(st, Vector3(0, 0.33, 0.05), Vector3(0.19, 0.15, 0.32), P)
+			_bola(st, Vector3(-0.15, 0.37, 0.08), Vector3(0.05, 0.1, 0.24), Ps)
+			_bola(st, Vector3(0.15, 0.37, 0.08), Vector3(0.05, 0.1, 0.24), Ps)
+			_bola(st, Vector3(0, 0.33, 0.36), Vector3(0.09, 0.05, 0.1), Ps, Basis(Vector3.RIGHT, 0.4)) # cola
+			_bola(st, Vector3(0, 0.5, -0.2), Vector3(0.07, 0.13, 0.07), P) # cuello
+			_bola(st, Vector3(0, 0.62, -0.27), Vector3(0.08, 0.08, 0.1), Color(0.95, 0.95, 0.92, 0)) # cabeza clara
+			_bola(st, Vector3(0, 0.63, -0.33), Vector3(0.06, 0.04, 0.05), Color("b3483a", 0)) # carúncula
+			_bola(st, Vector3(0, 0.6, -0.4), Vector3(0.035, 0.02, 0.07), Color("c98a6a", 0)) # pico chato
+			for x: float in [-0.07, 0.07]:
+				_cono(st, Vector3(x, 0.2, 0.05), Vector3(x, 0.0, 0.03), 0.02, Color("c98a40", 0))
 		"perro":
-			var c := Color("8a6a48")
-			_caja_st(st, Vector3(0, 0.55, 0.0), Vector3(0.28, 0.26, 0.75), c)
-			_caja_st(st, Vector3(0, 0.74, -0.45), Vector3(0.24, 0.24, 0.26), c)
-			_caja_st(st, Vector3(0, 0.7, -0.63), Vector3(0.12, 0.1, 0.14), Color("5a4430"))
-			_caja_st(st, Vector3(-0.08, 0.92, -0.42), Vector3(0.05, 0.1, 0.05), c)
-			_caja_st(st, Vector3(0.08, 0.92, -0.42), Vector3(0.05, 0.1, 0.05), c)
-			_caja_st(st, Vector3(0, 0.72, 0.45), Vector3(0.05, 0.05, 0.28), c)
-			for x: float in [-0.09, 0.09]:
-				for z: float in [-0.28, 0.28]:
-					_caja_st(st, Vector3(x, 0.22, z), Vector3(0.07, 0.44, 0.07), Color("6e5238"))
-		_: # cuy: un bollo con manchas
-			_caja_st(st, Vector3(0, 0.3, 0.05), Vector3(0.5, 0.5, 0.8), Color("e3d2b8"))
-			_caja_st(st, Vector3(0.05, 0.42, 0.2), Vector3(0.44, 0.32, 0.4), Color("a8683a"))
-			_caja_st(st, Vector3(0, 0.36, -0.38), Vector3(0.36, 0.34, 0.26), Color("8a5630"))
-	st.generate_normals()
+			_bola(st, Vector3(0, 0.56, 0.02), Vector3(0.14, 0.15, 0.33), P)
+			_bola(st, Vector3(0, 0.6, -0.24), Vector3(0.13, 0.16, 0.14), P) # pecho
+			_bola(st, Vector3(0, 0.8, -0.42), Vector3(0.11, 0.1, 0.12), P) # cabeza
+			_bola(st, Vector3(0, 0.75, -0.56), Vector3(0.055, 0.05, 0.09), Ps) # hocico
+			_bola(st, Vector3(0, 0.77, -0.645), Vector3(0.022, 0.018, 0.015), Color("1a1410", 0)) # trufa
+			_cono(st, Vector3(-0.06, 0.86, -0.4), Vector3(-0.075, 0.98, -0.38), 0.035, Ps) # orejas
+			_cono(st, Vector3(0.06, 0.86, -0.4), Vector3(0.075, 0.98, -0.38), 0.035, Ps)
+			_bola(st, Vector3(-0.05, 0.83, -0.52), Vector3(0.014, 0.014, 0.012), Color("1a1410", 0))
+			_bola(st, Vector3(0.05, 0.83, -0.52), Vector3(0.014, 0.014, 0.012), Color("1a1410", 0))
+			_bola(st, Vector3(0, 0.74, 0.38), Vector3(0.035, 0.035, 0.16), Ps, Basis(Vector3.RIGHT, 0.7)) # cola
+			for x: float in [-0.08, 0.08]:
+				for z: float in [-0.24, 0.24]:
+					_cono(st, Vector3(x, 0.5, z), Vector3(x, 0.0, z), 0.04, Ps)
+		_: # cuy: un bollo con la cabeza grande y orejas chicas
+			_bola(st, Vector3(0, 0.27, 0.04), Vector3(0.22, 0.2, 0.34), P)
+			_bola(st, Vector3(0.0, 0.33, 0.12), Vector3(0.2, 0.15, 0.2), Ps) # mancha del lomo
+			_bola(st, Vector3(0, 0.32, -0.3), Vector3(0.14, 0.14, 0.14), P)
+			_bola(st, Vector3(0, 0.28, -0.42), Vector3(0.07, 0.06, 0.05), Color("d8b0a0", 0)) # hocico
+			_bola(st, Vector3(-0.09, 0.44, -0.3), Vector3(0.04, 0.03, 0.02), Color("d89890", 0)) # orejas
+			_bola(st, Vector3(0.09, 0.44, -0.3), Vector3(0.04, 0.03, 0.02), Color("d89890", 0))
+			_bola(st, Vector3(-0.08, 0.36, -0.4), Vector3(0.02, 0.02, 0.02), Color("1a1410", 0))
+			_bola(st, Vector3(0.08, 0.36, -0.4), Vector3(0.02, 0.02, 0.02), Color("1a1410", 0))
 	return st.commit()
 
 
-func _caja_st(st: SurfaceTool, c: Vector3, s: Vector3, col: Color) -> void:
-	var h := s * 0.5
-	var v := [Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z),
-			Vector3(-h.x, -h.y, h.z), Vector3(h.x, -h.y, h.z), Vector3(h.x, h.y, h.z), Vector3(-h.x, h.y, h.z)]
-	var caras := [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]]
-	st.set_color(col)
-	for f: Array in caras:
-		for i: int in [0, 2, 1, 0, 3, 2]:
+## Un elipsoide (centro, radios) de 8 × 5, con normales lisas, rotado por `b`.
+func _bola(st: SurfaceTool, c: Vector3, r: Vector3, col: Color, b := Basis.IDENTITY) -> void:
+	var lon := 8
+	var lat := 5
+	var pts: Array = []
+	for i in lat + 1:
+		var th := PI * i / lat
+		var fila: Array = []
+		for j in lon:
+			var ph := TAU * j / lon
+			var n := Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
+			fila.append([c + b * (n * r), (b * Vector3(n.x / maxf(r.x, 0.001), n.y / maxf(r.y, 0.001), n.z / maxf(r.z, 0.001))).normalized()])
+		pts.append(fila)
+	for i in lat:
+		for j in lon:
+			var j2 := (j + 1) % lon
+			for v: Array in [pts[i][j], pts[i + 1][j2], pts[i + 1][j], pts[i][j], pts[i][j2], pts[i + 1][j2]]:
+				st.set_color(col)
+				st.set_normal(v[1])
+				st.add_vertex(v[0])
+
+
+## Un cono de `a` (base, radio r) a `b` (punta), de 6 lados.
+func _cono(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	var eje := (b - a).normalized()
+	var u := eje.cross(Vector3.FORWARD if absf(eje.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var w := eje.cross(u)
+	for k in 6:
+		var a0 := TAU * k / 6.0
+		var a1 := TAU * (k + 1) / 6.0
+		var p0 := a + (u * cos(a0) + w * sin(a0)) * r
+		var p1 := a + (u * cos(a1) + w * sin(a1)) * r
+		for v: Vector3 in [p0, b, p1]:
 			st.set_color(col)
-			st.add_vertex(c + (v[f[i]] as Vector3))
+			st.set_normal(((v - a) - eje * (v - a).dot(eje) + eje * r * 0.3).normalized() if v != b else ((p0 + p1) * 0.5 - a).normalized())
+			st.add_vertex(v)
+
+
+const _CORRAL_SHADER := """
+shader_type spatial;
+varying vec4 vc;
+varying vec3 tinte;
+varying vec3 lp;
+void vertex() {
+	vc = COLOR;
+	tinte = INSTANCE_CUSTOM.rgb;
+	lp = VERTEX;
+}
+void fragment() {
+	vec3 c = mix(vc.rgb, vc.rgb * tinte, vc.a);
+	c = pow(c, vec3(2.2)); // los colores de los datos están en sRGB
+	// pluma o pelo: una veta fina que rompe el color parejo
+	float veta = sin(lp.y * 140.0 + sin(lp.x * 60.0) * 2.0) * sin(lp.z * 90.0);
+	c *= 1.0 + veta * 0.08 * vc.a;
+	ALBEDO = c;
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.2;
+}
+"""
 
 
 func _armar_corral() -> void:
 	var cc: Dictionary = cfg().get("corral", {})
 	var maxn := int((cc.get("animales", [4, 10, 18]) as Array).back())
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.95
+	var mat := ShaderMaterial.new() # --- proceso/130 --- pelaje por animal
+	var sh := Shader.new()
+	sh.code = _CORRAL_SHADER
+	mat.shader = sh
 	for sp: String in (cc.get("especies", {}) as Dictionary):
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
 		mm.mesh = _malla_bicho(sp)
 		mm.instance_count = maxn
 		mm.visible_instance_count = 0
@@ -634,6 +802,7 @@ func _paso_corral(dt: float, activo: bool) -> void:
 		elif float(b["espera"]) <= 0.0:
 			y += absf(sin((_reloj + float(b["fase"])) * 14.0)) * alto * 0.08
 		mm.set_instance_transform(k, Transform3D(bas.scaled(Vector3.ONE * alto), Vector3(p.x, y, p.y)))
+		mm.set_instance_custom_data(k, b.get("pelaje", Color.WHITE))
 		cuenta[sp] = k + 1
 	for sp: String in _bichos_mm:
 		(_bichos_mm[sp] as MultiMeshInstance3D).multimesh.visible_instance_count = int(cuenta[sp])
@@ -672,9 +841,19 @@ func _repartir_corral(quiero: int, cc: Dictionary) -> void:
 			var centro: Vector3 = c[0]
 			var r := _radio_casa(c, cc)
 			var a := rng.randf() * TAU
-			_bichos.append({"sp": sp, "casa": id, "c": Vector2(centro.x, centro.z), "r": r, "ang": a,
+			_bichos.append({"sp": sp, "casa": id, "c": Vector2(centro.x, centro.z), "r": r, "ang": a, "pelaje": _pelaje(cc, sp, str(c[1]), id * 5 + j),
 					"pos": Vector2(centro.x, centro.z) + Vector2.from_angle(a) * rng.randf_range(r.x, r.y),
 					"dest": Vector2.INF, "espera": rng.randf_range(0.0, 2.0), "yaw": rng.randf() * TAU, "fase": rng.randf() * 3.0})
+
+
+## --- proceso/130 --- El pelaje (o plumaje) de un animal: de la lista del pueblo para la especie, o
+## de la de la especie; elegido por la casa, con una variación chica de valor.
+func _pelaje(cc: Dictionary, sp: String, civ: String, n: int) -> Color:
+	var lista: Array = ((cc.get("pelajes_por_pueblo", {}) as Dictionary).get(civ, {}) as Dictionary).get(sp, [])
+	if lista.is_empty():
+		lista = ((cc.get("especies", {}) as Dictionary).get(sp, {}) as Dictionary).get("pelajes", ["ffffff"])
+	var col := Color(str(lista[absi(n) % lista.size()]))
+	return col.darkened(rng.randf_range(0.0, 0.12))
 
 
 func _radio_casa(c: Array, cc: Dictionary) -> Vector2:
@@ -735,7 +914,7 @@ func _paso_polvo(activo: bool) -> void:
 	if _polvo == null:
 		return
 	var quiero := roundi(_tope((cfg().get("polvo", {}) as Dictionary).get("nubes", [0, 14, 24])) * _polvo_k) if activo else 0
-	if quiero <= 0 or _lejos > 0.5:
+	if quiero <= 0 or _lejos > 0.5 or _foco_niebla:
 		if _polvo.emitting:
 			_polvo.emitting = false
 		return

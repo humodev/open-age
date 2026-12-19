@@ -24,7 +24,7 @@
   "tipos": {
    "lajas": {"patron": "voronoi", "celdas": 13, "estirar": 1.25, "junta": 0.1, "relieve": 6.0, "borde": 0.35, "alfa": 0.85, "semilla": 11},
    "empedrado": {"patron": "voronoi", "celdas": 30, "junta": 0.14, "relieve": 7.0, "borde": 0.3, "alfa": 0.95, "semilla": 12},
-   "ladrillo": {"patron": "espina", "celdas": 22, "relieve": 4.0, "borde": 0.3, "alfa": 0.95, "semilla": 13},
+   "ladrillo": {"patron": "espina", "celdas": 22, "relieve": 4.0, "borde": 0.3, "alfa": 0.88, "semilla": 13, "variacion": 1.0, "polvo": 0.55, "_nota": "proceso/130: el patio de ladrillo saturado y parejo se leía como piso de baldosa; ahora cada ladrillo con su cocción, polvo y tierra en manchas y huecos gastados, y el tono del pueblo más apagado (c28565 → b0927c)."},
    "barrida": {"patron": "liso", "relieve": 1.5, "borde": 0.5, "alfa": 0.6, "semilla": 14}
   },
   "civs": {
@@ -32,8 +32,8 @@
    "chankas": {"4": {"tipo": "lajas", "color": "#b0a693", "sale_cm": 150}},
    "etiopia": {"3": {"tipo": "barrida", "color": "#c7ad8a", "sale_cm": 150}, "4": {"tipo": "empedrado", "color": "#9a9284", "sale_cm": 210}},
    "adal": {"4": {"tipo": "empedrado", "color": "#cfc3a8", "sale_cm": 170}},
-   "ayutthaya": {"3": {"tipo": "ladrillo", "color": "#c98a68", "sale_cm": 130}, "4": {"tipo": "ladrillo", "color": "#c28565", "sale_cm": 210}},
-   "birmanos": {"4": {"tipo": "ladrillo", "color": "#b87a5c", "sale_cm": 170}},
+   "ayutthaya": {"3": {"tipo": "ladrillo", "color": "#b69a86", "sale_cm": 130}, "4": {"tipo": "ladrillo", "color": "#b0927c", "sale_cm": 210}},
+   "birmanos": {"4": {"tipo": "ladrillo", "color": "#a88a76", "sale_cm": 170}},
    "guaranies": {"2": {"tipo": "barrida", "color": "#cdb28e", "sale_cm": 140}, "4": {"tipo": "barrida", "color": "#d3ba96", "sale_cm": 240}},
    "tupies": {"3": {"tipo": "barrida", "color": "#cdb28e", "sale_cm": 160}},
    "mapuches": {"3": {"tipo": "barrida", "color": "#bfa889", "sale_cm": 150}, "4": {"tipo": "barrida", "color": "#c4ad8d", "sale_cm": 220}},

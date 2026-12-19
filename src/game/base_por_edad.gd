@@ -63,6 +63,10 @@ static func estandartes(outer: Node3D, papel: String, edad: int, w: int, h: int,
 	var lista := []
 	for ed in range(2, edad + 1):
 		lista.append_array(pe.get(str(ed), []))
+	# --- proceso/130 --- tope por papel (arte_estandartes.json → tope_edad): sin bosque de astas
+	var tope := int((Estandartes.cfg().get("tope_edad", {}) as Dictionary).get(papel, lista.size()))
+	if lista.size() > tope:
+		lista = lista.slice(0, maxi(0, tope))
 	if lista.is_empty():
 		return 0
 	var raiz := Node3D.new()

@@ -3976,14 +3976,20 @@ func aplicar_suelo_ambiente() -> void:
 	var mo: Dictionary = Ambiente.of(sim.skin).get("mosaico", {})
 	var k4 := Vector4.ZERO
 	var v4 := Vector4.ONE
+	var bk4 := Vector4.ONE # --- proceso/130 --- borde y tapado por material
+	var a4 := Vector4.ONE
 	var nombres := ["humeda", "arena", "musgo", "ocre"]
 	for i in 4:
 		var mi: Dictionary = mo.get(nombres[i], {})
 		k4[i] = Ambiente.pct(mi.get("pct", 0))
 		v4[i] = Ambiente.pct(mi.get("valor", 100))
+		bk4[i] = Ambiente.pct(mi.get("borde_x", 100))
+		a4[i] = Ambiente.pct(mi.get("tapa", 100))
 		ground_mat.set_shader_parameter("mos_" + nombres[i], Ambiente.col(mi.get("color", "ffffff")))
 	ground_mat.set_shader_parameter("mos_k", k4)
 	ground_mat.set_shader_parameter("mos_v", v4)
+	ground_mat.set_shader_parameter("mos_bk", bk4)
+	ground_mat.set_shader_parameter("mos_a", a4)
 	ground_mat.set_shader_parameter("mos_escala", 1.0 / maxf(4.0, float(mo.get("tam_casillas", 34))))
 	ground_mat.set_shader_parameter("mos_borde", Ambiente.pct(mo.get("borde_pct", 14)))
 	for k: String in ["cascajo", "desnudo"]:

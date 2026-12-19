@@ -61,6 +61,10 @@ func _run() -> void:
 		_check(Recintos.existe(m), "recinto %s en arte_recintos" % m)
 		var rc: Dictionary = Recintos.datos()["recintos"].get(m.trim_prefix("recinto/"), {})
 		for pz: Dictionary in rc.get("piezas", []):
+			if not str(pz["modelo"]).begins_with("kit/"): # --- proceso/130 --- el lof con las rukas de la casa (GLB)
+				var ruta := "res://assets/generados/modelos/%s.glb" % str(pz["modelo"])
+				_check(ResourceLoader.exists(ruta), "%s: la pieza %s carga (%s)" % [m, pz["modelo"], ruta])
+				continue
 			var kit := str(pz["modelo"]).trim_prefix("kit/")
 			_check(MurallaKit.malla("arq/" + kit, "modelo") != null, "%s: la pieza %s carga (assets/generados/arquitectura)" % [m, kit])
 		_check(cfg.get("por_modelo", {}).has(m), "%s: ajuste propio (ya trae su patio)" % m)

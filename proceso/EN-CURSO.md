@@ -2,6 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
+**Última actualización:** 2026-12-19 (130 terminada: lo que delata)
 **Última actualización:** 2026-12-19 (129 terminada: segunda revisión AAA y competitiva)
 **Última actualización:** 2026-12-19 (127 terminada: el núcleo de producción común)
 **Última actualización:** 2026-12-18 (122 terminada: rendirse y torneos sin reloj)
@@ -20,9 +21,12 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 | Etapa | Equipo | Estado |
 |---|---|---|
 | 127 · Producción común | Sistemas, balance, arte | **Terminada** (ver abajo); rama `worktree-agent-a3d7b1f1fdf8ad51a`, lista para fusionar |
+| 130 · Lo que delata | Arte e historiadores | **Terminada** (ver abajo); rama `worktree-agent-a62c5a5796d38846c`, lista para fusionar |
 | 129 · Segunda revisión | Panel AAA y panel competitivo | **Terminada** (ver abajo); rama `worktree-agent-a5884db65623b7b70`, lista para fusionar |
 
 ## Terminadas hoy
+
+- **130 · Lo que delata** ([carpeta](130-lo-que-delata/README.md), rama `worktree-agent-a62c5a5796d38846c`): etapa H1 de la hoja de ruta, solo imagen (hash igual). Tierra húmeda más clara, aves con forma y color por bioma, humo en algunas casas y a ratos, corral con modelos y pelaje, lof de rukas de paja, tope de estandartes, plaza siamesa con variación, el límite del mapa que no se ve bajo el agua (era la «espuma del vado») ni en la niebla, íconos de recurso solo con lo elegido, bruma siamesa que sigue al zoom. Pruebas OK; `fps_tardio` bajo falló con un torneo ajeno y pasó solo. Corre en paralelo con `128` (firmas), que toca la simulación y los datos de balance: no se pisan.
 
 - **129 · Segunda revisión AAA y competitiva** ([carpeta](129-revision/README.md), [análisis](../docs/analisis/brecha-aaa-2.md)): solo revisión, hash igual. 98 tomas de `main` con el juego de `110` más Megaazar, granjas, estandartes y rendición. **AAA 4,6 → 5,9** (niebla 3 → 7, efectos 3 → 6; vegetación, luz, interfaz y aprender a jugar sin cambio; tropas 4 → 5). **Competitivo 6,6 → 6,9**, pilares 2,8 → 3,1. Hoja de ruta de 12 etapas, nueva sección en [`PENDIENTES.md`](PENDIENTES.md): 1) lo que delata, 2) tropas con el kit, 3) «¿voy ganando?», 4) prueba cerrada con gente **(autor: VPS y testers)**, 5) firmas con el torneo sin sesgo. Esperan al autor también: voces (C-126) y mallas de tropa (48 créditos de Meshy).
 

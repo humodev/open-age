@@ -50,6 +50,7 @@ uniform float bajio_hondo = 0.35;
 uniform float espuma_ancho = 0.07;
 uniform float espuma_periodo = 5.0;
 uniform float espuma_k = 1.0;
+uniform float vado_espuma = 1.0; // --- proceso/130 --- cuánto se apaga la espuma de orilla junto al vado
 // Ondas de los que cruzan: anillos que se abren hasta onda_radio cada onda_periodo segundos.
 uniform float onda_radio = 1.4;
 uniform float onda_periodo = 1.6;
@@ -160,13 +161,20 @@ void fragment() {
 	float waves = smoothstep(0.7, 1.0, wave) * near * (1.0 - 0.5 * is_river);
 	float foam = smoothstep(0.55, 0.95, fn * 0.6 + fn2 * 0.4 + edge * 0.4) * edge;
 	foam = max(foam, waves * smoothstep(0.35, 0.7, fn2) * 0.75);
+	// --- proceso/130 --- cerca del vado no hay espuma de orilla: el borde del lecho del vado (una
+	// recta de casillas) la dibujaba como una costura que cruzaba el río. El vado tiene sus rápidos.
+	float fo = 1.4 / (map_size + 1.0);
+	float vado_cerca = max(max(texture(ford_tex, muv + vec2(fo, 0.0)).r, texture(ford_tex, muv - vec2(fo, 0.0)).r),
+		max(texture(ford_tex, muv + vec2(0.0, fo)).r, texture(ford_tex, muv - vec2(0.0, fo)).r));
+	vado_cerca = smoothstep(0.08, 0.45, max(vado_cerca, ford) + (fn2 - 0.5) * 0.3) * vado_espuma;
+	foam *= 1.0 - vado_cerca;
 	// --- proceso/126 --- la línea de espuma que respira: sube por la orilla y se retira, fina, con
 	// un desfase que corre a lo largo de la costa (no late toda junta).
 	float resp = 0.5 + 0.5 * sin(TIME * 6.2832 / espuma_periodo + fn2 * 2.5 + dot(p, vec2(0.21, 0.13)));
 	float linea_pos = espuma_ancho * (0.35 + 0.65 * resp);
 	float linea = 1.0 - smoothstep(0.0, espuma_ancho * 0.22, abs(thick - linea_pos));
 	linea *= smoothstep(0.25, 0.6, fn) * (0.55 + 0.45 * (1.0 - resp)) * (1.0 - 0.6 * is_river);
-	foam = max(foam * mix(1.0, 0.75 + 0.25 * resp, espuma_k), linea * 0.85 * espuma_k);
+	foam = max(foam * mix(1.0, 0.75 + 0.25 * resp, espuma_k), linea * 0.85 * espuma_k * (1.0 - vado_cerca));
 	// Rápidos en los vados: estrías de espuma a lo largo de la corriente.
 	vec2 fdir = length(flow) > 0.1 ? normalize(flow) : vec2(0.8, 0.6);
 	vec2 fuv = vec2(dot(p, fdir) * 0.5 - TIME * 0.5, dot(p, vec2(-fdir.y, fdir.x)) * 2.4);

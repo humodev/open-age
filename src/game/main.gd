@@ -306,6 +306,9 @@ var _sun: DirectionalLight3D
 var _fill: DirectionalLight3D
 var _env: Environment
 var _sky_mat: ProceduralSkyMaterial
+var _niebla_base := [] # --- proceso/130 --- desde, hasta y densidad de los datos
+var _niebla_zoom := {}
+var _niebla_dist := -1.0
 
 
 func _apply_ambiente(terrain: String) -> void:
@@ -344,6 +347,10 @@ func _apply_ambiente(terrain: String) -> void:
 	_env.fog_depth_begin = float(ni["desde"])
 	_env.fog_depth_end = float(ni["hasta"])
 	_env.fog_depth_curve = Ambiente.pct(ni.get("curva", 160)) # --- luz por bioma (proceso/107) --- bruma cercana con curva baja
+	# --- proceso/130 --- la bruma sigue a la cámara: con el zoom abierto no lava la toma (ambiente.json → niebla.zoom)
+	_niebla_base = [float(ni["desde"]), float(ni["hasta"]), Ambiente.pct(ni["maxima"])]
+	_niebla_zoom = ni.get("zoom", {})
+	_niebla_dist = -1.0
 	_env.fog_aerial_perspective = 0.3
 	_env.fog_sky_affect = 0.0
 	# Oclusión ambiental y brillo moderados.
@@ -2137,6 +2144,7 @@ func _planear_hilo(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _cargando or view == null: # --- fluidez 6 --- (y --explorar, que sale sin armar la vista)
 		return
+	_niebla_camara()
 	# --- proceso/98 --- con la simulación entre cuadros, los ticks se cuentan siempre; lo demás
 	# (lee la simulación viva) espera a un cuadro con la simulación quieta
 	var en_hilo := _hilo != null and _hilo.sim == sim
@@ -3925,3 +3933,24 @@ func _autotest() -> void:
 			ok = false
 	print("AUTOTEST: ", "OK" if ok else "FALLO")
 	salir(0 if ok else 1)
+
+
+## --- proceso/130 --- La bruma de distancia sigue a la cámara (data/ambiente.json → niebla.zoom):
+## pasado el zoom ref_zoom, el comienzo y el fin de la bruma se corren lo que se alejó la cámara
+## (corre_pct de eso) y la densidad baja hasta lejos_pct en zoom_lejos. Así la bruma dorada
+## siamesa da aire de cerca y no lava la toma con el zoom abierto. Solo imagen.
+func _niebla_camara() -> void:
+	if _env == null or cam == null or _niebla_base.size() < 3 or _niebla_zoom.is_empty():
+		return
+	var d := cam.zoom * RtsCamera.k_dist()
+	if absf(d - _niebla_dist) < 0.25:
+		return
+	_niebla_dist = d
+	var ref := float(_niebla_zoom.get("ref_zoom", 34.0)) * RtsCamera.k_dist()
+	var sobra := maxf(0.0, d - ref)
+	var corre := sobra * Ambiente.pct(_niebla_zoom.get("corre_pct", 100))
+	_env.fog_depth_begin = float(_niebla_base[0]) + corre
+	_env.fog_depth_end = float(_niebla_base[1]) + corre
+	var lejos := maxf(ref + 1.0, float(_niebla_zoom.get("zoom_lejos", 60.0)) * RtsCamera.k_dist())
+	var k := lerpf(1.0, Ambiente.pct(_niebla_zoom.get("lejos_pct", 100)), clampf(sobra / (lejos - ref), 0.0, 1.0))
+	_env.fog_density = float(_niebla_base[2]) * k

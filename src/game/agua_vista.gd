@@ -13,6 +13,7 @@ static func configurar(mat: ShaderMaterial, ag: Dictionary) -> void:
 	mat.set_shader_parameter("espuma_ancho", float(es.get("ancho_cm", 7)) / 100.0)
 	mat.set_shader_parameter("espuma_periodo", maxf(0.5, float(es.get("periodo_ds", 50)) / 10.0))
 	mat.set_shader_parameter("espuma_k", Ambiente.pct(es.get("fuerza", 100)))
+	mat.set_shader_parameter("vado_espuma", Ambiente.pct(es.get("vado_apaga", 100))) # --- proceso/130 ---
 	var on: Dictionary = ag.get("ondas", {})
 	mat.set_shader_parameter("onda_radio", float(on.get("radio_cm", 140)) / 100.0)
 	mat.set_shader_parameter("onda_periodo", maxf(0.3, float(on.get("periodo_ds", 16)) / 10.0))

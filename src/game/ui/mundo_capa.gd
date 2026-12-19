@@ -873,10 +873,19 @@ func _ventaja(t: SimEntity) -> int:
 
 
 ## Íconos sobre los aldeanos propios: ocioso (Zz) o lo que recolecta.
+## --- proceso/130 --- (lo que delata: «íconos rosas sobre las granjas») el de lo que recolecta solo
+## sobre lo elegido o bajo el mouse (o lo que trabaja en el edificio elegido), más chico y llevado al
+## tono de la escena (data/interfaz.json → mundo.trabajo). El «Zz» sigue siempre.
 func _draw_icons() -> void:
 	var zoom_k := clampf(40.0 / cam.zoom, 0.6, 1.4)
 	var show_work := cam.zoom < 55.0
 	var oc: Dictionary = Overlay.mundo().get("ocioso", {}) # --- veterano ronda 5 ---
+	var tr: Dictionary = Overlay.mundo().get("trabajo", {})
+	var solo_elegidos := str(tr.get("modo", "todos")) == "elegidos"
+	var t_px := float(tr.get("px", 15))
+	var t_mezcla := float(tr.get("mezcla", 0.0))
+	var t_fondo := float(tr.get("fondo_alfa", 0.5))
+	var neutro := Color(str(Indicadores.cfg().get("neutro", "d6c9a8")))
 	var vr := get_viewport_rect().grow(20)
 	for e in sim.actives:
 		if e.owner != local or e.fn != "civil" or e.inside >= 0:
@@ -885,6 +894,8 @@ func _draw_icons() -> void:
 		var kind := ""
 		if not idle:
 			if not show_work:
+				continue
+			if solo_elegidos and not (view.selected.has(e.id) or view.hovered == e.id or (e.target >= 0 and (view.selected.has(e.target) or view.hovered == e.target))):
 				continue
 			if e.order == O.GATHER or e.order == O.RETURN:
 				kind = e.carry_res if e.carry_res != "" else e.gather_kind
@@ -915,13 +926,13 @@ func _draw_icons() -> void:
 			draw_string_outline(_font, c - Vector2(tw * 0.5, 0), "Zz", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(oc.get("contorno_px", 3)), Color(0.08, 0.06, 0.02, 0.85))
 			draw_string(_font, c - Vector2(tw * 0.5, 0), "Zz", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.UI_ACCENT)
 		else:
-			var s := 15.0 * zoom_k
+			var s := t_px * zoom_k
 			var c := sp + Vector2(0, -s * 0.5)
-			draw_circle(c, s * 0.55, Color(0, 0, 0, 0.5))
+			draw_circle(c, s * 0.55, Color(0, 0, 0, t_fondo))
 			if kind == "construir":
 				_hammer(c, s, Palette.UI_ACCENT)
 			else:
-				Glyphs.draw(self, kind, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), Palette.RES.get(kind, Palette.UI_TEXT))
+				Glyphs.draw(self, kind, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), Color(Palette.RES.get(kind, Palette.UI_TEXT)).lerp(neutro, t_mezcla))
 
 
 ## --- 4q --- Con Alt (la tecla de información), el ícono de la grilla de cada edificio a la

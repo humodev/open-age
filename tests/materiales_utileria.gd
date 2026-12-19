@@ -155,6 +155,10 @@ func _por_edad() -> void:
 	_check(centro_id >= 0 and _cuenta_nombre(view.visuals[centro_id]["node"], "plaza") == 1, "Andes IV: losas alrededor del centro")
 	var est4 := _cuenta_nombre(view.visuals[hito.id]["node"], "estandartes_edad")
 	_check(est1 == 0 and est4 == 1, "el hito suma estandartes en la IV (%d → %d grupos)" % [est1, est4])
+	# --- proceso/130 --- sin bosque de astas: la edad suma a lo más el tope de su papel
+	var grupo := _buscar_nombre(view.visuals[hito.id]["node"], "estandartes_edad")
+	var tope_h := int((Estandartes.cfg().get("tope_edad", {}) as Dictionary).get("hito", 99))
+	_check(grupo != null and grupo.get_child_count() <= tope_h, "el hito de la IV suma %d estandartes (tope %d)" % [grupo.get_child_count() if grupo != null else -1, tope_h])
 	# Vida ambiente: está, con su azar propio, y con nivel 0 no pone nada.
 	_check(view.vida != null and view.vida.rng.seed == int(VidaAmbiente.cfg().get("semilla", 125)), "vida ambiente con semilla propia")
 	VidaAmbiente.calidad(0)
@@ -164,6 +168,11 @@ func _por_edad() -> void:
 	var c0: Dictionary = view.vida.cuenta()
 	_check(int(c0["aves"]) == 0 and int(c0["humo"]) == 0 and int(c0["corral"]) == 0, "vida en nivel 0: nada (%s)" % c0)
 	VidaAmbiente.calidad(3)
+	# --- proceso/130 --- humo en algunas casas y a ratos, no en todas
+	var prendidos := 0
+	for id in 300:
+		prendidos += 1 if view.vida._fogon_prendido(id) else 0
+	_check(prendidos > 0 and prendidos < 100, "fogones prendidos: %d de 300 casas (una de cada tres, a ratos)" % prendidos)
 	view.queue_free()
 	await process_frame
 	s.soltar()
@@ -184,3 +193,16 @@ func _cuenta_nombre(n: Node, nombre: String) -> int:
 	for c in n.get_children():
 		k += _cuenta_nombre(c, nombre)
 	return k
+
+
+## --- proceso/130 --- El primer nodo de `n` hacia adentro que se llama `nombre`, o null.
+func _buscar_nombre(n: Node, nombre: String) -> Node:
+	if n.is_queued_for_deletion():
+		return null
+	if String(n.name).begins_with(nombre):
+		return n
+	for c in n.get_children():
+		var r := _buscar_nombre(c, nombre)
+		if r != null:
+			return r
+	return null

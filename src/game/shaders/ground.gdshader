@@ -35,6 +35,10 @@ uniform vec3 mos_ocre : source_color = vec3(1.0);
 uniform vec4 mos_v = vec4(1.0); // valor de cada material (más claro o más oscuro que su capa)
 uniform float mos_escala = 0.025; // 1 / tamaño de las manchas en casillas
 uniform float mos_borde = 0.12;
+// --- proceso/130 --- por material: cuánto más ancho es su borde (mos_bk, × mos_borde) y lo más que
+// tapa (mos_a, 0–1: la tierra húmeda deja asomar el pasto y no se lee como un agujero).
+uniform vec4 mos_bk = vec4(1.0);
+uniform vec4 mos_a = vec4(1.0);
 uniform vec3 casc_col : source_color = vec3(1.0);
 uniform float casc_k = 0.0;
 uniform vec3 desn_col : source_color = vec3(1.0);
@@ -99,14 +103,14 @@ void vertex() {
 }
 
 // --- proceso 115 --- Máscara de una mancha del mosaico: ruido a dos escalas, cubre más o menos k.
-float mancha(vec2 p, float k, vec2 off, float nf) {
+float mancha(vec2 p, float k, vec2 off, float nf, float bk) {
 	if (k <= 0.001) {
 		return 0.0;
 	}
 	float m = texture(noise_tex, p * mos_escala + off).r * 0.72 + texture(noise_tex, p * mos_escala * 2.9 + off.yx).r * 0.28;
 	m = (m - 0.5) * 2.4 + 0.5 + (nf - 0.5) * 0.14; // la mezcla de dos ruidos se junta cerca de 0,5: se abre
 	float t = 0.85 - k * 0.9;
-	return smoothstep(t, t + mos_borde, m);
+	return smoothstep(t, t + mos_borde * bk, m);
 }
 
 // Muestra de una capa a dos escalas mezcladas por ruido para disimular la repetición; de lejos
@@ -209,8 +213,8 @@ void fragment() {
 	col *= 1.0 + (n_big - 0.5) * 2.0 * macro_k;
 	// --- proceso 115 --- mosaico: tierra húmeda, arena, musgo y ocre en manchas grandes. En calidad
 	// 0 (preset bajo) solo tiñe lo que ya hay, sin leer más texturas.
-	vec4 mw = vec4(mancha(p, mos_k.x, vec2(0.11, 0.53), n_fine), mancha(p, mos_k.y, vec2(0.67, 0.29), n_fine),
-		mancha(p, mos_k.z, vec2(0.37, 0.83), n_fine), mancha(p, mos_k.w, vec2(0.91, 0.07), n_fine)) * (1.0 - lush * 0.6);
+	vec4 mw = vec4(mancha(p, mos_k.x, vec2(0.11, 0.53), n_fine, mos_bk.x), mancha(p, mos_k.y, vec2(0.67, 0.29), n_fine, mos_bk.y),
+		mancha(p, mos_k.z, vec2(0.37, 0.83), n_fine, mos_bk.z), mancha(p, mos_k.w, vec2(0.91, 0.07), n_fine, mos_bk.w)) * (1.0 - lush * 0.6) * mos_a;
 	if (mw.x + mw.y + mw.z + mw.w > 0.001) {
 		if (calidad == 0) {
 			vec3 gl = vec3(luma(col)) * 2.2;
@@ -423,6 +427,9 @@ void fragment() {
 	float lw = borde_linea_ancho * (0.55 + 0.9 * pres);
 	float lc = sd + (pres2 - 0.5) * 0.18;
 	float stroke = (1.0 - smoothstep(lw * 0.35, lw * 0.5 + fwidth(sd), abs(lc))) * smoothstep(0.15, 0.5, pres * 0.6 + pres2 * 0.6);
+	// --- proceso/130 --- bajo el agua no hay pincelada: en el vado se veía a través del agua baja como
+	// una línea de espuma recta que cruzaba el río (era el límite del mapa, no la espuma).
+	stroke *= smoothstep(-0.26, -0.12, wpos.y);
 	float dd = d_out + (n_mid - 0.5) * 2.4 + (n_fine - 0.5) * 0.8;
 	float dark = smoothstep(borde_desde, borde_hasta, dd);
 	col = mix(col, vec3(luma(col)), borde_desaturar * smoothstep(0.0, 3.0, d_out));
@@ -434,6 +441,9 @@ void fragment() {
 		col = niebla_aplicar(col, p, map_size, luz);
 		relieve = smoothstep(0.04, 0.45, luz);
 		line_light = max(luz, niebla_linea); // el límite se adivina en lo no explorado (proceso/115: apenas)
+		// --- proceso/130 --- sin explorar, la pincelada no se pinta (oscurecida se leía como una raya
+		// parda sobre el negro azulado); niebla_linea es lo que queda de ella.
+		stroke *= max(niebla_explorado(p, map_size), niebla_linea);
 	}
 	col = mix(col, borde_linea.rgb * mix(0.6, 1.0, pres2) * line_light, stroke * borde_linea.a);
 	ALBEDO = col;

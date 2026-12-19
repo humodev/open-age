@@ -277,7 +277,10 @@ func _rastros(delta: float, cam: Camera3D) -> void:
 	var hechos := 0
 	_rastro_ini = (_rastro_ini + 7) % n
 	for j in n:
-		var e: SimEntity = act[(_rastro_ini + j) % n]
+		var ia := (_rastro_ini + j) % n
+		if ia >= act.size(): # --- proceso/130 --- con la simulación en hilo la lista puede achicarse en el medio
+			continue
+		var e: SimEntity = act[ia]
 		if e.cat != SimEntity.Cat.UNIT or not e.alive or e.inside >= 0:
 			continue
 		var ahora := Vector2i(e.x, e.y)
