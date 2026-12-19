@@ -8,14 +8,21 @@ extends "res://tools/aldeanos_animados.gd"
 ##       Aldeanos trabajando al lado de un ejército quieto y otro que pasa marchando.
 ##   godot --path . -s tools/legibilidad.gd -- --modo=batalla_grande --civ=mapuches --rival=etiopia --terreno=llano --nofog --mute [--por_tipo=10]
 ##       La batalla de aldeanos_animados.gd con más gente, a la distancia del juego.
+##   godot --path . -s tools/legibilidad.gd -- --modo=roles --civ=etiopia --rival=etiopia --terreno=llano --nofog --mute [--equipo=0|1]
+##       --- proceso/131 --- La prueba a ciegas de las tropas: una de cada papel (choque, lancero,
+##       a distancia, montado; data/arte_animaciones.json → prueba_roles) quietas a la distancia del
+##       juego, separadas; captura y un recorte por tropa (roles_<pueblo>_<papel>.png) con la
+##       cámara del juego (tools/../proceso/131-tropas-y-poder/hoja.py los pasa a grises y baraja).
 ## Opciones: --pitch, --zoom (24 por defecto, el inicial del juego), --tag (sufijo de la captura),
-## --antes (con legibilidad apagada, para comparar).
+## --antes (con legibilidad apagada, para comparar), --sin_kit (sin las piezas de papel de proceso/131).
 
 
 func _initialize() -> void:
 	# --antes: legibilidad apagada (como antes del proceso 77), para comparar.
 	if "--antes" in OS.get_cmdline_user_args():
 		(AldeanoAnimado.cfg().get("legibilidad", {}) as Dictionary)["activo"] = false
+	if "--sin_kit" in OS.get_cmdline_user_args(): # --- proceso/131 --- como main antes de las piezas de papel
+		((AldeanoAnimado.cfg().get("legibilidad", {}) as Dictionary).get("kit", {}) as Dictionary)["activo"] = false
 	super._initialize()
 
 
@@ -30,6 +37,8 @@ func _partida() -> void:
 			await _fila(sim)
 		"mezcla":
 			await _mezcla(sim)
+		"roles":
+			await _roles(sim)
 		"batalla_grande":
 			if not args.has("zoom"):
 				args["zoom"] = "24"
@@ -141,3 +150,48 @@ func _mezcla(sim: Sim) -> void:
 	var tag := "%s%s" % [args.get("civ", "x"), args.get("tag", "")]
 	await _shot("mezcla_%s" % tag)
 	_recorte("mezcla_%s" % tag, 2)
+
+
+## --- proceso/131 --- Una tropa de cada papel, quietas y separadas, a la distancia del juego, y un
+## recorte de cada una (la cámara del juego proyecta los pies y la coronilla). Los tipos por pueblo:
+## data/arte_animaciones.json → prueba_roles.
+func _roles(sim: Sim) -> void:
+	_aliados(sim)
+	var civ := str(args.get("civ", "x"))
+	var pr: Dictionary = AldeanoAnimado.cfg().get("prueba_roles", {})
+	var tipos: Dictionary = (pr.get("_", {}) as Dictionary).duplicate()
+	tipos.merge(pr.get(civ, {}), true)
+	var orden := ["choque", "lancero", "distancia", "montado"]
+	var pid := int(args.get("equipo", "0"))
+	var c := _campo_limpio(sim, 8, 3)
+	var ents := {}
+	for j in orden.size():
+		var u := (orden.size() - 1) * 0.5 - float(j)
+		var t := str(tipos.get(orden[j], ""))
+		if t == "" or not sim.dp(pid).unidades.has(t):
+			print("roles: %s sin %s" % [civ, orden[j]])
+			continue
+		ents[orden[j]] = sim.spawn_unit(t, pid, c.x * 1000 + 500 + int(u * 2.4 * 707.0), c.y * 1000 + 500 + int(-u * 2.4 * 707.0))
+	print("roles: ", tipos)
+	await _game_secs(sim, 2.5)
+	main.cam.look_at_point(Vector3(c.x + 0.5, 0, c.y + 0.5))
+	main.cam.zoom = float(args.get("zoom", "24"))
+	main.cam.set("_zoom_target", main.cam.zoom)
+	if args.has("pitch"):
+		main.cam.pitch_deg = float(args["pitch"])
+	await _frames(10)
+	var tag := "%s%s" % [civ, args.get("tag", "")]
+	await _shot("roles_%s" % tag)
+	var img := Image.load_from_file("%s/roles_%s.png" % [dir, tag])
+	var cam := root.get_viewport().get_camera_3d()
+	for rol: String in ents:
+		var e: SimEntity = ents[rol]
+		var pie := WorldView.to_world(e.x, e.y)
+		var a := cam.unproject_position(pie)
+		var b := cam.unproject_position(pie + Vector3(0, 1.0, 0))
+		var h := absf(a.y - b.y) # píxeles por metro (una casilla) a esta distancia
+		var w := int(h * 1.8)
+		var r := Rect2i(int(a.x - w * 0.5), int(a.y - h * 1.6), w, int(h * 1.8)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		var cr := img.get_region(r)
+		cr.save_png("%s/rol_%s_%s.png" % [dir, tag, rol])
+	print("roles: recortes de ", ents.keys())

@@ -314,6 +314,58 @@
   "legibilidad": {
     "_doc": "--- legibilidad (proceso/77-legibilidad-soldados) --- Que se distinga de un vistazo un aldeano de un soldado y un soldado de otro, con el color del equipo claro. Solo imagen. Con las regiones de cada modelo de Meshy (<modelo>_regiones.png, tools/regiones_equipo.py: alto, peso del tronco y lado de cada texel en reposo), el shader equipo_3d deja el color del equipo en una parte y pinta el resto de la ropa roja de tela natural. aldeanos/soldados: «_» común, por_civ[pueblo] (y en soldados, por_civ[pueblo][«_» | tipo]); se unen en ese orden. equipo: la parte con el color del jugador (alto [desde, hasta] en altos del modelo, 0 los pies y 1 la coronilla; lado: medio ancho en altos, 1 sin límite; tronco: peso mínimo del tronco, 0 sin límite; diag: faja cruzada; suave: borde; sat: saturación del color; fuerza). equipo2: otra parte (mismo formato). tela: el color natural del resto de la ropa roja (tela_fuerza 0 la deja roja). armadura: pintada encima del tronco ({alto, lado, tronco, color, patron: lisa|acolchado|cuero|laminas, rayas, sobre_piel}). piezas: lo que cambia la silueta, colgado de los huesos con las medidas del modelo ({tipo: casco|casco_cana|casco_cuero|casco_punta|vincha|plumas|hombreras|bolsa, color: «equipo» o #rgb, escala, …}). armas: escala de cada arma (el AoE4 las agranda 1,3–1,6×), escudo_escala, carcaj_escala, lanza_largo_pct y colores que contrastan (madera oscura, metal y piedra claros). poses: con qué quieto y qué caminar va cada golpe («golpe+escudo» antes que «golpe»), así el arma no cuelga. activo: false vuelve a todo como antes.",
     "activo": true,
+    "kit": {
+      "_doc": "--- proceso/131-tropas-y-poder --- Tropas que se distinguen por la silueta, con piezas de Blender (tools/tropas/piezas_tropa.py → assets/generados/tropas/piezas_tropa.glb; src/game/kit_tropa.gd) colgadas de los esqueletos que ya hay. La gramática por PAPEL, igual en los seis pueblos (como la de los edificios de proceso/118): CHOQUE, escudo grande (o el de palma, o el garrote ancho a dos manos donde no hay escudo documentado) y arma corta, cresta del equipo; LANCERO, pica de dos alturas sin escudo, con la borla del equipo bajo la hoja; DISTANCIA, sin escudo, el arco largo o la honda en alto; MONTADO, penacho alto del equipo. El color del equipo va en la FAJA cruzada, la cara del escudo, la borla y la cresta, no en todo el cuerpo (soldados pisa a legibilidad.soldados). Nada sagrado como color del equipo (las plumas guaraníes van naturales). tropas: como data → tropas (tipos, por_forma, por_civ), encima. escudos: escala (pisa armas.escudo_escala), y, z, cara_oscuro, lomo. arco: el arco largo del kit; arco_escala. por_funcion[función | «montado»].piezas y por_civ[pueblo][función | tipo | «tipo@montado»].piezas: cresta o penacho_alto ({tipo, color, tam, hundir, sobre, atras, giro, base}). activo: false vuelve a lo de proceso/77.",
+      "activo": true,
+      "tropas": {
+        "tipos": {
+          "guerrero": {"escudo": "grande"},
+          "lancero": {"arma": "pica", "escudo": "ninguno", "golpe": "estocada"},
+          "_choque": {"escudo": "grande"},
+          "_linea": {"arma": "pica", "escudo": "ninguno", "golpe": "estocada"}
+        },
+        "por_forma": {
+          "guarani": {"guerrero": {"arma": "macana_grande", "escudo": "ninguno"}},
+          "mapuche": {"guerrero": {"arma": "macana_grande", "escudo": "ninguno"}, "lancero": {"golpe": "estocada", "largo_pct": 115}},
+          "ayutthaya": {"guerrero": {"arma": "espada", "escudo": "grande", "golpe": "golpe_1m"}},
+          "fuerte": {"lancero": {"golpe": "estocada", "largo_pct": 115}}
+        },
+        "por_civ": {
+          "palmares": {"guerrero": {"escudo": "palma"}},
+          "etiopia": {"guerrero_gasa": {"escudo": "grande", "largo_pct": 62}, "hondero": {"carcaj": true}},
+          "tupies": {"guerrero": {"arma": "macana_grande", "escudo": "ninguno"}}
+        }
+      },
+      "escudos": {
+        "grande": {"escala": 1.0, "y": 0.02, "z": 0.0, "cara_oscuro": 0.1},
+        "alto": {"escala": 1.0, "y": 0.0, "z": 0.0, "cara_oscuro": 0.1, "lomo": "#3b2918"}
+      },
+      "arco": true,
+      "arco_escala": 0.5,
+      "arco_color": "#4a3420",
+      "arco_giro": 90,
+      "por_funcion": {
+        "choque": {"piezas": [{"tipo": "cresta", "color": "equipo", "tam": 1.8, "hundir": 0.3}]},
+        "montado": {"piezas": [{"tipo": "penacho_alto", "color": "equipo", "tam": 1.6, "hundir": 0.3}]}
+      },
+      "por_civ": {
+        "guaranies": {"choque": {"piezas": [{"tipo": "cresta", "color": "#d6c49c", "tam": 1.8, "hundir": 0.3}]}},
+        "etiopia": {"choque": {"piezas": []}},
+        "palmares": {"choque": {"piezas": []}},
+        "ayutthaya": {"choque": {"piezas": []}}
+      },
+      "soldados": {
+        "_": {"equipo": {"alto": [0.6, 0.71], "lado": 0.18, "tronco": 0.25, "diag": 1.0, "suave": 0.008}, "equipo2": {"alto": [0.535, 0.58], "lado": 1.0, "tronco": 0.3}},
+        "por_civ": {
+          "tawantinsuyu": {"guerrero": {"piezas": [{"tipo": "casco_cana", "color": "#a8864e"}, {"tipo": "hombreras", "color": "#d6c8a2"}]},
+            "hondero": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#cbb991", "escala": 1.7}]},
+            "boleador": {"piezas": [{"tipo": "vincha", "color": "equipo"}, {"tipo": "bolsa", "color": "#cbb991", "escala": 1.7}]}},
+          "mapuches": {"lancero": {"piezas": [{"tipo": "casco_cuero", "color": "#6b4529", "ala": 1.2}]}},
+          "ayutthaya": {"_": {"equipo": {"alto": [0.6, 0.71], "lado": 0.18, "tronco": 0.25, "diag": 1.0}, "equipo2": {"alto": [0.535, 0.58], "lado": 1.0, "tronco": 0.3}},
+            "guerrero": {"equipo": {"alto": [0.6, 0.71], "lado": 0.18, "tronco": 0.25, "diag": 1.0}}}
+        }
+      }
+    },
     "aldeanos": {
       "_": {"equipo": {"alto": [0.49, 0.61], "lado": 1.0, "tronco": 0.25, "suave": 0.01, "sat": 0.8, "fuerza": 1.0}, "tela_fuerza": 1.0, "tela": "#8a6c4c"},
       "por_civ": {
@@ -421,7 +473,7 @@
     },
     "daltonismo": {"_doc": "En los modos de color para daltonismo (Palette.modo), la tela natural y la armadura van más grises (tela_sat: 0 gris, 1 como en los datos; tela_luz multiplica la luz; tela_fija: un solo gris claro para toda la tela; por_modo pisa lo común. En tritanopía la mostaza y el oliva de ese modo caen justo en los pardos y grises medios: la tela va gris claro), para que ningún pardo se confunda con un equipo de ese modo (tests/test_paleta.gd).", "tela_sat": 0.3, "por_modo": {"tritanopia": {"tela_fija": "#bcbab4"}}},
     "armas": {
-      "escala": {"_": 1.45, "facao": 1.35, "lanza": 1.2, "guja": 1.25, "arco": 1.35, "honda": 1.6, "boleadoras": 1.6, "jabalina": 1.3, "arcabuz": 1.25, "ballesta": 1.25, "dap": 1.4},
+      "escala": {"_": 1.45, "pica": 1.0, "macana_grande": 1.1, "facao": 1.35, "lanza": 1.2, "guja": 1.25, "arco": 1.35, "honda": 1.6, "boleadoras": 1.6, "jabalina": 0.95, "arcabuz": 1.25, "ballesta": 1.25, "dap": 1.4},
       "escudo_escala": 1.5,
       "carcaj_escala": 1.4,
       "lanza_largo_pct": 135,
@@ -440,5 +492,13 @@
       "lanzar": {"quieto": "quieto_tiro", "caminar": "Walking_tiro"},
       "fuego": {"caminar": "Walking_2m"}
     }
+  },
+  "prueba_roles": {
+    "_doc": "--- proceso/131 --- La prueba a ciegas de las tropas (tools/legibilidad.gd --modo=roles): qué tipo hace de cada papel en cada pueblo («_» común). Solo para las capturas.",
+    "_": {"choque": "guerrero", "lancero": "lancero", "distancia": "hondero", "montado": "jinete"},
+    "tawantinsuyu": {"montado": "jinete_manco"},
+    "mapuches": {"montado": "kona_waiki"},
+    "guaranies": {"montado": "caballeria_mision"},
+    "etiopia": {"choque": "guerrero_gasa", "montado": "guerrero"}
   }
 }

@@ -1,0 +1,9 @@
+[4v4 alto] FPS_PARTIDA minuto 40.3 · 790 unidades activas · 31 en pantalla · graficos alto · lod true · mediana 37.4 · min 36.9 · max 37.5
+[4v4 alto] FPS_CONTROL OK · mediana 37.4 · mínimo 20.0
+[4v4 bajo] FPS_PARTIDA minuto 40.3 · 790 unidades activas · 31 en pantalla · graficos bajo · lod true · mediana 41.9 · min 38.1 · max 42.1
+[4v4 bajo] FPS_CONTROL OK · mediana 41.9 · mínimo 26.0
+[ffa8 alto] FPS_PARTIDA minuto 40.3 · 1308 unidades activas · 53 en pantalla · graficos alto · lod true · mediana 45.1 · min 44.6 · max 46.9
+[ffa8 alto] FPS_CONTROL OK · mediana 45.1 · mínimo 20.0
+[ffa8 bajo] FPS_PARTIDA minuto 40.3 · 1308 unidades activas · 52 en pantalla · graficos bajo · lod true · mediana 46.6 · min 44.3 · max 48.0
+[ffa8 bajo] FPS_CONTROL OK · mediana 46.6 · mínimo 26.0
+FPS_TARDIO: OK

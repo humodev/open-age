@@ -1,0 +1,8 @@
+  tritanopia: equipos 1-4 entre sí                      20.9  (336ccb / 7c3f8c en protanopia)
+  tritanopia: equipos 5-8 contra recursos               29.8  (ee4444 / bf4a6c en tritanopia)
+  tritanopia: equipos 5-8 entre sí                      24.8  (888800 / 446600 en tritanopia)
+  tritanopia: faja del aldeano entre equipos 1-4        17.6  (3d6bb7 / 754482 en protanopia)
+  tritanopia: tela o armadura contra equipos 1-4        40.4  (336ccb / bcbab4 en tritanopia)
+  tritanopia: tela o armadura contra equipos 5-8        22.9  (888800 / bcbab4 en tritanopia)
+  vida buena contra vida mala                           50.6  (85f2c4 / ff5a26 en protanopia)
+PALETA: OK

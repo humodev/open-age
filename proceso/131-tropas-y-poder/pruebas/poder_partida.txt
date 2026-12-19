@@ -1,0 +1,12 @@
+OK    medir no cambia la partida (hash 1233765276 en el tick 9000)
+OK    el modo jugador nunca cuenta más tropa rival de la que vio
+OK    sin nada visto, el ejército visto es 0
+      vio tropa rival: true; última medida: ejército 486 contra visto 1529 (21 unidades, hace 0 s), tendencia 1
+      causa (jugador): Lo que viste de su ejército es más fuerte que el tuyo. Tu poder sube.
+OK    el modo completo mide a los dos jugadores
+      completo: J0 { "ejercito": 489, "eco": 7404, "total": 10260, "edad": 3, "ranged_pct": 12 } · J1 { "ejercito": 2027, "eco": 4480, "total": 7483, "edad": 2, "ranged_pct": 45 }
+      causa (observador): %s arriba: junta más, va una edad adelante. (líder 0)
+OK    la causa del observador está en palabras
+OK    la medida es de solo lectura
+      600 medidas, 526 µs de media por medida
+PODER: OK

@@ -32,6 +32,7 @@ var local: int
 
 var _top: Control
 var _clock: Control
+var _poder_barra: BarraPoder # --- proceso/131 --- «¿voy ganando?»
 var _guardado_icono: Control # --- ronda 9 ---
 var _guardado_t := 0.0
 var _sel: Control
@@ -177,6 +178,17 @@ func setup(m: Node, s: Sim, c: Controller, camera: RtsCamera, local_player: int)
 	_guardado_icono.visible = false
 	_guardado_icono.draw.connect(_dibujar_guardado)
 	add_child(_guardado_icono)
+	# --- proceso/131 --- «¿Voy ganando?»: la barra fina del poder comparado, bajo el reloj
+	_poder_barra = BarraPoder.new()
+	_poder_barra.name = "BarraPoder"
+	_poder_barra.hud = self
+	var pb: Dictionary = PoderPartida.cfg().get("barra", {})
+	var pw := float(pb.get("ancho_px", 168)) + 26.0
+	_anchor(_poder_barra, Vector2(1, 0), Rect2(-342 + 330 - pw, 90, pw, 16))
+	if compacto: # a la derecha del ícono del autoguardado, debajo de la tira
+		_anchor(_poder_barra, Vector2(0, 0), Rect2(30, MARCO.num("alto", 30, "reloj") + 7, pw, 16))
+	_poder_barra.visible = false
+	add_child(_poder_barra)
 
 	_mini = Minimap.new()
 	_mini.setup(sim, cam, ctrl, local)
@@ -1028,6 +1040,7 @@ func al_publicar(i: Instantanea) -> void:
 		_place_dialog()
 	_top_ancho = _top.needed_width()
 	_clock.al_publicar()
+	_poder_barra.al_publicar(i) # --- proceso/131 ---
 	_sel.queue_redraw()
 	_card.queue_redraw()
 	if _objectives != null:

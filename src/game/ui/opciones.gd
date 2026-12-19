@@ -80,6 +80,11 @@ static var disposicion_hud := ""
 ## --- proceso/106 --- «Colores por edad (clásico)»: la casilla de la grilla de papel con la franja de
 ## la edad, en lugar del color por categoría con el glifo dorado (EstadoCasilla.por_categoria).
 static var colores_por_edad := false
+## --- proceso/131 --- «¿Voy ganando?»: la barra del poder comparado (PoderPartida), jugando y en el
+## observador. De fábrica, las dos prendidas (data/interfaz.json → poder.*_de_fabrica; por qué, en
+## proceso/131-tropas-y-poder). Jugando solo usa lo que el jugador vio del rival.
+static var poder_jugador := true
+static var poder_observador := true
 ## Última dificultad elegida en el menú; la primera vez, Fácil.
 static var dificultad := "facil"
 ## Últimas opciones de partida del menú (sitios, hitos, tiempo_limite_min, recursos,
@@ -139,6 +144,8 @@ static func cargar(ruta: String = RUTA) -> void:
 	tema_hud = str(cf.get_value("interfaz", "tema_hud", tema_hud)) # --- proceso 91 ---
 	disposicion_hud = str(cf.get_value("interfaz", "disposicion_hud", disposicion_hud)) # --- proceso/106 ---
 	colores_por_edad = bool(cf.get_value("interfaz", "colores_por_edad", colores_por_edad)) # --- proceso/106 ---
+	poder_jugador = bool(cf.get_value("interfaz", "poder_jugador", poder_jugador)) # --- proceso/131 ---
+	poder_observador = bool(cf.get_value("interfaz", "poder_observador", poder_observador))
 	general = float(cf.get_value("sonido", "general", general))
 	musica = float(cf.get_value("sonido", "musica", musica))
 	efectos = float(cf.get_value("sonido", "efectos", efectos))
@@ -191,6 +198,8 @@ static func guardar(ruta: String = RUTA) -> void:
 	cf.set_value("interfaz", "tema_hud", tema_hud) # --- proceso 91 ---
 	cf.set_value("interfaz", "disposicion_hud", disposicion_hud) # --- proceso/106 ---
 	cf.set_value("interfaz", "colores_por_edad", colores_por_edad) # --- proceso/106 ---
+	cf.set_value("interfaz", "poder_jugador", poder_jugador) # --- proceso/131 ---
+	cf.set_value("interfaz", "poder_observador", poder_observador)
 	cf.set_value("sonido", "general", general)
 	cf.set_value("sonido", "musica", musica)
 	cf.set_value("sonido", "efectos", efectos)
@@ -243,6 +252,8 @@ static func restablecer() -> void:
 	banderas = "" # --- fluidez 7 ---
 	disposicion_hud = "" # --- proceso/106 --- (la de fábrica: la compacta)
 	colores_por_edad = false # --- proceso/106 ---
+	poder_jugador = bool(PoderPartida.cfg().get("jugador_de_fabrica", true)) # --- proceso/131 ---
+	poder_observador = bool(PoderPartida.cfg().get("observador_de_fabrica", true))
 	EstadoCasilla.por_categoria = true
 	aviso_parados = true # --- frente 1 ---
 	aprendizaje = "auto" # --- ronda 8 --- (la dificultad elegida no se restablece: no es una opción de este diálogo)
@@ -513,6 +524,19 @@ static func dialogo(host: Control, main: Node) -> PanelContainer:
 		colores_por_edad = on
 		EstadoCasilla.por_categoria = not on)
 	_fila(izq, "Colores por edad (clásico)", cpe)
+	# --- proceso/131 --- «¿Voy ganando?»
+	var pj := _interruptor()
+	pj.name = "PoderJugador"
+	pj.button_pressed = poder_jugador
+	pj.tooltip_text = "Una barra fina bajo el reloj: tu ejército (con mejoras y contadores) contra lo que VISTE del rival, y si tu poder sube o baja.\nNo muestra nada que tape la niebla: si no exploraste, no sabe. Apagala si preferís leer la partida solo."
+	pj.toggled.connect(func(on: bool) -> void: poder_jugador = on)
+	_fila(izq, "Barra «¿voy ganando?»", pj)
+	var po := _interruptor()
+	po.name = "PoderObservador"
+	po.button_pressed = poder_observador
+	po.tooltip_text = "En el observador y las repeticiones: la tira empieza por el poder comparado de cada jugador (ejército, economía y edad), con la causa en palabras."
+	po.toggled.connect(func(on: bool) -> void: poder_observador = on)
+	_fila(izq, "Poder en el observador", po)
 	# --- fin aprender ---
 
 	# Sonido

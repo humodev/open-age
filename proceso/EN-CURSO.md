@@ -2,6 +2,7 @@
 
 Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando una etapa termina pasa al [índice](README.md) con su carpeta.
 
+**Última actualización:** 2026-12-19 (131 terminada: tropas que se distinguen y «¿voy ganando?»)
 **Última actualización:** 2026-12-19 (129 terminada: segunda revisión AAA y competitiva)
 **Última actualización:** 2026-12-19 (127 terminada: el núcleo de producción común)
 **Última actualización:** 2026-12-18 (122 terminada: rendirse y torneos sin reloj)
@@ -21,8 +22,11 @@ Lo que se está haciendo ahora, con su estado. Se actualiza en cada push; cuando
 |---|---|---|
 | 127 · Producción común | Sistemas, balance, arte | **Terminada** (ver abajo); rama `worktree-agent-a3d7b1f1fdf8ad51a`, lista para fusionar |
 | 129 · Segunda revisión | Panel AAA y panel competitivo | **Terminada** (ver abajo); rama `worktree-agent-a5884db65623b7b70`, lista para fusionar |
+| 131 · Tropas y «¿voy ganando?» | Arte e interfaz, historiadores, veteranos del AoE4 | **Terminada** (ver abajo); rama `worktree-agent-a66d37e65a809e151`, lista para fusionar |
 
 ## Terminadas hoy
+
+- **131 · Tropas que se distinguen y «¿voy ganando?»** ([carpeta](131-tropas-y-poder/README.md), rama `worktree-agent-a66d37e65a809e151`): solo imagen e interfaz, hash igual (2450488439). Kit de papel en Blender colgado de los esqueletos (escudo grande, pica con borla, arco corto con aljaba, garrote ancho, cresta, penacho), el color del equipo en faja, escudo, borla y cresta; prueba a ciegas de 24 tropas en grises **79 → 100 %** (dos lectores). Barra «¿voy ganando?» bajo el reloj (solo con lo visto del rival) y «Poder» con la causa en la tira del observador, prendidas de fábrica con opción para apagarlas. Quedan: proyectiles a escala, honda en alto, la lección «leer la partida». Falta fusionar.
 
 - **129 · Segunda revisión AAA y competitiva** ([carpeta](129-revision/README.md), [análisis](../docs/analisis/brecha-aaa-2.md)): solo revisión, hash igual. 98 tomas de `main` con el juego de `110` más Megaazar, granjas, estandartes y rendición. **AAA 4,6 → 5,9** (niebla 3 → 7, efectos 3 → 6; vegetación, luz, interfaz y aprender a jugar sin cambio; tropas 4 → 5). **Competitivo 6,6 → 6,9**, pilares 2,8 → 3,1. Hoja de ruta de 12 etapas, nueva sección en [`PENDIENTES.md`](PENDIENTES.md): 1) lo que delata, 2) tropas con el kit, 3) «¿voy ganando?», 4) prueba cerrada con gente **(autor: VPS y testers)**, 5) firmas con el torneo sin sesgo. Esperan al autor también: voces (C-126) y mallas de tropa (48 créditos de Meshy).
 
