@@ -7,6 +7,7 @@ extends SceneTree
 ## rinden y la tropa. Imprime la mediana por minuto de todas las partidas. Solo mide.
 
 var _por_min := {} # minuto -> {clave: [valores]}
+var _por_juego: Array = [] # [partida, minuto, fila]
 
 
 func _init() -> void:
@@ -46,6 +47,25 @@ func _init() -> void:
 							tipos[e.type] = int(tipos.get(e.type, 0)) + 1
 					fila["_aldeanos"] = int(tipos.get("aldeano", 0))
 					fila["_gult"] = int(tipos.get("gult", 0))
+					fila["_granjas"] = int(tipos.get("granja", 0)) + int(tipos.get("anden", 0))
+					# Aldeanos por tarea: lo que juntan (gather_kind) o sin tarea; y los que van a entregar (RETURN).
+					for e in s.actives:
+						if e.owner == lado and e.type == "aldeano":
+							if e.order == SimEntity.Order.IDLE:
+								fila["a_ociosos"] = int(fila.get("a_ociosos", 0)) + 1
+							var k := "a_" + (e.gather_kind if e.gather_kind != "" else "otra")
+							fila[k] = int(fila.get(k, 0)) + 1
+							if e.order == SimEntity.Order.RETURN:
+								fila["a_llevando"] = int(fila.get("a_llevando", 0)) + 1
+					# Mudanzas de la capital (la corte etíope): veces que cambió el lugar del centro capital.
+					for e in s.actives:
+						if e.owner == lado and e.capital:
+							var pos := Vector2i(e.tx, e.ty)
+							if prev.has("_cap") and prev["_cap"] != pos:
+								prev["_mud"] = int(prev.get("_mud", 0)) + 1
+							prev["_cap"] = pos
+					fila["_mudanzas"] = int(prev.get("_mud", 0))
+					_por_juego.append([n, m + 1, fila.duplicate()])
 					fila["_mil"] = 0
 					for e in s.actives:
 						if e.owner == lado and e.is_military():
@@ -74,6 +94,21 @@ func _init() -> void:
 			v.sort()
 			partes.append("%s %d" % [k, int(v[v.size() / 2])])
 		print("min %2d (%d): %s" % [m, (_por_min[m].get("_aldeanos", []) as Array).size(), " · ".join(partes)])
+	# Ociosos según las mudanzas: los minutos con 0, 1 y 2+ mudanzas hechas (desde el minuto 12).
+	var por_mud := {}
+	for row in _por_juego:
+		if int(row[1]) < 12:
+			continue
+		var f: Dictionary = row[2]
+		var k := mini(int(f.get("_mudanzas", 0)), 2)
+		var acc: Array = por_mud.get_or_add(k, [0, 0, 0])
+		acc[0] += int(f.get("a_ociosos", 0))
+		acc[1] += int(f.get("granja", 0))
+		acc[2] += 1
+	for k in [0, 1, 2]:
+		if por_mud.has(k):
+			var acc: Array = por_mud[k]
+			print("mudanzas %d: %d minutos · ociosos por minuto %.1f · granjas %.0f por minuto" % [k, acc[2], float(acc[0]) / acc[2], float(acc[1]) / acc[2]])
 	quit()
 
 
