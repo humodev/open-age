@@ -1,5 +1,7 @@
 # Instrucciones para agentes
 
+**Para retomar en otra computadora o en una sesión nueva: [`docs/RETOMAR.md`](docs/RETOMAR.md).** Las notas de trabajo de Claude (cómo prefiere trabajar el autor) están en [`docs/memoria-claude/`](docs/memoria-claude/).
+
 1. Leer primero `docs/00-indice.md` y `docs/04-decisiones.md`. Las reglas del índice valen para todo el repositorio.
 2. Estado actual y próximos pasos: `docs/09-estado.md`. Actualizarlo al terminar una tarea.
 3. `src/sim/` es determinista: solo enteros, sin nodos, sin `Time`, sin `randf`, sin trigonometría. Detalle en `docs/06-arquitectura.md`.

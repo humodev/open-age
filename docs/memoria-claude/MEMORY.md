@@ -1,0 +1,16 @@
+- [Perfil del usuario](user-perfil.md) — dev solo, español rioplatense, push por SSH funciona
+- [Proceso por etapas](feedback-proceso.md) — actualizar proceso/ y su índice en cada push, una carpeta por etapa
+- [Observaciones del autor](feedback-observaciones.md) — registrar en plan y proceso, corregir en el paso que toque
+- [Juego abierto en el menú](feedback-juego-abierto.md) — dejar una instancia en el menú principal para el autor; relanzar tras cambios
+- [Matar procesos sin matarse](feedback-matar-procesos.md) — anclar pgrep/pkill; matar en un comando aparte; verificar ajustes antes de commitear
+- [Torneos por hito, no por cambio](feedback-torneos.md) — medir con herramientas dirigidas, agrupar, acelerar la implementación
+- [Ritmo del límite de uso](feedback-tokens.md) — repartir el saldo en la ventana hasta el reinicio y aprovecharlo, sin quemarlo antes; 3–4 agentes con RAM cuidada
+- [Scratchpad en RAM](feedback-scratchpad-ram.md) — /tmp es tmpfs; las copias del repo de los agentes llenaron la memoria; limpiar y usar worktrees en disco
+- [Autotest con ventana real](feedback-autotest-ventana.md) — fallas masivas de clics/teclas pueden ser del entorno; reimportar y repetir antes de revertir
+- [RAM: generación sola](feedback-memoria-generacion.md) — ComfyUI nunca en paralelo con torneos; 2–3 agentes máx.; pesados pueden ir a /home/humodev/_01_Projects/
+- [Capturas para ver desde lejos](feedback-capturas-remotas.md) — JPG embebidos en el README de cada etapa y push seguido; GitHub no muestra los .html
+- [Receta 3D](project-receta-3d.md) — personas: Meshy solo malla + rig propio + KayKit; edificios: pipeline local; color por máscara roja
+- [Cerrar instancias sin uso](feedback-cerrar-instancias.md) — matar por PID las ventanas de Godot huérfanas de los agentes; queda solo la del menú
+- [Mecánicas núcleo primero](feedback-mecanicas-nucleo.md) — buen diseño, divertido y diverso; los videos muestran diversidad, no metas de escala (400 de población era por un modo)
+- [EN-CURSO al día](feedback-en-curso.md) — proceso/EN-CURSO.md con equipos, estado y decisiones; push en cada cambio
+- [Ubicación del repo](project-ubicacion.md) — desde 2026-12-11 en /home/humodev/_01_Projects/open-age; la de /mnt/games es vieja
