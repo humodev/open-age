@@ -4,6 +4,28 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 
 **Última actualización:** 2026-12-18
 **Última actualización:** 2026-12-19 (127 terminada)
+**Última actualización:** 2026-12-19 (129: hoja de ruta nueva, sección 0; reemplaza la recomendación de orden de abajo)
+
+## 0. Hoja de ruta de la segunda revisión (de `129`)
+
+La revisión de `proceso/129` ([análisis](../docs/analisis/brecha-aaa-2.md)): **AAA 4,6 → 5,9**, **competitivo 6,6 → 6,9**, pilares 2,8 → 3,1. Las etapas, por impacto sobre esfuerzo. Lo de las secciones 1 a 5 que sigue abierto entra acá donde se indica.
+
+| # | Etapa | Toma de | Impacto | Tamaño | Autor |
+|---|---|---|---|---|---|
+| H1 | **Lo que delata**: tierra húmeda casi negra, aves negras planas, humo en todas las casas, corral blanco, lof mapuche de domos lisos, plaza siamesa saturada, espuma recta del vado, línea del borde del mapa en la niebla, íconos rosas sobre las granjas, bruma siamesa de lejos, tope de estandartes | A11, P5, nuevo | alto | C–M | — |
+| H2 | **Tropas que se distinguen, con el kit**: piezas de Blender por papel sobre KayKit, color del equipo en faja, escudo y tocado (no en todo el cuerpo), proyectiles a escala; prueba a ciegas ≥ 90 % | A14 (parte sin créditos), A7 | muy alto | M | — |
+| H3 | **«¿Voy ganando?»**: barra de poder comparado con la cuenta de `122` y su causa en palabras, lección de leer la partida | nuevo | alto | C–M | — |
+| H4 | **Prueba cerrada con gente**: versiones con `tools/publicar.sh --subir`, relevo en el VPS, formulario y lectura de registros (qué hitos eligen las personas) | — | muy alto | C | **sí: crear el VPS (4–6 USD/mes), conseguir testers, claves de itch.io** |
+| H5 | **Firmas** (etapa 4 de lo común y lo propio): R7, filas 37, 38 y 45; antes R9 (torneo sin sesgo) y R10 (Palmares, remontadas de expertos, maravillas) | R7, R9, R10, P4 | alto | L | C-166 |
+| H6 | Pasto corto con flores, borde del monte sucio, pasto que se aplasta, contacto oscuro al pie | nuevo | medio–alto | M | — |
+| H7 | Observador con fajas más bajas, transiciones, cartel de edad para el jugador, cuenta que salta, tema pizarra opcional | A15 | medio | M | decir si quiere el tema |
+| H8 | Micro e IA de combate | R3, M2 | medio–alto | M–L | — |
+| H9 | Voces breves, galope y relincho, pisadas, rumor de batalla que crece, más música | A13 | medio–alto | M | **sí: C-126 (hablantes con consentimiento o voces sintéticas revisadas), `FREESOUND_API_KEY`; dinero si hay actores o músicos** |
+| H10 | Mapas que preguntan, medido: estilo ganador por mapa (5 con pregunta y los dos Megaazar), ninguna forma de terminar sin la rendición > 45 % | nuevo (hito 3) | medio | M | — |
+| H11 | Fluidez: `fps_tardio` con la GPU libre, peor cuadro, SSAO | A12, A9, T7 | habilitante | C | — |
+| H12 | Tropas con mallas nuevas (~23) | A14 | alto | L | **sí: créditos de Meshy (quedan 48, uno o dos modelos) o dinero** |
+
+**Orden recomendado:** H1, H2 y H3 en paralelo (imagen e interfaz, no tocan el hash); H11 antes de fusionar H2 y H6; H5 es lo siguiente de la simulación (con R9 primero); H4 en cuanto el autor cree el VPS. H9 y H12 cuando el autor conteste.
 
 ## 1. Mecánicas (de `111 · Revisión de mecánicas`)
 
@@ -77,6 +99,8 @@ Lo que dejaron como deuda las etapas 100 a 116, junto, con una recomendación de
 | T10 | ~~`tests/control_cruza.gd` falla sin argumentos~~ hecho en `120` | 104 |
 
 ## Recomendación de orden
+
+> Desde `129`, la que vale es la de la **sección 0**. Esta queda como historia.
 
 1. ~~Cerrar el juego primero~~: **M1**, **R1** y **R4** hechos en `117` (y la etapa 1 del plan, P2). La **etapa 2** (P4) quedó hecha en `127`; lo siguiente de la simulación es la **etapa 4** (las firmas), con R9 (el sesgo del torneo de expertos) y R10 antes del torneo.
 2. **En paralelo, lo que no toca la simulación:**
