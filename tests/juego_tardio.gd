@@ -70,8 +70,8 @@ func _init() -> void:
 	_check("guardia en el lof mapuche", (d.civs["mapuches"].edificios["lof"]["produce"] as Array).has("guardia"))
 	# --- esport 2a --- la guardia de distancia, junto al hondero
 	_check("guardia de distancia en el campo de tiro guaraní", (d.civs["guaranies"].edificios["campo_tiro"]["produce"] as Array).has("guardia_distancia"))
-	_check("guardia de distancia en el cuartel mapuche", (d.civs["mapuches"].edificios["cuartel"]["produce"] as Array).has("guardia_distancia"))
-	_check("guardia de distancia en el mocambo", (d.civs["palmares"].edificios["mocambo"]["produce"] as Array).has("guardia_distancia"))
+	_check("guardia de distancia en el campo de tiro mapuche", (d.civs["mapuches"].edificios["campo_tiro"]["produce"] as Array).has("guardia_distancia")) # --- proceso/127 ---
+	_check("guardia de distancia en el campo de tiro de Palmares", (d.civs["palmares"].edificios["campo_tiro"]["produce"] as Array).has("guardia_distancia")) # --- proceso/127 ---
 	var res_antes := int(p["res"]["madera"])
 	s.push_command({"t": "research", "player": 0, "building": capital.id, "tech": "escuela_alcance"})
 	s.step()

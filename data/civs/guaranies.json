@@ -11,6 +11,7 @@
   "techo": "#7d6a3c",
   "acento": "#5c7a3a",
   "modelos": {
+   "almacen_alimento": "local/guaranies_almacen_madera",
    "aldeano": "guaranies_aldeano",
    "hondero": "guaranies_arquero",
    "centro": "local/guaranies_centro",
@@ -157,9 +158,10 @@
   "_doc_maravilla": "--- paso 7 --- docs/diseno/27, §3 y §4.1; lo común en data/edificios.json → maravilla",
   "maravilla": {"_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "La plaza y el cabildo de la tava", "arte": "maravilla_cabildo", "requiere_hito": "mision", "desc": "El cabildo guaraní de un pueblo de misión, con su escritura, sus talleres y la plaza; no la fachada de la iglesia (H-37). Solo por la vía de la misión. (Neumann, 2015; Wilde, 2009.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá."},
   "fortaleza": {"nombre": "Trinchera de tacuara", "material": "madera", "_doc_p117": "proceso/117 (plan 33, fila 29): vida y costo de la fortaleza común (eran 3700 y 250 de madera con 225 de piedra); la madera es la piel y queda.", "desc": "Trinchera y empalizada doble de tacuara y troncos, con plataformas para los arqueros y los arcabuces, como las de las misiones contra las malocas (Furlong, 1962) [verificar el pasaje]. La defensa que aguanta de la edad III."},
-  "campo_tiro": {"nombre": "Guyrapa róga", "tam": [3, 3], "costo": {"madera": 125}, "_doc_c111": "C-111 b (proceso/69): 3×3 como el campo de tiro de los demás (era 2×2).", "desc": "Casa del arco, junto al monte."},
-  "taller": {"nombre": "Taller de tacuara", "costo": {"madera": 150}},
-  "almacen_madera": {"nombre": "Tapyi", "deposito": ["alimento", "madera"], "costo": {"madera": 60}, "desc": "Rancho al borde del monte: guarda la comida (caza, frutos y roza) y la madera. Levantalo junto a la caza o el monte, así no vuelven hasta el Oga guasu."},
+  "campo_tiro": {"nombre": "Guyrapa róga", "_doc_p127": "proceso/127 (plan 33, filas 16–20 y 26; C-155 a): el costo común (era 125 de madera).", "_doc_c111": "C-111 b (proceso/69): 3×3 como el campo de tiro de los demás (era 2×2).", "desc": "Casa del arco, junto al monte."},
+  "taller": {"nombre": "Taller de tacuara", "_doc_p127": "proceso/127 (plan 33, filas 16–20 y 26; C-155 a): el costo común (era 150 de madera)."},
+  "almacen_alimento": {"nombre": "Avati róga [verificar]", "_doc_p127": "proceso/127 (plan 33, fila 14): el granero común, separado del tapyi. El nombre («casa del maíz»), a consultar.", "desc": "Granero: guarda la caza, los frutos y lo de la roza. Levantalo junto a la caza o las kokue, así no vuelven hasta el Oga guasu."},
+  "almacen_madera": {"nombre": "Tapyi", "_doc_p127": "proceso/127 (plan 33, fila 14): leñera común (recibía alimento y madera por 60).", "desc": "Rancho al borde del monte: guarda la comida (caza, frutos y roza) y la madera. Levantalo junto a la caza o el monte, así no vuelven hasta el Oga guasu."},
   "almacen_mina": {"nombre": "Ñai'ũ renda"},
   "centro": {
    "nombre": "Oga guasu",
@@ -176,7 +178,7 @@
  "obra_campo": "obra_mantelete",
  "_doc_obra_campo": "proceso/97 (C-131 a): con Ingeniería de asedio, la infantería arma un mantelete y no el ariete común (sin arietes documentados en los Andes; el cañón de tacuara no es obra de campo).",
  "_doc_tiro_cerca": "proceso/97 (B1, C-130 a) tenía tiro desde la cerca; proceso/117 (plan 33, fila 44; C-151 a) lo saca: queda solo en Palmares, con las cercas con estrepes.",
- "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "establo", "muralla", "puerta_piedra", "torre_muralla"],
+ "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "establo", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "maravilla_monte": {"hereda": "maravilla", "_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "Aldea grande del monte", "arte": "maravilla_aldea_monte", "requiere_hito": "monte", "desc": "Una gran aldea de óga guasu en el monte cerrado. No se usa tekoha guasu: es una categoría de los avá guaraní y los kaiowá en los litigios por tierras de los siglos XX y XXI, y una palabra de lucha presente (C-85 a). Solo por la vía del monte. (Meliá, Grünberg y Grünberg, 1976.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá."},
   "karai_palabra": {"nombre_comun": "Casa del chamán", "nombre": "Casa del karai", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "economia", "estrategia": "economia", "aura": {"radio": 12000, "recoleccion_pct": 20, "recursos": ["alimento", "madera"]}, "efectos": [{"tipo": "potiro_extra", "n": 4}, {"tipo": "cantidad_pct", "tipos": ["granja"], "pct": 20}], "desc": "La palabra del karai convoca el trabajo colectivo: cada constructor suma más al potirõ, las rozas duran más y cerca de la casa se junta más alimento y madera."},
@@ -200,7 +202,7 @@
    "yvy_marane"
   ]
  ],
- "construye": ["casa", "granja", "almacen_madera", "almacen_mina", "cuartel", "campo_tiro", "taller", "fortaleza", "centro", "empalizada", "puerta", "mercado", "maravilla", "maravilla_monte", "puesto_vigia"],
+ "construye": ["casa", "granja", "almacen_alimento", "almacen_madera", "almacen_mina", "cuartel", "campo_tiro", "taller", "fortaleza", "centro", "empalizada", "puerta", "mercado", "maravilla", "maravilla_monte", "puesto_vigia"],
  "produce": {"cuartel": ["guerrero", "lancero"], "campo_tiro": ["hondero"], "taller": ["ariete", "catapulta"], "almacen_madera": ["yga"]},
  "recursos_semilla": [{ "tipo": "yerbal_silvestre", "junto_monte": true, "n": 3, "cantidad": 300, "dist_min": 7, "dist_max": 22 }],
  "_doc_yerba": "C-67 a: la yerba es silvestre del monte (recursos_semilla junto al monte y vetas_por_edad); el yerbal plantado solo con la vía misión (granja.deja_requiere_hito); sin ella la roza que se deja crecer queda en capuera; la misión cría ganado vacuno (mision.ganado).",

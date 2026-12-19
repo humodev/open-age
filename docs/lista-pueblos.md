@@ -21,18 +21,19 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Llant'a wasi** | Leñera | I | Almacén de madera: al borde del bosque. Quien lo levanta se pone a talar. |
 | **Qhuya wasi** | Barrero | I | Almacén de lo que se cava, piedra y arcilla: junto a la cantera o al barreal. |
 | **Kallanka** | Cuartel | I | Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este. |
-| **Warak'a kancha** | Campo de tiro | I | Recinto de los honderos: hondero, boleador y el hondero de piedra caliente, el asedio inca (Cusco, 1536). |
-| **Pukara** | Torre | I |  |
+| **Warak'a kancha** | Campo de tiro | I | Recinto de los honderos: hondero, boleador y galgueros. El asedio sale del taller. |
+| **Ruray wasi [verificar]** ⚠ | Taller de asedio | II | Taller de asedio: el ariete y, desde la III, el hondero de piedra caliente (Cusco, 1536). El nombre («casa donde se hace»), a consultar con quechuahablantes. |
+| **Pukara** | Torre | II |  |
 | **Hatun pukara** ⚠ | Fortaleza | III | Hatun pukara [verificar el compuesto]: la fortaleza mayor de piedra en lo alto, con muros en terrazas y guarnición, como las del Qhapaq Ñan y la frontera (Hyslop, 1990). La defensa que aguanta de la edad III. |
-| **Pirca** | Muralla de piedra | II | Pirca (pirka): muro de piedra del campo, asentada sin argamasa y trabada a mano, como los muros de los pukaras y de las terrazas (Hyslop, 1990). Los incas no levantan empalizada: la pirca es su cerco, con más vida que la muralla común por la cantería. |
+| **Pirca** | Muralla de piedra | II | Pirca (pirka): muro de piedra del campo, asentada sin argamasa y trabada a mano, como los muros de los pukaras y de las terrazas (Hyslop, 1990). Los incas no levantan empalizada: la pirca es su cerco. |
 | **Punku** | Puerta de piedra | II | Punku: la portada trapezoidal de piedra, con el dintel más angosto que la base. |
 | **Torreón de pirca** | Torre de muralla | II | Torreón de piedra levantado sobre un tramo de pirca. |
 | **Llaqta** | Centro | II |  |
-| **Qhapaq Ñan (camino)** | propio | I | Acelera a quien lo transite. Une los edificios a la llaqta: los conectados producen más rápido. |
+| **Qhapaq Ñan (camino)** | propio | I | Acelera a tu gente y a la de tus aliados (no al enemigo), sobre el camino y en su orilla; la tropa lo toma sola cuando le conviene y la formación entera marcha a su paso. Crece con cada edad: senda de tierra, camino con cordón de piedra, empedrado con desagüe y el Qhapaq Ñan entero, que además cura a los tuyos. Une los edificios a la llaqta: los conectados producen más rápido. El enemigo lo rompe con orden directa, tramo por tramo; un tramo dañado a la mitad o destruido corta el camino a su alrededor hasta que un runa lo repara o lo rehace. |
 | **Andén** | propio | I | Granja en terrazas: rinde mucho más en lomas y laderas. |
-| **Qollqa** | propio | I | Depósito estatal: guarda turnos de mit'a y leva escuadrones al instante. |
+| **Qollqa** | propio | I | Depósito estatal: guarda turnos de mit'a y leva la awqa casi al instante (diez veces más rápido): lo que frena la leva es la mit'a, no el tiempo. |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |
-| **Ollantaytambo** | Maravilla | IV | La llaqta y finca real de Pachakutiq, con el templo inconcluso de los grandes monolitos, que Manco Inka convirtió en fortaleza en 1536–1537 antes de dejarla por Vitcos. Mientras está en pie, el llano junto al agua se inunda cuando entra tropa enemiga: es lo que hizo Manco en 1537 contra Hernando Pizarro, que desvió el río por los canales y anegó el llano bajo los caballos. Documentado (Pedro Pizarro, Relación, 1571; Hemming, 1970; Protzen, 1993). Es un pueblo vivo: falta la consulta a la municipalidad y a las comunidades de Ollantaytambo. |
+| **Ollantaytambo** | Maravilla | IV | La llaqta y finca real de Pachakutiq, con el templo inconcluso de los grandes monolitos, que Manco Inka convirtió en fortaleza en 1536–1537 antes de dejarla por Vitcos. En 1537 Manco desvió el río por los canales y anegó el llano bajo los caballos de Hernando Pizarro. Documentado (Pedro Pizarro, Relación, 1571; Hemming, 1970; Protzen, 1993). Es un pueblo vivo: falta la consulta a la municipalidad y a las comunidades de Ollantaytambo. |
 | **Puesto de vigía** | común | I | Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio. |
 
 ### Hitos (dos a elegir por edad)
@@ -78,6 +79,8 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Ruka** ⚠ | Casa | I | La casa de la familia extensa, de madera, quincha y paja. La economía era de cada familia y no había almacén del cacique: lo que se cosechaba y juntaba se guardaba en la ruka (Bengoa, Historia de los antiguos mapuches del sur, 2003 [verificar el pasaje]). Recibe todos los recursos y da población. |
 | **Chacra** | Granja | I |  |
 | **Junta de guerra** | Cuartel | I | Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este. |
+| **Ramada de los arqueros** | Campo de tiro | I | Ramada de colihue con techo de paja y su patio de tiro: el arquero. |
+| **Taller de roble** | Taller de asedio | II | Armazón de troncos de roble: el ariete y, desde la III, los incendiarios. |
 | **Lof** | propio | I | La comunidad de parentesco en su territorio. No hay capital: cada lof es un centro chico que entrena gente, da población y marca tierra. Lo que se junta va a la ruka más cercana. |
 | **Corral** | propio | I | El ganado (kulliñ) es la riqueza mapuche: cada cabeza da 4 de riqueza por minuto y nace una cada 50 s, hasta 5 (6 en pradera abierta). Cada 25 % de daño mata una cabeza. El kawiñ (la fiesta) da 30 de alimento por cabeza, una vez por corral y por edad. |
 | **Pukara** | Fortaleza | III | Pukara de frontera: fuerte de madera y tierra en un cerro, con fosos y empalizada, sin cantería (la piedra del costo es el relleno de tierra y piedra suelta). Las crónicas llaman pucaraes a los fuertes mapuches y la arqueología los confirma (Dillehay, 2007). La defensa que aguanta de la edad III; arde más que la piedra. |
@@ -85,7 +88,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Puerta** | común | I |  |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |
 | **Hoyo con estacas** | propio | III | Hoyo tapado con ramas y estacas en el fondo (Peteroa y Mataquito, 1556–1557). Al que cae le hace 40 de daño (el doble a los montados) y lo frena 4 s; después queda abierto y se pierde. El rival lo ve recién a 2 casillas. |
-| **El gran koyagtun** ⚠ | Maravilla | IV | Campo de parlamento (koyagtun; Febrés registra coyagh [verificar]) con ramadas y la gente de los ayllarewe. Mientras está en pie y sin enemigos dentro, los rivales no pueden tomar los sitios sagrados cercanos: es lo que lograron Quilín (1641) y los parlamentos siguientes, una frontera reconocida por tratado. Documentado (Zavala, 2008; Zavala, ed., 2015 [verificar el título]). El parlamento era bilateral y tenía rito: el juego no muestra el rito, y la consulta es imprescindible. |
+| **El gran koyagtun** ⚠ | Maravilla | IV | Campo de parlamento (koyagtun; Febrés registra coyagh [verificar]) con ramadas y la gente de los ayllarewe. Quilín (1641) y los parlamentos siguientes lograron una frontera reconocida por tratado. Documentado (Zavala, 2008; Zavala, ed., 2015 [verificar el título]). El parlamento era bilateral y tenía rito: el juego no muestra el rito, y la consulta es imprescindible. |
 | **Puesto de vigía** | común | I | Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio. |
 
 ### Hitos (dos a elegir por edad)
@@ -97,18 +100,19 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Kawellu** | III | El corral de la remonta: entrena kona montados más rápido y cada tanto suma un caballo con jinete sin costo. La gente de choque cerca aguanta más. |
 | **Pewenal** | III | El pewenal: los piñones del invierno llegan solos al lof, la tropa sana más en el relevo y la emboscada pega más. Para pelear en el monte y no en el llano. |
 | **Parlamento** | IV | El parlamento de frontera, con agasajos y feria: entrena conchavadores, cobra por los tratos, vende mejor en el mercado y el comercio rinde más. |
-| **Gran weichan** | IV | El gran alzamiento: los lof, los corrales y el cuartel entrenan mucho más rápido y los incendiarios queman más los fuertes y las ciudades. |
+| **Gran weichan** | IV | El gran alzamiento: los lof, los corrales, el cuartel, el campo de tiro y el taller entrenan mucho más rápido y los incendiarios queman más los fuertes y las ciudades. |
 
 ### Unidades
 
 | Nombre | Rol | Edad | Base histórica (de los datos) |
 |---|---|---|---|
+| **Weichafe** | Guerrero de choque | I |  |
 | **Lanza larga** | Lancero con escudo | I |  |
 | **Arquero** | Hondero | I |  |
+| **Ariete** | común | II |  |
 | **Incendiarios** | propio | III | Ocupan la ranura del asedio de área: antorchas y fuego contra los techos de paja y las empalizadas. Triple daño contra los edificios de madera y poco contra la piedra. Son gente a pie, no máquinas: la distancia los daña entero. La quema de las ciudades y fuertes del sur en el gran alzamiento (1598-1604): Rosales (c. 1674); González de Nájera (1614). Si aparece el pasaje de las flechas incendiarias, pasan a llamarse flecheros de fuego. |
 | **Che** | Aldeano | I |  |
 | **Werken** | Explorador | I |  |
-| **Weichafe** | Guerrero de choque | I |  |
 | **Kona montado** | Jinete | II |  |
 | **Weichafe montado** | propio | II | Infantería montada: el weichafe va a caballo y se baja para pelear. Anda como jinete y pelea como guerrero a pie (la lanza contra caballería no le hace el daño extra); tarda 1 s en desmontar cuando llega a pelear (después de 5 s sin combate). Una adaptación propia de fines del siglo XVI y del XVII. |
 | **Kona de waiki** | propio | IV | Lancero montado pesado de la edad IV: la lanza larga de colihue (waiki; huaiqui en las crónicas) a caballo. +8 contra los montados; la carga (el primer golpe después de 5 s sin pelear) pega 8 más y derriba: frena 1,5 s. Kona es el mocetón, el guerrero joven. |
@@ -129,6 +133,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 |---|---|---|---|
 | **Oga** | Casa | I |  |
 | **Kokue (roza)** | Granja | I | Chacra abierta en el monte: da alimento y, al agotarse, deja capuera (monte bajo, un poco de madera); con la vía misión, un yerbal plantado que da riqueza, y el mismo aldeano sigue ahí. Con el modo "quemar" se reabre al 60 %. |
+| **Avati róga [verificar]** ⚠ | Granero | I | Granero: guarda la caza, los frutos y lo de la roza. Levantalo junto a la caza o las kokue, así no vuelven hasta el Oga guasu. |
 | **Tapyi** | Leñera | I | Rancho al borde del monte: guarda la comida (caza, frutos y roza) y la madera. Levantalo junto a la caza o el monte, así no vuelven hasta el Oga guasu. |
 | **Ñai'ũ renda** | Barrero | I | Almacén de lo que se cava, piedra y arcilla: junto a la cantera o al barreal. |
 | **Aty de guerra** | Cuartel | I | Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este. |
@@ -139,8 +144,8 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Empalizada** | común | I |  |
 | **Puerta** | común | I |  |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |
-| **La plaza y el cabildo de la tava** | Maravilla | IV | El cabildo guaraní de un pueblo de misión, con su escritura, sus talleres y la plaza; no la fachada de la iglesia (H-37). Mientras está en pie, la obra colectiva (potirõ) no tiene freno: cada constructor suma el doble. Solo por la vía de la misión. (Neumann, 2015; Wilde, 2009.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá. |
-| **Aldea grande del monte** | propio | I | Una gran aldea de óga guasu en el monte cerrado. Mientras está en pie, la tropa propia escondida en el monte se deja ver solo de más cerca. No se usa tekoha guasu: es una categoría de los avá guaraní y los kaiowá en los litigios por tierras de los siglos XX y XXI, y una palabra de lucha presente (C-85 a). Solo por la vía del monte. (Meliá, Grünberg y Grünberg, 1976.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá. |
+| **La plaza y el cabildo de la tava** | Maravilla | IV | El cabildo guaraní de un pueblo de misión, con su escritura, sus talleres y la plaza; no la fachada de la iglesia (H-37). Solo por la vía de la misión. (Neumann, 2015; Wilde, 2009.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá. |
+| **Aldea grande del monte** | propio | I | Una gran aldea de óga guasu en el monte cerrado. No se usa tekoha guasu: es una categoría de los avá guaraní y los kaiowá en los litigios por tierras de los siglos XX y XXI, y una palabra de lucha presente (C-85 a). Solo por la vía del monte. (Meliá, Grünberg y Grünberg, 1976.) Con consulta a mbyá, paĩ-tavyterã, avá guaraní y kaiowá. |
 | **Puesto de vigía** | común | I | Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio. |
 
 ### Hitos (dos a elegir por edad)
@@ -189,6 +194,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Inchet bet** | Leñera | I | Almacén de madera: al borde del bosque. Quien lo levanta se pone a talar. |
 | **Dängay bet** | Barrero | I | Casa de la piedra: lo que se cava. La corte se lleva la arcilla de su entorno; la que juntan los aldeanos viene acá. |
 | **Campamento de chewa** | Cuartel | I | Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este. |
+| **Campo de los jabalineros** | Campo de tiro | I | Cobertizo de piedra parda y patio de tiro: el jabalinero y, desde la III, el mosquetero. |
 | **Färäs bet** | Corral de guerra | I | Casa del caballo: el jinete noble desde la edad I. |
 | **Taller de asedio** | común | II | Construye el asedio: lo único que derriba murallas y edificios grandes. |
 | **Torre de la amba** | Torre | II |  |
@@ -201,15 +207,15 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Empalizada** | común | I |  |
 | **Puerta** | común | I |  |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |
-| **Fasil Gəbbi** | Maravilla | IV | El recinto de Gondar (ፋሲል ግቢ; «Fasil Ghebbi» en la UNESCO), en piedra parda y gris: los castillos de Fasilädäs y de Iyasu I y la muralla, sin las iglesias del recinto. Mientras está en pie, la corte deja de mudarse y los gult de todo el mapa rinden más: el paso de la corte en marcha a la capital fija, que salió de los campamentos de lluvias. Documentado (Pankhurst, 1982; Horvath, 1969; UNESCO, 1979). |
+| **Fasil Gəbbi** | Maravilla | IV | El recinto de Gondar (ፋሲል ግቢ; «Fasil Ghebbi» en la UNESCO), en piedra parda y gris: los castillos de Fasilädäs y de Iyasu I y la muralla, sin las iglesias del recinto. Es el paso de la corte en marcha a la capital fija, que salió de los campamentos de lluvias. Documentado (Pankhurst, 1982; Horvath, 1969; UNESCO, 1979). |
 | **Puesto de vigía** | común | I | Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio. |
 
 ### Hitos (dos a elegir por edad)
 
 | Nombre | Edad | Base histórica |
 |---|---|---|
-| **Iglesia** | II | La comunidad de la iglesia y sus tierras: los gult rinden más y aloja más población. No da combate. |
-| **Remonta** | II | Caballos como tributo: los jinetes nobles salen de acá más rápido y más baratos, y aguantan más. Caballería desde la II. |
+| **Iglesia** | II | La comunidad de la iglesia y sus tierras: los gult rinden más, da más población y refugia a 10 de los suyos. No da combate. |
+| **Remonta** | II | Caballos como tributo: los jinetes nobles salen de acá más rápido y más baratos, aguantan más y andan más rápido, igual que la caballería. Caballería desde la II. |
 | **Monasterio** | III | Las tierras del monasterio y sus escribas: rinde riqueza sin aldeanos y las mejoras de la III cuestan menos. |
 | **Amba fortificada** | III | Meseta fortificada (como Wähni): refugio y andanadas. La tropa que pelea desde la altura recibe mucho menos daño, y cerca de la amba tiene más armadura. |
 | **Recinto de Gondar** | IV | La corte se asienta: el recinto de Gondar es la capital fija, extrae más riqueza de la arcilla y alrededor sus talleres entrenan más rápido. |
@@ -220,8 +226,8 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | Nombre | Rol | Edad | Base histórica (de los datos) |
 |---|---|---|---|
 | **Chewa** | Lancero con escudo | I |  |
-| **Jabalinero** | Hondero | I |  |
 | **Guerrero de gaša** | propio | II | Infantería con lanza, jabalinas y escudo (gaša): arroja la jabalina al cerrar (el primer golpe después de 5 s sin pelear pega 6 más) y el escudo le da +1 de armadura a distancia. La espada curva, el šotäl, queda solo en la ficha: sus imágenes son de los siglos XVIII y XIX, y lo de que «pasa por encima del escudo» es de catálogos modernos (debatido). |
+| **Jabalinero** | Hondero | I |  |
 | **Jinete noble** | Guerrero de choque | I |  |
 | **Jinete** | común | II |  |
 | **Färäsäñña con cota** | propio | III | Färäsäñña es «jinete»: el montado pesado con cota de malla importada, de pocos. 220 de vida y armadura 3; más lento que el jinete noble. |
@@ -251,6 +257,8 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Paiol** | Granero | I | Almacén de alimento: junto a los arbustos o las granjas. Quien lo levanta se pone a juntar lo más cercano. |
 | **Olaria** | Barrero | I | Almacén de lo que se cava, piedra y arcilla: junto a la cantera o al barreal. |
 | **Casa de guerra** | Cuartel | I | Entrena la tropa de a pie. Cada pueblo reparte sus tropas entre sus edificios: abajo dice qué entrena este. |
+| **Casa dos flecheiros** | Campo de tiro | I | Cobertizo de pau-a-pique y palma con su patio de tiro: el flecheiro, el zagaieiro y el espingardeiro. |
+| **Carpintaria de guerra** | Taller de asedio | II | Armazón de maderas del monte: el ariete para abrir las cercas y los ingenios. |
 | **Cerca real** | Centro | II |  |
 | **Mocambo** | propio | I | Aldea en el monte. La gente que llega trabaja en sus oficios (herrero, alfarero, cestero, tejedor de palma): 3 puestos de 20 de riqueza por minuto que paran bajo asedio. |
 | **Baluarte da cerca** ⚠ | Fortaleza | III | Palmares no tuvo asedio: en su lugar, la defensa (docs/diseno/27, §2). Baluarte de la cerca real, de troncos y estrepes, con guarnición; como la cerca, hiere al que la ataca cuerpo a cuerpo. Las cercas de 1692-1694: Ennes (1938); Lara (2021). El nombre es descriptivo [verificar]. |
@@ -258,7 +266,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Puerta** | común | I |  |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |
 | **Fojo con estrepes** | propio | IV | Fojo: pozo con estrepes (estacas aguzadas) en el fondo, tapado, en los accesos de la cerca (1692–1694). Al que cae le hace 40 de daño (el doble a los montados) y lo frena 4 s; después queda abierto y se pierde. El rival lo ve recién a 2 casillas. |
-| **Cerca do Outeiro da Barriga** | Maravilla | IV | La cerca real de la Serra da Barriga, con sus tres anillos (H-17): el asalto que falla es el de 1692 y la caída, febrero de 1694. Mientras está en pie, la fama no se pierde por el tope y la acogida cuesta la mitad. No cae: queda sitiada, y su cuenta se corta mientras haya tropa enemiga adentro, hasta la consulta a la CONAQ y al Parque Memorial (C-97 a); hoy es sitio de memoria del 20 de noviembre. Con el Pacto de Cucaú no se puede levantar: es el precio del pacto (C-68). Documentado (Lara, 2021; Ennes, 1938). |
+| **Cerca do Outeiro da Barriga** | Maravilla | IV | La cerca real de la Serra da Barriga, con sus tres anillos (H-17): el asalto que falla es el de 1692 y la caída, febrero de 1694. No cae: queda sitiada, y su cuenta se corta mientras haya tropa enemiga adentro, hasta la consulta a la CONAQ y al Parque Memorial (C-97 a); hoy es sitio de memoria del 20 de noviembre. Con el Pacto de Cucaú no se puede levantar: es el precio del pacto (C-68). Documentado (Lara, 2021; Ennes, 1938). |
 | **Puesto de vigía** | común | I | Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio. |
 
 ### Hitos (dos a elegir por edad)
@@ -266,7 +274,7 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | Nombre | Edad | Base histórica |
 |---|---|---|
 | **Macaco** | II | El Macaco, el mocambo del rey: la fama llega sola y recibir a quienes llegan cuesta menos fama. Más gente, más rápido. |
-| **Mocambo de guerra** | II | Gente de guerra entrenada en la sierra: sale más rápido y las entradas contra edificios rinden mucha más fama. |
+| **Mocambo de guerra** | II | Gente de guerra entrenada en la sierra: sale más rápido, toda la tropa pega 1 más y las entradas contra edificios rinden mucha más fama. |
 | **Cerca real en anillos** | III | Tres anillos de cerca con estrepes: aloja y tira andanadas, las espinas de las cercas lastiman más y la tropa cerca tiene más armadura. |
 | **Ferraria grande** | III | La forja de los mocambos: hoces, azadas y armas propias. Los oficios rinden más riqueza y las mejoras de la III cuestan menos. |
 | **Pacto de Cucaú** | IV | El pacto de Gana Zumba: tierras y paz, a cambio de cerrar la puerta a quienes llegan. Todo se junta mucho más rápido, pero la acogida va a la mitad y los ingenios liberan la mitad de la gente. Cierra la Cerca do Outeiro da Barriga. |
@@ -279,11 +287,12 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Batedor** | Explorador | I |  |
 | **Gente de guerra** | Guerrero de choque | I |  |
 | **Lanceiro** | Lancero con escudo | I |  |
-| **Espingardeiro** | Arcabucero | II | Espingarda: arma de fuego larga, de mecha o de pedernal. Las de Palmares venían de las correrías y del trato a escondidas con los moradores. |
-| **Zagaieiro** | propio | II | Arroja la lanza a tiro corto (3 casillas, contra 5,5 del flecheiro) y pega más a la gente de choque (+2). Zagaia es como llamaban los portugueses a toda lanza arrojadiza africana (la palabra viene del beréber y el árabe). Las lanzas y las flechas de Palmares están en las fuentes. |
 | **Guarnição da cerca** | propio | III | La línea que defendía la cerca real: +2 de armadura a 3 casillas o menos de una cerca, una puerta o un baluarte propios. |
 | **Capitão de mocambo** | propio | IV | Jefes de mocambo y de guerra que las fuentes nombran con títulos portugueses (mestre de campo, capitão); los títulos ngana, en el texto. Choque y mando: la tropa propia a 5 casillas pega 1 más. Sin glorificar a una persona (consulta a la CONAQ, §7). |
 | **Flecheiro** | Hondero | I |  |
+| **Zagaieiro** | propio | II | Arroja la lanza a tiro corto (3 casillas, contra 5,5 del flecheiro) y pega más a la gente de choque (+2). Zagaia es como llamaban los portugueses a toda lanza arrojadiza africana (la palabra viene del beréber y el árabe). Las lanzas y las flechas de Palmares están en las fuentes. |
+| **Espingardeiro** | Arcabucero | II | Espingarda: arma de fuego larga, de mecha o de pedernal. Las de Palmares venían de las correrías y del trato a escondidas con los moradores. |
+| **Ariete** | común | II |  |
 | **Mais-velho (ancião) [verificar]** ⚠ | Anciano del sitio | II | Los más viejos del mocambo, que guardan la memoria. Nada religioso en la mecánica (calundu, nganga) hasta la consulta (Q-10). No pelea: cuida los sitios y los toma. |
 | **Mascate** ⚠ | Comerciante | III | Vendedor ambulante que iba y venía entre los mocambos y las villas de los moradores [verificar: nombre a revisar por los historiadores]. Va del mercado propio a otro mercado y vuelve con riqueza: cuanto más lejos, más gana. |
 | **Cerdo** ⚠ | Animal del rebaño | I | Cerdos criados en los mocambos [verificar]. |
@@ -306,25 +315,27 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Taller de asedio** | común | II | Construye el asedio: lo único que derriba murallas y edificios grandes. |
 | **Fortín de río** | Torre | II |  |
 | **Pom** | Fortaleza | III | Pom (ป้อม): fuerte de ladrillo en la muralla o en la orilla, como Pom Phet en la esquina sureste de la isla (Baker y Pasuk, 2017). La defensa que aguanta de la edad III. |
-| **Kamphaeng** | Muralla de piedra | II | Kamphaeng (กำแพง): la muralla de ladrillo cocido de la ciudad isla, con almenas en hoja (bai sema). Menos piedra y algo de madera para los hornos del ladrillo; un poco menos de vida que la de sillares. |
+| **Kamphaeng** | Muralla de piedra | II | Kamphaeng (กำแพง): la muralla de ladrillo cocido de la ciudad isla, con almenas en hoja (bai sema). |
 | **Pratu** | Puerta de piedra | II | Pratu (ประตู): puerta de la muralla de ladrillo. |
 | **Atalaya de la muralla** | Torre de muralla | II | Atalaya de ladrillo sobre la muralla, más chica que un pom. |
 | **Wang (palacio)** | Centro | II |  |
+| **Empalizada** | común | I |  |
+| **Puerta** | común | I |  |
 | **Kraal de elefantes** | propio | II | Corral real donde se doman y entrenan los elefantes de guerra. |
 | **Barrio japonés** | propio | II | Comerciantes y soldados japoneses: pagan renta y alquilan compañías. |
 | **Barrio portugués** | propio | II | Comerciantes y artilleros portugueses: renta y compañías de arcabuces. |
 | **Barrio chino** | propio | III | La comunidad extranjera más grande de la ciudad: comerciantes de juncos, artesanos y la gente del puerto. En 1767 defendió Khlong Suan Phlu y después sostuvo a Taksin (Sarasin Viraphol, 1977; Baker y Pasuk, 2017). |
 | **Mercado** | común | II | Compra y vende alimento, madera y piedra por riqueza. Los precios se mueven con cada operación. |
-| **Khlang din** | Barrero | I | Almacén de tierra: solo arcilla. El elefante del rey no la carga. |
-| **Krung Si Ayutthaya y Pom Phet** ⚠ | Maravilla | IV | La ciudad isla, con el fuerte de Pom Phet (ป้อมเพชร) en la esquina sureste, en la confluencia con el Pa Sak: ríos, canal (el Khu Khue Na [verificar fecha y rey]) y foso, murallas de ladrillo de mediados del siglo XVI y fuertes en las esquinas. Mientras está en pie rige la crecida como muralla: el agua baja cerca de la capital frena a la tropa enemiga, salvo junto a una torre o un fuerte suyo. La crecida echaba a los sitiadores (1548, 1586–1587, 1760)… hasta que en 1766 los birmanos se quedaron durante las lluvias, con campamentos en alto, barcos y cultivos propios. Documentado y arqueológico (Baker y Pasuk, 2017; Wyatt, 2003; Lieberman, 2003). No es sagrada: el Wat Phra Si Sanphet queda descartado (C-79 a). |
+| **Khlang din** | Barrero | I | Almacén de tierra: la arcilla y la piedra que se cavan. |
+| **Krung Si Ayutthaya y Pom Phet** ⚠ | Maravilla | IV | La ciudad isla, con el fuerte de Pom Phet (ป้อมเพชร) en la esquina sureste, en la confluencia con el Pa Sak: ríos, canal (el Khu Khue Na [verificar fecha y rey]) y foso, murallas de ladrillo de mediados del siglo XVI y fuertes en las esquinas. La crecida era su muralla: la crecida echaba a los sitiadores (1548, 1586–1587, 1760)… hasta que en 1766 los birmanos se quedaron durante las lluvias, con campamentos en alto, barcos y cultivos propios. Documentado y arqueológico (Baker y Pasuk, 2017; Wyatt, 2003; Lieberman, 2003). No es sagrada: el Wat Phra Si Sanphet queda descartado (C-79 a). |
 | **Puesto de vigía** | común | I | Puesto de madera junto a un campamento: ve lejos, tira flechas y refugia a tres aldeanos cuando suena la campana. Solo junto a un almacén propio. |
 
 ### Hitos (dos a elegir por edad)
 
 | Nombre | Edad | Base histórica |
 |---|---|---|
-| **Wat Mahathat** | II | El templo mayor y sus tierras: los arrozales alrededor rinden mucho más y el suai que cobran los elefantes del rey sube. |
-| **Kraal real** | II | El corral real de los elefantes: de la captura en el phaniat llega un chang suek domado cada 100 s, y los que se entrenan salen más rápido, más baratos y con más vida. Elefantes de guerra desde la II. |
+| **Wat Mahathat** | II | El templo mayor y sus tierras: la gente que trabaja alrededor (arrozales, monte y arcilla) rinde más y el suai que cobran los elefantes del rey sube. |
+| **Kraal real** | II | El corral real de los elefantes: de la captura en el phaniat llega un chang suek domado cada 120 s, y los que se entrenan salen más rápido, más baratos y con más vida. Elefantes de guerra desde la II. |
 | **Puerto real** | III | El Phra Khlang, el almacén real que vende a los barcos de cada monzón: entrena cargadores, cobra renta, el comercio rinde más y permite un elefante del rey más. |
 | **Fortaleza de la isla** | III | Murallas sobre el río: aloja y tira andanadas, los edificios que tiran llegan más lejos y la tropa junto al agua tiene más armadura; cerca de la fortaleza, más vida. |
 | **Junco de tributo** | IV | La misión de tributo a China: el comercio del junco deja riqueza todos los minutos y cada elefante del rey cobra más suai. |
@@ -340,10 +351,10 @@ Rivales (solo IA y campañas): Adal, Birmania, Cañaris, Caranquis y cayambes, C
 | **Infantería de dap** | Guerrero de choque | I |  |
 | **Lancero** | Lancero con escudo | I |  |
 | **Ngao** | propio | III | Línea con guja: una hoja curva de un filo sobre un asta (no es una alabarda), el arma de quien iba en el cuello del elefante y también de la infantería. +6 contra los montados y los elefantes. |
-| **Defensores de Suan Phlu** | propio | IV | La tropa china que defendió la muralla en Khlong Suan Phlu en 1767 y después apoyó a Taksin, con armas de asta y de fuego. +2 de armadura a 3 casillas o menos de una cerca, puerta, torre o fortaleza propias. |
 | **Arquero** | Hondero | I |  |
 | **Ariete** | común | II |  |
 | **Cañón de muralla** ⚠ | Catapulta | III | Asedio de área: metralla de un cañón liviano de muralla (puen lek [verificar]; puen solo es cualquier arma de fuego). Pega a todos los enemigos en un radio grande, menos fuerte que la catapulta; le hace poco a los edificios (Charney, 2004). |
+| **Defensores de Suan Phlu** | propio | IV | La tropa china que defendió la muralla en Khlong Suan Phlu en 1767 y después apoyó a Taksin, con armas de asta y de fuego. +2 de armadura a 3 casillas o menos de una cerca, puerta, torre o fortaleza propias. |
 | **Elefante de guerra (chang suek)** | propio | II |  |
 | **Compañía japonesa** | propio | II |  |
 | **Monje (phra) [verificar]** ⚠ | Anciano del sitio | II | Monje theravada del wat. No pelea: cuida los sitios y los toma. Sin imagen del Buda; a consultar con la comunidad theravada (Q-14, docs/diseno/29). |

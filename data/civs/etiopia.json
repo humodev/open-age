@@ -11,6 +11,7 @@
   "techo": "#8f6b45",
   "acento": "#948670",
   "modelos": {
+   "campo_tiro": "recinto/etiopia_campo_tiro_kit",
    "aldeano": "etiopia_aldeano",
    "guerrero": "etiopia_jinete",
    "centro": "local/etiopia_centro",
@@ -160,7 +161,8 @@
   "maravilla": {"_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "Fasil Gəbbi", "arte": "maravilla_fasil", "desc": "El recinto de Gondar (ፋሲል ግቢ; «Fasil Ghebbi» en la UNESCO), en piedra parda y gris: los castillos de Fasilädäs y de Iyasu I y la muralla, sin las iglesias del recinto. Es el paso de la corte en marcha a la capital fija, que salió de los campamentos de lluvias. Documentado (Pankhurst, 1982; Horvath, 1969; UNESCO, 1979)."},
   "fortaleza": {"nombre": "Fortaleza de amba", "desc": "Fortaleza sobre una amba, la meseta de paredes a pique que servía de fortaleza, prisión y tesoro (Amba Gəšän; Taddesse Tamrat, 1972). La defensa que aguanta de la edad III; suma la defensa en altura."},
   "almacen_mina": {"nombre": "Dängay bet", "desc": "Casa de la piedra: lo que se cava. La corte se lleva la arcilla de su entorno; la que juntan los aldeanos viene acá."},
-  "establo": {"nombre": "Färäs bet", "edad_min": 1, "costo": {"madera": 150}, "desc": "Casa del caballo: el jinete noble desde la edad I."},
+  "establo": {"nombre": "Färäs bet", "edad_min": 1, "_doc_p127": "proceso/127 (plan 33, filas 16–20 y 26; C-155 a): el costo común (era 150 de madera); la edad I es la firma (C-152 a).", "desc": "Casa del caballo: el jinete noble desde la edad I."},
+  "campo_tiro": {"nombre": "Campo de los jabalineros", "_doc_p127": "proceso/127 (plan 33, filas 16–20 y 26; C-155 a): los jabalineros salen del campo de tiro común (antes, del cuartel).", "desc": "Cobertizo de piedra parda y patio de tiro: el jabalinero y, desde la III, el mosquetero."},
   "almacen_alimento": {"nombre": "Gotära"},
   "almacen_madera": {"nombre": "Inchet bet"},
   "centro": {
@@ -179,7 +181,7 @@
    "nombre": "Torre de la amba"
   }
  },
- "sin_edificios": ["hito_economia", "hito_guerra", "deposito", "campo_tiro"],
+ "sin_edificios": ["hito_economia", "hito_guerra", "deposito"],
  "edificios_nuevos": {
   "corte_nueva": { "nombre": "Corte nueva (cimiento)", "edad_min": 1, "tam": [4, 4], "pv": 2400, "armadura": 1, "costo": { "madera": 150 }, "tiempo_ms": 60000, "vision": 6000, "autoconstruye": true, "vida_inicial_pct": 25, "ranura": 6,
    "funda_corte": { "edificio": "centro", "deja": "almacen_alimento", "_doc_deja": "C-121 b (proceso/69): al mudarse, la corte deja este depósito donde estaba (en medio de su huella), así las granjas de alrededor siguen teniendo dónde entregar.", "cada_ms": 300000, "lejos_de": 20, "sin_combate": 15, "fiesta_distancia": 25, "fiesta_arcilla": 300, "fiesta_ms": 60000 },
@@ -218,8 +220,8 @@
   "alianza": {"nombre": "Alianza con armas de fuego", "edad_min": 1, "tam": [4, 4], "pv": 3000, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "produce": ["arcabucero", "catapulta"], "genera": {"unidad": "arcabucero", "cada_ms": 40000}, "efectos": [{"tipo": "costo_unidad_pct", "tipos": ["arcabucero"], "pct": -15}], "desc": "Mosquetes por comercio y alianza: entrena mosqueteros y piezas, cada tanto llega un mosquetero sin costo y los demás cuestan menos."}
  },
  "hitos": [["iglesia", "remonta"], ["monasterio", "amba"], ["gondar", "alianza"]],
- "construye": ["corte_nueva", "casa", "granja", "almacen_alimento", "almacen_madera", "almacen_mina", "cuartel", "establo", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "gult", "empalizada", "puerta", "mercado", "maravilla", "puesto_vigia"],
- "produce": {"cuartel": ["lancero", "hondero", "guerrero_gasa"], "establo": ["guerrero", "jinete", "farasanna"], "taller": ["ariete", "catapulta"]},
+ "construye": ["corte_nueva", "casa", "granja", "almacen_alimento", "almacen_madera", "almacen_mina", "cuartel", "campo_tiro", "establo", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "gult", "empalizada", "puerta", "mercado", "maravilla", "puesto_vigia"],
+ "produce": {"cuartel": ["lancero", "guerrero_gasa"], "campo_tiro": ["hondero"], "establo": ["guerrero", "jinete", "farasanna"], "taller": ["ariete", "catapulta"]},
  "modulos": {
   "defensa_altura": {
    "pct": 25

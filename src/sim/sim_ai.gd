@@ -1421,7 +1421,9 @@ func _buildings(p: Dictionary, vill: Array[SimEntity], centro: SimEntity, by_typ
 		if dtype == "" or unbuilt.has(dtype):
 			continue
 		# Un lof o un mocambo como almacén también es un edificio que entrena tropa: tope más bajo.
-		var alt: bool = sim.dp(player).edificios.get(dtype, {}).has("produce")
+		# --- proceso/127 --- el mocambo ya no entrena (el flecheiro pasó al campo de tiro): cuenta
+		# igual como alternativo porque acoge a la gente que llega.
+		var alt: bool = sim.dp(player).edificios.get(dtype, {}).has("produce") or sim.dp(player).edificios.get(dtype, {}).get("acoge", false)
 		var all_n: int = (by_type.get(dtype, []) as Array).size()
 		# --- D-036 --- La ruka mapuche (casa que recibe, como el ger): las casas de población
 		# no cuentan para el tope de almacenes; solo las útiles, abajo.

@@ -25,11 +25,7 @@
   "deposito": "deposito",
   "mocambo": "mocambo"
  },
- "por_pueblo": {
-  "guaranies": {
-   "almacen_madera": "deposito"
-  }
- },
+ "por_pueblo": {},
  "papeles": {
   "centro": {
    "_doc": "proceso/121: sin el mástil suelto (C-163); los estandartes de tela van en el modelo (data/arte_estandartes.json).",
@@ -497,21 +493,8 @@
   "local/guaranies_campo_tiro": "recinto/guaranies_campo_tiro_kit",
   "local/ayutthaya_campo_tiro": "recinto/ayutthaya_campo_tiro_kit"
  },
+ "_doc_nuevos": "proceso/127: los campos de tiro (M, E, Pa) y los talleres (T, M, Pa) ya están en estilo.modelos de cada pueblo. Queda el establo guaraní sin usar: C-155 a deja el establo solo donde hubo caballo y la caballería de las misiones sale del hito de la Misión.",
  "nuevos": {
-  "mapuches": {
-   "campo_tiro": "recinto/mapuches_campo_tiro_kit",
-   "taller": "recinto/mapuches_taller_kit"
-  },
-  "etiopia": {
-   "campo_tiro": "recinto/etiopia_campo_tiro_kit"
-  },
-  "palmares": {
-   "campo_tiro": "recinto/palmares_campo_tiro_kit",
-   "taller": "recinto/palmares_taller_kit"
-  },
-  "tawantinsuyu": {
-   "taller": "recinto/tawantinsuyu_taller_kit"
-  },
   "guaranies": {
    "establo": "recinto/guaranies_establo_kit"
   }

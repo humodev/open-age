@@ -12,6 +12,10 @@ const RAIZ := ""
 const ECONOMIA := "economia"
 const MILITAR := "militar"
 const EDAD := "edad_" # --- proceso 91 --- paneles por edad: "edad_1" … "edad_4"
+## --- proceso/127 --- Si un panel de edad no alcanza (12 casillas), V abre «Más» ("edad_1_mas")
+## con lo que no entró: el núcleo común (campo de tiro y establo en la I) llenó el de Etiopía.
+const MAS := "_mas"
+const MAS_TIPO := "@mas"
 const ROMANOS := ["", "I", "II", "III", "IV"]
 
 static var _cfg: Dictionary = {}
@@ -45,7 +49,7 @@ static func menu_de(dd: SimData, type: String) -> String:
 
 
 ## Edificios de un submenú para la civilización: {casilla: tipo}. Los hitos no van acá.
-static func edificios(dd: SimData, menu: String) -> Dictionary:
+static func edificios(dd: SimData, menu: String, pagina := 0) -> Dictionary:
 	var table: Dictionary = cfg().get(menu, {})
 	var out := {}
 	var pending: Array[String] = []
@@ -55,6 +59,7 @@ static func edificios(dd: SimData, menu: String) -> Dictionary:
 		if dd.edificios.has(type) and not dd.is_hito(type) and not dd.edificios[type].get("maravilla", false) and menu_de(dd, type) == menu: # --- paso 7 --- la maravilla va en la raíz
 			mine.append(type)
 	mine.sort_custom(func(a: String, b: String) -> bool: return not (table.get(a, -1) is Array) and table.get(b, -1) is Array)
+	var fuera := _a_mas(mine, 11, 11) # --- proceso/127 --- más de 11: la página «Más» (V)
 	for type: String in mine:
 		# Una casilla fija, o una lista de casillas en orden de preferencia (la primera libre).
 		var want: Variant = table.get(type, -1)
@@ -70,12 +75,46 @@ static func edificios(dd: SimData, menu: String) -> Dictionary:
 			pending.append(type)
 	var back := fija("volver", 11)
 	for type in pending:
-		push_warning("Grilla: '%s' no tiene casilla en data/interfaz.json → grilla.%s" % [type, menu])
 		for slot in 12:
 			if not out.has(slot) and slot != back:
 				out[slot] = type
 				break
-	return out
+		if not out.values().has(type):
+			push_warning("Grilla: '%s' no tiene casilla en data/interfaz.json → grilla.%s" % [type, menu])
+	return _pagina(out, fuera, pagina)
+
+
+## --- proceso/127 --- Si `mine` no entra en `limite` casillas, saca primero los de grilla.a_mas (la
+## puerta, la puerta de piedra, el puesto de vigía: también se ponen desde el trazo del muro) y
+## después los últimos, para la página «Más». Devuelve lo que sacó, en orden.
+static func _a_mas(mine: Array[String], sin_mas: int, con_mas: int) -> Array[String]:
+	var fuera: Array[String] = []
+	if mine.size() <= sin_mas:
+		return fuera
+	for t: String in cfg().get("a_mas", []):
+		if mine.size() <= con_mas:
+			break
+		if mine.has(t):
+			mine.erase(t)
+			fuera.append(t)
+	while mine.size() > con_mas:
+		fuera.append(mine.pop_back())
+	return fuera
+
+
+## --- proceso/127 --- La página pedida: la 0 con «Más» en V si sobró algo; la 1, lo que sobró.
+static func _pagina(out: Dictionary, fuera: Array[String], pagina: int) -> Dictionary:
+	if fuera.is_empty():
+		return out if pagina == 0 else {}
+	if pagina == 0:
+		out[fija("volver", 11)] = MAS_TIPO
+		return out
+	var mas := {}
+	for i in mini(fuera.size(), 11):
+		mas[i] = fuera[i]
+	if fuera.size() > 11:
+		push_warning("Grilla: la página «Más» no alcanza (%d)" % fuera.size())
+	return mas
 
 
 # --- proceso 91 --- (C-132 b) Paneles por edad, como el AoE4.
@@ -86,7 +125,12 @@ static func es_edad(menu: String) -> bool:
 
 ## Edad de un panel ("edad_3" → 3); 0 si no es de edad.
 static func edad_de(menu: String) -> int:
-	return int(menu.trim_prefix(EDAD)) if es_edad(menu) else 0
+	return int(menu.trim_prefix(EDAD).trim_suffix(MAS)) if es_edad(menu) else 0
+
+
+## --- proceso/127 --- True si `menu` es la página «Más» de un panel (de edad o por función).
+static func es_mas(menu: String) -> bool:
+	return menu.ends_with(MAS)
 
 
 ## Edad en la que se puede levantar un edificio (la maravilla, en la IV).
@@ -98,7 +142,7 @@ static func edad_edificio(dd: SimData, type: String) -> int:
 ## (grilla.por_edad); el resto, en orden (economía primero, por su casilla de la grilla por
 ## función). Volver queda en V si sobra lugar. Los hitos siguen en la raíz (Z y X); la maravilla
 ## también (C), y el controlador la suma al panel de la IV (la de la vía elegida: Controller).
-static func edificios_edad(dd: SimData, age: int) -> Dictionary:
+static func edificios_edad(dd: SimData, age: int, pagina := 0) -> Dictionary:
 	var table: Dictionary = cfg().get("por_edad", {})
 	var mine: Array[String] = []
 	for type: String in dd.unidades["aldeano"].get("construye", []):
@@ -109,15 +153,17 @@ static func edificios_edad(dd: SimData, age: int) -> Dictionary:
 		var fn: Variant = (cfg().get(m, {}) as Dictionary).get(t, 11)
 		return (0 if m == ECONOMIA else 100) + int((fn as Array)[0] if fn is Array else fn)
 	mine.sort_custom(func(a: String, b: String) -> bool: return orden.call(a) < orden.call(b))
+	var back := fija("volver", 11)
+	# --- proceso/127 --- Más de 12 (las 11 casillas y V): «Más» en V y el resto en su página.
+	var fuera := _a_mas(mine, 12, 11)
 	var out := {}
 	var rest: Array[String] = []
 	for type in mine:
 		var want := int(table.get(type, -1))
-		if want >= 0 and not out.has(want):
+		if want >= 0 and not out.has(want) and not (want == back and not fuera.is_empty()):
 			out[want] = type
 		else:
 			rest.append(type)
-	var back := fija("volver", 11)
 	for type in rest:
 		for slot in 12:
 			if not out.has(slot) and slot != back:
@@ -125,35 +171,51 @@ static func edificios_edad(dd: SimData, age: int) -> Dictionary:
 				break
 		if not out.values().has(type) and not out.has(back): # once llenas: la duodécima es V
 			out[back] = type
-		if not out.values().has(type):
-			push_warning("Grilla: '%s' no entra en el panel de la edad %d" % [type, age])
+	return _pagina(out, fuera, pagina)
+
+
+## --- proceso/127 --- Todos los edificios de una edad (las dos páginas), sin el botón «Más».
+static func tipos_edad(dd: SimData, age: int) -> Array:
+	var out: Array = []
+	for pg in 2:
+		for t: String in edificios_edad(dd, age, pg).values():
+			if t != MAS_TIPO:
+				out.append(t)
 	return out
 
 
 ## Panel donde está un edificio en el modo actual: "edad_2", "economia" o "militar".
 static func panel_de(dd: SimData, type: String) -> String:
 	if Teclas.construir_por_edad:
-		return EDAD + str(edad_edificio(dd, type))
-	return menu_de(dd, type)
+		var a := edad_edificio(dd, type)
+		if edificios_edad(dd, a, 1).values().has(type): # --- proceso/127 --- en la página «Más»
+			return EDAD + str(a) + MAS
+		return EDAD + str(a)
+	var mf := menu_de(dd, type)
+	if edificios(dd, mf, 1).values().has(type): # --- proceso/127 --- en la página «Más»
+		return mf + MAS
+	return mf
 
 
 ## Edificios de un panel cualquiera (de edad o por función).
 static func edificios_panel(dd: SimData, menu: String) -> Dictionary:
-	return edificios_edad(dd, edad_de(menu)) if es_edad(menu) else edificios(dd, menu)
+	var pg := 1 if es_mas(menu) else 0
+	return edificios_edad(dd, edad_de(menu), pg) if es_edad(menu) else edificios(dd, menu.trim_suffix(MAS), pg)
 
 
 ## Casilla de la raíz que abre un panel: Q W E R para las edades; Q y W para economía y militar.
 static func casilla_panel(menu: String) -> int:
 	if es_edad(menu):
 		return edad_de(menu) - 1
-	return fija(menu, 0 if menu == ECONOMIA else 1)
+	var m := menu.trim_suffix(MAS)
+	return fija(m, 0 if m == ECONOMIA else 1)
 
 
 ## Nombre corto de un panel: «Edad II», «Economía», «Militar».
 static func nombre_panel(menu: String) -> String:
 	if es_edad(menu):
-		return "Edad " + ROMANOS[edad_de(menu)]
-	return "Economía" if menu == ECONOMIA else "Militar"
+		return "Edad " + ROMANOS[edad_de(menu)] + (" (más)" if es_mas(menu) else "")
+	return ("Economía" if menu.trim_suffix(MAS) == ECONOMIA else "Militar") + (" (más)" if es_mas(menu) else "")
 
 
 ## [casilla del panel en la raíz, panel, casilla adentro] de un edificio (casilla -1 si no está).
@@ -170,6 +232,8 @@ static func ruta(dd: SimData, type: String) -> Array:
 static func ruta_texto(dd: SimData, type: String) -> String:
 	var r := ruta(dd, type)
 	var m := "%s %s" % [Controller.etiqueta(int(r[0])), nombre_panel(r[1])]
+	if es_mas(r[1]): # --- proceso/127 --- «Q Edad I → V Más → A»
+		m = "%s %s → %s Más" % [Controller.etiqueta(int(r[0])), nombre_panel(String(r[1]).trim_suffix(MAS)), Controller.etiqueta(fija("volver", 11))]
 	return m if int(r[2]) < 0 else "%s → %s" % [m, Controller.etiqueta(int(r[2]))]
 
 

@@ -64,6 +64,15 @@ func _run() -> void:
 			var kit := str(pz["modelo"]).trim_prefix("kit/")
 			_check(MurallaKit.malla("arq/" + kit, "modelo") != null, "%s: la pieza %s carga (assets/generados/arquitectura)" % [m, kit])
 		_check(cfg.get("por_modelo", {}).has(m), "%s: ajuste propio (ya trae su patio)" % m)
+	# 4b. --- proceso/127 --- El núcleo de producción común: cada edificio de producción y cada almacén
+	# que el pueblo levanta tiene su modelo propio en estilo.modelos (ninguno queda en la maqueta).
+	var base_d := SimData.load_default()
+	for civ: String in CIVS:
+		var dd0: SimData = base_d.for_civ(civ)
+		var mods: Dictionary = dd0.civ.get("estilo", {}).get("modelos", {})
+		for tipo: String in ["cuartel", "campo_tiro", "establo", "taller", "almacen_madera", "almacen_mina", "almacen_alimento"]:
+			if (dd0.unidades["aldeano"].get("construye", []) as Array).has(tipo):
+				_check(str(mods.get(tipo, "")) != "", "%s: %s con su modelo (no la maqueta)" % [civ, tipo])
 	# 5. En la vista: los edificios de producción y el centro llevan su señal, en el preset alto y en el bajo.
 	for bajo: bool in [false, true, false]:
 		_vuelta += 1

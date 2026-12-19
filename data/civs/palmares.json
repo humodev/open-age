@@ -11,6 +11,8 @@
   "techo": "#6f5a34",
   "acento": "#7d6b4f",
   "modelos": {
+   "campo_tiro": "recinto/palmares_campo_tiro_kit",
+   "taller": "recinto/palmares_taller_kit",
    "aldeano": "palmares_aldeano",
    "hondero": "palmares_flecheiro",
    "centro": "local/palmares_centro",
@@ -32,7 +34,7 @@
   }
  },
  "_doc_escuela": "--- paso 3 --- Escuela de la edad IV (docs/diseno/27, §1.3): nombre, dónde se investiga (además de la capital) y la ficha. tecnologias: el nombre propio de los Registros.",
- "escuela": {"ia_caminos": ["defensa"], "nombre": "Oficinas do Macaco", "edificios": ["quilombo_central"], "desc": "Los oficios del Macaco: herreros (las ferrarias), alfareros (la cerámica de los mocambos, con formas indígenas, africanas y europeas) y tejedores de palma [verificar el pasaje] (Blaer, 1645; Funari, 1996; Orser y Funari, 2001). Se investiga en la cerca real y en el Macaco."},
+ "escuela": {"ia_caminos": ["defensa"], "caminos": ["guerra", "defensa"], "_doc_caminos": "proceso/127 (C-159 c): con el ariete del taller común, el camino del asedio no entra; la escuela sigue como era.", "nombre": "Oficinas do Macaco", "edificios": ["quilombo_central"], "desc": "Los oficios del Macaco: herreros (las ferrarias), alfareros (la cerámica de los mocambos, con formas indígenas, africanas y europeas) y tejedores de palma [verificar el pasaje] (Blaer, 1645; Funari, 1996; Orser y Funari, 2001). Se investiga en la cerca real y en el Macaco."},
  "tecnologias": {"escuela_registros": {"nombre": "La memoria de los mocambos", "desc": "No hay registros escritos propios de Palmares y no se inventan archivos: el saber pasa de boca en boca."}},
  "_doc_saberes": "--- paso 6, par 2 --- Saberes propios (docs/diseno/27, §3.5): 8 mejoras (2 en la II, 3 en la III, 3 en la IV) y 3 unidades. Cada una lleva `desc` (qué hace y el saber) y `evidencia` (nivel y fuente), que la ficha muestra. Nada religioso (calundu, nganga, kimbanda, el rito de la fundición), nada de capoeira (H-28) y ningún texto que diga «esconderse» como esencia (H-35). `propia`: la cuenta el modelo y la compra la IA según `ia_propias`.",
  "tecnologias_nuevas": {
@@ -128,6 +130,8 @@
   "maravilla": {"_doc_p117": "proceso/117 (plan 33, fila 30; C-158 a): maravilla común con piel, sin efecto propio (el efecto cerraba 3 de 90 partidas). Quedan el nombre, el arte, la historia y la victoria por cuenta.", "nombre": "Cerca do Outeiro da Barriga", "arte": "maravilla_barriga", "impide_hito": "pacto_cucau", "sitiada": {"radio": 3}, "desc": "La cerca real de la Serra da Barriga, con sus tres anillos (H-17): el asalto que falla es el de 1692 y la caída, febrero de 1694. No cae: queda sitiada, y su cuenta se corta mientras haya tropa enemiga adentro, hasta la consulta a la CONAQ y al Parque Memorial (C-97 a); hoy es sitio de memoria del 20 de noviembre. Con el Pacto de Cucaú no se puede levantar: es el precio del pacto (C-68). Documentado (Lara, 2021; Ennes, 1938)."},
   "fortaleza": {"nombre": "Baluarte da cerca", "material": "madera", "espinas": 3, "_doc_p117": "proceso/117 (plan 33, fila 29): el costo de la fortaleza común (era 250 de madera y 225 de piedra); la madera es la piel y las espinas, la firma de las cercas con estrepes (C-153 a).", "desc": "Palmares no tuvo asedio: en su lugar, la defensa (docs/diseno/27, §2). Baluarte de la cerca real, de troncos y estrepes, con guarnición; como la cerca, hiere al que la ataca cuerpo a cuerpo. Las cercas de 1692-1694: Ennes (1938); Lara (2021). El nombre es descriptivo [verificar]."},
   "almacen_alimento": {"nombre": "Paiol"},
+  "campo_tiro": {"nombre": "Casa dos flecheiros", "_doc_p127": "proceso/127 (plan 33, filas 16–20 y 26; C-155 a): flecheiros, zagaieiros y espingardeiros salen del campo de tiro común (antes, del mocambo y del cuartel; C-153 a).", "desc": "Cobertizo de pau-a-pique y palma con su patio de tiro: el flecheiro, el zagaieiro y el espingardeiro."},
+  "taller": {"nombre": "Carpintaria de guerra", "_doc_p127": "proceso/127 (plan 33, filas 16–20 y 26; C-155 a): el taller común con el ariete (Palmares no tenía asedio; C-155 a).", "desc": "Armazón de maderas del monte: el ariete para abrir las cercas y los ingenios."},
   "almacen_mina": {"nombre": "Olaria"},
   "centro": {
    "nombre": "Cerca real",
@@ -152,7 +156,7 @@
  "sin_unidades": ["catapulta"],
  "tiro_cerca": true,
  "_doc_tiro_cerca": "proceso/97 (B1, C-130 a): sin muro de piedra no hay adarve; la distancia propia pegada a la empalizada, del lado de adentro, recibe menos daño de la distancia (reglas.tiro_cerca).",
- "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "almacen_madera", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
+ "sin_edificios": ["torre", "hito_economia", "hito_guerra", "deposito", "almacen_madera", "establo", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "hoyo": { "nombre_comun": "Hoyo con estacas","nombre": "Fojo con estrepes", "edad_min": 4, "requiere_tec": "fojos_estrepes", "tam": [1, 1], "pv": 40, "armadura": 0, "costo": {"madera": 20}, "tiempo_ms": 6000, "vision": 1000, "transitable": true, "oculto": true, "deteccion": 2000, "sin_blanco_automatico": true, "no_cuenta": true,
    "trampa": {"danio": 40, "montado_pct": 200, "frena_ms": 4000},
@@ -209,8 +213,8 @@
    "guerra_zumbi"
   ]
  ],
- "construye": ["casa", "granja", "almacen_alimento", "almacen_mina", "cuartel", "centro", "mocambo", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla", "puesto_vigia"],
- "produce": {"centro": ["explorador"], "cuartel": ["guerrero", "lancero", "arcabucero", "zagaieiro", "guarnicao_cerca", "capitao_mocambo"], "mocambo": ["hondero"]},
+ "construye": ["casa", "granja", "almacen_alimento", "almacen_mina", "cuartel", "campo_tiro", "taller", "centro", "mocambo", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla", "puesto_vigia"],
+ "produce": {"centro": ["explorador"], "cuartel": ["guerrero", "lancero", "guarnicao_cerca", "capitao_mocambo"], "campo_tiro": ["hondero", "zagaieiro", "arcabucero"], "taller": ["ariete"]},
  "modulos": {
     "mocambo_crece": { "_doc": "C-120 a (proceso/69): el mocambo crece con las casas propias a radio casillas o menos (hasta casas_max): +fama_por_casa de fama por minuto cada una. Con grande_casas o más es un mocambo grande y funciona como un centro chico: llega una persona cada gente_cada_ms sin gastar fama (con lugar en la población).", "radio": 6, "fama_por_casa": 3, "casas_max": 6, "grande_casas": 4, "gente_cada_ms": 45000 },
     "oficios": { "puestos": { "mocambo": 3, "cerca_real": 2 }, "por_min": 20, "tope_por_edad": [5, 8, 10, 10], "para_pct": 2, "para_enemigos": 3, "para_radio": 6000 },
@@ -253,7 +257,7 @@
  "ia_unidades": [
   "arcabucero"
  ],
- "debilidad": "Sin caballo ni asedio; el hambre ante un cerco largo.",
+ "debilidad": "Sin caballo y con el asedio justo (el ariete, sin catapulta); el hambre ante un cerco largo.",
  "ia_edificios": [
   "mocambo",
   "mocambo"

@@ -24,22 +24,31 @@ func _init() -> void:
 				if slots.has(s):
 					var t: String = slots[s]
 					parts.append("%s=%s" % [labels[s], t])
+					if t == Grilla.MAS_TIPO: # --- proceso/127 --- «Más» en V cuando el panel no alcanza
+						if s != back:
+							fallas.append("%s: «Más» fuera de V en %s" % [civ, menu])
+						var pm := Grilla.edificios(dd, menu, 1)
+						parts.append("+[%s]" % " ".join(pm.values()))
+						continue
 					if not table.has(t):
 						fallas.append("%s: '%s' no está en la tabla de %s" % [civ, t, menu])
 					if s == back:
 						fallas.append("%s: '%s' ocupa la casilla de Volver" % [civ, t])
 					var k := "%s:%d" % [menu, s]
-					if t in ["casa", "granja", "deposito", "centro", "mercado", "cuartel", "torre", "empalizada", "puerta"]:
-						if donde.has(t) and donde[t] != k:
-							fallas.append("%s: '%s' cambia de lugar (%s, antes %s)" % [civ, t, k, donde[t]])
-						donde[t] = k
+					# --- proceso/127 --- el núcleo de producción común: el mismo papel, la misma tecla
+					var papel: String = {"corral": "establo", "kraal": "establo"}.get(t, t)
+					if papel in ["casa", "granja", "deposito", "centro", "mercado", "cuartel", "torre", "empalizada", "puerta", "campo_tiro", "establo", "taller"]:
+						if donde.has(papel) and donde[papel] != k:
+							fallas.append("%s: '%s' cambia de lugar (%s, antes %s)" % [civ, t, k, donde[papel]])
+						donde[papel] = k
 			linea += "  %s[%s]" % [menu.substr(0, 3), " ".join(parts)]
 		# Todo lo que construye el aldeano aparece en algún submenú (salvo los hitos y la maravilla,
 		# que van en la raíz: --- paso 7 ---).
 		var vistos := {}
 		for menu in [Grilla.ECONOMIA, Grilla.MILITAR]:
-			for t in Grilla.edificios(dd, menu).values():
-				vistos[t] = true
+			for pg in 2: # --- proceso/127 --- también la página «Más»
+				for t in Grilla.edificios(dd, menu, pg).values():
+					vistos[t] = true
 		for t: String in dd.unidades["aldeano"].get("construye", []):
 			if dd.edificios.has(t) and not dd.is_hito(t) and not dd.edificios[t].get("maravilla", false) and not vistos.has(t):
 				fallas.append("%s: '%s' no aparece en la grilla" % [civ, t])
@@ -63,18 +72,23 @@ func _init() -> void:
 		var en_edad := {}
 		for age in range(1, 5):
 			var pe := Grilla.edificios_edad(dd, age)
+			var pe2 := Grilla.edificios_edad(dd, age, 1) # --- proceso/127 --- la página «Más»
 			var partes: Array[String] = []
-			for s in range(12):
-				if pe.has(s):
-					var t: String = pe[s]
-					partes.append("%s=%s" % [labels[s], t])
+			for s in range(24):
+				var pg_e: Dictionary = pe if s < 12 else pe2
+				if pg_e.has(s % 12):
+					var t: String = pg_e[s % 12]
+					if t == Grilla.MAS_TIPO:
+						partes.append("V=Más")
+						continue
+					partes.append("%s%s=%s" % ["+" if s >= 12 else "", labels[s % 12], t])
 					if en_edad.has(t):
 						fallas.append("%s: '%s' en dos paneles de edad" % [civ, t])
 					en_edad[t] = true
 					if Grilla.edad_edificio(dd, t) != age:
 						fallas.append("%s: '%s' en el panel de la edad %d y es de la %d" % [civ, t, age, Grilla.edad_edificio(dd, t)])
 					var fija_e: Variant = (Grilla.cfg().get("por_edad", {}) as Dictionary).get(t)
-					if t in ["casa", "granja", "cuartel", "empalizada", "puerta", "centro", "mercado", "fortaleza"] and fija_e != null and int(fija_e) != s:
+					if s < 12 and t in ["casa", "granja", "cuartel", "campo_tiro", "establo", "corral", "kraal", "taller", "empalizada", "puerta", "centro", "mercado", "fortaleza"] and fija_e != null and int(fija_e) != s:
 						fallas.append("%s: '%s' no está en su casilla de la edad (%s, pide %s)" % [civ, t, labels[s], labels[int(fija_e)]])
 			linea_e += "  e%d[%s]" % [age, " ".join(partes)]
 		for t: String in dd.unidades["aldeano"].get("construye", []):

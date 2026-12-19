@@ -184,7 +184,7 @@
    "desc": "Comerciantes y artilleros portugueses: renta y compañías de arcabuces."
   },
   "barrio_chinos": {
-   "_doc": "C-71 a (proceso/54): el barrio chino como tercer barrio extranjero. Los números son los del barrio portugués, sin tocar; lo habilita la mejora «Barrio chino y puertos» de la III (requiere_tec) y en la IV entrena a los defensores de Suan Phlu, que siguen también en el cuartel. La IA todavía no lo construye (ia_edificios): queda para la pasada de balance con torneo.",
+   "_doc": "C-71 a (proceso/54): el barrio chino como tercer barrio extranjero. Los números son los del barrio portugués, sin tocar; lo habilita la mejora «Barrio chino y puertos» de la III (requiere_tec) y en la IV entrena a los defensores de Suan Phlu (desde proceso/127, solo acá: el cuartel queda con la tropa común y el ngao). La IA todavía no lo construye (ia_edificios): queda para la pasada de balance con torneo.",
    "nombre": "Barrio chino",
    "edad_min": 3,
    "requiere_tec": "barrio_chino",
@@ -226,8 +226,8 @@
    "guardia_extranjera"
   ]
  ],
- "construye": ["casa", "granja", "cuartel", "campo_tiro", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "kraal", "barrio_japones", "barrio_portugues", "barrio_chinos", "mercado", "almacen_mina", "maravilla", "puesto_vigia"],
- "produce": {"centro": ["aldeano", "explorador", "elefante_rey"], "cuartel": ["guerrero", "lancero", "ngao", "defensores_suan_phlu"], "campo_tiro": ["hondero"], "taller": ["ariete", "catapulta"]},
+ "construye": ["casa", "granja", "cuartel", "campo_tiro", "taller", "torre", "fortaleza", "muralla", "puerta_piedra", "torre_muralla", "centro", "empalizada", "puerta", "kraal", "barrio_japones", "barrio_portugues", "barrio_chinos", "mercado", "almacen_mina", "maravilla", "puesto_vigia"],
+ "produce": {"centro": ["aldeano", "explorador", "elefante_rey"], "cuartel": ["guerrero", "lancero", "ngao"], "campo_tiro": ["hondero"], "taller": ["ariete", "catapulta"]},
  "modulos": {"khlong": {"_doc": "Canal de agua baja junto a la base (proceso/24): el arrozal rinde +25 % a 2 casillas del agua (era +35 % con el arrozal de 3×3; proceso/61). distancia: casillas del centro; largo y ancho del canal", "distancia": 8, "largo": 9, "ancho": 2}},
  "ia_unidades": [
   "chang_suek"

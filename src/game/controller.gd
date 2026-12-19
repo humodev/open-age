@@ -307,6 +307,12 @@ func commands() -> Array[Dictionary]:
 		# --- fin grilla ---
 		for slot in slots:
 			var type: String = slots[slot]
+			if type == Grilla.MAS_TIPO: # --- proceso/127 --- el panel de la edad no alcanza: V abre «Más»
+				var mm := submenu + Grilla.MAS
+				var resto: Array = Grilla.edificios_panel(sim.dp(local), mm).values()
+				var nn: Array = resto.map(func(t: String) -> String: return String(sim.dp(local).edificios[t].get("nombre", t)).get_slice(" (", 0))
+				out.append({"slot": slot, "id": "mas", "icon": "menu_" + submenu, "kind": "submenu", "menu": mm, "name": "Más: " + Grilla.nombre_panel(submenu), "cost": {}, "desc": "%s.\nAdentro, V vuelve y Esc va al aldeano." % ", ".join(nn), "locked": ""})
+				continue
 			var def: Dictionary = sim.dp(local).edificios[type]
 			var cmd := {"slot": slot, "id": type, "icon": Glyphs.resolve(def, type), "kind": "build", "name": def["nombre"], "common": common_name(type), "cost": sim.build_cost(local, type), "desc": DESCS.get(type, def.get("desc", "")), "locked": ""}
 			_arte(cmd) # --- arte en la interfaz ---
@@ -808,7 +814,7 @@ func _cmd_panel_edad(a: int, age: int) -> Dictionary:
 	var m := Grilla.EDAD + str(a)
 	var dd := sim.dp(local)
 	var rom: String = Grilla.ROMANOS[a]
-	var tipos: Array = Grilla.edificios_edad(dd, a).values()
+	var tipos: Array = Grilla.tipos_edad(dd, a) # --- proceso/127 --- las dos páginas
 	var nombres: Array = tipos.map(func(t: String) -> String: return String(dd.edificios[t].get("nombre", t)).get_slice(" (", 0))
 	var desc := ("Edificios de la edad %s: %s." % [rom, ", ".join(nombres)]) if not nombres.is_empty() else "En la edad %s no hay edificios nuevos: los hitos van en Z y X." % rom
 	var cmd := {"slot": a - 1, "id": m, "icon": "menu_" + m, "kind": "submenu", "menu": m, "name": "Construir: edad %s" % rom, "cost": {}, "desc": desc, "locked": "", "edad": a}
@@ -918,7 +924,8 @@ func run_command(cmd: Dictionary) -> void:
 		"submenu":
 			open_submenu(cmd["menu"])
 		"back":
-			open_submenu(Grilla.RAIZ)
+			# --- proceso/127 --- de la página «Más», al panel de su edad
+			open_submenu(submenu.trim_suffix(Grilla.MAS) if Grilla.es_mas(submenu) else Grilla.RAIZ)
 		# --- fin grilla ---
 
 

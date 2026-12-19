@@ -11,6 +11,8 @@
   "techo": "#8a7a4e",
   "acento": "#6b5a3a",
   "modelos": {
+   "campo_tiro": "recinto/mapuches_campo_tiro_kit",
+   "taller": "recinto/mapuches_taller_kit",
    "aldeano": "mapuches_aldeano",
    "lof": "local/mapuches_lof",
    "jinete": "mapuches_jinete",
@@ -124,6 +126,8 @@
    "nombre_comun": "Casa y depósito",
    "desc": "La casa de la familia extensa, de madera, quincha y paja. La economía era de cada familia y no había almacén del cacique: lo que se cosechaba y juntaba se guardaba en la ruka (Bengoa, Historia de los antiguos mapuches del sur, 2003 [verificar el pasaje]). Recibe todos los recursos y da población."
   },
+  "campo_tiro": {"nombre": "Ramada de los arqueros", "_doc_p127": "proceso/127 (plan 33, fila 16–17; C-150 a): los arqueros salen del campo de tiro común (antes, del cuartel).", "desc": "Ramada de colihue con techo de paja y su patio de tiro: el arquero."},
+  "taller": {"nombre": "Taller de roble", "_doc_p127": "proceso/127 (C-155 a): el taller común con el ariete; los incendiarios pasan acá desde el cuartel (son el asedio mapuche).", "desc": "Armazón de troncos de roble: el ariete y, desde la III, los incendiarios."},
   "cuartel": {
    "nombre": "Junta de guerra"
   },
@@ -137,7 +141,7 @@
  },
  "sin_unidades": ["catapulta"],
  "_doc_tiro_cerca": "proceso/97 (B1, C-130 a) tenía tiro desde la cerca; proceso/117 (plan 33, fila 44; C-150 a) lo saca: queda solo en Palmares, con las cercas con estrepes.",
- "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "campo_tiro", "establo", "taller", "muralla", "puerta_piedra", "torre_muralla"],
+ "sin_edificios": ["centro", "torre", "hito_economia", "hito_guerra", "deposito", "almacen_alimento", "almacen_madera", "almacen_mina", "establo", "muralla", "puerta_piedra", "torre_muralla"],
  "edificios_nuevos": {
   "lof": { "lento_fuera_de_capital_pct": 50, "costo_sube_pct": 45, "_doc_c120": "C-120 a (proceso/69): cada lof cuesta costo_sube_pct % más por cada lof propio que ya esté en pie o en obra (el de la capital cuenta). D-036 (proceso/85): el lof ya no es el almacén (lo es la ruka) y cuesta 150 de madera y 100 de alimento: el segundo 217 y 145, el tercero 285 y 190.",
    "nombre": "Lof",
@@ -188,7 +192,7 @@
   "hoyo": {"nombre": "Hoyo con estacas", "edad_min": 3, "requiere_tec": "hoyos_estacas", "tam": [1, 1], "pv": 40, "armadura": 0, "costo": {"madera": 20}, "tiempo_ms": 6000, "vision": 1000, "transitable": true, "oculto": true, "deteccion": 2000, "sin_blanco_automatico": true, "no_cuenta": true,
    "trampa": {"danio": 40, "montado_pct": 200, "frena_ms": 4000},
    "desc": "Hoyo tapado con ramas y estacas en el fondo (Peteroa y Mataquito, 1556–1557). Al que cae le hace 40 de daño (el doble a los montados) y lo frena 4 s; después queda abierto y se pierde. El rival lo ve recién a 2 casillas."},
-  "weichan": {"nombre_comun": "Gran alzamiento", "nombre": "Gran weichan", "edad_min": 1, "tam": [4, 4], "pv": 2200, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 100}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "efectos": [{"tipo": "entrena_tipo_pct", "tipos": ["lof", "corral", "cuartel"], "pct": 40}, {"tipo": "asedio_pct", "pct": 30}], "desc": "El gran alzamiento: los lof, los corrales y el cuartel entrenan mucho más rápido y los incendiarios queman más los fuertes y las ciudades."}
+  "weichan": {"nombre_comun": "Gran alzamiento", "nombre": "Gran weichan", "edad_min": 1, "tam": [4, 4], "pv": 2200, "armadura": 2, "costo": {}, "tiempo_ms": 0, "vision": 7000, "avanza_edad": true, "hito": true, "pob": 5, "costo_extra": {"riqueza": 100}, "_doc_p87": "proceso/87 (docs/diseno/31-hitos-unicos.md): efecto y papel propios.", "eje": "militar", "estrategia": "militar", "efectos": [{"tipo": "entrena_tipo_pct", "tipos": ["lof", "corral", "cuartel", "campo_tiro", "taller"], "pct": 40}, {"tipo": "asedio_pct", "pct": 30}], "desc": "El gran alzamiento: los lof, los corrales, el cuartel, el campo de tiro y el taller entrenan mucho más rápido y los incendiarios queman más los fuertes y las ciudades."}
  },
  "hitos": [
   [
@@ -204,8 +208,8 @@
    "weichan"
   ]
  ],
- "construye": ["casa", "granja", "cuartel", "lof", "corral", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla", "puesto_vigia"],
- "produce": {"cuartel": ["lancero", "hondero", "incendiarios"], "lof": ["aldeano", "explorador", "guerrero"], "corral": ["jinete", "infanteria_montada", "kona_waiki"]},
+ "construye": ["casa", "granja", "cuartel", "campo_tiro", "taller", "lof", "corral", "fortaleza", "empalizada", "puerta", "mercado", "hoyo", "maravilla", "puesto_vigia"],
+ "produce": {"cuartel": ["guerrero", "lancero"], "campo_tiro": ["hondero"], "taller": ["ariete", "incendiarios"], "lof": ["aldeano", "explorador", "guerrero"], "corral": ["jinete", "infanteria_montada", "kona_waiki"]},
  "unidades_nuevas": {
   "incendiarios": {"nombre": "Incendiarios", "funcion": "asedio", "edad_min": 3, "pob": 1, "costo": {"alimento": 50, "madera": 40, "riqueza": 30}, "tiempo_ms": 20000, "pv": 90, "armadura": 0, "armadura_distancia": 0, "ataque": 12, "alcance": 450, "cadencia_ms": 2000, "velocidad": 1400, "vision": 7000, "radio": 240, "solo_edificios": true, "contadores": {"edificio": 150}, "bono_material": {"madera": 300, "piedra": 60}, "recibe": {"choque": 100, "distancia": 100, "linea": 100, "edificio": 100}, "desc": "Ocupan la ranura del asedio de área: antorchas y fuego contra los techos de paja y las empalizadas. Triple daño contra los edificios de madera y poco contra la piedra. Son gente a pie, no máquinas: la distancia los daña entero. La quema de las ciudades y fuertes del sur en el gran alzamiento (1598-1604): Rosales (c. 1674); González de Nájera (1614). Si aparece el pasaje de las flechas incendiarias, pasan a llamarse flecheros de fuego."},
   "infanteria_montada": {"nombre": "Weichafe montado", "propia": true, "funcion": "choque", "edad_min": 2, "pob": 1, "costo": {"alimento": 75, "riqueza": 30}, "tiempo_ms": 20000, "pv": 120, "armadura": 1, "armadura_distancia": 0, "ataque": 11, "alcance": 450, "cadencia_ms": 1250, "velocidad": 2100, "vision": 8500, "radio": 260, "a_caballo": true, "desmonta_ms": 1000, "desmonta_tras_ms": 5000,
@@ -231,7 +235,7 @@
   "jinete",
   "guerrero"
  ],
- "debilidad": "Batalla frontal y asedio: sin piedra ni torres.",
+ "debilidad": "Batalla frontal y asedio: sin piedra ni torres, y sin catapulta (el asedio es el ariete y los incendiarios).",
  "ia_edificios": [
   "corral",
   "lof",
